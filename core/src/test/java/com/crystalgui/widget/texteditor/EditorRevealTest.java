@@ -1,9 +1,12 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.text.TextPoint;
 
+import org.joml.Vector2f;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -109,6 +112,28 @@ public class EditorRevealTest extends EditorTestBase {
                         + "destination sits against an edge: centred=" + middle
                         + " minimal=" + minimal.scrollTop(),
                 middle > minimal.scrollTop());
+    }
+
+    /** The bars are see-through, so the text runs under both, and a line's end still scrolls clear of the bar beside it. */
+    @Test
+    public void theTextRunsUnderBothBarsAndALinesEndScrollsClearOfThem() {
+        TextEditor made = build((longLine() + "\n").repeat(60));
+        settle();
+        Box page = made.box();
+        Box text = made.textViewport().box();
+        Box down = made.verticalScroller().box();
+        assertTrue("both bars show", down != null && made.horizontalScroller().box() != null);
+
+        Vector2f origin = Box.originIn(text, page);
+        assertTrue("the text stops before the right edge", origin.x + text.width() >= page.width() - 0.5f);
+        assertTrue("the text stops before the bottom edge", origin.y + text.height() >= page.height() - 0.5f);
+
+        key(CgKeyCodes.KEY_END);
+        arrive();
+        Box caret = made.querySelector(".editor-caret").box();
+        assertTrue("End didn't scroll, so this proves nothing", made.scrollLeft() > 0f);
+        assertTrue("the caret is behind the bar",
+                Box.originIn(caret, page).x + caret.width() <= Box.originIn(down, page).x + 0.5f);
     }
 
     /** Settles, and lets a smooth scroll arrive: a second of the document's time. */

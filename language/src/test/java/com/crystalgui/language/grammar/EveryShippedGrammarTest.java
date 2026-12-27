@@ -58,8 +58,9 @@ public class EveryShippedGrammarTest {
     public void cssTellsItsSelectorsPropertiesAndValuesApart() {
         assumeNativeAvailable();
         String source = "#card .label, slider::part(thumb), switch:checked { position: absolute; margin: -3.5px var(--gap);\n"
-                + "  --size: 74%; background: radial-gradient(circle, #1d6076, red) !important; content: \"hi\"; }\n"
-                + "@media screen and (min-width: 40em) { a[href=x] { top: 0; } }\n";
+                + "  --size: 74%; background: radial-gradient(circle, #1d6076, red) !important; content: \"hi\" \"\\2022\"; }\n"
+                + "@media screen and (min-width: 40em) { a[href=x] { top: 0; } }\n"
+                + "@keyframes year { from { left: 0; } }\n";
         TreeSitterTokenizer tokenizer = Grammar.CSS.newTokenizer(null);
         try {
             List<SyntaxToken> tokens = tokenizer.tokenize(Rope.of(source), 0, source.length());
@@ -68,9 +69,10 @@ public class EveryShippedGrammarTest {
                     {"thumb", "selector.part"}, {"switch", "selector.tag"}, {"checked", "selector.pseudo"},
                     {"position", "property.name"}, {"absolute", "value"}, {"3.5", "value.number"}, {"px", "value.unit"}, {"--gap", "value.variable"},
                     {"--size", "property.name"}, {"74", "value.number"}, {"%", "value.unit"}, {"radial-gradient", "value.function"}, {"circle", "value"},
-                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "keyword"}, {"\"hi\"", "string"},
-                    {"@media", "keyword"}, {"screen", "value"}, {"min-width", "property.name"}, {"40", "value.number"}, {"em", "value.unit"},
-                    {"href", "attribute"}, {"[", "punctuation.bracket"}, {"{", "punctuation.bracket"}, {";", "punctuation.delimiter"}};
+                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "value.important"}, {"\"hi\"", "string.value"}, {"\\2022", "string.escape.value"},
+                    {"@media", "atrule"}, {"screen", "value"}, {"and", "atrule.operator"},
+                    {"@keyframes", "atrule"}, {"year", "value.variable"}, {"from", "atrule"}, {"min-width", "property.name"}, {"40", "value.number"}, {"em", "value.unit"},
+                    {"href", "tag.attribute"}, {"[", "punctuation.bracket"}, {"{", "punctuation.bracket"}, {";", "punctuation.delimiter"}};
             Set<String> ranges = new HashSet<>();
             for (SyntaxToken token : tokens) {
                 assertTrue("one answer for " + token, ranges.add(token.start() + ".." + token.end()));
@@ -81,6 +83,50 @@ public class EveryShippedGrammarTest {
                     String last = null;
                     for (SyntaxToken token : tokens) if (token.start() <= at && at < token.end()) last = token.name();
                     assertEquals(each[0] + " at its character " + (at - from), each[1], last);
+                }
+            }
+        } finally {
+            tokenizer.close();
+        }
+    }
+
+    /** A tag, an attribute and its value have the same captures in XML, SVG and HTML, quotes and entities included. */
+    @Test
+    public void markupTellsItsTagsAttributesAndValuesApart() {
+        assumeNativeAvailable();
+        String body = "<card id=\"one\" data-x='a &amp; b'>Text &lt; more<br/></card>\n";
+        String[][] shared = {
+                {"<card", "tag.mark"}, {"card", "tag"}, {"id", "tag.attribute"}, {"=", "tag.mark"}, {"\"one\"", "string.attribute"},
+                {"data-x", "tag.attribute"}, {"&lt;", "tag.entity"}, {"/>", "tag.mark"}, {"</", "tag.mark"}};
+        assertCaptures(Grammar.HTML, body, shared);
+        assertCaptures(Grammar.XML, body, shared);
+        assertCaptures(Grammar.XML, "<?xml version=\"1.0\"?>\n<!DOCTYPE note SYSTEM \"a.dtd\">\n<note/>\n", new String[][] {
+                {"xml", "tag"}, {"version", "tag.attribute"}, {"\"1.0\"", "string.attribute"}, {"DOCTYPE", "tag.declaration"},
+                {"note", "tag.entity"}, {"\"a.dtd\"", "string.attribute"}});
+    }
+
+    /** An SVG's styles and scripts are coloured as their own files are, bare or in a CDATA section, and no other text is. */
+    @Test
+    public void anSvgsStyleAndScriptAreCssAndJavaScript() {
+        assumeNativeAvailable();
+        assertCaptures(Grammar.XML, "<svg><title>top: 1</title>\n<style>\n  @media print { .sky > a[href] { left: 0 } }\n  #sun { fill: #f80; }\n</style>\n"
+                + "<style><![CDATA[ .moon { right: 0; } ]]></style>\n<script>const a = 1;</script></svg>\n", new String[][] {
+                {"top", "markup"}, {"@media", "atrule"}, {"sky", "selector"}, {"href", "tag.attribute"}, {"left", "property.name"},
+                {"sun", "selector"}, {"#f80", "value.color"}, {"moon", "selector"}, {"right", "property.name"}, {"const", "keyword"}});
+    }
+
+    /** Each text's first appearance is drawn as its capture; for {@code <card}, only the bracket. */
+    private static void assertCaptures(Grammar grammar, String source, String[][] wanted) {
+        TreeSitterTokenizer tokenizer = grammar.newTokenizer(null);
+        try {
+            List<SyntaxToken> tokens = tokenizer.tokenize(Rope.of(source), 0, source.length());
+            for (String[] each : wanted) {
+                int from = source.indexOf(each[0]);
+                int to = from + (each[0].equals("<card") ? 1 : each[0].length());
+                for (int at = from; at < to; at++) {
+                    String last = null;
+                    for (SyntaxToken token : tokens) if (token.start() <= at && at < token.end()) last = token.name();
+                    assertEquals(grammar + ": " + each[0] + " at its character " + (at - from), each[1], last);
                 }
             }
         } finally {
@@ -361,11 +407,6 @@ public class EveryShippedGrammarTest {
         assertFalse("the XML grammar produced nothing", names.isEmpty());
         assertTrue("expected a tag capture, got " + names,
                 names.stream().anyMatch(n -> n.startsWith("tag")));
-        // An attribute NAME is @property here and @attribute in HTML — the same concept under two names,
-        // and deliberately NOT folded together like GLSL's @delimiter was. This grammar uses @attribute
-        // for something else of its own, so a fold would collide rather than translate; @property reads
-        // correctly for an XML attribute in its own right.
-        assertTrue("expected an attribute name capture, got " + names, names.contains("property"));
         assertTrue("expected a comment capture, got " + names,
                 names.stream().anyMatch(n -> n.startsWith("comment")));
         assertTrue("expected element text as markup, got " + names,

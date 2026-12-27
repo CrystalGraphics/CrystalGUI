@@ -1,0 +1,154 @@
+package com.crystalgui.workbench.preview;
+
+import com.crystalgraphics.image.CgImagePlayback;
+import com.crystalgraphics.image.CgImageTimeline;
+import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgui.core.command.ActionIcons;
+import com.crystalgui.core.command.Command;
+import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuEntry;
+import com.crystalgui.core.command.MenuId;
+import com.crystalgui.ui.input.keymap.Keymap;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+/** What a {@link PictureCanvas} can be told to do, from its toolbar, its menu, a key or the palette. */
+public final class PictureCommands {
+
+    public static final MenuId MENU = MenuId.of("workbench/picture/context");
+
+    public static final String FIT = "picture.fit";
+    public static final String ACTUAL_SIZE = "picture.actualSize";
+    public static final String ZOOM_IN = "picture.zoomIn";
+    public static final String ZOOM_OUT = "picture.zoomOut";
+    public static final String TRANSPARENCY = "picture.transparency";
+    public static final String GRID = "picture.grid";
+    public static final String PLAY = "picture.play";
+    public static final String RESTART = "picture.restart";
+    public static final String PREVIOUS_FRAME = "picture.previousFrame";
+    public static final String NEXT_FRAME = "picture.nextFrame";
+    public static final String COPY_SIZE = "picture.copySize";
+
+    private PictureCommands() {
+    }
+
+    static void register() {
+        Commands.process().contribute(PictureCommands.class, PictureCommands::declare);
+    }
+
+    static void bindKeys(Keymap keymap) {
+        keymap.bind("F", FIT);
+        keymap.bind("1", ACTUAL_SIZE);
+        keymap.bind("=", ZOOM_IN);
+        keymap.bind("-", ZOOM_OUT);
+        keymap.bind("G", GRID);
+        keymap.bind("T", TRANSPARENCY);
+        keymap.bind("SPACE", PLAY);
+        keymap.bind("HOME", RESTART);
+        keymap.bind(",", PREVIOUS_FRAME);
+        keymap.bind(".", NEXT_FRAME);
+    }
+
+    private static void declare(Commands registry) {
+        registry.register(on(ACTUAL_SIZE, "Actual Size", PictureCanvas::actualSize).icon(ActionIcons.ACTUAL_SIZE).menu(MENU, "1_view", 20));
+        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
+        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
+        registry.register(on(FIT, "Fit Zoom to Window", PictureCanvas::fit).icon(ActionIcons.FIT)
+                .enabledWhen(when(canvas -> !canvas.isFitted())).menu(MENU, "1_view", 30));
+        registry.register(on(TRANSPARENCY, "Transparency Squares", canvas -> canvas.setTransparencyShown(!canvas.isTransparencyShown()))
+                .icon(ActionIcons.TRANSPARENCY).toggledWhen(when(PictureCanvas::isTransparencyShown)).menu(MENU, "2_show", 0));
+        registry.register(on(GRID, "Pixel Grid", canvas -> canvas.setGridShown(!canvas.isGridShown()))
+                .icon(ActionIcons.PIXEL_GRID).toggledWhen(when(PictureCanvas::isGridShown)).menu(MENU, "2_show", 10));
+        registry.register(on(COPY_SIZE, "Copy Size", canvas -> {
+            String size = sizeOf(canvas);
+            CgHostThread.CLIENT.run(() -> CgClipboard.set(size));
+        }).icon(ActionIcons.COPY).menu(MENU, "4_copy", 0));
+
+        registry.register(on(PLAY, "Play", canvas -> {
+            CgImagePlayback playback = canvas.image().playback();
+            if (ended(canvas)) playback.restart();
+            else if (playback.paused()) playback.play();
+            else playback.pause();
+        }).icon(ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause").enabledWhen(when(PictureCommands::moves))
+                .toggledWhen(when(canvas -> plays(canvas))));
+        registry.register(on(RESTART, "Play from the Start", canvas -> canvas.image().playback().restart())
+                .icon(ActionIcons.FROM_START).enabledWhen(when(PictureCommands::moves)));
+        registry.register(on(PREVIOUS_FRAME, "Previous Frame", canvas -> step(canvas, -1))
+                .icon(ActionIcons.PREVIOUS_FRAME).enabledWhen(when(PictureCommands::moves)));
+        registry.register(on(NEXT_FRAME, "Next Frame", canvas -> step(canvas, 1))
+                .icon(ActionIcons.NEXT_FRAME).enabledWhen(when(PictureCommands::moves)));
+
+        // Only where they mean something: a still has nothing to play, and a PNG's tab has no text to show
+        registry.contributeMenu(MENU, (menu, context) -> {
+            List<MenuEntry> rows = new ArrayList<>();
+            PictureCanvas canvas = context.data().get(PictureCanvas.PICTURE);
+            if (canvas != null && moves(canvas)) {
+                rows.add(row(registry, PLAY, "3_play", 0, context));
+                rows.add(row(registry, RESTART, "3_play", 10, context));
+                rows.add(row(registry, PREVIOUS_FRAME, "3_play", 20, context));
+                rows.add(row(registry, NEXT_FRAME, "3_play", 30, context));
+            }
+            if (context.data().get(PreviewSplit.SPLIT) != null) {
+                for (PreviewLayout each : PreviewLayout.values()) {
+                    rows.add(row(registry, PreviewSplit.commandOf(each), "5_layout", each.ordinal(), context));
+                }
+            }
+            return rows;
+        });
+    }
+
+    /** {@code 64 × 48}, as a person reads it. */
+    static String sizeOf(PictureCanvas canvas) {
+        return Math.round(canvas.pictureWidth()) + " × " + Math.round(canvas.pictureHeight());
+    }
+
+    static boolean moves(PictureCanvas canvas) {
+        CgImageTimeline times = canvas.image() == null ? null : canvas.image().timeline();
+        return times != null && times.count() > 1;
+    }
+
+    /** Whether it is one that plays a number of times, and has. */
+    static boolean ended(PictureCanvas canvas) {
+        return moves(canvas) && canvas.image().timeline().endedAt(canvas.image().playback().positionMs());
+    }
+
+    static boolean plays(PictureCanvas canvas) {
+        return moves(canvas) && !canvas.image().playback().paused() && !ended(canvas);
+    }
+
+    /** The frame it is at, from 0. */
+    static int frameOf(PictureCanvas canvas) {
+        return canvas.image().timeline().frameAt(canvas.image().playback().positionMs());
+    }
+
+    private static void step(PictureCanvas canvas, int by) {
+        CgImageTimeline times = canvas.image().timeline();
+        int next = Math.floorMod(frameOf(canvas) + by, times.count());
+        canvas.image().playback().pause();
+        canvas.image().playback().seek(times.startMs(next));
+    }
+
+    private static MenuEntry row(Commands registry, String id, String group, int order, CommandContext context) {
+        Command command = registry.get(id);
+        return new MenuEntry.Item(command, group, order, command.isEnabled(context), command.isCheckable(), command.isToggled(context));
+    }
+
+    private static Command on(String id, String label, Consumer<PictureCanvas> action) {
+        return Command.of(id, label).enabledWhen(when(canvas -> true)).run(context -> {
+            PictureCanvas canvas = context.data().get(PictureCanvas.PICTURE);
+            if (canvas != null) action.accept(canvas);
+        });
+    }
+
+    private static Predicate<CommandContext> when(Predicate<PictureCanvas> test) {
+        return context -> {
+            PictureCanvas canvas = context.data().get(PictureCanvas.PICTURE);
+            return canvas != null && test.test(canvas);
+        };
+    }
+}

@@ -7,6 +7,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.widget.texteditor.fold.EditorFolding;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
 import java.util.ArrayList;
@@ -58,9 +59,11 @@ public final class FoldingDecorationsPart extends EditorViewPart {
      */
     private void renderArrows(int firstViewLine, int lastViewLine) {
         UIElement column = editor.foldColumn();
-        if (!editor.isGutterVisible() || !editor.isFoldingEnabled()) {
+        // The marks' column is part of this one, and theirs with folding off too
+        final float marksWidth = editor.gutterMarksWidth();
+        if (!editor.isGutterVisible() || !editor.isFoldingEnabled() && marksWidth == 0f) {
             DecorationPool.hide(column);
-            for (UIElement arrow : arrows) DecorationPool.hide(arrow);
+            hideArrowsFrom(0);
             return;
         }
         DecorationPool.show(column);
@@ -69,12 +72,17 @@ public final class FoldingDecorationsPart extends EditorViewPart {
         // the pane, a whole viewport away from the numbers they belong beside.
         final float columnLeft = editor.gutterLeft() + editor.gutterChevronWidth()
                 + editor.gutterNumberWidth();
-        final float columnWidth = editor.gutterFoldWidth();
+        final float arrowWidth = editor.gutterFoldWidth();
+        final float columnWidth = marksWidth + arrowWidth;
         Box editorBox = editor.box();
         final float columnHeight = editorBox == null ? 0f : editorBox.clientHeight();
         StyleGroup.defaultPipeline(column.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
                         .left(columnLeft).top(0f).width(columnWidth).height(columnHeight));
+        if (!editor.isFoldingEnabled()) {
+            hideArrowsFrom(0);
+            return;
+        }
 
         float height = editor.lineHeight();
         int used = 0;
@@ -95,12 +103,16 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             // own twisty state classes do. No Java decision about the glyph any more.
             arrow.setState(TextEditor.FOLD_COLLAPSED_STATE, region.isCollapsed());
 
-            // Relative to the COLUMN, so left is 0 rather than the gutter offset.
+            // Relative to the COLUMN, so left is the marks' width rather than the gutter offset.
             final float top = editor.topOfViewLine(viewLine);
             StyleGroup.defaultPipeline(arrow.getStyle().getLayoutGroup(),
                     l -> l.positionType(TaffyPosition.ABSOLUTE)
-                            .left(0f).top(top).width(columnWidth).height(height));
+                            .left(marksWidth).top(top).width(arrowWidth).height(height));
         }
+        hideArrowsFrom(used);
+    }
+
+    private void hideArrowsFrom(int used) {
         for (int i = used; i < arrows.size(); i++) {
             DecorationPool.hide(arrows.get(i));
             arrowRows.set(i, -1);
@@ -161,27 +173,21 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             chipRows.set(slot, model.row());
             UIText glyph = (UIText) marker.children().get(0);
 
-            // The chip SWALLOWS the row's trailing opener, so it reads "{...}" rather than "...}" beside a
-            // brace the line still owns. That is IntelliJ's collapsed form: one control covering the whole
-            // construct, not a chip bolted onto the end of a line. The ROW stops painting that bracket --
-            // see TextEditor.collapsedHeaderCut for why cutting a suffix is safe.
-            String rowText = editor.buffer().document().line(model.row());
-            int opener = trailingOpenerIndex(rowText);
-            String tail = editor.placeholderTextFor(region);
-            glyph.setText(opener >= 0 ? rowText.charAt(opener) + tail : tail);
+            // The chip SWALLOWS the end of the row, such as its opener, so it reads "{...}" as one control rather
+            // than "...}" beside a brace the line still owns. The ROW stops painting that part -- see
+            // TextEditor.collapsedHeaderCut for why cutting a suffix is safe.
+            EditorFolding.Placeholder placeholder = editor.placeholderFor(region);
+            glyph.setText(placeholder.text());
             editor.pushEditorFontTo(glyph);
 
             int endColumn = editor.projections().projectionOf(model.row()).maxColumn(model.viewLineInRow());
-            // Back up over the opener and anything after it. Index-to-column is a constant shift on one
+            // Back up over what the chip swallowed. Index-to-column is a constant shift on one
             // view line (the carried wrap indent), so subtracting the character count is correct whether
             // or not the row wrapped.
             // From the DISPLAY index, not the raw one: a tab occupies one character and several columns,
             // so subtracting a raw character count would place the chip short on any tab-indented row.
-            if (opener >= 0) {
-                int cut = editor.rowMetrics(model.row()).line().displayIndexOf(opener);
-                int displayLength = editor.rowMetrics(model.row()).line().display().length();
-                endColumn -= displayLength - cut;
-            }
+            int cut = editor.rowMetrics(model.row()).line().displayIndexOf(placeholder.from());
+            endColumn -= editor.rowMetrics(model.row()).line().display().length() - cut;
             final float pad = chipPadding();
             final float box = chipHeight();
 

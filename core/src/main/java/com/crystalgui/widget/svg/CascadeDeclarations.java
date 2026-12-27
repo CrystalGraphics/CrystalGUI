@@ -92,10 +92,23 @@ final class CascadeDeclarations {
         return BARE_LENGTHS.contains(property) || property.equals("font-size") || property.endsWith("-spacing");
     }
 
-    /** {@code value} with its bare numbers given {@code px}: {@code calc(5 * 5%)} keeps its 5. */
+    /** What makes a math function a length already: a unit, a percentage, or a variable that may hold one. */
+    private static final Pattern HAS_UNIT = Pattern.compile("(?i)%|var\\(|\\d\\.?(?!e[+-]?\\d)[a-z]");
+
+    /**
+     * {@code value} with its bare numbers given {@code px}. A math function is one number where it has no unit, so
+     * {@code calc(100 - 40)} is 60 pixels and {@code calc(5 * 5%)} keeps its 5.
+     */
     static String bare(String value) {
-        return BARE_NUMBER.matcher(value).replaceAll(m -> Matcher.quoteReplacement(
-                m.group(1) == null || m.group(1).matches("[+-]?0+(\\.0*)?") ? m.group() : m.group() + "px"));
+        return BARE_NUMBER.matcher(value).replaceAll(m -> {
+            String found = m.group();
+            if (m.group(1) == null) {
+                if (!HAS_UNIT.matcher(found).find()) found = "calc(" + found + " * 1px)";
+            } else if (!found.matches("[+-]?0+(\\.0*)?")) {
+                found += "px";
+            }
+            return Matcher.quoteReplacement(found);
+        });
     }
 
     /** A declaration of one of {@link #BARE_LENGTHS}: in a sheet it ends at a brace as well as at a semicolon. */

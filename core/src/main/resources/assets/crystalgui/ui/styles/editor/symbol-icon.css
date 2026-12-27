@@ -3,6 +3,7 @@
  *   symbolicon              :state(method), :state(enum-member)... one for each kind, and :state(abstract)
  *     ::part(static-mark)   drawn over the picture
  *     ::part(final-mark)
+ *     ::part(runnable-mark)
  *
  * A tab and a button hold theirs in their shadow tree, as their part pre-icon, where no rule can name its type:
  * :state(symbol) says that the part is one.
@@ -34,13 +35,15 @@ symbolicon:state(class):state(abstract), ::part(pre-icon):state(class):state(abs
 
 /* Each mark's picture is the size of the icon, with the mark already in its place */
 ::part(static-mark),
-::part(final-mark) {
+::part(final-mark),
+::part(runnable-mark) {
     position: absolute;
     top: 0;
     left: 0;
-    width: 24px;
-    height: 24px;
+    width: 100%;
+    height: 100%;
 }
 
 ::part(static-mark) { background: icon("crystalgui:symbols/static-mark"); }
 ::part(final-mark) { background: icon("crystalgui:symbols/final-mark"); }
+::part(runnable-mark) { background: icon("crystalgui:symbols/runnable-mark"); }

@@ -10,6 +10,7 @@ import java.io.Closeable;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /**
  * What the Run panel needs from a language in order to run its scripts — and nothing more.
@@ -20,7 +21,7 @@ import java.util.function.BiConsumer;
  * indicator, the input row — is about <em>a script running</em> and never about how. Compile-then-load
  * over a child classloader with safepoints injected is how a Java script runs; a Rhino context with an
  * instruction-count observer is how a JavaScript one will. Both start on an explicit command, both replace
- * their previous run, both can be stopped, both print into the same console. So the shell asks these five
+ * their previous run, both can be stopped, both print into the same console. So the shell asks these six
  * questions of a runtime and knows no answer's shape:</p>
  *
  * <ol>
@@ -29,6 +30,7 @@ import java.util.function.BiConsumer;
  *   <li>{@link #runAsync Run it, off the UI thread, and tell me if it throws.}</li>
  *   <li>{@link #stop Stop whatever is running.} / {@link #isRunning()}</li>
  *   <li>{@link #consoleFilters() What in your output is a place a click can go?}</li>
+ *   <li>{@link #starts() Where in your source does a run start?}</li>
  * </ol>
  *
  * <p>This used to be the Java runtime's concrete class, and the shell was written against it: the Run
@@ -128,6 +130,19 @@ public interface ScriptRuntime extends Closeable {
      */
     default List<ConsoleFilter> consoleFilters() {
         return List.of();
+    }
+
+    /** A row of a source that a run arrow goes beside, counted from 0, and what the arrow says it does. */
+    record Start(int row, String title) {
+    }
+
+    /**
+     * Finds the rows a run starts from, such as a class and its {@code main}. Null for a language whose files simply
+     * start at the top, which get no arrows. Called off the frame thread, on every edit.
+     */
+    @Nullable
+    default Function<String, List<Start>> starts() {
+        return null;
     }
 
     @Override

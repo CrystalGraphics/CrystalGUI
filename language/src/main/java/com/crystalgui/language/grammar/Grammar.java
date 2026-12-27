@@ -82,9 +82,10 @@ public enum Grammar {
      * The XML family, by extension rather than by content.
      *
      * <p>An {@code .svg} and an {@code .xsd} are XML documents and parse as such; nothing in the editor
-     * needs to know which schema a document claims to follow.</p>
+     * needs to know which schema a document claims to follow. An SVG's {@code <style>} and {@code <script>} are CSS
+     * and JavaScript, as a page's are.</p>
      */
-    XML(Language.PLAIN, "xml", org.treesitter.TreeSitterXml::new, List.of(),
+    XML(Language.PLAIN, "xml", org.treesitter.TreeSitterXml::new, List.of("css", "javascript"),
             "xml", "xsd", "xsl", "xslt", "svg", "plist", "wsdl");
 
     private static final String QUERY_ROOT = "assets/crystalgui/syntax/";
@@ -161,7 +162,7 @@ public enum Grammar {
         if (sourceFilter != null) tokenizer.filterSourceWith(sourceFilter);
         if (hasInjections()) {
             timed = CgTrace.stamp(UiTrace.FLOW);
-            tokenizer.withInjections(this, scheduler);
+            tokenizer.withInjections(this);
             CgTrace.spanDone(UiTrace.FLOW, "grammar.withInjections " + directory, timed);
         }
         return tokenizer;

@@ -533,6 +533,9 @@ theme {
     --panel-glass: none;
     --dock-glass: none;
     --dock-bg: var(--surface-panel);
+    /* The squares behind a previewed picture, where nothing is drawn */
+    --picture-square-a: light-dark(#E6E6E6, #2B2D30);
+    --picture-square-b: light-dark(#FFFFFF, #393B40);
     /* Around the group of tabs in use, such as 2px solid var(--accent-soft) */
     --dock-active-outline: none;
     --dock-empty-bg: var(--surface-panel);
@@ -545,6 +548,7 @@ theme {
     --panel-header-fg: var(--fg);
     --panel-header-icon: var(--fg-secondary);
     --panel-header-icon-hover: var(--fg);
+    --panel-header-icon-selected-bg: var(--pressed-bg);
     --panel-header-icon-hover-bg: var(--border-base);
     --panel-header-sep: var(--surface-base);
     --hidden-veil: rgb(from var(--surface-panel) r g b / 60%);
@@ -632,6 +636,7 @@ theme {
     --run-action-fg: var(--fg-secondary);
     --run-action-hover-bg: var(--hover-bg);
     --run-action-hover-fg: var(--fg);
+    --run-gutter-fg: light-dark(#208A3C, #57965C);
     --run-link-fg: var(--link);
     --run-live-fg: var(--success-icon);
     --run-boundary-fg: var(--accent);

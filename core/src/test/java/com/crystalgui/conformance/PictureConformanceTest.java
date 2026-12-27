@@ -271,8 +271,9 @@ public class PictureConformanceTest {
                 left.putAll(near);
                 near.clear();
                 alone = true;
-                // Kept for whoever reads the run: the next launch starts the file again
+                // Kept for whoever reads the run: the next launch starts the files again
                 Files.copy(results, out.resolve("results-first.tsv"), StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(log, out.resolve("run-first.log"), StandardCopyOption.REPLACE_EXISTING);
             }
             Map<Integer, Drawing> todo = new LinkedHashMap<>();
             // Each page it names just before its first test: the harness keeps a reference only while tests still want it
@@ -299,6 +300,8 @@ public class PictureConformanceTest {
                 args.add("-Dcrystalgraphics.job.threads=1");
             }
             args.add("-Dcrystalgraphics.resourceOverrideDirs=" + out.resolve("assets"));
+            // Listing the whole suite as a library's assets holds a worker for a minute, and web fonts wait behind it
+            args.add("-Dcrystalgraphics.assets.skip=wpt,gokukit");
             args.addAll(launch.subList(2, launch.size()));
             // An argument file: the class path alone is longer than a Windows command line may be
             StringBuilder file = new StringBuilder();

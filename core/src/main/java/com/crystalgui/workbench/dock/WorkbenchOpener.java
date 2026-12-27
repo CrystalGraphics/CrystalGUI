@@ -26,6 +26,7 @@ import com.crystalgui.workbench.dock.panel.DockInput;
 import com.crystalgui.workbench.dock.panel.DockOpenOptions;
 import com.crystalgui.workbench.dock.panel.DockPanelDescriptor;
 import com.crystalgui.workbench.editor.EditorService;
+import com.crystalgui.workbench.editor.TextEditorView;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -418,10 +419,17 @@ public final class WorkbenchOpener {
         openFile(path, () -> {
             TextEditor opened = workbench.activeEditor();
             if (opened == null) return;
-            if (at != null) opened.revealAt(at);
+            if (at != null) land(workbench.activeResource(), opened, at);
             UIDocument window = workbench.document();
             if (window != null) window.focus().requestFocus(opened);
         });
+    }
+
+    /** Puts the caret at a place in a file's text, which a tab showing only the file's preview brings back first. */
+    private void land(Resource file, TextEditor opened, TextPoint at) {
+        EditorService.Tab tab = workbench.editors().tabFor(EditorInput.of(file));
+        if (tab != null) TextEditorView.bringForward(tab.editor());
+        opened.revealAt(at);
     }
 
     /** @see #openFileAt — the same act for a resource the workspace does not hold. */
@@ -438,7 +446,7 @@ public final class WorkbenchOpener {
         openResource(resource, () -> {
             TextEditor opened = workbench.editorFor(resource);
             if (opened == null) return;
-            if (at != null) opened.revealAt(at);
+            if (at != null) land(resource, opened, at);
             UIDocument window = workbench.document();
             if (window != null) window.focus().requestFocus(opened);
             if (member != null) revealMember(resource, opened, member);

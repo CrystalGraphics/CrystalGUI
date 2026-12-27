@@ -182,11 +182,6 @@ final class CssPage implements Page {
     }
 
     @Override
-    public long patienceNanos() {
-        return pictures.isEmpty() ? Page.super.patienceNanos() : 60_000_000_000L;
-    }
-
-    @Override
     public void build(UIDocument document) throws Exception {
         styles = document.styles();
         styles.addStylesheet(STAGE_SHEET);

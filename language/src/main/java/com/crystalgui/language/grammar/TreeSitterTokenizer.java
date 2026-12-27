@@ -35,6 +35,7 @@ import java.util.function.UnaryOperator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -118,14 +119,7 @@ public final class TreeSitterTokenizer
     private String[] captureNames;
 
     /**
-     * Text conditions lifted out of the query, applied here because the pattern that carried them could
-     * not fire at all. See {@code Queries.liftUnambiguousPredicates} — a name is only in this map when
-     * every use of it in the query was guarded by the same test.
-     */
-    private Map<String, Pattern> captureFilters;
-
-    /**
-     * The lifted {@code #match?} tests, keyed by the PATTERN that carried each one.
+     * The {@code #match?} tests lifted out of the query, keyed by the PATTERN that carried each one.
      *
      * <p>By pattern rather than by capture name, which is what lets a capture used both guarded and bare
      * keep both meanings — see {@code Queries.filtersByPattern}. Keyed by name alone,
@@ -134,16 +128,23 @@ public final class TreeSitterTokenizer
     private Map<Integer, Map<String, Pattern>> patternFilters;
 
     /**
-     * The injections query, or {@code null} for a language that embeds nothing.
+     * The languages inside this one, or {@code null} for a language that embeds nothing.
      *
      * <p>HTML is not one language: {@code <style>} is CSS and {@code <script>} is JavaScript, and a
      * highlighter that colours those bodies as markup text is worse than one that leaves them plain —
      * it asserts something false about them.</p>
+     *
+     * <p>Read only where this file is parsed: on the worker when there's a {@link #scheduler}, else on the caller's.</p>
      */
-    private TSQuery injectionQuery;
+    @Nullable
+    private EmbeddedLanguages embedded;
 
-    /** Child tokenizers by injected language name, built on first use and reused. */
-    private final java.util.Map<String, TreeSitterTokenizer> injected = new java.util.HashMap<>();
+    /** The embedded blocks of the last parse, moved with every edit since. */
+    private List<EmbeddedLanguages.Block> blocks = List.of();
+
+    /** The text last sent to the worker. */
+    @Nullable
+    private Rope lastScheduled;
 
     private TSTree tree;
 
@@ -172,8 +173,7 @@ public final class TreeSitterTokenizer
      *                  synchronous. See the field note.
      */
     public TreeSitterTokenizer(TSLanguage language, String highlightQuery, JobScheduler scheduler) {
-        this(language, new Queries.Prepared(highlightQuery, java.util.Collections.emptyMap(),
-                java.util.Collections.emptyList()), scheduler);
+        this(language, new Queries.Prepared(highlightQuery, List.of()), scheduler);
     }
 
     TreeSitterTokenizer(TSLanguage language, Queries.Prepared prepared, JobScheduler scheduler) {
@@ -187,7 +187,6 @@ public final class TreeSitterTokenizer
     private void useHighlights(Queries.Prepared prepared) {
         TSQuery next = new TSQuery(language, prepared.text());      // throws on a mistake, before anything is replaced
         this.patternFilters = Queries.filtersByPattern(next, prepared);
-        this.captureFilters = prepared.captureFilters();
         String[] names = new String[next.getCaptureCount()];
         for (int i = 0; i < names.length; i++) {
             String name = next.getCaptureNameForId(i);
@@ -205,8 +204,14 @@ public final class TreeSitterTokenizer
      */
     void reloadHighlights(@Nullable String directory) {
         boolean changed = reloadOwn(grammarDirectory, directory);
-        for (Map.Entry<String, TreeSitterTokenizer> child : injected.entrySet()) {
-            changed |= child.getValue().reloadOwn(child.getKey(), directory);
+        if (embedded != null && embedded.has(directory)) {
+            embedded.reloadOnNextRead();
+            if (scheduler == null) {
+                if (tree != null) blocks = embedded.read(tree, offsets, blocks);
+                changed = true;
+            } else if (lastScheduled != null) {
+                scheduleReparse(lastScheduled);
+            }
         }
         if (changed && invalidationListener != null) invalidationListener.tokensChanged(0, InvalidationListener.EVERYTHING);
     }
@@ -244,21 +249,25 @@ public final class TreeSitterTokenizer
      * <p>Failure is deliberately quiet: a missing or unparseable injections query leaves the host
      * highlighting exactly as it was, which is degraded rather than broken. The alternative is a language
      * that fails to open because one of its two queries did not compile.</p>
-     *
-     * <p><b>One level, not recursive.</b> A child is built with no injections of its own, which covers
-     * every case the shipped six produce. Markdown hosting HTML hosting JavaScript would need a depth
-     * guard that does not exist yet — said here rather than left to be discovered.</p>
      */
-    void withInjections(Grammar host, JobScheduler scheduler) {
+    void withInjections(Grammar host) {
         try {
-            this.injectionQuery = new TSQuery(language, Queries.load(host.queryPath("injections.scm")));
-            for (Grammar child : host.injectedGrammars()) {
-                this.injected.put(child.directory(), new TreeSitterTokenizer(child.newParser(),
-                        Queries.loadForHighlighting(child.queryPath("highlights.scm")), scheduler));
-            }
+            this.embedded = new EmbeddedLanguages(language, Queries.loadInjections(host.queryPath("injections.scm")), host);
         } catch (RuntimeException unavailable) {
-            this.injectionQuery = null;
+            this.embedded = null;
         }
+    }
+
+    /** Every token of a text of its own, whatever its length: an embedded block's. */
+    List<SyntaxToken> tokenizeAlone(String text) {
+        this.tree = null;
+        Rope document = Rope.of(text);
+        Set<SyntaxToken> tokens = new LinkedHashSet<>();
+        int step = MAX_BYTES_TO_QUERY / 4;      // no character is more than four bytes, so a step is never cut short
+        for (int from = 0; from < text.length(); from += step) {
+            tokens.addAll(tokenize(document, from, Math.min(text.length(), from + step)));
+        }
+        return new ArrayList<>(tokens);
     }
 
     // ── Folding ───────────────────────────────────────────────────────────────
@@ -295,8 +304,9 @@ public final class TreeSitterTokenizer
     public FoldingRegions compute(Rope document, int tabSize) {
         TSQuery folds = foldQuery();
         if (folds == null) return FoldingRegions.empty();
-        if (deferInitialParse(document)) return FoldingRegions.empty();
-        if (tree == null || (stale && scheduler == null)) reparse(forParser(document.toString()));
+        // Not known yet: the rows of a tree that is behind are another text's
+        if (deferInitialParse(document) || stale && scheduler != null) return null;
+        if (tree == null || stale) reparse(forParser(document.toString()));
         if (tree == null) return FoldingRegions.empty();
 
         // ALREADY COMPUTED, on the worker that built this tree. @see #foldsOnWorker
@@ -311,12 +321,18 @@ public final class TreeSitterTokenizer
      * that may start above the viewport and end below it, and the outline a reader folds against is the
      * file's rather than the screen's — so the byte cap that bounds a per-viewport highlight query would
      * silently truncate the outline of any file longer than 16KB.</p>
+     *
+     * <p>{@code @fold} is a region. Neighbours captured {@code @fold.run} are one region together, such as imports,
+     * and so are those captured {@code @fold.lines} while each is on one row, such as {@code //} comments.</p>
      */
     private static List<int[]> foldRangesOf(TSQuery folds, TSTree tree, TSQueryCursor cursor) {
         cursor.setByteRange(0, Integer.MAX_VALUE);
         cursor.exec(folds, tree.getRootNode());
 
         List<int[]> ranges = new ArrayList<>();
+        // A run of neighbours is one region: its rows, and where its last node ends
+        int[] run = null;
+        int runEnd = -1;
         TSQueryMatch match = new TSQueryMatch();
         while (cursor.nextMatch(match)) {
             for (TSQueryCapture capture : match.getCaptures()) {
@@ -324,12 +340,25 @@ public final class TreeSitterTokenizer
                 if (node == null || node.isNull()) continue;
                 int startRow = node.getStartPoint().getRow();
                 int endRow = node.getEndPoint().getRow();
+                String name = folds.getCaptureNameForId(capture.getIndex());
+                if (name.equals("fold.run") || name.equals("fold.lines") && startRow == endRow) {
+                    TSNode previous = node.getPrevSibling();
+                    if (run != null && previous != null && !previous.isNull() && previous.getEndByte() == runEnd) {
+                        run[1] = endRow;
+                    } else {
+                        run = new int[]{startRow, endRow};
+                        ranges.add(run);
+                    }
+                    runEnd = node.getEndByte();
+                    continue;
+                }
                 // A NODE THAT ENDS ON ITS OWN LINE IS NOT FOLDABLE, whatever the query says: there is
                 // nothing to hide, and an arrow beside it is an affordance that does nothing when clicked.
                 if (endRow <= startRow) continue;
                 ranges.add(new int[]{startRow, endRow});
             }
         }
+        ranges.removeIf(range -> range[1] <= range[0]);
         return ranges;
     }
 
@@ -391,6 +420,16 @@ public final class TreeSitterTokenizer
 
             while (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) < start) {
                 openEnds.remove(openEnds.size() - 1);
+            }
+            // `} else {` ends one block and starts the next: the first gives up that row
+            if (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) == start && end > start) {
+                openEnds.remove(openEnds.size() - 1);
+                for (int i = kept.size() - 1; i >= 0; i--) {
+                    if (kept.get(i)[1] != start) continue;
+                    kept.get(i)[1] = start - 1;
+                    if (kept.get(i)[1] <= kept.get(i)[0]) kept.remove(i);
+                    break;
+                }
             }
             // A REGION THAT ESCAPES ITS PARENT IS DROPPED, not clamped. Overlapping-but-not-nested ranges
             // are what a query produces when two patterns describe the same construct differently, and
@@ -490,19 +529,14 @@ public final class TreeSitterTokenizer
         List<SyntaxToken> tokens = new ArrayList<>();
         TSQueryMatch match = new TSQueryMatch();
         while (cursor.nextMatch(match)) {
-            if (!predicatesHold(match)) continue;
+            // The lifted conditions too: without them every identifier would be a constant.
+            if (!predicatesHold(match) || !Queries.filtersHold(match, patternFilters, captureNames, this::textOf)) continue;
             int patternIndex = match.getPatternIndex();
             for (TSQueryCapture capture : match.getCaptures()) {
                 int index = capture.getIndex();
                 String name = index >= 0 && index < captureNames.length ? captureNames[index] : null;
                 if (name == null || name.isEmpty()) continue;
                 TSNode node = capture.getNode();
-                // The lifted predicate, re-applied. Without it the SCREAMING_CASE test that separates a
-                // constant from an ordinary identifier would be gone entirely, and every identifier in
-                // the file would be captured as a constant.
-                Map<String, Pattern> guards = patternFilters.get(patternIndex);
-                Pattern filter = guards == null ? captureFilters.get(name) : guards.get(name);
-                if (filter != null && !filter.matcher(textOf(node)).find()) continue;
                 int start = offsets.toUtf16(node.getStartByte());
                 int end = offsets.toUtf16(node.getEndByte());
                 if (end > start) {
@@ -544,7 +578,7 @@ public final class TreeSitterTokenizer
         // AFTER the host's own tokens, so an injected range wins on the shared last-write-wins rule. The
         // host captures the whole <script> body as raw text; the injected language then says what is
         // actually in it, and that is the more specific answer.
-        appendInjected(sorted, startByte, endByte);
+        EmbeddedLanguages.append(blocks, sorted, from, to);
 
         // AND WHAT THE SCOPES SAY, LAST, so it wins over the blanket `@variable` a highlight query gives
         // every identifier. That is the whole point of the family: `count` the parameter and `count` the
@@ -701,49 +735,6 @@ public final class TreeSitterTokenizer
     private String[] localsCaptureNames;
 
     /**
-     * Runs each injected region through its own grammar and adds the result, rebased onto this document.
-     *
-     * <p><b>The injected text is tokenized standalone and its offsets shifted</b>, rather than parsed in
-     * place through tree-sitter's included-ranges API. Both are correct; this one is a great deal simpler,
-     * and the cost is re-parsing a region that is small by construction — a {@code <style>} or
-     * {@code <script>} body, not a document. Included ranges become worth it when a language injects
-     * hundreds of fragments (a templating language interleaving expressions with text), which none of the
-     * grammars here does.</p>
-     *
-     * <p>Bounded to the queried range for the same reason the host query is: an HTML file may hold several
-     * script blocks and only the visible one should be parsed.</p>
-     */
-    private void appendInjected(List<SyntaxToken> tokens, int startByte, int endByte) {
-        if (injectionQuery == null || tree == null) return;
-
-        TSQueryCursor injectionCursor = new TSQueryCursor();
-        injectionCursor.setByteRange(startByte, endByte);
-        injectionCursor.exec(injectionQuery, tree.getRootNode());
-
-        TSQueryMatch match = new TSQueryMatch();
-        while (injectionCursor.nextMatch(match)) {
-            String languageName = match.getMetadata() == null
-                    ? null : match.getMetadata().get("injection.language");
-            TreeSitterTokenizer child = languageName == null ? null : injected.get(languageName);
-            if (child == null) continue;
-
-            for (TSQueryCapture capture : match.getCaptures()) {
-                TSNode node = capture.getNode();
-                int from = offsets.toUtf16(node.getStartByte());
-                int to = offsets.toUtf16(node.getEndByte());
-                if (to <= from) continue;
-
-                String fragment = offsets.text().substring(from, to);
-                for (SyntaxToken token : child.tokenize(Rope.of(fragment), 0, fragment.length())) {
-                    // Rebased onto the host document. Without the shift every injected colour lands at the
-                    // top of the file, which reads as the injection working and the offsets being random.
-                    tokens.add(new SyntaxToken(from + token.start(), from + token.end(), token.name()));
-                }
-            }
-        }
-    }
-
-    /**
      * Whether a match's {@code #match?} / {@code #eq?} predicates hold.
      *
      * <h3>tree-sitter does not evaluate these, and that is not a gap in the binding</h3>
@@ -853,6 +844,7 @@ public final class TreeSitterTokenizer
             // `changed_ranges`. A null one is documented to report the whole document, which is the truth
             // here.
             tree = null;
+            blocks = List.of();
             stale = true;
             if (scheduler != null) scheduleReparse(after);
             return;
@@ -896,6 +888,7 @@ public final class TreeSitterTokenizer
                     applied += System.nanoTime() - t1;
                 }
             }
+            if (!blocks.isEmpty()) blocks = EmbeddedLanguages.edited(blocks, change);
             // TOTALS across the loop, each recorded as one step that ended now and lasted that long.
             long now = System.nanoTime();
             if (built > 0L) CgTrace.spanDone(UiTrace.FLOW, "ts.inputEditFor x" + change.changes().size(), now - built);
@@ -990,12 +983,14 @@ public final class TreeSitterTokenizer
 
     private void scheduleReparse(Rope document) {
         parsePending = true;
+        lastScheduled = document;
         // The ROPE is handed over, not its text. Flattening a 200KB document is a 200KB copy, and doing it
         // here would put one on the UI thread per keystroke -- the exact cost this method exists to move.
         // Safe because a Rope is persistent: applying a change returns a new one rather than mutating this
         // one, so the worker's snapshot cannot be edited underneath it. The tree, which is NOT persistent,
         // is copied instead.
         TSTree snapshot = tree == null ? null : tree.copy();
+        List<EmbeddedLanguages.Block> lastBlocks = blocks;
         scheduler.job(CgJobKey.of(this, "reparse"), CgJobLane.LATENCY, context -> {
             if (workerParser == null) {
                 workerParser = new TSParser();
@@ -1011,7 +1006,7 @@ public final class TreeSitterTokenizer
             // AND THE LOCALS PASS FOR THE SAME REASON, which is the larger of the two. @see #localsOnWorker
             // AND THE FOLD QUERY, third pass on the worker that owns this tree. @see #foldsOnWorker
             return new Parsed(parsed, parsedOffsets, localsOnWorker(parsed, parsedOffsets),
-                    foldsOnWorker(parsed));
+                    foldsOnWorker(parsed), blocksOf(parsed, parsedOffsets, lastBlocks));
         }).onDone(result -> {
             // CLEARED BEFORE THE NULL CHECK. A cancelled or failed job delivers null, and leaving the flag
             // set on that path would mean no parse is ever scheduled again -- a document uncoloured for
@@ -1036,10 +1031,14 @@ public final class TreeSitterTokenizer
             this.foldRanges = result.folds();
             this.offsets = result.offsets();
             this.stale = false;
+            int[] recoloured = EmbeddedLanguages.difference(this.blocks, result.blocks());
+            this.blocks = result.blocks();
             // Nothing about the DOCUMENT changed, so no existing signal would tell the view to re-query --
             // the highlighting would just stay one edit behind until something else happened to repaint.
             if (invalidationListener != null) {
                 announceChanged(replaced, result.tree(), result.offsets());
+                // The page's own tree has a script as one piece of text, so it sees no change inside one.
+                if (replaced != null && recoloured != null) invalidationListener.tokensChanged(recoloured[0], recoloured[1]);
             }
         }).submit();
     }
@@ -1105,7 +1104,20 @@ public final class TreeSitterTokenizer
     }
 
     /** A finished parse and the offset index over the text it describes — swapped in together. */
-    private record Parsed(TSTree tree, Utf8Offsets offsets, List<SyntaxToken> locals, List<int[]> folds) {
+    private record Parsed(TSTree tree, Utf8Offsets offsets, List<SyntaxToken> locals, List<int[]> folds,
+                          List<EmbeddedLanguages.Block> blocks) {
+    }
+
+    /** On the parsing thread. Losing an embedded language's colours never takes the page's with them. */
+    private List<EmbeddedLanguages.Block> blocksOf(TSTree parsed, Utf8Offsets parsedOffsets, List<EmbeddedLanguages.Block> last) {
+        EmbeddedLanguages languages = embedded;      // closing the file clears it from the editor's thread
+        if (languages == null) return List.of();
+        try {
+            return languages.read(parsed, parsedOffsets, last);
+        } catch (RuntimeException failed) {
+            CrystalGuiCore.LOGGER.warn("[syntax] a file's embedded languages keep no colours: {}", failed.toString());
+            return List.of();
+        }
     }
 
     /**
@@ -1231,6 +1243,7 @@ public final class TreeSitterTokenizer
         // replacing the index first would convert them against a document the tree had not seen yet.
         this.offsets = Utf8Offsets.of(text);
         this.stale = false;
+        this.blocks = blocksOf(tree, offsets, blocks);
     }
 
     /** Converts one change from UTF-16 offsets into the byte offsets and points tree-sitter wants. */
@@ -1329,12 +1342,12 @@ public final class TreeSitterTokenizer
         tree = null;
         offsets = Utf8Offsets.EMPTY;
         stale = true;
-        // The injected children are whole tokenizers, each with its own parser, query and cursor. Leaving
+        // The embedded languages are whole tokenizers, each with its own parser, query and cursor. Leaving
         // them would leak one set per embedded language per HTML document opened -- the same per-document
         // native leak close() was extended to fix, one level down.
-        for (TreeSitterTokenizer child : injected.values()) child.close();
-        injected.clear();
-        closeQuietly(injectionQuery);
+        if (embedded != null) embedded.close();
+        embedded = null;
+        blocks = List.of();
         closeQuietly(cursor);
         closeQuietly(query);
         closeQuietly(parser);

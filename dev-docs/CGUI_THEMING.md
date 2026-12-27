@@ -174,8 +174,8 @@ a boolean is a keyword's, so a scheme sets its palette, then only what differs. 
 `function`, `string`, `number`, `comment`) cover every tokenizer — specialised names like
 `function.builtin` fall back to their general form.
 
-CSS has colours of its own, `--syntax-selector*`, `--syntax-property-name` and `--syntax-value*`, as nearly every word of
-it is coloured and a palette made for Java shouts there. `schemes/base.css` has GitHub's, light and dark, so a scheme
+CSS has colours of its own, `--syntax-selector*`, `--syntax-property-name`, `--syntax-value*` and `--syntax-at-rule*`, as nearly
+every word of it is coloured and a palette made for Java shouts there. `schemes/base.css` has GitHub's, light and dark, so a scheme
 that sets none of them gets those.
 
 ## 5. Process rules (the anti-rot half)
@@ -378,7 +378,7 @@ Islands Dark's own colours.
 | `--editor-caret` | `#CED0D6` | islands-dark.css |
 | `--editor-current-line` | `#1F2024` | islands-dark.css |
 | `--editor-fg` | `#BCBEC4` | islands-dark.css |
-| `--editor-fold` | `#5A5D63` | islands-dark.css |
+| `--editor-fold` | `#6F737A` | islands-dark.css |
 | `--editor-fold-active` | `var(--editor-fg)` | schemes/base.css |
 | `--editor-fold-placeholder-bg` | `#2B2D30` | islands-dark.css |
 | `--editor-fold-placeholder-fg` | `#8A8E96` | islands-dark.css |
@@ -691,8 +691,11 @@ Islands Dark's own colours.
 | `--panel-header-icon` | `var(--fg-secondary)` | base.css |
 | `--panel-header-icon-hover` | `var(--fg)` | base.css |
 | `--panel-header-icon-hover-bg` | `var(--border-base)` | base.css |
+| `--panel-header-icon-selected-bg` | `var(--pressed-bg)` | base.css |
 | `--panel-header-sep` | `var(--surface-base)` | base.css |
 | `--panel-min-height` | `120px` | base.css |
+| `--picture-square-a` | `light-dark(#E6E6E6, #2B2D30)` | base.css |
+| `--picture-square-b` | `light-dark(#FFFFFF, #393B40)` | base.css |
 | `--pressed-bg` | `#35373B` | crystal-dark.css |
 | `--preview-close-hover-bg` | `var(--error)` | base.css |
 | `--preview-close-hover-fg` | `var(--fg-on-accent)` | base.css |
@@ -762,6 +765,7 @@ Islands Dark's own colours.
 | `--run-action-hover-bg` | `var(--hover-bg)` | base.css |
 | `--run-action-hover-fg` | `var(--fg)` | base.css |
 | `--run-boundary-fg` | `var(--accent)` | base.css |
+| `--run-gutter-fg` | `light-dark(#208A3C, #57965C)` | base.css |
 | `--run-input-fg` | `var(--success)` | base.css |
 | `--run-link-fg` | `var(--link)` | base.css |
 | `--run-live-fg` | `var(--success-icon)` | base.css |
@@ -875,8 +879,11 @@ Islands Dark's own colours.
 | `--switcher-close-hover-fg` | `var(--fg-on-accent)` | base.css |
 | `--switcher-fg` | `var(--fg)` | base.css |
 | `--switcher-selected-ring` | `var(--fg)` | base.css |
+| `--syntax-at-rule` | `light-dark(#CF222E, #FF7B72)` | schemes/base.css |
+| `--syntax-at-rule-operator` | `var(--syntax-property-name)` | schemes/base.css |
 | `--syntax-attribute` | `#B3AE60` | islands-dark.css |
 | `--syntax-attribute-style` | `normal` | schemes/base.css |
+| `--syntax-attribute-value` | `var(--syntax-value-color)` | schemes/base.css |
 | `--syntax-boolean` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-bracket` | `#6AAB73` | islands-dark.css |
 | `--syntax-bracket-weight` | `normal` | schemes/base.css |
@@ -910,7 +917,7 @@ Islands Dark's own colours.
 | `--syntax-keyword-operator` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-keyword-weight` | `normal` | schemes/base.css |
 | `--syntax-label` | `var(--syntax-keyword-control)` | schemes/base.css |
-| `--syntax-markup` | `var(--editor-fg)` | schemes/base.css |
+| `--syntax-markup` | `var(--syntax-tag-mark)` | schemes/base.css |
 | `--syntax-module` | `var(--editor-fg)` | schemes/base.css |
 | `--syntax-number` | `#2AACB8` | islands-dark.css |
 | `--syntax-operator` | `var(--editor-fg)` | schemes/base.css |
@@ -929,7 +936,11 @@ Islands Dark's own colours.
 | `--syntax-string` | `#6AAB73` | islands-dark.css |
 | `--syntax-string-escape` | `#CF8E6D` | islands-dark.css |
 | `--syntax-string-special` | `var(--syntax-string-escape)` | schemes/base.css |
-| `--syntax-tag` | `var(--syntax-keyword)` | schemes/base.css |
+| `--syntax-tag` | `var(--syntax-selector-tag)` | schemes/base.css |
+| `--syntax-tag-attribute` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-tag-declaration` | `var(--syntax-at-rule)` | schemes/base.css |
+| `--syntax-tag-entity` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-tag-mark` | `var(--syntax-selector-mark)` | schemes/base.css |
 | `--syntax-type` | `#BCBEC4` | islands-dark.css |
 | `--syntax-type-builtin` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-type-enum` | `var(--syntax-type)` | schemes/base.css |
@@ -941,8 +952,11 @@ Islands Dark's own colours.
 | `--syntax-unresolved` | `var(--syntax-error)` | schemes/base.css |
 | `--syntax-value` | `var(--syntax-selector-mark)` | schemes/base.css |
 | `--syntax-value-color` | `light-dark(#0A3069, #A5D6FF)` | schemes/base.css |
+| `--syntax-value-escape` | `var(--syntax-value-string)` | schemes/base.css |
 | `--syntax-value-function` | `light-dark(#6639BA, #D2A8FF)` | schemes/base.css |
+| `--syntax-value-important` | `var(--syntax-at-rule)` | schemes/base.css |
 | `--syntax-value-number` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-value-string` | `var(--syntax-value-color)` | schemes/base.css |
 | `--syntax-value-unit` | `var(--syntax-value)` | schemes/base.css |
 | `--syntax-value-variable` | `var(--syntax-value)` | schemes/base.css |
 | `--syntax-variable` | `#BCBEC4` | islands-dark.css |

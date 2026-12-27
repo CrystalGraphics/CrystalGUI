@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -87,6 +88,7 @@ import com.crystalgui.widget.texteditor.part.ColorSwatchesPart;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
+import com.crystalgui.widget.texteditor.part.GutterMarksPart;
 import com.crystalgui.widget.texteditor.part.EditorViewPart;
 import com.crystalgui.widget.texteditor.part.ErrorStripePart;
 import com.crystalgui.widget.texteditor.part.FoldingDecorationsPart;
@@ -110,6 +112,7 @@ import lombok.Getter;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.IntUnaryOperator;
 
@@ -241,6 +244,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** A square of the colour written after it. @see ColorSwatchesPart */
     public static final String COLOR_SWATCH_CLASS = "editor-color-swatch";
+    /** A button beside a row. @see GutterMark */
+    public static final String GUTTER_MARK_CLASS = "editor-gutter-mark";
     public static final String RULER_CLASS = "editor-ruler";
     public static final String GUTTER_EDGE_CLASS = "editor-gutter-edge";
 
@@ -265,17 +270,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public static final String FOLD_COLUMN_CLASS = "editor-fold-column";
     /** Added to a fold arrow whose region is closed, so the sheet can point it sideways. */
     public static final String FOLD_COLLAPSED_STATE = "collapsed";
+    /** On the editor while the pointer is over its gutter, which is when the fold arrows show. */
+    public static final String GUTTER_HOVERED_STATE = "gutter-hovered";
     /** The marker drawn after a collapsed region's header, standing in for the rows it hides. */
     public static final String FOLD_PLACEHOLDER_CLASS = "editor-fold-placeholder";
 
-    // The fold arrows used to be "-"/"+" here — the bundled fonts have no triangle glyph at all
-    // (Minecraft.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
-    // glyph draws a blank advance rather than falling back, so a triangle rendered as an invisible
-    // but still-clickable control). Real IntelliJ-style triangles now come from
-    // `overlay: shape("chevron-down"/"chevron-right")` in the built-in sheet's texteditor .editor-fold rules,
-    // toggled by FOLD_COLLAPSED_STATE exactly as before — no glyph constants needed any more.
-
-    /** {@code "..."} for the same reason — U+22EF and U+2026 are both absent from the bundled fonts. */
+    /** Three dots, as U+22EF and U+2026 are both absent from the bundled fonts. */
     public static final String FOLD_PLACEHOLDER_TEXT = "...";
 
     /** Rows kept realised beyond the viewport, so a scroll does not expose an unpainted band. */
@@ -650,13 +650,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private final QuickFixBulbPart quickFixBulbPart = new QuickFixBulbPart(this);
     private final DiffBandsPart diffBandsPart = new DiffBandsPart(this);
     private final DiffChevronPart diffChevronPart = new DiffChevronPart(this);
+    private final GutterMarksPart gutterMarksPart = new GutterMarksPart(this);
     /** Every part, in paint order, so the frame drives one list rather than a dozen named calls. */
     private final java.util.List<EditorViewPart> viewParts = java.util.List.of(
             // BEFORE the current-line band and the selection, so a diff band is the backmost of the
             // three. All three can be true of one row at once, and the one that answers "where am I"
             // must not be buried under the one that answers "what changed".
             diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, colorSwatchesPart, rulersPart,
-            foldingDecorationsPart,
+            foldingDecorationsPart, gutterMarksPart,
             zoomIndicatorPart, lineNumbersPart, currentLinePart, selectionsPart, squigglesPart, errorStripePart, inspectionWidgetPart,
             quickFixBulbPart, viewCursorsPart, diffChevronPart);
 
@@ -938,7 +939,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             reprojectAfterEdit(change);
             CgTrace.spanDone(UiTrace.FLOW, "reprojectAfterEdit", reprojected);
             piece = CgTrace.stamp(UiTrace.FLOW);
-            folds.markDirty();
+            folds.edited(change);
             CgTrace.spanDone(UiTrace.FLOW, "ed:folds.markDirty", piece);
             long rebound = CgTrace.stamp(UiTrace.FLOW);
             int[] touched = rowsTouchedBy(change, viewLinesBefore);
@@ -1620,6 +1621,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         events.getGroup(MouseEvent.Move.class).connect(event -> {
             rememberPointer(event.getPosition().x(), event.getPosition().y());
+            setState(GUTTER_HOVERED_STATE, gutterVisible && pointerX >= gutterLeft() - paddingLeft()
+                    && pointerX < gutterLeft() + gutterWidth);
             langFeatures.hover().pointerMoved();
             if (!selecting) return;
             extendDragTo(offsetAt(event.getPosition().x(), event.getPosition().y()));
@@ -1628,7 +1631,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // THE POINTER LEFT THE TEXT, which is not the same as it having left the popup -- the box sits
         // below the token, so reaching for it fires this immediately. The grace in the ticker is what
         // makes that survivable; hiding here would make the popup unreachable.
-        onMouseLeave.attachListener((el, event) -> langFeatures.hover().cancel(), false, false);
+        onMouseLeave.attachListener((el, event) -> {
+            langFeatures.hover().cancel();
+            setState(GUTTER_HOVERED_STATE, false);
+        }, false, false);
 
         events.getGroup(MouseEvent.Up.class).connect(event -> {
             selecting = false;
@@ -1917,13 +1923,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * needed — and iterating to a fixed point is exactly the oscillation this exists to stop. CSS
      * overflow resolution stops here for the same reason.</p>
      *
-     * <p>Reads the previous pass's {@code widestSeen}, which is the same bargain {@link #scrollWidth()}
+     * <p>Reads the previous pass's {@code widestSeen}, which is the same bargain {@link #measureWidestRealisedLine()}
      * already documents: a high-water mark that only grows between resets, stale by at most a frame.</p>
      */
     private void measureScrollbars() {
         float clientWidth = clientWidthOrZero();
         float clientHeight = clientHeightOrZero();
-        float contentWidth = scrollWidth();
+        float contentWidth = widestSeen;
         float barWidth = widthOf(verticalScroller());
         float barHeight = heightOf(horizontalScroller());
 
@@ -2069,8 +2075,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return horizontal ? scrollWidth() : scrollHeight();
     }
 
+    /** The widest line, <b>plus the strip the vertical scrollbar covers</b>, so a line's end scrolls clear of the bar. */
     private float scrollWidth() {
-        return textViewport == null ? 0f : widestSeen;
+        if (textViewport == null) return 0f;
+        // Wrapped lines already stop at the bar, and a mirrored editor has its bar on the left
+        return softWrap || gutterOnRight ? widestSeen : widestSeen + verticalBarThickness();
     }
 
     /**
@@ -4698,7 +4707,27 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private float measureGutter() {
         if (!gutterVisible) return 0f;
-        return gutterChevronWidth() + gutterNumberWidth() + gutterFoldWidth();
+        return gutterChevronWidth() + gutterNumberWidth() + gutterMarksWidth() + gutterFoldWidth();
+    }
+
+    /**
+     * Puts buttons beside rows, in a column between the numbers and the fold arrows. Null takes the column away.
+     *
+     * <pre>{@code
+     * editor.setGutterMarks(source -> List.of(new GutterMark(rowOf(source), "run", "Run Orrery.main()", this::run)));
+     * }</pre>
+     *
+     * @param marks asked again whenever the text changes, <b>off the frame thread</b>: it may only read the text it gets
+     */
+    public TextEditor setGutterMarks(@Nullable Function<String, List<GutterMark>> marks) {
+        gutterMarksPart.setSource(marks);
+        invalidateWindow();
+        return this;
+    }
+
+    /** The column {@link #setGutterMarks} asks for, or zero. */
+    public float gutterMarksWidth() {
+        return gutterVisible ? gutterMarksPart.width() : 0f;
     }
 
     /**
@@ -5104,6 +5133,20 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** A row as it is drawn: its tabs as spaces, and room before each colour for its swatch. */
     private CursorColumns.Line expandedRow(int row, String line) {
         return CursorColumns.expand(line, tabSize, colorSwatches.columnsOn(row), ColorSwatches.ROOM);
+    }
+
+    @Nullable
+    private HoverCards hoverCards;
+
+    /** What resting on some of the text shows instead of documentation; null for nothing. */
+    public void setHoverCards(@Nullable HoverCards cards) {
+        hoverCards = cards;
+    }
+
+    /** The card for the text at {@code offset}, or null where a name's documentation is what a hover shows. */
+    @Nullable
+    public HoverCards.Card hoverCardAt(int offset) {
+        return hoverCards == null ? null : hoverCards.at(buffer().document(), offset);
     }
 
     /**
@@ -5576,17 +5619,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (box != null) box.setTransform(Transform.translate(x, y));
     }
 
-    /** Width of the code area — the client box, less the gutter and whatever the vertical bar covers. */
+    /** Width of the code area: the client box less the gutter. The text runs under the vertical bar, which is see-through. */
     public float textViewportWidth() {
         // MIRRORED, the gutter is at the far end rather than behind the origin, so its width comes off
         // the far side instead of having already been skipped by textViewportLeft. Forgetting it lets the
         // text run underneath the numbers, which reads as the gutter being transparent.
-        // Mirrored, the bar is already behind textViewportLeft and the gutter is at the far end;
-        // unmirrored it is the other way round. Subtracting both in either case takes a bar's width
-        // out twice and leaves a strip of dead space down one side.
         float gutterInset = gutterOnRight ? gutterWidth : 0f;
-        float barInset = gutterOnRight ? 0f : verticalBarThickness();
-        return Math.max(0f, clientWidthOrZero() - textViewportLeft() - barInset - gutterInset);
+        return Math.max(0f, clientWidthOrZero() - textViewportLeft() - gutterInset);
     }
 
     /**
@@ -5608,11 +5647,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private void layOutTextViewport() {
         final float left = textViewportLeft();
         final float width = textViewportWidth();
-        final float height = viewportHeight();
+        // Not viewportHeight(): the text runs under the horizontal bar too
+        final float height = clientHeightOrZero();
         StyleGroup.defaultPipeline(textViewport().getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
                         .left(left).top(0f).width(width).height(height));
-        layOutMirroredGutter(height);
+        layOutMirroredGutter(viewportHeight());
     }
 
     /**
@@ -6054,7 +6094,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         float margin = Math.max(1f, spaceAdvance()) * HORIZONTAL_REVEAL_MARGIN;
         float left = finiteOrZero(scrollLeft());
-        float width = textViewportWidth();
+        // Clear of the bar, which the text runs under
+        float width = textViewportWidth() - (gutterOnRight ? 0f : verticalBarThickness());
         if (width <= 0f) return;
 
         float wanted = left;
@@ -6663,9 +6704,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return buffer.document().offsetToPoint(selections.primary().head()).row();
     }
 
-    /** What a collapsed region's chip reads. @see EditorFolding#placeholderTextFor */
-    public String placeholderTextFor(FoldingRegions.Region region) {
-        return folds.placeholderTextFor(region);
+    /** What a collapsed region's row ends in. @see EditorFolding#placeholderFor */
+    public EditorFolding.Placeholder placeholderFor(FoldingRegions.Region region) {
+        return folds.placeholderFor(region);
     }
 
     /**
@@ -6774,7 +6815,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /**
      * The display column a collapsed header stops painting at, or {@code -1}.
      *
-     * <p>A row that starts a collapsed region and ends in a bracket hands that bracket to the chip, which
+     * <p>A row that starts a collapsed region hands its end to the chip, such as its bracket, which
      * renders {@code {...}} as one control. <b>The row must then stop drawing it.</b> Leaving it and covering
      * it with the chip's background was the first attempt and it showed: rounded corners let the brace's
      * corners through, and the chip's own left padding put its brace a few pixels right of the real one, so
@@ -6789,8 +6830,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (!folds.isEnabled()) return -1;
         FoldingRegions.Region region = folds.model().getRegionStartingAt(row);
         if (region == null || !region.isCollapsed()) return -1;
-        int opener = FoldingDecorationsPart.trailingOpenerIndex(buffer.document().line(row));
-        return opener < 0 ? -1 : rowMetrics(row).line().displayIndexOf(opener);
+        return rowMetrics(row).line().displayIndexOf(folds.placeholderFor(region).from());
     }
 
     /**

@@ -151,9 +151,18 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             this.text = text;
             this.place = place;
             results = new InputCache<>(text, said -> {
+                Map<StyleProperty<?>, StyleValue<?>> out = new IdentityHashMap<>();
+                // As a Single's: each longhand waits for the element, where the shorthand takes the text at all
+                if (place != SourcePlace.INLINE && ViewportValue.uses(said)) {
+                    for (StyleProperty<?> longhand : shorthand.longhands()) {
+                        StyleValue<?> value = new ViewportValue<>(longhand, shorthand, said);
+                        if (value.compute() == null) return null;
+                        out.put(longhand, value);
+                    }
+                    return out;
+                }
                 List<StyleRule.Declaration> declared = new ArrayList<>();
                 boolean valid = shorthand.expand(declared, CssMath.fold(said), false);
-                Map<StyleProperty<?>, StyleValue<?>> out = new IdentityHashMap<>();
                 for (StyleRule.Declaration each : declared) {
                     valid &= each.value().compute() != null;
                     out.put(each.property(), each.value());

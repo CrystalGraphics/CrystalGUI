@@ -202,8 +202,10 @@ public final class HoverDocumentation {
         overWord(offset < 0 ? -1 : anchorFor(offset));
     }
 
-    /** A word start, else a problem's start, else -1 — the rule, with no geometry in front of it. */
+    /** A card's start, a word start, else a problem's start, else -1 — the rule, with no geometry in front of it. */
     private int anchorFor(int offset) {
+        HoverCards.Card card = editor.hoverCardAt(offset);
+        if (card != null) return card.from();
         int[] word = WordOperations.wordAt(editor.buffer().document(), offset, editor.wordClassifier());
         if (word != null && word[1] > word[0]) return word[0];
         return problemStartAt(offset);

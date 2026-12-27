@@ -46,6 +46,10 @@ public class SheetVariablesTest extends UiDocumentTestBase {
             + "e { color: var(--far); }\nf { color: var(--surface-overlay); }\ng { width: var(--missing); }\n"
             + "h { color: var(--missing, #00ffff); }\ni { color: var(--night); }";
 
+    private static final CgPath PAGE = CgPath.of(PROJECT, "ui/page.html");
+    private static final String PAGE_TEXT = "<style>\n:root { --own: #0000ff; }\na { color: var(--own); }\n</style>\n<p>hi</p>\n"
+            + "<STYLE media=\"screen\"><![CDATA[\n:root { --second: #00ffff; }\nb { color: var(--second); }\nc { color: var(--gold); }\n]]></STYLE>\n";
+
     private Workbench workbench;
     private WorkspaceClient workspace;
     private CgInMemoryTransport<Object>[] link;
@@ -57,7 +61,7 @@ public class SheetVariablesTest extends UiDocumentTestBase {
         CgProtocols.resetForTesting();
 
         InMemoryFileSystem files = new InMemoryFileSystem()
-                .seed(PROJECT + ":ui/panel.css", PANEL)
+                .seed(PROJECT + ":ui/panel.css", PANEL).seed(PROJECT + ":ui/page.html", PAGE_TEXT)
                 .seed(PROJECT + ":ui/colors.css", ":root { --gold: #ffcc00; --soft: rgb(from var(--gold) r g b / 50%); }")
                 .seed(PROJECT + ":other/colors.css", ":root { --gold: #0000ff; --far: #00ff00; }")
                 .seed(PROJECT + ":ui/night.css", "@theme night;\ntheme { --gold: #111111; --night: #222222; }");
@@ -110,9 +114,13 @@ public class SheetVariablesTest extends UiDocumentTestBase {
     }
 
     private TextEditor open() {
-        workbench.openFile(FILE);
+        return open(FILE);
+    }
+
+    private TextEditor open(CgPath file) {
+        workbench.openFile(file);
         for (int i = 0; i < 12; i++) frameAndPump();
-        TextEditor editor = workbench.editorFor(FILE);
+        TextEditor editor = workbench.editorFor(file);
         assertNotNull(editor);
         // No grammar here: what the CSS one says of a call
         editor.setTokenizer((document, from, to) -> {
@@ -136,6 +144,16 @@ public class SheetVariablesTest extends UiDocumentTestBase {
         assertEquals("a fallback", 0xFF00FFFF, colorOn(editor, 8, 0xFF00FFFF));
         assertEquals("nothing sets it", 0, editor.colorSwatches().on(7).size());
         assertEquals("a theme that isn't in force", 0, editor.colorSwatches().on(9).size());
+    }
+
+    /** A page has the variables of its own styles, then the project's sheets; no sheet has the page's. */
+    @Test
+    public void aPageSeesItsOwnStylesThenTheSheets() throws InterruptedException {
+        TextEditor page = open(PAGE);
+        assertEquals("its own", 0xFF0000FF, colorOn(page, 2, 0xFF0000FF));
+        assertEquals("its second style's", 0xFF00FFFF, colorOn(page, 7, 0xFF00FFFF));
+        assertEquals("a sheet's", 0xFFFFCC00, colorOn(page, 8, 0xFFFFCC00));
+        assertEquals("the sheet keeps its own", 0xFFFF0000, colorOn(open(), 1, 0xFFFF0000));
     }
 
     @Test

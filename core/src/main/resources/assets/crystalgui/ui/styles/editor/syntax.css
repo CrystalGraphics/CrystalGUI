@@ -203,7 +203,30 @@
 
 .syntax-text::highlight(tag) {
     color: var(--syntax-tag);
-    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(tag.mark) {
+    color: var(--syntax-tag-mark);
+}
+
+.syntax-text::highlight(tag.attribute) {
+    color: var(--syntax-tag-attribute);
+}
+
+.syntax-text::highlight(string.attribute) {
+    color: var(--syntax-attribute-value);
+}
+
+.syntax-text::highlight(string.attribute.color) {
+    color: var(--syntax-attribute-value);
+}
+
+.syntax-text::highlight(tag.entity) {
+    color: var(--syntax-tag-entity);
+}
+
+.syntax-text::highlight(tag.declaration) {
+    color: var(--syntax-tag-declaration);
 }
 
 .syntax-text::highlight(selector) {
@@ -238,12 +261,32 @@
     color: var(--syntax-value-color);
 }
 
+.syntax-text::highlight(string.value) {
+    color: var(--syntax-value-string);
+}
+
+.syntax-text::highlight(string.escape.value) {
+    color: var(--syntax-value-escape);
+}
+
 .syntax-text::highlight(value.unit) {
     color: var(--syntax-value-unit);
 }
 
 .syntax-text::highlight(value.function) {
     color: var(--syntax-value-function);
+}
+
+.syntax-text::highlight(value.important) {
+    color: var(--syntax-value-important);
+}
+
+.syntax-text::highlight(atrule) {
+    color: var(--syntax-at-rule);
+}
+
+.syntax-text::highlight(atrule.operator) {
+    color: var(--syntax-at-rule-operator);
 }
 
 .syntax-text::highlight(property.name) {

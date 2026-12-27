@@ -6,6 +6,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.language.engine.JavaEngine;
 import com.crystalgui.language.engine.ScriptClassLoader;
 import com.crystalgui.language.engine.bridge.ScriptCompiler;
+import com.crystalgui.language.java.JavaEntryPoint;
 import com.crystalgui.language.java.JavaLanguage;
 import com.crystalgui.language.java.classpath.HostClasspath;
 import com.crystalgui.language.map.InheritanceAwareRemapper;
@@ -31,6 +32,7 @@ import java.util.Set;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /**
  * Compile always, run explicitly, re-run replaces — the <b>Java</b> execution service.
@@ -160,6 +162,16 @@ public final class ScriptHost implements ScriptRuntime {
     @Override
     public List<ConsoleFilter> consoleFilters() {
         return List.of(new JavaStackFrameFilter());
+    }
+
+    @Override
+    public Function<String, List<Start>> starts() {
+        return source -> {
+            JavaEntryPoint found = JavaEntryPoint.in(source);
+            if (found == null) return List.of();
+            String title = "Run " + found.type() + ".main()";
+            return List.of(new Start(found.typeRow(), title), new Start(found.mainRow(), title));
+        };
     }
 
     // ── Compile ─────────────────────────────────────────────────────────────────────────────────

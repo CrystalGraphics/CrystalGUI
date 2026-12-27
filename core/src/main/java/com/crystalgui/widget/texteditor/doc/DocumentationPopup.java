@@ -747,6 +747,45 @@ public final class DocumentationPopup extends Popover {
         setProblem(problems, List.of());
     }
 
+    /** While it shows a {@link HoverCards} card, and nothing of its own. */
+    public static final String CARD_STATE = "card";
+
+    /** The card shown, or null. */
+    @Nullable
+    private UIElement card;
+
+    /** Shows {@code content} alone, under the line at a point in the window. */
+    public void showCardAt(UIDocument window, UIElement content, float x, float y, float lineHeight) {
+        this.shown = null;
+        fitsRoom(false);
+        setPreferredSide(AnchoredPlacement.Side.BOTTOM);
+        setOffset(0f);
+        clearUserSizing();
+        if (parent() == null) window.addOverlay(this, null);
+        showAt(x, y + lineHeight, null).clears(lineHeight);
+        setState(PROBLEM_ONLY_STATE, false);
+        setState(PACKAGE_STATE, false);
+        ownerRow.setDisplayed(false);
+        definition.setDisplayed(false);
+        bodyShown = false;
+        separator.setDisplayed(false);
+        body.setDisplayed(false);
+        footerRule.setDisplayed(false);
+        footerRow.setDisplayed(false);
+        setProblem(List.of(), List.of());
+        setState(CARD_STATE, true);
+        card = content;
+        append(content);
+    }
+
+    private void dropCard() {
+        if (card == null) return;
+        setState(CARD_STATE, false);
+        UIElement gone = card;
+        card = null;
+        gone.removeSelf();
+    }
+
     /**
      * The problem bands alone, opened <b>below a point in the text</b> rather than beside a stripe mark.
      *
@@ -945,6 +984,7 @@ public final class DocumentationPopup extends Popover {
     @Override
     public Popover showAt(float rootX, float rootY, @Nullable UIElement invoker) {
         unpin();
+        dropCard();
         return super.showAt(rootX, rootY, invoker);
     }
 
@@ -952,6 +992,7 @@ public final class DocumentationPopup extends Popover {
     @Override
     public Popover showFor(UIElement anchorElement, @Nullable UIElement invoker) {
         unpin();
+        dropCard();
         return super.showFor(anchorElement, invoker);
     }
 
@@ -989,6 +1030,7 @@ public final class DocumentationPopup extends Popover {
         // different symbol, at a different anchor -- open already pinned and already detached from its
         // anchor, which reads as the popup being stuck.
         unpin();
+        dropCard();
         return super.hide();
     }
 
@@ -1217,6 +1259,13 @@ public final class DocumentationPopup extends Popover {
     private int contentLength;
 
     private void sizeToContentLength() {
+        // A card is as large as itself: the sheet's width: auto, with nothing of this method's over it
+        if (card != null) {
+            if (chosenWidth < 0f) return;
+            chosenWidth = -1f;
+            StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.widthAuto());
+            return;
+        }
         Float floor = definiteLength(getStyle().getComputed(LayoutProperties.MIN_WIDTH));
         Float ceiling = definiteLength(getStyle().getComputed(LayoutProperties.MAX_WIDTH));
         // NOTHING TO INTERPOLATE BETWEEN, which is the ordinary state twice over: before the first

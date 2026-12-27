@@ -30,7 +30,6 @@ theme {
     --syntax-variable-builtin: var(--syntax-keyword);
     --syntax-type-builtin: var(--syntax-keyword);
     --syntax-type-qualifier: var(--syntax-keyword);
-    --syntax-tag: var(--syntax-keyword);
     --syntax-label: var(--syntax-keyword-control);
 
     /* Types */
@@ -61,7 +60,8 @@ theme {
     --syntax-constant-weight: normal;
 
     /* CSS, in GitHub's colours, light then dark: a selector's elements, its classes and ids, its states, a part's name,
-       and its # . : and ::; a property; a value's words, variables, colours, numbers, their units, and functions */
+       and its # . : and ::; a property; a value's words, variables, colours, quoted text and its escapes, numbers,
+       their units, functions and !important; an at-rule, and its `and`, `or` and `not` */
     --syntax-selector-tag: light-dark(#0550AE, #7EE787);
     --syntax-selector: light-dark(#0550AE, #79C0FF);
     --syntax-selector-pseudo: var(--syntax-selector);
@@ -71,9 +71,24 @@ theme {
     --syntax-value: var(--syntax-selector-mark);
     --syntax-value-variable: var(--syntax-value);
     --syntax-value-color: light-dark(#0A3069, #A5D6FF);
+    --syntax-value-string: var(--syntax-value-color);
+    --syntax-value-escape: var(--syntax-value-string);
     --syntax-value-number: var(--syntax-property-name);
     --syntax-value-unit: var(--syntax-value);
     --syntax-value-function: light-dark(#6639BA, #D2A8FF);
+    --syntax-value-important: var(--syntax-at-rule);
+    --syntax-at-rule: light-dark(#CF222E, #FF7B72);
+    --syntax-at-rule-operator: var(--syntax-property-name);
+
+    /* HTML, XML and SVG, in the same colours: a tag's name and its < = and >, the text between tags, an attribute and
+       its value, an entity such as &amp;, and a word such as DOCTYPE */
+    --syntax-tag: var(--syntax-selector-tag);
+    --syntax-tag-mark: var(--syntax-selector-mark);
+    --syntax-markup: var(--syntax-tag-mark);
+    --syntax-tag-attribute: var(--syntax-property-name);
+    --syntax-attribute-value: var(--syntax-value-color);
+    --syntax-tag-entity: var(--syntax-property-name);
+    --syntax-tag-declaration: var(--syntax-at-rule);
 
     /* Comments and documentation */
     --syntax-comment-style: normal;
@@ -93,7 +108,6 @@ theme {
     --syntax-attribute-style: normal;
     --syntax-module: var(--editor-fg);
     --syntax-embedded: var(--editor-fg);
-    --syntax-markup: var(--editor-fg);
     --syntax-unresolved: var(--syntax-error);
 
     /* The gutter and guides */

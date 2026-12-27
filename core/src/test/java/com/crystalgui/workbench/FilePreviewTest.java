@@ -1,0 +1,277 @@
+package com.crystalgui.workbench;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import com.crystalgraphics.image.codec.webp.CgWebpMux;
+import com.crystalgraphics.net.CgInMemoryTransport;
+import com.crystalgraphics.net.protocol.CgProtocolConnection;
+import com.crystalgraphics.net.protocol.CgProtocols;
+import com.crystalgraphics.serialization.CgPlainOps;
+import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.project.ProjectRegistry;
+import com.crystalgui.fs.project.WorkspaceProject;
+import com.crystalgui.fs.provider.InMemoryFileSystem;
+import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.WorkspaceActor;
+import com.crystalgui.fs.server.WorkspaceBinding;
+import com.crystalgui.fs.server.WorkspacePermission;
+import com.crystalgui.fs.server.WorkspaceService;
+import com.crystalgui.document.EditorInput;
+import com.crystalgui.fs.Resource;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.text.Change;
+import com.crystalgui.text.ChangeSet;
+import com.crystalgui.text.TextPoint;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
+import com.crystalgui.workbench.dock.DockGroup;
+import com.crystalgui.workbench.preview.PictureCanvas;
+import com.crystalgui.workbench.preview.PictureCommands;
+import com.crystalgui.workbench.preview.PicturePreview;
+import com.crystalgui.workbench.preview.PreviewLayout;
+import com.crystalgui.workbench.preview.PreviewSplit;
+
+/** An SVG opens beside its drawing, which follows the text and stays where the user puts it. */
+public class FilePreviewTest extends UiDocumentTestBase {
+
+    private static final String PROJECT = "scratch";
+    private static final CgPath ICON = CgPath.of(PROJECT, "icon.svg"), PLAIN = CgPath.of(PROJECT, "plain.txt"),
+            SHEET = CgPath.of(PROJECT, "styles/card.css"), FILM = CgPath.of(PROJECT, "film.webp");
+    private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\"/></svg>";
+
+    private Workbench workbench;
+    private CgInMemoryTransport<Object>[] link;
+    private CgProtocolConnection<Object> serverEnd;
+    private CgProtocolConnection<Object> clientEnd;
+
+    @Before
+    public void openWorkbench() {
+        CgProtocols.resetForTesting();
+        InMemoryFileSystem files = new InMemoryFileSystem().seed(ICON.toString(), SVG).seed(PLAIN.toString(), "one")
+                .seed(SHEET.toString(), "a { background: url(\"../icon.svg\"); }\nb { background: url(\"gone.svg\"); }");
+        files.write(FILM, film(), true, false);
+        WorkspaceService service = new WorkspaceService(
+                new ProjectRegistry().register(() -> List.of(new WorkspaceProject(PROJECT, "Scratch", Paths.get("/srv/scratch")))),
+                files, WorkspacePermission.ALLOW_ALL);
+        link = CgInMemoryTransport.pair();
+        serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
+        clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
+        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE).installOn(serverEnd);
+        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
+        root.append(workbench);
+        document.append(root);
+        document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
+    }
+
+    @After
+    public void closeWorkbench() {
+        workbench.dispose();
+        clientEnd.close("test over");
+        serverEnd.close("test over");
+        CgProtocols.resetForTesting();
+    }
+
+    private void frames(int count) {
+        for (int i = 0; i < count; i++) {
+            frame();
+            link[0].deliver();
+            link[1].deliver();
+            serverEnd.tick();
+            clientEnd.tick();
+        }
+    }
+
+    private void until(BooleanSupplier done) throws InterruptedException {
+        for (long end = System.nanoTime() + 20_000_000_000L; !done.getAsBoolean() && System.nanoTime() < end; ) {
+            frames(1);
+            Thread.sleep(2);
+        }
+        assertTrue(done.getAsBoolean());
+    }
+
+    private PreviewSplit open() throws InterruptedException {
+        workbench.openFile(ICON);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(ICON))).editor();
+        until(() -> canvas(split).pictureWidth() > 0f);
+        frames(3);
+        return split;
+    }
+
+    private static PictureCanvas canvas(PreviewSplit split) {
+        return ((PicturePreview) split.preview()).canvas();
+    }
+
+    private static void type(TextEditor editor, String was, String now) {
+        int at = editor.getText().indexOf(was);
+        editor.buffer().edit(ChangeSet.of(editor.buffer().length(), new Change(at, at + was.length(), now)));
+    }
+
+    @Test
+    public void theDrawingFollowsTheText() throws InterruptedException {
+        PreviewSplit split = open();
+        TextEditor editor = workbench.editorFor(ICON);
+        assertNotNull("the text is still the workbench's editor for the file", editor);
+        PicturePreview preview = (PicturePreview) split.preview();
+        assertEquals(64f, canvas(split).pictureWidth(), 0f);
+
+        type(editor, "0 0 64 64", "0 0 32 16");
+        until(() -> canvas(split).pictureWidth() == 32f);
+        assertEquals("", preview.problem());
+
+        type(editor, "</svg>", "</sv");
+        until(() -> !preview.problem().isEmpty());
+        assertEquals("the last drawing stays", 32f, canvas(split).pictureWidth(), 0f);
+        assertTrue(preview.problem(), preview.problem().startsWith("Line 1: "));
+
+        type(editor, "</sv", "</svg>");
+        until(() -> preview.problem().isEmpty());
+    }
+
+    @Test
+    public void theViewIsTheUsersOnceTheyMoveIt() throws InterruptedException {
+        PreviewSplit split = open();
+        PictureCanvas canvas = canvas(split);
+        assertEquals("a small picture starts about 128 pixels", 2f, canvas.getZoom(), 0f);
+        assertFalse(canvas.isFitted());
+
+        canvas.zoomIn();
+        canvas.panBy(40f, 0f);
+        float zoom = canvas.getZoom(), pan = canvas.getPanX();
+        type(workbench.editorFor(ICON), "0 0 64 64", "0 0 32 16");
+        until(() -> canvas.pictureWidth() == 32f);
+        frames(3);
+        assertEquals(zoom, canvas.getZoom(), 0f);
+        assertEquals(pan, canvas.getPanX(), 0f);
+
+        CgStateMap<Object> kept = new CgStateMap<>(CgPlainOps.INSTANCE);
+        split.writeViewState(kept);
+        Commands.process().run(PictureCommands.FIT, CommandContext.of(canvas));
+        assertTrue(canvas.isFitted());
+        assertEquals("it fills the canvas but for a margin", Math.min((canvas.box().width() - 16f) / 32f,
+                (canvas.box().height() - 16f) / 16f), canvas.getZoom(), 0.01f);
+        split.choose(PreviewLayout.PREVIEW);
+        frames(3);
+        assertEquals("and follows its size", Math.min((canvas.box().width() - 16f) / 32f,
+                (canvas.box().height() - 16f) / 16f), canvas.getZoom(), 0.01f);
+        split.choose(PreviewLayout.BOTH);
+        frames(3);
+        split.readViewState(kept);
+        frames(2);
+        assertEquals(zoom, canvas.getZoom(), 1e-4f);
+        assertEquals(pan, canvas.getPanX(), 0.01f);
+    }
+
+    @Test
+    public void theButtonsChooseWhatTheTabShows() throws InterruptedException {
+        PreviewSplit split = open();
+        DockGroup group = workbench.dock().activeGroup();
+        assertTrue(group.hasState(DockGroup.ACTIONS_STATE));
+        assertEquals(PreviewLayout.BOTH, split.layout());
+        assertNotNull(split.preview().view().box());
+
+        split.choose(PreviewLayout.TEXT);
+        frames(3);
+        assertSame(null, split.preview().view().box());
+        assertTrue("the text has the tab's width", workbench.editorFor(ICON).box().width() > group.box().width() - 6f);
+        split.choose(PreviewLayout.PREVIEW);
+        frames(3);
+        assertTrue("the preview has it", canvas(split).box().width() > group.box().width() - 6f);
+        assertEquals("the next one opens the same", PreviewLayout.PREVIEW, WorkbenchSettings.previewLayout(workbench));
+
+        workbench.openFileAt(ICON, new TextPoint(0, 5));
+        frames(3);
+        assertEquals("a place in the text brings the text back", PreviewLayout.BOTH, split.layout());
+
+        workbench.openFile(PLAIN);
+        frames(12);
+        assertFalse("a file with no preview has no buttons", workbench.dock().activeGroup().hasState(DockGroup.ACTIONS_STATE));
+    }
+
+    @Test
+    public void restingOnAPicturesAddressShowsIt() throws InterruptedException {
+        open();
+        workbench.openFile(SHEET);
+        frames(12);
+        TextEditor editor = workbench.editorFor(SHEET);
+        int address = editor.getText().indexOf("../icon"), inside = editor.getText().indexOf("icon.svg") + 6;
+        assertEquals("anywhere in it is the one address", address, editor.hoverCardAt(inside).from());
+        assertSame("a file that isn't there is none", null, editor.hoverCardAt(editor.getText().indexOf("gone")));
+        assertSame(null, editor.hoverCardAt(editor.getText().indexOf("background")));
+
+        editor.langFeatures().showDocumentationAt(address, () -> true);
+        until(() -> editor.documentationPopup() != null && editor.documentationPopup().hasState(DocumentationPopup.CARD_STATE));
+        frames(4);
+        assertEquals("64 enlarged as the preview enlarges it", 128f,
+                document.querySelector(".picture-card .picture-canvas-picture").box().width(), 0.01f);
+        assertTrue("the box is as wide as the picture", editor.documentationPopup().box().width() >= 128f);
+        editor.closeQuickDocumentation();
+        frames(2);
+        assertSame(null, document.querySelector(".picture-card"));
+    }
+
+    /** Ten frames of 100 ms. */
+    private static byte[] film() {
+        CgWebpMux mux = new CgWebpMux(8, 8);
+        byte[] canvas = new byte[8 * 8 * 4];
+        for (int f = 0; f < 10; f++) {
+            for (int p = 0; p < 8 * 8; p++) {
+                canvas[p * 4] = (byte) (f * 20);
+                canvas[p * 4 + 3] = -1;
+            }
+            mux.add(canvas, 100);
+        }
+        return mux.finish(0);
+    }
+
+    /** Its controls work from the file's own times, whichever size of it is decoded to be drawn. */
+    @Test
+    public void aMovingPictureStepsAndSeeks() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        PictureCanvas canvas = preview.canvas();
+        until(() -> canvas.image() != null && canvas.image().timeline() != null);
+        frames(3);
+        assertNotNull("its player is up", preview.view().querySelector(".picture-player").box());
+
+        CommandContext on = CommandContext.of(canvas);
+        Commands.process().run(PictureCommands.PLAY, on);
+        assertTrue(canvas.image().playback().paused());
+        canvas.image().playback().seek(0);
+        Commands.process().run(PictureCommands.NEXT_FRAME, on);
+        Commands.process().run(PictureCommands.NEXT_FRAME, on);
+        assertEquals(200, canvas.image().playback().positionMs());
+        for (int i = 0; i < 3; i++) Commands.process().run(PictureCommands.PREVIOUS_FRAME, on);
+        assertEquals("round to the last", 900, canvas.image().playback().positionMs());
+
+        Slider timeline = (Slider) preview.view().querySelector(".picture-player-timeline");
+        frames(1);
+        assertEquals(900f, timeline.getValue(), 0f);
+        timeline.setValue(450f);
+        assertEquals(450, canvas.image().playback().positionMs());
+        assertTrue("a place on it is held, not played from", canvas.image().playback().paused());
+        Commands.process().run(PictureCommands.RESTART, on);
+        assertFalse(canvas.image().playback().paused());
+    }
+}

@@ -87,6 +87,8 @@ dockgroup > tabview > .tab-panes {
 .panel-header-hide,
 .panel-header button:state(action),
 .panel-header-trailing button:state(action),
+.picture-toolbar button:state(action),
+.picture-player button:state(action),
 dockgroup .tab-strip-actions button:state(action) {
     width: 28px;
     height: 28px;
@@ -103,6 +105,11 @@ dockgroup .tab-strip-actions button:state(action) {
     &:hover {
         background: var(--panel-header-icon-hover-bg);
         color: var(--panel-header-icon-hover);
+    }
+
+    /* The choice in use, of what a tab shows and how */
+    &:state(selected) {
+        background: var(--panel-header-icon-selected-bg);
     }
 
     &:disabled {

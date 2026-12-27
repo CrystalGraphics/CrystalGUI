@@ -68,6 +68,9 @@ public class DockGroup extends UIElement {
     /** The whole group, so a theme can frame the active one. */
     public static final String ACTIVE_STATE = "active";
 
+    /** While the tab in front has buttons of its own at the end of the strip. @see EditorActionsContributor */
+    public static final String ACTIONS_STATE = "editor-actions";
+
     /** The drop preview. Covers the pane it would take. */
     public static final String OVERLAY_CLASS = "dock-drop-overlay";
 
@@ -118,7 +121,8 @@ public class DockGroup extends UIElement {
         ActionButton options = ActionButton.menu("Options", MenuId.EDITOR_GROUP_OPTIONS).icon("crystalgui:actions/more");
         options.setDropdownMark(false);
         options.context(this);
-        tabs.stripActions().append(options);
+        editorActions.addClass("dock-editor-actions");
+        tabs.stripActions().append(editorActions, options);
 
         // The overlay must NOT take the pointer: an overlay that is hittable ends the drag on top of
         // itself, and the drop reads as having done nothing. setHitTest(false) covers the whole subtree,
@@ -193,6 +197,7 @@ public class DockGroup extends UIElement {
             }
         });
 
+        onConnected(() -> document().scheduler().every(this, delta -> showEditorActions()));
         sync();
     }
 
@@ -330,6 +335,36 @@ public class DockGroup extends UIElement {
             // Restored rather than cleared, so a nested sync cannot re-open the door on the way out.
             syncing = wasSyncing;
         }
+    }
+
+    /** The end of the strip, before the {@code ⋮}: what the tab in front puts there. */
+    private final UIElement editorActions = new UIElement();
+    @Nullable
+    private EditorActionsContributor actionsOf;
+
+    /** Each frame, since a file's view arrives some frames after its tab. */
+    private void showEditorActions() {
+        Tab active = tabByPanel.get(leaf.activePanel());
+        EditorActionsContributor found = active == null ? null : contributorIn(active.content(), 0);
+        if (found == actionsOf) return;
+        actionsOf = found;
+        editorActions.removeAll();
+        if (found != null) for (ActionButton each : found.editorActions()) editorActions.append(each);
+        setState(ACTIONS_STATE, found != null);
+        // The buttons take room from the tabs
+        tabs.revealSelected();
+    }
+
+    /** Only as deep as what the dock itself puts around a panel: a host, and the column of its banners. */
+    @Nullable
+    private static EditorActionsContributor contributorIn(UIElement from, int depth) {
+        if (from instanceof EditorActionsContributor found) return found;
+        if (depth == 3) return null;
+        for (UIElement child : from.children()) {
+            EditorActionsContributor found = contributorIn(child, depth + 1);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private void rebuildStrip(List<DockPanelRef> wanted) {

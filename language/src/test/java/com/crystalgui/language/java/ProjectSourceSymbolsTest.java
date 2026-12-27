@@ -38,6 +38,15 @@ public class ProjectSourceSymbolsTest {
         return found == null ? null : found.kind();
     }
 
+    /** A class with a main has the run arrow, and keeps the marks it had. */
+    @Test
+    public void aClassWithAMainIsRunnable() {
+        SymbolInfo thing = declared("public final class Thing {\n  public static void main(String[] args) { }\n}\n");
+        assertTrue(thing.is(SymbolModifier.RUNNABLE));
+        assertTrue(thing.is(SymbolModifier.FINAL));
+        assertTrue(!declared("public class Thing { void main() { } }\n").is(SymbolModifier.RUNNABLE));
+    }
+
     // ── The kinds ───────────────────────────────────────────────────────────────────────────────
 
     @Test

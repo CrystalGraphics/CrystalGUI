@@ -1,8 +1,11 @@
 package com.crystalgui.text.fold;
 
+import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.Rope;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -51,7 +54,8 @@ public final class FoldingModel {
      * @return whether anything a viewer can see changed — the set of hidden rows
      */
     public boolean update(Rope document, FoldingRangeProvider provider, int tabSize) {
-        return install(provider.compute(document, tabSize));
+        FoldingRegions next = provider.compute(document, tabSize);
+        return next != null && install(next);
     }
 
     /**
@@ -136,6 +140,37 @@ public final class FoldingModel {
             lastCollapsedEnd = endLineNumber;
         }
         return hidden;
+    }
+
+    /**
+     * Moves every region with its text, so a folded block stays folded when lines above it come and go. Until the next
+     * {@link #install}, it is the best answer there is.
+     */
+    public void edited(Rope before, Rope after, ChangeSet change) {
+        if (regions.length() == 0 || before.lineCount() == after.lineCount()) return;
+        int[] starts = new int[regions.length()];
+        int[] ends = new int[regions.length()];
+        BitSet collapsed = new BitSet();
+        int kept = 0;
+        for (int i = 0; i < regions.length(); i++) {
+            if (regions.getEndLineNumber(i) >= before.lineCount()) continue;
+            // A row's last character, not its first: Enter at the start of a row moves that row down
+            int start = rowOf(before, after, change, regions.getStartLineNumber(i));
+            int end = rowOf(before, after, change, regions.getEndLineNumber(i));
+            if (end <= start || kept > 0 && start <= starts[kept - 1]) continue;
+            starts[kept] = start;
+            ends[kept] = end;
+            if (regions.isCollapsed(i)) collapsed.set(kept);
+            kept++;
+        }
+        FoldingRegions moved = new FoldingRegions(Arrays.copyOf(starts, kept), Arrays.copyOf(ends, kept));
+        for (int i = collapsed.nextSetBit(0); i >= 0; i = collapsed.nextSetBit(i + 1)) moved.setCollapsed(i, true);
+        regions = moved;
+    }
+
+    private static int rowOf(Rope before, Rope after, ChangeSet change, int row) {
+        int offset = before.lineStartOffset(row) + before.line(row).stripTrailing().length();
+        return after.offsetToPoint(Math.min(after.length(), change.mapPos(offset, -1))).row();
     }
 
     /** Whether any region is collapsed at all — the fast path for a document nobody has folded. */

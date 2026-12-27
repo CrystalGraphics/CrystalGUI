@@ -159,6 +159,8 @@ public class SymbolIcon extends UIElement {
     public static final String STATIC_MARK_PART = "static-mark";
     /** The {@code final} mark. See {@link #STATIC_MARK_PART}. */
     public static final String FINAL_MARK_PART = "final-mark";
+    /** The run arrow of a type a program can start from, in the top right. See {@link #STATIC_MARK_PART}. */
+    public static final String RUNNABLE_MARK_PART = "runnable-mark";
 
     /**
      * What a DIRECTORY is, as a class: {@code noderole-source-root}.
@@ -185,6 +187,7 @@ public class SymbolIcon extends UIElement {
     private final ShadowRoot shadow;
     private final UIElement staticMark = new UIElement();
     private final UIElement finalMark = new UIElement();
+    private final UIElement runnableMark = new UIElement();
     @Nullable
     private String kindState;
 
@@ -214,6 +217,10 @@ public class SymbolIcon extends UIElement {
         finalMark.setHitTest(false);
         shadow.append(finalMark);
 
+        runnableMark.set(Attribute.PART, RUNNABLE_MARK_PART);
+        runnableMark.setHitTest(false);
+        shadow.append(runnableMark);
+
         show(null, Collections.emptySet());
     }
 
@@ -224,6 +231,7 @@ public class SymbolIcon extends UIElement {
         setState(ABSTRACT_STATE, marks.contains(SymbolModifier.ABSTRACT));
         staticMark.setDisplayed(marks.contains(SymbolModifier.STATIC));
         finalMark.setDisplayed(marks.contains(SymbolModifier.FINAL));
+        runnableMark.setDisplayed(marks.contains(SymbolModifier.RUNNABLE));
         return this;
     }
 
@@ -242,6 +250,7 @@ public class SymbolIcon extends UIElement {
         setState(ABSTRACT_STATE, false);
         staticMark.setDisplayed(false);
         finalMark.setDisplayed(false);
+        runnableMark.setDisplayed(false);
         return this;
     }
 

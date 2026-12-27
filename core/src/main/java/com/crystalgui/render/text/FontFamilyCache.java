@@ -116,6 +116,21 @@ public final class FontFamilyCache {
     }
 
     /**
+     * Whether a web font that some text has asked for is still on its way, a {@code data:} one included. Until it lands,
+     * that text is drawn in its fallback. A font that can't be loaded stops counting.
+     *
+     * <pre>{@code
+     * document.frame(delta, 800, 600);                  // text asks for its fonts
+     * if (!FontFamilyCache.webFontsPending()) capture();
+     * }</pre>
+     *
+     * <p>A font that has just landed is in the next frame's text, so draw one more before a picture is taken.</p>
+     */
+    public static boolean webFontsPending() {
+        return held || WebFonts.pending();
+    }
+
+    /**
      * Whether text in {@code stack} is drawn invisible now: a {@code font-display: block} face of it is still on its
      * way and its first three seconds have not passed. The text keeps its room, in the fallback.
      */

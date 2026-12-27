@@ -17,8 +17,9 @@ import java.util.Map;
  * leaves room before.
  *
  * <p>Read from what the grammar calls a colour, {@code value.color}, a colour's name among the other words, and a call
- * such as {@code rgb(...)} or {@code var(...)}, so any language whose highlight query uses those names has them. Kept apart from the row's
- * tokens because an edit drops the token being typed: a swatch has to stay put through that, or the text would jump
+ * such as {@code rgb(...)} or {@code var(...)}, and the value of a markup attribute that holds one,
+ * {@code string.attribute.color}, so any language whose highlight query uses those names has them. Kept apart from the
+ * row's tokens because an edit drops the token being typed: a swatch has to stay put through that, or the text would jump
  * with every key.</p>
  */
 public final class ColorSwatches {
@@ -30,7 +31,8 @@ public final class ColorSwatches {
     public record Swatch(int column, int argb) {
     }
 
-    private static final String LITERAL = "value.color", WORD = "value", FUNCTION = "value.function";
+    private static final String LITERAL = "value.color", WORD = "value", FUNCTION = "value.function",
+            ATTRIBUTE = "string.attribute.color";
 
     private final Map<Integer, List<Swatch>> rows = new HashMap<>();
 
@@ -59,19 +61,30 @@ public final class ColorSwatches {
         List<Swatch> found = null;
         for (SyntaxToken token : tokens) {
             int end = Math.min(token.end(), line.length());
-            if (token.start() >= end) continue;
+            int start = token.start();
+            if (start >= end) continue;
+            if (token.name().equals(ATTRIBUTE)) {
+                // Some grammars count the quotes in; the square goes inside them
+                if (isQuote(line.charAt(start))) start++;
+                if (end > start && isQuote(line.charAt(end - 1))) end--;
+            }
             Integer argb = switch (token.name()) {
-                case LITERAL, WORD -> ColorValue.parseCssColor(line.substring(token.start(), end));
-                case FUNCTION -> call(line, token.start(), end);
+                case LITERAL, WORD -> ColorValue.parseCssColor(line.substring(start, end));
+                case ATTRIBUTE -> colorOf(line.substring(start, end));
+                case FUNCTION -> call(line, start, end);
                 default -> null;
             };
             if (argb == null) continue;
             if (found == null) found = new ArrayList<>();
-            found.add(new Swatch(token.start(), argb));
+            found.add(new Swatch(start, argb));
         }
         if (found == null) return rows.remove(row) != null;
         found.sort((a, b) -> Integer.compare(a.column(), b.column()));
         return !found.equals(rows.put(row, found));
+    }
+
+    private static boolean isQuote(char c) {
+        return c == '"' || c == '\'';
     }
 
     /** {@code rgb(...)}, up to the bracket that closes it on this line. */

@@ -60,19 +60,18 @@
   (at_keyword)
   (to)
   (from)
-  (important)
-] @keyword
+] @atrule
 
 [
   "and"
   "or"
   "not"
   "only"
-] @keyword.operator
+] @atrule.operator
 
 (keyword_query) @value
 
-(keyframes_name) @selector
+(keyframes_name) @value.variable
 
 (namespace_name) @module
 
@@ -106,7 +105,7 @@
 (pseudo_element_selector
   (arguments (tag_name) @selector.part))
 
-(attribute_name) @attribute
+(attribute_name) @tag.attribute
 
 ; Declarations
 
@@ -117,17 +116,19 @@
 
 (function_name) @value.function
 
+(important) @value.important
+
 (plain_value) @value
 
 (attribute_selector
-  (plain_value) @string)
+  (plain_value) @string.value)
 
 ((plain_value) @value.variable
   (#match? @value.variable "^--"))
 
-(string_value) @string
+(string_value) @string.value
 
-(escape_sequence) @string.escape
+(escape_sequence) @string.escape.value
 
 (color_value) @value.color
 

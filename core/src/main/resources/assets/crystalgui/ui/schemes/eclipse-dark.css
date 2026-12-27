@@ -75,7 +75,6 @@ theme {
     --syntax-bracket-weight: bold;
     --syntax-attribute-style: italic;
     --syntax-module: #1290C3;
-    --syntax-markup: #1E789B;
 
     /* The gutter and guides */
     --editor-line-number: #6B6B6B;
@@ -84,7 +83,7 @@ theme {
     --editor-whitespace: #5C5C5C;
 
     /* Folded code */
-    --editor-fold: #6B6B6B;
+    --editor-fold: #6F737A;
     --editor-fold-placeholder-bg: #3C3C3C;
     --editor-fold-placeholder-fg: #8A8E96;
     --editor-fold-placeholder-hover-bg: #4A4A4A;

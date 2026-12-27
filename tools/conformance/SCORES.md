@@ -15,8 +15,8 @@ web-platform-tests `0a65532a3871`.
 | movement | 53,980 | 53,980 | 100.0% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
-| pictures-smil | 68 | 74 | 91.8% | 6: holds more than SVG; 24: needs JavaScript |
-| pictures-svg | 570 | 753 | 75.6% | 86: animated, scored with the animations; 220: holds more than SVG; 1076: needs JavaScript |
+| pictures-smil | 73 | 74 | 98.6% | 6: holds more than SVG; 24: needs JavaScript |
+| pictures-svg | 634 | 753 | 84.1% | 86: animated, scored with the animations; 220: holds more than SVG; 1076: needs JavaScript |
 | reading | 29,342 (8 of them extras of ours) | 29,342 | 100.0% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
 | text-bidi-java8 | 582,553 | 582,553 | 100.0% |  |

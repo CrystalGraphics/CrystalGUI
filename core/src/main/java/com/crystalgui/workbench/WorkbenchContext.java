@@ -1,5 +1,7 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.workbench.preview.FilePreview;
+import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.core.settings.SettingsScope;
 import com.crystalgui.workbench.explorer.WorkspaceTreeSource;
 import com.crystalgui.core.signal.Signal;
@@ -11,6 +13,7 @@ import com.crystalgui.workbench.dock.drag.DockPlacement;
 import java.nio.file.Path;
 import com.crystalgui.core.notify.StatusBar;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
@@ -101,6 +104,9 @@ public interface WorkbenchContext extends SettingsScope {
     /** Every kind of document the process can open: contribute one with {@link #owner()}. @see #contribute */
     DocumentKinds kinds();
 
+    /** What files look like beside their text: contribute one with {@link #owner()}. @see FilePreview */
+    FilePreviews previews();
+
     /** What <b>New ▸</b> can make — where a contributor offers its own document, with {@link #owner()}. */
     NewDocumentKinds newDocuments();
 
@@ -171,6 +177,16 @@ public interface WorkbenchContext extends SettingsScope {
     /** The text editor showing {@code path}, if one is open. */
     @Nullable
     TextEditor editorFor(CgPath path);
+
+    /**
+     * Calls {@code then} with every text editor on a file: those there are, then each one made later. A file in two
+     * panes has two.
+     *
+     * <pre>{@code
+     * lifetime.add(workbench.eachTextEditor((editor, file) -> editor.setGutterMarks(marksFor(file))));
+     * }</pre>
+     */
+    Disposable eachTextEditor(BiConsumer<TextEditor, Resource> then);
 
     /** The document open for {@code path}, if any. */
     @Nullable

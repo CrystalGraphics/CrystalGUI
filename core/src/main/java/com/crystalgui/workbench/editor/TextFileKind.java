@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.workbench.preview.PictureHover;
+import com.crystalgui.workbench.preview.PreviewSplit;
+import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.BytesDocumentModel;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.document.TextDocumentModel;
@@ -68,7 +71,9 @@ public final class TextFileKind {
                     // NOT A TEXT EDITOR FOR SOMETHING THAT IS NOT TEXT. A viewer says what the file is
                     // and offers no way to write nonsense back; VS Code's binary editor and IntelliJ's
                     // "file is not displayable" occupy the same slot.
+                    DocumentEditor preview = workbench.previews().open(document);
                     if (document.model() instanceof BytesDocumentModel binary) {
+                        if (preview != null) return preview;
                         return new BinaryFileView(document.resource(), binary);
                     }
                     TextDocumentModel model = (TextDocumentModel) document.model();
@@ -81,6 +86,7 @@ public final class TextFileKind {
                     created.setTokenizer(model.tokenizer());
                     created.setLanguageServices(model.services());
                     workbench.sheetVariables.follow(created, document.resource());
+                    created.setHoverCards(new PictureHover(workbench, document.resource()));
                     // WRITABLE ONLY IF THE RESOURCE IS. A decompiled class is read-only because its
                     // provider says so, and asking the workbench.workspace is what lets one kind serve both.
                     if (workbench.workspace.isReadOnly(document.resource())) {
@@ -92,9 +98,8 @@ public final class TextFileKind {
                     // indentation -- and asking it costs no second parse, which a separate provider
                     // would. The indentation provider stays the default and answers for every language
                     // with no grammar behind it, which is most of them.
-                    if (model.tokenizer() instanceof FoldingRangeProvider folding) {
-                        created.setFoldingProvider(folding);
-                    }
+                    FoldingRangeProvider folding = model.tokenizer() == null ? null : model.tokenizer().as(FoldingRangeProvider.class);
+                    if (folding != null) created.setFoldingProvider(folding);
                     // AND IF IT CAN SAY HOW DEEP A LINE IS, Enter asks it rather than reading the last
                     // character of the line -- which is right for a brace language and silently wrong for
                     // a `case` arm, a wrapped expression, or a nested CSS rule.
@@ -111,7 +116,10 @@ public final class TextFileKind {
                     // was last changed and to no others -- which reads as the setting working
                     // intermittently.
                     WorkbenchSettings.applyTo(workbench, created);
-                    return new TextEditorView(created);
+                    workbench.textEditorMade(created, document.resource());
+                    TextEditorView text = new TextEditorView(created);
+                    return preview == null ? text : new PreviewSplit(text, preview, WorkbenchSettings.previewLayout(workbench),
+                            chosen -> WorkbenchSettings.keepPreviewLayout(workbench, chosen));
                 });
     }
 }

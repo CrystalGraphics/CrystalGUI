@@ -1,11 +1,12 @@
 /* Text editor: the code editor's page, its gutter, and what it draws over the text.
  *
- *   texteditor                      :state(gutter-right)
+ *   texteditor                      :state(gutter-right), :state(gutter-hovered)
  *     .editor-gutter                the strip of line numbers
  *       .editor-line-number
  *     .editor-gutter-edge           the line between it and the text
  *     .editor-fold-column
  *       .editor-fold                the arrow beside a block, :state(collapsed)
+ *       .editor-gutter-mark         a button beside a row, :state(run)
  *     .editor-viewport              what shows of the text
  *       .editor-current-line
  *       .editor-ruler
@@ -158,12 +159,26 @@ texteditor {
         z-index: 7;
     }
 
+    .editor-gutter-mark {
+        cursor: pointer;
+
+        &:state(run) {
+            overlay: icon("crystalgui:actions/play");
+            color: var(--run-gutter-fg);
+        }
+    }
+
     .editor-fold {
         z-index: 5;
         justify-content: center;
         align-items: center;
-        overlay: shape("chevron-down");
+        overlay: icon("crystalgui:actions/fold");
+        /* Of the row's height, and clear of the run arrow: the arrow takes a press anywhere in its column */
+        overlay-size: auto 84%;
+        overlay-position: 0% 50%;
         color: var(--editor-fold);
+        opacity: 0;
+        transition: opacity var(--motion-fade-fast);
         cursor: pointer;
 
         &:hover {
@@ -171,9 +186,14 @@ texteditor {
         }
 
         &:state(collapsed) {
-            overlay: shape("chevron-right");
-            color: var(--editor-fold-active);
+            overlay: icon("crystalgui:actions/unfold");
         }
+    }
+
+    /* As in IntelliJ, a folded block's arrow is always there */
+    &:state(gutter-hovered) .editor-fold,
+    .editor-fold:state(collapsed) {
+        opacity: 1;
     }
 
     .editor-fold-placeholder {

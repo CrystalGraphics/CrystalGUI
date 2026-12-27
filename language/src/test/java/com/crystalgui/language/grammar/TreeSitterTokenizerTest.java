@@ -504,6 +504,55 @@ public class TreeSitterTokenizerTest {
         scheduler.drain();
     }
 
+    /**
+     * An open page's style and scripts are coloured when its first parse lands, each from its own text, and follow an edit
+     * before them and one inside them.
+     */
+    @Test
+    public void anOpenPageColoursItsStyleAndEveryScript() {
+        List<Runnable> pending = new ArrayList<>();
+        JobScheduler scheduler = new JobScheduler(pending::add, () -> 0L);
+        TreeSitterTokenizer tokenizer;
+        try {
+            tokenizer = Grammar.HTML.newTokenizer(scheduler);
+        } catch (Throwable nativeUnavailable) {
+            Assume.assumeNoException(nativeUnavailable);
+            return;
+        }
+        List<int[]> asked = new ArrayList<>();
+        tokenizer.setInvalidationListener((from, to) -> asked.add(new int[] {from, to}));
+        String page = "<p>hi</p>\n<style>.sky { top: 0; }</style>\n<script>const a = 1;</script>\n<script>return 'later';</script>\n";
+        Rope document = Rope.of(page);
+        tokenizer.tokenize(document, 0, page.length());
+        settle(scheduler, pending);
+        List<SyntaxToken> tokens = tokenizer.tokenize(document, 0, page.length());
+        assertTrue(textsCaptured(page, tokens, "property.name").contains("top"));
+        assertEquals(Set.of("const", "return"), new HashSet<>(textsCaptured(page, tokens, "keyword")));
+        assertTrue(textsCaptured(page, tokens, "string").contains("'later'"));
+
+        // Before them: every block moves with its text straight away.
+        ChangeSet above = ChangeSet.of(page.length(), Change.insert(3, "oh "));
+        document = above.apply(document);
+        page = document.toString();
+        tokenizer.edited(document, above);
+        assertTrue(textsCaptured(page, tokenizer.tokenize(document, 0, page.length()), "property.name").contains("top"));
+        settle(scheduler, pending);
+
+        // Inside one: the page's own tree is no different, so the script has to ask for itself.
+        asked.clear();
+        int at = page.indexOf("const");
+        ChangeSet inside = ChangeSet.of(page.length(), new Change(at, at + 5, "return"));
+        document = inside.apply(document);
+        page = document.toString();
+        tokenizer.edited(document, inside);
+        settle(scheduler, pending);
+        int seen = at;
+        assertTrue("the script is asked for again", asked.stream().anyMatch(range -> range[0] <= seen && range[1] >= seen + 6));
+        assertEquals(Set.of("return"), new HashSet<>(textsCaptured(page, tokenizer.tokenize(document, 0, page.length()), "keyword")));
+        tokenizer.close();
+        scheduler.dispose();
+    }
+
     /** Closing twice must be safe — the tree is dropped on close and a second call must not chase it. */
     @Test
     public void closingIsIdempotent() {

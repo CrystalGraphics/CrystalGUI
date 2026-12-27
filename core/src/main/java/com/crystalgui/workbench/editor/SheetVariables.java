@@ -22,20 +22,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * What each open stylesheet's CSS variables are, for its editor to show the colours of.
+ * What the CSS variables of each open stylesheet, HTML page and SVG are, for its editor to show the colours of.
  *
  * <p>The nearest definition wins: the sheet's own, then those the project's other sheets set on {@code :root}, one in
  * the same folder before one further off, then the player's theme. Unsaved text counts. A variable only set on some
  * other element is a guess, its first value, and only where nothing else defines it: a sheet alone doesn't say what is
- * inside what.</p>
+ * inside what. A page's own are the ones in its {@code <style>}, and no other file sees those.</p>
  */
 public final class SheetVariables {
 
     /** The other sheets read for one, the nearest first: a project of thousands is not all read for a few squares. */
     private static final int MOST_SHEETS = 200;
     private static final long DEBOUNCE_MILLIS = 150;
+    private static final Pattern STYLE = Pattern.compile("<style\\b[^>]*>(.*?)</style", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
 
     /** What one sheet sets, as written. */
     private record Definitions(boolean theme, Map<String, String> root, Map<String, String> elsewhere) {
@@ -72,7 +75,7 @@ public final class SheetVariables {
     private ThemeSet themes;
     private List<CgPath> files;
     private List<CgPath> sheets = List.of();
-    /** The open sheets' text at the last job. */
+    /** The open sheets' and pages' text at the last job. */
     private Map<CgPath, String> open = Map.of();
 
     public SheetVariables(Workbench workbench, ProjectIndex index) {
@@ -83,7 +86,7 @@ public final class SheetVariables {
     /** Keeps {@code editor} told of the variables {@code resource} sees, for as long as it is on the screen. */
     public void follow(TextEditor editor, Resource resource) {
         CgPath path = resource.asPath();
-        if (path == null || !isSheet(path)) return;
+        if (path == null || !hasRules(path)) return;
         editor.whileConnected(() -> {
             editor.setVariables(tables.get(path));
             return changed.connect(() -> editor.setVariables(tables.get(path)));
@@ -99,7 +102,7 @@ public final class SheetVariables {
     /** A file was written, by this client or anything else: what was read of it is out of date. */
     public void fileChanged(CgPath path) {
         index.invalidate(path);
-        if (isSheet(path)) moved = sheetMoved = true;
+        if (hasRules(path)) moved = sheetMoved = true;
     }
 
     /** Once a frame. */
@@ -118,7 +121,7 @@ public final class SheetVariables {
         }
         Map<CgPath, String> opened = new HashMap<>();
         workbench.bufferSnapshot.forEach((path, text) -> {
-            if (isSheet(path)) opened.put(path, text);
+            if (hasRules(path)) opened.put(path, text);
         });
         sheetsMoved |= !opened.equals(open);
         open = opened;
@@ -155,6 +158,21 @@ public final class SheetVariables {
 
     private static boolean isSheet(CgPath path) {
         return "css".equalsIgnoreCase(path.extension());
+    }
+
+    private static boolean isPage(CgPath path) {
+        return "html".equalsIgnoreCase(path.extension()) || "htm".equalsIgnoreCase(path.extension())
+                || "svg".equalsIgnoreCase(path.extension());
+    }
+
+    private static boolean hasRules(CgPath path) {
+        return isSheet(path) || isPage(path);
+    }
+
+    private static String stylesOf(String page) {
+        StringBuilder styles = new StringBuilder();
+        for (Matcher each = STYLE.matcher(page); each.find(); ) styles.append(each.group(1).replace("<![CDATA[", "").replace("]]>", "")).append('\n');
+        return styles.toString();
     }
 
     private Inputs inputsOf(CgPath own, List<CgPath> sheets, ResolvedTheme theme, boolean[] missing) {
@@ -209,7 +227,7 @@ public final class SheetVariables {
         }
         Sheet known = read.get(path);
         if (known != null && known.text().equals(text)) return known.definitions();
-        Definitions now = read(text);
+        Definitions now = read(isPage(path) ? stylesOf(text) : text);
         // The ones it had, where the edit was to something else: comparing what a table is made from is then quick
         if (known != null && known.definitions().equals(now)) now = known.definitions();
         read.put(path, new Sheet(text, now));

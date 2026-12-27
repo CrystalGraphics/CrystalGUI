@@ -100,11 +100,6 @@ final class SvgPage implements Page {
 
     /** Its {@code data:} pictures decode on a worker. */
     @Override
-    public long patienceNanos() {
-        return pictures.isEmpty() ? Page.super.patienceNanos() : 60_000_000_000L;
-    }
-
-    @Override
     public boolean ready() {
         return pictures.stream().allMatch(image -> image.ready() || image.error() != null);
     }

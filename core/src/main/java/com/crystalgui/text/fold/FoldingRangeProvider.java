@@ -2,6 +2,8 @@ package com.crystalgui.text.fold;
 
 import com.crystalgui.text.Rope;
 
+import javax.annotation.Nullable;
+
 /**
  * Where foldable regions come from.
  *
@@ -25,7 +27,10 @@ public interface FoldingRangeProvider {
 
     /**
      * @param tabSize columns a tab advances — folding is indentation-sensitive, so this is not cosmetic
+     *
+     * @return null while the answer is being worked out: what was there stays, and it is asked again next frame
      */
+    @Nullable
     FoldingRegions compute(Rope document, int tabSize);
 
     /**

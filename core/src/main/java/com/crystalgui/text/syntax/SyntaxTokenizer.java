@@ -3,6 +3,7 @@ package com.crystalgui.text.syntax;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.Rope;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -121,5 +122,19 @@ public interface SyntaxTokenizer {
 
     /** Releases anything native. Called when the editor goes away; a no-op for pure-Java tokenizers. */
     default void close() {
+    }
+
+    /**
+     * This tokenizer as something else it can do, such as finding folds, or null.
+     *
+     * <pre>{@code
+     * FoldingRangeProvider folds = tokenizer.as(FoldingRangeProvider.class);
+     * }</pre>
+     *
+     * <p>Never {@code instanceof}: one tokenizer wraps another, and the wrapper answers for what it holds.</p>
+     */
+    @Nullable
+    default <T> T as(Class<T> ability) {
+        return ability.isInstance(this) ? ability.cast(this) : null;
     }
 }
