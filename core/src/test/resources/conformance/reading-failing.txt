@@ -141,8 +141,6 @@ css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint( mypaint
 css/css-position/inheritance.html
   position isn't inherited
-css/css-scrollbars/scrollbar-color-parsing.html
-  takes scrollbar-color: currentcolor currentcolor
 css/css-sizing/inheritance-001.html
   box-sizing isn't inherited
   min-height isn't inherited
