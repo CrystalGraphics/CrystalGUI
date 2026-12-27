@@ -135,7 +135,7 @@ css = """
     width: 360px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
 .card { display: flex; flex-direction: column;
     width: 330px; height: 200px; justify-content: center; background: #475569; }
-.ranks { display: flex; flex-direction: column; gap: 4px; }
+.ranks { box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; }
 text { color: #f8fafc; font-size: 22px; }
 .ranks > *::marker { color: #ffd257; font-weight: bold; }
 

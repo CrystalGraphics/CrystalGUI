@@ -42,7 +42,7 @@ css = '''
 .uses { display: flex; flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
 .use { display: flex; flex-direction: column;
     width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
-.fade { transition: opacity 0.25s 0.45s; }
+.fade { box-sizing: border-box; transition: opacity 0.25s 0.45s; }
 .uses:hover .fade { opacity: 0; }
 .come { opacity: 0; transition: opacity 0.25s 0.2s; }
 .uses:hover .come { opacity: 1; transition: opacity 0.3s 0.75s; }

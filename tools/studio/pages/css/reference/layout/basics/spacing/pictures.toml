@@ -276,7 +276,7 @@ css = """
 .line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
 .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { box-sizing: border-box; border: 2px dashed #7f8da5; padding: 4px; }
-.item { display: flex; flex-direction: column;
+.item { box-sizing: border-box; display: flex; flex-direction: column;
     background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
@@ -286,7 +286,7 @@ css = """
 .scene { box-sizing: border-box; width: 720px; }
 .room { width: 124px; height: 130px; }
 .line { display: flex; gap: 14px; }
-.a { margin: auto; } .b { margin: 0 auto; } .c { margin-left: auto; } .d { margin-top: auto; }
+.a { box-sizing: border-box; margin: auto; } .b { margin: 0 auto; } .c { margin-left: auto; } .d { margin-top: auto; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"

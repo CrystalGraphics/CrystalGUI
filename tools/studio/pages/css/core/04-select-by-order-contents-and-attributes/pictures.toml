@@ -46,7 +46,7 @@ panel = [
 .opt:not(:last-child) { border-bottom: 2px solid #56657f; }
 ''' },
     { label = ".step:has(~ .now)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "Tame a wolf" }, { class = "steps", children = [{ class = "step", children = [{ kind = "text", text = "1" }] }, { class = "step", children = [{ kind = "text", text = "2" }] }, { class = "step now", children = [{ kind = "text", text = "3" }] }, { class = "step", children = [{ kind = "text", text = "4" }] }, { class = "step", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = '''
-.col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.col { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .cap { font-size: 22px; font-weight: bold; }
 .steps { display: flex; flex-direction: row; gap: 8px; }
 .step { display: flex; flex-direction: column;

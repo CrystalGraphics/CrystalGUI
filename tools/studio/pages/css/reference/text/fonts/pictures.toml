@@ -34,7 +34,7 @@ card = """
     background: #475569;
 }
 
-.title { flex-shrink: 0;
+.title { box-sizing: border-box; flex-shrink: 0;
     color: #f8fafc;
     font-size: 80px;
 }
