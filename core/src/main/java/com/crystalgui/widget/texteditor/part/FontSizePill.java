@@ -43,11 +43,16 @@ public final class FontSizePill extends UIElement {
     }
 
     public void show(float size, float usual) {
+        show("Font size: " + Math.round(size) + "px", "Reset to " + Math.round(usual) + "px");
+    }
+
+    /** With words of your own: {@code show("Zoom: 125%", "Reset")}. */
+    public void show(String size, String back) {
         holding.disconnect();
         UIDocument document = document();
         if (document != null) holding = document.scheduler().after(this, holdSeconds, () -> shown(false));
-        label.setText("Font size: " + Math.round(size) + "px");
-        reset.setText("Reset to " + Math.round(usual) + "px");
+        label.setText(size);
+        reset.setText(back);
         shown(true);
     }
 

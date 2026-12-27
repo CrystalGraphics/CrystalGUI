@@ -3,6 +3,7 @@ package com.crystalgui.html.element;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
@@ -84,7 +85,7 @@ public class HtmlElement extends UIElement implements HtmlTag {
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
         super.computedChanged(property, oldValue, newValue);
-        if (background != null && property == StylePropertyRegistry.BACKGROUND_COLOR) background.run();
+        if (background != null && (property == StylePropertyRegistry.BACKGROUND_COLOR || property == WebCompat.COLOR_SCHEME)) background.run();
     }
 
     @Override
