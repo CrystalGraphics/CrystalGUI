@@ -182,9 +182,6 @@ css/css-logical/parsing/border-inline-valid.html
   takes border-inline-end: calc(10px - 0.5em) dotted red
 css/css-masking/parsing/clip-path-invalid.html
   refuses clip-path: path(nonzero, 'M0 0, L100 0, L0 100, L 0 0');
-css/css-masking/parsing/clip-path-valid.html
-  takes clip-path: url(https://example.com/)
-  takes clip-path: url("https://example.com/")
 css/css-masking/parsing/mask-repeat-invalid.html
   refuses mask-repeat: repeat; round
 css/css-mixins/functions/dashed-function-parsing.html
