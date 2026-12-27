@@ -2,11 +2,13 @@
  * The widgets themselves are styled by StyleSheet.DEFAULT and the theme; this sheet only places them.
  */
 
-.gallery-root  { width: 100%; height: 100%; flex-direction: column;
+* { box-sizing: border-box; }
+
+.gallery-root  { display: flex; color: #FFFFFF; width: 100%; height: 100%; flex-direction: column;
 
                  padding: 16px; gap: 12px; }
 
-.gallery-head  { flex-direction: row; align-items: center; gap: 16px; }
+.gallery-head  { display: flex; flex-direction: row; align-items: center; gap: 16px; }
 
 /* height 0 is load-bearing: flex-shrink defaults to 0 here, so a grown pane would overflow its column. */
 
@@ -18,9 +20,16 @@
 
 .theme-btn     { width: 236px; }
 
-.page          { flex-direction: column; gap: 12px; padding: 8px; }
+.page          { display: flex; flex-direction: column; gap: 12px; padding: 8px; }
 
-.page-row      { flex-direction: row; align-items: center; gap: 16px; }
+.page-row      { display: flex; flex-direction: row; align-items: center; gap: 16px; }
+
+/* A demo keeps its size however long the page is, and scrolls */
+.page > *,
+.page-row > *,
+.scrolling-track > * {
+    flex-shrink: 0;
+}
 
 .desc          { width: 600px; color: #A8B0B8; font-size: 16px; }
 
@@ -48,17 +57,17 @@
 
 .canvas-btn    { width: 124px; }
 
-.shader-split .shader-source { width: 100%; height: 600px; font-size: 14px; }
+.shader-split .shader-source { flex-shrink: 0; width: 100%; height: 600px; font-size: 14px; }
 
 .color-dialog  { }
 
-.color-row     { flex-direction: row; gap: 32px; }
+.color-row     { display: flex; flex-direction: row; gap: 32px; }
 
-.color-side    { flex-direction: column; gap: 16px; width: 520px; }
+.color-side    { display: flex; flex-direction: column; gap: 16px; width: 520px; }
 
 .color-swatch  { width: 100%; height: 80px; border-radius: 8px; border-width: 2px; border-style: solid; border-color: #1A1A1A; }
 
-.cfg-row       { flex-direction: row; gap: 32px; width: 100%; height: 0; flex-grow: 1; }
+.cfg-row       { display: flex; flex-direction: row; gap: 32px; width: 100%; height: 0; flex-grow: 1; }
 
 .cfg-window    { width: 600px; height: 840px; min-width: 400px; min-height: 320px;
 
@@ -78,11 +87,11 @@
 
 .cfg-window resizer:state(bottom-left) { display: none; }
 
-.cfg-side      { flex-direction: column; gap: 16px; width: 0; flex-grow: 1;
+.cfg-side      { display: flex; flex-direction: column; gap: 16px; width: 0; flex-grow: 1;
 
                  margin-left: 672px; }
 
-.cfg-log       { flex-direction: column; gap: 2px; }
+.cfg-log       { display: flex; flex-direction: column; gap: 2px; }
 
 .cfg-log-line  { color: #9AD08A; font-size: 16px; }
 
@@ -102,7 +111,7 @@
 
 .box-border-only  { border-radius: 12px; border-width: 4px; border-style: solid; border-color: #C86464; }
 
-.rz            { width: 220px; height: 120px; background: #3A4450; padding: 12px;
+.rz            { display: flex; flex-direction: column; width: 220px; height: 120px; background: #3A4450; padding: 12px;
 
                  overflow: hidden; }
 
@@ -114,7 +123,7 @@
 
 .dlg-b         { width: 320px; height: 160px; }
 
-.chip          { width: 140px; height: 44px; background: #4A6E9A; padding-left: 12px;
+.chip          { display: flex; flex-direction: column; width: 140px; height: 44px; background: #4A6E9A; padding-left: 12px;
 
                  align-items: center; }
 
@@ -162,8 +171,8 @@
 .tf-clip-outer      { width: 680px; height: 260px; margin: 32px 96px 32px 48px; border-radius: 60px;
                       border-width: 6px;
                       border-style: solid; border-color: #ffb454; overflow: hidden; }
-.tf-clip-fill       { width: 840px; height: 400px; margin: -60px; background: linear-gradient(90deg, #ff5f6d, #6a5cff); }
-.tf-clip-inner      { width: 400px; height: 180px; margin: 240px 0 0 420px; border-radius: 48px;
+.tf-clip-fill       { display: flex; flex-direction: column; width: 840px; height: 400px; margin: -60px; background: linear-gradient(90deg, #ff5f6d, #6a5cff); }
+.tf-clip-inner      { flex-shrink: 0; width: 400px; height: 180px; margin: 240px 0 0 420px; border-radius: 48px;
                       border-width: 4px;
                       border-style: solid; border-color: #ffffff; overflow: hidden; }
 .tf-clip-inner-fill { width: 520px; height: 280px; margin: -50px; background-color: #1b1f27; }
@@ -314,7 +323,7 @@
 
 .tv            { width: 600px; height: 560px; background: #23282F; outline: 2px solid #46505E; }
 
-.tv-row        { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; }
+.tv-row        { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 14px; }
 
 .tv-row:hover  { background: #2E3540; }
 
@@ -367,7 +376,7 @@
 
 .fc-btn        { width: 192px; }
 
-.md-stage      { width: 680px; height: 240px; background: #23272E; padding: 16px;
+.md-stage      { display: flex; flex-direction: column; width: 680px; height: 240px; background: #23272E; padding: 16px;
 
                  gap: 12px; }
 
@@ -375,7 +384,7 @@
 
 .md-btn        { width: 300px; }
 
-.mn-stage      { width: 680px; height: 260px; background: #23272E; padding: 16px;
+.mn-stage      { display: flex; flex-direction: column; width: 680px; height: 260px; background: #23272E; padding: 16px;
 
                  gap: 12px; }
 
@@ -383,30 +392,30 @@
 
 .mn-canvas     { width: 600px; height: 112px; background: #31363F; padding: 12px; }
 
-.tl-stage      { flex-direction: row; gap: 20px; width: 100%; }
+.tl-stage      { display: flex; flex-direction: row; gap: 20px; width: 100%; }
 .tl-ground     { width: 0; flex-grow: 1; height: 420px; border-radius: 24px;
                  overflow: hidden; padding: 24px; }
 .tl-dark       { background: #10141A; }
 .tl-light      { background: #E9EDF2; }
 .tl-hint       { position: absolute; right: 16px; top: 12px; font-size: 18px; color: #8A93A0; }
 
-.tl-controls   { flex-direction: row; gap: 36px; }
-.tl-col        { gap: 8px; }
-.tl-ctl        { flex-direction: row; align-items: center; gap: 16px; }
+.tl-controls   { display: flex; flex-direction: row; gap: 36px; }
+.tl-col        { display: flex; flex-direction: column; gap: 8px; }
+.tl-ctl        { display: flex; flex-direction: row; align-items: center; gap: 16px; }
 .tl-ctl-name   { width: 164px; font-size: 22px; color: #B9BCC4; }
 .tl-ctl-val    { width: 84px; font-size: 22px; color: #6E7681; }
 .tl-slider     { width: 240px; }
 .tl-drop       { width: 256px; height: 30px; font-size: 20px; }
 .tl-field      { width: 256px; }
 
-.tl-swatches   { flex-direction: row; gap: 6px; align-items: center; }
+.tl-swatches   { display: flex; flex-direction: row; gap: 6px; align-items: center; }
 .tl-chip       { width: 34px; height: 34px; border-radius: 8px;
                  border-width: 2px;
                  border-style: solid; border-color: #00000055; cursor: pointer; }
 
 .tl-note       { width: 344px; font-size: 18px; color: #7E8691; }
 
-.gl-stage      { width: 100%; height: 600px; overflow: hidden; border-radius: 28px;
+.gl-stage      { display: flex; flex-direction: column; position: relative; width: 100%; height: 600px; overflow: hidden; border-radius: 28px;
                  background: #140B26; }
 
 .gl-blobs {
@@ -439,26 +448,26 @@
 
 .gl-capsule    { position: absolute; left: 80px;  top: 60px;  width: 600px; height: 124px;
                  border-radius: 62px; }
-.gl-card       { position: absolute; left: 744px; top: 60px;  width: 420px; height: 300px;
+.gl-card       { display: flex; flex-direction: column; position: absolute; left: 744px; top: 60px;  width: 420px; height: 300px;
                  border-radius: 36px; padding: 24px; gap: 8px; }
 .gl-circle     { position: absolute; left: 1224px; top: 80px;  width: 240px; height: 240px;
                  border-radius: 1998px; }
-.gl-tiles      { position: absolute; left: 80px;  top: 428px; flex-direction: row; gap: 20px; }
+.gl-tiles      { display: flex; position: absolute; left: 80px;  top: 428px; flex-direction: row; gap: 20px; }
 .gl-tile       { width: 116px; height: 116px; border-radius: 32px; }
 
 .gl-card-title { font-size: 30px; color: #FFFFFF; }
 .gl-card-body  { font-size: 22px; color: #FFFFFFCC; }
 
-.gl-controls   { flex-direction: row; gap: 36px; }
-.gl-col        { gap: 8px; }
-.gl-ctl        { flex-direction: row; align-items: center; gap: 16px; }
+.gl-controls   { display: flex; flex-direction: row; gap: 36px; }
+.gl-col        { display: flex; flex-direction: column; gap: 8px; }
+.gl-ctl        { display: flex; flex-direction: row; align-items: center; gap: 16px; }
 .gl-ctl-name   { width: 148px; font-size: 22px; color: #B9BCC4; }
 .gl-ctl-val    { width: 84px; font-size: 22px; color: #6E7681; }
 .gl-slider     { width: 264px; }
 
 /* The borders page */
-.line-swatches { flex-direction: row; flex-wrap: wrap; gap: 14px; }
-.line-swatch { width: 96px; height: 52px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; }
+.line-swatches { display: flex; flex-direction: row; flex-wrap: wrap; gap: 14px; }
+.line-swatch { display: flex; flex-direction: column; width: 96px; height: 52px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; }
 .line-solid { border: 6px solid gold; }
 .ring-solid { outline: 6px solid gold; outline-offset: 0; }
 .line-dashed { border: 6px dashed gold; }
@@ -521,23 +530,24 @@
 .anim-pulse { animation: anim-pulse 1.2s ease-in-out infinite; }
 .anim-loop { animation: anim-turn 3s linear infinite; }
 .anim-paused { animation: anim-turn 3s linear infinite paused; animation-delay: -0.4s; }
-.anim-scrolled { width: 240px; height: 180px; timeline-scope: --anim; }
+.anim-scrolled { display: flex; flex-direction: column; width: 240px; height: 180px; timeline-scope: --anim; }
 @keyframes anim-fill { from { transform: scaleX(0); } }
 .anim-bar { width: 100%; height: 6px; background: gold; transform-origin: left; animation: anim-fill linear both; animation-timeline: --anim; }
 .anim-list { width: 100%; height: 0; flex-grow: 1; scroll-timeline: --anim; }
 @keyframes anim-arrive { from { opacity: 0; transform: translateX(-60px); } }
-.anim-item { height: 30px; margin-bottom: 4px; padding: 0 8px; justify-content: center; background: #5c4526; animation: anim-arrive linear both; animation-timeline: view(); animation-range: entry; }
-.anim-card { view-transition-name: anim-card; align-self: flex-start; width: 140px; height: 40px; align-items: center; justify-content: center; background: #5c4526; }
+.anim-item { display: flex; flex-direction: column; height: 30px; margin-bottom: 4px; padding: 0 8px; justify-content: center; background: #5c4526; animation: anim-arrive linear both; animation-timeline: view(); animation-range: entry; }
+.anim-card { display: flex; flex-direction: column; view-transition-name: anim-card; align-self: flex-start; width: 140px; height: 40px; align-items: center; justify-content: center; background: #5c4526; }
 .anim-card.big { width: 200px; height: 90px; margin-left: 80px; background: #8a6a3a; }
 ::view-transition-group(anim-card) { animation-duration: 0.6s; }
 
 
 /* The scrolling page */
-.scrolling-row { flex-direction: row; gap: 40px; align-items: flex-start; }
+.scrolling-row { display: flex; flex-direction: row; gap: 40px; align-items: flex-start; }
+.scrolling-track::scroll-marker-group { display: flex; }
 .scrolling-sections { width: 200px; height: 220px; }
 .scrolling-heading { position: sticky; top: 0; width: 100%; padding: 3px 6px; background-color: #3d5a8a; }
-.scrolling-track { flex-direction: row; width: 260px; height: 150px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-marker-group: after; }
-.scrolling-slide { width: 260px; height: 150px; scroll-snap-align: start; align-items: center; justify-content: center; background-color: #3a4150; }
+.scrolling-track { display: flex; flex-direction: row; width: 260px; height: 150px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-marker-group: after; }
+.scrolling-slide { display: flex; flex-direction: column; width: 260px; height: 150px; scroll-snap-align: start; align-items: center; justify-content: center; background-color: #3a4150; }
 .scrolling-slide::scroll-marker { content: ""; width: 10px; height: 10px; margin: 4px; border-radius: 5px; background-color: #64748b; }
 .scrolling-slide::scroll-marker:target-current { background-color: #ffffff; }
 .scrolling-track::scroll-button(left) { content: "<"; left: 4px; }
@@ -546,8 +556,8 @@
 .scrolling-track::scroll-button(*):disabled { opacity: 0.3; }
 
 /* The 3D page */
-.depth-row { flex-direction: row; gap: 30px; align-items: center; align-self: flex-start; padding: 40px; perspective: 600px; }
-.depth-card { width: 90px; height: 60px; align-items: center; justify-content: center; border-radius: 8px; background-color: #3d5a8a; }
+.depth-row { display: flex; flex-direction: row; gap: 30px; align-items: center; align-self: flex-start; padding: 40px; perspective: 600px; }
+.depth-card { display: flex; flex-direction: column; width: 90px; height: 60px; align-items: center; justify-content: center; border-radius: 8px; background-color: #3d5a8a; }
 .depth-turned { transform: rotateY(55deg); }
 .depth-tipped { transform: rotateX(55deg); }
 .depth-near { transform: translateZ(100px); }
@@ -568,7 +578,7 @@
 .depth-arrow-5 { animation-delay: -4s; }
 .depth-arrow-6 { animation-delay: -5s; }
 @keyframes depth-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-.depth-toolbar { flex-direction: row-reverse; gap: 8px; padding: 12px 0; reading-flow: flex-visual; }
+.depth-toolbar { display: flex; flex-direction: row-reverse; gap: 8px; padding: 12px 0; reading-flow: flex-visual; }
 
 /* text-lines: line layout and decorations */
 .lines { width: 190px; padding: 4px 6px; margin: 4px; background: #1c2230; font-size: 13px; }
@@ -624,7 +634,7 @@
 .gap-flex .gap-cell { flex-shrink: 0; }
 .gap-between { column-rule: 3px solid #f1c40f; column-rule-visibility-items: between; }
 .gap-list { column-rule: repeat(auto, 3px solid #f1c40f, 3px dotted #7fc8f8); }
-.gap-wrap { flex-wrap: wrap; width: 130px; column-rule: 2px solid #f1c40f; row-rule: 2px solid #7fc8f8; }
+.gap-wrap { display: flex; align-content: flex-start; flex-direction: row; flex-wrap: wrap; width: 130px; column-rule: 2px solid #f1c40f; row-rule: 2px solid #7fc8f8; }
 .gap-inset { column-rule: 3px solid #f1c40f; column-rule-inset: 8px; }
 .gap-join { display: grid; grid-template-columns: repeat(2, 36px); column-rule: 3px solid #f1c40f; row-rule: 3px solid #7fc8f8; rule-break: intersection; rule-inset: overlap-join; }
 

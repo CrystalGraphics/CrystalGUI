@@ -803,6 +803,8 @@ public final class BoxTree {
         if (isFixed(box)) return true;
         // A marker hangs beside its own item, whatever the item is placed against
         if (box.node.isPseudo(GeneratedContent.MARKER)) return false;
+        // Nor does a resize handle leave the box whose edges it is, static or not
+        if (box.node.isAmbient()) return false;
         // An absolute box in a static one
         return box.node.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
                 && box.naturalHost.isStatic() && !box.naturalHost.containsFixed();

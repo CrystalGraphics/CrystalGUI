@@ -1470,6 +1470,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     /** Whether this is the engine's own, such as a resize handle: its parent has it as a child, and CSS does not. */
     boolean ambient;
 
+    /** Whether this is the engine's own child, such as a resize handle or a run of words. */
+    public final boolean isAmbient() {
+        return ambient;
+    }
+
     private boolean textNode;
 
     /** Makes this words of whatever it is put in. Before it is put anywhere. @see #isTextNode */
