@@ -294,3 +294,27 @@ panel = [
     { label = "@import \"mymod:ui/styles/kit.css\";", first = "@import \"mymod:ui/styles/kit.css\";" },
     { label = "@import \"mymod:ui/styles/kit.css\" layer(kit);", first = "@import \"mymod:ui/styles/kit.css\" layer(kit);" },
 ]
+
+# ── revert-layer: one button goes back to the kit's corners ───────────────────────────────────────────────────────────
+
+[[picture]]
+name = "revert-layer"
+columns = 3
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "button", text = "Buy" }, { kind = "button", text = "Sell", class = "sell" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 160px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 120px; flex-direction: row; gap: 16px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 130px; height: 70px; font-size: 30px; color: white; }
+
+@layer kit, brand;
+
+@layer kit {
+    button { background: #6b7280; border-radius: 0; }
+}
+"""
+panel = [
+    { label = "the kit layer alone" },
+    { label = "with the brand layer", rules = "@layer brand {\n    button { background: #d9a93f; border-radius: 35px; }\n}" },
+    { label = "and revert-layer on Sell", rules = "@layer brand {\n    button { background: #d9a93f; border-radius: 35px; }\n    .sell { border-radius: revert-layer; }\n}" },
+]

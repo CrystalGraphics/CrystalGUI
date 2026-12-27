@@ -54,9 +54,9 @@ css = """
 """
 panel = [
     { label = "(clip-path: polygon(...))", change = [["CONDITION", "(clip-path: polygon(0 0, 100% 0, 50% 100%))"]] },
-    { label = "(display: contents)", change = [["CONDITION", "(display: contents)"]] },
-    { label = "not (display: contents)", change = [["CONDITION", "not (display: contents)"]] },
-    { label = "(display: grid) and (display: contents)", change = [["CONDITION", "(display: grid) and (display: contents)"]] },
+    { label = "(position: running)", change = [["CONDITION", "(position: running)"]] },
+    { label = "not (position: running)", change = [["CONDITION", "not (position: running)"]] },
+    { label = "(display: grid) and (position: running)", change = [["CONDITION", "(display: grid) and (position: running)"]] },
     { label = "selector(:has(a))", change = [["CONDITION", "selector(:has(a))"]] },
     { label = "font-tech(color-COLRv1)", change = [["CONDITION", "font-tech(color-COLRv1)"]] },
     { label = "(display: grid) and (gap: 4px)", change = [["CONDITION", "(display: grid) and (gap: 4px)"]] },
