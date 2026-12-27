@@ -67,7 +67,8 @@ searchreplacebar,
 inspector,
 insertmenu,
 nodecreationmenu,
-blockview {
+blockview,
+texteditor {
     display: flex;
     box-sizing: border-box;
 }
@@ -370,7 +371,27 @@ surface .canvas-content,
 graphview .canvas-content,
 buildersurface .canvas-content,
 graphview .port-editor,
-graphview .port-editor-dot {
+graphview .port-editor-dot,
+texteditor .editor-line,
+texteditor .editor-caret,
+texteditor .editor-selection,
+texteditor .editor-diff-band,
+texteditor .editor-diff-mark,
+texteditor .editor-diff-chevron,
+texteditor .editor-gutter,
+texteditor .editor-indent-guide,
+texteditor .editor-whitespace,
+texteditor .editor-ruler,
+texteditor .editor-gutter-edge,
+texteditor .editor-scroll-layer,
+texteditor .editor-viewport,
+texteditor .editor-zoom,
+texteditor .editor-zoom-label,
+texteditor .editor-line-number,
+texteditor .editor-current-line,
+texteditor .editor-fold,
+texteditor .editor-fold-column,
+texteditor .editor-fold-placeholder {
     position-scheme: none;
     display: flex;
     box-sizing: border-box;
@@ -691,6 +712,27 @@ nodecreationmenu::part(popover-content),
 .find-bar .find-bar-rows,
 .find-bar .find-bar-row,
 .find-bar .find-bar-count,
-.find-bar .find-bar-trailing {
+.find-bar .find-bar-trailing,
+texteditor,
+texteditor .editor-line,
+texteditor .editor-caret,
+texteditor .editor-selection,
+texteditor .editor-diff-band,
+texteditor .editor-diff-mark,
+texteditor .editor-diff-chevron,
+texteditor .editor-gutter,
+texteditor .editor-indent-guide,
+texteditor .editor-whitespace,
+texteditor .editor-ruler,
+texteditor .editor-gutter-edge,
+texteditor .editor-scroll-layer,
+texteditor .editor-viewport,
+texteditor .editor-zoom,
+texteditor .editor-zoom-label,
+texteditor .editor-line-number,
+texteditor .editor-current-line,
+texteditor .editor-fold,
+texteditor .editor-fold-column,
+texteditor .editor-fold-placeholder {
     flex-direction: column;
 }
