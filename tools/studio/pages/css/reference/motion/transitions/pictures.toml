@@ -27,8 +27,6 @@ moving = """
 }
 
 .track:hover .card {
-    display: flex;
-    flex-direction: column;
     transform: translateX(220px);
 }
 """
@@ -44,8 +42,6 @@ moving-large = """
 }
 
 .track:hover .card {
-    display: flex;
-    flex-direction: column;
     transform: translateX(220px);
 }
 """
@@ -61,8 +57,6 @@ reshaped = """
 }
 
 .track:hover .card {
-    display: flex;
-    flex-direction: column;
     border-radius: 30px;
     background: #3f8fd9;
     transform: translateX(220px);
@@ -80,8 +74,6 @@ recoloured = """
 }
 
 .track:hover .card {
-    display: flex;
-    flex-direction: column;
     background: #3f8fd9;
     transform: translateX(220px);
 }
@@ -254,8 +246,8 @@ css = """
 .track { display: flex; flex-direction: column;
     width: 220px; height: 120px; align-items: center; justify-content: center; border-radius: 10px; background: #2d323b; }
 .card { display: none; width: 120px; height: 70px; border-radius: 10px; background: #d9a93f; opacity: 1; transform: translateY(0); transition: opacity 0.6s, transform 0.6s; }
-.track:hover .card { flex-direction: column; display: flex; }
-@starting-style { .card { opacity: 0; transform: translateY(30px); } }
+.track:hover .card { display: flex; }
+@starting-style { .card { flex-direction: column; opacity: 0; transform: translateY(30px); } }
 """
 on = ".track"
 panel = [{ label = "", first = "" }]
@@ -289,7 +281,7 @@ css = """
 .card { display: flex; flex-direction: column;
     width: 140px; height: 0; overflow: hidden; background: #3b475c; border-radius: 8px; }
 .row { box-sizing: border-box; height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
-.track:hover .card { display: flex; flex-direction: column; height: auto; }
+.track:hover .card { height: auto; }
 """
 crop = ".track"
 columns = 1
@@ -310,7 +302,7 @@ css = """
 crop = ".track"
 columns = 1
 panel = [
-    { label = "height: auto;", rules = ".track:hover .card { display: flex; flex-direction: column; height: auto; }" },
-    { label = "height: calc-size(auto, size + 20px);", rules = ".track:hover .card { display: flex; flex-direction: column; height: calc-size(auto, size + 20px); }" },
+    { label = "height: auto;", rules = ".track:hover .card { height: auto; }" },
+    { label = "height: calc-size(auto, size + 20px);", rules = ".track:hover .card { height: calc-size(auto, size + 20px); }" },
 ]
 clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }

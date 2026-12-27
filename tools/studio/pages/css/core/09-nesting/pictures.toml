@@ -64,13 +64,14 @@ panel = [
     { label = ".tab { }", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "tabs", children = [{ class = "tab", children = [{ kind = "text", text = "Armor" }] }, { class = "tab open", children = [{ kind = "text", text = "Tools" }] }, { class = "tab", children = [{ kind = "text", text = "Food" }] }] }] }] }, rules = '''
 .tabs { display: flex; flex-direction: row; gap: 2px; }
 .tab {
+    display: flex; flex-direction: column;
     width: 80px; height: 48px;
     align-items: center; justify-content: center;
     background: #1d2431;
 
     &:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
     &:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
-    &.open { display: flex; flex-direction: column; background: #d9a93f; }
+    &.open { background: #d9a93f; }
     &.open text { color: #2b1d0c; font-weight: bold; }
 }
 ''' },

@@ -10,6 +10,8 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +97,8 @@ final class StudioStage {
             tooltips(root);
             UIElement page = svgs(root);
             append(page);
+            // The studio's own frame around a shot: a column whatever starting values it has
+            layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
             lane.shown = made;
         }
 

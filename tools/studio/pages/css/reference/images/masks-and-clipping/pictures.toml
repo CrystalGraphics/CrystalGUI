@@ -158,8 +158,6 @@ opening = """
 }
 
 .scene:hover .card {
-    display: flex;
-    flex-direction: column;
     mask-offset: 0%;
 }
 """
@@ -174,8 +172,6 @@ cutting = """
 }
 
 .scene:hover .card {
-    display: flex;
-    flex-direction: column;
     clip-path: inset(0 0 50%);
 }
 """

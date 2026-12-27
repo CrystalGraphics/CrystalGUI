@@ -284,7 +284,6 @@ css = '''
 }
 
 .cell:hover .tree .inside {
-    box-sizing: border-box;
     height: auto;
 }
 
