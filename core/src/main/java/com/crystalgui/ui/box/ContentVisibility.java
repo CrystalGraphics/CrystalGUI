@@ -35,6 +35,7 @@ public final class ContentVisibility {
     private static final float SOON = 0.25f;
 
     private final Set<UIElement> automatic = new LinkedHashSet<>();
+    private boolean tracked;
     private final List<UIElement> moved = new ArrayList<>();
     /** The focused element and all it is in. */
     private final Set<UIElement> holding = new HashSet<>();
@@ -44,7 +45,14 @@ public final class ContentVisibility {
 
     /** {@code element} got a box while its {@code content-visibility} is {@code auto}. */
     void track(UIElement element) {
-        automatic.add(element);
+        tracked |= automatic.add(element);
+    }
+
+    /** Whether any was tracked since this was last asked. */
+    boolean takeTracked() {
+        boolean was = tracked;
+        tracked = false;
+        return was;
     }
 
     /** Its box went, or it is {@code auto} no more. */

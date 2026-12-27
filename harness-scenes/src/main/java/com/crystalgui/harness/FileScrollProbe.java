@@ -82,7 +82,7 @@ public final class FileScrollProbe {
             turn = 0;
             CgPath path = files.get(file);
             application.execute(() -> workbench.openFile(path));
-            begin(now);
+            begin(System.nanoTime());
         }
         Turn at = Turn.values()[turn];
         long presented = application.presentedFrames();
@@ -100,7 +100,7 @@ public final class FileScrollProbe {
                 report(at, now);
                 scrolling = false;
                 turn++;
-                if (turn < Turn.values().length) begin(now);
+                if (turn < Turn.values().length) begin(System.nanoTime());
             }
             return false;
         }
@@ -108,6 +108,11 @@ public final class FileScrollProbe {
             application.execute(() -> look(at));
             if (!shown && now - since < OPEN_LIMIT_NANOS) return false;
             line("%s %s: %s after %.0f ms", files.get(file).name(), at, shown ? "shown" : "NOT SHOWN", (now - since) / 1e6);
+            CgTraceSnapshot snapshot = CgTrace.snapshot();
+            for (CgFrameRecord record : snapshot.frames()) for (CgTraceSnapshot.ZoneView zone : snapshot.zonesIn(record)) {
+                if (zone.startNanos() < since || zone.millis() < 25) continue;
+                line("    opening: %6.0f ms after %5.0f  %s on %s", zone.millis(), (zone.startNanos() - since) / 1e6, zone.name(), zone.thread());
+            }
             waiting = false;
             since = now;
         }

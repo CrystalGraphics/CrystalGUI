@@ -1111,7 +1111,11 @@ public final class BoxTree {
      * what is in the view itself.
      */
     public boolean showNearby(boolean inViewOnly) {
-        return nearby.update(document, inViewOnly);
+        // Nothing was laid out, scrolled or tracked since it was asked: every place is as it was
+        if (nearbyAsked == paintEpoch && !nearby.takeTracked()) return false;
+        if (nearby.update(document, inViewOnly)) return true;
+        if (!inViewOnly) nearbyAsked = paintEpoch;
+        return false;
     }
 
     /** Measures {@code box} as the contents {@code content-visibility} leaves out of it, or no more. */
@@ -1733,6 +1737,8 @@ public final class BoxTree {
      * a pass that finds nothing changed hands its tick to no box at all.</p>
      */
     private long paintEpoch;
+    /** The epoch {@link #showNearby} last found nothing to do in. */
+    private long nearbyAsked = -1;
 
     /**
      * Whether this box paints differently than it did, refreshing what depends on the answer.
