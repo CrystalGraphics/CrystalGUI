@@ -13865,6 +13865,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final SHAPE_MARGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_OUTSIDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHORTHANDS Ljava/util/List;
+  field public,static,final SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_COMBINE_UPRIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_SKIP_SPACES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_FIT Lcom/crystalgui/style/property/StyleProperty;

@@ -5,19 +5,19 @@ web-platform-tests `0a65532a3871`.
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
 | block | 309 | 327 | 94.4% |  |
-| computed | 13,857 | 14,492 | 95.6% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
+| computed | 13,866 | 14,492 | 95.6% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
 | css_flexbox | 1,120 | 1,321 | 84.7% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | css_tables | 172 | 338 | 50.8% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
 | flexbox | 710 | 711 | 99.8% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
 | grid | 685 | 713 | 96.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 116 | 119 | 97.4% |  |
-| movement | 50,012 | 53,980 | 92.6% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 50,467 | 53,980 | 93.4% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
 | pictures-smil | 68 | 74 | 91.8% | 6: holds more than SVG; 24: needs JavaScript |
 | pictures-svg | 570 | 753 | 75.6% | 86: animated, scored with the animations; 220: holds more than SVG; 1076: needs JavaScript |
-| reading | 29,036 | 29,342 | 98.9% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
+| reading | 29,053 | 29,342 | 99.0% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
 | text-bidi-java8 | 582,553 | 582,553 | 100.0% |  |
 | text-characters | 853 | 853 | 100.0% |  |
