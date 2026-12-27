@@ -44,6 +44,11 @@ public final class LengthPercent {
         return new LengthPercent(true, fraction);
     }
 
+    /** Whether it is a sum or a {@code calc()} of pixels and a percentage: {@code value} is only its pixel part. */
+    public boolean isCalc() {
+        return mixed != null;
+    }
+
     /** @param axisSize the element's own width (for a horizontal radius) or height (vertical). */
     public float resolve(float axisSize) {
         if (mixed != null) return mixed.resolve(axisSize);

@@ -16,11 +16,17 @@ public final class BorderShapeProperty extends StyleProperty<BorderShape> {
     }
 
     private static BorderShape interpolate(BorderShape from, BorderShape to, float t) {
-        if (from.isNone() || to.isNone() || (from.inner() == null) != (to.inner() == null)) {
-            return t < 0.5f ? from : to;
-        }
+        if (from.isNone() || to.isNone()) return t < 0.5f ? from : to;
+        // One shape against two stands for both of them
+        if (from.inner() == null && to.inner() != null) from = doubled(from);
+        if (to.inner() == null && from.inner() != null) to = doubled(to);
         return new BorderShape(ClipPathProperty.interpolate(from.outer(), to.outer(), t),
                 from.inner() == null ? null : ClipPathProperty.interpolate(from.inner(), to.inner(), t));
+    }
+
+    private static BorderShape doubled(BorderShape single) {
+        ClipPath shape = single.outer().box() == null ? single.outer().in(ClipPath.GeometryBox.HALF_BORDER_BOX) : single.outer();
+        return new BorderShape(shape, shape);
     }
 
     private static final class Value extends StyleValue<BorderShape> implements FontRelative<BorderShape> {

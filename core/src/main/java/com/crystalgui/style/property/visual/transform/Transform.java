@@ -32,8 +32,8 @@ import java.util.List;
  *
  * <h3>Known divergences from CSS</h3>
  * <ul>
- *   <li>{@code matrix()} is read as the translate, rotate, skewX and scale composing to it, so it writes back as
- *       those. {@code matrix3d()} is kept as its sixteen numbers, and blends as a matrix.</li>
+ *   <li>{@code matrix()} and {@code matrix3d()} are one function kept as sixteen numbers, which blends as a matrix;
+ *       one that is flat writes back as {@code matrix()}.</li>
  *   <li>The axis variants <b>collapse</b> into their two-argument form at parse time —
  *       {@code translateX(5px)} becomes {@code translate(5px, 0)}. CSS keeps them distinct so that
  *       interpolation only matches identical function names; collapsing means {@code translateX(10px)}
@@ -87,11 +87,21 @@ public final class Transform {
         }
     }
 
+    /** Which of CSS's three skew functions an {@link Op} was written as; {@link #SKEW} for every other kind. */
+    public enum SkewAs {
+        SKEW, SKEW_X, SKEW_Y
+    }
+
     /**
      * One CSS transform function. Only the fields its {@link Kind} documents are meaningful; the rest
      * hold the identity value for that slot so {@code equals} stays well-defined.
      */
-    public record Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells) {
+    public record Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells,
+                     SkewAs skewAs) {
+
+        public Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells) {
+            this(kind, lx, ly, fx, fy, cells, SkewAs.SKEW);
+        }
 
         public Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy) {
             this(kind, lx, ly, fx, fy, null);
@@ -133,6 +143,14 @@ public final class Transform {
             return new Op(Kind.MATRIX_3D, LengthPercent.ZERO, LengthPercent.ZERO, 0f, 0f, List.copyOf(sixteen));
         }
 
+        /**
+         * Two {@link #matrix3d}s as {@code animation-composition: accumulate} has them, their parts added; null where
+         * either cannot be taken apart.
+         */
+        public static Op accumulatedMatrix(Op under, Op over) {
+            return MatrixBlend.accumulate(under, over);
+        }
+
         public static Op translate(LengthPercent x, LengthPercent y) {
             return new Op(Kind.TRANSLATE, x, y, 0f, 0f);
         }
@@ -144,6 +162,16 @@ public final class Transform {
         /** @param radians clockwise, since Y grows downward here. */
         public static Op rotate(float radians) {
             return new Op(Kind.ROTATE, LengthPercent.ZERO, LengthPercent.ZERO, radians, 0f);
+        }
+
+        /** {@code skewX()}: {@link #skew} along X alone, which CSS blends only with another {@code skewX()}. */
+        public static Op skewX(float radians) {
+            return new Op(Kind.SKEW, LengthPercent.ZERO, LengthPercent.ZERO, radians, 0f, null, SkewAs.SKEW_X);
+        }
+
+        /** {@code skewY()}, as {@link #skewX} is. */
+        public static Op skewY(float radians) {
+            return new Op(Kind.SKEW, LengthPercent.ZERO, LengthPercent.ZERO, 0f, radians, null, SkewAs.SKEW_Y);
         }
 
         /** @param radiansX shear along X; {@code radiansY} along Y. */
@@ -329,6 +357,12 @@ public final class Transform {
         return ops.hashCode();
     }
 
+    /** Whether sixteen numbers move nothing out of the plane, so six of them say it all. */
+    private static boolean flat(List<Float> c) {
+        return c.get(2) == 0f && c.get(3) == 0f && c.get(6) == 0f && c.get(7) == 0f && c.get(8) == 0f && c.get(9) == 0f
+                && c.get(10) == 1f && c.get(11) == 0f && c.get(14) == 0f && c.get(15) == 1f;
+    }
+
     @Override
     public String toString() {
         if (ops.isEmpty()) return "none";
@@ -339,7 +373,11 @@ public final class Transform {
                 case TRANSLATE -> sb.append("translate(").append(op.lx()).append(", ").append(op.ly()).append(')');
                 case SCALE -> sb.append("scale(").append(op.fx()).append(", ").append(op.fy()).append(')');
                 case ROTATE -> sb.append("rotate(").append(op.fx()).append("rad)");
-                case SKEW -> sb.append("skew(").append(op.fx()).append("rad, ").append(op.fy()).append("rad)");
+                case SKEW -> {
+                    if (op.skewAs() == SkewAs.SKEW_X) sb.append("skewX(").append(op.fx()).append("rad)");
+                    else if (op.skewAs() == SkewAs.SKEW_Y) sb.append("skewY(").append(op.fy()).append("rad)");
+                    else sb.append("skew(").append(op.fx()).append("rad, ").append(op.fy()).append("rad)");
+                }
                 case TRANSLATE_Z -> sb.append("translateZ(").append(op.fx()).append("px)");
                 case SCALE_Z -> sb.append("scaleZ(").append(op.fx()).append(')');
                 case ROTATE_X -> sb.append("rotateX(").append(op.fx()).append("rad)");
@@ -348,8 +386,13 @@ public final class Transform {
                         .append(", ").append(op.fy()).append(", ").append(op.fx()).append("rad)");
                 case PERSPECTIVE -> sb.append("perspective(").append(op.fx() == 0f ? "none" : op.fx() + "px").append(')');
                 case MATRIX_3D -> {
-                    sb.append("matrix3d(");
-                    for (int i = 0; i < 16; i++) sb.append(i == 0 ? "" : ", ").append(op.cells().get(i));
+                    boolean flat = flat(op.cells());
+                    sb.append(flat ? "matrix(" : "matrix3d(");
+                    for (int i = 0, written = 0; i < 16; i++) {
+                        // A flat one's six: the x, y and translation of its first, second and last columns
+                        if (flat && (i % 4 > 1 || i / 4 == 2)) continue;
+                        sb.append(written++ == 0 ? "" : ", ").append(op.cells().get(i));
+                    }
                     sb.append(')');
                 }
             }

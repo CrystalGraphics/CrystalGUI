@@ -9,6 +9,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Locale;
 
 /**
@@ -96,15 +97,8 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
             if (each == null || args.get(i).trim().endsWith("%")) return false;
             m[i] = each;
         }
-        float a = m[0], b = m[1], c = m[2], d = m[3];
-        float sx = (float) Math.hypot(a, b);
-        float angle = (float) Math.atan2(b, a);
-        float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
-        float shear = cos * c + sin * d, sy = -sin * c + cos * d;
-        into.add(Transform.Op.translate(LengthPercent.px(m[4]), LengthPercent.px(m[5])));
-        if (angle != 0f) into.add(Transform.Op.rotate(angle));
-        if (shear != 0f && sy != 0f) into.add(Transform.Op.skew((float) Math.atan(shear / sy), 0f));
-        into.add(Transform.Op.scale(sx, sy));
+        // Kept as a matrix: CSS takes each apart to blend or accumulate it, which its functions cannot say
+        into.add(Transform.Op.matrix3d(List.of(m[0], m[1], 0f, 0f, m[2], m[3], 0f, 0f, 0f, 0f, 1f, 0f, m[4], m[5], 0f, 1f)));
         return true;
     }
 
@@ -138,8 +132,8 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
             case "skew" -> args.size() == 1 ? skew(args.get(0), "0")
                     : args.size() == 2 ? skew(args.get(0), args.get(1))
                     : null;
-            case "skewx" -> args.size() == 1 ? skew(args.get(0), "0") : null;
-            case "skewy" -> args.size() == 1 ? skew("0", args.get(0)) : null;
+            case "skewx" -> args.size() == 1 ? skewAlong(args.get(0), Transform.Op::skewX) : null;
+            case "skewy" -> args.size() == 1 ? skewAlong(args.get(0), Transform.Op::skewY) : null;
 
             case "translatez" -> args.size() == 1 ? translateZ(args.get(0)) : null;
             case "scalez" -> args.size() == 1 ? scaleZ(args.get(0)) : null;
@@ -239,6 +233,11 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
         Float rx = CssAngle.parse(x);
         Float ry = CssAngle.parse(y);
         return (rx == null || ry == null) ? null : Transform.Op.skew(rx, ry);
+    }
+
+    private static @Nullable Transform.Op skewAlong(String angle, Function<Float, Transform.Op> along) {
+        Float radians = CssAngle.parse(angle);
+        return radians == null ? null : along.apply(radians);
     }
 
     /** A multiplier: a number, or a percentage of one. */

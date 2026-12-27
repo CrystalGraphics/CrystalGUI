@@ -32,6 +32,7 @@ public class StyleColorProperty extends StyleProperty<StyleColor> {
     public String write(StyleColor value) {
         if (value == null) return "";
         if (value.isCurrentColor()) return "currentcolor";
+        if (value.modern()) return value.css();
         // As ColorProperty writes: #RRGGBB, with alpha (last, as CSS puts it) only when there is some to state.
         int argb = value.literalArgb();
         return (argb >>> 24) == 0xFF ? String.format("#%06X", argb & 0xFFFFFF)
@@ -49,7 +50,7 @@ public class StyleColorProperty extends StyleProperty<StyleColor> {
         protected @Nullable StyleColor doCompute(String raw) {
             if (raw.trim().equalsIgnoreCase("currentcolor")) return StyleColor.CURRENT;
             Integer argb = ColorValue.parseCssColor(raw);
-            return argb == null ? null : StyleColor.of(argb);
+            return argb == null ? null : StyleColor.written(raw, argb);
         }
     }
 }

@@ -43,11 +43,13 @@ import javax.annotation.Nullable;
  * @param ownsBox a box named alone, whose corners are the element's
  * @param reference the id in {@code url(#id)}, a {@code clipPath} of an {@code svg}. {@link #isNone} is true with one, so
  *                  check both. Any other address is kept after a space, which no id has, and clips nothing
+ * @param autos     which of {@code clip}'s comma-written {@code rect()} edges are {@code auto}, a bit for each from the top.
+ *                  Two that differ do not blend
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
                        @Nullable LengthPercent bottom, @Nullable LengthPercent left, Corners round,
                        @Nullable Ellipse ellipse, @Nullable Polygon polygon, Reading reading,
-                       @Nullable Shape shape, @Nullable GeometryBox box, boolean ownsBox, @Nullable String reference) {
+                       @Nullable Shape shape, @Nullable GeometryBox box, boolean ownsBox, @Nullable String reference, int autos) {
 
     /** What the four lengths say: {@code inset()}'s distances from each side, or {@code rect()}'s or {@code xywh()}'s. */
     public enum Reading {
@@ -366,7 +368,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             return true;
         }
 
-        /** {@code t} of the way to {@code other}, which {@link #pairsUp}s with this. An arc's flags switch halfway. */
+        /** {@code t} of the way to {@code other}, which {@link #pairsUp}s with this. Part-way, an arc is {@code cw} or {@code large} if either end is. */
         Shape mix(Shape other, float t) {
             List<Step> out = new ArrayList<>(steps.size());
             for (int i = 0; i < steps.size(); i++) {
@@ -379,7 +381,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                         numbers.add(new Number(LengthPercent.lerp(x.length(), y.length(), t), axis, x.value()));
                     } else {
                         boolean flag = Character.toUpperCase(a.command()) == 'A' && k >= 3;
-                        float value = flag ? (t < 0.5f ? x : y).value() : x.value() + (y.value() - x.value()) * t;
+                        float value = !flag ? x.value() + (y.value() - x.value()) * t
+                                : t <= 0f ? x.value() : t >= 1f ? y.value() : Math.max(x.value(), y.value());
                         numbers.add(new Number(null, x.axis(), value));
                     }
                 }
@@ -724,7 +727,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     /** {@code none}: nothing clipped. */
     public static final ClipPath NONE = new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET,
-            null, null, false, null);
+            null, null, false, null, 0);
 
     public static ClipPath inset(LengthPercent top, LengthPercent right, LengthPercent bottom, LengthPercent left) {
         return inset(top, right, bottom, left, LengthPercent.ZERO);
@@ -741,24 +744,24 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
      */
     public static ClipPath edges(Reading reading, LengthPercent top, LengthPercent right, LengthPercent bottom,
                                  LengthPercent left, Corners round) {
-        return new ClipPath(top, right, bottom, left, round, null, null, reading, null, null, false, null);
+        return new ClipPath(top, right, bottom, left, round, null, null, reading, null, null, false, null, 0);
     }
 
     public static ClipPath ellipse(Ellipse ellipse) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, ellipse, null, Reading.INSET, null, null, false, null);
+        return new ClipPath(null, null, null, null, Corners.ZERO, ellipse, null, Reading.INSET, null, null, false, null, 0);
     }
 
     public static ClipPath polygon(Polygon polygon) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, null, polygon, Reading.INSET, null, null, false, null);
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, polygon, Reading.INSET, null, null, false, null, 0);
     }
 
     public static ClipPath shape(Shape shape) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, shape, null, false, null);
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, shape, null, false, null, 0);
     }
 
     /** This shape measured in {@code box}. */
     public ClipPath in(@Nullable GeometryBox box) {
-        return new ClipPath(top, right, bottom, left, round, ellipse, polygon, reading, shape, box, ownsBox, reference);
+        return new ClipPath(top, right, bottom, left, round, ellipse, polygon, reading, shape, box, ownsBox, reference, autos);
     }
 
     /** {@code rect()} and {@code xywh()} as the {@code inset()} they come to, which is what they blend as. */
@@ -800,7 +803,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     /** {@code url(#id)}: the {@code clipPath} of an {@code svg} with that id. */
     public static ClipPath reference(String id) {
-        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, null, null, false, id);
+        return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, null, null, false, id, 0);
     }
 
     public boolean isNone() {
@@ -818,6 +821,9 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         if (polygon != null) return polygon.resolve(width, height);
         return shape != null ? shape.resolve(width, height) : null;
     }
+
+    /** What {@code clip}'s alias puts before a {@code rect()} with an {@code auto} in it. */
+    public static final String CLIPS = "-cg-clip-";
 
     /** {@code none}, a shape, a box, or a shape and a box, or null otherwise. */
     @Nullable
@@ -844,7 +850,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         if (function == null) {
             if (box == null) return null;
             LengthPercent zero = LengthPercent.ZERO;
-            return new ClipPath(zero, zero, zero, zero, Corners.ZERO, null, null, Reading.INSET, null, box, true, null);
+            return new ClipPath(zero, zero, zero, zero, Corners.ZERO, null, null, Reading.INSET, null, box, true, null, 0);
         }
         ClipPath read = function(function);
         return read == null || box == null ? read : read.in(box);
@@ -855,6 +861,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         // Before lowercasing: a path's commands mean different things in each case
         if (written.regionMatches(true, 0, "path(", 0, 5)) return outline(written.substring(5, written.length() - 1));
         String text = written.toLowerCase(Locale.ROOT);
+        boolean clips = text.startsWith(CLIPS);
+        if (clips) text = text.substring(CLIPS.length());
         if (text.startsWith("circle(")) return round(true, text.substring(7, text.length() - 1));
         if (text.startsWith("ellipse(")) return round(false, text.substring(8, text.length() - 1));
         if (text.startsWith("polygon(")) return corners(text.substring(8, text.length() - 1));
@@ -876,11 +884,13 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         String[] parts = words(body);
         if (parts.length == 0 || parts.length > 4 || reading != Reading.INSET && parts.length != 4) return null;
         LengthPercent[] values = new LengthPercent[parts.length];
+        int autos = 0;
         for (int i = 0; i < parts.length; i++) {
             // `rect()`'s `auto` is that edge of the box: top and left at 0, right and bottom at the far side
             values[i] = reading == Reading.RECT && parts[i].equals("auto")
                     ? LengthPercent.percent(i == 1 || i == 2 ? 1f : 0f) : LengthPercent.parse(parts[i]);
             if (values[i] == null) return null;
+            if (clips && parts[i].equals("auto")) autos |= 1 << i;
         }
         if (reading == Reading.XYWH && (negative(values[2]) || negative(values[3]))) return null;
         LengthPercent top = values[0];
@@ -889,7 +899,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         LengthPercent left = parts.length > 3 ? values[3] : right;
         // `xywh()` is written x, y, width, height
         if (reading == Reading.XYWH) return edges(reading, values[1], values[2], values[3], values[0], round);
-        return edges(reading, top, right, bottom, left, round);
+        ClipPath read = edges(reading, top, right, bottom, left, round);
+        return autos == 0 ? read : new ClipPath(top, right, bottom, left, round, null, null, reading, null, null, false, null, autos);
     }
 
     /** {@code text} split at its spaces, those inside a {@code calc()} aside. */
@@ -1058,6 +1069,10 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return written() + measured;
     }
 
+    private String edge(int index, LengthPercent value) {
+        return (autos & 1 << index) != 0 ? "auto" : value.toString();
+    }
+
     private String written() {
         if (shape != null) return shape.written();
         if (polygon != null && polygon.path() != null) {
@@ -1080,6 +1095,11 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                     + (ellipse.circle() ? "" : " " + radius(ellipse.radiusY(), ellipse.extentY()));
             return (ellipse.circle() ? "circle(" : "ellipse(") + radii + " at " + ellipse.centreX() + " "
                     + ellipse.centreY() + ")";
+        }
+        if (reading == Reading.RECT && autos != 0) {
+            // As `clip`'s alias hands it on, which is what keeps an `auto` edge an `auto` one
+            return CLIPS + "rect(" + edge(0, top) + " " + edge(1, right) + " " + edge(2, bottom) + " " + edge(3, left)
+                    + round.written() + ")";
         }
         if (reading == Reading.RECT) return "rect(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
         if (reading == Reading.XYWH) return "xywh(" + left + " " + top + " " + right + " " + bottom + round.written() + ")";

@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.layout.dimension;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.AnchorExpression;
@@ -124,34 +125,40 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (BARE.matcher(basisText).matches()) return null;
         boolean any = basisText.equals("any");
         if (any && SIZE.matcher(written).find()) return null;
-        // `size` is the basis: a percentage of it, whose basis is the size
-        String sized = SIZE.matcher(written).replaceAll("100%");
         // Always: `sign(size) * size` starts with a function and is more than it
-        String wrapped = "calc(" + sized + ")";
-        CalcExpression expression = CssMath.ofBasis(wrapped);
-        if (expression == null) return null;
-        // With no basis, a percentage in the expression is of the container
-        if (any) return parse(wrapped);
+        CalcSize.Calculation calculation = CssMath.ofSize("calc(" + written + ")");
+        if (calculation == null) return null;
+        int spread = occurrences(written);
+        if (any) return TaffyDimension.calc(new CalcSize(text, null, calculation, spread));
         // Never by putting the inner text where `size` stands: that doubles with every level that says it twice
         TaffyDimension basis = nested ? calcSize(basisText)
                 : basisText.equals("content") ? TaffyDimension.content() : parse(basisText);
         if (basis == null) return null;
-        if (basis.isLength()) return TaffyDimension.length(expression.resolve(basis.getValue()));
-        if (basis.isPercent()) {
-            float share = basis.getValue();
-            return TaffyDimension.calc(container -> expression.resolve(share * container));
-        }
         if (CalcSize.is(basis)) {
             CalcSize inner = (CalcSize) basis.getCalcExpression();
-            CalcExpression size = inner.expression();
-            return TaffyDimension.calc(new CalcSize(text, inner.basis(), px -> expression.resolve(size.resolve(px))));
+            CalcSize.Calculation size = inner.calculation();
+            return TaffyDimension.calc(new CalcSize(text, inner.basis(),
+                    (px, container) -> calculation.resolve(size.resolve(px, container), container),
+                    (int) Math.min((long) spread * inner.spread(), Integer.MAX_VALUE)));
         }
-        if (basis.isCalc()) {
-            if (!nested) return null;
-            CalcExpression inner = basis.getCalcExpression();
-            return TaffyDimension.calc(container -> expression.resolve(inner.resolve(container)));
+        // Nothing to measure, `size` is known from the containing block. A length is `any`; a percentage keeps no keyword
+        if (basis.isLength() || basis.isPercent() || basis.isCalc()) {
+            return TaffyDimension.calc(new CalcSize(text, basis.isLength() ? null : basis,
+                    (px, container) -> calculation.resolve(sizeOf(basis, container), container), spread));
         }
-        return TaffyDimension.calc(new CalcSize(text, basis, expression));
+        return TaffyDimension.calc(new CalcSize(text, basis, calculation, spread));
+    }
+
+    private static float sizeOf(TaffyDimension definite, float container) {
+        if (definite.isLength()) return definite.getValue();
+        return definite.isPercent() ? definite.getValue() * container : definite.getCalcExpression().resolve(container);
+    }
+
+    /** How often {@code size} stands in {@code written}; at least once, so nesting one multiplies. */
+    private static int occurrences(String written) {
+        int count = 0;
+        for (Matcher found = SIZE.matcher(written); found.find(); ) count++;
+        return Math.max(1, count);
     }
 
     private static final Pattern BARE = Pattern.compile("[+-]?[\\d.]+");

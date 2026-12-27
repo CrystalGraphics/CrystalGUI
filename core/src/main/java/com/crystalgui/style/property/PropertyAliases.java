@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.ClipPath;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.Map;
@@ -225,7 +226,9 @@ public final class PropertyAliases {
             if (edge.indexOf('%') >= 0 || !inside.contains(",") && edge.isEmpty() || edge.matches(".*\\s.*") && !edge.contains("("))
                 return "not-a-clip";
         }
-        return value.replace(',', ' ');
+        String spaced = value.replace(',', ' ').trim();
+        // `clip`'s `auto` does not blend with a length, as `clip-path`'s does: the parser is told which wrote it
+        return inside.contains("auto") ? ClipPath.CLIPS + spaced : spaced;
     }
 
     private static final Pattern RECT = Pattern.compile("(?i)rect\\((.*)\\)", Pattern.DOTALL);

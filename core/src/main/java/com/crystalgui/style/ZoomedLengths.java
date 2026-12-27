@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,8 +53,13 @@ public final class ZoomedLengths {
 
     public static TaffyDimension of(TaffyDimension value, float zoom) {
         // A calc-size() is laid out as its keyword, and pinned after: @see com.crystalgui.ui.box.BoxTree
-        if (value.isCalc() && value.getCalcExpression() instanceof com.crystalgui.style.property.layout.dimension.CalcSize size) {
-            return of(size.basis(), zoom);
+        if (CalcSize.measures(value)) {
+            return of(((CalcSize) value.getCalcExpression()).basis(), zoom);
+        }
+        // A calc-size() with no percentage in it is a length, and stays one where the containing block has no size
+        if (CalcSize.is(value)) {
+            float pixels = ((CalcSize) value.getCalcExpression()).calculation().resolve(0f, Float.NaN);
+            if (!Float.isNaN(pixels)) return TaffyDimension.length(Math.max(0f, pixels) * zoom);
         }
         if (zoom == 1f) return value;
         if (value.isLength()) return TaffyDimension.length(value.getValue() * zoom);

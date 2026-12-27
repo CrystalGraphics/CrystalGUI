@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.color;
 
+import javax.annotation.Nullable;
+
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.StyleValue;
 
@@ -22,6 +24,25 @@ public class ColorValue extends StyleValue<Integer> {
 
     public ColorValue(String rawValue) {
         super(rawValue);
+    }
+
+    private StyleColor modern;
+    private boolean looked;
+
+    /**
+     * The colour as written where it is a {@code color()}, {@code lab()} or {@code oklab()} form, which blends in OKLab
+     * and the int cannot say; null for every other colour.
+     */
+    @Nullable
+    public StyleColor modern() {
+        if (!looked) {
+            looked = true;
+            // Hex and named colours have no bracket
+            Integer argb = rawValue.indexOf('(') < 0 ? null : parseCssColor(rawValue);
+            StyleColor written = argb == null ? null : StyleColor.written(rawValue, argb);
+            modern = written != null && written.modern() ? written : null;
+        }
+        return modern;
     }
 
     /** Whether {@code token} is a CSS {@code <color>}, {@code currentcolor} included. For shorthands sorting their parts. */

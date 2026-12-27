@@ -30,8 +30,10 @@ import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.ColorProperty;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -82,9 +84,10 @@ final class Composition {
         }
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
-                && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
-            return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
-                    u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
+                && u.reading() == ClipPath.Reading.RECT && d.autos() == u.autos() && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
+            // An `auto` edge is that edge of the box in both, so it stays one
+            return new ClipPath(edge(u.top(), d.top(), d, 0), edge(u.right(), d.right(), d, 1), edge(u.bottom(), d.bottom(), d, 2),
+                    edge(u.left(), d.left(), d, 3), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null, d.autos());
         }
         if (over instanceof FontWeight d && under instanceof FontWeight u) {
             return FontWeight.of(Math.min(1000f, u.value() + d.value()));
@@ -164,11 +167,11 @@ final class Composition {
             return sum != null ? sum : over;
         }
         if (property instanceof ColorProperty && over instanceof Integer c && under instanceof Integer u) {
-            int sum = 0;
-            for (int shift = 0; shift < 32; shift += 8) {
-                sum |= Math.min(255, ((u >>> shift) & 0xFF) + ((c >>> shift) & 0xFF)) << shift;
-            }
-            return sum;
+            return channels(u, c);
+        }
+        // A literal colour adds as `color` does; `currentcolor` has no channels yet
+        if (over instanceof StyleColor d && under instanceof StyleColor u && d.currentColor() == 0.0 && u.currentColor() == 0.0) {
+            return StyleColor.of(channels(u.literalArgb(), d.literalArgb()));
         }
         if (over instanceof Transform t && under instanceof Transform u) return accumulate ? accumulate(u, t) : add(u, t);
         if (over instanceof FilterList f && under instanceof FilterList u) {
@@ -189,18 +192,58 @@ final class Composition {
         return over;
     }
 
+    /** Two ARGB colours added channel by channel. */
+    private static int channels(int under, int over) {
+        int sum = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+            sum |= Math.min(255, ((under >>> shift) & 0xFF) + ((over >>> shift) & 0xFF)) << shift;
+        }
+        return sum;
+    }
+
+    /** A length added to a size that is a keyword, or a keyword to a length: {@code calc-size(auto, size + 100px)}. */
+    @Nullable
+    static TaffyDimension onKeyword(StyleProperty<?> property, TaffyDimension one, TaffyDimension other) {
+        String keyword = keyword(one), length = length(other);
+        if (keyword == null || length == null) {
+            keyword = keyword(other);
+            length = length(one);
+        }
+        if (keyword == null || length == null) return null;
+        // A maximum's `auto` is CSS's `none`, which has no size to add to
+        if (keyword.equals("auto") && (property == LayoutProperties.MAX_WIDTH || property == LayoutProperties.MAX_HEIGHT)) return null;
+        StyleValue<?> sum = property.valueParser.parse("calc-size(" + keyword + ", size + " + length + ")");
+        return sum == null ? null : (TaffyDimension) sum.compute();
+    }
+
+    @Nullable
+    private static String keyword(TaffyDimension size) {
+        if (size.isLength() || size.isPercent() || size.isCalc()) return null;
+        return size.getType().name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    @Nullable
+    private static String length(TaffyDimension size) {
+        return size.isLength() ? size.getValue() + "px" : size.isPercent() ? size.getValue() * 100f + "%" : null;
+    }
+
     private static DrawableAlign sum(DrawableAlign under, DrawableAlign over) {
         return DrawableAlign.of(under.xFactor() + over.xFactor(), under.xOffset() + over.xOffset(),
                 under.yFactor() + over.yFactor(), under.yOffset() + over.yOffset());
     }
 
-    /** Whether no edge is {@code auto}, which is a percentage here and has nothing to add. */
+    /** Whether every edge of it that is not {@code auto} is in pixels. */
     private static boolean inPixels(ClipPath rect) {
-        return !rect.top().percent && !rect.right().percent && !rect.bottom().percent && !rect.left().percent;
+        return (!rect.top().percent || (rect.autos() & 1) != 0) && (!rect.right().percent || (rect.autos() & 2) != 0)
+                && (!rect.bottom().percent || (rect.autos() & 4) != 0) && (!rect.left().percent || (rect.autos() & 8) != 0);
+    }
+
+    private static LengthPercent edge(LengthPercent under, LengthPercent over, ClipPath rect, int index) {
+        return (rect.autos() & 1 << index) != 0 ? over : under.plus(over);
     }
 
     private static BorderImageSides.Side side(BorderImageSides.Side under, BorderImageSides.Side over) {
-        return new BorderImageSides.Side(over.kind(), under.value() + over.value());
+        return new BorderImageSides.Side(over.kind(), under.value() + over.value(), under.pixels() + over.pixels());
     }
 
     private static BorderImageSlice.Offset offset(BorderImageSlice.Offset under, BorderImageSlice.Offset over) {
@@ -267,6 +310,8 @@ final class Composition {
                 out.add(a.get(i));
             } else {
                 Transform.Op both = pair(a.get(i), b.get(i));
+                // A matrix that cannot be taken apart has nothing to add its parts to
+                if (both == null && a.get(i).kind() == Transform.Kind.MATRIX_3D && b.get(i).kind() == Transform.Kind.MATRIX_3D) return over;
                 if (both == null) return add(under, over);
                 out.add(both);
             }
@@ -288,8 +333,16 @@ final class Composition {
                 return Transform.Op.scaleZ(a.fx() + b.fx() - 1f);
             case ROTATE:
                 return Transform.Op.rotate(a.fx() + b.fx());
+            case MATRIX_3D:
+                return Transform.Op.accumulatedMatrix(a, b);
+            case PERSPECTIVE:
+                // Nearness adds, as it blends: the reciprocal of the distance, none being 0
+                if (a.fx() == 0f || b.fx() == 0f) return a.fx() == 0f ? b : a;
+                return Transform.Op.perspective(1f / (1f / a.fx() + 1f / b.fx()));
             case SKEW:
-                return Transform.Op.skew(a.fx() + b.fx(), a.fy() + b.fy());
+                // Two functions to CSS, which have their matrices accumulated
+                if (a.skewAs() != b.skewAs()) return Transform.Op.accumulatedMatrix(a, b);
+                return new Transform.Op(a.kind(), a.lx(), a.ly(), a.fx() + b.fx(), a.fy() + b.fy(), null, a.skewAs());
             case TRANSLATE_Z:
                 return Transform.Op.translateZ(a.fx() + b.fx());
             case ROTATE_X:

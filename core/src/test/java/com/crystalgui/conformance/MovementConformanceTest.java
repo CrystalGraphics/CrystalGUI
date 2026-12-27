@@ -16,6 +16,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -67,6 +68,9 @@ import dev.vfyjxf.taffy.style.TaffyDimension;
  */
 public class MovementConformanceTest {
 
+    /** What an address in a recorded answer starts with. */
+    private static final String ORIGIN = "http://127.0.0.1:63351";
+
     /** The two elements of a check, each in a container of the page's own template. */
     /** What Chrome starts a page with that differs here and reaches a value: its text is black. */
     private static final StyleSheet CHROMES = StyleSheet.parse("html { color: black; }");
@@ -99,14 +103,20 @@ public class MovementConformanceTest {
                 String expect = check.get("expect").getAsString();
                 for (int n = check.has("fail") ? check.getAsJsonObject("fail").size() : 0; n > 0; n--) score.leaveOut("Chrome fails it too");
                 double at = check.get("at").getAsDouble();
+                // A page that leaves the middle of an address out, or a bracket open: what Chrome itself answered has all of it
+                String full = (expect.contains("/.../") || open(expect)) && check.has("is") ? check.get("is").getAsString() : expect;
+                // Chrome's own answer, where the text expected of it is that written to two decimals
+                String answered = check.has("is") ? check.get("is").getAsString() : expect;
+                String finer = !answered.equals(expect) && halfway(answered, expect) ? answered : null;
                 for (JsonElement passed : check.getAsJsonArray("pass")) {
                     String way = passed.getAsString();
                     String what = way + " " + change.said() + " at " + at + " is [" + expect + "]"
                             + (read.equals(test.property()) ? "" : " for " + read);
                     score.check(page.path(), what, () -> {
                         String unread = unread(test.property(), change.from(), change.to(), change.underlying());
-                        if (unread == null) unread = unread(read, expect);
-                        String wrong = played(page, change, at, way, read, expect);
+                        if (unread == null) unread = unread(read, full);
+                        String wrong = played(page, change, at, way, read, full);
+                        if (wrong != null && finer != null && played(page, change, at, way, read, finer) == null) wrong = null;
                         // Their helper fails a case whose values the browser does not read, whatever came out
                         return unread == null ? wrong : "does not read [" + unread + "]: " + wrong;
                     });
@@ -121,14 +131,15 @@ public class MovementConformanceTest {
      * without the animation; {@code underlying} is what it has, where the case says.
      */
     private record Change(String property, String from, String to, Composite fromAs, Composite toAs, String underlying,
-                          String behavior) {
+                          String behavior, String root, String sheet) {
 
         static Change of(Recording.Case test) {
             JsonObject all = test.all();
             boolean composed = test.kind().equals("composition");
             End from = composed ? End.composed(all, "From") : new End(keyframe(all.get("from")), Composite.REPLACE);
             End to = composed ? End.composed(all, "To") : new End(keyframe(all.get("to")), Composite.REPLACE);
-            return new Change(test.property(), from.value, to.value, from.as, to.as, test.text("underlying"), test.text("behavior"));
+            return new Change(test.property(), from.value, to.value, from.as, to.as, test.text("underlying"), test.text("behavior"),
+                    test.text("root"), test.text("sheet"));
         }
 
         String said() {
@@ -206,17 +217,20 @@ public class MovementConformanceTest {
                     .append(frame("to", property, change.to(), change.toAs())).append("}\n");
             css.append(MOVED).append(" { animation-name: moved; animation").append(timing.formatted("animation")).append(" }\n");
         }
-        css.append(WANTED).append(" { ").append(declaration(read, expect)).append(" }\n");
+        css.append(WANTED).append(" { ").append(declaration(read, asWritten(page, expect))).append(" }\n");
 
         UIDocument document = new UIDocument();
         document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.timeline().virtualClock(() -> 1_000_000_000L);
         document.styles().addStylesheet(CHROMES);
         document.styles().addStylesheet(sheets.computeIfAbsent(page, p -> StyleSheet.parse(p.css())));
+        if (change.sheet() != null) document.styles().addStylesheet(StyleSheet.parse(change.sheet()));
         document.styles().addStylesheet(StyleSheet.parse(css.toString()));
         Markup template = templates.computeIfAbsent(page, p -> Markup.template(p.body()));
         Markup.Tag body = new Markup.Tag("body");
         Markup.Tag html = new Markup.Tag("html");
+        // What the page's script had set on its root element when it played this
+        if (change.root() != null) for (String each : change.root().split(" ")) html.addClass(each);
         html.append(body);
         UIElement moved = target(body, template, "actual", "moved"), wanted = target(body, template, "expected", "wanted");
         document.append(html);
@@ -241,6 +255,16 @@ public class MovementConformanceTest {
             if (wrong != null) return (shorthand == null ? "" : each.name + " ") + wrong;
         }
         return null;
+    }
+
+    private static boolean open(String value) {
+        return value.chars().filter(c -> c == '(').count() != value.chars().filter(c -> c == ')').count();
+    }
+
+    /** Chrome answers an address in full; we keep it as written, which is beside the page or from its root. */
+    private static String asWritten(Recording.Page page, String value) {
+        if (!value.contains(ORIGIN)) return value;
+        return value.replace(ORIGIN + "/" + page.path().substring(0, page.path().lastIndexOf('/') + 1), "").replace(ORIGIN, "");
     }
 
     private static String declaration(String property, String value) {
@@ -345,20 +369,25 @@ public class MovementConformanceTest {
                     ? absolute ? containing.clientHeight() : containing.contentBoxHeight()
                     : absolute ? containing.clientWidth() : containing.contentBoxWidth();
             String used = pixels(is, basis), wantedUsed = pixels(should, basis);
-            if (used != null && wantedUsed != null) return differs(used, wantedUsed);
+            // A size or padding is never used below 0, whatever its calc() comes to
+            boolean sized = property.name.equals("width") || property.name.equals("height") || property.name.startsWith("padding");
+            if (used != null && wantedUsed != null) {
+                return sized ? differs(used.replaceAll("^-.*px$", "0px"), wantedUsed.replaceAll("^-.*px$", "0px")) : differs(used, wantedUsed);
+            }
         }
         String small = pixels(is, 100f), smallWanted = pixels(should, 100f);
         if (small != null && smallWanted != null) {
             String wrong = differs(small, smallWanted);
             return wrong != null ? wrong : differs(pixels(is, 1000f), pixels(should, 1000f));
         }
+        if (written.contains("shape(") && halfway(canonical(property, is), canonical(property, should))) return null;
         if (written.contains("calc(") || wantedWritten.contains("calc(")) {
             String wrong = differs(worked(written, 100f), worked(wantedWritten, 100f));
             return wrong != null ? wrong : differs(worked(written, 1000f), worked(wantedWritten, 1000f));
         }
         // A path or shape has many spellings; blended with itself it is written the one way
         if (written.contains("path(") || written.contains("shape(")) {
-            return differs(canonical(property, is), canonical(property, should));
+            return differs(rounded(canonical(property, is)), rounded(canonical(property, should)));
         }
         return differs(current(written, moved), current(wantedWritten, wanted));
     }
@@ -375,7 +404,22 @@ public class MovementConformanceTest {
 
     private static <T> String canonical(StyleProperty<T> property, Object value) {
         T typed = property.type.cast(value);
-        return rounded(property.write(property.getInterpolator().interpolate(typed, typed, 0.5f)));
+        return property.write(property.getInterpolator().interpolate(typed, typed, 0.5f));
+    }
+
+    /**
+     * Whether the two are one text but for numbers half a hundredth apart at most, where the wanted one is written to
+     * two decimals: which of the two neighbours Chrome wrote is its float's to say.
+     */
+    private static boolean halfway(String ours, String wanted) {
+        if (ours == null || wanted == null || !NUMBER.matcher(ours).replaceAll("#").equals(NUMBER.matcher(wanted).replaceAll("#"))) {
+            return false;
+        }
+        Matcher mine = NUMBER.matcher(ours), theirs = NUMBER.matcher(wanted);
+        while (mine.find() && theirs.find()) {
+            if (Math.abs(Double.parseDouble(mine.group()) - Double.parseDouble(theirs.group())) > 0.00501) return false;
+        }
+        return true;
     }
 
     /** A shadow list with each {@code currentcolor} share read in the element's {@code color}. */
@@ -412,7 +456,11 @@ public class MovementConformanceTest {
 
     /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
     private static String position(String written, Box box) {
-        List<String> parts = CssParsingUtil.splitTopLevelSpaces(written.replaceAll("\\b(left|top) ", "").trim());
+        String lengths = written.replaceAll("\\b(left|top) ", "").trim();
+        if (lengths.equals("center")) lengths = "50% 50%";
+        lengths = lengths.replaceAll("\\bcenter\\b", "50%").replaceAll("\\b(left|top)\\b", "0%")
+                .replaceAll("\\b(right|bottom)\\b", "100%");
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(lengths);
         return parts.size() == 2 ? worked(parts.get(0), box.width()) + " " + worked(parts.get(1), box.height()) : written;
     }
 
@@ -501,12 +549,16 @@ public class MovementConformanceTest {
     private static final Pattern NUMBER = Pattern.compile("-?\\d*\\.\\d+(?:[eE]-?\\d+)?");
 
     /** Their {@code roundNumbers}: two decimal places. */
+    private static final BigDecimal HUGE = BigDecimal.valueOf(1e20);
+
     private static String rounded(String value) {
         if (value == null) return null;
         Matcher number = NUMBER.matcher(value.trim());
         StringBuffer out = new StringBuffer();
         while (number.find()) {
-            String plain = new BigDecimal(number.group()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+            BigDecimal exact = new BigDecimal(number.group());
+            if (exact.abs().compareTo(HUGE) >= 0) exact = exact.round(new MathContext(6, RoundingMode.HALF_UP));
+            String plain = exact.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
             number.appendReplacement(out, plain.equals("-0") ? "0" : plain);
         }
         return number.appendTail(out).toString();

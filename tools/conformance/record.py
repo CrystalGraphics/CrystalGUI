@@ -159,6 +159,11 @@ def main():
     silent = [path for path in wanted if path not in late and not heard[path]["cases"]]
     kept = {path: {key: heard[path][key] for key in ("css", "body", "cases") if key in heard[path]}
             for path in wanted if path not in late and heard[path]["cases"]}
+    # A style element after the helpers' scripts looks added by script: it's the page's own
+    for page in kept.values():
+        for case in page["cases"]:
+            if case.get("sheet", "").strip() in page.get("css", ""):
+                case.pop("sheet", None)
     text = json.dumps({"wpt": wpt.COMMIT, "chrome": version, "late": late, "silent": silent}, ensure_ascii=False)
     text = '{\n"about": ' + text + ',\n"pages": {\n' + ",\n".join(
         json.dumps(path) + ": " + json.dumps(page, ensure_ascii=False, separators=(",", ":")) for path, page in kept.items()) + "\n}\n}\n"

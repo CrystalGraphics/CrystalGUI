@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.style.property.layout.WritingFlow;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
@@ -10,6 +11,8 @@ import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.FontWeightValue;
@@ -258,18 +261,6 @@ public final class StyleEngine {
         animationEngine.keyframesChanged();
     }
 
-    /** Whether a size transition waits for a layout to measure the keyword it goes to. */
-    public boolean hasIntrinsicRequests() {
-        return animationEngine.hasRequests();
-    }
-
-    public List<AnimationEngine.Request> intrinsicRequests() {
-        return animationEngine.requests();
-    }
-
-    public void resolveIntrinsic(AnimationEngine.Request request, float pixels) {
-        animationEngine.resolve(request, pixels);
-    }
     private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
     /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
     @Nullable
@@ -282,6 +273,16 @@ public final class StyleEngine {
             if (element == restyling) return;
             variablesMoved = true;
             markUnresolved(element);
+        }, value -> ViewportValue.uses(value)
+                ? ViewportValue.inPixels(value, this.viewportWidth, this.viewportHeight, this.rootFontSize) : value,
+                (element, value) -> {
+            // With no sibling function, `at` keeps the stand-in every element is given
+            if (!value.ofSiblings() || !value.rawValue.contains("sibling-")) {
+                return value.at(this.viewportWidth, this.viewportHeight, this.rootFontSize);
+            }
+            long place = siblingsOf(element);
+            return value.at(this.viewportWidth, this.viewportHeight, this.rootFontSize, this.viewportWidth,
+                    this.viewportHeight, (int) (place >>> 32), (int) place);
         });
         animationEngine.animationPlace(this::placeOfAnimation);
     }
@@ -607,6 +608,7 @@ public final class StyleEngine {
      */
     public void childrenMoved(SiblingGroup parent, int before, int after) {
         // sibling-index() and sibling-count() move with the children, whatever the selectors read
+        counted = null;
         Set<Styleable> counted = countingBelow.get(parent);
         if (counted != null) {
             for (Styleable element : counted) markUnresolved(element);
@@ -1372,7 +1374,8 @@ public final class StyleEngine {
                 String was = from.get(rule.name()), now = to.get(rule.name());
                 if (rule.syntax().equals("*") || Objects.equals(was, now)) continue;
                 if (specs == null) specs = transitionsOf(element, matched, to);
-                animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()), was, now, specs);
+                animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()),
+                        typed(rule, was), typed(rule, now), specs);
             }
         } finally {
             restyling = null;
@@ -1489,6 +1492,14 @@ public final class StyleEngine {
         return is;
     }
 
+    /** A registered variable's value as it computes, to blend from or to: {@code rem} and {@code calc()} worked out. */
+    private @Nullable String typed(PropertyRule rule, @Nullable String value) {
+        if (value == null || VarText.mayReference(value)) return value;
+        String computed = TypedValue.compute(rule.syntax(), ViewportValue.uses(value)
+                ? ViewportValue.inPixels(value, viewportWidth, viewportHeight, rootFontSize) : value);
+        return computed != null ? computed : value;
+    }
+
     private final Map<PropertyRule, Map<String, Boolean>> typedValues = new HashMap<>();
 
     private StyleEnvironment definedIn(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
@@ -1577,6 +1588,7 @@ public final class StyleEngine {
         // here, not from what was.
         List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots(), style.webDefaultsInside()) : resolved.slots();
         if (style.webDefaultsInside()) slots = keywordSized(element, match, resolved, slots);
+        slots = systemFont(slots, style.webDefaultsInside());
         style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
@@ -1590,6 +1602,21 @@ public final class StyleEngine {
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
         Map<String, HighlightStyle> painted = before == null ? null : before.resolved().highlights();
         if (painted != resolved.highlights() && !Objects.equals(painted, resolved.highlights())) element.highlightStylesChanged();
+    }
+
+    /** {@code slots} with a system font's family chosen for the element, see {@link FontShorthand#systemFamily}. */
+    @SuppressWarnings("unchecked")
+    private static List<StyleSlot<?>> systemFont(List<StyleSlot<?>> slots, boolean web) {
+        for (int i = 0; i < slots.size(); i++) {
+            StyleSlot<?> slot = slots.get(i);
+            if (slot.property() != StylePropertyRegistry.FONT_FAMILY || slot.unset() || !(slot.value() instanceof List)) continue;
+            List<String> written = (List<String>) slot.value(), chosen = FontShorthand.systemFamily(written, web);
+            if (chosen == written) continue;
+            List<StyleSlot<?>> out = new ArrayList<>(slots);
+            out.set(i, ((StyleSlot<List<String>>) slot).withValue(chosen));
+            return out;
+        }
+        return slots;
     }
 
     /** CSS's {@code medium}. */
@@ -1928,7 +1955,7 @@ public final class StyleEngine {
                     // On `color` itself it is the inherited one
                     Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
                             ? currentColor.intValue() : (int) (currentColor >>> 32), environment.darkScheme());
-                    if (made != null) slots.add(coloured(each.slot(), made));
+                    if (made != null) slots.add(coloured(each.slot(), made).exactly(exactCurrent(colour)));
                     continue;
                 }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
@@ -1948,7 +1975,7 @@ public final class StyleEngine {
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
                         Object made = colour.against((int) (currentColor >>> 32), environment.darkScheme());
-                        slot = made == null ? null : coloured(each.slot(), made);
+                        slot = made == null ? null : coloured(each.slot(), made).exactly(exactCurrent(colour));
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
@@ -2012,7 +2039,7 @@ public final class StyleEngine {
     private static <T> StyleSlot<T> turned(StyleSlot<T> slot, WritingFlow flow) {
         StyleProperty<T> property = flow.turn(slot.property());
         return property == slot.property() ? slot : new StyleSlot<>(property, slot.origin(), slot.context(),
-                slot.specificity(), slot.proximity(), slot.sourceOrder(), slot.value(), slot.unset(), slot.wide());
+                slot.specificity(), slot.proximity(), slot.sourceOrder(), slot.value(), slot.unset(), slot.wide(), slot.exact());
     }
 
     /** The list {@link #siblingsOf} last counted, and each element's place in it. */
@@ -2075,7 +2102,7 @@ public final class StyleEngine {
         // and an element are both in hand. @see FontRelative
         T computed = (T) (isFontRelative(value) && Float.isFinite(fontSize)
                 ? ((FontRelative<?>) value).resolveAgainst(fontSize) : value.compute());
-        return computed == null ? null : place.withValue(computed);
+        return computed == null ? null : place.withValue(computed).exactly(exact(value));
     }
 
     /**
@@ -3032,12 +3059,26 @@ public final class StyleEngine {
                                    int specificity, int proximity, long order, SourcePlace place) {
         StyleProperty<T> property = (StyleProperty<T>) declaration.property();
         T value = (T) declaration.value().compute();
-        if (value != null) return StyleSlot.of(property, origin, context, specificity, proximity, order, value);
+        if (value != null) {
+            return StyleSlot.of(property, origin, context, specificity, proximity, order, value)
+                    .exactly(exact(declaration.value()));
+        }
         if (declaration.value().reportOnce()) {
             CrystalGuiCore.LOGGER.warn("{} is '{}', which the property does not take — skipping declaration",
                     place.of(property.name), declaration.value().rawValue);
         }
         return null;
+    }
+
+    @Nullable
+    private static StyleColor exact(StyleValue<?> value) {
+        return value instanceof ColorValue colour ? colour.modern() : null;
+    }
+
+    /** {@code currentcolor} alone, which an animation resolves again, in the colour space it was written; a mix is its int. */
+    @Nullable
+    private static StyleColor exactCurrent(CurrentColorValue<?> value) {
+        return value.rawValue.trim().equalsIgnoreCase("currentcolor") ? StyleColor.CURRENT : null;
     }
 
     private static boolean isFontRelative(@Nullable StyleValue<?> value) {

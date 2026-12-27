@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.visual.ClipPath;
@@ -191,6 +192,67 @@ public final class WebCompat {
         return true;
     }
 
+    /** The three limits a mix is of, in the order Chrome writes them. */
+    private static final String[] LIMITS = {"standard", "constrained", "no-limit"};
+
+    /** How much of each of {@link #LIMITS} a value is, adding to 1; null where a percentage waits for the element. */
+    @Nullable
+    private static float[] limits(String value) {
+        float[] out = new float[LIMITS.length];
+        for (int i = 0; i < LIMITS.length; i++) {
+            if (!value.equals(LIMITS[i])) continue;
+            out[i] = 1f;
+            return out;
+        }
+        if (!value.startsWith("dynamic-range-limit-mix(")) return null;
+        float total = 0f;
+        for (String item : CssParsingUtil.splitTopLevelCommas(
+                value.substring("dynamic-range-limit-mix(".length(), value.length() - 1))) {
+            List<String> t = CssParsingUtil.splitTopLevelSpaces(item);
+            String percent = t.get(1);
+            float[] part = limits(t.get(0));
+            if (part == null || !percent.endsWith("%") || percent.startsWith("calc(")) return null;
+            float share = Float.parseFloat(percent.substring(0, percent.length() - 1));
+            total += share;
+            for (int i = 0; i < out.length; i++) out[i] += part[i] * share;
+        }
+        for (int i = 0; i < out.length; i++) out[i] /= total;
+        return out;
+    }
+
+    /** One limit alone as its keyword, else a mix of those there are, as CSS computes it. */
+    private static String writtenLimits(float[] shares) {
+        StringBuilder mix = new StringBuilder("dynamic-range-limit-mix(");
+        String only = null;
+        int parts = 0;
+        for (int i = 0; i < shares.length; i++) {
+            float percent = Math.round(shares[i] * 10000f) / 100f;
+            if (percent <= 0f) continue;
+            only = LIMITS[i];
+            if (parts++ > 0) mix.append(", ");
+            mix.append(LIMITS[i]).append(' ')
+                    .append(percent == (int) percent ? String.valueOf((int) percent) : String.valueOf(percent)).append('%');
+        }
+        return parts == 1 ? only : mix.append(')').toString();
+    }
+
+    private static String rangeLimit(String value) {
+        float[] shares = limits(value);
+        return shares == null ? value : writtenLimits(shares);
+    }
+
+    private static String blendRangeLimit(String from, String to, float t) {
+        float[] a = limits(from), b = limits(to);
+        if (a == null || b == null) return t < 0.5f ? from : to;
+        float total = 0f;
+        for (int i = 0; i < a.length; i++) {
+            a[i] = Math.max(0f, a[i] + (b[i] - a[i]) * t);
+            total += a[i];
+        }
+        for (int i = 0; i < a.length; i++) a[i] /= total;
+        return writtenLimits(a);
+    }
+
     /** {@code dynamic-range-limit-mix([<limit> <percentage>]#{2,})}, the percentages not all nothing. */
     private static boolean rangeLimitMix(String value) {
         if (!function(value, "dynamic-range-limit-mix")) return false;
@@ -245,6 +307,18 @@ public final class WebCompat {
     }
 
     private static final Pattern NUMBER_AND_UNIT = Pattern.compile("([+-]?(?:\\d*\\.)?\\d+)([a-z%]*)");
+
+    /** A {@code calc()} of pixels and a percentage. */
+    private static boolean sum(String value) {
+        LengthPercent length = value.indexOf('(') < 0 ? null : LengthPercent.parse(value);
+        return length != null && length.isCalc();
+    }
+
+    private static String blendMargin(String from, String to, float t) {
+        LengthPercent a = LengthPercent.parse(from), b = LengthPercent.parse(to);
+        if (a == null || b == null || !a.isCalc() && !b.isCalc() && a.percent == b.percent) return blendNumbers(from, to, t);
+        return LengthPercent.lerp(a, b, t).toString();
+    }
 
     /**
      * Word by word, numbers of one unit blended and never below zero, which none of these take; a {@code 0} needs no
@@ -307,7 +381,10 @@ public final class WebCompat {
     /** Two lengths in pixels added, as {@code shape-margin} and {@code baseline-shift} compose; else {@code over}. */
     public static String addPixels(String under, String over) {
         CssLength a = CssLength.parse(under), b = CssLength.parse(over);
-        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) {
+            LengthPercent x = LengthPercent.parse(under), y = LengthPercent.parse(over);
+            return x == null || y == null ? over : x.plus(y).toString();
+        }
         float sum = a.value() + b.value();
         return (sum == (int) sum ? String.valueOf((int) sum) : String.valueOf(sum)) + "px";
     }
@@ -428,7 +505,9 @@ public final class WebCompat {
     public static final StyleProperty<String> LIST_STYLE_POSITION = keyword("list-style-position", "outside", true,
             "outside", "inside");
     public static final StyleProperty<String> LIST_STYLE_IMAGE = prop("list-style-image", "none", true,
-            v -> v.equals("none") || image(v));
+            v -> v.equals("none") || image(v))
+            // Chrome counts it a blend that swaps halfway, so a transition needs no `allow-discrete`
+            .setAllowTransition(true).setInterpolator((from, to, at) -> at < 0.5f ? from : to);
 
     // ── text and writing ──
 
@@ -486,8 +565,8 @@ public final class WebCompat {
         }
         return shape || box;
     }, WebCompat::canonical).setAllowTransition(true).setInterpolator(WebCompat::blendShape);
-    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
-            .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
+    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true) || sum(v))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendMargin);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
             v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)), WebCompat::threshold)
             .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
@@ -514,7 +593,7 @@ public final class WebCompat {
         if (to <= from) return false;
         for (String word : t.subList(from, to)) if (!ident(word) || word.equals("normal") || word.equals("only")) return false;
         return true;
-    });
+    }, v -> v.startsWith("only ") ? v.substring(5) + " only" : v);
     /** {@code auto}: looks as {@code currentcolor} does, but nothing blends with it. */
     private static final StyleColor ACCENT_AUTO = new StyleColor(0, 0, 0, 0, 1);
     public static final StyleProperty<StyleColor> ACCENT_COLOR = StylePropertyRegistry
@@ -533,7 +612,8 @@ public final class WebCompat {
             "none", "from-image");
     public static final StyleProperty<String> DYNAMIC_RANGE_LIMIT = prop("dynamic-range-limit", "no-limit", true,
             v -> v.equals("standard") || v.equals("no-limit") || v.equals("constrained")
-                    || rangeLimitMix(v));
+                    || rangeLimitMix(v), WebCompat::rangeLimit)
+            .setAllowTransition(true).setInterpolator(WebCompat::blendRangeLimit);
     public static final StyleProperty<String> TOUCH_ACTION = prop("touch-action", "auto", false, v -> {
         if (v.equals("auto") || v.equals("none") || v.equals("manipulation")) return true;
         boolean x = false, y = false, pinch = false;

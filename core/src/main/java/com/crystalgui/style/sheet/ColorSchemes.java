@@ -24,18 +24,19 @@ final class ColorSchemes {
     private ColorSchemes() {
     }
 
-    /** Adds what {@code declared} sets to {@code variables}. */
-    static void declare(CssSyntax.Declaration declared, SourcePlace place, List<StyleRule.Variable> variables) {
+    /** Adds what {@code declared} sets to {@code variables}, and answers whether it was a scheme list. */
+    static boolean declare(CssSyntax.Declaration declared, SourcePlace place, List<StyleRule.Variable> variables) {
         List<String> words = List.of(declared.value().trim().toLowerCase(Locale.ROOT).split("\\s+"));
         boolean light = words.contains("light"), dark = words.contains("dark");
         for (String word : words) {
             // Other words are scheme names of an author's own, which CSS takes and no theme has
             if (!word.matches("[a-z][a-z-]*") || words.size() > 1 && word.equals("normal")) {
                 CrystalGuiCore.LOGGER.warn("{}: '{}' is no colour scheme", place.of(NAME), declared.value());
-                return;
+                return false;
             }
         }
         String side = light && dark ? "either" : light ? "light" : dark ? "dark" : "theme";
         variables.add(new StyleRule.Variable(VarText.SCHEME, VarText.parse(side), declared.important()));
+        return true;
     }
 }

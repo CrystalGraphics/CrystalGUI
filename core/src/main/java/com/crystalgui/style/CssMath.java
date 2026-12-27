@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,9 +41,9 @@ public final class CssMath {
 
     private enum Type { NUMBER, PX, PERCENT, EM, ANGLE, TIME, MIXED }
 
-    /** Pixels, given what a percentage is of. */
+    /** Pixels, given what a percentage is of, and what {@code calc-size()}'s {@code size} is. */
     private interface Basis {
-        double at(float basis);
+        double at(float basis, float size);
     }
 
     /** A value of one unit, or with {@code mixed} set, one only a basis completes. */
@@ -51,14 +52,17 @@ public final class CssMath {
             this(type, value, null);
         }
 
-        double at(float basis) {
-            return type == Type.MIXED ? mixed.at(basis) : type == Type.PERCENT ? value * basis / 100d : value;
+        double at(float basis, float size) {
+            return type == Type.MIXED ? mixed.at(basis, size) : type == Type.PERCENT ? value * basis / 100d : value;
         }
 
         boolean lengthLike() {
             return type == Type.PX || type == Type.PERCENT || type == Type.MIXED;
         }
     }
+
+    /** The word {@code size} inside {@code calc-size()}. */
+    private static final Term SIZE = new Term(Type.MIXED, 0d, (basis, size) -> size);
 
     /** What {@code calc(infinity)} comes to: Blink's largest length. */
     private static final double HUGE = 33554400;
@@ -71,9 +75,7 @@ public final class CssMath {
     private record Mixed(String text, Term term) implements CalcExpression {
         @Override
         public float resolve(float basis) {
-            float value = (float) term.at(basis);
-            // CSS reads a NaN as 0, where there is a basis: without one the whole stays indefinite
-            return Float.isNaN(value) && !Float.isNaN(basis) ? 0f : value;
+            return finish((float) term.at(basis, Float.NaN), basis);
         }
 
         @Override
@@ -92,8 +94,15 @@ public final class CssMath {
         }
     }
 
+    /** CSS reads a NaN as 0, where there is a basis: without one the whole stays indefinite. */
+    private static float finish(float value, float basis) {
+        return Float.isNaN(value) && !Float.isNaN(basis) ? 0f : value;
+    }
+
     private final String text;
     private int at;
+    /** Whether the word {@code size} is a length here, as inside {@code calc-size()}. */
+    private boolean sizes;
 
     private CssMath(String text) {
         this.text = text;
@@ -207,15 +216,18 @@ public final class CssMath {
     }
 
     /**
-     * {@code text}, a math function over a length, a percentage or both, as an expression of what a percentage is of:
-     * {@code calc(100% * 2 + 10px)} answers {@code 2 * basis + 10}. Null for anything else. For {@code calc-size()}.
+     * {@code text}, the calculation of a {@code calc-size()}, lower case: {@code calc(size * 2 + 10% + 4px)} answers
+     * {@code 2 * size + 0.1 * container + 4}. Null unless it comes to a length.
      */
     @Nullable
-    public static CalcExpression ofBasis(String text) {
-        String lower = text.trim().toLowerCase(Locale.ROOT);
-        if (!is(lower)) return null;
-        Term result = whole(lower);
-        return result == null || !result.lengthLike() ? null : new Mixed(lower, result);
+    public static CalcSize.Calculation ofSize(String text) {
+        if (!is(text)) return null;
+        CssMath math = new CssMath(text);
+        math.sizes = true;
+        Term result = math.factor();
+        math.blank();
+        if (result == null || math.at != text.length() || !result.lengthLike()) return null;
+        return (size, container) -> finish((float) result.at(container, size), container);
     }
 
     private boolean blank() {
@@ -249,16 +261,16 @@ public final class CssMath {
             return new Term(type, op.apply(values));
         }
         if (!lengths) return null;
-        return new Term(Type.MIXED, 0d, basis -> {
+        return new Term(Type.MIXED, 0d, (basis, size) -> {
             double[] values = new double[terms.length];
-            for (int i = 0; i < terms.length; i++) values[i] = terms[i].at(basis);
+            for (int i = 0; i < terms.length; i++) values[i] = terms[i].at(basis, size);
             return op.apply(values);
         });
     }
 
     /** {@code term} times {@code factor}, keeping its unit. */
     private static Term scaled(Term term, double factor) {
-        return term.type == Type.MIXED ? new Term(Type.MIXED, 0d, basis -> term.mixed.at(basis) * factor)
+        return term.type == Type.MIXED ? new Term(Type.MIXED, 0d, (basis, size) -> term.mixed.at(basis, size) * factor)
                 : new Term(term.type, term.value * factor);
     }
 
@@ -327,6 +339,7 @@ public final class CssMath {
         String word = text.substring(start, at);
         if (!take("(")) {
             return switch (word) {
+                case "size" -> sizes ? SIZE : null;
                 case "pi" -> new Term(Type.NUMBER, Math.PI);
                 case "e" -> new Term(Type.NUMBER, Math.E);
                 case "infinity" -> new Term(Type.NUMBER, Double.POSITIVE_INFINITY);
@@ -469,6 +482,8 @@ public final class CssMath {
             }
             default:
         }
+        // A size is never negative
+        if (name.equals("sign") && count == 1 && terms[0] == SIZE) return new Term(Type.NUMBER, 1d);
         // The rest take one unit's number, and answer a number or an angle
         for (Term each : terms) {
             if (each.type == Type.MIXED || each.type != terms[0].type) return null;

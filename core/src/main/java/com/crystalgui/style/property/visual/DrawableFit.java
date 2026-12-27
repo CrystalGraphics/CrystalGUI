@@ -79,7 +79,7 @@ public record DrawableFit(Mode mode, @Nullable LengthPercent width, @Nullable Le
             for (int i = 0; i < t.size(); i++) {
                 if (t.get(i).equals("auto")) continue;
                 sides[i] = LengthPercent.parse(t.get(i));
-                if (sides[i] == null || sides[i].value < 0f) return null;
+                if (sides[i] == null || !sides[i].isCalc() && sides[i].value < 0f) return null;
             }
             return sized(sides[0], sides[1]);
         }
@@ -106,7 +106,8 @@ public record DrawableFit(Mode mode, @Nullable LengthPercent width, @Nullable Le
     private static LengthPercent between(LengthPercent from, LengthPercent to, float t) {
         if (from == null) return null;
         LengthPercent mixed = LengthPercent.lerp(from, to, t);
-        if (mixed.value >= 0f) return mixed;
+        // A calc()'s value is only its pixels
+        if (mixed.isCalc() || mixed.value >= 0f) return mixed;
         return mixed.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
     }
 }

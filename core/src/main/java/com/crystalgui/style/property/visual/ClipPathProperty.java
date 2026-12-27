@@ -108,6 +108,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
      */
     public static boolean pairsUp(ClipPath from, ClipPath to) {
         if (from.isNone() || to.isNone() || from.ownsBox() || to.ownsBox()) return false;
+        // Nothing lies between an `auto` edge of `clip`'s and a length
+        if (from.autos() != to.autos()) return false;
         if (from.shape() != null || to.shape() != null) {
             from = from.asShape();
             to = to.asShape();
@@ -134,7 +136,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
     }
 
     private static LengthPercent atLeastZero(LengthPercent length) {
-        return length.value >= 0f ? length : length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
+        // A calc()'s value is only its pixels: what it comes to is known where it is resolved
+        return length.isCalc() || length.value >= 0f ? length : length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
     }
 
     private static final class Value extends StyleValue<ClipPath> implements FontRelative<ClipPath> {

@@ -1,5 +1,9 @@
 package com.crystalgui.style.property.visual.color;
 
+import com.crystalgraphics.api.paint.CgColor;
+
+import java.util.regex.Pattern;
+
 /**
  * A computed CSS {@code <color>} that may be {@code currentcolor}, including part-way through a transition
  * between the two.
@@ -18,7 +22,14 @@ package com.crystalgui.style.property.visual.color;
  * clamped when painted. Channels are doubles so a transition lands on a whole level where CSS says it
  * does.</p>
  */
-public record StyleColor(double red, double green, double blue, double alpha, double currentColor) {
+public record StyleColor(double red, double green, double blue, double alpha, double currentColor, boolean modern) {
+
+    /** A colour of the legacy sRGB forms: {@code rgb()}, {@code hsl()}, a hex or a name. */
+    public StyleColor(double red, double green, double blue, double alpha, double currentColor) {
+        this(red, green, blue, alpha, currentColor, false);
+    }
+
+    private static final Pattern MODERN = Pattern.compile("(?i)\\s*(?:(?:ok)?(?:lab|lch)|color)\\(.*");
 
     /** {@code currentcolor}. */
     public static final StyleColor CURRENT = new StyleColor(0.0, 0.0, 0.0, 0.0, 1.0);
@@ -43,6 +54,21 @@ public record StyleColor(double red, double green, double blue, double alpha, do
                 a, 0.0);
     }
 
+    /**
+     * The colour {@code css} came to. One written as {@code lab()}, {@code lch()}, {@code oklab()}, {@code oklch()} or
+     * {@code color()} blends in OKLab, as CSS Color 4 has it:
+     *
+     * <pre>{@code
+     * StyleColor white = StyleColor.written("color(srgb 1 1 1)", 0xFFFFFFFF);
+     * StyleColor.lerp(StyleColor.of(0xFF000000), white, 0.3f);   // #2e2e2e, where two legacy colours give #4d4d4d
+     * }</pre>
+     */
+    public static StyleColor written(String css, int argb) {
+        StyleColor colour = of(argb);
+        if (!MODERN.matcher(css).matches()) return colour;
+        return new StyleColor(colour.red, colour.green, colour.blue, colour.alpha, 0.0, true);
+    }
+
     /** The colour to paint, straight ARGB, with {@code currentcolor} resolved against {@code currentArgb}. */
     public int resolve(int currentArgb) {
         double ca = (currentArgb >>> 24) & 0xFF;
@@ -64,12 +90,35 @@ public record StyleColor(double red, double green, double blue, double alpha, do
 
     /** CSS Color 4 interpolation: premultiplied, with {@code currentcolor}'s weight carried alongside. */
     public static StyleColor lerp(StyleColor from, StyleColor to, float t) {
+        boolean modern = from.modern || to.modern;
+        // A share of currentcolor has no colour yet to take to OKLab
+        if (modern && from.currentColor == 0.0 && to.currentColor == 0.0) return oklab(from, to, t);
         return new StyleColor(
                 lerp(from.red, to.red, t),
                 lerp(from.green, to.green, t),
                 lerp(from.blue, to.blue, t),
                 lerp(from.alpha, to.alpha, t),
-                lerp(from.currentColor, to.currentColor, t));
+                lerp(from.currentColor, to.currentColor, t), modern);
+    }
+
+    private static StyleColor oklab(StyleColor from, StyleColor to, float t) {
+        double alpha = Math.max(0.0, Math.min(255.0, lerp(from.alpha, to.alpha, t)));
+        if (alpha <= 0.0) return new StyleColor(0.0, 0.0, 0.0, 0.0, 0.0, true);
+        float[] a = CgColor.argb(from.literalArgb()).toOklab(), b = CgColor.argb(to.literalArgb()).toOklab();
+        float[] mixed = new float[3];
+        for (int i = 0; i < 3; i++) mixed[i] = (float) (lerp(a[i] * from.alpha, b[i] * to.alpha, t) / alpha);
+        int argb = CgColor.oklabArgb(mixed[0], mixed[1], mixed[2], (float) (alpha / 255.0));
+        StyleColor colour = of(argb);
+        return new StyleColor(colour.red, colour.green, colour.blue, colour.alpha, 0.0, true);
+    }
+
+    /** The literal part as CSS that reads back as this colour; {@code currentcolor}'s share is left out. */
+    public String css() {
+        int argb = literalArgb();
+        if (!modern) return CgColor.toHex(argb);
+        float a = (argb >>> 24) / 255f;
+        return "color(srgb " + (argb >> 16 & 0xFF) / 255f + " " + (argb >> 8 & 0xFF) / 255f + " " + (argb & 0xFF) / 255f
+                + (a == 1f ? ")" : " / " + a + ")");
     }
 
     /**

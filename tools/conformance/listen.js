@@ -72,6 +72,16 @@
   wrap('assert_not_inherited', (property, initial, other) => ({ kind: 'not-inherited', property, expect: plain(initial), value: other }), verdict);
 
   // ── Movement ──
+  // What the page's script changes about the whole page while it plays: a class on the root, a style element of its own
+  const written_styles = new Set(document.querySelectorAll('style'));
+  const around = () => {
+    const root = document.documentElement.className;
+    const sheet = [...document.querySelectorAll('style')].filter(each => !written_styles.has(each))
+      // Without the helpers' own keyframes, which they add one of for every check
+      .map(each => each.textContent.replace(/@keyframes animation\d+ \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').trim())
+      .filter(each => each).join('\n');
+    return { ...(root ? { root } : {}), ...(sheet ? { sheet } : {}) };
+  };
   const WAYS = {
     'CSS Transitions': 'transition',
     'CSS Transitions with transition: all': 'transition-all',
@@ -106,7 +116,7 @@
     window[name] = function (options, ...rest) {
       const compare = options.comparisonFunction || same;
       const listened = { ...options, comparisonFunction: (actual, expected) => { listening.saw(actual); compare(actual, expected); } };
-      return listening.play({ kind, ...written(options), ...(options.comparisonFunction ? { close: true } : {}) },
+      return listening.play({ kind, ...written(options), ...around(), ...(options.comparisonFunction ? { close: true } : {}) },
         () => real.call(this, listened, ...rest), checks);
     };
     window[name].listened = true;

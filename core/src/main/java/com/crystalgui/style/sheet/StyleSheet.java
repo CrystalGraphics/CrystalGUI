@@ -852,7 +852,8 @@ public final class StyleSheet {
             for (CssSyntax.Declaration declared : rule.declarations()) {
                 CssSyntax.Declaration each = withUrls(declared, file);
                 if (each.name().equalsIgnoreCase(ColorSchemes.NAME)) {
-                    ColorSchemes.declare(each, place, variables);
+                    // The variable is what light-dark() reads; the property is what a program reads
+                    if (ColorSchemes.declare(each, place, variables)) DeclarationParser.parse(declarations, each, place);
                 } else if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
                     // The variables are what the controls paint with; the property is what a program reads
                     if (AccentColor.declare(each, place, variables)) DeclarationParser.parse(declarations, each, place);

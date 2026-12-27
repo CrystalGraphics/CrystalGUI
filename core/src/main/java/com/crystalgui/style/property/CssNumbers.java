@@ -62,7 +62,9 @@ public final class CssNumbers {
             String text = raw.trim().toLowerCase(Locale.ROOT);
             // The float parser reads `auto` as NaN
             if (text.equals("auto")) return parser.parse("NaN");
-            // `auto` beside a ratio is for a picture's own shape, which nothing here has
+            // `auto` beside a ratio is for a picture's own shape, which nothing here has: kept as the ratio's sign, since
+            // one with it does not blend with one without
+            boolean beside = text.startsWith("auto ") || text.endsWith(" auto");
             if (text.startsWith("auto ")) text = text.substring(5).trim();
             else if (text.endsWith(" auto")) text = text.substring(0, text.length() - 5).trim();
             String[] halves = text.split("/", -1);
@@ -73,7 +75,7 @@ public final class CssNumbers {
             }
             float width = Float.parseFloat(halves[0]), height = halves.length == 2 ? Float.parseFloat(halves[1]) : 1f;
             // A ratio with a side of nothing sizes nothing, which is `auto`
-            return parser.parse(width == 0f || height == 0f ? "NaN" : String.valueOf(width / height));
+            return parser.parse(width == 0f || height == 0f ? "NaN" : String.valueOf(beside ? -width / height : width / height));
         };
     }
 
@@ -105,6 +107,7 @@ public final class CssNumbers {
 
     /** Ratios blend by their logarithms, as CSS does: halfway from 1:2 to 2:1 is 1:1. */
     public static float blendRatio(float from, float to, float t) {
+        if (from < 0f && to < 0f) return -blendRatio(-from, -to, t);
         if (!(from > 0f && to > 0f)) return t < 0.5f ? from : to;
         return (float) (from * Math.pow(to / from, t));
     }
