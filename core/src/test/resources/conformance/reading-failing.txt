@@ -163,13 +163,6 @@ css/css-images/image-set/image-set-parsing.html
   takes content: -webkit-image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
   takes content: -webkit-image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
-css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html
-  takes background-image: conic-gradient(red, calc(0deg + 100%), blue)
-  takes background-image: conic-gradient(red calc(0deg + 100%), blue)
-  takes background-image: conic-gradient(red calc(90deg + 50%), blue)
-  takes background-image: conic-gradient(red calc(90deg + 0%), blue)
-  takes background-image: conic-gradient(red calc(100% - 45deg), blue)
-  takes background-image: repeating-conic-gradient(red calc(90deg + 50%), blue)
 css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
@@ -199,12 +192,8 @@ css/css-logical/inheritance.html
   inline-size isn't inherited
 css/css-logical/parsing/border-block-valid.html
   takes border-block-end: calc(10px - 0.5em) dotted red
-css/css-logical/parsing/border-block-width-invalid.html
-  refuses border-block-end-width: 30%
 css/css-logical/parsing/border-inline-valid.html
   takes border-inline-end: calc(10px - 0.5em) dotted red
-css/css-logical/parsing/border-inline-width-invalid.html
-  refuses border-inline-end-width: 30%
 css/css-masking/parsing/clip-path-invalid.html
   refuses clip-path: path(nonzero, 'M0 0, L100 0, L0 100, L 0 0');
 css/css-masking/parsing/clip-path-valid.html
@@ -309,10 +298,7 @@ css/css-ui/parsing/cursor-invalid.html
   refuses cursor: light-dark(url("https://example.com/"), linear-gradient(red)), pointer
   refuses cursor: light-dark(radial-gradient(red), url("https://example.com/")), pointer
 css/css-ui/parsing/outline-offset-invalid.html
-  refuses outline-offset: 1%
   refuses outline-offset: 2px 3px
-css/css-ui/parsing/outline-width-invalid.html
-  refuses outline-width: 1%
 css/css-values/calc-size/calc-size-parsing.html
   refuses max-height: calc-size(auto, size)
   refuses max-width: calc-size(auto, size)
@@ -324,24 +310,6 @@ css/css-values/calc-size/calc-size-parsing.html
   takes width: calc-size(calc-size(min-content, 30px), 25em)
   takes flex-basis: calc-size(content, size)
   refuses width: calc-size(0, 0px)
-css/css-values/minmax-length-invalid.html
-  refuses border-left-width: min(0%)
-  refuses border-left-width: min(1px, 0%)
-  refuses border-left-width: max(0%)
-  refuses border-left-width: max(1px, 0%)
-css/css-values/percentage-without-context.html
-  refuses font-style: oblique calc(sign(50%) * 1deg)
-  refuses background: linear-gradient(calc(sign(50%) * 1turn), #3f87a6, #ebf8e1, #f69d3c)
-  refuses background: conic-gradient(from calc(sign(50%) * 1rad) at 10% 50%, #e66465, #9198e5)
-  refuses filter: hue-rotate(calc(sign(50%) * 1deg))
-  refuses offset-rotate: calc(sign(50%) * 1deg)
-  refuses offset-path: ray(calc(sign(50%) * 1deg))
-  refuses color: hsl(calc(sign(50%) * 1deg) 82% 43%)
-  refuses transform: rotate(calc(sign(50%) * 1deg))
-  refuses animation-duration: calc(sign(50%) * 1s)
-  refuses animation-delay: calc(sign(50%) * 1s)
-  refuses transition-duration: calc(sign(50%) * 1s)
-  refuses transition-delay: calc(sign(50%) * 1s)
 css/css-values/random-serialize.tentative.html
   takes width: random(0px, 100px)
   takes width: random(fixed 0.5, 0px, 100px)
@@ -414,8 +382,6 @@ css/css-values/random-serialize.tentative.html
   takes width: random(--foo ua-x, 10px, 20%)
   takes width: random(ua-x element-scoped, 10px, 20%)
   takes width: random(--foo ua-x element-scoped, 10px, 20%)
-css/css-values/signs-abs-invalid.html
-  refuses tab-size: calc(1px * sign(10%))
 css/css-writing-modes/inheritance.html
   direction is inherited
 css/filter-effects/parsing/filter-parsing-invalid.html
