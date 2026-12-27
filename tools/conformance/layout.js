@@ -1,7 +1,7 @@
 // Runs in each page: turns it into what CrystalGUI has too (flex columns for blocks, a sized block for text), then records
 // every element's own CSS and where the browser put it.
 (function () {
-  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type|contain|float|clear)$/;
+  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|writing-mode|aspect-ratio|container-type|contain|float|clear)$/;
   const px = n => Math.round(n * 1000) / 1000;
   const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
   // In shrinking pages (flexbox's own tests) items keep their flex-shrink; elsewhere none shrinks, there or here
@@ -30,7 +30,9 @@
       line.style.cssText = 'display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start';
       for (const w of words) {
         const word = document.createElement('div');
-        word.style.cssText = `display:block;flex-shrink:0;width:${size * w.length}px;height:${size}px`;
+        // A vertical line's words run down it
+        const [along, across] = getComputedStyle(t.parentElement).writingMode === 'horizontal-tb' ? ['width', 'height'] : ['inline-size', 'block-size'];
+        word.style.cssText = `display:block;flex-shrink:0;${along}:${size * w.length}px;${across}:${size}px`;
         line.append(word);
       }
       t.replaceWith(line);
@@ -40,7 +42,6 @@
     const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none');
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
-      if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
       if (/^(FIELDSET|BUTTON|INPUT|SELECT|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       // `auto` lays out as `hidden` does until something overflows and a scrollbar takes room
@@ -62,7 +63,7 @@
       else if (d !== 'none' && flows) {
         e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
         // An inline box took no width, and was as wide as its content
-        if (d === 'inline') e.style.setProperty('width', 'fit-content', 'important');
+        if (d === 'inline') e.style.setProperty('inline-size', 'fit-content', 'important');
       } else if (d !== 'none') {
         e.style.setProperty('display', 'flex', 'important');
         e.style.setProperty('flex-direction', 'column', 'important');
@@ -76,10 +77,12 @@
     const weight = s => (s.match(/#/g) || []).length * 100 + (s.match(/[.\[:]/g) || []).length * 10 + (s.match(/(^|[\s>+~])[a-z]/gi) || []).length;
     const own = e => {
       const out = {}, root = parseFloat(getComputedStyle(document.documentElement).fontSize), em = parseFloat(getComputedStyle(e).fontSize);
+      const vertical = getComputedStyle(e).writingMode !== 'horizontal-tb';
       const put = (style, important) => {
         for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
           const v = style.getPropertyValue(p);
-          if (v) out[p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+          // A vertical element keeps its logical names: which side each is, the page under test decides
+          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
         }
       };
       const hits = [];
@@ -94,7 +97,7 @@
       if (/^(P|H[1-6])$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
         'inline-end': c.direction === 'rtl' ? 'left' : 'right' };
-      for (const [from, to] of Object.entries(logical)) {
+      for (const [from, to] of vertical ? [] : Object.entries(logical)) {
         for (const p of ['margin-', 'padding-']) {
           if (out[p + from]) { out[p + to] = out[p + from]; delete out[p + from]; }
         }
@@ -142,6 +145,9 @@
     const body = own(document.body);
     for (const p of Object.keys(body)) if (/^(display|width|position|margin-.*|flex-.*|align-items|overflow-[xy])$/.test(p)) delete body[p];
     if (getComputedStyle(document.body).direction === 'rtl') body.direction = 'rtl';
+    // The root may have said it, with no rule on body
+    const mode = getComputedStyle(document.body).writingMode;
+    if (mode !== 'horizontal-tb') body['writing-mode'] = mode;
     return { skip: [...new Set(skip)], flows, ...(Object.keys(body).length && { body }), kids };
   };
 })();

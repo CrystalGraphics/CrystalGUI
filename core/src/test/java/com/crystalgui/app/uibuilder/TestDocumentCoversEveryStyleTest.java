@@ -26,6 +26,8 @@ import com.crystalgui.serialization.style.InlineStyleCodec;
 import com.crystalgui.serialization.style.StyleParts;
 import com.crystalgui.serialization.style.TransformParts;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -135,7 +137,7 @@ public class TestDocumentCoversEveryStyleTest extends UiDocumentTestBase {
             JsonObject style = element.getValue();
             Set<String> skipped = new LinkedHashSet<>();
             for (String name : style.keySet()) {
-                if (StylePropertyRegistry.byName(name) == null) unknown.add(element.getKey() + "." + name);
+                if (Shorthands.byName(name) == null && StylePropertyRegistry.byName(name) == null) unknown.add(element.getKey() + "." + name);
                 ImageKinds.Kind kind = ImageKinds.matching(style.get(name).getAsString());
                 if (kind != null && NEEDS_A_GL_CONTEXT.contains(kind.id())) skipped.add(name);
             }
@@ -158,7 +160,11 @@ public class TestDocumentCoversEveryStyleTest extends UiDocumentTestBase {
             JsonElement encoded = InlineStyleCodec.encode(CgJsonOps.INSTANCE, node);
             assertNotNull(encoded);
             for (String name : applied.keySet()) {
-                if (!encoded.getAsJsonObject().has(name)) lost.add(element.getKey() + "." + name);
+                // A shorthand is written back as the longhands it set
+                Shorthand shorthand = Shorthands.byName(name);
+                boolean kept = encoded.getAsJsonObject().has(name) || shorthand != null && shorthand.longhands().stream()
+                        .allMatch(longhand -> encoded.getAsJsonObject().has(longhand.name));
+                if (!kept) lost.add(element.getKey() + "." + name);
             }
         }
         assertTrue("declarations naming no registered property: " + unknown, unknown.isEmpty());

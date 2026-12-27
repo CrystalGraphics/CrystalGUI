@@ -1343,6 +1343,34 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return name.toString();
     }
 
+    /**
+     * The element name this widget's rules in the built-in styles are written for, if they are written for the web's
+     * starting values: its parts take them. The widget itself, and what an app puts in it, take what is around them.
+     *
+     * <pre>{@code
+     * public static final Name NAME = Name.of("meter");
+     *
+     * @Override
+     * public Name webDefaultsFor() {
+     *     return NAME;
+     * }
+     * }</pre>
+     *
+     * <p>It counts only where those rules reach: an element going by that name, outside another widget's shadow
+     * tree, in a document that has the built-in styles. A subclass with a name of its own, or a widget another is
+     * made from, keeps what is around it.</p>
+     */
+    @Nullable
+    public Name webDefaultsFor() {
+        return null;
+    }
+
+    @Override
+    public final boolean reachedByItsWidgetRules() {
+        Name written = webDefaultsFor();
+        return written != null && !isPart() && written.equals(name());
+    }
+
     /** A type selector may spell a default-namespace kind bare: {@code button} matches {@code crystalgui:button}. */
     @Override
     public final boolean matchesType(String identity) {
@@ -1853,6 +1881,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             StyleEngine engine = styleEngine();
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markColorRelative(node);
+            }
+        }
+        if (property == LayoutProperties.DIRECTION || property == LayoutProperties.WRITING_MODE) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markFlowRelative(node);
             }
         }
         // `bolder` and `lighter` below are of the weight that moved

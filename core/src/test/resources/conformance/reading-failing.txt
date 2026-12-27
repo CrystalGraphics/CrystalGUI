@@ -1,7 +1,5 @@
 css/css-align/inheritance.html
-  column-gap isn't inherited
   justify-items isn't inherited
-  row-gap isn't inherited
 css/css-anchor-position/anchor-center-001.html
   takes align-self: anchor-center
   takes justify-self: anchor-center

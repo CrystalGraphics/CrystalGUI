@@ -323,6 +323,13 @@ public final class ElementStyle {
         return held == null ? null : held.written();
     }
 
+    /** The shorthand an inline {@code var()} value was written as, which is what its text is then; null when none. */
+    @Nullable
+    public String inlineDeferredShorthand(StyleProperty<?> property) {
+        Deferred held = deferred == null ? null : deferred.get(property);
+        return held == null ? null : held.value().shorthand();
+    }
+
     /** Every property whose inline value names a variable. */
     public Set<StyleProperty<?>> inlineDeferredProperties() {
         return deferred == null ? Collections.emptySet() : new LinkedHashSet<>(deferred.keySet());
@@ -811,22 +818,32 @@ public final class ElementStyle {
     // ── Which starting values ────────────────────────────────────────────────
 
     /** Its own unsaid properties', and those what is put inside it takes. They differ only on a widget. */
-    private boolean web, webInside;
+    private boolean web, webInside, webParts;
 
     /** Whether what nothing sets on it starts at a browser's value, as the last style pass left it. */
     public boolean webDefaults() {
         return web;
     }
 
-    boolean webDefaultsInside() {
+    /**
+     * Whether what is put inside it starts at a browser's values: what its app chose, which a widget's own parts can
+     * differ from.
+     */
+    public boolean webDefaultsInside() {
         return webInside;
     }
 
+    /** What this element's parts take: {@link #webDefaults()}, and always the web's under a widget. */
+    boolean webDefaultsForParts() {
+        return webParts;
+    }
+
     /** The engine's, before it styles the element. Whether it changed. */
-    boolean setWebDefaults(boolean own, boolean inside) {
-        if (web == own && webInside == inside) return false;
+    boolean setWebDefaults(boolean own, boolean inside, boolean parts) {
+        if (web == own && webInside == inside && webParts == parts) return false;
         web = own;
         webInside = inside;
+        webParts = parts;
         dropComputed();
         host.markTreeDirty();
         return true;

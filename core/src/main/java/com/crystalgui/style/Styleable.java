@@ -202,9 +202,19 @@ public interface Styleable extends StyleScope {
         return CssDefaults.INHERITED;
     }
 
-    /** Which starting values it takes as a widget, for itself and its parts and not for what an app puts in it. */
-    default CssDefaults widgetDefaults() {
-        return CssDefaults.INHERITED;
+    /**
+     * Whether this is a widget the built-in styles name, where they can reach it: its parts take the web's starting
+     * values, as its rules there are written for them.
+     *
+     * @see com.crystalgui.ui.dom.UIElement#webDefaultsFor()
+     */
+    default boolean reachedByItsWidgetRules() {
+        return false;
+    }
+
+    /** It and everything in it, down the composed tree. */
+    default Iterable<? extends Styleable> composedSubtree() {
+        return Collections.singletonList(this);
     }
 
     /**

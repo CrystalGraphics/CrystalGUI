@@ -1,16 +1,8 @@
 taffy/grid/grid_absolute_safe_static_outer_cb_tentative.html
   every element is where Chrome puts it
-taffy/grid/grid_aspect_ratio_fill_child_max_height.html
-  every element is where Chrome puts it
-taffy/grid/grid_relayout_vertical_text.html
-  every element is where Chrome puts it
 taffy/grid/xgrid_span_2_max_content_minmax_max_content_min_content_indefinite.html
   every element is where Chrome puts it
 css/css-grid/subgrid/abs-pos-001.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/dynamic-min-content-002.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/dynamic-min-content-003.html
   every element is where Chrome puts it
 css/css-grid/subgrid/grid-gap-007.html
   every element is where Chrome puts it
@@ -57,8 +49,6 @@ css/css-grid/subgrid/subgrid-baseline-006.html
 css/css-grid/subgrid/subgrid-baseline-008.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-009.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/subgrid-baseline-012.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-paint-containment-change-crash.html
   every element is where Chrome puts it

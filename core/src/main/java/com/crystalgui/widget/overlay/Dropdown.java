@@ -119,6 +119,11 @@ public class Dropdown extends Button {
     /** Shown while nothing is selected — a {@code <select>} with no selection has to say something. */
     private final String placeholder;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     /** The no-argument constructor the registry's factory needs. @see Button#Button() */
     public Dropdown() {
         this("");

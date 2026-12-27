@@ -1,6 +1,7 @@
 package com.crystalgui.style.selector;
 
 import java.util.Arrays;
+import com.crystalgui.style.property.visual.text.CssStrings;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
@@ -784,30 +785,7 @@ final class SelectorParser {
     /** The token's name, its CSS escapes read: {@code a\\ b} is {@code a b}, {@code \\31 } is {@code 1}. */
     private String name(int token) {
         String name = textOf(token);
-        return name.indexOf('\\') < 0 ? name : unescape(name);
-    }
-
-    private static String unescape(String name) {
-        StringBuilder out = new StringBuilder(name.length());
-        for (int i = 0; i < name.length(); i++) {
-            char c = name.charAt(i);
-            if (c != '\\' || i + 1 >= name.length()) {
-                out.append(c);
-                continue;
-            }
-            int end = i + 1;
-            while (end < name.length() && end <= i + 6 && Character.digit(name.charAt(end), 16) >= 0) end++;
-            if (end == i + 1) {
-                out.append(name.charAt(++i));
-                continue;
-            }
-            int point = Integer.parseInt(name.substring(i + 1, end), 16);
-            out.appendCodePoint(point == 0 || point > Character.MAX_CODE_POINT || point >= 0xD800 && point <= 0xDFFF
-                    ? 0xFFFD : point);
-            // One space after the digits ends the escape
-            i = end < name.length() && Character.isWhitespace(name.charAt(end)) ? end : end - 1;
-        }
-        return out.toString();
+        return CssStrings.identifier(name);
     }
 
     private boolean isDelimiter(int token, char c) {

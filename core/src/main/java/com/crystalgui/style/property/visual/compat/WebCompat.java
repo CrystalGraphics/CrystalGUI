@@ -42,8 +42,7 @@ import java.util.function.UnaryOperator;
  * <ul>
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
- *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-overhang},
- *       {@code initial-letter}, {@code math-*} (no vertical, ruby or math layout);
+ *       {@code text-combine-upright}, {@code initial-letter}, {@code math-*} (no such text or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
@@ -205,6 +204,14 @@ public final class WebCompat {
     }
 
     /** Two basic shapes as {@code clip-path} blends them; anything else swaps halfway. */
+    /** Two lengths in pixels, never below 0; anything else swaps halfway. */
+    private static String blendPixels(String from, String to, float t) {
+        CssLength a = CssLength.parse(from), b = CssLength.parse(to);
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return t < 0.5f ? from : to;
+        float mixed = Math.max(0f, a.value() + (b.value() - a.value()) * t);
+        return (mixed == (int) mixed ? String.valueOf((int) mixed) : String.valueOf(mixed)) + "px";
+    }
+
     /** A count of lines: a whole number, one at least. */
     private static String blendLines(String from, String to, float t) {
         int a = Integer.parseInt(from.replace("+", "")), b = Integer.parseInt(to.replace("+", ""));
@@ -271,6 +278,14 @@ public final class WebCompat {
         return sum == null ? over : written(sum);
     }
 
+    /** Two lengths in pixels added, as {@code shape-margin} composes them; else {@code over}. */
+    public static String addPixels(String under, String over) {
+        CssLength a = CssLength.parse(under), b = CssLength.parse(over);
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;
+        float sum = a.value() + b.value();
+        return (sum == (int) sum ? String.valueOf((int) sum) : String.valueOf(sum)) + "px";
+    }
+
     /** A basic shape in the one form a blend writes, and anything else as it was. */
     /** As CSS computes it: a number from 0 to 1. */
     private static String threshold(String value) {
@@ -322,7 +337,8 @@ public final class WebCompat {
             .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
     public static final StyleProperty<String> PAGE = prop("page", "auto", false, v -> ident(v));
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
-            v -> v.equals("auto") || length(v, false));
+            v -> v.equals("auto") || length(v, false))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendPixels);
     public static final StyleProperty<String> COLUMN_WRAP = keyword("column-wrap", "auto", false, "auto", "nowrap", "wrap");
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
             "auto", "first", "last");
@@ -386,16 +402,10 @@ public final class WebCompat {
 
     // ── text and writing ──
 
-    public static final StyleProperty<String> WRITING_MODE = keyword("writing-mode", "horizontal-tb", true,
-            "horizontal-tb", "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr");
-    public static final StyleProperty<String> TEXT_ORIENTATION = keyword("text-orientation", "mixed", true,
-            "sideways", "mixed", "upright", "sideways-right");
     public static final StyleProperty<String> TEXT_COMBINE_UPRIGHT = prop("text-combine-upright", "none", true,
             v -> v.equals("none") || v.equals("all") || v.equals("digits") || v.matches("digits [2-4]"));
     public static final StyleProperty<String> UNICODE_BIDI = keyword("unicode-bidi", "normal", false,
             "normal", "embed", "bidi-override", "isolate", "plaintext", "isolate-override");
-    public static final StyleProperty<String> RUBY_OVERHANG = keyword("ruby-overhang", "auto", true,
-            "auto", "none", "spaces");
     /**
      * What {@code UIText} does with runs of spaces and line breaks. <b>Its initial is {@code preserve}, not CSS's
      * {@code collapse}</b>: text here has always kept its spaces and breaks as written, and a UI's strings, which

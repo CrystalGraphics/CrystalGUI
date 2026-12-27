@@ -24,6 +24,7 @@ import java.util.Set;
  * }</pre>
  *
  * <p>The last rule to give a name wins. Threads: any.</p>
+ * <p>A name is seen by the documents its sheet is added to ({@link PageDeclarations}).</p>
  */
 public final class FontFeatureValues {
 
@@ -48,10 +49,12 @@ public final class FontFeatureValues {
     /** What {@code name} stands for in {@code block} for one of these families, or null for nothing. */
     public static synchronized int[] of(List<String> families, String block, String name) {
         int[] found = null;
-        for (List<Rule> sheet : BY_SHEET.values()) {
-            for (Rule rule : sheet) {
+        for (Map.Entry<Object, List<Rule>> sheet : BY_SHEET.entrySet()) {
+            for (Rule rule : sheet.getValue()) {
                 int[] value = rule.values().get(block + ' ' + name);
-                if (value != null && shares(rule.families(), families)) found = value;
+                if (value != null && shares(rule.families(), families) && PageDeclarations.sees(sheet.getKey())) {
+                    found = value;
+                }
             }
         }
         return found;

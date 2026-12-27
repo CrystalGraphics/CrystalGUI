@@ -72,6 +72,12 @@ public class LayoutConformanceTest {
             }
             css.append("}\n");
         }
+        // A browser gives the whole viewport the body's writing mode
+        if (page.has("body") && page.getAsJsonObject("body").has("writing-mode")) {
+            css.append(":root { writing-mode: ").append(page.getAsJsonObject("body").get("writing-mode").getAsString()).append("; display: block; }\n");
+            // There the pages' height is the line's length, which body fills
+            css.append("#body { align-self: stretch; }\n");
+        }
         // A page with floats was recorded as blocks
         if (page.has("flows") && page.get("flows").getAsBoolean()) css.append("#body { display: flow-root; }\n");
         UIDocument document = new UIDocument();

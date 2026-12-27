@@ -1,11 +1,13 @@
 package com.crystalgui.style;
 
+import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.layout.WritingMode;
+import com.crystalgui.style.property.layout.WritingFlow;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
-import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
@@ -16,6 +18,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 import java.util.StringJoiner;
 import java.util.Arrays;
 import java.util.Iterator;
+import com.crystalgui.style.sheet.PageDeclarations;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import java.util.Objects;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -343,22 +346,36 @@ public final class StyleEngine {
         sheet.warmValues();
         adoptIfNew();
         sheet.attach(this);
+        ofThisPage(sheet);
         sheets.add(new Installed(sheet, sheet.revision(), root));
-        sheetsRevision++;
-        asked = null;
-        markAllDirty();
+        sheetListChanged();
     }
 
     /** Removes EVERY installation of {@code sheet}, whatever it was scoped to. @see #removeStylesheet(StyleSheet, StyleScope) */
     public void removeStylesheet(StyleSheet sheet) {
         if (sheets.removeIf(installed -> installed.sheet() == sheet)) {
-            sheetsRevision++;
-            asked = null;
-            markAllDirty();
+            sheetListChanged();
         }
     }
 
     private int sheetsRevision;
+
+    /**
+     * Whether {@link StyleSheet#DEFAULT} styles this document. A widget's starting values count only then: without its
+     * rules there, nothing says what they were written to.
+     */
+    private boolean builtInStyles;
+
+    /** What every change to which sheets are installed goes through. */
+    private void sheetListChanged() {
+        sheetsRevision++;
+        asked = null;
+        builtInStyles = false;
+        for (Installed installed : sheets) {
+            if (installed.sheet() == StyleSheet.DEFAULT && installed.root() == null) builtInStyles = true;
+        }
+        markAllDirty();
+    }
 
     /**
      * Puts {@code replacement} wherever {@code sheet} is installed here, each keeping its scope and its place in the
@@ -370,6 +387,7 @@ public final class StyleEngine {
      */
     public boolean replaceStylesheet(StyleSheet sheet, StyleSheet replacement) {
         replacement.warmValues();
+        ofThisPage(replacement);
         boolean found = false;
         for (int i = 0; i < sheets.size(); i++) {
             Installed installed = sheets.get(i);
@@ -378,11 +396,22 @@ public final class StyleEngine {
             found = true;
         }
         if (found) {
-            sheetsRevision++;
-            asked = null;
-            markAllDirty();
+            sheetListChanged();
         }
         return found;
+    }
+
+    /** The built-in styles' names stay every document's: a document without them still draws in the shipped fonts. */
+    private static void ofThisPage(StyleSheet sheet) {
+        if (sheet.getOrigin() != StyleOrigin.USER_AGENT) PageDeclarations.added(sheet.declarationKey());
+    }
+
+    /** Whether a sheet of this document declares under {@code key}. @see PageDeclarations */
+    public boolean declaresFrom(Object key) {
+        for (int i = 0; i < sheets.size(); i++) {
+            if (sheets.get(i).sheet().declarationKey().equals(key)) return true;
+        }
+        return false;
     }
 
     /** Changes whenever a sheet is installed or removed — so a mirror of the list can tell, per frame, that nothing did. */
@@ -400,9 +429,7 @@ public final class StyleEngine {
      */
     public void removeStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
         if (sheets.removeIf(installed -> installed.sheet() == sheet && installed.root() == root)) {
-            sheetsRevision++;
-            asked = null;
-            markAllDirty();
+            sheetListChanged();
         }
     }
 
@@ -673,6 +700,12 @@ public final class StyleEngine {
         if (applied != null && applied.resolved().inheritedWeight() != null) dirtyResolve.add(element);
     }
 
+    /** {@code element}'s writing mode or direction, its own or inherited, moved: its logical names turn again. */
+    public void markFlowRelative(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && applied.resolved().flow() != null) dirtyResolve.add(element);
+    }
+
     /** As {@link #markUnresolved}, unless nothing it matched names {@code currentcolor}. */
     public void markColorRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
@@ -759,16 +792,13 @@ public final class StyleEngine {
      * document.styles().arriving(keptPage);
      * }</pre>
      */
-    public void arriving(UIElement root) {
-        for (UIElement each : root.composedSubtree()) {
+    public void arriving(Styleable root) {
+        for (Styleable each : root.composedSubtree()) {
             ElementStyle style = each.getStyle();
             style.cascaded = false;
             style.arriving = true;
             arrivals.add(style);
         }
-        root.getStyle().cascaded = false;
-        root.getStyle().arriving = true;
-        arrivals.add(root.getStyle());
     }
 
     private void calculatePass(float deltaSeconds) {
@@ -1135,7 +1165,11 @@ public final class StyleEngine {
      * One declaration of a match. {@code slot} is ready when every element shares its value. Otherwise it is the same
      * place in the cascade, unset, and {@code value} is what is resolved into it: a {@code var()} or an {@code em}.
      */
-    record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value) {
+    record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value, boolean logical) {
+
+        Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value) {
+            this(slot, value, false);
+        }
     }
 
     /**
@@ -1169,7 +1203,8 @@ public final class StyleEngine {
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
-                    boolean scrollButtons, long siblings, long fontUnits, long parentUnits, int ownLine, int parentLine) {
+                    boolean scrollButtons, long siblings, long fontUnits, long parentUnits, int ownLine, int parentLine,
+                    @Nullable WritingFlow flow) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1246,10 +1281,11 @@ public final class StyleEngine {
     }
 
     /**
-     * Which starting values {@code element} takes: what it was told, else a widget's own, else its host's for a
-     * widget's part, else what the element above hands down.
+     * Which starting values {@code element} takes: what it was told, else its host's for a widget's part, else what
+     * the element above hands down. A widget's own rules give the web's to its parts, never to the widget itself,
+     * which is what an app put there.
      */
-    private static boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
+    private boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
         Styleable from = element.defaultsSource();
         if (from != null) parent = from;
         ElementStyle above = parent == null ? null : parent.getStyle();
@@ -1258,12 +1294,11 @@ public final class StyleEngine {
         boolean own;
         if (told != CssDefaults.INHERITED) {
             own = inside = told == CssDefaults.WEB;
-        } else if (element.widgetDefaults() != CssDefaults.INHERITED) {
-            own = element.widgetDefaults() == CssDefaults.WEB;
         } else {
-            own = above != null && above.webDefaults() != inside && element.isPart() ? above.webDefaults() : inside;
+            own = above != null && element.isPart() ? above.webDefaultsForParts() : inside;
         }
-        return element.getStyle().setWebDefaults(own, inside);
+        boolean parts = own || told == CssDefaults.INHERITED && builtInStyles && element.reachedByItsWidgetRules();
+        return element.getStyle().setWebDefaults(own, inside, parts);
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
@@ -1593,6 +1628,7 @@ public final class StyleEngine {
                     && (each.parentLine() == 0 || each.parentLine() == Float.floatToIntBits(parentLineOf(element)))
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
                     && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
+                    && (each.flow() == null || each.flow().equals(flowOf(match, element, environment)))
                     && (each.currentColor() == null || each.currentColor() == colours(element))
                     && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))
                     && (each.siblings() < 0 || each.siblings() == siblingsOf(element))) {
@@ -1694,10 +1730,15 @@ public final class StyleEngine {
         long siblings = -1L;
         long fontUnits = 0L, parentUnits = 0L;
         int ownLine = 0, parentLine = 0;
+        WritingFlow flow = null;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
             for (Matched each : match.declarations()) {
+                if (each.logical()) {
+                    if (flow == null) flow = flowOf(match, element, environment);
+                    each = new Matched(turned(each.slot(), flow), each.value());
+                }
                 if (each.value() == null) {
                     slots.add(each.slot());
                     continue;
@@ -1800,7 +1841,62 @@ public final class StyleEngine {
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
                 inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits,
-                ownLine, parentLine);
+                ownLine, parentLine, flow);
+    }
+
+    /**
+     * The writing mode and direction {@code element}'s logical declarations are turned by: what its own declarations come
+     * to, else what it inherits.
+     */
+    private static WritingFlow flowOf(Match match, Styleable element, StyleEnvironment environment) {
+        Styleable from = element.inheritsFrom();
+        WritingMode mode = own(match, element, environment, LayoutProperties.WRITING_MODE);
+        if (mode == null) {
+            mode = from == null ? WritingMode.HORIZONTAL_TB : from.getStyle().computed().get(LayoutProperties.WRITING_MODE);
+        }
+        TaffyDirection direction = own(match, element, environment, LayoutProperties.DIRECTION);
+        if (direction == null || direction == TaffyDirection.INHERIT) {
+            direction = null;
+            for (Styleable at = from; at != null && direction == null; at = at.inheritsFrom()) {
+                TaffyDirection said = at.getStyle().computed().get(LayoutProperties.DIRECTION);
+                if (said != TaffyDirection.INHERIT) direction = said;
+            }
+        }
+        boolean rtl = direction != null && direction.isRtl();
+        return mode == WritingMode.HORIZONTAL_TB && !rtl ? WritingFlow.HORIZONTAL : new WritingFlow(mode, rtl);
+    }
+
+    /** What {@code element}'s own declarations of {@code property} come to; null where it says nothing. */
+    @Nullable
+    private static <T> T own(Match match, Styleable element, StyleEnvironment environment, StyleProperty<T> property) {
+        StyleSlot<?> best = null;
+        StyleValue<?> waiting = null;
+        for (Matched each : match.declarations()) {
+            if (each.slot().property() == property && (best == null || StyleSlot.compare(best, each.slot()) < 0)) {
+                best = each.slot();
+                waiting = each.value();
+            }
+        }
+        List<StyleSlot<?>> held = element.getStyle().candidates.get(property);
+        for (int i = 0; held != null && i < held.size(); i++) {
+            StyleSlot<?> slot = held.get(i);
+            // A style set in Java or in the element's own attribute is not among the matches
+            if (slot.origin() == StyleOrigin.INLINE && (best == null || StyleSlot.compare(best, slot) < 0)) {
+                best = slot;
+                waiting = null;
+            }
+        }
+        if (best == null) return null;
+        if (waiting == null) return best.unset() ? null : property.type.cast(best.value());
+        StyleValue<?> value = valueIn(element, waiting, environment);
+        return value == null ? null : property.type.cast(value.compute());
+    }
+
+    /** {@code slot} on the property its logical name sets in {@code flow}. */
+    private static <T> StyleSlot<T> turned(StyleSlot<T> slot, WritingFlow flow) {
+        StyleProperty<T> property = flow.turn(slot.property());
+        return property == slot.property() ? slot : new StyleSlot<>(property, slot.origin(), slot.context(),
+                slot.specificity(), slot.proximity(), slot.sourceOrder(), slot.value(), slot.unset(), slot.wide());
     }
 
     /** The list {@link #siblingsOf} last counted, and each element's place in it. */
@@ -2622,8 +2718,9 @@ public final class StyleEngine {
                 Matched matched = matched(rule, declared.get(i), sheet, context, specificity, proximity,
                         orderOf(rule, sheetIndex, i));
                 if (matched == null) continue;
+                if (declared.get(i).logical()) matched = new Matched(matched.slot(), matched.value(), true);
                 declarations.add(matched);
-                allReady &= matched.value() == null;
+                allReady &= matched.value() == null && !matched.logical();
             }
             List<StyleRule.Variable> defined = rule.variables();
             for (int i = 0; i < defined.size(); i++) {

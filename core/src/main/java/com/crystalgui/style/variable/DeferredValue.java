@@ -71,6 +71,12 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
     @Nullable
     public abstract StyleValue<T> resolve(StyleEnvironment environment);
 
+    /** The shorthand this is one longhand of, whose text it is; null when the text is the property's own. */
+    @Nullable
+    public String shorthand() {
+        return null;
+    }
+
     /** Every variable it names, its fallbacks' included. */
     public abstract List<String> names();
 
@@ -162,6 +168,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             super(expansion.text.text());
             this.property = property;
             this.expansion = expansion;
+        }
+
+        @Override
+        public String shorthand() {
+            return expansion.shorthand.name();
         }
 
         @Override

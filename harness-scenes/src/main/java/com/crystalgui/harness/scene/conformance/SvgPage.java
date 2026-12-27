@@ -1,41 +1,33 @@
-package com.crystalgui.harness.scene;
+package com.crystalgui.harness.scene.conformance;
 
-import com.crystalgui.render.image.CgUiImage;
-import com.crystalgraphics.api.paint.CgCssColors;
-import com.crystalgraphics.harness.FrameInfo;
-import com.crystalgraphics.harness.config.HarnessContext;
-import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImages;
-import com.crystalgui.style.StyleEngine;
-import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.svg.SvgElement;
-
-import dev.vfyjxf.taffy.style.TaffyPosition;
-import java.util.Base64;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.crystalgraphics.api.paint.CgCssColors;
+import com.crystalgraphics.harness.ui.HarnessThemes;
+import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImages;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+
+import dev.vfyjxf.taffy.style.TaffyPosition;
+
 /**
- * Draws web-platform-tests' {@code svg/} files one after another on an 800 by 600 white stage, a capture each, for a
- * script to compare with what Chromium draws. Not a pass or fail by itself.
- *
- * <p>{@code -Dcrystalgui.harness.wpt.time=<seconds>} holds every test's animation clock there instead of letting it run.</p>
- *
- * <p>{@code -Dcrystalgui.harness.wpt.manifest=<file>}: one test a line, {@code index<TAB>path<TAB>kind<TAB>margin}, the
- * path relative to {@code -Dcrystalgui.harness.wpt.root}; {@code kind} {@code svg} for a standalone file and
- * {@code html} for a page whose {@code svg}s are taken out of it; {@code margin} {@code 0} or {@code 8}, the pixels round the page's svg.
- * Captures {@code t<index>}; {@code <index><TAB>ok|failed} lines go to {@code load.txt} beside them.</p>
+ * A file of web-platform-tests' {@code svg/}: a standalone one, or the {@code svg}s taken out of a page.
+ * {@code -Dcrystalgui.harness.wpt.time=<seconds>} holds its animation clock there instead of letting it run.
  */
-public class CgWptSvgScene extends UiDocumentScene {
+final class SvgPage implements Page {
 
     private static final String STYLES = """
             /* Nothing is hovered: a page's <title> would open a tooltip over the picture */
@@ -54,7 +46,8 @@ public class CgWptSvgScene extends UiDocumentScene {
             /* A standalone file's percentages are of the window */
             .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
-    private static final int SETTLE = 9, WAIT = 3, HOLD_LIMIT = 3600, UPLOAD = 90;
+    private static final StyleSheet SHEET_OF_STAGE = StyleSheet.parse(STYLES, "the wpt svg scene");
+
     private static final Pattern DATA_IMAGE = Pattern.compile("href\\s*=\\s*[\"'](data:image/(?!svg)[^\"']+)[\"']");
     private static final Pattern WOFF = Pattern.compile("url\\(\\s*['\"]?([\\w./-]+\\.woff)['\"]?\\s*\\)");
 
@@ -73,90 +66,56 @@ public class CgWptSvgScene extends UiDocumentScene {
     private static final Pattern FAMILY = Pattern.compile("font-family=\"([^\"]+)\"");
     private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'](?!100%)[^\"']*[\"']", Pattern.DOTALL);
 
-    private final List<String[]> tests = new ArrayList<>();
-    private Path root;
-    private Path log;
-    private UIElement stage, bits;
-    private int next, phase, waited, uploading;
-    /**
-     * Null until the test is loaded, then its {@code data:} pictures, which decode on a worker: it is photographed once
-     * they are on the GPU.
-     */
-    private volatile List<CgImage> decoding;
+    private final int index;
+    private final Path root;
+    private final String path, kind, margin;
+    private final List<CgImage> pictures = new ArrayList<>();
+
+    SvgPage(int index, Path root, String path, String kind, String margin) {
+        this.index = index;
+        this.root = root;
+        this.path = path;
+        this.kind = kind;
+        this.margin = margin;
+    }
 
     @Override
-    protected void style(StyleEngine styles) {
+    public int index() {
+        return index;
+    }
+
+    @Override
+    public Comparison comparison() {
+        return Comparison.SVG;
+    }
+
+    /** Its {@code data:} pictures decode on a worker. */
+    @Override
+    public long patienceNanos() {
+        return pictures.isEmpty() ? Page.super.patienceNanos() : 60_000_000_000L;
+    }
+
+    @Override
+    public boolean ready() {
+        return pictures.stream().allMatch(image -> image.ready() || image.error() != null);
+    }
+
+    @Override
+    public void build(UIDocument document) throws IOException {
+        StyleEngine styles = document.styles();
+        HarnessThemes.install(styles, null);
         styles.addStylesheet(StyleSheet.DEFAULT);
-        styles.addStylesheet(StyleSheet.parse(STYLES, "the wpt svg scene"));
-    }
-
-    @Override
-    protected UIElement build(HarnessContext ctx) {
-        root = Paths.get(System.getProperty("crystalgui.harness.wpt.root", "."));
-        try {
-            for (String line : Files.readAllLines(Paths.get(System.getProperty("crystalgui.harness.wpt.manifest")))) {
-                if (!line.isBlank()) tests.add(line.split("\t"));
-            }
-            log = Paths.get(System.getProperty("crystalgui.harness.wpt.log", "load.txt"));
-            Files.writeString(log, "");
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-        UIElement top = new UIElement();
-        stage = new UIElement().addClass("stage");
-        top.append(stage);
-        bits = new UIElement().addClass("bits");
-        top.append(bits);
-        return top;
-    }
-
-    @Override
-    protected void tick(HarnessContext ctx, FrameInfo frame) {
-        if (next >= tests.size()) {
-            if (++phase > WAIT) finish();
-            return;
-        }
-        if (phase == 0) {
-            String[] test = tests.get(next);
-            decoding = null;
-            document().execute(() -> load(test));
-        } else if (phase == SETTLE - 3 && waited++ < HOLD_LIMIT && held()) {
-            return;
-        } else if (phase == SETTLE) {
-            ctx.getArtifactService().requestCapture("t" + tests.get(next)[0]);
-        }
-        if (++phase > SETTLE + 1) {
-            phase = 0;
-            waited = 0;
-            uploading = 0;
-            next++;
-        }
-    }
-
-    private boolean held() {
-        List<CgImage> images = decoding;
-        if (images == null) return true;
-        if (images.isEmpty()) return false;
-        return images.stream().anyMatch(image -> !image.ready() && image.error() == null) || uploading++ < UPLOAD;
-    }
-
-    private void load(String[] test) {
-        stage.removeAll();
-        List<CgImage> pictures = new ArrayList<>();
-        // The test's index in twelve cells, read back from the capture: a stale frame shows another number
-        bits.removeAll();
-        int index = Integer.parseInt(test[0]);
-        for (int b = 0; b < 12; b++) bits.append(new UIElement().addClass("bit").addClass((index >> b & 1) == 1 ? "on" : "off"));
-        boolean ok = false;
-        try {
-            String text = Files.readString(root.resolve(test[1]), StandardCharsets.UTF_8);
-            String margin = test.length > 3 ? test[3] : "0";
-            boolean html = test[2].equals("html");
+        styles.addStylesheet(SHEET_OF_STAGE);
+        UIElement stage = new UIElement().addClass("stage");
+        Pages.fill(document, stage);
+        String text = Files.readString(root.resolve(path), StandardCharsets.UTF_8);
+            String margin = this.margin;
+            boolean html = kind.equals("html");
             if (html && text.contains("<body style=\"margin:20px\">")) margin = "20";
             UIElement page = new UIElement();
             page.addClass("m" + margin);
             if (!html) page.addClass("window");
-            ok = true;
+            boolean ok = true;
             for (String source : html ? drawings(text) : List.of(viewportUnits(text))) {
                 if (!source.contains("xmlns=\"http://www.w3.org/2000/svg\"") && !source.contains("xmlns='http://www.w3.org/2000/svg'")) {
                     source = source.replaceFirst("<svg\\b", "<svg xmlns=\"http://www.w3.org/2000/svg\"");
@@ -165,7 +124,7 @@ public class CgWptSvgScene extends UiDocumentScene {
                 source = FAMILY.matcher(source).replaceAll("font-family=\"$1, 'Times New Roman'\"");
                 source = SHORTHAND.matcher(source).replaceAll("$0, 'Times New Roman'");
                 // The suite's fonts are files outside the game, which a sheet may not name: given to it written out
-                source = inline(source, root.resolve(test[1]).getParent());
+                source = inline(source, root.resolve(path).getParent());
                 SvgElement svg = SvgElement.parse(source);
                 if (svg == null) {
                     ok = false;
@@ -179,17 +138,8 @@ public class CgWptSvgScene extends UiDocumentScene {
                 for (Matcher m = DATA_IMAGE.matcher(source); m.find(); ) pictures.add(CgImages.of(m.group(1)));
             }
             if (ok && html) covers(text, page);
-            if (ok) stage.append(page);
-        } catch (IOException | RuntimeException e) {
-            ok = false;
-        }
-        decoding = pictures;
-        try {
-            Files.writeString(log, test[0] + "\t" + (ok ? "ok" : "failed") + "\n",
-                    StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
-        } catch (IOException ignored) {
-            // the capture still tells
-        }
+            if (!ok) throw new IllegalStateException("no drawing in " + path);
+            stage.append(page);
     }
 
     private static final Pattern COVER = Pattern.compile("<div style=\"position: absolute; background: (\\w+); "

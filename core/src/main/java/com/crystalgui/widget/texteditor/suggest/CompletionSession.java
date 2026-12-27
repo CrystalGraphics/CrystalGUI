@@ -233,6 +233,13 @@ public final class CompletionSession {
             close();
             return;
         }
+        int freshStart = wordStartBefore(buffer, caret);
+        // The word ended and no other has begun, as after a comma or a space. A dot asks about what it follows.
+        if (freshStart != wordStart && freshStart == caret && !(caret > 0 && buffer.toString().charAt(caret - 1) == '.')) {
+            if (EditorSuggest.TRACE) EditorSuggest.trace("  caretMoved: the word ended -> CLOSING");
+            close();
+            return;
+        }
         // NOTHING HAS ANSWERED YET, so there is nothing to filter and nothing to conclude from the list
         // being empty. The provider contract is asynchronous, so this is the ordinary case for any engine
         // that does not answer inline -- and without the guard the first keystroke after opening killed the
@@ -251,7 +258,6 @@ public final class CompletionSession {
         // Re-anchoring rather than special-casing the dot: the question is "is the caret still in the
         // word this session is about", and every way of leaving it -- a dot, a space, a bracket -- has
         // the same answer. WordClassifier decides, so it stays the one definition of a word.
-        int freshStart = wordStartBefore(buffer, caret);
         if (freshStart != wordStart) {
             if (EditorSuggest.TRACE) EditorSuggest.trace("  caretMoved: re-anchoring " + wordStart + " -> " + freshStart);
             wordStart = freshStart;

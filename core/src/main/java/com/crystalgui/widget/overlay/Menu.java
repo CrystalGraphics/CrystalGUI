@@ -74,6 +74,9 @@ public class Menu extends Popover {
     /** What scrolls the items once the menu is taller than the window. */
     public static final String SCROLLER_PART = "scroller";
 
+    /** The slot in the items that {@code append} goes through: {@code menu::part(item-slot)}. */
+    public static final String ITEM_SLOT_PART = "item-slot";
+
 
     /** The same rule's other half, for the light tree this actually lives in. @see #addSeparator */
     public static final String SEPARATOR_CLASS = "menu-separator";
@@ -125,6 +128,11 @@ public class Menu extends Popover {
     /** The hover delay's countdown to opening {@link #pendingSubmenuItem}'s submenu. */
     private Connection submenuTimer = Connection.DISCONNECTED;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public Menu() {
         super(NAME);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.maxHeightPercent(100f));
@@ -139,6 +147,7 @@ public class Menu extends Popover {
         // ScrollerView's viewport: a widget's own structure is a part, and what a CALLER puts in is
         // content. `addItem` appends to the menu; the slot renders them here, in order.
         UISlot itemSlot = new UISlot();
+        itemSlot.set(Attribute.PART, ITEM_SLOT_PART);
         // FULL WIDTH and a column, or the rows size to their own text inside a menu that is wider --
         // and the focus bar, which is the row's own background, stops short of the menu's edge. The
         // slot is a real box between the menu and its rows, so `align-items: stretch` on the menu

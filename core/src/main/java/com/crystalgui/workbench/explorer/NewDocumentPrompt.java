@@ -51,7 +51,7 @@ public final class NewDocumentPrompt {
      * index into a scroll offset in Java and cannot read the cascade. Same forced duplication
      * {@code CompletionPopup.ROW_HEIGHT} documents, and the same fix if it ever drifts — change both.
      */
-    public static final float ROW_HEIGHT = 16f;
+    public static final float ROW_HEIGHT = 32f;
 
     public static final String PROMPT_CLASS = "new-file";
     public static final String NAME_ROW_CLASS = "new-file-name";

@@ -3,7 +3,6 @@ package com.crystalgui.ui.box;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.layout.length.LPSize;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.lanes.FitTolerance;
 import com.crystalgui.style.property.visual.lanes.GridLanes;
@@ -194,11 +193,7 @@ final class LanesLayout {
     private static float alongGap(ComputedStyle style, Box box, boolean columns) {
         StyleProperty<LengthPercentageAuto> own = columns ? LayoutProperties.ROW_GAP : LayoutProperties.COLUMN_GAP;
         float basis = columns ? box.height : box.width;
-        // isSet: the longhands start at zero, which must not hide `gap`
-        if (style.isSet(own)) return style.get(own).resolveOrZero(basis) * (style.get(own).isPercent() ? 1f : box.zoom());
-        LPSize gap = style.get(LayoutProperties.GAP);
-        dev.vfyjxf.taffy.style.LengthPercentage part = columns ? gap.size().height : gap.size().width;
-        return part.resolveOrZero(basis) * (part.isPercent() ? 1f : box.zoom());
+        return style.get(own).resolveOrZero(basis) * (style.get(own).isPercent() ? 1f : box.zoom());
     }
 
     /** The extent of {@code child} along its lane with its margins. */
@@ -286,10 +281,7 @@ final class LanesLayout {
     private static float acrossGap(ComputedStyle style, Box box, boolean columns) {
         StyleProperty<LengthPercentageAuto> own = columns ? LayoutProperties.COLUMN_GAP : LayoutProperties.ROW_GAP;
         float basis = columns ? box.width : box.height;
-        if (style.isSet(own)) return style.get(own).resolveOrZero(basis) * (style.get(own).isPercent() ? 1f : box.zoom());
-        LPSize gap = style.get(LayoutProperties.GAP);
-        dev.vfyjxf.taffy.style.LengthPercentage part = columns ? gap.size().width : gap.size().height;
-        return part.resolveOrZero(basis) * (part.isPercent() ? 1f : box.zoom());
+        return style.get(own).resolveOrZero(basis) * (style.get(own).isPercent() ? 1f : box.zoom());
     }
 
     private static void move(Box child, float x, float y) {

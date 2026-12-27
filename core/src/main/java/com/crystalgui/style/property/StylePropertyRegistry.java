@@ -2,6 +2,7 @@ package com.crystalgui.style.property;
 
 import com.crystalgui.style.property.visual.text.RubyPosition;
 import com.crystalgui.style.property.visual.text.RubyAlign;
+import com.crystalgui.style.property.visual.text.RubyOverhang;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.style.CssParsingUtil;
@@ -772,7 +773,16 @@ public class StylePropertyRegistry {
      * {@code @font-palette-values} rule. Inherited. @see com.crystalgui.style.sheet.FontPalettes
      */
     public static final StyleProperty<String> FONT_PALETTE =
-            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true);
+            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator(StylePropertyRegistry::blendPalettes);
+
+    /** As {@code palette-mix()}, held to its ends. In tenths of a percent, so an animation reads a bounded set. */
+    private static String blendPalettes(String from, String to, float t) {
+        int share = Math.round(t * 1000f);
+        if (share <= 0 || from.equals(to)) return from;
+        if (share >= 1000) return to;
+        return "palette-mix(in oklab, " + from + ", " + to + " " + plainNumber(share / 10f) + "%)";
+    }
 
     private static String paletteName(String raw) {
         String text = raw.trim();
@@ -1288,6 +1298,9 @@ public class StylePropertyRegistry {
             create("table-display", TableDisplay.class, TableDisplay.NONE).setAuthoredThrough("display");
     public static final StyleProperty<RubyAlign> RUBY_ALIGN =
             create("ruby-align", RubyAlign.class, RubyAlign.SPACE_AROUND).setInheritable(true);
+    public static final StyleProperty<RubyOverhang> RUBY_OVERHANG =
+            create("ruby-overhang", RubyOverhang.class, RubyOverhang.AUTO).setInheritable(true)
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("none") ? "spaces" : raw));
     public static final StyleProperty<RubyPosition> RUBY_POSITION =
             create("ruby-position", RubyPosition.class, RubyPosition.OVER).setInheritable(true);
 
@@ -1426,7 +1439,8 @@ public class StylePropertyRegistry {
                     .setInheritable(true);
     public static final StyleProperty<DecorationInset> TEXT_DECORATION_INSET =
             create("text-decoration-inset", DecorationInset.class, DecorationInset.NONE,
-                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString);
+                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString)
+                    .setAllowTransition(true).setInterpolator(DecorationInset::interpolate);
     /** {@code under} puts an underline below the descenders; {@code auto} and {@code from-font} where the font says. */
     public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
             create("text-underline-position", String.class, "auto", raw -> {

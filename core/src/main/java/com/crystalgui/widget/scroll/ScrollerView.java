@@ -12,9 +12,7 @@ import com.crystalgui.ui.dom.*;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgraphics.platform.input.CgModifiers;
-import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
-import com.crystalgui.style.property.layout.length.LPSize;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.style.property.StyleProperty;
@@ -114,6 +112,8 @@ public class ScrollerView extends UIElement implements ViewState {
     public static final String V_SCROLLER_PART = "v-scroller";
     /** {@code scrollerview::part(h-scroller)}. */
     public static final String H_SCROLLER_PART = "h-scroller";
+    /** The slot what it scrolls goes through: {@code scrollerview::part(viewport)}. */
+    public static final String VIEWPORT_PART = "viewport";
     /** The square where the two bars meet — a browser's {@code ::-webkit-scrollbar-corner}. */
     public static final String CORNER_PART = "corner";
 
@@ -154,6 +154,11 @@ public class ScrollerView extends UIElement implements ViewState {
     /** @see #setFitsCrossAxis */
     private boolean fitsCrossAxis;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public ScrollerView() {
         this(NAME);
     }
@@ -192,6 +197,7 @@ public class ScrollerView extends UIElement implements ViewState {
         // the content's -- the bars are absolutely positioned and contribute nothing to it.
         this.shadow = attachShadow();
         this.viewport = new UISlot();
+        this.viewport.set(Attribute.PART, VIEWPORT_PART);
         // THE SLOT MUST FILL THE VIEW'S WIDTH, and it does not by default: a slot is an ordinary box
         // and this engine's Taffy default is `flex-shrink: 0` with an `auto` basis, so it sizes to its
         // CONTENT. A caller's `width: 100%` row then resolves against the slot rather than against the
@@ -227,8 +233,12 @@ public class ScrollerView extends UIElement implements ViewState {
         // takes the container's size rather than its own content's. The minimum then never binds
         // upwards, and the slot is the viewport's width however wide the content is.
         StyleGroup.defaultPipeline(viewport.getStyle().getLayoutGroup(),
-                l -> l.minWidthPercent(100f).minHeightPercent(100f)
+                // flexGrow too: a browser can't take a percentage of a height that came from flexing against a
+                // min-height, and the slot would be 0 tall
+                l -> l.minWidthPercent(100f).minHeightPercent(100f).flexGrow(1f)
                         .alignSelf(AlignItems.FLEX_START));
+        // Here, not in the sheet: an owner says `row` at this origin, which a sheet would beat
+        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.COLUMN));
         mirrorFlexContainer();
         shadow.append(viewport);
 
@@ -425,8 +435,8 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (align != null) l.alignItems(align);
                     if (justify != null) l.justifyContent(justify);
                     l.flexWrap(wrap == null ? FlexWrap.NO_WRAP : wrap);
-                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP, true));
-                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP, false));
+                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP));
+                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP));
                     // THE VIEW'S LENGTH ALONG THE CONTENT'S AXIS, or content-sized. @see #setFitsMainAxis
                     boolean fitsWidth = row ? fitsMainAxis : fitsCrossAxis;
                     boolean fitsHeight = row ? fitsCrossAxis : fitsMainAxis;
@@ -437,13 +447,9 @@ public class ScrollerView extends UIElement implements ViewState {
                 });
     }
 
-    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own, boolean rows) {
+    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own) {
         LengthPercentageAuto longhand = getStyle().getComputed(own);
-        if (longhand != null) return longhand;
-        LPSize both = getStyle().getComputed(LayoutProperties.GAP);
-        if (both == null) return LengthPercentageAuto.ZERO;
-        LengthPercentage part = rows ? both.size().height : both.size().width;
-        return part.isPercent() ? LengthPercentageAuto.percent(part.getValue()) : LengthPercentageAuto.length(part.getValue());
+        return longhand != null ? longhand : LengthPercentageAuto.ZERO;
     }
 
     /**
@@ -491,7 +497,6 @@ public class ScrollerView extends UIElement implements ViewState {
                 || property == LayoutProperties.ALIGN_ITEMS
                 || property == LayoutProperties.JUSTIFY_CONTENT
                 || property == LayoutProperties.FLEX_WRAP
-                || property == LayoutProperties.GAP
                 || property == LayoutProperties.ROW_GAP
                 || property == LayoutProperties.COLUMN_GAP) mirrorFlexContainer();
     }
