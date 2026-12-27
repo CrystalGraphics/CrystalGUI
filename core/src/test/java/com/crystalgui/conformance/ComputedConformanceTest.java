@@ -149,6 +149,9 @@ public class ComputedConformanceTest {
         if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
+        // A name written as a string is that name, and a language tag's padding says nothing
+        if (property.name.equals("animation-name")) return text.replaceAll("\"([\\w-]+)\"", "$1");
+        if (property.name.equals("font-language-override")) return text.replace(" \"", "\"");
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
         if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);
@@ -270,8 +273,25 @@ public class ComputedConformanceTest {
 
     private static final Pattern COLOR = Pattern.compile("rgba?\\([^)]*\\)|#[0-9a-fA-F]+|(?<![\\w-])[a-z]+(?![\\w(-])");
 
+    private static final Pattern COLOR_FUNCTION =
+            Pattern.compile("(?<![\\w-])(color-mix|color|rgba?|hsla?|hwb|lab|lch|oklab|oklch)\\(");
+
+    /** Every colour in {@code text} as its hex, a function's included. */
     private static String colors(String text, int current) {
-        return COLOR.matcher(text).replaceAll(found -> {
+        StringBuilder out = new StringBuilder();
+        Matcher function = COLOR_FUNCTION.matcher(text);
+        int copied = 0;
+        while (function.find(copied)) {
+            int end = function.end();
+            for (int depth = 1; end < text.length() && depth > 0; end++) {
+                depth += text.charAt(end) == '(' ? 1 : text.charAt(end) == ')' ? -1 : 0;
+            }
+            String whole = text.substring(function.start(), end);
+            Integer argb = CgCssColors.parse(whole.replaceAll("(?i)currentcolor", CgColor.toHex(current)));
+            out.append(text, copied, function.start()).append(argb == null ? whole : CgColor.toHex(argb));
+            copied = end;
+        }
+        return COLOR.matcher(out.append(text.substring(copied))).replaceAll(found -> {
             Integer argb = found.group().equals("currentcolor") ? Integer.valueOf(current) : CgCssColors.parse(found.group());
             return argb == null ? found.group() : CgColor.toHex(argb);
         });
