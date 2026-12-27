@@ -1483,8 +1483,8 @@ public final class JavaSignatures {
         }
     }
 
-    /** A declaration longer than this stops being a signature and starts being the file. */
-    private static final int MAX_DECLARATION_CHARS = 400;
+    /** A long value is shown whole, and the popup scrolls. Past this it is generated, and would hold up the frame. */
+    private static final int MAX_DECLARATION_CHARS = 8000;
 
     /**
      * {@code = null}, {@code = '\t'}, {@code = 1.618_033_988_749d} — the initializer <b>as written</b>.

@@ -1230,7 +1230,7 @@ public class JavaSignatureTest {
     @Test
     public void aLongFieldKeepsItsValueAsWrittenAndColoured() {
         StringBuilder value = new StringBuilder(".sky { background: radial-gradient(circle at 50% 50%, #2a1c3d, #0a0d1c 62%); }");
-        while (value.length() < 2000) value.append(" .sun { width: 42px; }");
+        while (value.length() < 9000) value.append(" .sun { width: 42px; }");
         String source = "public class Script {\n    static final String CSS = \"" + value + "\";\n    String use() { return CSS; }\n}\n";
         Signature signature = signatureAt(source, "CSS; }");
         assertTrue("<" + signature.text() + ">", signature.text().contains("radial-gradient(circle at 50% 50%, #2a1c3d"));
