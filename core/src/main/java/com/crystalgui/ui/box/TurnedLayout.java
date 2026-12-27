@@ -5,6 +5,7 @@ import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.layout.TextOrientation;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.geometry.FloatPoint;
 import dev.vfyjxf.taffy.geometry.FloatRect;
@@ -102,7 +103,7 @@ final class TurnedLayout {
      * After {@code box}'s style was written to its bridge as physical: keeps what the stand-in takes from it, and turns
      * the box's own.
      */
-    void styled(TaffyTree taffy, Box box) {
+    void styled(TaffyTree taffy, Box box, ComputedStyle computed) {
         boolean wanted = orthogonal(box);
         if (wanted) {
             if (box.proxy == null) {
@@ -129,6 +130,8 @@ final class TurnedLayout {
         } else {
             remove(taffy, box);
         }
+        box.bridge.style.centralBaseline = (box.writing == WritingMode.VERTICAL_RL || box.writing == WritingMode.VERTICAL_LR)
+                && computed.get(LayoutProperties.TEXT_ORIENTATION) != TextOrientation.SIDEWAYS;
         if (box.writing != null) {
             turn(box.bridge.style, box.writing);
             box.bridge.turned(box.writing);

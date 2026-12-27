@@ -1287,7 +1287,7 @@ public final class BoxTree {
                 for (int i = 0; i < box.hosted.size(); i++) box.hosted.get(i).appliedStyle = null;
             }
             box.writing = writing;
-            if (sideways || turnedBefore || TurnedLayout.orthogonal(box)) turned.styled(taffy, box);
+            if (sideways || turnedBefore || TurnedLayout.orthogonal(box)) turned.styled(taffy, box, computed);
             // Which node the host lays out is the sync's to say
             if (turnedBefore != (box.proxy != null)) fixedStale = true;
             if (box.zoom != computed.effectiveZoom()) {
