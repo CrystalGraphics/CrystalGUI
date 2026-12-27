@@ -79,14 +79,14 @@ public class ComputedConformanceTest {
                 List<JsonElement> answers = expect.isJsonArray() ? expect.getAsJsonArray().asList() : List.of(expect);
                 // What the page's script had set by then, which the value is read under
                 String above = test.text("above"), on = test.text("on");
-                String onTarget = (above == null ? "" : "#container#container { " + above + " } ")
+                String onTarget = (above == null ? "" : ":has(> #target):has(> #target) { " + above + " } ")
                         + "#target#target { " + (on == null ? "" : on.replace("%", "%%") + " ") + property + ": %s }";
-                UIElement actual = ReadingConformanceTest.target(page.css(), onTarget.formatted(value));
+                UIElement actual = ReadingConformanceTest.target(page.css(), page.body(), onTarget.formatted(value));
                 String problem = null;
                 for (JsonElement answer : answers) {
                     String expected = answer.getAsString();
                     String wrong = !ReadingConformanceTest.takes(property, expected) ? "refuses the answer " + expected
-                            : differs(property, actual, ReadingConformanceTest.target(page.css(), onTarget.formatted(expected)),
+                            : differs(property, actual, ReadingConformanceTest.target(page.css(), page.body(), onTarget.formatted(expected)),
                             test.all().has("close"));
                     if (wrong == null) return null;
                     if (problem == null) problem = wrong;
@@ -147,7 +147,12 @@ public class ComputedConformanceTest {
                     + Math.round((at.yFactor() * element.box().height() + at.yOffset()) * 10f) / 10f;
         }
         if (value instanceof Transform transform) return matrix(transform, element);
-        if (value instanceof GridTemplate grid) return GridTemplateValue.write(expanded(grid));
+        if (value instanceof GridTemplate grid) {
+            // As laid out, which is what getComputedStyle answers for a grid
+            GridTemplate laid = element.box() == null ? null : property.name.endsWith("columns")
+                    ? element.box().gridColumns() : element.box().gridRows();
+            return GridTemplateValue.write(laid != null ? laid : expanded(grid));
+        }
         String text = pixels(paths(ReadingConformanceTest.text(element, property)),
                 element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
         if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color")) {

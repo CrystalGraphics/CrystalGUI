@@ -249,6 +249,32 @@ public class ReadingConformanceTest {
         return target;
     }
 
+    /**
+     * {@code #target} among the elements of the page's own {@code body}, styled; as {@link #target(String, String)}
+     * where the body has no {@code #target}.
+     */
+    static UIElement target(String page, String body, String more) {
+        Markup.Tag root = new Markup.Tag("body");
+        StringBuilder inline = new StringBuilder();
+        if (body != null) Markup.of(body).appendTo(root, inline);
+        UIElement target = byId(root, "target");
+        if (target == null) return target(page, more);
+        UIDocument document = document(page == null ? null : ROOT.matcher(page).replaceAll(":root"), inline.toString(), more);
+        document.append(root);
+        document.update(800f, 600f);
+        return target;
+    }
+
+    private static UIElement byId(UIElement in, String id) {
+        for (Object child : in.children()) {
+            if (!(child instanceof UIElement each)) continue;
+            if (id.equals(each.id())) return each;
+            UIElement found = byId(each, id);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
     /** Null where the two elements have the same computed {@code name}, longhand or shorthand. */
     static String differs(String name, UIElement actual, UIElement expected) {
         Shorthand shorthand = Shorthands.byName(name);

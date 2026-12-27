@@ -8,8 +8,6 @@ css/css-align/parsing/grid-gap-computed.html
   computes grid-gap: calc(-0.5em + 10px) calc(0.5em + 10px)
 css/css-align/parsing/grid-row-gap-computed.html
   computes grid-row-gap: calc(-0.5em + 10px)
-css/css-align/parsing/place-items-computed.html
-  computes place-items: flex-end legacy
 css/css-anchor-position/anchor-ident-function.html
   computes left: anchor(--a1 left)
   computes left: anchor(--a2 left)
@@ -110,67 +108,14 @@ css/css-grid/parsing/grid-area-computed.html
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
-css/css-grid/parsing/grid-template-columns-computed-withcontent.html
-  computes grid-template-columns: none
-  computes grid-template-columns: 20%
-  computes grid-template-columns: calc(30% + 40px)
-  computes grid-template-columns: 5fr
-  computes grid-template-columns: min-content
-  computes grid-template-columns: max-content
-  computes grid-template-columns: auto
-  computes grid-template-columns: minmax(10px, auto)
-  computes grid-template-columns: minmax(20%, max-content)
-  computes grid-template-columns: minmax(min-content, calc(-0.5em + 10px))
-  computes grid-template-columns: minmax(auto, 0)
-  computes grid-template-columns: fit-content(70px)
-  computes grid-template-columns: fit-content(20%)
-  computes grid-template-columns: fit-content(calc(-0.5em + 10px))
-  computes grid-template-columns: repeat(1, [one two] 20%)
-  computes grid-template-columns: repeat(2, minmax(10px, auto))
-  computes grid-template-columns: repeat(2, fit-content(20%) [three four] 30px 40px [five six])
-  computes grid-template-columns: min-content repeat(5, minmax(10px, auto))
-  computes grid-template-columns: [] 150px [] 1fr []
-  computes grid-template-columns: repeat(auto-fill, 200px)
-  computes grid-template-columns: repeat(auto-fit, [one] 20%)
-  computes grid-template-columns: repeat(auto-fill, minmax(100px, 5fr) [two])
-  computes grid-template-columns: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
-  computes grid-template-columns: [a] 21px [b] repeat(auto-fill, [c] 22px [d] 23px [e]) [f] 24px [g]
-  computes grid-template-columns: [a] 21px [b c] repeat(auto-fill, [d e] 22px [f g h] 23px [i j k l]) [m n] 24px [o]
-  computes grid-template-columns: [a] repeat(2, [b] 20px [c d] 21px [e f g]) [h i] repeat(auto-fit, [j] 22px [k l m] 23px [n o p q]) [r s]
-  computes grid-template-columns: [one] repeat(2, minmax(50px, auto)) [two] 30px [three] repeat(auto-fill, 10px) 40px [four five] repeat(2, minmax(200px, auto)) [six]
-css/css-grid/parsing/grid-template-columns-computed.html
-  computes grid-template-columns: 1px repeat(auto-fill, 2px) 3px
-  computes grid-template-columns: 1px repeat(auto-fit, 2px) 3px
-  computes grid-template-columns: 1px [a] repeat(1, 2px 3px) [b] 4px
-  computes grid-template-columns: 1px [a] repeat(auto-fill, 2px 3px) [b] 4px
-  computes grid-template-columns: 1px [a] repeat(auto-fit, 2px 3px) [b] 4px
-  computes grid-template-columns: 1px [a] repeat(1, [b] 2px [c]) [d] 3px
-  computes grid-template-columns: 1px [a] repeat(auto-fill, [b] 2px [c]) [d] 3px
-  computes grid-template-columns: 1px [a] repeat(auto-fit, [b] 2px [c]) [d] 3px
-  computes grid-template-columns: [a] 1px repeat(1, 2px [b] 3px) 4px [d]
-  computes grid-template-columns: [a] 1px repeat(auto-fill, 2px [b] 3px) 4px [d]
-  computes grid-template-columns: [a] 1px repeat(auto-fit, 2px [b] 3px) 4px [d]
-  computes grid-template-columns: 100% [a] repeat(1, [b] 200% [c]) [d] 300%
-  computes grid-template-columns: 100% [a] repeat(auto-fill, [b] 200% [c]) [d] 300%
-  computes grid-template-columns: 100% [a] repeat(auto-fit, [b] 200% [c]) [d] 300%
-  computes grid-template-columns: [a] 1em repeat(1, 2em [b] 3em) 4em [d]
-  computes grid-template-columns: [a] 1em repeat(auto-fill, 2em [b] 3em) 4em [d]
-  computes grid-template-columns: [a] 1em repeat(auto-fit, 2em [b] 3em) 4em [d]
 css/css-grid/parsing/grid-template-repeat-auto-computed-withcontent-001.html
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #2
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #3
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #4
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #5
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #6
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #7
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fill, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fill, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #2
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fill, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #3
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fill, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #4
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fill, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #5
 css/css-grid/parsing/grid-template-repeat-auto-computed-withcontent-002.html
-  computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]
   computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #2
   computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #3
   computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #4
@@ -187,64 +132,6 @@ css/css-grid/parsing/grid-template-repeat-auto-computed-withcontent-002.html
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #3
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #4
   computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #5
-css/css-grid/parsing/grid-template-rows-computed-withcontent.html
-  computes grid-template-rows: none
-  computes grid-template-rows: 20%
-  computes grid-template-rows: calc(30% + 40px)
-  computes grid-template-rows: 5fr
-  computes grid-template-rows: min-content
-  computes grid-template-rows: max-content
-  computes grid-template-rows: auto
-  computes grid-template-rows: minmax(10px, auto)
-  computes grid-template-rows: minmax(20%, max-content)
-  computes grid-template-rows: minmax(min-content, calc(-0.5em + 10px))
-  computes grid-template-rows: minmax(auto, 0)
-  computes grid-template-rows: fit-content(70px)
-  computes grid-template-rows: fit-content(20%)
-  computes grid-template-rows: fit-content(calc(-0.5em + 10px))
-  computes grid-template-rows: repeat(1, [one two] 20%)
-  computes grid-template-rows: repeat(2, minmax(10px, auto))
-  computes grid-template-rows: repeat(2, fit-content(20%) [three four] 30px 40px [five six])
-  computes grid-template-rows: min-content repeat(5, minmax(10px, auto))
-  computes grid-template-rows: [] 150px [] 1fr []
-  computes grid-template-rows: repeat(auto-fill, 200px)
-  computes grid-template-rows: repeat(auto-fit, [one] 20%)
-  computes grid-template-rows: repeat(auto-fill, minmax(100px, 5fr) [two])
-  computes grid-template-rows: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
-  computes grid-template-rows: [one] repeat(2, minmax(50px, auto)) [two] 30px [three] repeat(auto-fill, 10px) 40px [four five] repeat(2, minmax(200px, auto)) [six]
-css/css-grid/parsing/grid-template-rows-computed.html
-  computes grid-template-rows: 1px repeat(auto-fill, 2px) 3px
-  computes grid-template-rows: 1px repeat(auto-fit, 2px) 3px
-  computes grid-template-rows: 1px [a] repeat(1, 2px 3px) [b] 4px
-  computes grid-template-rows: 1px [a] repeat(auto-fill, 2px 3px) [b] 4px
-  computes grid-template-rows: 1px [a] repeat(auto-fit, 2px 3px) [b] 4px
-  computes grid-template-rows: 1px [a] repeat(1, [b] 2px [c]) [d] 3px
-  computes grid-template-rows: 1px [a] repeat(auto-fill, [b] 2px [c]) [d] 3px
-  computes grid-template-rows: 1px [a] repeat(auto-fit, [b] 2px [c]) [d] 3px
-  computes grid-template-rows: [a] 1px repeat(1, 2px [b] 3px) 4px [d]
-  computes grid-template-rows: [a] 1px repeat(auto-fill, 2px [b] 3px) 4px [d]
-  computes grid-template-rows: [a] 1px repeat(auto-fit, 2px [b] 3px) 4px [d]
-  computes grid-template-rows: 100% [a] repeat(1, [b] 200% [c]) [d] 300%
-  computes grid-template-rows: 100% [a] repeat(auto-fill, [b] 200% [c]) [d] 300%
-  computes grid-template-rows: 100% [a] repeat(auto-fit, [b] 200% [c]) [d] 300%
-  computes grid-template-rows: [a] 1em repeat(1, 2em [b] 3em) 4em [d]
-  computes grid-template-rows: [a] 1em repeat(auto-fill, 2em [b] 3em) 4em [d]
-  computes grid-template-rows: [a] 1em repeat(auto-fit, 2em [b] 3em) 4em [d]
-css/css-grid/subgrid/grid-template-computed-invalid-subgrid.html
-  computes grid-template-columns: subgrid
-  computes grid-template-columns: subgrid [a]
-  computes grid-template-columns: subgrid [a] [b]
-  computes grid-template-columns: subgrid [a] [] [b]
-  computes grid-template-columns: subgrid repeat(auto-fill, [a])
-  computes grid-template-columns: subgrid repeat(2, [a] [b])
-  computes grid-template-columns: subgrid [a] repeat(auto-fill, [b]) [c]
-  computes grid-template-rows: subgrid
-  computes grid-template-rows: subgrid [a]
-  computes grid-template-rows: subgrid [a] [b]
-  computes grid-template-rows: subgrid [a] [] [b]
-  computes grid-template-rows: subgrid repeat(auto-fill, [a])
-  computes grid-template-rows: subgrid repeat(2, [a] [b])
-  computes grid-template-rows: subgrid [a] repeat(auto-fill, [b]) [c]
 css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at right 10px top 20px, red, blue)
   computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)
@@ -344,8 +231,6 @@ css/css-transitions/parsing/transition-timing-function-computed.html
   computes transition-timing-function: steps(sibling-index(), jump-none)
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), jump-none)
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), start)
-css/css-ui/accent-color-computed.html
-  computes accent-color: inherit
 css/css-ui/parsing/outline-width-computed.html
   computes outline-width: 2.5px
 css/css-values/calc-infinity-nan-computed.html

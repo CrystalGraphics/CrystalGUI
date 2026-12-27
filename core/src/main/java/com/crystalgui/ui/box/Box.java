@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.svg.render.SvgPaths;
@@ -377,6 +378,29 @@ public final class Box {
 
     /** A grid's tracks at its last layout, while it draws gap rules ({@link GapRules}); else null. */
     dev.vfyjxf.taffy.tree.TaffyTree.GridTracks tracks;
+
+    /**
+     * This grid's columns as laid out, as a browser's {@code getComputedStyle} answers {@code grid-template-columns}:
+     * every track in CSS pixels, implicit ones too and a collapsed one 0, under the template's line names.
+     *
+     * <pre>{@code
+     * // grid-template-columns: [side] 80px repeat(auto-fill, 1fr);  in a box 280px wide
+     * GridTemplate columns = element.box().gridColumns();           // [side] 80px 200px
+     * }</pre>
+     *
+     * <p>Null where this is no grid, or has not been laid out. {@code none} is an empty template; a subgrid answers its
+     * own template.</p>
+     */
+    @Nullable
+    public GridTemplate gridColumns() {
+        return ResolvedTracks.of(this, true);
+    }
+
+    /** {@link #gridColumns()}, for the rows. */
+    @Nullable
+    public GridTemplate gridRows() {
+        return ResolvedTracks.of(this, false);
+    }
 
     /** {@code column-gap} in device pixels over a box {@code width} wide. */
     float columnGapPx(ComputedStyle style, float width) {

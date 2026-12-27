@@ -92,10 +92,12 @@ final class GapRules {
         return new Spec(style, GapDecoration.COLUMN).draws || new Spec(style, GapDecoration.ROW).draws;
     }
 
-    /** Asks Taffy for the tracks of a grid that draws rules. */
-    static void watch(TaffyTree taffy, Box box, ComputedStyle style) {
-        taffy.watchTracks(box.taffyId, style.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID
-                && (draws(style) || LanesLayout.lanes(style)));
+    /** Whether {@code box}'s tracks are kept on it after each layout: a grid that draws rules, or one laid in lanes. */
+    static boolean watch(TaffyTree taffy, Box box, ComputedStyle style) {
+        // Every grid's are recorded, for Box.gridColumns()
+        boolean grid = style.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID;
+        taffy.watchTracks(box.taffyId, grid);
+        return grid && (draws(style) || LanesLayout.lanes(style));
     }
 
     static void paint(Box box, ComputedStyle style, CgCanvas canvas) {
