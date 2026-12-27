@@ -70,6 +70,11 @@ public final class InsertMenu extends CreateMenu<InsertMenu.Row, Insertable> {
     /** Every source's offers, gathered once per opening: {@link InsertSource#offers} is not asked per keystroke. */
     private List<Insertable> offers = List.of();
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public InsertMenu(SurfaceContext ctx) {
         super(NAME, "Insert Element");
         this.ctx = ctx;

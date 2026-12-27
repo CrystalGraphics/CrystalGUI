@@ -77,6 +77,11 @@ public class CreateMenu<N, T> extends Popover {
     /** Fires with what was chosen, after which the menu closes. A folder emits nothing; it opens. */
     public final Signal.Value<T> onChosen = new Signal.Value<>();
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public CreateMenu(String title) {
         this(NAME, title);
     }

@@ -810,7 +810,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Float> FONT_WIDTH =
             create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
                     .setInheritable(true).setWriter(width -> plainNumber(width) + "%")
-                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> Math.max(0f, from + (to - from) * t));
     public static final StyleProperty<FontOpticalSizing> FONT_OPTICAL_SIZING =
             create("font-optical-sizing", FontOpticalSizing.class, FontOpticalSizing.AUTO).setInheritable(true);
     public static final StyleProperty<FontSynthesis>
@@ -1479,7 +1479,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Integer> READING_ORDER = create("reading-order", 0);
 
     public static final StyleProperty<Visibility> VISIBILITY =
-            create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
+            create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator(Visibility::interpolate);
     /** SVG's words say what of a shape the pointer hits; on an element that is not SVG only {@code none} differs. */
     public static final StyleProperty<PointerEvents> POINTER_EVENTS =
             create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true);

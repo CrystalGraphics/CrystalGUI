@@ -263,6 +263,8 @@ public final class KeyframeEffect extends AnimationEffect {
             into.add(new StyleRule.Declaration(VariableProperty.of(name), StyleValue.of(value, value.trim()), false));
             return;
         }
+        // CSS's own timing properties take no part in an animation
+        if (name.startsWith("transition") || name.startsWith("animation")) return;
         // As a sheet's declaration is read: other spellings, and math that comes to one unit
         value = PropertyAliases.value(name, CssMath.fold(value));
         Shorthand shorthand = Shorthands.byName(name);

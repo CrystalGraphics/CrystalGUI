@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import java.util.concurrent.ConcurrentHashMap;
@@ -2502,6 +2503,11 @@ public final class AnimationEngine {
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 // The size in effect, as the style pass resolves an `em` against: an element need not set its own
                 found = (T) relative.resolveAgainst(element.getStyle().getGeneralGroup().fontSize());
+            } else if (value instanceof CurrentColorValue colour) {
+                // On `color` itself it is the inherited one
+                Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
+                Integer argb = of == null ? null : of.getStyle().getComputed(StylePropertyRegistry.COLOR);
+                found = (T) (argb != null ? colour.against(argb) : value.compute());
             } else {
                 found = (T) value.compute();
             }

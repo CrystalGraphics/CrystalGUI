@@ -1,5 +1,8 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import com.crystalgui.style.property.visual.LayerList;
@@ -19,6 +22,7 @@ import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
 import com.crystalgui.style.property.visual.text.font.FontVariations;
 import com.crystalgui.style.property.visual.text.TextIndent;
+import com.crystalgui.style.property.layout.LengthMix;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -71,11 +75,19 @@ final class Composition {
         if (under == null) return over;
         // `perspective: none` adds nothing to a length, nor a length to it
         if (property == StylePropertyRegistry.PERSPECTIVE && ((Float) over == 0f || (Float) under == 0f)) return over;
+        // Ratios blend in log space, so they add there too: by multiplying
+        if (property == LayoutProperties.ASPECT_RATIO) {
+            float a = (Float) under, b = (Float) over;
+            return a > 0f && b > 0f ? (Object) (a * b) : over;
+        }
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
             return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
                     u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
+        }
+        if (over instanceof FontWeight d && under instanceof FontWeight u) {
+            return FontWeight.of(Math.min(1000f, u.value() + d.value()));
         }
         if (over instanceof VerticalAlign d && under instanceof VerticalAlign u && d.length() != null && u.length() != null) {
             return new VerticalAlign(null, u.length().plus(d.length()));
@@ -86,7 +98,7 @@ final class Composition {
             return sum != null ? sum : over;
         }
         if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
-        if (property == WebCompat.SHAPE_MARGIN) return WebCompat.addPixels((String) under, (String) over);
+        if (property == WebCompat.SHAPE_MARGIN || property == SvgProperties.BASELINE_SHIFT) return WebCompat.addPixels((String) under, (String) over);
         if (over instanceof TextIndent d && under instanceof TextIndent u && d.hanging() == u.hanging()
                 && d.eachLine() == u.eachLine()) {
             return new TextIndent(u.amount().plus(d.amount()), d.hanging(), d.eachLine());
@@ -165,11 +177,13 @@ final class Composition {
         if (over instanceof ShadowList f && under instanceof ShadowList u) {
             return accumulate ? ShadowList.accumulate(u, f) : ShadowList.concat(u, f);
         }
-        if (over instanceof TaffyDimension d && under instanceof TaffyDimension u && d.isLength() && u.isLength()) {
-            return TaffyDimension.length(u.getValue() + d.getValue());
+        if (over instanceof TaffyDimension d && under instanceof TaffyDimension u) {
+            TaffyDimension sum = LengthMix.plus(u, d);
+            return sum != null ? sum : over;
         }
-        if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u && d.isLength() && u.isLength()) {
-            return LengthPercentageAuto.length(u.getValue() + d.getValue());
+        if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u) {
+            LengthPercentageAuto sum = LengthMix.plus(u, d);
+            return sum != null ? sum : over;
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
