@@ -499,6 +499,11 @@ windowswitcher {
 
 /* Our own look keeps lines and box edges between pixels, which the web's set would snap */
 .app-inspector,
+.command-palette,
+.cue-selector,
+.failure-window > .window-content,
+.preferences-window navigatorview,
+.taskbar-designer-content,
 .window-title-bar,
 application,
 frameprofiler,
@@ -512,4 +517,107 @@ taskbar,
 vfxlab,
 windowswitcher {
     pixel-snap: none;
+}
+
+navigatorview .nav-detail,
+navigatorview .nav-sidebar,
+window .color-channel > text,
+window .color-hex-row > text,
+window .failure-detail,
+window .failure-message,
+window .failure-text,
+window .taskbar-designer-content,
+window .window-content > navigatorview {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-label,
+window .failure-icon {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-header > breadcrumbs,
+window .failure-body,
+window .failure-footer,
+window .taskbar-designer-actions {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-header {
+    box-sizing: border-box;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-sidebar > treeview {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+    padding-right: 0;
+}
+
+navigatorview .find-bar {
+    box-sizing: border-box;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-detail > pagestack,
+navigatorview > splitview,
+window .dialog-content > colorselector,
+window .taskbar-designer-form {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .preferences-panel > configurator,
+window .taskbar-designer-actions > button,
+window .taskbar-designer-form > configurator,
+window .taskbar-designer-readout,
+window booleancontrol > checkbox,
+window numbercontrol > textfield {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+configuratorpanel::part(corner),
+configuratorpanel::part(h-scroller) {
+    display: flex;
+}
+
+navigatorview selectcontrol > dropdown,
+window .color-channel > slider,
+window .color-channel > textfield,
+window .color-channel-column > dropdown,
+window .color-hex-row > textfield,
+window .color-picker-dialog {
+    flex-shrink: 0;
+}
+
+navigatorview .find-bar-input {
+    min-height: 0;
+}
+
+navigatorview .find-bar-close,
+navigatorview .find-bar-mode,
+navigatorview .find-bar-next,
+navigatorview .find-bar-previous,
+navigatorview .search-option,
+window slidercontrol > slider {
+    min-width: 0;
 }

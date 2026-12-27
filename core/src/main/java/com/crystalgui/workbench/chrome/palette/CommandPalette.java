@@ -7,6 +7,8 @@ import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.ui.dom.UIDocument;
@@ -99,6 +101,8 @@ public final class CommandPalette {
         List<QuickPickItem> items = itemsFor(registry, source);
 
         QuickPick pick = new QuickPick();
+        pick.addClass("command-palette");
+        pick.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         pick.setPlaceholder(PLACEHOLDER);
         pick.setTitle(TITLE);
         pick.setSource(QuickPickSource.of(items));
