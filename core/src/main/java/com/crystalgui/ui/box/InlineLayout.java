@@ -31,6 +31,7 @@ import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import dev.vfyjxf.taffy.geometry.FloatSize;
@@ -167,8 +168,11 @@ final class InlineLayout {
         // And `-webkit-box` with a line clamp, which is how the web writes one
         boolean clampBox = style.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT)
                 && style.get(StylePropertyRegistry.LINE_CLAMP).lines() > 0;
+        // A web table's cells and captions are blocks to the layout, though their `display` value is not
+        TableDisplay part = style.get(StylePropertyRegistry.TABLE_DISPLAY);
+        boolean cell = box.bridge.style.webLayout && (part == TableDisplay.CELL || part == TableDisplay.CAPTION);
         return (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
-                && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox)
+                && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox || cell)
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY
                 && !(box.node instanceof InlineText);
@@ -589,10 +593,27 @@ final class InlineLayout {
         CgLineShape shape = new CgLineShape(cuts);
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, shape);
         float textWidth = laid == null ? 0f : laid.totalWidth();
-        return new Flowed(laid, floats, shape, floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
-                : textWidth + (room > 0f ? 0f : across),
+        float wide = floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
+                : room > 0f ? Math.max(textWidth, besideRight(laid, floats, shape)) : textWidth + across;
+        return new Flowed(laid, floats, shape, wide,
                 Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), bottom),
                 null);
+    }
+
+    /** How wide lines and floats are together: a line's advance has what is left of it, not what a float takes right. */
+    private static float besideRight(@Nullable CgTextLayout laid, List<float[]> floats, CgLineShape shape) {
+        float wide = 0f;
+        for (float[] f : floats) wide = Math.max(wide, shape.left(f[1], f[3]) + shape.right(f[1], f[3]));
+        if (laid == null) return wide;
+        float y = 0f;
+        float[] heights = laid.baked().lineHeight();
+        for (int i = 0; i < laid.lines().size() && i < heights.length; i++) {
+            float advance = 0f;
+            for (CgShapedRun run : laid.lines().get(i)) advance += run.totalAdvance();
+            wide = Math.max(wide, advance + shape.right(y, heights[i]));
+            y += heights[i];
+        }
+        return wide;
     }
 
     private static void shape(Run run) {
@@ -1131,9 +1152,12 @@ final class InlineLayout {
         return laid.metrics().halfLeading(height, wholePixels(run));
     }
 
-    /** Device pixels per CSS pixel where {@code run}'s line metrics are whole pixels, as Blink's are; 0 elsewhere. */
+    /**
+     * Device pixels per CSS pixel where {@code run}'s line metrics are whole pixels, as Blink's are; 0 elsewhere. Asks
+     * what the app chose: a widget's parts are on the web's values in every app, and keep its lines' heights.
+     */
     private static float wholePixels(Run run) {
-        return run.container.node.computedStyle().webDefaults() ? run.container.zoom : 0f;
+        return run.container.node.getStyle().webDefaultsInside() ? run.container.zoom : 0f;
     }
 
     /** {@code font}'s metrics as {@code run}'s lines measure them. */

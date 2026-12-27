@@ -203,6 +203,9 @@ public final class PropertyAliases {
         if (name.startsWith("-webkit-column-break-") && value.equalsIgnoreCase("always")) return "column";
         if (name.equals("-webkit-box-pack") && value.equalsIgnoreCase("justify")) return "space-between";
         if (name.equals("clip")) return clip(value);
+        // Chromium's prefixed perspective takes a bare number as pixels
+        if (name.equals("-webkit-perspective") && value.matches("[\\d.]+")) return value + "px";
+        if (name.equals("-webkit-transform")) return value.replaceAll("(?i)(perspective\\(\\s*[\\d.]+)(\\s*\\))", "$1px$2");
         return value;
     }
 

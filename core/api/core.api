@@ -12450,6 +12450,8 @@ com/crystalgui/style/property/layout/LengthMix
   method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static plus (Ldev/vfyjxf/taffy/style/LengthPercentage;Ldev/vfyjxf/taffy/style/LengthPercentage;)Ldev/vfyjxf/taffy/style/LengthPercentage;
+  method public,static plus (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
+  method public,static plus (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;)Ldev/vfyjxf/taffy/style/TaffyDimension;
 com/crystalgui/style/property/layout/TextOrientation
   access public,final,enum
   extends java/lang/Enum
@@ -13332,6 +13334,7 @@ com/crystalgui/style/property/visual/Visibility
   field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/Visibility;
   field public,static,final HIDDEN Lcom/crystalgui/style/property/visual/Visibility;
   field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/Visibility;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/Visibility;Lcom/crystalgui/style/property/visual/Visibility;F)Lcom/crystalgui/style/property/visual/Visibility;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Visibility;
   method public,static values ()[Lcom/crystalgui/style/property/visual/Visibility;
 com/crystalgui/style/property/visual/WebkitAxisProperties
@@ -13862,6 +13865,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final SHAPE_MARGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_OUTSIDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHORTHANDS Ljava/util/List;
+  field public,static,final SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_COMBINE_UPRIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_SKIP_SPACES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_FIT Lcom/crystalgui/style/property/StyleProperty;
@@ -21400,6 +21404,7 @@ com/crystalgui/widget/composite/CreateMenu
   method public treeView ()Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleEntries ()Ljava/util/List;
   method public visibleOffers ()Ljava/util/List;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/composite/RadarChart
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -21770,6 +21775,7 @@ com/crystalgui/widget/config/ConfiguratorPanel
   method public row (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/widget/config/ConfigControl;)Lcom/crystalgui/widget/config/Configurator;
   method public scrollExtent (Z)F
   method public setValue (Ljava/lang/String;Ljava/lang/Object;)V
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/config/PanelForm
   access public,final
   extends java/lang/Object

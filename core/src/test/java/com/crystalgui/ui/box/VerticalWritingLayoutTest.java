@@ -3,6 +3,7 @@ package com.crystalgui.ui.box;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.scroll.ScrollerView;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -140,6 +141,24 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         assertEquals(-60f, scroller.scrollLeft(), 0f);
         scroller.box().setScroll(-500f, 0f);
         assertEquals(-100f, scroller.scrollLeft(), 0f);
+    }
+
+    /** The view's own bar covers the whole way, its thumb at the right to begin with. */
+    @Test
+    public void aScrollerViewsThumbStartsAtTheRight() {
+        document.styles().addStylesheet(StyleSheet.parse(".v { writing-mode: vertical-rl; width: 100px; height: 80px; "
+                + "overflow: scroll; } .line { display: block; width: 40px; height: 40px; flex-shrink: 0; }"));
+        ScrollerView view = new ScrollerView();
+        view.addClass("v");
+        document.append(view);
+        for (int i = 0; i < 5; i++) element(view, "line");
+        document.frame(0f, 800f, 600f);
+        document.frame(0f, 800f, 600f);
+        assertEquals(1f, view.horizontalScroller().getValue(), 0.01f);
+        view.setScroll(view.box().minScrollLeft(), 0f);
+        document.frame(0f, 800f, 600f);
+        document.frame(0f, 800f, 600f);
+        assertEquals(0f, view.horizontalScroller().getValue(), 0.01f);
     }
 
     /** A pass that sizes a box says width and height as on the screen, whichever way the box is turned. */

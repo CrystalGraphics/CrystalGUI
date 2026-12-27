@@ -1075,7 +1075,8 @@ public class StylePropertyRegistry {
 
     // CSS border-image: drawn over the background in place of the border once it loads
     public static final StyleProperty<CgUiImage> BORDER_IMAGE_SOURCE =
-            create(new ImageProperty("border-image-source"));
+            create(new ImageProperty("border-image-source"))
+                    .refusing(raw -> CssParsingUtil.splitTopLevelCommas(raw).size() > 1);
     public static final StyleProperty<BorderImageSlice> BORDER_IMAGE_SLICE =
             create("border-image-slice", BorderImageSlice.class, BorderImageSlice.INITIAL, BorderImageSlice.Value::new)
                     .setWriter(BorderImageSlice::write).setAllowTransition(true)
@@ -1478,7 +1479,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Integer> READING_ORDER = create("reading-order", 0);
 
     public static final StyleProperty<Visibility> VISIBILITY =
-            create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
+            create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator(Visibility::interpolate);
     /** SVG's words say what of a shape the pointer hits; on an element that is not SVG only {@code none} differs. */
     public static final StyleProperty<PointerEvents> POINTER_EVENTS =
             create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true);
