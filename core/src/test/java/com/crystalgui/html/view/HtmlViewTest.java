@@ -304,4 +304,28 @@ public class HtmlViewTest extends UiDocumentTestBase {
         document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, 0, false, 0f, 3L));
         frames(1);
     }
+
+    /** A {@code style} attribute is in the cascade: its relative values are of what is around the element, and follow it. */
+    @Test
+    public void aStyleAttributesRelativeValuesAreOfTheElementAroundIt() {
+        show("<p style='font-size: 80%'>a <span style='font-size: 0.5em; display: inline-block; margin-left: 2em'>b</span>", "body { font-size: 50px }");
+        assertEquals(40f, tag("p").computedStyle().get(StylePropertyRegistry.FONT_SIZE), 0.01f);
+        assertEquals(20f, tag("span").computedStyle().get(StylePropertyRegistry.FONT_SIZE), 0.01f);
+        assertEquals("of its own size", 40f, tag("span").box().margin().left, 0.01f);
+        tag("p").attribute("style", "font-size: 200px");
+        document.update(400, 300);
+        assertEquals(100f, tag("span").computedStyle().get(StylePropertyRegistry.FONT_SIZE), 0.01f);
+    }
+
+    /** The fieldset's border runs through the middle of its legend, which is as wide as its words. */
+    @Test
+    public void aLegendSitsOnTheBorder() {
+        show("<fieldset><legend align=right>Words</legend><p>inside", "body, p { margin: 0 } fieldset { margin: 0; padding: 0; border: 10px solid } "
+                + "legend { line-height: 30px }");
+        Box legend = tag("legend").box(), inside = tag("p").box(), around = tag("fieldset").box();
+        assertEquals(0f, legend.y(), 0.01f);
+        assertEquals("at the right", around.width() - 10f, legend.x() + legend.width(), 0.01f);
+        assertTrue(legend.width() < 100f);
+        assertEquals("under the legend", 30f, inside.y(), 0.01f);
+    }
 }
