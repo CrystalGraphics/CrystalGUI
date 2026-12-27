@@ -232,10 +232,6 @@ css/css-transitions/inheritance.html
   transition-duration isn't inherited
   transition-property isn't inherited
   transition-timing-function isn't inherited
-css/css-transitions/parsing/transition-shorthand.html
-  expands transition: 1s -3s cubic-bezier(0, -2, 1, 3) top
-  expands transition: 1s -3s, cubic-bezier(0, -2, 1, 3) top
-  expands transition: cubic-bezier(0, -2, 1, 3) top, 1s -3s
 css/css-ui/parsing/cursor-invalid.html
   refuses cursor: light-dark(linear-gradient(red), none), pointer
   refuses cursor: light-dark(url("https://example.com/"), linear-gradient(red)), pointer

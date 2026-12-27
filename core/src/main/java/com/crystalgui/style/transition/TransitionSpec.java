@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.math.BigDecimal;
+import java.util.AbstractList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -156,6 +158,12 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         if (easings == null) easings = List.of();
         if (delays == null) delays = List.of();
         if (behaviors == null) behaviors = List.of();
+        // What a shorthand implies says nothing `shorthand` does not, and may be another rule's than it
+        if (names instanceof Implied) names = List.of();
+        if (durations instanceof Implied) durations = List.of();
+        if (easings instanceof Implied) easings = List.of();
+        if (delays instanceof Implied) delays = List.of();
+        if (behaviors instanceof Implied) behaviors = List.of();
         if (names.isEmpty() && durations.isEmpty() && easings.isEmpty() && delays.isEmpty() && behaviors.isEmpty()) {
             return shorthand;
         }
@@ -178,6 +186,57 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
                             : base != null && base.allowDiscrete()));
         }
         return out;
+    }
+
+    /**
+     * What the {@code transition} shorthand of {@code specs} puts in each longhand: property, duration,
+     * timing function, delay and behaviour, in that order.
+     *
+     * <pre>{@code
+     * TransitionSpec.implied(TransitionSpec.parse("width 1s, height 2s 1s")).get(1);   // [1s, 2s]
+     * }</pre>
+     *
+     * <p>{@link #overlay} passes over these lists, so only a longhand written by name is laid over the shorthand.</p>
+     */
+    public static List<List<String>> implied(List<TransitionSpec> specs) {
+        // `none` is no entry, and its longhands are those of one that names none
+        List<TransitionSpec> from = specs.isEmpty()
+                ? List.of(new TransitionSpec("none", 0L, 0L, parseTimingFunction("ease"), null, false)) : specs;
+        List<String> names = new ArrayList<>(), durations = new ArrayList<>(), easings = new ArrayList<>(),
+                delays = new ArrayList<>(), behaviors = new ArrayList<>();
+        for (TransitionSpec spec : from) {
+            names.add(spec.propertyNameOrAll());
+            durations.add(seconds(spec.durationNanos()));
+            // The initial value is written by its name
+            String easing = timingFunction(spec.easing());
+            easings.add(easing.equals(timingFunction(parseTimingFunction("ease"))) ? "ease" : easing);
+            delays.add(seconds(spec.delayNanos()));
+            behaviors.add(spec.allowDiscrete() ? "allow-discrete" : "normal");
+        }
+        return List.of(new Implied(names), new Implied(durations), new Implied(easings), new Implied(delays),
+                new Implied(behaviors));
+    }
+
+    private static final class Implied extends AbstractList<String> {
+        private final List<String> items;
+
+        Implied(List<String> items) {
+            this.items = items;
+        }
+
+        @Override
+        public String get(int index) {
+            return items.get(index);
+        }
+
+        @Override
+        public int size() {
+            return items.size();
+        }
+    }
+
+    private static String seconds(long nanos) {
+        return BigDecimal.valueOf(nanos, 9).stripTrailingZeros().toPlainString() + "s";
     }
 
     /** {@code 200ms} or {@code 0.3s} in nanoseconds; {@code entry} is what a complaint quotes. */
