@@ -24,8 +24,7 @@ import java.util.Locale;
  * lengths; the lengths are contiguous; a second colour or a second {@code inset} fails; and whatever a
  * shadow leaves unconsumed fails the whole list.</p>
  *
- * <p>Two deliberate differences from CSS: a number with no unit is a pixel length except in
- * {@code drop-shadow()} ({@link ShadowGrammar#bareNumbers}), and there is no {@code calc()}.</p>
+ * <p>One deliberate difference from CSS: there is no {@code calc()}.</p>
  */
 final class ShadowParser {
 
@@ -298,7 +297,6 @@ final class ShadowParser {
                                          int index, int field) {
         if (cursor.atEnd()) return false;
         CssLength length = CssLength.parse(cursor.peek());
-        if (length == null && grammar.bareNumbers) length = CssLength.parse(cursor.peek() + "px");
         if (length == null || length.unit() == CssLength.Unit.PERCENT) return false;
         if (!Float.isFinite(length.value()) || (nonNegative && length.value() < 0f)) return false;
         out.lengths[index][field] = length.value();

@@ -25,10 +25,6 @@ css/css-backgrounds/parsing/background-valid.html
   expands background: url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box, rgb(5, 6, 7) url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box
   expands background: border-area
   expands background: border-area text
-css/css-backgrounds/parsing/box-shadow-invalid.html
-  refuses box-shadow: 1 2
-css/css-borders/parsing/border-image-invalid.html
-  refuses border-image: 1 / none / 1px
 css/css-break/parsing/break-inside-valid.html
   takes break-inside: avoid-page
 css/css-color/inheritance.html
@@ -149,8 +145,6 @@ css/css-inline/parsing/alignment-baseline-valid.html
   takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
   takes baseline-shift: calc(2em + 3ex)
-css/css-link-params/url-modifier-param-typed.html
-  refuses background-image: url("icon.svg" param(--c <notatype>: green))
 css/css-lists/parsing/counter-increment-valid.html
   takes counter-increment: a\ 8 9
 css/css-lists/parsing/counter-reset-valid.html
@@ -168,12 +162,6 @@ css/css-logical/parsing/border-block-valid.html
   takes border-block-end: calc(10px - 0.5em) dotted red
 css/css-logical/parsing/border-inline-valid.html
   takes border-inline-end: calc(10px - 0.5em) dotted red
-css/css-masking/parsing/clip-path-invalid.html
-  refuses clip-path: path(nonzero, 'M0 0, L100 0, L0 100, L 0 0');
-css/css-masking/parsing/mask-repeat-invalid.html
-  refuses mask-repeat: repeat; round
-css/css-mixins/functions/dashed-function-parsing.html
-  refuses top: --func(url(\ ))
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited
@@ -224,12 +212,6 @@ css/css-transitions/inheritance.html
   transition-duration isn't inherited
   transition-property isn't inherited
   transition-timing-function isn't inherited
-css/css-ui/parsing/cursor-invalid.html
-  refuses cursor: light-dark(linear-gradient(red), none), pointer
-  refuses cursor: light-dark(url("https://example.com/"), linear-gradient(red)), pointer
-  refuses cursor: light-dark(radial-gradient(red), url("https://example.com/")), pointer
-css/css-ui/parsing/outline-offset-invalid.html
-  refuses outline-offset: 2px 3px
 css/css-values/calc-size/calc-size-parsing.html
   takes width: calc-size(10px, sign(size) * size)
   takes flex-basis: calc-size(content, size)

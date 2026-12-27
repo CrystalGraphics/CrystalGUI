@@ -17,6 +17,8 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.VarText;
@@ -168,6 +170,10 @@ public final class DeclarationParser {
                 return;
             }
             if (!text.hasReferences()) text = null;
+            else if (hasBadToken(value)) {
+                CrystalGuiCore.LOGGER.warn("{} has a broken string or url() in '{}' — skipping declaration", place.of(name), value);
+                return;
+            }
         }
 
         if (text == null && MATH.matcher(declared.value()).find() && mathWhereItsTypeCannotGo(name, declared.value())) {
@@ -196,6 +202,9 @@ public final class DeclarationParser {
                 for (StyleProperty<?> longhand : shorthand.longhands()) {
                     out.add(inViewport(longhand, shorthand, value, important));
                 }
+            } else if (text != null && shorthand.refuses(value)) {
+                CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
+                        place.of(name), value);
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
             } else if (!shorthand.expand(out, value, important)
@@ -415,5 +424,12 @@ public final class DeclarationParser {
         CrystalGuiCore.LOGGER.warn("{} has a malformed var() in '{}' — skipping declaration",
                 place.of(declared.name()), declared.value());
         return null;
+    }
+    private static boolean hasBadToken(String value) {
+        CssTokenizer tokens = new CssTokenizer(value, false);
+        while (tokens.next() != CssToken.EOF) {
+            if (tokens.type() == CssToken.BAD_URL || tokens.type() == CssToken.BAD_STRING) return true;
+        }
+        return false;
     }
 }
