@@ -1997,7 +1997,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == StylePropertyRegistry.TEXT_DECORATION_LINE
                 || property == StylePropertyRegistry.TEXT_DECORATION_COLOR
                 || decoration != null && !decoration.isEmpty()) {
-            for (UIElement node : composedSubtree()) node.repaint();
+            for (UIElement node : composedSubtree()) {
+                node.repaint();
+                Box drawn = node.box();
+                if (drawn != null) drawn.redecorated();
+            }
         }
         // RESIZE IS AMBIENT, like overflow making any element a scroll container. The engine says WHEN
         // the handles should exist; the widget layer supplies them. @see ResizeHandles

@@ -206,6 +206,11 @@ public final class Box {
                 || style.webDefaults() && WebCompat.containsLayoutOrPaint(style.get(WebCompat.CONTAIN));
     }
 
+    /** An element round this text draws other lines on it, which the text's own style doesn't say: its paragraph is shaped with them. */
+    public void redecorated() {
+        if (inlineRun != null) inlineRun.restyled();
+    }
+
     /** Whether it is {@code position: static}. What is put somewhere by the engine is not. */
     boolean isStatic() {
         return hostOverride == null && naturalHost != null && BoxStyle.isStatic(node.computedStyle());

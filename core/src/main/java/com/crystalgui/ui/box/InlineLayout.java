@@ -79,10 +79,16 @@ final class InlineLayout {
         /** What puts characters in the paragraph: the items, with each inline element opened into what it holds. */
         final List<Part> parts = new ArrayList<>();
         NodeId leaf;
-        private CgShapedParagraph shaped;
+        CgShapedParagraph shaped;
         /** The same with no word broken, for the narrowest it can be; null where that is this. */
         @Nullable
         private CgShapedParagraph unbroken;
+        /** Shaped again when next measured or painted, no bigger: what is drawn on its words changed. */
+        void restyled() {
+            shaped = null;
+            container.node.repaint();
+        }
+
         /** The styles {@link #shaped} was made of: a new one means a new paragraph, painted or measured. */
         private final List<ComputedStyle> styles = new ArrayList<>();
         /** Where each part's characters start in the paragraph, and one past the last. */
