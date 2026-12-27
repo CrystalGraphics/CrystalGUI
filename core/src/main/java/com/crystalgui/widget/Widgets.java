@@ -1,5 +1,7 @@
 package com.crystalgui.widget;
 
+import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.property.ObservableList;
@@ -96,7 +98,6 @@ import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.scroll.Scroller;
 import com.crystalgui.widget.scroll.ScrollerView;
-import com.crystalgui.widget.text.MarkupView;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -233,13 +234,11 @@ public final class Widgets implements NodeKinds {
                 KindInfo.named("Text").glyph(GlyphRole.TEXT).inCategory(TEXT)
                         .synonyms("label", "string", "caption").describedAs("A run of text that wraps to its width.")
                         .starter(() -> new UIText("Text")));
-        // NO CONTRACT: a MarkupDocument is not a StateType and never crosses a wire -- what travels is
-        // whatever produced it. Registered all the same, because `markupview { }` is how 35 rules in the
-        // sheets reach it and this engine has no lowercased-class-name fallback to match them by.
-        UIElementRegistry.register(MarkupView.NAME, MarkupView::new, NodeContract.INERT,
-                KindInfo.named("Markup View").glyph(GlyphRole.TEXT).inCategory(TEXT)
-                        .synonyms("markdown", "rich text", "document").describedAs("Formatted text with headings, lists and code.")
-                        .preview(WidgetSamples.markupView()));
+        // No contract: what travels is the page's text, not what was made of it
+        UIElementRegistry.register(HtmlView.NAME, () -> new HtmlView(HtmlHost.NONE), NodeContract.INERT,
+                KindInfo.named("Page").glyph(GlyphRole.TEXT).inCategory(TEXT)
+                        .synonyms("html", "markdown", "rich text", "document").describedAs("Text with headings, lists, tables and code.")
+                        .preview(WidgetSamples.page()));
 
         // ── scroll ───────────────────────────────────────────────────────────
         UIElementRegistry.register(Scroller.NAME, Scroller::new, NodeContract.INERT,

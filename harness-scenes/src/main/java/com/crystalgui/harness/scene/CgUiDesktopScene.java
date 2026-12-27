@@ -1110,8 +1110,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private boolean fileScrollDone;
 
     /**
-     * -Dcrystalgui.harness.desktop.filePicture=<project:path[@row], separated by commas>: a capture of each file open beside its
-     * preview, then exits. @see FilePictureProbe
+     * -Dcrystalgui.harness.desktop.filePicture=<project:path[@row][~word], separated by commas>: a capture of each file open beside its
+     * preview, or with the documentation of a word in it, then exits. @see FilePictureProbe
      */
     private static final String FILE_PICTURE = System.getProperty("crystalgui.harness.desktop.filePicture", "");
 
@@ -1120,10 +1120,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private FilePictureProbe filePictureProbe() {
         List<FilePictureProbe.Shot> shots = new ArrayList<>();
-        for (String each : FILE_PICTURE.split(",")) {
+        for (String written : FILE_PICTURE.split(",")) {
+            int word = written.indexOf('~');
+            String each = word < 0 ? written : written.substring(0, word);
             int colon = each.indexOf(':'), row = each.lastIndexOf('@');
             shots.add(new FilePictureProbe.Shot(CgPath.of(each.substring(0, colon).trim(), each.substring(colon + 1, row < 0 ? each.length() : row).trim()),
-                    row < 0 ? 0 : Integer.parseInt(each.substring(row + 1).trim())));
+                    row < 0 ? 0 : Integer.parseInt(each.substring(row + 1).trim()), word < 0 ? null : written.substring(word + 1).trim()));
         }
         return new FilePictureProbe(200, shots, (AppDocument) desktop.applications().documentOf(editor), editor.workbench());
     }

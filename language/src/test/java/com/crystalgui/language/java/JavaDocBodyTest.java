@@ -9,7 +9,7 @@ import com.crystalgui.language.java.classpath.HostClasspath;
 import com.crystalgui.text.diagnostic.Diagnostic;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.SymbolInfo;
-import com.crystalgui.text.markup.MarkupParser;
+import com.crystalgui.html.parser.HtmlParser;
 
 import javax.annotation.Nullable;
 
@@ -121,7 +121,7 @@ public class JavaDocBodyTest {
      *
      * <p>This asserted that {@code <b>} never reached the reader, and enforced it by stripping the tag
      * here. It still never reaches the reader &mdash; one layer later. A doc comment's tags are the only
-     * structure it has, so the emitter passes them through and {@link MarkupParser} is what turns them
+     * structure it has, so the emitter passes them through and {@link HtmlParser} is what turns them
      * into styled runs; stripping them here threw that structure away before anything could use it,
      * which is what made the popup a wall of text.</p>
      *
@@ -145,7 +145,7 @@ public class JavaDocBodyTest {
         assertTrue("the author's emphasis was stripped before the parser could see it: <" + docs + ">",
                 docs.contains("<b>never</b>"));
 
-        String read = MarkupParser.parse(docs).text();
+        String read = read(docs);
         assertTrue("markup reached the reader: <" + read + ">", !read.contains("<b>"));
         assertTrue("the emphasised word was lost with its tag: <" + read + ">", read.contains("never"));
     }
@@ -171,7 +171,7 @@ public class JavaDocBodyTest {
                 + "    void act(String name) { }\n"
                 + "    void use() { act(\"x\"); }\n"
                 + "}\n";
-        String read = MarkupParser.parse(docAt(source, "act(\"x\")")).text();
+        String read = read(docAt(source, "act(\"x\")"));
 
         assertTrue("the author tag lost its value: <" + read + ">", read.contains("nobody"));
         assertTrue("a separator dangles after a tag with nothing after it: <" + read + ">",
@@ -205,7 +205,7 @@ public class JavaDocBodyTest {
         // THE NEEDLE IS THE CALL AND NOT THE RECEIVER -- `impl.read()` lands on `impl` and resolves the
         // VARIABLE, whose documentation is legitimately null, so the walk under test never runs. The
         // sibling override test records the same trap; this one repeated it within the hour.
-        String read = MarkupParser.parse(docAt(source, "read(); }")).text();
+        String read = read(docAt(source, "read(); }"));
 
         assertTrue("the inherited sentence was not spliced in: <" + read + ">",
                 read.contains("Reads the next row"));
@@ -243,7 +243,7 @@ public class JavaDocBodyTest {
                 + "    }\n"
                 + "    String use(Impl impl) { return impl.read(); }\n"
                 + "}\n";
-        String read = MarkupParser.parse(docAt(source, "read(); }")).text();
+        String read = read(docAt(source, "read(); }"));
 
         assertTrue("the sentence two levels up never arrived: <" + read + ">",
                 read.contains("Reads the next row"));
@@ -368,7 +368,7 @@ public class JavaDocBodyTest {
                 + "    void use() { act(); }\n"
                 + "}\n";
         String markup = docAt(source, "act(); }");
-        String read = MarkupParser.parse(markup).text();
+        String read = read(markup);
 
         assertTrue("the label was not humanised: <" + read + ">", read.contains("Author:"));
         assertTrue("the label was not humanised: <" + read + ">", read.contains("See Also:"));
@@ -403,7 +403,7 @@ public class JavaDocBodyTest {
                 + "    void act(String name) { }\n"
                 + "    void use() { act(\"x\"); }\n"
                 + "}\n";
-        String read = MarkupParser.parse(docAt(source, "act(\"x\")")).text();
+        String read = read(docAt(source, "act(\"x\")"));
 
         assertTrue("the implNote lost its wording to a separator: <" + read + ">",
                 read.contains("Left to javac and its own discretion"));
@@ -452,7 +452,7 @@ public class JavaDocBodyTest {
 
         // Read positions off the RENDERED text rather than the markup, so the assertion survives a
         // change to how a label is emitted -- it is the ordering that is being pinned, not the tags.
-        String read = MarkupParser.parse(docs).text();
+        String read = read(docs);
         int deprecated = read.indexOf("use the builder");
         int param = read.indexOf("row's label");
         int returns = read.indexOf("whether it fitted");
@@ -1245,5 +1245,10 @@ public class JavaDocBodyTest {
         String docs = docAt("public class Script {\n    String name;\n}\n", "String");
         Assume.assumeNotNull("no src.zip on this machine, so there is no attached source to read", docs);
         assertTrue("<" + docs.substring(0, Math.min(400, docs.length())) + ">", docs.contains("\"abc\"</code>, are"));
+    }
+
+    /** Its words, as a page shows them. */
+    private static String read(String html) {
+        return HtmlParser.document(html).text().replaceAll("\\s+", " ");
     }
 }

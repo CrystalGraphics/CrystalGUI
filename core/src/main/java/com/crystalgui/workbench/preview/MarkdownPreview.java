@@ -8,6 +8,7 @@ import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.html.view.LinkBubble;
+import com.crystalgui.html.view.WebLink;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;

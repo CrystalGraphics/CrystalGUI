@@ -7,7 +7,7 @@ import com.crystalgui.widget.dnd.DragGhost;
 import com.crystalgui.widget.dnd.InsertionMarker;
 import com.crystalgui.widget.scroll.Scroller;
 import com.crystalgui.widget.scroll.ScrollerView;
-import com.crystalgui.widget.text.MarkupView;
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.workbench.chrome.status.Breadcrumbs;
 import com.crystalgui.workbench.chrome.menu.MenuBarView;
 import com.crystalgui.workbench.chrome.preferences.NavigatorView;
@@ -168,9 +168,8 @@ public final class WidgetCensus {
         WidgetContracts.localOnly(CompletionPopup.class,
                 "Part of the editor, and driven by the language engine rather than by a server.");
         WidgetContracts.localOnly(DocumentationPopup.class, "Part of the editor, as CompletionPopup.");
-        WidgetContracts.localOnly(MarkupView.class,
-                "Holds a parsed MarkupDocument, which has no wire form. What would travel is the SOURCE "
-                        + "markup, and that is a document rather than a widget's state.");
+        WidgetContracts.localOnly(HtmlView.class,
+                "Made from a page's text, which is what would travel.");
 
         WidgetContracts.localOnly(GraphView.class,
                 "The shader graph. Its state is a graph document with its own serialization, and the "

@@ -4,6 +4,7 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -13,8 +14,6 @@ import com.crystalgui.text.lang.Signature;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.SymbolInfo;
-import com.crystalgui.text.markup.MarkupDocument;
-import com.crystalgui.text.markup.MarkupParser;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.text.lang.TypeRef;
@@ -31,7 +30,6 @@ import com.crystalgui.widget.dnd.Resizer;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.widget.text.MarkupView;
 import com.crystalgui.widget.scroll.Scroller;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.text.lang.CodeAction;
@@ -261,17 +259,8 @@ public final class DocumentationPopup extends Popover {
 
     private final UIElement footerGo = new UIElement();
 
-    /**
-     * The prose band — <b>a {@link MarkupView}, not a text element</b>.
-     *
-     * <p>It was a {@code UIText} carrying whatever the engine reported, which worked only for as long as
-     * the engine reported plain text. {@code JavaDocs} now emits the author's own markup, because a doc
-     * comment's {@code <p>}, {@code <pre>} and {@code <li>} are the only structure it has and stripping
-     * them is what made this band a wall. Parsing it here rather than in the engine is deliberate: the
-     * engine's job ends at "what does this symbol say", and the same markup is what a JSDoc comment or a
-     * shader node's description would arrive as.</p>
-     */
-    private final MarkupView body = new MarkupView();
+    /** What its comment says. */
+    private final DocumentationView body = new DocumentationView(address -> this.onLinkActivated.emit(address));
 
     /** @see #SCROLL_CLASS */
     private final ScrollerView scroller = new ScrollerView();
@@ -413,7 +402,6 @@ public final class DocumentationPopup extends Popover {
         footerRow.append(footerOrigin);
         footerRow.append(footerGo);
         body.addClass(BODY_CLASS);
-        body.onLinkActivated.connect(onLinkActivated::emit);
 
         problemMessage.addClass(PROBLEM_MESSAGE_CLASS);
         // NOT forceSelfSizeWidth. It reports the unwrapped run, which is exactly what stops a wrapping
@@ -1070,20 +1058,10 @@ public final class DocumentationPopup extends Popover {
         String docs = symbol.documentation();
         // HIDDEN, not empty. An empty band is a gap under the definition that looks like a rendering
         // failure; no band is a popup that is simply shorter.
-        // PARSED FIRST, and emptiness is asked of the DOCUMENT rather than the string. A comment that is
-        // all markup and no words -- an empty `<p>`, a stray tag -- is a non-blank string that renders to
-        // nothing, and testing the string would leave the separator drawn above an empty band.
-        // SPLIT, because the two halves have opposite answers. Parsing markup is a pure function of a
-        // STRING -- it could be done on the worker that resolved the symbol, where the string already is.
-        // Building the elements for it cannot leave the frame thread at all. Only one of them is worth
-        // moving, and `doc.fill` at 41ms says nothing about which.
+        // Whether there is anything to read is asked of the page: one that is all tags is not a blank string
         timed = CgTrace.stamp(UiTrace.FLOW);
-        MarkupDocument parsed = docs == null ? MarkupDocument.EMPTY : MarkupParser.parse(docs);
-        CgTrace.spanDone(UiTrace.FLOW, "doc.parseMarkup " + (docs == null ? 0 : docs.length()) + " chars", timed);
-        timed = CgTrace.stamp(UiTrace.FLOW);
-        body.setDocument(parsed);
-        CgTrace.spanDone(UiTrace.FLOW, "doc.setDocument", timed);
-        bodyShown = !body.isEmpty();
+        bodyShown = body.show(docs);
+        CgTrace.spanDone(UiTrace.FLOW, "doc.show " + (docs == null ? 0 : docs.length()) + " chars", timed);
         contentLength = (docs == null ? 0 : docs.length()) + definitionText().length();
         sizeToContentLength();
         // THE RULE FOLLOWS THE BAND IT DIVIDES. Left visible with no body under it, it draws a line
@@ -1316,13 +1294,11 @@ public final class DocumentationPopup extends Popover {
         }
         for (UIText line : definitionLines) widest = Math.max(widest, overflowed(line, own));
         for (UIElement each : body.composedSubtree()) {
-            if (!each.hasClass(MarkupView.CODE_BLOCK_CLASS)) continue;
-            Box block = each.box();
-            if (block == null) continue;
+            if (!(each instanceof HtmlElement page) || !page.html().tag().equals("pre")) continue;
+            Box block = each.box(), sample = each.children().isEmpty() ? null : each.children().get(0).box();
+            if (block == null || sample == null) continue;
             // The sample's own width, not scrollWidth(), which is never less than the block's and so never shrinks
-            float sample = 0f;
-            for (UIElement line : each.children()) if (line.box() != null) sample = Math.max(sample, line.box().width());
-            widest = Math.max(widest, own.width() - block.width() + block.padding().left + block.padding().right + sample);
+            widest = Math.max(widest, own.width() - block.width() + block.padding().left + block.padding().right + sample.width());
         }
         return widest;
     }

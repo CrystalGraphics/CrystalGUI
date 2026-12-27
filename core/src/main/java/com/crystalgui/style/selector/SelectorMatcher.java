@@ -39,11 +39,13 @@ public final class SelectorMatcher {
 
         /** Whatever is at the top of the document: what {@code :scope} is when nothing gives it a scope. */
         public static final Root TOP = new Root(null, false);
-        /** Nothing: what {@code :scope} is for a sheet on a shadow tree, outside {@code @scope}. */
+        /** Nothing: what {@code :scope} is for a sheet on a shadow tree, outside {@code @scope}; {@code html} in a page. */
         public static final Root NONE = new Root(null, true);
 
         private boolean is(Styleable element, boolean host) {
             if (this == TOP) return !host && element.getParent() == null && element.shadowHost() == null;
+            // A page's sheets are on a shadow tree, and its html is its top
+            if (this == NONE) return !host && element.isRoot();
             return this.element == element && this.host == host;
         }
     }

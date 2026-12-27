@@ -45,15 +45,6 @@ import java.util.LinkedHashMap;
  *   <li><b>HTML is stripped, not escaped.</b> A {@code <p>} is a paragraph break and everything else is
  *       removed. The alternative is showing angle brackets to a reader who did not write them.</li>
  * </ul>
- *
- * <h3>What this deliberately does not do yet</h3>
- *
- * <p>The output is <b>plain text</b>, which is what {@code SymbolInfo.documentation} is declared to be
- * and what the popup's body element takes today. §24.1 picked {@code CgMarkupParser} for the eventual
- * styled version and gave the reason it is right for the body and wrong for the signature — the body is
- * prose and may have its colours baked, the signature is code and may not. Nothing here forecloses it:
- * the band already exists and takes a string, so styling it is a change at the widget rather than a
- * change to this seam.</p>
  */
 public final class JavaDocs {
 
@@ -74,7 +65,7 @@ public final class JavaDocs {
      * it — {@code {@code x}} becomes {@code <code>x</code>}, {@code {@link X}} becomes an anchor. That is
      * what IntelliJ's {@code JavaDocInfoGenerator} does, and for the same reason: the tags are the part
      * only a Java engine can resolve, and the HTML is already a thing the consumer can parse.
-     * {@code MarkupParser} is that consumer; the whitespace collapsing that used to happen here is its
+     * The popup's page is that consumer; the whitespace collapsing that used to happen here is its
      * job now, because it is the only side that knows which text is inside a {@code <pre>}.</p>
      *
      * <p>Null rather than empty, because {@code DocumentationPopup} hides the band on blank and an
@@ -304,7 +295,7 @@ public final class JavaDocs {
                     dashPending = false;
                 }
                 // The author's own spacing, from the file: JDT gives a line's text without its indentation, which
-                // inside a <pre> is the sample's shape. Prose has it collapsed by MarkupParser
+                // inside a <pre> is the sample's shape. Prose has it collapsed by the page
                 String between = between(previous, fragment, source);
                 if (between != null) out.append(between);
                 // Two texts in a row are two lines: JDT splits a line only around its inline tags

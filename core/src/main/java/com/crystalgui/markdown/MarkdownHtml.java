@@ -48,6 +48,7 @@ import com.crystalgui.markdown.node.Text;
 import com.crystalgui.markdown.node.ThematicBreak;
 import com.crystalgui.markdown.parser.IncludeSourceSpans;
 import com.crystalgui.markdown.parser.Parser;
+import com.crystalgui.markdown.parser.inline.InlineContentParserFactory;
 import com.crystalgui.markdown.parser.internal.util.Escaping;
 
 import java.util.ArrayList;
@@ -81,22 +82,40 @@ import java.util.regex.Pattern;
  */
 public final class MarkdownHtml {
 
-    private static final Parser PARSER = new Parser(
+    private static final Parser PARSER = parser(List.of());
+
+    /**
+     * GitHub's Markdown, and what {@code inlines} add to it, for {@link #of(String, Parser)}.
+     *
+     * <pre>{@code
+     * private static final Parser JSDOC = MarkdownHtml.parser(List.of(new DocTags()));     // {@link name}
+     * HtmlNode page = MarkdownHtml.of(comment, JSDOC);
+     * }</pre>
+     */
+    public static Parser parser(List<InlineContentParserFactory> inlines) {
+        return new Parser(
             List.of(new TableBlockParser.Factory(null),
                     new AlertBlockParser.Factory(Set.of("NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"), false, false),
                     new FootnoteBlockParser.Factory()),
+            inlines,
             List.of(new StrikethroughDelimiterProcessor()),
             List.of(new FootnoteLinkProcessor()),
             List.of(new TaskListItemPostProcessor(), new Autolinks()),
             IncludeSourceSpans.BLOCKS_AND_INLINES);
+    }
 
     private MarkdownHtml() {
     }
 
     public static HtmlNode of(String text) {
+        return of(text, PARSER);
+    }
+
+    /** Read by a parser of your own, from {@link #parser}. */
+    public static HtmlNode of(String text, Parser parser) {
         int start = pastFrontMatter(text);
         Writer writer = new Writer(start);
-        writer.write(tree(start == 0 ? text : text.substring(start)));
+        writer.write(parser.parse(start == 0 ? text : text.substring(start)));
         HtmlNode page = writer.page.finish();
         // What a stylesheet for Markdown looks for, GitHub's and IntelliJ's
         page.first("body").offer(new HtmlAttribute("class", "markdown-body"));

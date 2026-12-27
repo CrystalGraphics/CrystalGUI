@@ -1,4 +1,4 @@
-package com.crystalgui.workbench.preview;
+package com.crystalgui.html.view;
 
 import com.crystalgui.core.CrystalGuiCore;
 
@@ -10,14 +10,14 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 
 /** Opens a web page in the user's browser. */
-final class WebLink {
+public final class WebLink {
 
     private WebLink() {
     }
 
     /** {@code address} as a page a browser may be given, or null: a file, a script and anything else a document can name are none. */
     @Nullable
-    static URI of(String address) {
+    public static URI of(String address) {
         try {
             URI uri = new URI(address.trim());
             String scheme = uri.getScheme();
@@ -28,7 +28,7 @@ final class WebLink {
     }
 
     /** The system's own opener, as Minecraft does: AWT, which has one too, is off while the game runs. */
-    static void open(URI page) {
+    public static void open(URI page) {
         String system = System.getProperty("os.name", "").toLowerCase(Locale.ROOT), address = page.toASCIIString();
         ProcessBuilder opener = system.contains("win") ? new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", address)
                 : new ProcessBuilder(system.contains("mac") ? "open" : "xdg-open", address);
