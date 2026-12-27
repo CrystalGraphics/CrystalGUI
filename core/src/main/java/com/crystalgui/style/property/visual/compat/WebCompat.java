@@ -278,7 +278,7 @@ public final class WebCompat {
         return sum == null ? over : written(sum);
     }
 
-    /** Two lengths in pixels added, as {@code shape-margin} composes them; else {@code over}. */
+    /** Two lengths in pixels added, as {@code shape-margin} and {@code baseline-shift} compose; else {@code over}. */
     public static String addPixels(String under, String over) {
         CssLength a = CssLength.parse(under), b = CssLength.parse(over);
         if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;

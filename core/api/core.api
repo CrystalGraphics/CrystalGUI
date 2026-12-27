@@ -13334,6 +13334,7 @@ com/crystalgui/style/property/visual/Visibility
   field public,static,final COLLAPSE Lcom/crystalgui/style/property/visual/Visibility;
   field public,static,final HIDDEN Lcom/crystalgui/style/property/visual/Visibility;
   field public,static,final VISIBLE Lcom/crystalgui/style/property/visual/Visibility;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/Visibility;Lcom/crystalgui/style/property/visual/Visibility;F)Lcom/crystalgui/style/property/visual/Visibility;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/Visibility;
   method public,static values ()[Lcom/crystalgui/style/property/visual/Visibility;
 com/crystalgui/style/property/visual/WebkitAxisProperties

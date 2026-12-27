@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
@@ -93,7 +94,7 @@ final class Composition {
             return sum != null ? sum : over;
         }
         if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
-        if (property == WebCompat.SHAPE_MARGIN) return WebCompat.addPixels((String) under, (String) over);
+        if (property == WebCompat.SHAPE_MARGIN || property == SvgProperties.BASELINE_SHIFT) return WebCompat.addPixels((String) under, (String) over);
         if (over instanceof TextIndent d && under instanceof TextIndent u && d.hanging() == u.hanging()
                 && d.eachLine() == u.eachLine()) {
             return new TextIndent(u.amount().plus(d.amount()), d.hanging(), d.eachLine());

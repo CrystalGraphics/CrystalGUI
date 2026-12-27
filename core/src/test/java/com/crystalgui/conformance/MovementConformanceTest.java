@@ -1,6 +1,7 @@
 package com.crystalgui.conformance;
 
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.CssDefaults;
@@ -297,6 +298,11 @@ public class MovementConformanceTest {
         if (is instanceof ShadowList a && should instanceof ShadowList b) {
             String x = resolved(a, moved.computedStyle().get(StylePropertyRegistry.COLOR)),
                     y = resolved(b, wanted.computedStyle().get(StylePropertyRegistry.COLOR));
+            if (x.equals(y)) return null;
+        }
+        if (is instanceof FilterList a && should instanceof FilterList b) {
+            String x = a.toCg(moved.computedStyle().get(StylePropertyRegistry.COLOR)).toString(),
+                    y = b.toCg(wanted.computedStyle().get(StylePropertyRegistry.COLOR)).toString();
             if (x.equals(y)) return null;
         }
         // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
