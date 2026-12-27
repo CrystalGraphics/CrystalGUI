@@ -21,7 +21,7 @@ import java.util.Objects;
  * offset-path: inset(10px round 8px) content-box;
  * }</pre>
  *
- * <p>{@code url()} is refused: it names an SVG shape, and the tree has none.</p>
+ * <p>{@code url()} names an SVG shape, and the tree has none: it is kept as written and is no path.</p>
  *
  * @param shape  a {@code clip-path} shape or box, or null; beside a ray, the box it is measured in
  * @param placed whether a circle or ellipse says where its centre is; otherwise {@code offset-position} does
@@ -54,6 +54,7 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         String text = raw.trim();
         String lower = text.toLowerCase(Locale.ROOT);
         if (lower.equals("none")) return NONE;
+        if (lower.matches("url\\([^()]*\\)")) return new OffsetPath(text, null, false, null);
         if (lower.contains("ray(")) {
             Ray ray = null;
             ClipPath box = null;
