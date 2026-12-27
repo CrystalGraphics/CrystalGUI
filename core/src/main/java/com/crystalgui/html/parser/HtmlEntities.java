@@ -70,6 +70,23 @@ public final class HtmlEntities {
         return out.append(text, done, text.length()).toString();
     }
 
+    /** One whole reference, {@code &copy;} or {@code &#169;}, as Markdown reads it: anything else as it is written. */
+    public static String reference(String text) {
+        if (text.length() < 3 || text.charAt(0) != '&' || text.charAt(text.length() - 1) != ';') return text;
+        if (text.charAt(1) != '#') {
+            String found = find(text.substring(1));
+            return found == null ? text : found;
+        }
+        boolean hex = (text.charAt(2) | 0x20) == 'x';
+        try {
+            int point = Integer.parseInt(text.substring(hex ? 3 : 2, text.length() - 1), hex ? 16 : 10);
+            boolean none = point <= 0 || point > 0x10FFFF || point >= 0xD800 && point <= 0xDFFF;
+            return none ? "\uFFFD" : new String(Character.toChars(point));
+        } catch (NumberFormatException e) {
+            return "\uFFFD";
+        }
+    }
+
     /**
      * Reads the reference at {@code at}, where an {@code &} is, into {@code out}.
      *

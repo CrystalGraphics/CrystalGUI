@@ -34,9 +34,17 @@ final class HtmlTokenizer {
     /** Whether the element being filled is SVG's or MathML's. */
     boolean foreign;
 
+    /** Where the text starts in the page's own. */
+    private final int base;
+
     HtmlTokenizer(String text) {
+        this(text, 0);
+    }
+
+    HtmlTokenizer(String text, int base) {
         this.text = text;
         this.length = text.length();
+        this.base = base;
     }
 
     /** A byte order mark is the encoding's, not the page's. */
@@ -94,20 +102,20 @@ final class HtmlTokenizer {
             if (out.length() > 0) {
                 HtmlToken token = new HtmlToken(HtmlToken.Type.TEXT);
                 token.data = out.toString();
-                token.from = start;
-                token.to = at;
+                token.from = base + start;
+                token.to = base + at;
                 return token;
             }
             if (at >= length) {
                 HtmlToken token = new HtmlToken(HtmlToken.Type.EOF);
-                token.from = token.to = length;
+                token.from = token.to = base + length;
                 return token;
             }
             start = at;
             tag = markup();
             if (tag != null) {
-                tag.from = start;
-                tag.to = at;
+                tag.from = base + start;
+                tag.to = base + at;
                 return tag;
             }
         }

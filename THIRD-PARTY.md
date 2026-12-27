@@ -285,6 +285,19 @@ Mozilla, Microsoft), whose text is BSD-3-Clause where it is in source code. **Mo
 
 **Never port Blink's `html.css` or its `html_*_element.cc`: they are LGPL.** Chrome is only measured against.
 
+## commonmark-java and cmark-gfm — Markdown (BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/markdown/` is commonmark-java 0.33.0's parser, with its extensions for tables, footnotes,
+alerts, strikethrough and task lists — Copyright (c) 2015 Atlassian Pty Ltd, licensed BSD-2-Clause. **Modified**: in packages
+of our own, without its renderers, its extension registry, its entity table and the hooks nothing here uses. `MarkdownHtml`
+is ours, and makes the HTML its renderers would.
+
+`extension/autolinks/Autolinks.java` ports cmark-gfm's `extensions/autolink.c` — Copyright (c) 2014 John MacFarlane, and
+GitHub, Inc., licensed BSD-2-Clause.
+
+The examples in `core/src/headlessTest/resources/com/crystalgui/markdown/spec-examples.zip` are the CommonMark spec's 0.31.2 and
+GitHub's, by John MacFarlane, CC BY-SA 4.0; they aren't in any jar.
+
 ## Chromium — list bullets and shaded border colours (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/ListSymbol.java` follows Blink's `core/layout/list/list_marker.cc` and

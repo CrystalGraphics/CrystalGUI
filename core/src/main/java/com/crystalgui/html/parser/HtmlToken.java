@@ -27,6 +27,12 @@ final class HtmlToken {
         this.type = type;
     }
 
+    static HtmlToken doctype(String name) {
+        HtmlToken made = new HtmlToken(Type.DOCTYPE);
+        made.name = name;
+        return made;
+    }
+
     static HtmlToken start(String name) {
         HtmlToken made = new HtmlToken(Type.START);
         made.name = name;

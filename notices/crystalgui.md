@@ -21,6 +21,8 @@ The repository-level index, with the full reasoning behind each entry, is
 | **GrapesJS** sorter | `com/crystalgui/widget/dnd/SortPlacement`, `com/crystalgui/widget/surface/EdgePan`, `com/crystalgui/app/uibuilder/canvas/DropResolver`, `com/crystalgui/app/uibuilder/document/{TreeDropRules,TreeMoves}` | BSD-3-Clause — © 2017–current Artur Arseniev | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** HTML parser | `com/crystalgui/html/parser/` | BSD-2-Clause — © 2008, 2010–2011, 2014 Apple Inc., © 2009 Torch Mobile, Inc., © 2010 Google, Inc. | **Ported source, modified.** Licence below |
 | **HTML standard**'s character references | `assets/crystalgui/html/entities.txt` | CC BY 4.0 — © WHATWG | The list, as text |
+| **commonmark-java** 0.33.0, the parser | `com/crystalgui/markdown/` | BSD-2-Clause — © 2015 Atlassian Pty Ltd | **Ported source, modified.** Licence below |
+| **cmark-gfm** bare links | `com/crystalgui/markdown/extension/autolinks/Autolinks` | BSD-2-Clause — © 2014 John MacFarlane, © GitHub, Inc. | **Ported source, modified.** The same licence |
 | **HTML standard**'s suggested rendering | `assets/crystalgui/html/html.css`, `com/crystalgui/html/element/HtmlHints` | BSD-3-Clause — © WHATWG (Apple, Google, Mozilla, Microsoft) | **Modified.** Licence below |
 | **Chromium (Blink)** list bullets and shaded borders | `com/crystalgui/widget/text/ListSymbol`, `com/crystalgui/ui/box/BoxPainter` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** shadow parsing and interpolation | `com/crystalgui/style/property/visual/shadow/{ShadowParser,ShadowList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
@@ -90,6 +92,34 @@ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVI
 BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
+
+## commonmark-java and cmark-gfm — BSD-2-Clause
+
+```
+Copyright (c) 2015, Atlassian Pty Ltd
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
 
 ## HTML standard — BSD-3-Clause
 

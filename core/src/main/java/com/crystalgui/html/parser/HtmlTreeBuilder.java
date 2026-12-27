@@ -25,7 +25,7 @@ final class HtmlTreeBuilder {
 
     private static final int OUTER_TURNS = 8, INNER_TURNS = 3;
 
-    private final HtmlTokenizer tokenizer;
+    private HtmlTokenizer tokenizer;
     private final HtmlConstructionSite tree;
     private final HtmlElementStack open;
     private final boolean scripting;
@@ -54,14 +54,38 @@ final class HtmlTreeBuilder {
     }
 
     void build() {
-        HtmlToken token;
-        do {
+        HtmlToken end = read();
+        finish(end);
+    }
+
+    /** Every token of the text but its end, which it returns. */
+    private HtmlToken read() {
+        while (true) {
             HtmlNode adjusted = open.isEmpty() ? null : adjusted();
             tokenizer.foreign = adjusted != null && !html(adjusted);
-            token = tokenizer.next();
-            tree.reading(token);
-            process(token);
-        } while (token.type != HtmlToken.Type.EOF);
+            HtmlToken token = tokenizer.next();
+            if (token.type == HtmlToken.Type.EOF) return token;
+            take(token);
+        }
+    }
+
+    /** One token, whoever made it. */
+    void take(HtmlToken token) {
+        tree.reading(token);
+        process(token);
+    }
+
+    /** A piece of the page's text, in the middle of it. What it leaves open stays so, except a tag whose text is read whole. */
+    void take(HtmlTokenizer piece) {
+        tokenizer = piece;
+        read();
+        if (mode != Mode.TEXT) return;
+        open.pop();
+        mode = original;
+    }
+
+    void finish(HtmlToken end) {
+        take(end);
         while (!open.isEmpty()) open.pop();
     }
 

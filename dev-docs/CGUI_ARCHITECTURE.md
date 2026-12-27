@@ -246,6 +246,8 @@ com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemExcept
 com.crystalgui.html            HTML pages, nothing at its root: .tree (HtmlNode, a parsed page), .parser
                                (HtmlParser, Blink's tokenizer and tree builder), .element (a UIElement per tag, its
                                attributes' hints, HtmlHost: what a page asks of its owner; .media, .form), .view (HtmlView)
+com.crystalgui.markdown        MarkdownHtml: Markdown, as GitHub reads it, to an HtmlNode page. The rest is the parser, a
+                               port: .node (its own tree), .parser, .extension (a package each), .text
 com.crystalgui.serialization   style codecs only; the codecs are CrystalGraphics' com.crystalgraphics.serialization
   .style                       StyleValueCodecs, InlineStyleCodec
 
