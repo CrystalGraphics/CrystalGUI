@@ -215,7 +215,7 @@ outline = [{ element = ".reward::part(item)", text = "item", note = "its part, w
 
 [[picture]]
 name = "accept-gold"
-stage = { class = "quest", style = { "margin-left" = "24px", "margin-top" = "24px", "align-self" = "flex-start", gap = "8px" }, children = [{ kind = "text", text = "Feed the wolves" }, { kind = "button", text = "Accept" }] }
+stage = { class = "quest", style = { display = "flex", "flex-direction" = "column", "margin-left" = "24px", "margin-top" = "24px", "align-self" = "flex-start", gap = "8px" }, children = [{ kind = "text", text = "Feed the wolves" }, { kind = "button", text = "Accept" }] }
 crop = ".quest"
 around = 16
 cursor = false
@@ -226,7 +226,7 @@ panel = [{ on = "text", css = "color: gold;" }, { on = "button::part(label)", cs
 
 [[picture]]
 name = "parts-map"
-stage = { class = "controls", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "28px", width = "320px" }, children = [
+stage = { class = "controls", style = { display = "flex", "flex-direction" = "column", "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "28px", width = "320px" }, children = [
     { kind = "button", text = "Accept" },
     { kind = "checkbox", text = "Hide accepted quests" },
     { kind = "slider", state = { min = 1, max = 10, step = 1, value = 4 } },
@@ -248,7 +248,7 @@ outline = [
 
 [[picture]]
 name = "same-text"
-stage = { class = "both", style = { "margin-left" = "24px", "margin-top" = "24px", "align-self" = "flex-start", gap = "12px" }, children = [
+stage = { class = "both", style = { display = "flex", "flex-direction" = "column", "margin-left" = "24px", "margin-top" = "24px", "align-self" = "flex-start", gap = "12px" }, children = [
     { class = "quest", children = [{ kind = "text", text = "Feed the wolves" }] },
     { class = "quest studio-shadow", children = [{ kind = "text", text = "Feed the wolves", attrs = { part = "title" } }] },
 ] }

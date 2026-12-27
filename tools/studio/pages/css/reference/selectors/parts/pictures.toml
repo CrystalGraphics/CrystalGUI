@@ -10,7 +10,7 @@ scale = 2
 
 [[picture]]
 name = "parts-controls"
-stage = { class = "group", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
+stage = { class = "group", style = { display = "flex", "flex-direction" = "column", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
     { kind = "button", text = "Accept" },
     { kind = "checkbox", text = "Hide accepted quests", state = { checked = true } },
     { kind = "switch", state = { checked = true } },
@@ -40,7 +40,7 @@ outline = [
 
 [[picture]]
 name = "parts-tabs"
-stage = { class = "group", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
+stage = { class = "group", style = { display = "flex", "flex-direction" = "column", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
     { kind = "tab", text = "Quests" },
 ] }
 crop = ".group"
@@ -53,7 +53,7 @@ outline = [
 
 [[picture]]
 name = "parts-progress"
-stage = { class = "group", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
+stage = { class = "group", style = { display = "flex", "flex-direction" = "column", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
     { kind = "progressbar", style = { width = "300px" }, state = { fraction = 0.6 } },
     { kind = "radarchart", style = { width = "220px", height = "220px" }, state = { labels = [{ label = "Speed" }, { label = "Bite" }, { label = "Howl" }], values = [{ value = 0.6 }, { value = 0.9 }, { value = 0.4 }], max = 1 } },
 ] }
@@ -69,7 +69,7 @@ outline = [
 
 [[picture]]
 name = "parts-items"
-stage = { class = "group", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
+stage = { class = "group", style = { display = "flex", "flex-direction" = "column", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
     { kind = "itemview", style = { width = "48px", height = "48px" }, state = { items = "minecraft:emerald 10" } },
 ] }
 crop = ".group"
@@ -83,7 +83,7 @@ outline = [
 
 [[picture]]
 name = "parts-scrolling"
-stage = { class = "group", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
+stage = { class = "group", style = { display = "flex", "flex-direction" = "column", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px", width = "360px" }, children = [
     { kind = "scrollerview", style = { width = "240px", height = "120px" }, children = [
         { kind = "text", text = "Feed the wolves" }, { kind = "text", text = "Find the lost wolf" }, { kind = "text", text = "Build a den" },
         { kind = "text", text = "Hunt for food" }, { kind = "text", text = "Find a mate" }, { kind = "text", text = "Howl at the moon" },
