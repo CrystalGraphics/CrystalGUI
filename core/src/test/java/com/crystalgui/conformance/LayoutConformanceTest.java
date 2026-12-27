@@ -43,8 +43,7 @@ public class LayoutConformanceTest {
             Map.entry("grid_absolute_hoisted_descendant_grid_area", PARENT_HOLDS),
             Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS),
             Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite",
-                    "Taffy differs too, and leaves its own test of it out"),
-            Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"));
+                    "Taffy differs too, and leaves its own test of it out"));
 
     private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
     private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");
