@@ -1,6 +1,7 @@
 /* The Status page: what its parts are. Where they go is each look's: rpg/room.css, scouter.css and hexagon.css. */
 
 @layer rpgcore {
+    .status, .attributes { display: flex; flex-direction: column; }
     .status { width: 100%; height: 100%; }
 
     .rpg-menu .status-name,
@@ -17,6 +18,7 @@
 
     /* An attribute, and the button that raises it */
     .row {
+        display: flex;
         flex-direction: row; align-items: center;
         width: 100%; height: 0; flex-grow: 1;
         border-bottom: 1px solid var(--rpg-line);
@@ -29,7 +31,7 @@
         margin-left: 14px;
         color: var(--rpg-points); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
-    .row.previewed .row-next { display: flex; }
+    .row.previewed .row-next { flex-direction: column; display: flex; }
 
     .row-raise {
         width: 84px; height: 42px; margin-left: 22px;
@@ -46,8 +48,8 @@
     /* What training the attribute alone has earned, for a look that shows it */
     .row-xp, .row-xp-text { display: none; }
 
-    .status-foot { flex-direction: row; align-items: center; justify-content: space-between; }
-    .status-amounts { flex-direction: row; align-items: center; gap: 6px; }
+    .status-foot { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+    .status-amounts { display: flex; flex-direction: row; align-items: center; gap: 6px; }
     .rpg-menu .status-amounts .status-hint { margin-right: 8px; }
     .status-amount {
         height: 34px; padding: 0 12px;
@@ -64,8 +66,8 @@
     /* What the attributes add up to */
     .resources-scroll, .stats-scroll { position: absolute; }
     .resources, .stats { width: 100%; }
-    .resource { width: 100%; padding: 15px 0; gap: 10px; }
-    .resource-head { flex-direction: row; align-items: baseline; gap: 10px; }
+    .resource { display: flex; flex-direction: column; width: 100%; padding: 15px 0; gap: 10px; }
+    .resource-head { display: flex; flex-direction: row; align-items: baseline; gap: 10px; }
     .rpg-menu .resource-name { font-size: 24px; font-weight: 500; }
     .rpg-menu .resource-value { margin-left: auto; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .rpg-menu .resource-max { font-size: 18px; color: var(--rpg-text-quiet); font-variant-numeric: tabular-nums; }

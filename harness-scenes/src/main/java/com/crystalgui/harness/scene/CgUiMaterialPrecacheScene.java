@@ -14,6 +14,8 @@ import com.crystalgraphics.material.CgMaterialProxy;
 import com.crystalgraphics.asset.kind.CgLookKinds;
 import com.crystalgraphics.render.draw.CgInstanceKind;
 import com.crystalgraphics.render.draw.CgPipeline;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -40,7 +42,8 @@ public class CgUiMaterialPrecacheScene extends UiDocumentScene {
     @Override
     protected void style(StyleEngine styles) {
         styles.addStylesheet(StyleSheet.parse("""
-                .root { padding: 20px; gap: 10px; align-items: flex-start; }
+                * { box-sizing: border-box; }
+                .root { display: flex; flex-direction: column; color: #FFFFFF; padding: 20px; gap: 10px; align-items: flex-start; }
                 .panel { width: 120px; height: 40px; }
                 .shown.panel { background-image: material(cgui_harness:precache_card); }
                 .shown.large { fill-image: material(cgui_harness:precache_ink); }
@@ -60,7 +63,9 @@ public class CgUiMaterialPrecacheScene extends UiDocumentScene {
         large.addClass("large");
         small = new UIText("and built");
         small.addClass("small");
-        return new UIElement().addClass("root").append(panel).append(large).append(small);
+        UIElement root = new UIElement().addClass("root").append(panel).append(large).append(small);
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        return root;
     }
 
     @Override

@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -18,8 +20,9 @@ import com.crystalgui.widget.text.UIText;
 public class CgUiImageAnimationScene extends UiDocumentScene {
 
     private static final String STYLES = """
-            .row { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 16px; padding: 16px; }
-            .cell { gap: 6px; }
+            * { box-sizing: border-box; }
+            .row { color: #FFFFFF; display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 16px; padding: 16px; }
+            .cell { display: flex; flex-direction: column; gap: 6px; }
             .cell text { color: #E0E0E0; }
             .pic { width: 128px; height: 128px; background-color: #202830;
                    background-image: url("crystalgui:textures/gallery/bounce.gif"); background-size: contain;
@@ -40,6 +43,7 @@ public class CgUiImageAnimationScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         row.append(cell("normal", new UIElement().addClass("pic")));
         row.append(cell("running", new UIElement().addClass("pic").addClass("running")));
         row.append(cell("stopped", new UIElement().addClass("pic").addClass("stopped")));

@@ -5,6 +5,8 @@ import com.crystalgraphics.harness.capture.HarnessCapture;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
@@ -66,12 +68,13 @@ public class CgUiPictureMontageScene extends UiDocumentScene {
     @Override
     protected void style(StyleEngine styles) {
         StringBuilder css = new StringBuilder("""
-                .page { padding: 12px; gap: 0; width: 100%; height: 100%; background-color: #6B7078; }
-                .line { flex-direction: row; align-items: center; }
+                * { box-sizing: border-box; }
+                .page { color: #FFFFFF; display: flex; flex-direction: column; padding: 12px; gap: 0; width: 100%; height: 100%; background-color: #6B7078; }
+                .line { display: flex; flex-direction: row; align-items: center; }
                 .hidden { display: none; }
                 .name { width: 76px; color: #FFFFFF; font-size: 11px; }
                 .head { width: 104px; color: #FFFFFF; font-size: 11px; padding-left: 8px; }
-                .cell { width: 104px; height: 104px; align-items: center; justify-content: center; }
+                .cell { display: flex; flex-direction: column; width: 104px; height: 104px; align-items: center; justify-content: center; }
                 .pic { width: 72px; height: 72px; overlay-size: contain; image-rendering: smooth; }
                 .txt { font-size: 40px; font-weight: bold; color: #F0C040; }
                 """);
@@ -90,6 +93,7 @@ public class CgUiPictureMontageScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement page = new UIElement().addClass("page");
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         header = new UIElement().addClass("line");
         header.append(new UIText("").addClass("name"));
         for (int k = 0; k < looks.size(); k++) header.append(new UIText(looks.name(k)).addClass("head"));

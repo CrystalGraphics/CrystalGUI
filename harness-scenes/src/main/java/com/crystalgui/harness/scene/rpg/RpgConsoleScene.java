@@ -13,6 +13,8 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.render.stage.CgDirectionalLights;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
@@ -100,7 +102,9 @@ public final class RpgConsoleScene extends UiDocumentScene {
     protected UIElement build(HarnessContext ctx) {
         menu = new RpgMenu(character);
         menu.look(LOOKS.get(0));
-        return new UIElement().addClass("minecraft").append(menu);
+        UIElement root = new UIElement().addClass("minecraft").append(menu);
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        return root;
     }
 
     @Override

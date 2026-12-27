@@ -4,6 +4,8 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.text.render.CgTextGamma;
 import com.crystalgraphics.text.render.CgTextGamma.Level;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -31,11 +33,12 @@ public class CgUiTextGammaScene extends UiDocumentScene {
     private static final String PANGRAM = "The quick brown fox jumps over the lazy dog 0123456789";
 
     private static final String STYLES = """
-            .specimen { padding: 12; gap: 10px; }
-            .panel { padding: 10; gap: 3px; }
+            * { box-sizing: border-box; }
+            .specimen { color: #FFFFFF; display: flex; flex-direction: column; padding: 12; gap: 10px; }
+            .panel { display: flex; flex-direction: column; padding: 10; gap: 3px; }
             .dark { background-color: #2B2D30; }
             .light { background-color: #F7F8FA; }
-            .panel text { white-space: nowrap; }
+            .panel text { white-space: pre; }
             .dark text { color: #DFE1E5; }
             .light text { color: #1E1F22; }
             .dark .secondary { color: #9DA0A8; }
@@ -82,6 +85,7 @@ public class CgUiTextGammaScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement root = new UIElement();
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         root.addClass("specimen");
 
         UIElement dark = panel(root, "dark");

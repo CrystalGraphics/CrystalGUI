@@ -65,12 +65,13 @@
 
     /* Tabs */
     .menu-head {
+        display: flex;
         position: absolute; left: 0; top: 0; right: 0; height: 104px;
         padding: 0 80px;
         flex-direction: row; align-items: center; justify-content: space-between;
     }
 
-    .menu-tabs { flex-direction: row; align-items: center; gap: 6px; }
+    .menu-tabs { display: flex; flex-direction: row; align-items: center; gap: 6px; }
 
     .menu-tab {
         height: 52px; padding: 0 26px;
@@ -95,7 +96,7 @@
     }
 
     /* The points the player holds. The lamp is lit while there's something to spend */
-    .menu-points { flex-direction: row; align-items: center; gap: 12px; }
+    .menu-points { display: flex; flex-direction: row; align-items: center; gap: 12px; }
     .menu-lamp {
         width: 14px; height: 14px; border-radius: 7px;
         background: var(--rpg-points);
@@ -105,5 +106,5 @@
     .rpg-menu .menu-points-value { font-family: var(--rpg-font-big); font-weight: 800; font-width: 60%; font-size: 44px; }
     .rpg-menu .menu-points-unit { font-size: 20px; font-weight: 600; color: var(--rpg-text-quiet); }
 
-    .unbuilt { width: 100%; height: 100%; align-items: center; justify-content: center; gap: 16px; }
+    .unbuilt { display: flex; flex-direction: column; width: 100%; height: 100%; align-items: center; justify-content: center; gap: 16px; }
 }

@@ -1,6 +1,8 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.util.trace.CgChannels;
@@ -109,6 +111,8 @@ public class CgUiTextStressScene extends UiDocumentScene {
     }
 
     private static final String STYLE_SHEET = """
+            * { box-sizing: border-box; }
+            .stress-panel { display: flex; align-content: flex-start; color: #FFFFFF; }
             .stress-cell  { padding: 2px; }
             .stress-label { color: #FFFFFF; font-size: 12; }
             """;
@@ -193,6 +197,8 @@ public class CgUiTextStressScene extends UiDocumentScene {
                         .alignItems(AlignItems.FLEX_START)
                         .gapAll(4))
                 .setFocusPolicy(FocusPolicy.NONE);
+        root.addClass("stress-panel");
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         for (int i = 0; i < LABEL_COUNT; i++) {
             UIElement cell = new UIElement();

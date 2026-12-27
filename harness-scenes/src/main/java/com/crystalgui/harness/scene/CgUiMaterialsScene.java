@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -18,8 +20,9 @@ import com.crystalgui.widget.text.UIText;
 public class CgUiMaterialsScene extends UiDocumentScene {
 
     private static final String STYLES = """
-            .row { flex-direction: row; gap: 16px; padding: 16px; }
-            .cell { gap: 6px; }
+            * { box-sizing: border-box; }
+            .row { color: #FFFFFF; display: flex; flex-direction: row; gap: 16px; padding: 16px; }
+            .cell { display: flex; flex-direction: column; gap: 6px; }
             .cell text { color: #E0E0E0; }
             .swatch { width: 160px; height: 100px; }
             .plain { background-image: material(cgui_harness:aurora); }
@@ -39,6 +42,7 @@ public class CgUiMaterialsScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         row.append(cell("A background", "plain"));
         row.append(cell("Round, with a border", "round"));
         row.append(cell("An overlay", "over"));

@@ -10,6 +10,8 @@ import com.crystalgraphics.asset.kind.CgSequenceKinds;
 import com.crystalgraphics.sequence.CgSequencePlayer;
 import com.crystalgraphics.sequence.CgSequencer;
 import com.crystalgraphics.sequence.definition.CgSequenceDefinition;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationTimeline;
@@ -46,13 +48,14 @@ public class CgUiSequenceHudScene extends UiDocumentScene {
     private static final double SEEK_TO = 1.0;
 
     private static final String STYLES = """
-            .hud { width: 100%; height: 100%; padding: 24px; background-color: #0e1116; }
+            * { box-sizing: border-box; }
+            .hud { color: #FFFFFF; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 24px; background-color: #0e1116; }
             .banner { align-self: center; padding: 10px 22px; border-radius: 8px; background-color: #2b3a55; opacity: 0; }
             .banner text { font-size: 20px; font-weight: bold; color: #ffd60a; }
             .marker { position: absolute; left: 467px; top: 120px; width: 26px; height: 26px; border-radius: 13px;
                       background-color: #ff6b4b; opacity: 0; }
             .subtitles { position: absolute; left: 0px; right: 0px; bottom: 40px; height: 40px; }
-            .line { position: absolute; left: 0px; right: 0px; top: 0px; align-items: center; opacity: 0; }
+            .line { display: flex; flex-direction: column; position: absolute; left: 0px; right: 0px; top: 0px; align-items: center; opacity: 0; }
             .line text { padding: 6px 14px; border-radius: 6px; background-color: #000000aa; }
             .line text { font-size: 17px; color: #ffffff; }
             .clock { position: absolute; right: 20px; top: 20px; }
@@ -79,6 +82,7 @@ public class CgUiSequenceHudScene extends UiDocumentScene {
         player = sequencer.play(definition, Map.of());
 
         UIElement hud = new UIElement().addClass("hud");
+        hud.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement banner = new UIElement().addClass("banner");
         banner.append(new UIText("Objective: reach the north gate"));
         UIElement marker = new UIElement().addClass("marker");

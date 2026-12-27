@@ -1,6 +1,8 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -39,7 +41,9 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
 
 
     private static final String STYLE_SHEET = """
-            .row {
+            * { box-sizing: border-box; }
+            .demo { display: flex; flex-direction: column; color: #FFFFFF; }
+            .row { display: flex; 
                 gap: 40px;
                 margin-top: 10;
             }
@@ -140,6 +144,8 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
                         .flexDirection(FlexDirection.COLUMN)
                         .alignItems(AlignItems.CENTER)
                 );
+        root.addClass("demo");
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         UIElement maskRow = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
         maskRow.addClass("row");
