@@ -802,7 +802,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // Absolute, so a row sits at its true content offset and the scroll translate moves it for
             // free — the realised set changes, the positions never do.
             StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
-                    l -> l.positionType(TaffyPosition.ABSOLUTE));
+                    l -> l.positionType(TaffyPosition.ABSOLUTE).display(TaffyDisplay.FLEX));
             appendStructural(row);
         }
         final float top = rowOffset() + sizeStrategy.offsetOf(index);
@@ -822,15 +822,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // WIDTH IS ITS OWN WRITE, because it is the one part of a row's geometry that is not a function of
         // the index -- it depends on the widest row realised so far, which changes as you scroll.
         applyRowWidth(row);
-        // DISPLAY IS DEFAULT ORIGIN, and must stay at whatever origin `recycle` uses.
-        //
-        // It is lifecycle state -- realised or pooled -- written from TWO places, and the pair only works
-        // if neither can outrank the other. Raising this one to IMPORTANT alongside the geometry above
-        // made recycle's `display: none` unable to win, so a pooled row stayed painted at its last
-        // position forever: the list grew a tail of unclickable ghost rows showing whatever used to be
-        // there. Geometry has one writer and can be authoritative; display has two and cannot.
-        StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
-                l -> l.display(TaffyDisplay.FLEX));
+        row.setDisplayed(true);
         renderer.bind(model.get(index), index, row);
         applySelectionClass(row, index);
         return row;
@@ -1424,11 +1416,10 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         } finally {
             recycling = false;
         }
-        // display: none rather than removal. Removing would destroy the Taffy node and every style
-        // candidate on it, so the next scroll step would pay to rebuild what it just threw away — which
-        // is precisely the cost a pool exists to avoid.
-        StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
-                l -> l.display(TaffyDisplay.NONE));
+        // Hidden, not removed: removing would throw away its styles, which the next scroll step would rebuild.
+        // By the attribute, not a `display` of its own: a sheet's `display` beats that, and the pooled row stays
+        // painted where it last was.
+        row.setDisplayed(false);
         pool.addLast(row);
     }
 
