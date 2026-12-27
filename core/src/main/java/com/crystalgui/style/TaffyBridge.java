@@ -197,6 +197,15 @@ public class TaffyBridge {
         }
     }
 
+    /** How many columns and rows this cell covers, or how many columns this column does. */
+    public void setSpans(int columns, int rows) {
+        if (style.columnSpan != columns || style.rowSpan != rows) {
+            style.columnSpan = columns;
+            style.rowSpan = rows;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
     /** This box's part in a table, which the web layout lays out; null for none. */
     public void setTable(@Nullable TableStyle table) {
         if (!Objects.equals(style.table, table)) {

@@ -1235,6 +1235,7 @@ public final class BoxTree {
             box.bridge.gridAxes(TurnedLayout.swapsGrid(box, computed),
                     box.naturalHost != null && box.naturalHost.bridge.swapsGrid());
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
+            box.bridge.setSpans(box.node.columnSpan(), box.node.rowSpan());
             // A horizontal subgrid of a vertical grid: its columns are the engine's rows, which stack the container's way
             if (box.bridge.swapsGrid() && !computed.get(LayoutProperties.WRITING_MODE).isVertical()) {
                 box.bridge.setGridRowsReversed(TurnedLayout.rightToLeft(box.naturalHost.writing)

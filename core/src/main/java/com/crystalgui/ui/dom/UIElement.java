@@ -1423,6 +1423,19 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return parentElement();
     }
 
+    /**
+     * How many columns of a table this covers, as a cell or a column. CSS has no property for it: a class whose elements
+     * can cover several answers it, and marks its style dirty when that changes.
+     */
+    public int columnSpan() {
+        return 1;
+    }
+
+    /** How many rows of a table this covers, as a cell. */
+    public int rowSpan() {
+        return 1;
+    }
+
     /** Not the top of a shadow tree, which has no light parent either: {@code :root} never matches in one. */
     @Override
     public boolean isRoot() {
