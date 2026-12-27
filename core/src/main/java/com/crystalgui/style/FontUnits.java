@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * <p>{@code ex} and {@code ch} are half an {@code em}, CSS's fallback, where no font can be read, as on a server. A
  * {@code normal} line is 1.2 of the font size.</p>
  */
-final class FontUnits {
+public final class FontUnits {
 
     private static final Pattern WRITTEN = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(ex|ch|lh)\\b",
             Pattern.CASE_INSENSITIVE);
@@ -39,8 +39,19 @@ final class FontUnits {
     /** Measured once for each font stack and adjustment: a resolution asks again for every element it is shared by. */
     private static final Map<List<String>, Map<FontSizeAdjust, Long>> MEASURED = new ConcurrentHashMap<>();
     private static volatile int generation;
+    private static final Map<List<String>, Map<String, Float>> RATIOS = new ConcurrentHashMap<>();
 
     private FontUnits() {
+    }
+
+    /**
+     * Whether {@code raw} has a unit measured on an element: {@code ex}, {@code ch} or {@code lh}.
+     *
+     * <pre>{@code FontUnits.measured("calc(2ch + 1px)"); // true}</pre>
+     */
+    public static boolean measured(String raw) {
+        return (raw.indexOf('h') >= 0 || raw.indexOf('H') >= 0 || raw.indexOf('x') >= 0 || raw.indexOf('X') >= 0)
+                && WRITTEN.matcher(raw).find();
     }
 
     /** Whether {@code raw} has a unit of the font's own measures: {@code ex} or {@code ch}. */
@@ -67,17 +78,40 @@ final class FontUnits {
         List<String> stack = element.getStyle().getGeneralGroup().fontFamily();
         FontSizeAdjust adjust = (FontSizeAdjust) element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE_ADJUST);
         if (adjust == null) adjust = FontSizeAdjust.NONE;
-        int faces = FontFamilyCache.generation();
-        if (faces != generation) {
-            MEASURED.clear();
-            generation = faces;
-        }
+        current();
         Map<FontSizeAdjust, Long> sizes = MEASURED.computeIfAbsent(stack, k -> new ConcurrentHashMap<>(1));
         Long known = sizes.get(adjust);
         if (known != null) return known;
         long made = measure(stack, adjust);
         sizes.put(adjust, made);
         return made;
+    }
+
+    /**
+     * A {@code font-size-adjust} measure of {@code element}'s first font as a fraction of the font size, or NaN where no
+     * font can be read.
+     */
+    static float ratio(Styleable element, String metric) {
+        List<String> stack = element.getStyle().getGeneralGroup().fontFamily();
+        current();
+        return RATIOS.computeIfAbsent(stack, k -> new ConcurrentHashMap<>(1)).computeIfAbsent(metric, k -> {
+            try {
+                float measure = ElementFont.measure(stack, MEASURED_AT, metric);
+                return measure > 0f ? measure / MEASURED_AT : Float.NaN;
+            } catch (RuntimeException | LinkageError unreadable) {
+                return Float.NaN;
+            }
+        });
+    }
+
+    /** Forgets what was measured once a face has loaded or changed. */
+    private static void current() {
+        int faces = FontFamilyCache.generation();
+        if (faces != generation) {
+            MEASURED.clear();
+            RATIOS.clear();
+            generation = faces;
+        }
     }
 
     private static long measure(List<String> stack, FontSizeAdjust adjust) {

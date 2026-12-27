@@ -1,5 +1,9 @@
 package com.crystalgui.conformance;
 
+import dev.vfyjxf.taffy.style.CalcExpression;
+import dev.vfyjxf.taffy.style.TaffyDimension;
+import com.crystalgui.style.ZoomedLengths;
+import java.math.RoundingMode;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.math.MathContext;
@@ -158,10 +162,18 @@ public class ComputedConformanceTest {
         }
         String text = pixels(paths(ReadingConformanceTest.text(element, property)),
                 element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
+        // A share and no pixels is the share
+        text = NO_PIXELS.matcher(text).replaceAll("$1");
         // A share of the container, and `auto`, are answered with what layout made of them
-        if (element.box() != null && (text.contains("%") || text.startsWith("calc") || text.equals("auto") || text.endsWith("-content"))) {
+        if (element.box() != null && (text.contains("%") || text.startsWith("calc") || text.startsWith("anchor")
+                || text.equals("auto") || text.endsWith("-content"))) {
             String laid = laidOut(element.box(), property.name, text);
             if (laid != null) return laid;
+        }
+        // One sum of a share and pixels is written in either order
+        if (value instanceof TaffyDimension size && size.isCalc() && text.startsWith("calc(")) {
+            CalcExpression sum = size.getCalcExpression();
+            return "calc " + sum.resolve(0f) + " " + sum.resolve(1000f);
         }
         if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color") || property.name.equals("stroke-color")) {
             return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
@@ -172,6 +184,10 @@ public class ComputedConformanceTest {
             if (shape != null && rectangle(shape)) return edges(shape);
         }
         if (property.name.endsWith("rule-width")) return text.replace("medium", "3px");
+        // As it is painted, which is in whole pixels, where a browser's computed value already is
+        if (property.name.equals("outline-width") && text.endsWith("px")) {
+            return (int) ZoomedLengths.lineWidth(Float.parseFloat(text.substring(0, text.length() - 2)), 1f) + "px";
+        }
         if (property.name.startsWith("font-") && property.name.endsWith("-settings")) return settings(text);
         text = text.replace("polygon(nonzero, ", "polygon(");
         text = points(text).replace("symbols(symbolic ", "symbols(");
@@ -193,8 +209,10 @@ public class ComputedConformanceTest {
         if (property.name.equals("text-size-adjust")) return text.replace("none", "100%");
         // A gradient a text property keeps as written is the same one `background-image` reads it as
         if ((property.name.equals("shape-outside") || property.name.equals("content")) && text.contains("-gradient(")) {
-            String read = written(StylePropertyRegistry.BACKGROUND_IMAGE, text);
-            if (read != null) return read;
+            // From the value as kept: paths() rounds, which turns an angle in radians
+            String read = written(StylePropertyRegistry.BACKGROUND_IMAGE, pixels(raw(element, property),
+                    element.computedStyle().get(StylePropertyRegistry.FONT_SIZE)));
+            if (read != null) return roundAngles(read);
         }
         // A corner is one corner in either order
         if (text.contains("-gradient(to ")) {
@@ -218,6 +236,18 @@ public class ComputedConformanceTest {
     }
 
     /** {@code text} as {@code property} writes it, or null where it takes none of it. */
+    private static <T> String raw(UIElement element, StyleProperty<T> property) {
+        return property.write(element.computedStyle().get(property));
+    }
+
+    private static final Pattern DEGREES = Pattern.compile("(\\d+\\.\\d+)(deg|px)");
+    private static final Pattern NO_PIXELS = Pattern.compile("calc\\((-?[\\d.]+%) \\+ 0px\\)");
+
+    private static String roundAngles(String text) {
+        return DEGREES.matcher(text).replaceAll(found -> new BigDecimal(found.group(1))
+                .setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() + found.group(2));
+    }
+
     private static <T> String written(StyleProperty<T> property, String text) {
         T value = property.valueParser.parse(text).compute();
         return value == null ? null : property.write(value);

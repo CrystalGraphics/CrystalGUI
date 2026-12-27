@@ -152,6 +152,17 @@ public final class WebCompat {
                 "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "cross-fade", "image", "element");
     }
 
+    /** A radial gradient with a radius below 0, which CSS refuses: math in {@code em} is held to 0 where one comes out. */
+    private static boolean negativeRadius(String image) {
+        if (!function(image, "radial-gradient", "repeating-radial-gradient")) return false;
+        String arguments = image.substring(image.indexOf('(') + 1, image.length() - 1);
+        for (String word : CssParsingUtil.splitTopLevelSpaces(CssParsingUtil.splitTopLevelCommas(arguments).get(0).trim())) {
+            if (word.equals("at")) return false;
+            if (word.startsWith("-")) return true;
+        }
+        return false;
+    }
+
     /** One of the named basic shapes, written as {@code clip-path} takes it. */
     private static boolean basicShape(String value, String... names) {
         if (!function(value, names)) return false;
@@ -469,7 +480,8 @@ public final class WebCompat {
         boolean shape = false, box = false;
         for (String t : CssParsingUtil.splitTopLevelSpaces(v)) {
             if (words("margin-box", "border-box", "padding-box", "content-box", "half-border-box").test(t) && !box) box = true;
-            else if (!shape && (basicShape(t, "inset", "circle", "ellipse", "polygon", "rect", "xywh", "path", "shape") || image(t))) shape = true;
+            else if (!shape && (basicShape(t, "inset", "circle", "ellipse", "polygon", "rect", "xywh", "path", "shape")
+                    || image(t) && !negativeRadius(t))) shape = true;
             else return false;
         }
         return shape || box;

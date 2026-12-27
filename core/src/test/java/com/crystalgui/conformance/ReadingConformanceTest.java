@@ -221,12 +221,18 @@ public class ReadingConformanceTest {
         return rounded(Float.toString(value)).replaceFirst("\\.0$", "") + "px";
     }
 
+    private static final String AHEM = "@font-face { font-family: Ahem; src: url(\"cguitest:fonts/Ahem.ttf\"); }";
+
     private static UIDocument document(String... sheets) {
         UIDocument document = new UIDocument();
         // Chrome's recording, so a browser's starting values
         document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String css : sheets) {
-            if (css != null) document.styles().addStylesheet(StyleSheet.parse(css));
+            if (css == null) continue;
+            // web-platform-tests' own test fonts, which a page links or names beside itself
+            if (css.contains("Ahem")) document.styles().addStylesheet(StyleSheet.parse(AHEM));
+            document.styles().addStylesheet(StyleSheet.parse(
+                    css.replace("url(ahem-ex-500.otf)", "url(\"cguitest:fonts/ahem-ex-500.otf\")")));
         }
         return document;
     }
@@ -330,7 +336,9 @@ public class ReadingConformanceTest {
                 || value.contains("sign(") && ViewportValue.uses(value)) {
             StyleSheet sheet = kept("a { " + property + ": " + value + " }");
             List<StyleRule.Declaration> read = sheet.getRules().stream().flatMap(rule -> rule.declarations().stream()).toList();
-            return warned == 0 && !read.isEmpty() && read.stream().allMatch(each -> each.value().compute() != null);
+            // var() comes to something only on an element
+            return warned == 0 && !read.isEmpty()
+                    && read.stream().allMatch(each -> each.value() instanceof DeferredValue<?> || each.value().compute() != null);
         }
         if (ViewportValue.uses(value)) value = ViewportValue.inPixels(value, 800f, 600f, 20f);
         String css = property + ": " + value;
@@ -378,10 +386,12 @@ public class ReadingConformanceTest {
         Logger logger = (Logger) LogManager.getLogger(CrystalGuiCore.LOGGER.getName());
         Configurator.setLevel(logger.getName(), Level.WARN);
         logger.setAdditive(false);
+        // Only this thread's: style workers parse ahead and warn while another value is being read here
+        long reading = Thread.currentThread().getId();
         AbstractAppender counter = new AbstractAppender("conformance", null, null, false, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
-                if (event.getLevel() == Level.WARN) warned++;
+                if (event.getLevel() == Level.WARN && event.getThreadId() == reading) warned++;
             }
         };
         counter.start();

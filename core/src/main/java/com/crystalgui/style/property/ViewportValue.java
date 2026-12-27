@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  * .spark { width: random(--size, 4px, 12px, 2px); height: random(--size, 4px, 12px, 2px); }   // one, shared by all
  * }</pre>
  *
- * Not read in an inline style, a {@code var()}'s value or a {@code @keyframes} frame.
+ * Not read in an inline style, nor by a shorthand written with a {@code var()}.
  */
 public final class ViewportValue<T> extends StyleValue<T> {
 

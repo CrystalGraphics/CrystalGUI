@@ -627,7 +627,7 @@ public final class ElementStyle {
 
     /** @param excludeAnimation when {@code true}, skips ANIMATION-origin candidates — used to find
      * the "real" target a transition should be heading toward, independent of its own current shadow. */
-    private <T> StyleSlot<T> computeCandidateSlot(StyleProperty<T> p, boolean excludeAnimation) {
+    <T> StyleSlot<T> computeCandidateSlot(StyleProperty<T> p, boolean excludeAnimation) {
         List<StyleSlot<?>> list = candidates.get(p);
         if (list == null || list.isEmpty()) return null;
         StyleSlot<?> best = null;
@@ -756,6 +756,11 @@ public final class ElementStyle {
      * {@code backdrop-filter} for the first time does.
      */
     boolean cascaded;
+    /**
+     * The keyword's pixels, at {@code medium} 16, that {@code font-size} comes from, NaN for a length of its own, or 0
+     * before any rule has matched.
+     */
+    float keywordSize;
     /** Set while {@code @starting-style}'s values are put on it, which nothing transitions to. */
     boolean starting;
     /** Set while it comes back into the document: its next style is a first one, whatever it held before. */

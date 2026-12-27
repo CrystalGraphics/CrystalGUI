@@ -16,6 +16,12 @@ public class DimensionProperty extends StyleProperty<TaffyDimension> {
         setInterpolator(this::interpolate);
     }
 
+    @Override
+    public String write(TaffyDimension value) {
+        // Its own toString() keeps none of a calc()
+        return value.isCalc() ? value.getCalcExpression().toString() : super.write(value);
+    }
+
     private TaffyDimension interpolate(TaffyDimension from, TaffyDimension to, float interpolation) {
         TaffyDimension sized = mixSizes(from, to, interpolation);
         if (sized != null) return sized;

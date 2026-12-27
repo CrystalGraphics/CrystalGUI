@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.layout.WritingMode;
+import com.crystalgui.style.property.visual.text.TextEmphasis;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -106,6 +108,7 @@ public final class ComputedStyle {
         }
         // The web's pairing, so only where the web's values were chosen: it clips what an app lets stick out
         if (style.webDefaultsInside()) scrollBothAxes(out);
+        sesameDownTheLine(out);
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
         // The parent's array itself where this element adds no name to it: most elements
         StyleProperty<?>[] inherited = inheritFrom == null ? NONE_INHERITED : inheritFrom.inherited;
@@ -131,6 +134,18 @@ public final class ComputedStyle {
      * float device = style.effectiveZoom() * cssPixels;
      * }</pre>
      */
+    /** A mark with no shape named is a sesame in vertical text, as CSS has it; a circle otherwise. */
+    private static void sesameDownTheLine(Map<StyleProperty<?>, Object> out) {
+        if (!(out.get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE) instanceof TextEmphasis.Style marks)) return;
+        boolean open = marks.css().equals("open");
+        if (!open && !marks.css().equals("filled")) return;
+        if (!(out.get(LayoutProperties.WRITING_MODE) instanceof WritingMode mode) || mode == WritingMode.HORIZONTAL_TB) return;
+        out.put(StylePropertyRegistry.TEXT_EMPHASIS_STYLE, open ? OPEN_SESAME : FILLED_SESAME);
+    }
+
+    private static final TextEmphasis.Style OPEN_SESAME = TextEmphasis.Style.parse("open sesame");
+    private static final TextEmphasis.Style FILLED_SESAME = TextEmphasis.Style.parse("filled sesame");
+
     /** Beside an axis that scrolls, {@code visible} computes to {@code auto}; {@code clip} stays, as in Chrome. */
     private static void scrollBothAxes(Map<StyleProperty<?>, Object> out) {
         Object x = out.get(StylePropertyRegistry.OVERFLOW_X), y = out.get(StylePropertyRegistry.OVERFLOW_Y);

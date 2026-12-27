@@ -24,6 +24,18 @@ public record FontSizeAdjust(String css, String metric, float value) {
 
     private static final List<String> METRICS = List.of("ex-height", "cap-height", "ch-width", "ic-width", "ic-height");
 
+    /** Whether the measure is to be the first font's own: {@code from-font}, not yet a number. */
+    public boolean fromFont() {
+        return css.endsWith("from-font");
+    }
+
+    /** This with {@code from-font} as {@code ratio}, what an element's own first font measures. */
+    public FontSizeAdjust measured(float ratio) {
+        float rounded = Math.round(ratio * 10000f) / 10000f;
+        String number = rounded == Math.rint(rounded) ? String.valueOf((int) rounded) : String.valueOf(rounded);
+        return new FontSizeAdjust(css.replace("from-font", number), metric, rounded);
+    }
+
     @Override
     public String toString() {
         return css;

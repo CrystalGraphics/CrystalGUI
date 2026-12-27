@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.border;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.CssMath;
@@ -99,9 +100,16 @@ public final class LengthPercent {
 
         @Override
         public String toString() {
-            // A difference of two plain values reads as one
-            if (share == 1f && otherShare == -1f) return "calc(" + a + " - " + b + ")";
+            // A straight line in the basis is one share and one length, as CSS writes a sum
+            float pixels = resolve(0f), share100 = resolve(100f) - pixels;
+            if (Math.abs(pixels + share100 * 10f - resolve(1000f)) < 0.01f) {
+                return "calc(" + plain(share100) + "% " + (pixels < 0f ? "- " : "+ ") + plain(Math.abs(pixels)) + "px)";
+            }
             return "calc((" + a + ") * " + share + " + (" + b + ") * " + otherShare + ")";
+        }
+
+        private static String plain(float number) {
+            return new BigDecimal(Math.round(number * 10000d)).movePointLeft(4).stripTrailingZeros().toPlainString();
         }
     }
 

@@ -111,6 +111,7 @@ public final class CssMath {
         StringBuilder out = new StringBuilder();
         int copied = 0;
         Matcher found = FUNCTION.matcher(lower);
+        int mixedUntil = 0;
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
             if (c == '"' || c == '\'') {
@@ -131,7 +132,8 @@ public final class CssMath {
             if (!found.region(i, value.length()).lookingAt()) continue;
             int end = closing(value, i);
             if (end < 0) break;
-            String written = literal(lower.substring(i, end + 1));
+            String written = literal(lower.substring(i, end + 1), i < mixedUntil);
+            if (written == null) mixedUntil = Math.max(mixedUntil, end);
             if (written != null) {
                 out.append(value, copied, i).append(written);
                 copied = end + 1;
@@ -160,11 +162,12 @@ public final class CssMath {
     }
 
     @Nullable
-    private static String literal(String function) {
+    private static String literal(String function, boolean insideMix) {
         Term term = whole(function);
         if (term == null || term.type == Type.MIXED) return null;
         // A colour channel reads its own, where an infinite hue is 0
-        if (term.type == Type.NUMBER && Double.isInfinite(term.value)) return null;
+        // Nor inside a sum only layout can add, where infinity less infinity is not the two largest lengths apart
+        if ((term.type == Type.NUMBER || insideMix) && Double.isInfinite(term.value)) return null;
         // As CSS computes it at the top of an expression: NaN is 0, and infinity is as far as a browser goes
         float value = Double.isNaN(term.value) ? 0f : (float) Math.max(-HUGE, Math.min(HUGE, term.value));
         String number = value == Math.rint(value) && Math.abs(value) < 1e9f ? String.valueOf((long) value)

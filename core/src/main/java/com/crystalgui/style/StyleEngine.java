@@ -54,6 +54,8 @@ import com.crystalgui.style.selector.SelectorMatcher;
 import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.property.FontRelative;
+import com.crystalgui.style.property.visual.text.FontSizeValue;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.sheet.SourcePlace;
@@ -725,7 +727,8 @@ public final class StyleEngine {
         Applied applied = element.getStyle().applied;
         if (applied == null) return;
         Resolved resolved = applied.resolved();
-        if (resolved.fontUnits() != 0 || resolved.parentUnits() != 0 || resolved.ownLine() != 0 || resolved.parentLine() != 0) {
+        if (resolved.fontUnits() != 0 || resolved.parentUnits() != 0 || resolved.ownLine() != 0 || resolved.parentLine() != 0
+                || resolved.fromFont() != null) {
             dirtyResolve.add(element);
         }
     }
@@ -1165,10 +1168,11 @@ public final class StyleEngine {
      * One declaration of a match. {@code slot} is ready when every element shares its value. Otherwise it is the same
      * place in the cascade, unset, and {@code value} is what is resolved into it: a {@code var()} or an {@code em}.
      */
-    record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value, boolean logical) {
+    record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value, boolean logical, float keyword) {
 
+        /** {@code keyword}: the size a {@code font-size} keyword was written as, which a ready slot no longer says. */
         Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value) {
-            this(slot, value, false);
+            this(slot, value, false, Float.NaN);
         }
     }
 
@@ -1204,7 +1208,7 @@ public final class StyleEngine {
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
                     boolean scrollButtons, long siblings, long fontUnits, long parentUnits, int ownLine, int parentLine,
-                    @Nullable WritingFlow flow) {
+                    @Nullable WritingFlow flow, @Nullable FontSizeAdjust fromFont, float ratio) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1554,6 +1558,7 @@ public final class StyleEngine {
         // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
         // here, not from what was.
         List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots(), style.webDefaultsInside()) : resolved.slots();
+        if (style.webDefaultsInside()) slots = keywordSized(element, match, resolved, slots);
         style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
@@ -1565,6 +1570,80 @@ public final class StyleEngine {
             element.generatedContentChanged();
         }
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
+    }
+
+    /** CSS's {@code medium}. */
+    private static final float MEDIUM = 16f;
+
+    /**
+     * {@code slots} with a keyword's {@code font-size}, or one no rule gives, from Chromium's table for the family: of
+     * 13px where it is {@code monospace} alone. A length or a percentage stays, and so does what inherits one.
+     */
+    private static List<StyleSlot<?>> keywordSized(Styleable element, Match match, Resolved resolved,
+                                                   List<StyleSlot<?>> slots) {
+        ElementStyle style = element.getStyle();
+        Styleable above = element.inheritsFrom();
+        StyleSlot<?> size = winning(style, slots, StylePropertyRegistry.FONT_SIZE);
+        boolean inherited = size == null || size.unset() || size.wide() == CssWide.INHERIT || size.wide() == CssWide.UNSET;
+        float around = above == null ? MEDIUM : above.getStyle().getGeneralGroup().fontSize();
+        float keyword = Float.NaN;
+        if (inherited) {
+            float of = above == null ? Float.NaN : above.getStyle().keywordSize;
+            // One no rule matched, and the top of a document, give `medium` or nothing to take for a keyword
+            if (Float.isNaN(of) && (above == null || !above.getStyle().webDefaultsInside()) || of == 0f) {
+                of = MEDIUM;
+            }
+            if (around == of || around == FontSizeValue.monospace(of)) keyword = of;
+        } else if (size.wide() == CssWide.INITIAL) {
+            keyword = MEDIUM;
+        } else {
+            for (Matched each : match.declarations()) {
+                if (each.slot().property() != StylePropertyRegistry.FONT_SIZE || each.slot().origin() != size.origin()
+                        || each.slot().context() != size.context() || each.slot().sourceOrder() != size.sourceOrder()) {
+                    continue;
+                }
+                keyword = each.value() != null
+                        && valueIn(element, each.value(), resolved.environment()) instanceof FontSizeValue written
+                        ? written.keyword() : each.keyword();
+            }
+        }
+        style.keywordSize = keyword;
+        if (Float.isNaN(keyword)) return slots;
+        StyleSlot<?> family = winning(style, slots, StylePropertyRegistry.FONT_FAMILY);
+        Object families = family != null && !family.unset() ? family.value()
+                : above != null ? above.getStyle().getGeneralGroup().fontFamily() : null;
+        boolean monospace = families instanceof List<?> named && named.size() == 1 && "monospace".equals(named.get(0));
+        float pixels = monospace ? FontSizeValue.monospace(keyword) : keyword;
+        if (pixels == (inherited ? around : (Float) size.value())) return slots;
+        List<StyleSlot<?>> out = new ArrayList<>(slots);
+        if (size != null) out.remove(size);
+        out.add(size == null || size.unset()
+                ? StyleSlot.of(StylePropertyRegistry.FONT_SIZE, StyleOrigin.DEFAULT, 0, 0, pixels)
+                : sized(size, pixels));
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> StyleSlot<T> sized(StyleSlot<T> place, Float pixels) {
+        return place.withValue((T) pixels);
+    }
+
+    /** The cascade's winner for {@code property}: of {@code slots}, or what Java or an inline style set over them. */
+    @Nullable
+    private static <T> StyleSlot<?> winning(ElementStyle style, List<StyleSlot<?>> slots, StyleProperty<T> property) {
+        StyleSlot<T> set = style.computeCandidateSlot(property, true);
+        if (set != null && set.origin().compareTo(StyleOrigin.INLINE) >= 0) return set;
+        StyleSlot<?> best = null;
+        for (int i = 0; i < slots.size(); i++) {
+            StyleSlot<?> slot = slots.get(i);
+            if (slot.property() == property && (best == null || compare(slot, best) >= 0)) best = slot;
+        }
+        return best;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> int compare(StyleSlot<T> one, StyleSlot<?> other) {
+        return one.compareTo((StyleSlot<T>) other);
     }
 
     /**
@@ -1627,6 +1706,8 @@ public final class StyleEngine {
                     && (!each.fontRelative() || each.fontBits() == fontBits)
                     && (each.fontUnits() == 0 || each.fontUnits() == FontUnits.of(element))
                     && (each.parentUnits() == 0 || each.parentUnits() == FontUnits.of(element.inheritsFrom()))
+                    && (each.fromFont() == null || Float.floatToIntBits(each.ratio())
+                    == Float.floatToIntBits(FontUnits.ratio(element, each.fromFont().metric())))
                     && (each.ownLine() == 0 || each.ownLine() == Float.floatToIntBits(lineOf(element, fontSize)))
                     && (each.parentLine() == 0 || each.parentLine() == Float.floatToIntBits(parentLineOf(element)))
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
@@ -1734,6 +1815,8 @@ public final class StyleEngine {
         long fontUnits = 0L, parentUnits = 0L;
         int ownLine = 0, parentLine = 0;
         WritingFlow flow = null;
+        FontSizeAdjust fromFont = null;
+        float ratio = 0f;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1776,6 +1859,14 @@ public final class StyleEngine {
                         value = viewport.at(viewportWidth, viewportHeight, rem);
                     }
                 }
+                if (value != null && value.compute() instanceof FontSizeAdjust adjust && adjust.fromFont()) {
+                    fontUnitsUsed = true;
+                    fromFont = adjust;
+                    ratio = FontUnits.ratio(element, adjust.metric());
+                    // With no font to measure, the keyword stays
+                    slots.add(measured(each.slot(), Float.isNaN(ratio) ? adjust : adjust.measured(ratio)));
+                    continue;
+                }
                 fontRelative |= isFontRelative(value);
                 boolean glyphs = isFontRelative(value) && FontUnits.ofGlyphs(value.rawValue);
                 boolean lines = isFontRelative(value) && FontUnits.ofLines(value.rawValue);
@@ -1799,7 +1890,7 @@ public final class StyleEngine {
                         }
                         line = height / (sizing ? inheritedSize(element) : fontSize);
                     }
-                    value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units, line));
+                    value = each.slot().property().valueParser.parse(CssMath.fold(FontUnits.inEm(value.rawValue, units, line)));
                 }
                 float against = fontSize;
                 // A `font-*` property is of the size around the element, not of its own, as `font-size` is
@@ -1846,7 +1937,7 @@ public final class StyleEngine {
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
                 inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits,
-                ownLine, parentLine, flow);
+                ownLine, parentLine, flow, fromFont, ratio);
     }
 
     /**
@@ -1937,6 +2028,11 @@ public final class StyleEngine {
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
     @Nullable
+    @SuppressWarnings("unchecked")
+    private static <T> StyleSlot<T> measured(StyleSlot<T> place, FontSizeAdjust adjust) {
+        return place.withValue((T) adjust);
+    }
+
     private static boolean ofFontAround(StyleProperty<?> property) {
         return property.name.startsWith("font-");
     }
@@ -2727,7 +2823,10 @@ public final class StyleEngine {
                 Matched matched = matched(rule, declared.get(i), sheet, context, specificity, proximity,
                         orderOf(rule, sheetIndex, i));
                 if (matched == null) continue;
-                if (declared.get(i).logical()) matched = new Matched(matched.slot(), matched.value(), true);
+                float keyword = declared.get(i).value() instanceof FontSizeValue written ? written.keyword() : Float.NaN;
+                if (declared.get(i).logical() || !Float.isNaN(keyword)) {
+                    matched = new Matched(matched.slot(), matched.value(), declared.get(i).logical(), keyword);
+                }
                 declarations.add(matched);
                 allReady &= matched.value() == null && !matched.logical();
             }
@@ -2850,7 +2949,9 @@ public final class StyleEngine {
             }
             if (value instanceof DeferredValue || value instanceof ViewportValue || isFontRelative(value)
                     || value instanceof FontWeightValue weight && weight.isRelative()
-                    || value instanceof CurrentColorValue) {
+                    || value instanceof CurrentColorValue
+                    || declaration.property() == StylePropertyRegistry.FONT_SIZE_ADJUST
+                    && value.compute() instanceof FontSizeAdjust adjust && adjust.fromFont()) {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
             }

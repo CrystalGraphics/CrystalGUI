@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.FontUnits;
 import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.layout.WritingFlow;
@@ -120,7 +121,8 @@ public final class DeclarationParser {
 
         if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
         // Math that comes to one unit is that literal to everything that reads it
-        value = PropertyAliases.value(name, CssMath.fold(value));
+        // Math in `ex`, `ch` or `lh` is worked out once the element's font is known, not at their fallbacks here
+        value = PropertyAliases.value(name, FontUnits.measured(value) ? value : CssMath.fold(value));
         CssWide keyword = CssWide.of(value);
         // On `color` itself, the current colour is the parent's
         if (keyword == null && name.equals("color") && value.equalsIgnoreCase("currentcolor")) keyword = CssWide.INHERIT;
@@ -267,6 +269,8 @@ public final class DeclarationParser {
     private static final int[] FLOORS = {0, 1};
 
     private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
+
+    private static final Pattern STEPS = Pattern.compile("(?<=steps\\()(?:-\\d+|0)(?=[,)])");
 
     /** Math a range is held for: {@link #MATH}, and {@code sign()}. */
     private static final Pattern COMPUTES = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp|sign)\\(");
@@ -433,6 +437,10 @@ public final class DeclarationParser {
             computed = property.valueParser.parse(clamped(property, pixels, CssMath.fold(pixels))).compute();
             // `steps()` that jumps at neither end takes at least 2
             if (computed == null) computed = property.valueParser.parse(atLeast(pixels, 2)).compute();
+        }
+        // `em` math arrives folded, so a step count below its floor is only a number by now
+        for (int floor = 1; computed == null && floor <= 2; floor++) {
+            computed = property.valueParser.parse(STEPS.matcher(pixels).replaceAll(String.valueOf(floor))).compute();
         }
         return computed;
     }
