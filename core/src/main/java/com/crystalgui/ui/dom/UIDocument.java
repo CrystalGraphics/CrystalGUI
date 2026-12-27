@@ -1065,6 +1065,7 @@ public final class UIDocument extends UIElement {
     }
 
     void fireStructureChanged(@Nullable UIElement where) {
+        styles.structureChanged();
         for (StructureListener listener : structureListeners) listener.structureChanged(where);
     }
 

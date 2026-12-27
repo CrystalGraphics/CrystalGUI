@@ -880,6 +880,10 @@ public final class ElementStyle {
     @Nullable
     private ComputedStyle computedCacheParent;
     private float computedCacheZoomBase;
+    /** The engine, and its {@link StyleEngine#computedRevision()}, that {@link #computedCache} was last checked at. */
+    @Nullable
+    private StyleEngine checkedBy;
+    private long checkedAt;
 
     /**
      * The cascade's answer as an immutable value — see {@link ComputedStyle}. Cached until this store
@@ -903,6 +907,10 @@ public final class ElementStyle {
     }
 
     public ComputedStyle computed() {
+        // Read hundreds of times a frame for each element, and checking climbs to the root: once a change is enough
+        StyleEngine engine = host.styleEngine();
+        long revision = engine == null ? 0L : engine.computedRevision();
+        if (engine != null && computedCache != null && checkedBy == engine && checkedAt == revision) return computedCache;
         var parent = host.inheritsFrom();
         ComputedStyle parentNow = parent == null ? null : parent.getStyle().computed();
         float zoomBase = zoomBase(parentNow);
@@ -918,6 +926,8 @@ public final class ElementStyle {
             }
             computedCacheParent = parentNow;
         }
+        checkedBy = engine;
+        checkedAt = revision;
         return computedCache;
     }
 }

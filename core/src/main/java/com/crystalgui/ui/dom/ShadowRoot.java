@@ -102,6 +102,7 @@ public final class ShadowRoot extends UINode {
 
     void markSlotsDirty() {
         slotsDirty = true;
+        inheritanceMoved();
         UIDocument doc = document;
         if (doc != null) doc.slotsDirty(this);
     }
@@ -130,6 +131,7 @@ public final class ShadowRoot extends UINode {
             }
             boolean moved = child.assignedSlot != target;
             child.assignedSlot = target;
+            if (moved) inheritanceMoved();
             if (moved && document != null && !child.frozen) {
                 // It inherits from its slot, and ::slotted() rules get to it through that
                 document.styles().markUnresolved(child);

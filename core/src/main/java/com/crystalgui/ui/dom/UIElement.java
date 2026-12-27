@@ -496,6 +496,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             newParent.children.add(at, this);
             newParent.childMoved(this, at, true);
             parent = newParent;
+            inheritanceMoved();
             UIDocument newDocument = newParent.document();
             if (oldDocument != newDocument) {
                 if (oldDocument != null) detachedKeepingParent();

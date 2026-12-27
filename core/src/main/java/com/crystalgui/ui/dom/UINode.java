@@ -512,6 +512,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             children.add(at, child);
             childMoved(child, at, true);
             child.parent = this;
+            inheritanceMoved();
             child.attachedTo(this);
             slotsChanged(this);
             structureChanged();
@@ -548,6 +549,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             childMoved(child, at, false);
             child.ambient = false;
             child.parent = null;
+            inheritanceMoved();
             child.detached();
             slotsChanged(this);
             structureChanged();
@@ -1011,6 +1013,12 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
     /** Says the composed structure moved — what the box tree listens for. */
     public final void markStructureChanged() {
         structureChanged();
+    }
+
+    /** Some node has another composed parent as of now, before {@link #structureChanged} tells everyone else. */
+    final void inheritanceMoved() {
+        UIDocument doc = document;
+        if (doc != null) doc.styles().structureChanged();
     }
 
     /** Tells the document's box tree that the composed structure moved. */

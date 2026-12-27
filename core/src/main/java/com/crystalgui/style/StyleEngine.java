@@ -131,6 +131,7 @@ public final class StyleEngine {
     public void setZoom(float device, float page) {
         if (!(device > 0f) || !(page > 0f)) throw new IllegalArgumentException("zoom must be positive: " + device + ", " + page);
         if (device == deviceScale && page == pageZoom) return;
+        computedRevision++;
         deviceScale = device;
         pageZoom = page;
         // Every computed style moves with its base, though no candidate did: each restyles and relays out
@@ -152,8 +153,25 @@ public final class StyleEngine {
         return deviceScale * pageZoom;
     }
 
+    /** @see #computedRevision() */
+    private long computedRevision;
+
+    /**
+     * Goes up with anything that can change some element's {@link ElementStyle#computed()}: a style, the zoom, or who
+     * inherits from whom. An element that checked its answer at this revision has no need to ask its ancestors again.
+     */
+    long computedRevision() {
+        return computedRevision;
+    }
+
+    /** The composed tree moved, so an element may inherit from another. */
+    public void structureChanged() {
+        computedRevision++;
+    }
+
     /** {@code element} dropped its frozen answer. */
     public void computedChanged(Styleable element) {
+        computedRevision++;
         if (computedDropped.add(element)) {
             CgTrace.add(UiTrace.FRAME, "style-computed-dropped", 1);
             // BLAMED: at rest this should be empty, and only the caller can say why it is not.

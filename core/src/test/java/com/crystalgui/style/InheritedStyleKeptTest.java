@@ -9,7 +9,9 @@ import org.junit.Test;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UISlot;
 
 /**
  * A parent's restyle reaches its children only through what they inherit. When nothing inherited moved, a child
@@ -63,5 +65,51 @@ public class InheritedStyleKeptTest extends UiDocumentTestBase {
 
         assertNotSame(was, child.computedStyle());
         assertEquals(0xFF123456, (int) child.computedStyle().get(StylePropertyRegistry.COLOR));
+    }
+
+    /** What an element inherits is right the moment anything above it changes, read before any style pass. */
+    @Test
+    public void anInheritedValueIsNeverStale() {
+        UIElement red = colored(0xFFFF0000), blue = colored(0xFF0000FF), middle = new UIElement(), leaf = new UIElement();
+        document.append(red);
+        document.append(blue);
+        red.append(middle);
+        middle.append(leaf);
+        for (int i = 0; i < 2; i++) frame();
+        assertEquals(0xFFFF0000, colorOf(leaf));
+
+        StyleGroup.inlinePipeline(red.getStyle().getGeneralGroup(), g -> g.color(0xFF00FF00));
+        assertEquals("a style two levels up", 0xFF00FF00, colorOf(leaf));
+
+        middle.moveTo(blue, 0);
+        assertEquals("another parent", 0xFF0000FF, colorOf(leaf));
+
+        blue.remove(middle);
+        red.append(middle);
+        assertEquals("out and in again", 0xFF00FF00, colorOf(leaf));
+
+        UIElement host = new UIElement();
+        ShadowRoot shadow = host.attachShadow();
+        UIElement inside = colored(0xFF123456);
+        inside.append(new UISlot());
+        shadow.append(inside);
+        document.append(host);
+        assertEquals(0xFF00FF00, colorOf(leaf));
+        middle.moveTo(host, 0);
+        assertEquals("through the slot it is given", 0xFF123456, colorOf(leaf));
+
+        float before = leaf.computedStyle().effectiveZoom();
+        document.styles().setZoom(1f, 2f);
+        assertEquals(before * 2f, leaf.computedStyle().effectiveZoom(), 0.001f);
+    }
+
+    private static UIElement colored(int argb) {
+        UIElement element = new UIElement();
+        StyleGroup.inlinePipeline(element.getStyle().getGeneralGroup(), g -> g.color(argb));
+        return element;
+    }
+
+    private static int colorOf(UIElement element) {
+        return element.computedStyle().get(StylePropertyRegistry.COLOR);
     }
 }
