@@ -42,7 +42,7 @@ public final class PictureCommands {
     }
 
     static void bindKeys(Keymap keymap) {
-        keymap.bind("0", FIT);
+        keymap.bind("F", FIT);
         keymap.bind("1", ACTUAL_SIZE);
         keymap.bind("=", ZOOM_IN);
         keymap.bind("-", ZOOM_OUT);
