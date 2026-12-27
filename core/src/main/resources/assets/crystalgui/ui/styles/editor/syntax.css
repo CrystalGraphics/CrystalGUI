@@ -246,6 +246,18 @@
     color: var(--syntax-value-function);
 }
 
+.syntax-text::highlight(value.important) {
+    color: var(--syntax-value-important);
+}
+
+.syntax-text::highlight(atrule) {
+    color: var(--syntax-at-rule);
+}
+
+.syntax-text::highlight(atrule.operator) {
+    color: var(--syntax-at-rule-operator);
+}
+
 .syntax-text::highlight(property.name) {
     color: var(--syntax-property-name);
 }

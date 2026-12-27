@@ -59,7 +59,8 @@ public class EveryShippedGrammarTest {
         assumeNativeAvailable();
         String source = "#card .label, slider::part(thumb), switch:checked { position: absolute; margin: -3.5px var(--gap);\n"
                 + "  --size: 74%; background: radial-gradient(circle, #1d6076, red) !important; content: \"hi\"; }\n"
-                + "@media screen and (min-width: 40em) { a[href=x] { top: 0; } }\n";
+                + "@media screen and (min-width: 40em) { a[href=x] { top: 0; } }\n"
+                + "@keyframes year { from { left: 0; } }\n";
         TreeSitterTokenizer tokenizer = Grammar.CSS.newTokenizer(null);
         try {
             List<SyntaxToken> tokens = tokenizer.tokenize(Rope.of(source), 0, source.length());
@@ -68,8 +69,9 @@ public class EveryShippedGrammarTest {
                     {"thumb", "selector.part"}, {"switch", "selector.tag"}, {"checked", "selector.pseudo"},
                     {"position", "property.name"}, {"absolute", "value"}, {"3.5", "value.number"}, {"px", "value.unit"}, {"--gap", "value.variable"},
                     {"--size", "property.name"}, {"74", "value.number"}, {"%", "value.unit"}, {"radial-gradient", "value.function"}, {"circle", "value"},
-                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "keyword"}, {"\"hi\"", "string"},
-                    {"@media", "keyword"}, {"screen", "value"}, {"min-width", "property.name"}, {"40", "value.number"}, {"em", "value.unit"},
+                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "value.important"}, {"\"hi\"", "string"},
+                    {"@media", "atrule"}, {"screen", "value"}, {"and", "atrule.operator"},
+                    {"@keyframes", "atrule"}, {"year", "value.variable"}, {"from", "atrule"}, {"min-width", "property.name"}, {"40", "value.number"}, {"em", "value.unit"},
                     {"href", "attribute"}, {"[", "punctuation.bracket"}, {"{", "punctuation.bracket"}, {";", "punctuation.delimiter"}};
             Set<String> ranges = new HashSet<>();
             for (SyntaxToken token : tokens) {

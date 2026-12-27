@@ -60,19 +60,18 @@
   (at_keyword)
   (to)
   (from)
-  (important)
-] @keyword
+] @atrule
 
 [
   "and"
   "or"
   "not"
   "only"
-] @keyword.operator
+] @atrule.operator
 
 (keyword_query) @value
 
-(keyframes_name) @selector
+(keyframes_name) @value.variable
 
 (namespace_name) @module
 
@@ -116,6 +115,8 @@
 ] @property.name
 
 (function_name) @value.function
+
+(important) @value.important
 
 (plain_value) @value
 

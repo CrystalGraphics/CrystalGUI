@@ -62,6 +62,9 @@ theme {
     --syntax-value-number: #098658;
     --syntax-value-unit: #098658;
     --syntax-value-function: #795E26;
+    --syntax-value-important: var(--syntax-keyword);
+    --syntax-at-rule: var(--syntax-keyword-control);
+    --syntax-at-rule-operator: var(--syntax-keyword);
 
     /* The gutter and guides */
     --editor-line-number: #9A9AA0;

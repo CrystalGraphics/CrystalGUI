@@ -174,8 +174,8 @@ a boolean is a keyword's, so a scheme sets its palette, then only what differs. 
 `function`, `string`, `number`, `comment`) cover every tokenizer — specialised names like
 `function.builtin` fall back to their general form.
 
-CSS has colours of its own, `--syntax-selector*`, `--syntax-property-name` and `--syntax-value*`, as nearly every word of
-it is coloured and a palette made for Java shouts there. `schemes/base.css` has GitHub's, light and dark, so a scheme
+CSS has colours of its own, `--syntax-selector*`, `--syntax-property-name`, `--syntax-value*` and `--syntax-at-rule*`, as nearly
+every word of it is coloured and a palette made for Java shouts there. `schemes/base.css` has GitHub's, light and dark, so a scheme
 that sets none of them gets those.
 
 ## 5. Process rules (the anti-rot half)
@@ -875,6 +875,8 @@ Islands Dark's own colours.
 | `--switcher-close-hover-fg` | `var(--fg-on-accent)` | base.css |
 | `--switcher-fg` | `var(--fg)` | base.css |
 | `--switcher-selected-ring` | `var(--fg)` | base.css |
+| `--syntax-at-rule` | `light-dark(#CF222E, #FF7B72)` | schemes/base.css |
+| `--syntax-at-rule-operator` | `var(--syntax-property-name)` | schemes/base.css |
 | `--syntax-attribute` | `#B3AE60` | islands-dark.css |
 | `--syntax-attribute-style` | `normal` | schemes/base.css |
 | `--syntax-boolean` | `var(--syntax-keyword)` | schemes/base.css |
@@ -942,6 +944,7 @@ Islands Dark's own colours.
 | `--syntax-value` | `var(--syntax-selector-mark)` | schemes/base.css |
 | `--syntax-value-color` | `light-dark(#0A3069, #A5D6FF)` | schemes/base.css |
 | `--syntax-value-function` | `light-dark(#6639BA, #D2A8FF)` | schemes/base.css |
+| `--syntax-value-important` | `var(--syntax-at-rule)` | schemes/base.css |
 | `--syntax-value-number` | `var(--syntax-property-name)` | schemes/base.css |
 | `--syntax-value-unit` | `var(--syntax-value)` | schemes/base.css |
 | `--syntax-value-variable` | `var(--syntax-value)` | schemes/base.css |
