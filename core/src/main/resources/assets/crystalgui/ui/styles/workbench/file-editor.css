@@ -115,12 +115,15 @@ canvasview.picture-canvas {
     }
 }
 
+.picture-canvas-picture {
+    border-color: transparent;
+}
+
 canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
 .picture-card .picture-canvas-picture {
-    /* The canvas sets this as it zooms, so a square stays as big on screen */
-    --picture-square: 8px;
-    background-image: repeating-conic-gradient(var(--picture-square-a) 0% 25%, var(--picture-square-b) 0% 50%);
-    background-size: calc(var(--picture-square) * 2) calc(var(--picture-square) * 2);
+    /* The squares behind it, whose size on screen is the same at any zoom. Its border colour is every other one */
+    background-color: var(--picture-square-b);
+    border-color: var(--picture-square-a);
 }
 
 .picture-card {

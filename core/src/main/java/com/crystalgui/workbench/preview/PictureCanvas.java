@@ -44,8 +44,6 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
     /** A picture smaller than this both ways starts enlarged to about it: IntelliJ's ZoomOptions. */
     private static final float SMALL = 128f;
     private static final float MARGIN = 8f;
-    /** A square of the transparency's, in the canvas's pixels at any zoom. */
-    private static final float SQUARE = 8f;
     private static final String ZOOM = "picture.zoom", X = "picture.x", Y = "picture.y",
             FITTED = "picture.fitted", SQUARES = "picture.transparency", LINES = "picture.grid";
 
@@ -75,7 +73,6 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
                 moved = true;
                 fitted = false;
             }
-            picture.setVariable("--picture-square", SQUARE / getZoom() + "px");
             picture.repaint();
         });
         ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(PictureCommands.MENU));
