@@ -119,6 +119,8 @@
         const v = e.getAttribute(side);
         if (v && !out[side]) out[side] = /%$/.test(v) ? v : parseFloat(v) + 'px';
       }
+      // Both attributes of a picture are also a ratio, which it keeps where its own size doesn't count
+      if (/^(IMG|CANVAS)$/.test(e.tagName) && /^auto \d/.test(c.aspectRatio)) out['aspect-ratio'] ||= c.aspectRatio;
       // The dir attribute is a direction no rule wrote
       if (e.hasAttribute('dir')) out.direction ||= c.direction;
       return out;
