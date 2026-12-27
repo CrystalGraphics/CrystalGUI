@@ -101,14 +101,15 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
     }
 
     /**
-     * {@code over} added to {@code under}, track by track: lengths, percentages and {@code fr}s are summed. Where the two
-     * lists don't blend throughout, {@code over} replaces.
+     * {@code over} added to {@code under}, track by track: lengths, percentages and {@code fr}s are summed, and a track of
+     * another kind than its pair is {@code over}'s. Lists of other lengths or shapes don't add, and {@code over} replaces.
      */
     public static GridTemplate add(GridTemplate under, GridTemplate over) {
-        if (under.subgrid != null || over.subgrid != null || !blendsThroughout(under, over)) return over;
+        if (under.subgrid != null || over.subgrid != null || under.components.size() != over.components.size()) return over;
         List<GridTemplateComponent> out = new ArrayList<>(over.components.size());
         for (int i = 0; i < over.components.size(); i++) {
             GridTemplateComponent a = under.components.get(i), b = over.components.get(i);
+            if (a.isSingle() != b.isSingle()) return over;
             if (a.isSingle()) {
                 out.add(GridTemplateComponent.single(sum(a.getSingle(), b.getSingle())));
                 continue;
@@ -118,7 +119,6 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
             List<TrackSizingFunction> tracks = new ArrayList<>(x.getTrackCount());
             for (int j = 0; j < x.getTrackCount(); j++) {
                 TrackSizingFunction one = x.getTracks().get(j), other = y.getTracks().get(j);
-                if (!blend(one, other)) return over;
                 tracks.add(sum(one, other));
             }
             out.add(repeated(y, tracks));
@@ -127,6 +127,7 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
     }
 
     private static TrackSizingFunction sum(TrackSizingFunction a, TrackSizingFunction b) {
+        if (a.getType() != b.getType()) return b;
         return switch (a.getType()) {
             case FIXED -> {
                 LengthPercentage v = LengthMix.plus(a.getLengthValue(), b.getLengthValue());
@@ -157,19 +158,6 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
                     if (!blend(x.getTracks().get(j), y.getTracks().get(j))) return false;
                 }
             }
-        }
-        return true;
-    }
-
-    /**
-     * Whether the line names agree and every track of one has something between it and its pair. Added or accumulated, two lists where one does
-     * not swap whole, rather than track by track.
-     */
-    public static boolean blendsThroughout(GridTemplate from, GridTemplate to) {
-        if (from.components.size() != to.components.size() || !from.names.equals(to.names)) return false;
-        for (int i = 0; i < from.components.size(); i++) {
-            GridTemplateComponent a = from.components.get(i), b = to.components.get(i);
-            if (a.isSingle() != b.isSingle() || a.isSingle() && !blend(a.getSingle(), b.getSingle())) return false;
         }
         return true;
     }
