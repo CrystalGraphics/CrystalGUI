@@ -44,9 +44,6 @@ css/css-box/parsing/padding-computed.html
   computes padding-right: 20%
   computes padding-top: calc(10% - 40px)
   computes padding-right: calc(10% + 40px)
-css/css-color/parsing/color-computed-lab.html
-  computes color: oklab(4 0 0.1/50%)
-  computes color: oklab(calc(0.5 * 3) calc(0.5 - 1) calc(1.5) / calc(-0.5 + 1))
 css/css-color/parsing/color-computed-powerless.html
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
