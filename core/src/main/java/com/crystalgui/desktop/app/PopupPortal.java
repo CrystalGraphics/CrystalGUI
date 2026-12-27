@@ -14,6 +14,7 @@ import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
+import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
@@ -36,6 +37,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  * }</pre>
  *
  * <ul>
+ *   <li>A popup's {@code backdrop-filter} is drawn here, under the picture: over the window it opened on.</li>
  *   <li>The portal draws the picture and takes no pointer itself; one small child per popup does, so the space between
  *       two popups stays the shell's. A press anywhere else in the shell closes the popups.</li>
  *   <li>Pointer events over a popup go to the application's document in its own pixels. Keys reach it through the
@@ -57,6 +59,9 @@ final class PopupPortal extends UIElement {
     private float units = 1f;
     /** One per popup shown, in the order of {@link PopupLayer#rectangles()}. */
     private final List<Slot> slots = new ArrayList<>();
+    /** One per popup with glass, under the picture. */
+    private final List<Pane> panes = new ArrayList<>();
+    private final Picture picture = new Picture();
 
     PopupPortal(AppDocument appDocument, PopupLayer layer) {
         super(NAME);
@@ -65,9 +70,12 @@ final class PopupPortal extends UIElement {
         layout(l -> l.width(0f).height(0f));
         setFocusPolicy(FocusPolicy.NONE);
         set(Attribute.HIT_TRANSPARENT, true);
+        picture.setHitTest(false);
+        picture.layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(0f).top(0f).widthPercent(100f).heightPercent(100f));
+        append(picture);
         layer.onChanged(() -> {
             UIDocument shell = document();
-            if (shell != null) shell.execute(this::repaint);
+            if (shell != null) shell.execute(picture::repaint);
         });
         onConnected(() -> document().scheduler().everyIfAbsent(this, place));
         whileConnected(() -> document().onMouseDown.subscribe((element, event) -> {
@@ -75,10 +83,39 @@ final class PopupPortal extends UIElement {
         }, true, false));
     }
 
-    /** What takes the pointer over one popup. */
-    private final class Slot extends UIElement implements CursorSource {
+    /** Over one popup, in the portal's own pixels. */
+    private static class Over extends UIElement {
         private float left = Float.NaN, top, width, height;
 
+        void place(float x, float y, float w, float h) {
+            if (x == left && y == top && w == width && h == height) return;
+            left = x;
+            top = y;
+            width = w;
+            height = h;
+            layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(x).top(y).width(w).height(h));
+        }
+    }
+
+    /** The glass under one popup. */
+    private static final class Pane extends Over {
+        @Nullable
+        private PopupLayer.Glass shown;
+
+        Pane() {
+            setHitTest(false);
+        }
+
+        void show(PopupLayer.Glass glass, float units) {
+            if (glass.equals(shown)) return;
+            shown = glass;
+            StyleGroup.inlinePipeline(getStyle().getGeneralGroup(),
+                    g -> g.backdropFilter(glass.filter()).borderRadius(glass.radius() / units).opacity(glass.opacity()));
+        }
+    }
+
+    /** What takes the pointer over one popup. */
+    private final class Slot extends Over implements CursorSource {
         Slot() {
             // A press here is a press in the application: the shell must not clear the focus its window holds.
             setFocusPolicy(FocusPolicy.NONE);
@@ -110,15 +147,6 @@ final class PopupPortal extends UIElement {
         public CgCursorService.Image cursorImageAt(float x, float y) {
             return appDocument.cursorImage();
         }
-
-        void place(float x, float y, float w, float h) {
-            if (x == left && y == top && w == width && h == height) return;
-            left = x;
-            top = y;
-            width = w;
-            height = h;
-            layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(x).top(y).width(w).height(h));
-        }
     }
 
     /** Whether a press on {@code target} is on these popups, or on a window of the application they belong to. */
@@ -145,6 +173,7 @@ final class PopupPortal extends UIElement {
         if (occupied == null || windowBox == null || shell == null) {
             setPlace(left, top, 0f, 0f);
             slotsFor(new float[0][]);
+            panesFor(List.of());
             return;
         }
         float scale = shell.styles().layoutZoom();
@@ -156,8 +185,9 @@ final class PopupPortal extends UIElement {
         setPlace(windowBox.worldX() / scale + originX, windowBox.worldY() / scale + originY, occupied[2] / units - originX,
                 occupied[3] / units - originY);
         slotsFor(layer.rectangles());
+        panesFor(layer.glass());
         // The application draws its picture after it says it changed, and this one's drawing is kept: looked at again
-        if (!paintedIs(layer.picture())) repaint();
+        if (!paintedIs(layer.picture())) picture.repaint();
     }
 
     /** What the last paint drew of the popups: their picture, null for none, and where its corner and edges were. */
@@ -195,6 +225,21 @@ final class PopupPortal extends UIElement {
         layout(l -> l.left(x).top(y).width(w).height(h));
     }
 
+    private void panesFor(List<PopupLayer.Glass> glass) {
+        while (panes.size() > glass.size()) remove(panes.remove(panes.size() - 1));
+        while (panes.size() < glass.size()) {
+            Pane pane = new Pane();
+            insertAt(panes.size(), pane);
+            panes.add(pane);
+        }
+        for (int i = 0; i < glass.size(); i++) {
+            PopupLayer.Glass each = glass.get(i);
+            panes.get(i).place(each.x0() / units - originX, each.y0() / units - originY, (each.x1() - each.x0()) / units,
+                    (each.y1() - each.y0()) / units);
+            panes.get(i).show(each, units);
+        }
+    }
+
     /** One slot per popup, over it, in the portal's own pixels. */
     private void slotsFor(float[][] rects) {
         while (slots.size() > rects.length) remove(slots.remove(slots.size() - 1));
@@ -209,19 +254,22 @@ final class PopupPortal extends UIElement {
         }
     }
 
-    @Override
-    public void paintContent(CgUiPaintContext ctx, Box box) {
-        Surface picture = width > 0f ? layer.picture() : null;
-        painted = picture;
-        if (picture == null) return;
-        paintedLeft = picture.pictureLeft();
-        paintedTop = picture.pictureTop();
-        paintedWidth = picture.pictureDeviceWidth();
-        paintedHeight = picture.pictureDeviceHeight();
-        // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
-        float s = units * appDocument.scale();   // the shell's scale
-        picture.drawPicture(ctx, picture.pictureLeft() / s - originX, picture.pictureTop() / s - originY,
-                picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
+    /** What the application drew, between the glass and what takes the pointer. */
+    private final class Picture extends UIElement {
+        @Override
+        public void paintContent(CgUiPaintContext ctx, Box box) {
+            Surface drawn = PopupPortal.this.width > 0f ? layer.picture() : null;
+            painted = drawn;
+            if (drawn == null) return;
+            paintedLeft = drawn.pictureLeft();
+            paintedTop = drawn.pictureTop();
+            paintedWidth = drawn.pictureDeviceWidth();
+            paintedHeight = drawn.pictureDeviceHeight();
+            // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
+            float s = units * appDocument.scale();   // the shell's scale
+            drawn.drawPicture(ctx, drawn.pictureLeft() / s - originX, drawn.pictureTop() / s - originY,
+                    drawn.pictureDeviceWidth() / s, drawn.pictureDeviceHeight() / s);
+        }
     }
 
     private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {

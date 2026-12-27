@@ -5,6 +5,7 @@ import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.application.ApplicationKind;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -100,6 +101,31 @@ public class PopupLayerTest {
             assertNull("frame " + i, applicationDocument.styles().animations().promoted(popover));
         }
         assertEquals(1f, popover.box().opacity(), 0.001f);
+    }
+
+    /** Nothing of the window is in the popups' picture, so the shell draws their glass over the window itself. */
+    @Test
+    public void aPopupsGlassIsTheShellsToDraw() {
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(".glass { backdrop-filter: blur(8px); border-radius: 6px; opacity: 0.5; }"));
+        popup(20f, 10f, 50f, 30f);
+        UIElement glazed = popup(100f, 60f, 40f, 20f);
+        glazed.addClass("glass");
+        applicationDocument.update(400, 300);
+        applicationDocument.update(400, 300);
+        layer.committed();
+        assertEquals("only the one that has some", 1, layer.glass().size());
+        PopupLayer.Glass glass = layer.glass().get(0);
+        assertEquals(100f, glass.x0(), 0.5f);
+        assertEquals(80f, glass.y1(), 0.5f);
+        assertEquals(6f, glass.radius(), 0.01f);
+        assertEquals("it fades with its popup", 0.5f, glass.opacity(), 0.01f);
+        assertTrue("so the popup leaves it out", glazed.isBackdropBehind());
+
+        glazed.removeClass("glass");
+        applicationDocument.update(400, 300);
+        layer.committed();
+        assertTrue(layer.glass().isEmpty());
+        assertFalse(glazed.isBackdropBehind());
     }
 
     @Test

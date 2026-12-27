@@ -6,7 +6,11 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgui.render.Surface;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -39,11 +43,21 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     private volatile float[] occupied;
     /** One {x0, y0, x1, y1} per popup, in the same pixels as {@link #occupied}; empty when none. */
     private volatile float[][] shapes = NONE;
+    private volatile List<Glass> glass = List.of();
+    /** The popups whose glass the shell draws. */
+    private final List<UIElement> glazed = new ArrayList<>();
     private long seenRevision = -1L;
     @Nullable
     private volatile Runnable changed;
 
     private static final float[][] NONE = new float[0][];
+
+    /**
+     * A popup's {@code backdrop-filter}, for the shell to draw under it: this picture holds nothing of what is behind a
+     * popup. In the document's logical pixels, with the popup's opacity as it fades. One radius does for all its corners.
+     */
+    record Glass(float x0, float y0, float x1, float y1, CgBackdropFilter filter, float radius, float opacity) {
+    }
 
     public PopupLayer() {
         super(UIDocument.TOP_LAYER);
@@ -71,6 +85,11 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
         return shapes;
     }
 
+    /** The glass under each popup that has some, in the order they are drawn. */
+    List<Glass> glass() {
+        return glass;
+    }
+
     /** What runs, on the application's thread, when the popups or their picture changed. */
     public void onChanged(@Nullable Runnable then) {
         this.changed = then;
@@ -91,7 +110,10 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
         float[][] shapesBefore = shapes;
         occupied = now;
         shapes = rects;
-        if (revision == seenRevision && sameBounds(before, now) && Arrays.deepEquals(shapesBefore, rects)) return;
+        List<Glass> glassBefore = glass;
+        glass = shown ? glassOf(box, drawn) : glassOf(null, NONE);
+        if (revision == seenRevision && sameBounds(before, now) && Arrays.deepEquals(shapesBefore, rects)
+                && glassBefore.equals(glass)) return;
         seenRevision = revision;
         Runnable then = changed;
         if (then != null) then.run();
@@ -113,6 +135,30 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
             out.add(new float[] {x, y, x + each.width() * own, y + each.height() * own});
         }
         return out.toArray(new float[0][]);
+    }
+
+    private List<Glass> glassOf(@Nullable Box layer, float[][] drawn) {
+        List<Glass> out = List.of();
+        List<UIElement> now = List.of();
+        for (int i = 0; i < drawn.length; i++) {
+            Box each = layer.children().get(i);
+            ComputedStyle style = each.node().computedStyle();
+            CgBackdropFilter filter = style.get(StylePropertyRegistry.BACKDROP_FILTER);
+            if (filter == CgBackdropFilter.NONE) continue;
+            if (now.isEmpty()) {
+                out = new ArrayList<>();
+                now = new ArrayList<>();
+            }
+            float[] r = drawn[i];
+            float radius = style.get(BorderRadiusProperties.TOP_LEFT_X).resolve(each.width()) * each.zoom() / layer.zoom();
+            out.add(new Glass(r[0], r[1], r[2], r[3], filter, radius, each.opacity()));
+            now.add(each.node());
+        }
+        for (UIElement was : glazed) if (!now.contains(was)) was.setBackdropBehind(false);
+        for (UIElement each : now) each.setBackdropBehind(true);
+        glazed.clear();
+        glazed.addAll(now);
+        return out;
     }
 
     private static float[] union(float[][] rects) {
