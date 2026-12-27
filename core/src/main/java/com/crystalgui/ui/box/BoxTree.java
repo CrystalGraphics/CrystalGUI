@@ -1250,6 +1250,8 @@ public final class BoxTree {
             box.appliedHosted = hosted;
             // The whole style is written again as on the screen, and turned below
             box.bridge.turned(null);
+            box.bridge.gridAxes(TurnedLayout.swapsGrid(box, computed),
+                    box.naturalHost != null && box.naturalHost.bridge.swapsGrid());
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
             // A picture is a replaced element, which a container on the web's layout doesn't stretch
             Box host = box.host();

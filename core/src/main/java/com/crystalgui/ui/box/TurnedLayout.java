@@ -70,6 +70,17 @@ final class TurnedLayout {
         return mode.isVertical() ? mode : null;
     }
 
+    /**
+     * Whether {@code box} is a vertical subgrid of a horizontal grid: it is laid out on the screen's axes, to share its
+     * container's tracks, so its rows are the engine's columns.
+     */
+    static boolean swapsGrid(Box box, ComputedStyle computed) {
+        return computed.get(LayoutProperties.WRITING_MODE).isVertical()
+                && (box.naturalHost == null || box.naturalHost.writing == null)
+                && (computed.get(LayoutProperties.GRID_TEMPLATE_ROWS).subgrid() != null
+                || computed.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).subgrid() != null);
+    }
+
     private static boolean isTable(TableDisplay role) {
         return role == TableDisplay.TABLE || role == TableDisplay.INLINE_TABLE;
     }
@@ -291,7 +302,7 @@ final class TurnedLayout {
         return TaffySize.of(size.height, size.width);
     }
 
-    private static boolean rightToLeft(WritingMode mode) {
+    static boolean rightToLeft(WritingMode mode) {
         return mode == WritingMode.VERTICAL_RL || mode == WritingMode.SIDEWAYS_RL;
     }
 
