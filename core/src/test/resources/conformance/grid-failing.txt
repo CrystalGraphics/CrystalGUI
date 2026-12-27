@@ -34,5 +34,3 @@ css/css-grid/subgrid/subgrid-baseline-008.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-009.html
   every element is where Chrome puts it
-css/css-grid/subgrid/subgrid-paint-containment-change-crash.html
-  every element is where Chrome puts it
