@@ -45,6 +45,19 @@ public class UnderlineTest extends UiDocumentTestBase {
         assertEquals(0xFFFF0000, underline(text).argbColor());
     }
 
+    /** Alignment moves a line's words after they are laid out, and what is drawn on them goes along. */
+    @Test
+    public void theLineIsUnderItsWordsWhereverTheyAreAligned() {
+        document.styles().addStylesheet(StyleSheet.parse("text { width: 300px; font-size: 20px; text-align: right;"
+                + " text-decoration-line: underline; }"));
+        UIText text = new UIText("aligned");
+        document.append(text);
+        frame();
+        CgBakedGlyphs baked = baked(text, 300f);
+        assertTrue("the words are at the right: " + baked.penX()[0], baked.penX()[0] > 100f);
+        assertEquals(baked.penX()[0], baked.decorations()[0].x0(), 0.01f);
+    }
+
     /** Each style is the same line made of other rectangles, and a change of style lays the text out again. */
     @Test
     public void theStylesDrawTheLineInPieces() {
@@ -82,15 +95,20 @@ public class UnderlineTest extends UiDocumentTestBase {
             top = Math.min(top, piece.y());
             bottom = Math.max(bottom, piece.y());
         }
-        assertEquals(solid.y(), top, 0.2f);
-        assertEquals(solid.y() + 5f, bottom, 0.2f);
+        // Blink's for 2px: 3.5px under the line's top, its curve's control points 7.5px either way, which it reaches 0.289 of
+        assertEquals(solid.y() - 1f + 3.5f - 2.17f, top, 0.05f);
+        assertEquals(solid.y() - 1f + 3.5f + 2.17f, bottom, 0.05f);
     }
 
     private static CgBakedGlyphs baked(UIText text) {
+        return baked(text, 0f);
+    }
+
+    private static CgBakedGlyphs baked(UIText text, float width) {
         try {
             Method shaped = UIText.class.getDeclaredMethod("ensureShaped");
             shaped.setAccessible(true);
-            return ((CgShapedParagraph) shaped.invoke(text)).layout(0f, 0f).baked();
+            return ((CgShapedParagraph) shaped.invoke(text)).layout(width, 0f).baked();
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }

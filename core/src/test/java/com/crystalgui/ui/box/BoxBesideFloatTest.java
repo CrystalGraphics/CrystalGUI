@@ -119,4 +119,29 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
         assertEquals(200f, shrunk.box().width(), 0.5f);
         assertEquals(0f, item.box().y(), 0.5f);
     }
+
+    /** A float in a paragraph's own line hangs out of it: what follows the paragraph starts beside it. */
+    @Test
+    public void aFloatInALineBelongsToTheFormattingContext() {
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse(".page { display: flow-root; width: 300px; line-height: 20px; font-size: 10px; } "
+                + ".float { float: left; width: 50px; height: 70px; } .block { display: block; } .item { display: inline-block; width: 20px; height: 10px; }"));
+        UIElement page = new UIElement(), first = new UIElement(), second = new UIElement(), after = new UIElement(), floated = new UIElement();
+        page.addClass("page");
+        first.addClass("block");
+        second.addClass("block");
+        floated.addClass("float");
+        first.append(floated);
+        first.append(new UIText("one"));
+        after.addClass("item");
+        second.append(after);
+        page.append(first);
+        page.append(second);
+        document.append(page);
+        document.update(W, H);
+        assertEquals("as tall as its line", 20f, first.box().height(), 0.5f);
+        assertEquals(20f, second.box().y(), 0.5f);
+        assertEquals("beside the float", 50f, after.box().x(), 0.5f);
+        assertEquals("which the page holds", 70f, page.box().height(), 0.5f);
+    }
 }

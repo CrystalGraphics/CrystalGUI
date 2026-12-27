@@ -13,6 +13,7 @@ import com.crystalgui.ui.service.SelectableText;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
+import com.crystalgraphics.api.text.CgDecorationLook;
 import com.crystalgraphics.api.text.CgDecorationRules;
 import com.crystalgui.style.property.visual.text.CjkValues;
 import com.crystalgui.style.property.visual.text.TextEmphasis;
@@ -431,9 +432,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             int start = Math.min(length, span.start() + shift), end = Math.min(length, span.end() + shift);
             if (start >= end) continue;
             if (start > covered) out.add(plain(at + covered, at + start, fonts, color, palette));
-            out.add(new CgStyleSpan(at + start, at + end, span.weight(), span.italic(), span.oblique(), span.decorations(),
-                    span.argbColor() == 0 ? color : span.argbColor(), span.fontFeatures(), span.baselineShift(),
-                    span.decorationArgb(), fonts, null, 0f, 0f, palette));
+            out.add(span.toBuilder().start(at + start).end(at + end).argbColor(span.argbColor() == 0 ? color : span.argbColor())
+                    .family(fonts).palette(palette).decorationLook(decorationLook()).build());
             covered = end;
         }
         if (covered < length) out.add(plain(at + covered, at + length, fonts, color, palette));
@@ -443,9 +443,14 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** A span in this element's own style: what no highlight covers, its end spaces among them. */
     private CgStyleSpan plain(int start, int end, CgFontFamilyGroup fonts, int color, CgFontPalette palette) {
         FontStyle style = getStyle().getGeneralGroup().fontStyle();
-        return new CgStyleSpan(start, end, drawnWeight().value(), style.italic(), style.angle(),
-                toCgDecorations(ownDecorations()), color, null, 0f, ownDecorationColor(), fonts, null, 0f, 0f,
-                palette);
+        return CgStyleSpan.builder().start(start).end(end).weight(drawnWeight().value()).italic(style.italic()).oblique(style.angle())
+                .decorations(toCgDecorations(ownDecorations())).argbColor(color).decorationArgb(ownDecorationColor())
+                .family(fonts).palette(palette).decorationLook(decorationLook()).build();
+    }
+
+    /** How this text's lines are drawn, which the others in its paragraph can draw another way. */
+    private CgDecorationLook decorationLook() {
+        return new CgDecorationLook(decorationStyle(), ownDecorationThickness(), underlineAt(), decorationRules());
     }
 
     @Override

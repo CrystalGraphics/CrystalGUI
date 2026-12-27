@@ -97,6 +97,9 @@ final class InlineLayout {
         private boolean wraps = true, cuts;
         /** The floats of earlier blocks that reach into the run, as taffy gives them, in device pixels. */
         private float[] around = NO_FLOATS;
+        /** Whether its own floats are the formatting context's, which goes on past it, and where they were last put. */
+        private boolean shares;
+        private float[] placed = NO_FLOATS;
         private String text = "";
         /** The text that draws the paragraph; null in a run of boxes alone, which has none to draw. */
         private InlineText lead;
@@ -467,6 +470,7 @@ final class InlineLayout {
             }
             if (runs == null) runs = new ArrayList<>();
             Run run = before != null && runs.size() < before.size() ? before.get(runs.size()) : make(taffy, box);
+            run.shares = false;
             run.items.clear();
             List<NodeId> positioned = new ArrayList<>();
             for (Box item : under.subList(i, end)) {
@@ -512,7 +516,19 @@ final class InlineLayout {
             }
 
             @Override
+            public boolean holdsFloats() {
+                for (Part part : run.parts) if (floated(part.box())) return true;
+                return false;
+            }
+
+            @Override
+            public float[] placedFloats() {
+                return run.placed;
+            }
+
+            @Override
             public void floats(float[] bands) {
+                run.shares = true;
                 if (Arrays.equals(run.around, bands)) return;
                 run.around = bands;
                 run.container.node.repaint();
@@ -531,6 +547,7 @@ final class InlineLayout {
                 // layout keeps 64ths of one, and so does ours on its values
                 float step = web(run) ? 64f : 1f;
                 float whole = (float) Math.ceil(flowed.width() * zoom * step) / step;
+                if (!flowed.floats().isEmpty()) run.placed = placed(run, flowed);
                 float inked = !Float.isNaN(width) && width > 1f ? Math.min(whole, width) : whole;
                 return new FloatSize(inked, flowed.height() * zoom);
             }
@@ -549,6 +566,19 @@ final class InlineLayout {
             }
         });
         return run;
+    }
+
+    /** Where {@code flowed}'s floats are, as {@link MeasureFunc#placedFloats} has them. */
+    private static float[] placed(Run run, Flowed flowed) {
+        float[] out = new float[flowed.floats().size() * 5];
+        int at = 0, next = 0;
+        for (Part part : run.parts) {
+            if (!floated(part.box())) continue;
+            float[] each = flowed.floats().get(next++);
+            for (int i = 0; i < 4; i++) out[at++] = each[i] * run.container.zoom;
+            out[at++] = part.box().node.computedStyle().get(LayoutProperties.FLOAT).physical(false) == TaffyFloat.RIGHT ? 1f : 0f;
+        }
+        return out;
     }
 
     /** The baseline of the last line of {@code run} laid {@code width} wide, from its top in CSS pixels; NaN with no line. */
@@ -674,7 +704,7 @@ final class InlineLayout {
         float wide = floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
                 : room > 0f ? Math.max(textWidth, besideRight(laid, floats, shape)) : textWidth + across;
         return new Flowed(laid, floats, shape, wide,
-                Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), bottom),
+                Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), run.shares ? 0f : bottom),
                 null);
     }
 
@@ -851,7 +881,7 @@ final class InlineLayout {
             float start = i == 0 ? before : 0f, end = i == spans.size() - 1 ? after : 0f;
             out.add(start == 0f && end == 0f && drop == 0f && decorated == 0f && scale == 1f && extent == null ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
                     span.oblique(), span.decorations(), span.argbColor(), span.fontFeatures(), span.baselineShift() + drop,
-                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale));
+                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale, span.decorationLook()));
         }
     }
 
