@@ -42,8 +42,6 @@ final class SvgPage implements Page {
             .m0 { margin: 0; }
             .m8 { margin: 8px; }
             .m20 { margin: 20px; }
-            /* A browser page starts at 16px Times, which the W3C pages are laid out in */
-            .stage svg { font-size: 16px; font-family: "Times New Roman"; }
             /* A standalone file's percentages are of the window */
             .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
@@ -57,6 +55,22 @@ final class SvgPage implements Page {
     /** The file {@code name} means in a page beside {@code beside}: from the suite's root where it starts with a slash. */
     private Path suiteFile(String name, Path beside) {
         return name.startsWith("/") ? root.resolve(name.substring(1)) : beside.resolve(name);
+    }
+
+    private static final Pattern ROOT = Pattern.compile("<svg\\b[^>]*>");
+
+    /**
+     * A browser page starts at 16px Times, which the W3C pages are laid out in. Given as attributes where the root has
+     * none: a rule would beat the drawing's own.
+     */
+    private static String pageFont(String source) {
+        Matcher tag = ROOT.matcher(source);
+        if (!tag.find()) return source;
+        String add = "";
+        if (!tag.group().matches("(?s).*\\sfont-size\\s*=.*")) add += " font-size=\"16\"";
+        if (!tag.group().matches("(?s).*\\sfont-family\\s*=.*")) add += " font-family=\"Times New Roman\"";
+        int at = tag.start() + "<svg".length();
+        return source.substring(0, at) + add + source.substring(at);
     }
 
     private String inline(String text, Path beside) throws IOException {
@@ -139,6 +153,7 @@ final class SvgPage implements Page {
                 source = SHORTHAND.matcher(source).replaceAll("$0, 'Times New Roman'");
                 // The suite's fonts are files outside the game, which a sheet may not name: given to it written out
                 source = inline(source, root.resolve(path).getParent());
+                source = pageFont(source);
                 SvgElement svg = SvgElement.parse(source);
                 if (svg == null) {
                     ok = false;
