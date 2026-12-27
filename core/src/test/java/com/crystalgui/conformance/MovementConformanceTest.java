@@ -1,6 +1,7 @@
 package com.crystalgui.conformance;
 
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.CssParsingUtil;
@@ -313,9 +314,14 @@ public class MovementConformanceTest {
             return wrong != null ? wrong : differs(edges(cut, 1000f), edges(wantedCut, 1000f));
         }
         String written = rounded(property.write(is)), wantedWritten = rounded(property.write(should));
-        // calc-size() carries a size keyword beside its calc, which working the calc out would drop
-        if (written.startsWith("calc-size(") || wantedWritten.startsWith("calc-size(")) return differs(written, wantedWritten);
         Box box = moved.box(), containing = box == null ? null : ((UIElement) moved.parent()).box();
+        // A browser reads `width` and `height` back as the size used, so a blend by calc-size() is compared by its box
+        boolean wide = property.name.equals("width");
+        if ((wide || property.name.equals("height")) && box != null && wanted.box() != null
+                && (is instanceof TaffyDimension a && CalcSize.is(a) || should instanceof TaffyDimension b && CalcSize.is(b))) {
+            return differs(rounded(String.valueOf(wide ? box.width() : box.height())),
+                    rounded(String.valueOf(wide ? wanted.box().width() : wanted.box().height())));
+        }
         if (property.name.equals("transform") && box != null) {
             return differs(matrix((Transform) is, box.width(), box.height()), matrix((Transform) should, box.width(), box.height()));
         }

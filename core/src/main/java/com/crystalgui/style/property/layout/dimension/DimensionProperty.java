@@ -27,20 +27,21 @@ public class DimensionProperty extends StyleProperty<TaffyDimension> {
     /**
      * A {@code calc-size()} against a length or another of its basis: both as {@code calc-size(basis, ...)}, their
      * calculations mixed, as CSS Values 5 interpolates them. So {@code 0px} to {@code calc-size(auto, size)} is
-     * {@code calc-size(auto, size * 0.5)} halfway, which layout resolves against the contents it measures.
+     * {@code calc-size(auto, size * 0.5)} halfway, which layout resolves against the contents it measures. The basis's
+     * own word is {@code calc-size(word, size)}, so {@code auto} to {@code calc-size(auto, size * 2)} mixes too.
      */
     @Nullable
     private static TaffyDimension mixSizes(TaffyDimension from, TaffyDimension to, float p) {
         CalcSize a = CalcSize.is(from) ? (CalcSize) from.getCalcExpression() : null;
         CalcSize b = CalcSize.is(to) ? (CalcSize) to.getCalcExpression() : null;
         if (a == null && b == null) return null;
-        if (a == null && !from.isLength() || b == null && !to.isLength()) return null;
         TaffyDimension basis = a != null ? a.basis() : b.basis();
+        if (a == null && !from.isLength() && !from.equals(basis) || b == null && !to.isLength() && !to.equals(basis)) return null;
         if (a != null && b != null && !a.basis().equals(b.basis())) return null;
-        CalcExpression fromSize = a != null ? a.expression() : constant(from.getValue());
-        CalcExpression toSize = b != null ? b.expression() : constant(to.getValue());
-        String fromText = a != null ? inner(a) : px(from.getValue());
-        String toText = b != null ? inner(b) : px(to.getValue());
+        CalcExpression fromSize = a != null ? a.expression() : plain(from);
+        CalcExpression toSize = b != null ? b.expression() : plain(to);
+        String fromText = a != null ? inner(a) : written(from);
+        String toText = b != null ? inner(b) : written(to);
         float q = 1f - p;
         String text = String.format(Locale.ROOT, "calc-size(%s, (%s) * %.5f + (%s) * %.5f)", basisText(a != null ? a : b), fromText, q,
                 toText, p);
@@ -48,8 +49,15 @@ public class DimensionProperty extends StyleProperty<TaffyDimension> {
                 size -> fromSize.resolve(size) * q + toSize.resolve(size) * p));
     }
 
-    private static CalcExpression constant(float pixels) {
+    /** A length, or the basis's word, as an expression of the basis size. */
+    private static CalcExpression plain(TaffyDimension end) {
+        if (!end.isLength()) return size -> size;
+        float pixels = end.getValue();
         return size -> pixels;
+    }
+
+    private static String written(TaffyDimension end) {
+        return end.isLength() ? px(end.getValue()) : "size";
     }
 
     /** What follows the basis in {@code calc-size(basis, ...)}. */

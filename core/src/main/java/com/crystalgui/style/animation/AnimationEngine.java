@@ -1391,7 +1391,6 @@ public final class AnimationEngine {
     }
 
     private static boolean keyword(TaffyDimension size) {
-        if (CalcSize.is(size)) return true;
         TaffyDimension.Type type = size.getType();
         return type == TaffyDimension.Type.AUTO || type == TaffyDimension.Type.MIN_CONTENT
                 || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT;
@@ -1403,10 +1402,9 @@ public final class AnimationEngine {
         if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT) return null;
         if (!(from instanceof TaffyDimension f) || !(to instanceof TaffyDimension t)) return null;
         boolean fromKeyword = keyword(f), toKeyword = keyword(t);
-        if (!fromKeyword && !toKeyword) return null;
-        // A calc-size() interpolates by itself; the words need `interpolate-size`
-        boolean words = fromKeyword && !CalcSize.is(f) || toKeyword && !CalcSize.is(t);
-        if (words && element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+        // A calc-size() blends as a calculation, which layout resolves: nothing is measured
+        if (!fromKeyword && !toKeyword || CalcSize.is(f) || CalcSize.is(t)) return null;
+        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
             return null;
         }
         if (!(fromKeyword || f.isLength()) || !(toKeyword || t.isLength())) return null;
@@ -1415,12 +1413,12 @@ public final class AnimationEngine {
     }
 
     private static boolean keywordAgainstNumber(Object from, Object to) {
+        // Whether a calc-size() blends with the other end is the interpolator's to say
         return from instanceof TaffyDimension f && to instanceof TaffyDimension t && f.getType() != t.getType()
-                && (!numeric(f) || !numeric(t));
+                && !CalcSize.is(f) && !CalcSize.is(t) && (!numeric(f) || !numeric(t));
     }
 
     private static boolean numeric(TaffyDimension size) {
-        if (CalcSize.is(size)) return false;
         return size.getType() == TaffyDimension.Type.LENGTH || size.getType() == TaffyDimension.Type.PERCENT
                 || size.getType().name().equals("CALC");
     }
