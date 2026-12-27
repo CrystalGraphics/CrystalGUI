@@ -9308,6 +9308,7 @@ com/crystalgui/html/element/HtmlElement
   method protected,static lower (Ljava/lang/String;)Ljava/lang/String;
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public attributesChanged ()V
+  method public backgroundTaken ()Z
   method public columnSpan ()I
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public hasAttribute (Ljava/lang/String;)Z
@@ -9319,6 +9320,7 @@ com/crystalgui/html/element/HtmlElement
   method public,final attribute (Ljava/lang/String;Ljava/lang/String;)V
   method public,final html ()Lcom/crystalgui/html/element/HtmlAttributes;
   method public,final onBackground (Ljava/lang/Runnable;)V
+  method public,final takeBackground (Z)V
 com/crystalgui/html/element/HtmlElementFactory
   access public,final
   extends java/lang/Object
@@ -9347,6 +9349,12 @@ com/crystalgui/html/element/HtmlTag
   extends java/lang/Object
   method public,abstract attributesChanged ()V
   method public,abstract html ()Lcom/crystalgui/html/element/HtmlAttributes;
+com/crystalgui/html/element/form/HtmlBar
+  access public,final
+  extends com/crystalgui/html/element/HtmlElement
+  method public <init> (Lcom/crystalgui/html/tree/HtmlNode;)V
+  method public attributesChanged ()V
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
 com/crystalgui/html/element/form/HtmlInput
   access public,final
   extends com/crystalgui/html/element/HtmlElement
@@ -9354,6 +9362,7 @@ com/crystalgui/html/element/form/HtmlInput
   method public attributesChanged ()V
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public press ()V
 com/crystalgui/html/element/media/HtmlImage
   access public,final
   extends com/crystalgui/widget/display/UIImage
@@ -9469,18 +9478,18 @@ com/crystalgui/html/view/HtmlFrame
 com/crystalgui/html/view/HtmlView
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final CANVAS I
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected disconnected ()V
   method protected finish (Lcom/crystalgui/html/tree/HtmlNode;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method protected,static code (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Lcom/crystalgui/text/syntax/Language;)V
   method public <init> (Lcom/crystalgui/html/element/HtmlHost;)V
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)Lcom/crystalgui/html/view/HtmlView;
+  method public backgroundArea ()Lcom/crystalgui/ui/dom/UIElement;
+  method public backgroundFrom ()Lcom/crystalgui/ui/dom/UIElement;
   method public elementOf (Lcom/crystalgui/html/tree/HtmlNode;)Lcom/crystalgui/ui/dom/UIElement;
   method public page ()Lcom/crystalgui/html/tree/HtmlNode;
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)Lcom/crystalgui/html/view/HtmlView;
   method public scrollTo (Ljava/lang/String;)Z
-  method public setCanvas (I)V
   method public show (Lcom/crystalgui/html/tree/HtmlNode;)Lcom/crystalgui/html/view/HtmlView;
   method public update (Lcom/crystalgui/html/tree/HtmlNode;)Lcom/crystalgui/html/view/HtmlView;
   method public,static sheet (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
@@ -9534,6 +9543,33 @@ com/crystalgui/markdown/MarkdownHtml
   method public,static parser (Ljava/util/List;)Lcom/crystalgui/markdown/parser/Parser;
   method public,static pastFrontMatter (Ljava/lang/String;)I
   method public,static tree (Ljava/lang/String;)Lcom/crystalgui/markdown/node/Node;
+com/crystalgui/markdown/edit/MarkdownCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final BOLD Ljava/lang/String;
+  field public,static,final CODE Ljava/lang/String;
+  field public,static,final CONTENTS Ljava/lang/String;
+  field public,static,final HEADING Ljava/lang/String;
+  field public,static,final ITALIC Ljava/lang/String;
+  field public,static,final LINK Ljava/lang/String;
+  field public,static,final REFORMAT_TABLE Ljava/lang/String;
+  field public,static,final STRIKETHROUGH Ljava/lang/String;
+  method public,static bindDefaults (Lcom/crystalgui/ui/input/keymap/Keymap;)V
+  method public,static declare (Lcom/crystalgui/core/command/Commands;)V
+com/crystalgui/markdown/edit/MarkdownTyping
+  access public,final
+  extends java/lang/Object
+  field public,static,final RULES Lcom/crystalgui/markdown/edit/MarkdownTyping;
+  implements com/crystalgui/text/cursor/TypingRules
+  method public key (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;Lcom/crystalgui/text/cursor/TypingRules$Key;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public pasted (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;Ljava/lang/String;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public typed (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;C)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public,static contents (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public,static heading (Lcom/crystalgui/text/Rope;I)I
+  method public,static heading (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;I)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public,static link (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public,static reformatTable (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public,static toggle (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;Ljava/lang/String;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
 com/crystalgui/markdown/extension/alerts/Alert
   access public
   extends com/crystalgui/markdown/node/CustomBlock
@@ -9563,6 +9599,31 @@ com/crystalgui/markdown/extension/autolinks/Autolinks
   implements com/crystalgui/markdown/parser/PostProcessor
   method public <init> ()V
   method public process (Lcom/crystalgui/markdown/node/Node;)Lcom/crystalgui/markdown/node/Node;
+com/crystalgui/markdown/extension/definitions/DefinitionList
+  access public,final
+  extends com/crystalgui/markdown/node/CustomBlock
+  method public <init> ()V
+com/crystalgui/markdown/extension/definitions/DefinitionList$Definition
+  access public,final
+  extends com/crystalgui/markdown/node/CustomBlock
+  method public <init> ()V
+com/crystalgui/markdown/extension/definitions/DefinitionList$Term
+  access public,final
+  extends com/crystalgui/markdown/node/CustomBlock
+  method public <init> ()V
+com/crystalgui/markdown/extension/definitions/DefinitionListParser
+  access public,final
+  extends com/crystalgui/markdown/parser/block/AbstractBlockParser
+  method public canContain (Lcom/crystalgui/markdown/node/Block;)Z
+  method public getBlock ()Lcom/crystalgui/markdown/node/Block;
+  method public isContainer ()Z
+  method public parseInlines (Lcom/crystalgui/markdown/parser/InlineParser;)V
+  method public tryContinue (Lcom/crystalgui/markdown/parser/block/ParserState;)Lcom/crystalgui/markdown/parser/block/BlockContinue;
+com/crystalgui/markdown/extension/definitions/DefinitionListParser$Factory
+  access public,final
+  extends com/crystalgui/markdown/parser/block/AbstractBlockParserFactory
+  method public <init> ()V
+  method public tryStart (Lcom/crystalgui/markdown/parser/block/ParserState;Lcom/crystalgui/markdown/parser/block/MatchedBlockParser;)Lcom/crystalgui/markdown/parser/block/BlockStart;
 com/crystalgui/markdown/extension/footnotes/FootnoteBlockParser
   access public
   extends com/crystalgui/markdown/parser/block/AbstractBlockParser
@@ -9598,6 +9659,22 @@ com/crystalgui/markdown/extension/footnotes/InlineFootnote
   access public
   extends com/crystalgui/markdown/node/CustomNode
   method public <init> ()V
+com/crystalgui/markdown/extension/highlight/Highlight
+  access public,final
+  extends com/crystalgui/markdown/node/CustomNode
+  implements com/crystalgui/markdown/node/Delimited
+  method public <init> ()V
+  method public getClosingDelimiter ()Ljava/lang/String;
+  method public getOpeningDelimiter ()Ljava/lang/String;
+com/crystalgui/markdown/extension/highlight/HighlightDelimiterProcessor
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/markdown/parser/delimiter/DelimiterProcessor
+  method public <init> ()V
+  method public getClosingCharacter ()C
+  method public getMinLength ()I
+  method public getOpeningCharacter ()C
+  method public process (Lcom/crystalgui/markdown/parser/delimiter/DelimiterRun;Lcom/crystalgui/markdown/parser/delimiter/DelimiterRun;)I
 com/crystalgui/markdown/extension/strikethrough/Strikethrough
   access public
   extends com/crystalgui/markdown/node/CustomNode
@@ -10566,6 +10643,7 @@ com/crystalgui/markdown/syntax/MarkdownTokenizer
   implements com/crystalgui/text/syntax/SyntaxTokenizer
   method public <init> (Lcom/crystalgui/core/async/JobScheduler;)V
   method public areasIn (II)Ljava/util/List;
+  method public as (Ljava/lang/Class;)Ljava/lang/Object;
   method public close ()V
   method public compute (Lcom/crystalgui/text/Rope;I)Lcom/crystalgui/text/fold/FoldingRegions;
   method public edited (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/ChangeSet;)V
@@ -11640,6 +11718,7 @@ com/crystalgui/style/ElementStyle
   method public replaceCandidates (Ljava/util/function/Predicate;Ljava/util/List;)V
   method public replaceOrPutCandidate (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/StyleSlot;)V
   method public setDeclared (Ljava/util/List;)V
+  method public setHinted (Ljava/util/List;)V
   method public setInlineText (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/String;)V
   method public setInlineVariable (Ljava/lang/String;Ljava/lang/String;)V
   method public settledEnvironment ()Lcom/crystalgui/style/variable/StyleEnvironment;
@@ -17449,6 +17528,7 @@ com/crystalgui/style/sheet/DeclarationParser
   access public,final
   extends java/lang/Object
   method public,static parseBlock (Ljava/lang/String;)Ljava/util/List;
+  method public,static parseVariables (Ljava/lang/String;)Ljava/util/Map;
 com/crystalgui/style/sheet/ElementDeclarations
   access public,final
   extends java/lang/Object
@@ -18807,6 +18887,32 @@ com/crystalgui/text/cursor/TypeOperations$IndentStyle
   method public,final toString ()Ljava/lang/String;
   method public,static spaces (I)Lcom/crystalgui/text/cursor/TypeOperations$IndentStyle;
   method public,static tabs (I)Lcom/crystalgui/text/cursor/TypeOperations$IndentStyle;
+com/crystalgui/text/cursor/TypingRules
+  access public,abstract,interface
+  extends java/lang/Object
+  method public pasted (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;Ljava/lang/String;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public typed (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;C)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+  method public,abstract key (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Selection;Lcom/crystalgui/text/cursor/TypingRules$Key;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+com/crystalgui/text/cursor/TypingRules$Edit
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/util/List;Lcom/crystalgui/text/Selection;)V
+  method public after ()Lcom/crystalgui/text/Selection;
+  method public changes ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static of (IILjava/lang/String;)Lcom/crystalgui/text/cursor/TypingRules$Edit;
+com/crystalgui/text/cursor/TypingRules$Key
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BACKSPACE Lcom/crystalgui/text/cursor/TypingRules$Key;
+  field public,static,final ENTER Lcom/crystalgui/text/cursor/TypingRules$Key;
+  field public,static,final SHIFT_ENTER Lcom/crystalgui/text/cursor/TypingRules$Key;
+  field public,static,final SHIFT_TAB Lcom/crystalgui/text/cursor/TypingRules$Key;
+  field public,static,final TAB Lcom/crystalgui/text/cursor/TypingRules$Key;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/text/cursor/TypingRules$Key;
+  method public,static values ()[Lcom/crystalgui/text/cursor/TypingRules$Key;
 com/crystalgui/text/decoration/DecorationSet
   access public,final
   extends java/lang/Object
@@ -20975,7 +21081,9 @@ com/crystalgui/ui/dom/UIElement
   method public attachShadow (Z)Lcom/crystalgui/ui/dom/ShadowRoot;
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public backdropOf ()Lcom/crystalgui/style/Styleable;
+  method public backgroundArea ()Lcom/crystalgui/ui/dom/UIElement;
   method public backgroundFrom ()Lcom/crystalgui/ui/dom/UIElement;
+  method public backgroundTaken ()Z
   method public canMoveResizeOrigin ()Z
   method public canPlayOnCompositor ()Z
   method public centreIn (Lcom/crystalgui/ui/dom/UIElement;)Lorg/joml/Vector2f;
@@ -26659,6 +26767,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public addCaretOnAdjacentLine (I)Z
   method public afterSelectionChange ()V
   method public anchorInWindow (I)[F
+  method public apply (Lcom/crystalgui/text/cursor/TypingRules$Edit;)V
   method public applyChanges (Ljava/util/List;)Z
   method public applyCodeAction (Lcom/crystalgui/text/lang/CodeAction;)Z
   method public buffer ()Lcom/crystalgui/text/TextBuffer;
@@ -28706,6 +28815,26 @@ com/crystalgui/workbench/editor/EditorService$View
   extends java/lang/Object
   method public editor ()Lcom/crystalgui/document/DocumentEditor;
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/workbench/editor/MarkdownServices
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/text/lang/CompletionProvider
+  implements com/crystalgui/text/lang/LanguageServices
+  implements com/crystalgui/text/lang/Resolver
+  method public <init> (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/text/TextBuffer;Lcom/crystalgui/fs/Resource;)V
+  method public complete (Lcom/crystalgui/text/lang/CompletionProvider$Request;Ljava/util/function/Consumer;)V
+  method public completion ()Lcom/crystalgui/text/lang/CompletionProvider;
+  method public expectedTypeAt (ILjava/util/function/Consumer;)V
+  method public id ()Ljava/lang/String;
+  method public membersOf (Lcom/crystalgui/text/lang/TypeRef;ILjava/util/function/Consumer;)V
+  method public resolveAt (ILjava/util/function/Consumer;)V
+  method public resolveItem (Lcom/crystalgui/text/lang/CompletionItem;Ljava/util/function/Consumer;)V
+  method public resolver ()Lcom/crystalgui/text/lang/Resolver;
+com/crystalgui/workbench/editor/ProjectLinks
+  access public,final
+  extends java/lang/Object
+  method public,static file (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public,static part (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/workbench/editor/SheetVariables
   access public,final
   extends java/lang/Object
