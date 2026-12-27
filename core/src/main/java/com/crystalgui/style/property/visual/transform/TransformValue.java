@@ -9,6 +9,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Locale;
 
 /**
@@ -131,8 +132,8 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
             case "skew" -> args.size() == 1 ? skew(args.get(0), "0")
                     : args.size() == 2 ? skew(args.get(0), args.get(1))
                     : null;
-            case "skewx" -> args.size() == 1 ? skew(args.get(0), "0") : null;
-            case "skewy" -> args.size() == 1 ? skew("0", args.get(0)) : null;
+            case "skewx" -> args.size() == 1 ? skewAlong(args.get(0), Transform.Op::skewX) : null;
+            case "skewy" -> args.size() == 1 ? skewAlong(args.get(0), Transform.Op::skewY) : null;
 
             case "translatez" -> args.size() == 1 ? translateZ(args.get(0)) : null;
             case "scalez" -> args.size() == 1 ? scaleZ(args.get(0)) : null;
@@ -232,6 +233,11 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
         Float rx = CssAngle.parse(x);
         Float ry = CssAngle.parse(y);
         return (rx == null || ry == null) ? null : Transform.Op.skew(rx, ry);
+    }
+
+    private static @Nullable Transform.Op skewAlong(String angle, Function<Float, Transform.Op> along) {
+        Float radians = CssAngle.parse(angle);
+        return radians == null ? null : along.apply(radians);
     }
 
     /** A multiplier: a number, or a percentage of one. */

@@ -87,11 +87,21 @@ public final class Transform {
         }
     }
 
+    /** Which of CSS's three skew functions an {@link Op} was written as; {@link #SKEW} for every other kind. */
+    public enum SkewAs {
+        SKEW, SKEW_X, SKEW_Y
+    }
+
     /**
      * One CSS transform function. Only the fields its {@link Kind} documents are meaningful; the rest
      * hold the identity value for that slot so {@code equals} stays well-defined.
      */
-    public record Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells) {
+    public record Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells,
+                     SkewAs skewAs) {
+
+        public Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy, @Nullable List<Float> cells) {
+            this(kind, lx, ly, fx, fy, cells, SkewAs.SKEW);
+        }
 
         public Op(Kind kind, LengthPercent lx, LengthPercent ly, float fx, float fy) {
             this(kind, lx, ly, fx, fy, null);
@@ -152,6 +162,16 @@ public final class Transform {
         /** @param radians clockwise, since Y grows downward here. */
         public static Op rotate(float radians) {
             return new Op(Kind.ROTATE, LengthPercent.ZERO, LengthPercent.ZERO, radians, 0f);
+        }
+
+        /** {@code skewX()}: {@link #skew} along X alone, which CSS blends only with another {@code skewX()}. */
+        public static Op skewX(float radians) {
+            return new Op(Kind.SKEW, LengthPercent.ZERO, LengthPercent.ZERO, radians, 0f, null, SkewAs.SKEW_X);
+        }
+
+        /** {@code skewY()}, as {@link #skewX} is. */
+        public static Op skewY(float radians) {
+            return new Op(Kind.SKEW, LengthPercent.ZERO, LengthPercent.ZERO, 0f, radians, null, SkewAs.SKEW_Y);
         }
 
         /** @param radiansX shear along X; {@code radiansY} along Y. */
@@ -353,7 +373,11 @@ public final class Transform {
                 case TRANSLATE -> sb.append("translate(").append(op.lx()).append(", ").append(op.ly()).append(')');
                 case SCALE -> sb.append("scale(").append(op.fx()).append(", ").append(op.fy()).append(')');
                 case ROTATE -> sb.append("rotate(").append(op.fx()).append("rad)");
-                case SKEW -> sb.append("skew(").append(op.fx()).append("rad, ").append(op.fy()).append("rad)");
+                case SKEW -> {
+                    if (op.skewAs() == SkewAs.SKEW_X) sb.append("skewX(").append(op.fx()).append("rad)");
+                    else if (op.skewAs() == SkewAs.SKEW_Y) sb.append("skewY(").append(op.fy()).append("rad)");
+                    else sb.append("skew(").append(op.fx()).append("rad, ").append(op.fy()).append("rad)");
+                }
                 case TRANSLATE_Z -> sb.append("translateZ(").append(op.fx()).append("px)");
                 case SCALE_Z -> sb.append("scaleZ(").append(op.fx()).append(')');
                 case ROTATE_X -> sb.append("rotateX(").append(op.fx()).append("rad)");

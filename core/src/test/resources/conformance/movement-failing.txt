@@ -43,11 +43,3 @@ css/css-color/animation/color-interpolation.html
 css/css-fonts/animations/font-weight-composition.html
   animation font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
   animate font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
-css/css-transforms/animation/transform-interpolation-verify-reftests.html
-  transition transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
-  transition-all transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
-  animation transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
-  animate transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
-css/css-transforms/animation/transform-skew-composition.html
-  animation transform over [skewX(45deg)] from accumulate [skewY(45deg)] to accumulate [skewY(45deg)] at 0.5 is [matrix(1, 1, 0.5, 1.5, 0, 0)]
-  animate transform over [skewX(45deg)] from accumulate [skewY(45deg)] to accumulate [skewY(45deg)] at 0.5 is [matrix(1, 1, 0.5, 1.5, 0, 0)]

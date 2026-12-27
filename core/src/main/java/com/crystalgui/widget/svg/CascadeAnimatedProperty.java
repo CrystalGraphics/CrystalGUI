@@ -133,7 +133,8 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
             Transform.Op one = x.ops().get(0), two = y.ops().get(0);
             LengthPercent lx = summed(one.lx(), two.lx()), ly = summed(one.ly(), two.ly());
             if (lx != null && ly != null) {
-                return Transform.of(new Transform.Op(one.kind(), lx, ly, one.fx() + two.fx(), one.fy() + two.fy()));
+                return Transform.of(new Transform.Op(one.kind(), lx, ly, one.fx() + two.fx(), one.fy() + two.fy(),
+                        null, one.skewAs()));
             }
         }
         return add(a, b);

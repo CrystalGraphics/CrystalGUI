@@ -340,10 +340,9 @@ final class Composition {
                 if (a.fx() == 0f || b.fx() == 0f) return a.fx() == 0f ? b : a;
                 return Transform.Op.perspective(1f / (1f / a.fx() + 1f / b.fx()));
             case SKEW:
-                // skewX() and skewY() are two functions to CSS
-                if (a.fy() == 0f && b.fx() == 0f && a.fx() != 0f && b.fy() != 0f
-                        || a.fx() == 0f && b.fy() == 0f && a.fy() != 0f && b.fx() != 0f) return null;
-                return Transform.Op.skew(a.fx() + b.fx(), a.fy() + b.fy());
+                // Two functions to CSS, which have their matrices accumulated
+                if (a.skewAs() != b.skewAs()) return Transform.Op.accumulatedMatrix(a, b);
+                return new Transform.Op(a.kind(), a.lx(), a.ly(), a.fx() + b.fx(), a.fy() + b.fy(), null, a.skewAs());
             case TRANSLATE_Z:
                 return Transform.Op.translateZ(a.fx() + b.fx());
             case ROTATE_X:

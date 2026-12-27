@@ -58,7 +58,8 @@ public class TransformProperty extends StyleProperty<Transform> {
             }
             boolean sixteen = fromOp.kind() == Transform.Kind.MATRIX_3D && !fromOp.equals(toOp);
             boolean axes = turn != null && other != null && !sameAxis(turn, other);
-            if (sixteen || axes || fromOp.kind() != toOp.kind()) {
+            // skew(), skewX() and skewY() are three functions to CSS
+            if (sixteen || axes || fromOp.kind() != toOp.kind() || fromOp.skewAs() != toOp.skewAs()) {
                 // One function against one of its own family blends alone; otherwise all that is left does
                 boolean alone = sixteen || turn != null && other != null;
                 List<Transform.Op> mixed = MatrixBlend.between(
@@ -78,7 +79,7 @@ public class TransformProperty extends StyleProperty<Transform> {
             }
             out.add(new Transform.Op(fromOp.kind(), lx, ly,
                     lerp(fromOp.fx(), toOp.fx(), t),
-                    lerp(fromOp.fy(), toOp.fy(), t), fromOp.cells()));
+                    lerp(fromOp.fy(), toOp.fy(), t), fromOp.cells(), fromOp.skewAs()));
         }
         return Transform.of(out);
     }
@@ -119,7 +120,7 @@ public class TransformProperty extends StyleProperty<Transform> {
             case SCALE_Z -> Transform.Op.scaleZ(1f);
             case ROTATE_AXIS -> new Transform.Op(op.kind(), op.lx(), op.ly(), 0f, op.fy());
             case MATRIX_3D -> Transform.Op.matrix3d(IDENTITY_CELLS);
-            default -> new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), 0f, 0f);
+            default -> new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), 0f, 0f, null, op.skewAs());
         };
     }
 
