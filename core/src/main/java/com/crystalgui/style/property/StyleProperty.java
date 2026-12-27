@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -219,6 +220,20 @@ public class StyleProperty<VALUE> {
         if (o == null || getClass() != o.getClass()) return false;
         StyleProperty<?> property = (StyleProperty<?>) o;
         return id == property.id;
+    }
+
+    private static final AtomicInteger MADE = new AtomicInteger();
+    private final int spread = scattered(MADE.getAndIncrement());
+
+    // Fibonacci hashing: properties made one after another are set together, and side by side they would fill a run
+    private static int scattered(int made) {
+        int times = made * 0x9E3779B9;
+        return times ^ times >>> 15;
+    }
+
+    /** Scattered in every bit: where a table keyed by the property itself starts looking. */
+    public final int spread() {
+        return spread;
     }
 
     @Override

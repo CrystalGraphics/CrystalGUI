@@ -16,7 +16,9 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * CSS counters and quote depth, which depend on every element before one: one walk of the flat tree in document order,
@@ -51,8 +53,71 @@ final class CounterWalk implements GeneratedContent.Counting {
         this.document = document;
     }
 
-    static void update(UIDocument document) {
-        new CounterWalk(document).element(document, 0);
+    /**
+     * Counts again what changed: all of it where something did outside every element that contains style, and otherwise
+     * only those named, whose counting nothing outside them sees. @param stale {@link UIDocument#countersStale}'s
+     */
+    static void update(UIDocument document, Set<UIElement> stale) {
+        CounterWalk walk = new CounterWalk(document);
+        walk.stale = new HashSet<>(stale);
+        if (stale.contains(document)) {
+            walk.element(document, 0);
+            return;
+        }
+        for (UIElement each : stale) {
+            // Gone, or counted already with one it is in
+            if (each.document() != document || !walk.stale.contains(each) || each.countedWithin == null) continue;
+            walk.alone(each, each.countedWithin);
+        }
+    }
+
+    private Set<UIElement> stale;
+    /** Where the counters begin that the element containing style being walked can change. */
+    private int own;
+
+    /** What an element that contains style can read of what came before it. */
+    static final class Around {
+        private final List<Counter> counters;
+        private final int quoteDepth, depth;
+
+        private Around(List<Counter> counters, int quoteDepth, int depth) {
+            this.counters = counters;
+            this.quoteDepth = quoteDepth;
+            this.depth = depth;
+        }
+
+        private boolean same(@Nullable Around other) {
+            if (other == null || quoteDepth != other.quoteDepth || depth != other.depth
+                    || counters.size() != other.counters.size()) return false;
+            for (int i = 0; i < counters.size(); i++) {
+                Counter a = counters.get(i), b = other.counters.get(i);
+                if (a.value != b.value || a.depth != b.depth || !a.name.equals(b.name)) return false;
+            }
+            return true;
+        }
+    }
+
+    /** The contents of {@code element}, which contains style, counted with {@code around} in force. */
+    private void alone(UIElement element, Around around) {
+        stale.remove(element);
+        element.countedWithin = around;
+        int ownBefore = own, quotesBefore = quoteDepth;
+        List<Counter> before = new ArrayList<>(counters);
+        counters.clear();
+        counters.addAll(around.counters);
+        own = counters.size();
+        quoteDepth = around.quoteDepth;
+        contents(element, around.depth);
+        counters.clear();
+        counters.addAll(before);
+        own = ownBefore;
+        quoteDepth = quotesBefore;
+    }
+
+    private Around around(int at) {
+        List<Counter> copy = new ArrayList<>(counters.size());
+        for (Counter each : counters) copy.add(new Counter(each.name, each.depth, each.value));
+        return new Around(copy, quoteDepth, at);
     }
 
     private void element(UIElement element, int at) {
@@ -63,8 +128,20 @@ final class CounterWalk implements GeneratedContent.Counting {
                 element.computedStyle().get(StylePropertyRegistry.COUNTER_SET));
         marker(element);
         listItem(element);
+        // A page inside an app counts for itself, as a document in an <iframe> does
+        element.countsAlone = WebCompat.containsStyle(element.computedStyle()) || element.getStyle().startsPage();
+        if (!element.countsAlone) {
+            contents(element, at);
+            return;
+        }
+        Around around = around(at);
+        if (stale.contains(element) || !around.same(element.countedWithin)) alone(element, around);
+    }
+
+    private void contents(UIElement element, int at) {
         pseudo(element, GeneratedContent.BEFORE, at + 1);
-        for (UIElement child : element.composedChildren()) {
+        // Contents left out are not styled
+        if (!element.skipsContents()) for (UIElement child : element.composedChildren()) {
             if (child.generatedFor() == null) element(child, at + 1);
         }
         pseudo(element, GeneratedContent.AFTER, at + 1);
@@ -81,7 +158,7 @@ final class CounterWalk implements GeneratedContent.Counting {
         String text = null;
         if (style.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
             Counter counter = innermost(LIST_ITEM);
-            if (counter == null || counter.depth < depth - 1) counter = make(LIST_ITEM, 0);
+            if (counter == null || counter.depth < depth - 1 || counters.indexOf(counter) < own) counter = make(LIST_ITEM, 0);
             // Its own set comes after the one it adds, so it stands
             if (style.get(StylePropertyRegistry.COUNTER_INCREMENT).changes().stream().noneMatch(c -> c.name().equals(LIST_ITEM))
                     && style.get(StylePropertyRegistry.COUNTER_SET).changes().stream().noneMatch(c -> c.name().equals(LIST_ITEM))) {
@@ -153,9 +230,12 @@ final class CounterWalk implements GeneratedContent.Counting {
         return made;
     }
 
+    /** The counter an element here changes: none from outside an element that contains style, which starts its own. */
     private Counter held(String name) {
-        Counter found = innermost(name);
-        return found != null ? found : make(name, 0);
+        for (int i = counters.size() - 1; i >= own; i--) {
+            if (counters.get(i).name.equals(name)) return counters.get(i);
+        }
+        return make(name, 0);
     }
 
     @Nullable
@@ -168,7 +248,7 @@ final class CounterWalk implements GeneratedContent.Counting {
 
     @Override
     public int[] counter(String name) {
-        held(name);
+        if (innermost(name) == null) make(name, 0);
         int count = 0;
         for (Counter each : counters) {
             if (each.name.equals(name)) count++;

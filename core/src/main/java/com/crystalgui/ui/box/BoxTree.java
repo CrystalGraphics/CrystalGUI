@@ -435,7 +435,7 @@ public final class BoxTree {
         if (!anchors.isEmpty()) anchors.place(this);
         long composed = CgTrace.stamp(UiTrace.FRAME);
         composedBoxes = 0;
-        compose(root, SURFACE, 0f, 0f, false);
+        compose(root, SURFACE, 0f, 0f, false, false);
         CgTrace.zoneDone(UiTrace.FRAME, "layout:compose", composed);
         CgTrace.add(UiTrace.FRAME, "layout-composed-boxes", composedBoxes);
         transformsDirty = false;
@@ -669,6 +669,8 @@ public final class BoxTree {
             for (Box made : built) setTaffyChildren(made);
             rehost(parentBox);
             for (Box made : built) made.reclassify();
+            // Not a box that stopped being static: what it holds is as new, and each says for itself where it goes
+            for (Box made : built) made.wasStatic = made.isStatic();
             refreshStyles(created, false);
             regroupChildren();
             transformsChanged(parentBox);
@@ -701,7 +703,7 @@ public final class BoxTree {
         UIElement parent = node.composedParent();
         return node.computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE && node.isDisplayed()
                 && !node.isFrozen() && node.hasLayoutBox()
-                && (parent == null || !"hidden".equals(parent.computedStyle().get(WebCompat.CONTENT_VISIBILITY)));
+                && (parent == null || !parent.skipsContents());
     }
 
     /** {@code box}'s hosted list rebuilt: its natural children in composed order, then what is hosted on it. */
@@ -1035,8 +1037,10 @@ public final class BoxTree {
         box.naturalHost = naturalHost;
         live.add(box);
         inOrder.add(box);
-        // content-visibility: hidden skips its contents: no box below it, so nothing there lays out, paints or is hit
-        if ("hidden".equals(node.computedStyle().get(WebCompat.CONTENT_VISIBILITY))) return box;
+        if ("auto".equals(node.computedStyle().get(WebCompat.CONTENT_VISIBILITY))) nearby.track(node);
+        // Contents skipped by content-visibility: no box below it, so nothing there lays out, paints or is hit
+        standFor(box);
+        if (node.skipsContents()) return box;
         syncChildren(node, box, realm, mirror, live, inOrder);
         return box;
     }
@@ -1083,6 +1087,7 @@ public final class BoxTree {
         }
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
         if (box.stand != null && taffy.containsNode(box.stand)) taffy.remove(box.stand);
+        nearby.forget(box.node);
         turned.remove(taffy, box);
         anchors.removed(box);
         scrolling.removed(box);
@@ -1095,6 +1100,38 @@ public final class BoxTree {
         inline.removed(taffy, box);
         AnonymousTables.drop(taffy, box);
         if (box == root) root = null;
+    }
+
+    /** What is near enough to the view to have its contents. */
+    private final ContentVisibility nearby = new ContentVisibility();
+
+    /**
+     * After a layout: gives boxes to what {@code content-visibility: auto} left out and is near the view now, and takes
+     * them from what is far. True where style and layout have to run again. {@code inViewOnly}: again in this frame, for
+     * what is in the view itself.
+     */
+    public boolean showNearby(boolean inViewOnly) {
+        // Nothing was laid out, scrolled or tracked since it was asked: every place is as it was
+        if (nearbyAsked == paintEpoch && !nearby.takeTracked()) return false;
+        if (nearby.update(document, inViewOnly)) return true;
+        if (!inViewOnly) nearbyAsked = paintEpoch;
+        return false;
+    }
+
+    /** Measures {@code box} as the contents {@code content-visibility} leaves out of it, or no more. */
+    public void standFor(Box box) {
+        boolean skipped = box.node.skipsContents();
+        if (skipped == box.standsForContents || box.node instanceof Measurable) return;
+        box.standsForContents = skipped;
+        taffy.setMeasureFunc(box.taffyId, skipped ? intrinsicSize(box) : null);
+        taffy.markDirty(box.taffyId);
+    }
+
+    /** The size of a box whose contents are skipped: its {@code contain-intrinsic-size}. */
+    private static MeasureFunc intrinsicSize(Box box) {
+        return (known, available) -> new FloatSize(
+                Float.isNaN(known.width) ? ContentVisibility.intrinsic(box.node, true) * box.zoom : known.width,
+                Float.isNaN(known.height) ? ContentVisibility.intrinsic(box.node, false) * box.zoom : known.height);
     }
 
     private NodeId newLeaf(Box box) {
@@ -1448,7 +1485,9 @@ public final class BoxTree {
      * Composes {@code box} and what it hosts. {@code force} when the host's matrix moved, so this one must too;
      * a subtree with neither mark under an unmoved host keeps every answer it had and is not visited.
      */
-    private void compose(Box box, Matrix4f hostWorld, float hostScrollLeft, float hostScrollTop, boolean force) {
+    private void compose(Box box, Matrix4f hostWorld, float hostScrollLeft, float hostScrollTop, boolean force, boolean flat) {
+        // Its host moved and it did not: a scroll, or a window being dragged
+        boolean carried = force && !box.composeDirty;
         force |= box.composeDirty;
         if (!force && !box.descendantComposeDirty) {
             // Its host's composeInk reads this per pass; a skipped subtree changed nothing.
@@ -1458,11 +1497,37 @@ public final class BoxTree {
         box.composeDirty = false;
         box.descendantComposeDirty = false;
         composedBoxes++;
-        if (force) composeMatrix(box, hostWorld, hostScrollLeft, hostScrollTop);
-        for (int ci = 0; ci < box.hosted.size(); ci++) {
-            compose(box.hosted.get(ci), box.localToWorld, box.deviceScrollLeft(), box.deviceScrollTop(), force);
+        if (force && !(carried && flat && carry(box, hostWorld, hostScrollLeft, hostScrollTop))) {
+            composeMatrix(box, hostWorld, hostScrollLeft, hostScrollTop);
+        }
+        int hosted = box.hosted.size();
+        if (hosted > 0) {
+            float left = box.deviceScrollLeft(), top = box.deviceScrollTop();
+            boolean flatInside = !box.spatial && box.node.computedStyle().get(StylePropertyRegistry.PERSPECTIVE) <= 0f
+                    && !box.preserves3d();
+            for (int ci = 0; ci < hosted; ci++) compose(box.hosted.get(ci), box.localToWorld, left, top, force, flatInside);
         }
         composeInk(box);
+    }
+
+    /**
+     * {@link #composeMatrix} for a box in its host's plane with no transform of its own, none of which is asked of its
+     * style again. False, having done nothing, for any other.
+     */
+    private static boolean carry(Box box, Matrix4f hostWorld, float hostScrollLeft, float hostScrollTop) {
+        // What it says of itself is from its last compose: not known before one, or of another style
+        if (box.wasStyle != box.node.computedStyle() || box.transformed || box.spatial || box.sticky || box.mirrorRoot || box.fixedIn != null) {
+            return false;
+        }
+        if (box.node.isScrollExempt()) hostScrollLeft = hostScrollTop = 0f;
+        Box host = box.host();
+        float hostZoom = host == null ? 1f : host.zoom;
+        box.composedLocalX = (box.x + box.stickyX - hostScrollLeft) / hostZoom;
+        box.composedLocalY = (box.y + box.stickyY - hostScrollTop) / hostZoom;
+        box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
+        if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
+        box.localToWorld.invert(box.worldToLocal);
+        return true;
     }
 
     /** {@code box}'s world matrix and its inverse, from its host's and its own position, scroll and transform. */
@@ -1547,11 +1612,11 @@ public final class BoxTree {
 
     /** What {@code host} does to its children's space: flattens it onto itself, then views it in perspective. */
     private static void seenThrough(Matrix4f children, Box host) {
+        ComputedStyle style = host.node.computedStyle();
         if (host.spatial && !host.preserves3d()) {
             // Onto the host's plane: depth no longer moves anything
             children.m02(0f).m12(0f).m32(0f).m20(0f).m21(0f).m23(0f).m22(1f);
         }
-        ComputedStyle style = host.node.computedStyle();
         float distance = style.get(StylePropertyRegistry.PERSPECTIVE);
         if (distance <= 0f) return;
         distance = Math.max(1f, distance);
@@ -1635,6 +1700,11 @@ public final class BoxTree {
         if (changed) foldSubtree(box);
     }
 
+    private static boolean backdrop(Box box) {
+        for (int i = 0; i < box.hosted.size(); i++) if (box.hosted.get(i).hasBackdrop) return true;
+        return false;
+    }
+
     /** Ink bounds, revision and retainability of {@code box} from its own and its children's. */
     private void foldSubtree(Box box) {
         composeInkBounds(box);
@@ -1642,13 +1712,11 @@ public final class BoxTree {
         long inner = Math.max(box.contentRevision, box.hostedRevision);
         boolean retainable = box.selfRetainable;
         boolean backdrop = box.selfBackdrop;
-        boolean filtered = !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
+        boolean filtered = backdrop(box) && !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
         boolean blends = false;
         for (int ci = 0; ci < box.hosted.size(); ci++) {
             Box child = box.hosted.get(ci);
-            ComputedStyle childStyle = child.node.computedStyle();
-            blends |= childStyle.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
-                    || child.blendsWithin && childStyle.get(StylePropertyRegistry.ISOLATION) != Isolation.ISOLATE;
+            blends |= child.blends || child.blendsWithin && !child.isolates;
             inner = Math.max(inner, Math.max(child.placeRevision, child.innerRevision));
             retainable &= child.retainable;
             // Glass inside a filter sees nothing behind this box
@@ -1669,6 +1737,8 @@ public final class BoxTree {
      * a pass that finds nothing changed hands its tick to no box at all.</p>
      */
     private long paintEpoch;
+    /** The epoch {@link #showNearby} last found nothing to do in. */
+    private long nearbyAsked = -1;
 
     /**
      * Whether this box paints differently than it did, refreshing what depends on the answer.
@@ -1718,6 +1788,8 @@ public final class BoxTree {
         if (box.repaintRequested || restyled(box, style) || box.wasWidth != box.width || box.wasHeight != box.height) {
             box.contentRevision = paintEpoch;
         }
+        // What it paints past its edges is in its own space, which being carried along doesn't change
+        boolean same = box.wasStyle == style && !box.repaintRequested && box.wasWidth == box.width && box.wasHeight == box.height;
         box.repaintRequested = false;
         box.wasStyle = style;
         box.wasWidth = box.width;
@@ -1730,16 +1802,19 @@ public final class BoxTree {
         box.wasM30 = m.m30();
         box.wasM31 = m.m31();
 
+        // A fixed box is not part of what a scroll above it moves, so nothing replays it as though it were
+        box.selfRetainable = !box.node.paintsDynamically() && box.fixedIn == null;
+        if (same) return true;
         BoxPainter.localInk(box, inkLocal);
         box.localInkL = inkLocal[0];
         box.localInkT = inkLocal[1];
         box.localInkR = inkLocal[2];
         box.localInkB = inkLocal[3];
+        box.blends = style.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL;
+        box.isolates = style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE;
         // A subtree is keepable only while nothing in it paints out of state the tree cannot see. Glass kept in a
         // picture filters that picture alone, which is redrawn with what changed. @see UIElement#paintsDynamically
         box.selfBackdrop = BoxPainter.backdrop(box.node, style) != CgBackdropFilter.NONE;
-        // A fixed box is not part of what a scroll above it moves, so nothing replays it as though it were
-        box.selfRetainable = !box.node.paintsDynamically() && box.fixedIn == null;
         return true;
     }
 

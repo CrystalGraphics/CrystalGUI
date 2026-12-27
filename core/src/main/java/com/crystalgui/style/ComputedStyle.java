@@ -14,10 +14,8 @@ import com.crystalgui.style.property.visual.color.StyleColor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -41,16 +39,16 @@ import javax.annotation.Nullable;
 public final class ComputedStyle {
 
     private static final StyleProperty<?>[] NONE_INHERITED = new StyleProperty<?>[0];
-    private static final ComputedStyle INITIAL = new ComputedStyle(Collections.emptyMap(), NONE_INHERITED, 1f);
+    private static final ComputedStyle INITIAL = new ComputedStyle(PropertyTable.EMPTY, NONE_INHERITED, 1f);
 
-    private final Map<StyleProperty<?>, Object> values;
+    private final PropertyTable values;
     /** The inheritable properties {@code values} holds: far fewer than there are, and all a child has to look at. */
     private final StyleProperty<?>[] inherited;
     private final float effectiveZoom;
     /** Whether what nothing set starts at a browser's value. */
     private boolean web, webInside;
 
-    private ComputedStyle(Map<StyleProperty<?>, Object> values, StyleProperty<?>[] inherited, float effectiveZoom) {
+    private ComputedStyle(PropertyTable values, StyleProperty<?>[] inherited, float effectiveZoom) {
         this.values = values;
         this.inherited = inherited;
         this.effectiveZoom = effectiveZoom;
@@ -64,8 +62,10 @@ public final class ComputedStyle {
     /** Only its {@code color-scheme}: what a page inside an app inherits. */
     private ComputedStyle schemeAlone() {
         Object scheme = values.get(WebCompat.COLOR_SCHEME);
-        return scheme == null ? new ComputedStyle(Collections.emptyMap(), NONE_INHERITED, 1f)
-                : new ComputedStyle(Collections.singletonMap(WebCompat.COLOR_SCHEME, scheme), new StyleProperty<?>[] {WebCompat.COLOR_SCHEME}, 1f);
+        if (scheme == null) return new ComputedStyle(PropertyTable.EMPTY, NONE_INHERITED, 1f);
+        PropertyTable alone = new PropertyTable(1);
+        alone.put(WebCompat.COLOR_SCHEME, scheme);
+        return new ComputedStyle(alone, new StyleProperty<?>[] {WebCompat.COLOR_SCHEME}, 1f);
     }
 
     /**
@@ -75,7 +75,7 @@ public final class ComputedStyle {
      */
     static ComputedStyle of(ElementStyle style, @Nullable ComputedStyle inheritFrom, float zoomBase) {
         if (inheritFrom != null && style.startsPage()) inheritFrom = inheritFrom.schemeAlone();
-        Map<StyleProperty<?>, Object> out = new HashMap<>();
+        PropertyTable out = new PropertyTable(style.candidates.size() + (inheritFrom == null ? 0 : inheritFrom.inherited.length));
         Set<StyleProperty<?>> registered = registered();
         List<StyleProperty<?>> asked = null;
         boolean explicit = false;
@@ -88,7 +88,7 @@ public final class ComputedStyle {
             if (slot.value() != null) {
                 out.put(property, slot.value());
                 if (property.isInheritable()
-                        && (inheritFrom == null || !inheritFrom.values.containsKey(property))) {
+                        && (inheritFrom == null || !inheritFrom.values.contains(property))) {
                     if (own == null) own = new ArrayList<>();
                     own.add(property);
                 }
@@ -106,7 +106,7 @@ public final class ComputedStyle {
         }
         if (inheritFrom != null) {
             for (StyleProperty<?> property : inheritFrom.inherited) {
-                if (!out.containsKey(property)) out.put(property, inheritFrom.values.get(property));
+                if (!out.contains(property)) out.put(property, inheritFrom.values.get(property));
             }
         }
         // CSS's `legacy`: a box with no `justify-items` of its own takes its parent's
@@ -126,7 +126,7 @@ public final class ComputedStyle {
             inherited = Arrays.copyOf(inherited, from + own.size());
             for (int i = 0; i < own.size(); i++) inherited[from + i] = own.get(i);
         }
-        ComputedStyle made = new ComputedStyle(Collections.unmodifiableMap(out), inherited,
+        ComputedStyle made = new ComputedStyle(out, inherited,
                 zoom == null ? zoomBase : zoomBase * (Float) zoom);
         made.inheritsExplicitly = explicit;
         made.web = style.webDefaults();
@@ -144,7 +144,7 @@ public final class ComputedStyle {
      * }</pre>
      */
     /** A mark with no shape named is a sesame in vertical text, as CSS has it; a circle otherwise. */
-    private static void sesameDownTheLine(Map<StyleProperty<?>, Object> out) {
+    private static void sesameDownTheLine(PropertyTable out) {
         if (!(out.get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE) instanceof TextEmphasis.Style marks)) return;
         boolean open = marks.css().equals("open");
         if (!open && !marks.css().equals("filled")) return;
@@ -156,7 +156,7 @@ public final class ComputedStyle {
     private static final TextEmphasis.Style FILLED_SESAME = TextEmphasis.Style.parse("filled sesame");
 
     /** Beside an axis that scrolls, {@code visible} computes to {@code auto}; {@code clip} stays, as in Chrome. */
-    private static void scrollBothAxes(Map<StyleProperty<?>, Object> out) {
+    private static void scrollBothAxes(PropertyTable out) {
         Object x = out.get(StylePropertyRegistry.OVERFLOW_X), y = out.get(StylePropertyRegistry.OVERFLOW_Y);
         boolean across = x != null && ((Overflow) x).isScrollContainer(), down = y != null && ((Overflow) y).isScrollContainer();
         if (across == down || (across ? y : x) == Overflow.CLIP) return;
@@ -208,14 +208,14 @@ public final class ComputedStyle {
         if (a.effectiveZoom != b.effectiveZoom || a.web != b.web || a.webInside != b.webInside) return false;
         int skippedA = 0, skippedB = 0;
         for (StyleProperty<?> each : except) {
-            if (a.values.containsKey(each)) skippedA++;
-            if (b.values.containsKey(each)) skippedB++;
+            if (a.values.contains(each)) skippedA++;
+            if (b.values.contains(each)) skippedB++;
         }
         if (a.values.size() - skippedA != b.values.size() - skippedB) return false;
-        for (Map.Entry<StyleProperty<?>, Object> entry : a.values.entrySet()) {
-            StyleProperty<?> property = entry.getKey();
-            if (excepted(property, except)) continue;
-            if (!Objects.equals(entry.getValue(), b.values.get(property))) return false;
+        for (int i = 0; i < a.values.places(); i++) {
+            StyleProperty<?> property = a.values.keyAt(i);
+            if (property == null || excepted(property, except)) continue;
+            if (!Objects.equals(a.values.valueAt(i), b.values.get(property))) return false;
         }
         return true;
     }
@@ -252,15 +252,15 @@ public final class ComputedStyle {
 
     /** Whether something (a rule, an inline write, inheritance) decided this, as opposed to the initial. */
     public boolean isSet(StyleProperty<?> property) {
-        return values.containsKey(property);
+        return values.contains(property);
     }
 
     public Set<StyleProperty<?>> setProperties() {
-        return values.keySet();
+        return values.keys();
     }
 
     @Override
     public String toString() {
-        return "ComputedStyle" + values.keySet();
+        return "ComputedStyle" + values.keys();
     }
 }

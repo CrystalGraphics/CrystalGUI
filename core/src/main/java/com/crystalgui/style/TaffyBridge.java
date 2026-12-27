@@ -190,6 +190,14 @@ public class TaffyBridge {
         }
     }
 
+    /** Size containment: the content size on each axis whatever is in it, in device pixels; NaN where it is not contained. */
+    public void setContainedSize(float width, float height) {
+        if (Float.compare(style.containedWidth, width) == 0 && Float.compare(style.containedHeight, height) == 0) return;
+        style.containedWidth = width;
+        style.containedHeight = height;
+        styleList.markTaffyStyleDirty();
+    }
+
     public void setFlowRoot(boolean flowRoot) {
         if (style.flowRoot != flowRoot) {
             style.flowRoot = flowRoot;

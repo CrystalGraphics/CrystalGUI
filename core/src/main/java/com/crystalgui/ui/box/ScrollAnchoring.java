@@ -52,7 +52,7 @@ final class ScrollAnchoring {
         state.anchor = priority(scroller);
         if (state.anchor == null) {
             for (UIElement child : node.composedChildren()) {
-                state.anchor = examine(scroller, child);
+                state.anchor = examine(scroller, child, 0f, 0f);
                 if (state.anchor != null) break;
             }
         }
@@ -116,8 +116,14 @@ final class ScrollAnchoring {
         return null;
     }
 
-    private static @Nullable UIElement examine(Box scroller, UIElement node) {
+    /** {@code hostX} and {@code hostY}: where its host is, as {@link #offset} has it, less what the host scrolled. */
+    private static @Nullable UIElement examine(Box scroller, UIElement node, float hostX, float hostY) {
         Box box = node.box();
+        // Most of a long page is above the view or below it, which asks nothing of anybody's style
+        boolean along = box != null && box.host() == box.naturalHost;
+        float x = along ? hostX + box.x : 0f, y = along ? hostY + box.y : 0f;
+        if (along && (y + box.height <= scroller.node.scrollTop() * scroller.zoom()
+                || y >= scroller.node.scrollTop() * scroller.zoom() + scroller.height)) return null;
         if (box == null || box.fixedIn != null || node.isScrollExempt()
                 || node.computedStyle().get(StylePropertyRegistry.OVERFLOW_ANCHOR) == OverflowAnchor.NONE) {
             return null;
@@ -125,8 +131,16 @@ final class ScrollAnchoring {
         int seen = visibility(scroller, box);
         if (seen == 0) return null;
         if (seen == 1) {
+            if (!along) {
+                x = offset(scroller, box, true);
+                y = offset(scroller, box, false);
+            }
+            if (box.isScrollContainer()) {
+                x -= node.scrollLeft() * box.zoom();
+                y -= node.scrollTop() * box.zoom();
+            }
             for (UIElement child : node.composedChildren()) {
-                UIElement found = examine(scroller, child);
+                UIElement found = examine(scroller, child, x, y);
                 if (found != null) return found;
             }
         }

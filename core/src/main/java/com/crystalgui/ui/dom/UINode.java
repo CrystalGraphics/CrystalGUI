@@ -8,6 +8,8 @@ import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.settings.Settings;
 import com.crystalgui.core.settings.SettingsScope;
 import com.crystalgui.core.signal.Connection;
+import com.crystalgui.style.property.layout.FlowDisplay;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.ui.input.keymap.Keymap;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleScope;
@@ -398,7 +400,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         }
         UIDocument doc = document;
         if (doc == null) return;
-        doc.countersStale();
+        doc.countersStale(this);
         // With ambient children among them, these are not the positions CSS counts
         if (ambientChildren > 0) doc.styles().childrenMoved(this, 0, 0);
         else doc.styles().childrenMoved(this, index, children.size() - index - (came ? 1 : 0));
@@ -1024,7 +1026,13 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
     /** Tells the document's box tree that the composed structure moved. */
     final void structureChanged() {
         UIDocument doc = document;
-        if (doc != null) doc.fireStructureChanged();
+        if (doc == null) return;
+        UIElement under = this instanceof ShadowRoot root ? root.host() : asElement();
+        // Under an element with no box nothing has one, so the box tree hears of it as it would of that element alone:
+        // whatever gives it a box builds all that is in it then. One of display: contents has its children's instead
+        boolean unseen = under != null && under.box() == null && doc.boxes().root() != null
+                && under.computedStyle().get(LayoutProperties.FLOW_DISPLAY) != FlowDisplay.CONTENTS;
+        doc.fireStructureChanged(unseen ? under : null);
     }
 
     /**

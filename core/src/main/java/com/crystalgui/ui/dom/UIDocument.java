@@ -847,6 +847,7 @@ public final class UIDocument extends UIElement {
         // Before endFrame, so a placement made here is what the hover diff and the paint both see.
         timed = CgTrace.stamp(UiTrace.FRAME);
         restyleForContainers(width, height);
+        showNearby(width, height, false);
         settleAfterLayout(width, height, deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:afterLayout", timed);
         timed = CgTrace.stamp(UiTrace.FRAME);
@@ -891,6 +892,8 @@ public final class UIDocument extends UIElement {
             // Nothing recomputed: another round of hooks would see the tree they already saw.
             if (boxes().layoutPasses() == before) break;
         }
+        // A hook can scroll
+        showNearby(width, height, true);
         // For a hook that moved a box without dirtying layout (a compositor transform). Free when nothing moved.
         boxes().composeIfDirty();
     }
@@ -909,6 +912,18 @@ public final class UIDocument extends UIElement {
             calculateStyle(0f);
             layout(width, height);
             restyleForContainers(width, height);
+            showNearby(width, height, false);
+        }
+    }
+
+    /** Rounds of showing what is near the view: what is shown is seldom its stand-in's size, which brings more near. */
+    private static final int MAX_NEARBY_PASSES = 6;
+
+    /** Styles and lays out what {@code content-visibility: auto} had left out and is near the view now. */
+    private void showNearby(float width, float height, boolean inViewOnly) {
+        for (int pass = 0; pass < MAX_NEARBY_PASSES && boxes().showNearby(inViewOnly || pass > 0); pass++) {
+            calculateStyle(0f);
+            layout(width, height);
         }
     }
 
@@ -1076,20 +1091,31 @@ public final class UIDocument extends UIElement {
             // Read again here for a pass outside a frame; within a frame the clock reads what the frame's start read
             styles.getTimeline().sample();
             styles.calculateStyle(deltaSeconds);
-            boolean moved = styles.takeRestyled() | countersStale;
-            countersStale = false;
-            if (!moved || !styles.counts()) return;
-            CounterWalk.update(this);
+            if (stale.isEmpty()) return;
+            // What it generates is new elements, which are stale in turn
+            Set<UIElement> changed = new LinkedHashSet<>(stale);
+            stale.clear();
+            if (!styles.counts()) {
+                // Nothing has been counted: once something counts, all of it is
+                stale.add(this);
+                return;
+            }
+            CounterWalk.update(this, changed);
             // A box it made has yet to be matched
             if (styles.hasPendingMatches()) styles.calculateStyle(0f);
         }
     }
 
-    /** Whether the tree or an attribute moved since counters were last walked. */
-    private boolean countersStale;
+    /** What something changed in since counters were last walked: elements that contain style, and the document. */
+    private final Set<UIElement> stale = new LinkedHashSet<>();
 
-    void countersStale() {
-        countersStale = true;
+    /** {@code at} was restyled, or its attributes or children moved: what counts around it is walked again. */
+    void countersStale(UINode at) {
+        UINode in = at;
+        while (in != this && in != null && !(in instanceof UIElement element && element.countsAlone)) {
+            in = in instanceof ShadowRoot root ? root.host() : in.composedParent();
+        }
+        if (in != null) stale.add((UIElement) in);
     }
 
     /**

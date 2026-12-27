@@ -193,6 +193,9 @@ public final class Box {
     boolean letsFixedOut;
     /** What {@link #containsFixed} said at the last sync, to notice a change of style. */
     boolean containedFixed;
+    /** Whether its node measures as the contents {@code content-visibility} skips. */
+    boolean standsForContents;
+
     /** {@link #isStatic()} as the last sync saw it: a box that stops or starts being static moves what it holds. */
     boolean wasStatic;
 
@@ -203,7 +206,7 @@ public final class Box {
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
                 || preserves3d() || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.FILTER)
-                || style.webDefaults() && WebCompat.containsLayoutOrPaint(style.get(WebCompat.CONTAIN));
+                || style.webDefaults() && WebCompat.containsLayoutOrPaint(style);
     }
 
     /** An element round this text draws other lines on it, which the text's own style doesn't say: its paragraph is shaped with them. */
@@ -341,6 +344,9 @@ public final class Box {
 
     /** This box's matrix inputs changed: the next compose recomputes it and everything it hosts. */
     boolean composeDirty;
+
+    /** From its style: what {@link BoxTree} asks of every child as it folds a parent. */
+    boolean blends, isolates;
 
     /** Something this box hosts, at any depth, is {@link #composeDirty}: the walk must come down here. */
     boolean descendantComposeDirty;
@@ -1494,7 +1500,7 @@ public final class Box {
         ComputedStyle style = node.computedStyle();
         return style.get(StylePropertyRegistry.OVERFLOW_X) != Overflow.VISIBLE
                 || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE
-                || WebCompat.containsPaint(style.get(WebCompat.CONTAIN));
+                || WebCompat.containsPaint(style);
     }
 
     /**
@@ -1688,7 +1694,10 @@ public final class Box {
             List<Box> flow = box.hosted;
             for (int i = flow.size() - 1; i >= 0 && hit == null; i--) {
                 Box child = flow.get(i);
-                if (!child.isZOrdered()) hit = search(child, worldX, worldY, skip, respectHitTest, false);
+                if (child.isZOrdered()) continue;
+                // As for the lists below: a long page is a thousand blocks, and one of them is under the pointer
+                if (!child.inkContains(worldX, worldY) && !answersOutside(child, worldX, worldY)) continue;
+                hit = search(child, worldX, worldY, skip, respectHitTest, false);
             }
         }
         if (hit == null && asContext) {
@@ -1759,6 +1768,13 @@ public final class Box {
     /** Whether this box is only a stacking container and never the answer to a hit test: the top layer. */
     public boolean isStackingOnly() {
         return stackingOnly;
+    }
+
+    /** Whether {@code box}, or anything in it, answers for a point that is in nobody's box. */
+    private static boolean answersOutside(Box box, float worldX, float worldY) {
+        if (box.node().hitsOutsideBox(worldX, worldY)) return true;
+        for (int i = 0; i < box.hosted.size(); i++) if (answersOutside(box.hosted.get(i), worldX, worldY)) return true;
+        return false;
     }
 
     /** One of a context's lists, last painted first. */

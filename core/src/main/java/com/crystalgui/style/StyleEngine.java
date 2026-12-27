@@ -333,7 +333,7 @@ public final class StyleEngine {
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
     private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
                          boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up,
-                         Map<String, Integer> layers, boolean containers, boolean starts,
+                         Map<String, Integer> layers, boolean containers, boolean starts, boolean leavesOut,
                          Map<String, PropertyRule> registered) {
     }
 
@@ -513,12 +513,22 @@ public final class StyleEngine {
         return out;
     }
 
-    /** Whether any sheet selects on attribute {@code name}, so a change to it restyles more than its element. */
+    /** Whether any sheet selects on attribute {@code name}. */
     public boolean readsAttribute(String name) {
         for (int i = 0; i < reachingSheets(); i++) {
             if (reachingSheet(i).invalidation().readsAttribute(name)) return true;
         }
         return false;
+    }
+
+    /** As {@link #reachOfState}, for attribute {@code name}. */
+    @Nullable
+    public InvalidationReach reachOfAttribute(String name, Styleable changed) {
+        InvalidationReach out = null;
+        for (int i = 0; i < reachingSheets(); i++) {
+            out = InvalidationReach.join(out, reachingSheet(i).invalidation().ofAttribute(name, changed));
+        }
+        return out;
     }
 
     /** As {@link #reachOfState}, for an element gaining or losing {@code cls}. */
@@ -920,7 +930,7 @@ public final class StyleEngine {
         boolean slotted = false;
         InvalidationSet belowHosts = null;
         UpReaches up = null;
-        boolean containers = false, starts = false;
+        boolean containers = false, starts = false, leavesOut = false;
         Map<String, PropertyRule> registered = new HashMap<>();
         for (int i = 0; i < reachingSheets(); i++) {
             StyleSheet sheet = reachingSheet(i);
@@ -928,6 +938,9 @@ public final class StyleEngine {
             for (StyleRule rule : sheet.getRules()) {
                 containers |= rule.media() != null && rule.media().contains(CssSyntax.CONTAINER);
                 starts |= rule.media() != null && rule.media().contains(CssSyntax.STARTING);
+                for (int each = 0; each < rule.declarations().size() && !leavesOut; each++) {
+                    leavesOut = rule.declarations().get(each).property() == WebCompat.CONTENT_VISIBILITY;
+                }
             }
             if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
             if (sheet.invalidation().readsEmpty()) empty.add(sheet.invalidation());
@@ -940,7 +953,7 @@ public final class StyleEngine {
                 up.addAll(sheet.invalidation().up());
             }
         }
-        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks(), containers, starts, registered);
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks(), containers, starts, leavesOut, registered);
         return asked;
     }
 
@@ -1055,13 +1068,20 @@ public final class StyleEngine {
             if (CgTrace.isEnabled(UiTrace.BLAME)) profileBatch(matching);
             if (recordRematches) rematchedForTesting.addAll(matching);
             total += matching.size();
-            if (sharing != null && parallelMin > 0 && matching.size() >= parallelMin) prematch(levels, matching);
+            boolean ahead = sharing != null && parallelMin > 0 && matching.size() >= parallelMin;
+            // Level by level where a rule can leave contents out: which are is known once what holds them is styled
+            boolean stepwise = ahead && asked().leavesOut();
+            if (ahead && !stepwise) prematch(levels, matching);
             for (int depth = 0; depth < levels.size(); depth++) {
+                if (stepwise) {
+                    levels.get(depth).removeIf(element -> element.styleEngine() == this && leftOut(element, matching, resolving));
+                    if (levels.get(depth).size() >= parallelMin) prematch(List.of(levels.get(depth)), matching);
+                }
                 // Restyling one adds only to the level below, so this list is whole.
                 for (Styleable element : levels.get(depth)) {
                     UiSequence.checkpoint();
                     // One that a listener took out of the tree has nothing to inherit from any more.
-                    if (element.styleEngine() != this) continue;
+                    if (element.styleEngine() != this || leftOut(element, matching, resolving)) continue;
                     boolean match = matching.remove(element);
                     boolean resolve = resolving.remove(element);
                     if (restyle(element, match, resolve)) {
@@ -1546,7 +1566,7 @@ public final class StyleEngine {
         float fontSize = general.fontSize();
         Resolved resolved = resolutionOf(match, environment, fontSize, element);
         put(element, match, resolved);
-        restyled = true;
+        element.restyled();
         if (resolved.measured()) measured.add(element);
         if (resolved.siblings() >= 0) counting(element);
         // A list item counts itself
@@ -1566,7 +1586,7 @@ public final class StyleEngine {
         }
     }
 
-    private boolean restyled, counts;
+    private boolean counts;
 
     private static boolean counts(@Nullable HighlightStyle pseudo) {
         return pseudo != null && pseudo.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).counts();
@@ -1575,13 +1595,6 @@ public final class StyleEngine {
     /** Whether any element has had a {@code counter()} or a quote word to write. */
     public boolean counts() {
         return counts;
-    }
-
-    /** Whether anything has been restyled since this was last asked. */
-    public boolean takeRestyled() {
-        boolean was = restyled;
-        restyled = false;
-        return was;
     }
 
     private static void put(Styleable element, Match match, Resolved resolved) {
@@ -2191,6 +2204,13 @@ public final class StyleEngine {
         for (int i = 0; i < count; i++) sharing.put(keys[i], matches[i]);
         prematched += count;
         CgTrace.zoneDone(UiTrace.FRAME, "style:prematch", timed);
+    }
+
+    private static boolean leftOut(Styleable element, Set<Styleable> matching, Set<Styleable> resolving) {
+        if (!element.leavesOutStyle()) return false;
+        matching.remove(element);
+        resolving.remove(element);
+        return true;
     }
 
     /** The environment of the element that {@code levels} inherits from, worked out now when it is one of them. */

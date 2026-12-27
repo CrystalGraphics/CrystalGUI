@@ -411,12 +411,9 @@ public final class BoxPainter {
 
     private void paintBoxNow(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         UiSequence.checkpoint();
-        float opacity = box.opacity();
-        // Unseen, unless the compositor fades it in: then it is painted, as Chromium paints an element whose opacity
-        // animation the compositor plays, so the fade has something to show
-        if (opacity <= 0f && !box.fadesOnCompositor() || box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
-        if (box.turnedAway() && !box.preserves3d()) return;
-        // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep.
+        if (box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
+        // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep. Asked first, as most
+        // of a long page is out of view and its style need not be read
         if (CULL.get() && projecting == 0) {
             inkThrough(box, base);
             if (ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3])) {
@@ -424,6 +421,11 @@ public final class BoxPainter {
                 return;
             }
         }
+        float opacity = box.opacity();
+        // Unseen, unless the compositor fades it in: then it is painted, as Chromium paints an element whose opacity
+        // animation the compositor plays, so the fade has something to show
+        if (opacity <= 0f && !box.fadesOnCompositor()) return;
+        if (box.turnedAway() && !box.preserves3d()) return;
         // IN PERSPECTIVE, as seen from what is being drawn into: the canvas only places a picture of it
         if (box.spatial) {
             tilt.set(base).mul(box.localToWorld());

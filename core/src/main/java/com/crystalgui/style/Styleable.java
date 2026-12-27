@@ -364,6 +364,18 @@ public interface Styleable extends StyleScope {
         return isOpen();
     }
 
+    /** It was matched and styled again, so what it counts may be another number. */
+    default void restyled() {
+    }
+
+    /**
+     * Whether {@code content-visibility: auto} leaves this element out now, as something far from the view: the cascade
+     * passes it by, and it is matched whole when it comes back.
+     */
+    default boolean leavesOutStyle() {
+        return false;
+    }
+
     /** {@code :root}: the top of a tree, a document or a detached element's root. */
     default boolean isRoot() {
         return getParent() == null;
