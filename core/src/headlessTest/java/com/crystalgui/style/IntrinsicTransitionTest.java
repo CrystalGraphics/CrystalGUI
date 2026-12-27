@@ -61,6 +61,31 @@ public class IntrinsicTransitionTest {
     }
 
     @Test
+    public void aChangeInsideWhileItOpensIsMeasuredAgain() {
+        play(".card { interpolate-size: allow-keywords; } .card.open { height: auto; }");
+        card.addClass("open");
+        at(0);
+        assertEquals(22.5f, at(0.5), 1f);
+        card.children().get(0).addClass("tall");
+        assertEquals("a child that grew", 62f, at(0.6), 1f);
+        card.append(new UIElement().addClass("kid"));
+        assertEquals("a child that came", 99.5f, at(0.7), 1f);
+        card.remove(card.children().get(1));
+        assertEquals("and one that went", 81f, at(0.8), 1f);
+    }
+
+    @Test
+    public void whileOnlyTheCalculationMovesItIsLaidOutOnce() {
+        play(".card { interpolate-size: allow-keywords; } .card.open { height: auto; }");
+        card.addClass("open");
+        at(0);
+        at(0.3);
+        int before = document.boxes().layoutPasses();
+        at(0.4);
+        assertEquals(1, document.boxes().layoutPasses() - before);
+    }
+
+    @Test
     public void aSizeShrinksFromWhatAutoWas() {
         play(".card { interpolate-size: allow-keywords; height: auto; } .card.shut { height: 0px; }");
         assertEquals(40f, at(0), 0.5f);

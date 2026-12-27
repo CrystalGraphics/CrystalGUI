@@ -1201,7 +1201,7 @@ public final class BoxTree {
      * on every frame of an animation or a hover. A property is only added once nothing under {@code ui.box}, and no
      * {@code Measurable}, reads it for a size or a place.
      */
-    private static final StyleProperty<?>[] DRAWN_ONLY = {
+    static final StyleProperty<?>[] DRAWN_ONLY = {
             StylePropertyRegistry.OPACITY, StylePropertyRegistry.TRANSFORM, StylePropertyRegistry.TRANSLATE,
             StylePropertyRegistry.ROTATE, StylePropertyRegistry.SCALE, StylePropertyRegistry.COLOR,
             StylePropertyRegistry.BACKGROUND_COLOR, StylePropertyRegistry.BORDER_TOP_COLOR,
