@@ -264,8 +264,7 @@ public final class BoxStyle {
         GridTemplate template = c.get(property);
         if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
         ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
-        boolean alone = container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE
-                || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
+        boolean alone = container.sizes() || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
         return alone ? GridTemplate.EMPTY : template;
     }
 

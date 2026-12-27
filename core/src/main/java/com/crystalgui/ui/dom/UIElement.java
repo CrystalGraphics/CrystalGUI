@@ -1243,7 +1243,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public Styleable containerAbove(String name) {
         for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
             ComputedStyle style = at.computedStyle();
-            if (style.get(StylePropertyRegistry.CONTAINER_TYPE) == ContainerType.NORMAL) continue;
+            ContainerType type = style.get(StylePropertyRegistry.CONTAINER_TYPE);
+            if (type == ContainerType.NORMAL || type == ContainerType.ANCHORED) continue;
             if (name.isEmpty() || List.of(style.get(StylePropertyRegistry.CONTAINER_NAME).split("\\s+")).contains(name)) {
                 return at;
             }
@@ -1256,7 +1257,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public Styleable scrollStateContainerAbove(String name) {
         for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
             ComputedStyle style = at.computedStyle();
-            if (style.get(StylePropertyRegistry.CONTAINER_TYPE) != ContainerType.SCROLL_STATE) continue;
+            if (!style.get(StylePropertyRegistry.CONTAINER_TYPE).scrollState()) continue;
             if (name.isEmpty() || List.of(style.get(StylePropertyRegistry.CONTAINER_NAME).split("\\s+")).contains(name)) {
                 return at;
             }

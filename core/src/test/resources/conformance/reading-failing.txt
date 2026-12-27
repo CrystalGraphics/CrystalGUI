@@ -6,32 +6,17 @@ css/css-anchor-position/anchor-center-001.html
 css/css-anchor-position/at-position-try-parse.html
   takes rule @position-try --foo { top: 1px; }
   takes rule @position-try --foo { backround-color: green; }
-css/css-anchor-position/container-queries/container-type-anchored-parsing.html
-  takes container-type: anchored
-  takes container-type: size anchored
-  takes container-type: anchored inline-size
 css/css-anchor-position/parsing/position-try-fallbacks-parsing.html
   takes position-try-fallbacks: flip-start flip-inline flip-y flip-block flip-x
 css/css-animations/parsing/animation-shorthand.html
   expands animation: anim paused both reverse, 4 1s -3s cubic-bezier(0, -2, 1, 3)
   expands animation: 4 1s -3s cubic-bezier(0, -2, 1, 3), anim paused both reverse
-css/css-backgrounds/parsing/background-clip-valid.html
-  takes background-clip: border-area
-  takes background-clip: border-area text
-  takes background-clip: text border-area
-  takes background-clip: border-box, padding-box, content-box, border-area
-  takes background-clip: border-area text, content-box
 css/css-backgrounds/parsing/background-valid.html
   expands background: url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box, rgb(5, 6, 7) url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box
   expands background: border-area
   expands background: border-area text
-css/css-break/parsing/break-inside-valid.html
-  takes break-inside: avoid-page
 css/css-color/inheritance.html
   color is inherited
-css/css-conditional/container-queries/scroll-state/container-type-scroll-state-parsing.html
-  takes container-type: size scroll-state
-  takes container-type: scroll-state inline-size
 css/css-content/parsing/content-valid.html
   takes content: url("picture.svg") "hello"
   takes content: url("picture.svg") "hello" / "alt text"
@@ -141,8 +126,6 @@ css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
   baseline-shift isn't inherited
-css/css-inline/parsing/alignment-baseline-valid.html
-  takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
   takes baseline-shift: calc(2em + 3ex)
 css/css-lists/parsing/counter-increment-valid.html
@@ -170,8 +153,6 @@ css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint( mypaint
 css/css-position/inheritance.html
   position isn't inherited
-css/css-position/overlay/overlay-valid.html
-  takes overlay: auto
 css/css-scrollbars/scrollbar-color-parsing.html
   takes scrollbar-color: currentcolor currentcolor
 css/css-sizing/inheritance-001.html
@@ -197,8 +178,6 @@ css/css-text/inheritance.html
 css/css-text/parsing/letter-spacing-valid.html
   takes letter-spacing: calc(2ch - 30%)
   takes letter-spacing: calc(40% + 50px)
-css/css-text/parsing/text-transform-valid.html
-  takes text-transform: math-auto
 css/css-text/parsing/word-spacing-valid.html
   takes word-spacing: calc(2ch - 30%)
   takes word-spacing: calc(40% + 50px)
@@ -217,7 +196,3 @@ css/css-values/calc-size/calc-size-parsing.html
   takes flex-basis: calc-size(content, size)
 css/css-writing-modes/inheritance.html
   direction is inherited
-css/filter-effects/parsing/filter-parsing-valid.html
-  takes filter: url(picture.svg#f)
-  takes filter: url("https://www.example.com/picture.svg#f")
-  takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)

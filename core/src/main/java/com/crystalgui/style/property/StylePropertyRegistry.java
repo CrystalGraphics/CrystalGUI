@@ -253,7 +253,9 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<FilterList> FILTER = create(new FilterProperty("filter"));
 
-    public static final StyleProperty<CgUiImage> OVERLAY = image("overlay");
+    public static final StyleProperty<CgUiImage> OVERLAY = image("overlay")
+            // CSS's own `overlay: auto`, which a browser ignores from an author
+            .parsing(read -> raw -> raw.trim().equalsIgnoreCase("auto") ? StyleValue.of(raw, CgUiImage.NONE) : read.parse(raw));
     // Geometry longhands for the `overlay` layer, mirroring CSS background-origin / object-fit /
     // object-position. Defaults reproduce the engine's pre-existing behaviour exactly (stretch to
     // the full border box), so adding them changes nothing until a stylesheet opts in. Deliberately
@@ -316,7 +318,8 @@ public class StylePropertyRegistry {
      * last. {@code text}, as the first value on a text element, draws the whole background through its letters.
      */
     public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_CLIP = create(
-            keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX))
+            LayerList.property("background-clip", BoxOrigin.BORDER_BOX, StylePropertyRegistry::clip,
+                    StylePropertyRegistry::keyword))
             .elideReset();
     /** CSS {@code background-attachment}. @see BackgroundAttachment */
     public static final StyleProperty<LayerList<BackgroundAttachment>> BACKGROUND_ATTACHMENT = create(
@@ -1253,7 +1256,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<TextWrapStyle> TEXT_WRAP_STYLE =
             create("text-wrap-style", TextWrapStyle.class, TextWrapStyle.AUTO).setInheritable(true);
     public static final StyleProperty<ContainerType> CONTAINER_TYPE =
-            create("container-type", ContainerType.class, ContainerType.NORMAL);
+            create("container-type", ContainerType.class, ContainerType.NORMAL,
+                    raw -> StyleValue.of(raw, ContainerType.parse(raw))).setWriter(ContainerType::css);
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
             create("container-name", String.class, "none", raw -> StyleValue.of(raw, containerNames(raw.trim())))
@@ -1848,11 +1852,20 @@ public class StylePropertyRegistry {
         return LayerList.property(name, initial, EnumValue.of(type), StylePropertyRegistry::keyword);
     }
 
+    /** As any box keyword, and {@code text} beside {@code border-area} comes to the text. */
+    private static StyleValue<BoxOrigin> clip(String raw) {
+        List<String> words = List.of(raw.trim().toLowerCase(Locale.ROOT).split("\\s+"));
+        if (words.size() == 2 && words.contains("text") && words.contains("border-area")) {
+            return StyleValue.of(raw, BoxOrigin.TEXT);
+        }
+        return StyleValue.of(raw, EnumValue.of(BoxOrigin.class).parse(raw.trim()).compute());
+    }
+
     /** A box keyword where {@code text} is not one: only {@code background-clip} takes that. */
     @Nullable
     private static BoxOrigin box(String raw) {
         BoxOrigin box = EnumValue.of(BoxOrigin.class).parse(raw.trim()).compute();
-        return box == BoxOrigin.TEXT ? null : box;
+        return box == BoxOrigin.TEXT || box == BoxOrigin.BORDER_AREA ? null : box;
     }
 
     /** A constant as CSS spells it: {@code PADDING_BOX} is {@code padding-box}. */
