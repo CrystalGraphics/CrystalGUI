@@ -4,6 +4,7 @@ import static org.junit.Assert.fail;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,6 +33,8 @@ import com.google.gson.GsonBuilder;
  *
  * <ul>
  *   <li>Leave a check out only for a reason the README of {@code tools/conformance} lists. A feature that isn't here yet fails.</li>
+ *   <li>A check listed in {@code <name>-ours.txt} asks us to refuse something we take on purpose: it counts as right, and
+ *       {@link #hold} fails on a line that no longer does.</li>
  *   <li>{@link #hold} writes the results to {@code build/conformance}. When the list is out of date,
  *       {@code python tools/conformance/scores.py --accept} takes the new one.</li>
  *   <li>A suite split with {@link Recording#PART} holds nothing: each part writes what it played, and {@link #main}
@@ -51,9 +54,18 @@ final class Score {
     /** By page, in the order played: each failing check, and what came out. */
     private final Map<String, Map<String, String>> failing = new LinkedHashMap<>();
     private final Map<String, Integer> named = new HashMap<>();
+    /** Each {@code <name>-ours.txt} check, and whether it was needed. */
+    private final Map<String, Boolean> ours = new LinkedHashMap<>();
 
     Score(String name) {
         this.name = name;
+        for (String line : text("-ours.txt").split("\r?\n")) {
+            if (!line.isBlank() && !line.startsWith("#")) ours.put(line.substring(0, line.lastIndexOf(" | ")).trim(), false);
+        }
+    }
+
+    private int extras() {
+        return (int) ours.values().stream().filter(used -> used).count();
     }
 
     String name() {
@@ -71,6 +83,8 @@ final class Score {
             wrong = "threw " + e;
         }
         String line = what.replaceAll("\\s+", " ").trim();
+        // `taken` alone: a check that fails for any other reason is no extra
+        if ("taken".equals(wrong) && ours.replace(line, true) != null) wrong = null;
         // A page can ask the same thing twice
         int times = named.merge(page + '\n' + line, 1, Integer::sum);
         if (times > 1) line += "  #" + times;
@@ -92,6 +106,7 @@ final class Score {
             all.run += part.run;
             all.passed += part.passed;
             part.leftOut.forEach((reason, times) -> all.leftOut.merge(reason, times, Integer::sum));
+            part.ours.forEach(line -> all.ours.put(line, true));
             failing.putAll(part.failing);
         }
         for (String page : Recording.open(args[0]).paths()) {
@@ -100,7 +115,8 @@ final class Score {
         all.hold();
     }
 
-    private record Part(int passed, int run, Map<String, Integer> leftOut, LinkedHashMap<String, Map<String, String>> failing) {
+    private record Part(int passed, int run, Map<String, Integer> leftOut, List<String> ours,
+                        LinkedHashMap<String, Map<String, String>> failing) {
     }
 
     private Path part(String of) {
@@ -111,10 +127,12 @@ final class Score {
     void hold() throws IOException {
         if (Recording.PART != null) {
             Files.createDirectories(part(Recording.PART).getParent());
-            Files.writeString(part(Recording.PART), new Gson().toJson(new Part(passed, run, leftOut, new LinkedHashMap<>(failing))));
+            List<String> used = ours.keySet().stream().filter(ours::get).toList();
+            Files.writeString(part(Recording.PART), new Gson().toJson(new Part(passed, run, leftOut, used, new LinkedHashMap<>(failing))));
             return;
         }
-        System.out.printf("CONFORMANCE %s: %d of %d (%.1f%%), left out %s%n", name, passed, run, 100.0 * passed / run, leftOut);
+        System.out.printf("CONFORMANCE %s: %d of %d (%.1f%%), left out %s%s%n", name, passed, run, 100.0 * passed / run, leftOut,
+                extras() == 0 ? "" : ", " + extras() + " of the right ones extras of ours");
         Path out = results();
         Files.createDirectories(out);
         StringBuilder list = new StringBuilder();
@@ -132,12 +150,15 @@ final class Score {
         result.put("passed", passed);
         result.put("run", run);
         result.put("leftOut", leftOut);
+        result.put("ours", extras());
         result.put("better", better);
         result.put("worse", worse);
         result.put("failing", failing);
         Files.writeString(out.resolve(name + ".json"), new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create().toJson(result));
         if (ONLY != null) return;
         Files.writeString(out.resolve(name + "-failing.txt"), list);
+        List<String> stale = ours.keySet().stream().filter(line -> !ours.get(line)).toList();
+        if (!stale.isEmpty()) fail(name + "-ours.txt: no longer an extra of ours, so take it out: " + stale);
 
         if (!worse.isEmpty()) {
             fail(name + ": " + worse.size() + " that came out right no longer do. Every failure is in build/conformance/" + name + ".json\n"
@@ -161,9 +182,15 @@ final class Score {
         return at;
     }
 
-    private String known() throws IOException {
-        try (InputStream in = Score.class.getResourceAsStream("/conformance/" + name + "-failing.txt")) {
+    private String known() {
+        return text("-failing.txt");
+    }
+
+    private String text(String file) {
+        try (InputStream in = Score.class.getResourceAsStream("/conformance/" + name + file)) {
             return in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

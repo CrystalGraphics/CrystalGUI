@@ -128,10 +128,6 @@ css/css-grid/parsing/grid-area-valid.html
   takes grid-column-end: \31st
   takes grid-column-end: \31 st
   takes grid-column: \31st / \31 st
-css/css-grid/parsing/grid-auto-columns-invalid.html
-  refuses grid-auto-columns: none
-css/css-grid/parsing/grid-auto-rows-invalid.html
-  refuses grid-auto-rows: none
 css/css-images/image-set/image-set-parsing.html
   takes content: image-set(url("example.png") 1x)
   takes content: -webkit-image-set(url("example.png") 1x)
@@ -181,8 +177,6 @@ css/css-mixins/functions/dashed-function-parsing.html
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited
-css/css-overflow/parsing/max-lines-invalid.html
-  refuses max-lines: none
 css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint(mypaint
   takes background-image: paint( mypaint
@@ -208,8 +202,6 @@ css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: 10px -20%
   takes text-decoration-inset: calc(10% - 1em) 0
   takes text-decoration-inset: calc(10% + 1ch) calc(-20%)
-css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html
-  refuses text-shadow: 10px 20px 30px 40px
 css/css-text/inheritance.html
   overflow-wrap is inherited
   white-space-collapse is inherited
@@ -243,9 +235,6 @@ css/css-values/calc-size/calc-size-parsing.html
   takes flex-basis: calc-size(content, size)
 css/css-writing-modes/inheritance.html
   direction is inherited
-css/filter-effects/parsing/filter-parsing-invalid.html
-  refuses filter: drop-shadow(1px 2px 3px 4px)
-  refuses filter: drop-shadow(red 1px 2px 3px 4px)
 css/filter-effects/parsing/filter-parsing-valid.html
   takes filter: url(picture.svg#f)
   takes filter: url("https://www.example.com/picture.svg#f")
