@@ -34,8 +34,8 @@ public record StyleSlot<T> (
         /** {@code INHERIT} or {@code REVERT} for an unset candidate written as one, else null. */
         @Nullable CssWide wide,
         /**
-         * A colour as written, where the int in {@code value} has lost something of it, for an animation to blend
-         * from; {@link StyleColor#CURRENT} for a {@code currentcolor} resolved into it. Null everywhere else.
+         * A {@code color()} or {@code lab()} colour as written, which the int in {@code value} cannot say, for an
+         * animation to blend from; {@link StyleColor#CURRENT} for a {@code currentcolor} resolved into it. Null everywhere else.
          */
         @Nullable StyleColor exact
 ) {

@@ -576,8 +576,8 @@ public final class ElementStyle {
     }
 
     /**
-     * {@code property}'s settled colour as it was written, where its int has lost something of it; null where the int
-     * says it all. Inherited as the value is.
+     * {@code property}'s settled colour where it was written as a {@code color()} or {@code lab()} form, which its int
+     * cannot say; else null. Inherited as the value is.
      */
     @Nullable
     public StyleColor exactColour(StyleProperty<?> property) {

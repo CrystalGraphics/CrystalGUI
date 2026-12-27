@@ -105,6 +105,9 @@ public class MovementConformanceTest {
                 double at = check.get("at").getAsDouble();
                 // A page that leaves the middle of an address out, or a bracket open: what Chrome itself answered has all of it
                 String full = (expect.contains("/.../") || open(expect)) && check.has("is") ? check.get("is").getAsString() : expect;
+                // Chrome's own answer, where the text expected of it is that written to two decimals
+                String answered = check.has("is") ? check.get("is").getAsString() : expect;
+                String finer = !answered.equals(expect) && halfway(answered, expect) ? answered : null;
                 for (JsonElement passed : check.getAsJsonArray("pass")) {
                     String way = passed.getAsString();
                     String what = way + " " + change.said() + " at " + at + " is [" + expect + "]"
@@ -113,6 +116,7 @@ public class MovementConformanceTest {
                         String unread = unread(test.property(), change.from(), change.to(), change.underlying());
                         if (unread == null) unread = unread(read, full);
                         String wrong = played(page, change, at, way, read, full);
+                        if (wrong != null && finer != null && played(page, change, at, way, read, finer) == null) wrong = null;
                         // Their helper fails a case whose values the browser does not read, whatever came out
                         return unread == null ? wrong : "does not read [" + unread + "]: " + wrong;
                     });

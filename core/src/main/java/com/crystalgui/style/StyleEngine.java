@@ -3064,10 +3064,10 @@ public final class StyleEngine {
 
     @Nullable
     private static StyleColor exact(StyleValue<?> value) {
-        return value instanceof ColorValue colour ? colour.finer() : null;
+        return value instanceof ColorValue colour ? colour.modern() : null;
     }
 
-    /** {@code currentcolor} alone, which an animation resolves again without rounding; a mix of it is its int. */
+    /** {@code currentcolor} alone, which an animation resolves again, in the colour space it was written; a mix is its int. */
     @Nullable
     private static StyleColor exactCurrent(CurrentColorValue<?> value) {
         return value.rawValue.trim().equalsIgnoreCase("currentcolor") ? StyleColor.CURRENT : null;

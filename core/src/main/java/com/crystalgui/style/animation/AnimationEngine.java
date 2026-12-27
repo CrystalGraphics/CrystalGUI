@@ -139,7 +139,7 @@ public final class AnimationEngine {
         @Nullable
         StyleProperty<?> transitioned;
         Object from, to;
-        /** The two colours unrounded, blended in place of {@link #from} and {@link #to}; null where the ints say it all. */
+        /** The two colours as written, blended in place of {@link #from} and {@link #to}; null where the ints say it all. */
         @Nullable
         StyleColor fromExact, toExact;
         /** What changes one image into the other, where a transition's {@code material()} drives an image. */
@@ -2649,7 +2649,7 @@ public final class AnimationEngine {
         return wanted ? whole : value;
     }
 
-    /** The colour {@code frame} gives {@code property} unrounded, or the element's own where there is no frame. */
+    /** The colour {@code frame} gives {@code property} as written, or the element's own where there is no frame. */
     @Nullable
     private StyleColor exact(Styleable element, @Nullable Keyframes.Frame frame, StyleProperty<?> property) {
         if (frame == null) return element.getStyle().exactColour(property);
@@ -2659,7 +2659,7 @@ public final class AnimationEngine {
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
             if (value instanceof ColorValue colour) {
-                found = colour.finer();
+                found = colour.modern();
             } else if (value instanceof CurrentColorValue<?> current && current.rawValue.trim().equalsIgnoreCase("currentcolor")) {
                 Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
                 found = of == null ? null : of.getStyle().exactColour(StylePropertyRegistry.COLOR);

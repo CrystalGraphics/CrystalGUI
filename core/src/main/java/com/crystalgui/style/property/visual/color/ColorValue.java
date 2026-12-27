@@ -26,36 +26,23 @@ public class ColorValue extends StyleValue<Integer> {
         super(rawValue);
     }
 
-    private StyleColor finer;
+    private StyleColor modern;
     private boolean looked;
 
     /**
-     * The colour as written, where the int has lost something of it: a {@code color()} or {@code lab()} form, which
-     * blends in OKLab, or an alpha between two levels, as {@code rgb(0 0 0 / 50%)}. Null for every other colour.
+     * The colour as written where it is a {@code color()}, {@code lab()} or {@code oklab()} form, which blends in OKLab
+     * and the int cannot say; null for every other colour.
      */
     @Nullable
-    public StyleColor finer() {
+    public StyleColor modern() {
         if (!looked) {
             looked = true;
-            finer = finer(rawValue);
+            // Hex and named colours have no bracket
+            Integer argb = rawValue.indexOf('(') < 0 ? null : parseCssColor(rawValue);
+            StyleColor written = argb == null ? null : StyleColor.written(rawValue, argb);
+            modern = written != null && written.modern() ? written : null;
         }
-        return finer;
-    }
-
-    @Nullable
-    private static StyleColor finer(String raw) {
-        // Hex and named colours are whole levels
-        if (raw.indexOf('(') < 0) return null;
-        Integer argb = parseCssColor(raw);
-        if (argb == null) return null;
-        StyleColor colour = StyleColor.written(raw, argb);
-        double alpha = CgColor.css(raw).a() * 255.0;
-        if (Math.abs(alpha - Math.rint(alpha)) < 1e-3 || alpha < 0 || alpha > 255) {
-            return colour.modern() ? colour : null;
-        }
-        double scale = colour.alpha() == 0 ? 0 : alpha / colour.alpha();
-        return new StyleColor(colour.red() * scale, colour.green() * scale, colour.blue() * scale, alpha, 0.0,
-                colour.modern());
+        return modern;
     }
 
     /** Whether {@code token} is a CSS {@code <color>}, {@code currentcolor} included. For shorthands sorting their parts. */
