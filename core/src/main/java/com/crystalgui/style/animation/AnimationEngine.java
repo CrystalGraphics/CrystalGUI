@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import dev.vfyjxf.taffy.style.LengthPercentage;
@@ -131,6 +132,8 @@ public final class AnimationEngine {
         /** What changes one image into the other, where a transition's {@code material()} drives an image. */
         @Nullable
         CgUiImage.Material material;
+        /** Two pictures with nothing between them: the value swaps halfway. */
+        boolean flips;
         /** It has sent {@code transitionstart}. */
         boolean begun;
         /**
@@ -972,7 +975,8 @@ public final class AnimationEngine {
         }
         TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
-        boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
+        boolean flips = (spec == null || spec.material() == null) && flipsOnTheWeb(element, from, to);
+        boolean discrete = flips || property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
                 || property instanceof VariableProperty variable && TypedValue.mix(variable.syntax, (String) from, (String) to, 0.5f) == null;
         if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
         // One with no duration still waits out its delay, as CSS's combined duration has it
@@ -1023,6 +1027,7 @@ public final class AnimationEngine {
         one.from = animateFrom;
         one.to = to;
         one.material = drivenByMaterial(property) ? spec.material() : null;
+        one.flips = flips;
         one.start = now;
         one.carries = carries;
         one.reversingStart = reversingStart != null ? reversingStart : animateFrom;
@@ -1151,7 +1156,29 @@ public final class AnimationEngine {
             if (progress >= 1) return one.to;
             return new CgUiImage.Change((CgUiImage) one.from, (CgUiImage) one.to, eased, one.material);
         }
+        if (one.flips) {
+            CgEasing easing = one.spec.effectEasing();
+            return (easing == null ? progress : easing.ease((float) progress)) < 0.5 ? one.from : one.to;
+        }
         return transitionValue(one.transitioned, one.from, one.to, one.carries, one.spec.effectEasing(), progress);
+    }
+
+    /**
+     * Whether {@code from} and {@code to} are pictures a browser has nothing between, on an element on the web's starting
+     * values: any two but a pair of {@code cross-fade()}s or colours. There they swap halfway, and transition only with
+     * {@code allow-discrete}.
+     */
+    private static boolean flipsOnTheWeb(Styleable element, Object from, Object to) {
+        if (!element.getStyle().webDefaults() || from.equals(to)) return false;
+        if (from instanceof LayerList<?> a && to instanceof LayerList<?> b) {
+            for (int i = 0, count = Math.max(a.values().size(), b.values().size()); i < count; i++) {
+                if (flipsOnTheWeb(element, a.at(i), b.at(i))) return true;
+            }
+            return false;
+        }
+        return from instanceof CgUiImage a && to instanceof CgUiImage b
+                && !(a instanceof CgUiImage.CrossFade && b instanceof CgUiImage.CrossFade)
+                && !(a instanceof CgUiImage.Color && b instanceof CgUiImage.Color);
     }
 
     /**
@@ -2172,6 +2199,7 @@ public final class AnimationEngine {
         if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
             return local < 0.5f ? from : to;
         }
+        if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
         return inRange(property, property.getInterpolator().interpolate(from, to, local));
