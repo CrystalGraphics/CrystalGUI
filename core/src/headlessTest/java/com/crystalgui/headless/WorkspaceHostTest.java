@@ -3,9 +3,11 @@ package com.crystalgui.headless;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -21,6 +23,7 @@ import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
@@ -67,6 +70,30 @@ public class WorkspaceHostTest {
     public void closeTheWire() {
         if (host != null) host.reset();
         CgProtocols.resetForTesting();
+    }
+
+    /** What it serves is loaded by name in this process, for as long as it serves it. */
+    @Test
+    public void theProjectsResourcesAreLoadedByItsName() throws IOException {
+        Path root = folder.getRoot().toPath(), sheet = root.resolve("src/main/resources/ui/styles/orrery.css");
+        Files.createDirectories(sheet.getParent());
+        Files.write(sheet, "a {}".getBytes(StandardCharsets.UTF_8));
+        Files.write(root.resolve("notes.txt"), "a draft".getBytes(StandardCharsets.UTF_8));
+        host = new WorkspaceHost(PROJECT, "Test", hostOver(root));
+        assertNull("not served yet", CgIO.loadSource("@test.workspace:ui/styles/orrery.css"));
+        host.service();
+        assertEquals("a {}", CgIO.loadSource("@test.workspace:ui/styles/orrery.css"));
+        assertNull("only its resources", CgIO.loadSource("@test.workspace:../../../notes.txt"));
+        assertNull("a mod's name is not a project's", CgIO.loadSource("test.workspace:ui/styles/orrery.css"));
+
+        // Another host of the same id takes the name, and the first one going leaves it alone
+        Path other = folder.newFolder("other").toPath();
+        WorkspaceHost second = new WorkspaceHost(PROJECT, "Test", hostOver(other));
+        second.service();
+        host.reset();
+        assertEquals(other.resolve("src/main/resources"), CgIO.mounts().get("@test.workspace"));
+        second.reset();
+        assertNull(CgIO.mounts().get("@test.workspace"));
     }
 
     /** What a host says about running this workspace's files. @see WorkspaceHost.Host#scripting */

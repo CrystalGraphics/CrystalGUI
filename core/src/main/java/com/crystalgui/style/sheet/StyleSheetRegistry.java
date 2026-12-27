@@ -15,6 +15,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * mirroring CrystalGraphics' {@code CgSpriteSheet}'s lazy-load shape. One
  * CSS file per path, at {@code assets/{namespace}/ui/styles/{path}.css}. A resource pack supplies a
  * theme simply by shipping a file at that path — no separate registration call needed.
+ *
+ * <pre>{@code
+ * StyleSheet panel = StyleSheetRegistry.of("mymod:panel");      // assets/mymod/ui/styles/panel.css
+ * StyleSheet sky = StyleSheetRegistry.of("@orrery:orrery");     // an editor project's src/main/resources/ui/styles/orrery.css
+ * }</pre>
  */
 public final class StyleSheetRegistry {
 

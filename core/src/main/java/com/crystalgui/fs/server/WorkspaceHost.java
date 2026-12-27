@@ -1,5 +1,6 @@
 package com.crystalgui.fs.server;
 
+import com.crystalgraphics.util.io.CgIO;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -127,6 +128,9 @@ public final class WorkspaceHost {
 
     private volatile WorkspaceService service;
     private WatchHub hub;
+    /** The project whose files this process loads by name. */
+    @Nullable
+    private WorkspaceProject mounted;
     private float untilCleanup = CLEANUP_SECONDS;
 
     /**
@@ -200,6 +204,15 @@ public final class WorkspaceHost {
         // It was assembled here, which meant anything building a service without this class got none.
         // @see CgFileSystem#eventSource
         hub = new WatchHub(service);
+
+        // Whatever runs in this process loads its files by name from here on, and hears of each save
+        Path before = CgIO.mounts().get(project.assetNamespace());
+        if (before != null && !before.equals(project.resources())) {
+            CrystalGuiCore.LOGGER.warn("[cgui-fs] {} is {} from now on, and no longer {}: two projects have the id {}",
+                    project.assetNamespace(), project.resources(), before, project.id());
+        }
+        CgIO.mount(project.assetNamespace(), project.resources());
+        mounted = project;
         return service;
     }
 
@@ -376,6 +389,10 @@ public final class WorkspaceHost {
         // per stop, and a reload-in-place does exactly this repeatedly.
         if (service != null) service.close();
         service = null;
+        if (mounted != null && mounted.resources().equals(CgIO.mounts().get(mounted.assetNamespace()))) {
+            CgIO.unmount(mounted.assetNamespace());
+        }
+        mounted = null;
         hub = null;
         untilCleanup = CLEANUP_SECONDS;
     }

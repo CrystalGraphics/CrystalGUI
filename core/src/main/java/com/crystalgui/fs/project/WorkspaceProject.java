@@ -1,5 +1,6 @@
 package com.crystalgui.fs.project;
 
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.fs.CgPath;
 import java.nio.file.Path;
 import java.util.List;
@@ -61,6 +62,30 @@ public record WorkspaceProject(ProjectInfo info, Path root, List<String> exclude
      */
     public java.util.List<String> sourceRoots() {
         return info.sourceRoots();
+    }
+
+    /**
+     * What this project's files are loaded as, {@code @orrery}: {@code @orrery:ui/styles/orrery.css} is
+     * {@code ui/styles/orrery.css} of its {@link #resources()}.
+     *
+     * <pre>{@code
+     * StyleSheet sheet = StyleSheetRegistry.of("@orrery:orrery");
+     * String rules = CgIO.loadSource("@orrery:data/planets.json");
+     * }</pre>
+     *
+     * <ul>
+     *   <li>No mod can have the name, as Minecraft allows no {@code @} in one.</li>
+     *   <li>Only on the computer that serves the project: a client of a dedicated server has none of its files.</li>
+     *   <li>Files as they are saved. What uses one is told when it is saved again ({@code CgAssetReloader}).</li>
+     * </ul>
+     */
+    public String assetNamespace() {
+        return CgIO.projectNamespace(id());
+    }
+
+    /** The folder whose files a game loads: what a jar of it would hold. It may not exist. */
+    public Path resources() {
+        return root.resolve(SourceRoots.RESOURCES);
     }
 
     /**

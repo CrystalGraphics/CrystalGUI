@@ -443,6 +443,23 @@ Resource.derived("shader-generated", Resource.of(p))  // shader-generated://mymo
 Resource.parse(text)                                  // round-trips all of the above
 ```
 
+### Running code loads a project's files by name
+
+`WorkspaceHost` mounts the project it serves, so any code in that process loads its `src/main/resources` as it would a
+mod's, under `@` and the project's id (`WorkspaceProject.assetNamespace()`):
+
+```java
+document.styles().addStylesheet(StyleSheetRegistry.of("@orrery:orrery"));   // @orrery:ui/styles/orrery.css
+```
+
+```css
+.card { background-image: url("@orrery:textures/card.png"), material(@orrery:nebula); }
+```
+
+Saving a file updates whatever uses it. It is the *saved* file: an unsaved edit reaches only the editors that share its
+document. A client of a dedicated server has none of them, and a file a server sent can't name one. In Minecraft the one project served is
+`@workspace`. How it is read and watched: `CrystalGraphics/docs/ENGINE_API.md` § *Resource I/O*.
+
 ### The project scheme keeps `CgPath`'s exact text
 
 A project resource is spelled as the bare path, which saved documents hold forever; everything else is

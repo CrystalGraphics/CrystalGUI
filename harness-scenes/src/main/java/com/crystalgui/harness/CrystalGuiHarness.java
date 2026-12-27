@@ -24,6 +24,7 @@ import com.crystalgui.harness.scene.CgUiMaterialPrecacheScene;
 import com.crystalgui.harness.scene.CgColorGlyphScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
+import com.crystalgui.harness.scene.CgUiProjectFilesScene;
 import com.crystalgui.harness.scene.CgUiPictureMontageScene;
 import com.crystalgui.harness.scene.CgUiPictureZoomScene;
 import com.crystalgui.harness.scene.CgUiTextRasterScene;
@@ -140,6 +141,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiImageAnimationScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-project-files")
+                .description("Every kind of file an editor project can hold, loaded as @project:path and reloaded on save")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiProjectFilesScene()
         );
 
         reg.register(

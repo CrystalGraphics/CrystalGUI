@@ -116,7 +116,8 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
     // ── Functions ─────────────────────────────────────────────────────────────
 
     /**
-     * {@code material(<id>[, <name> <value>]*)}: the id names its namespace, {@code mymod:aurora}. What a name takes is
+     * {@code material(<id>[, <name> <value>]*)}: the id names its namespace, {@code mymod:aurora},
+     * in quotes or not. What a name takes is
      * the material's to say, once it has loaded.
      */
     @Nullable
@@ -124,6 +125,10 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.isEmpty()) return null;
         String id = parts.get(0).trim();
+        char quote = id.isEmpty() ? 0 : id.charAt(0);
+        if ((quote == '"' || quote == '\'') && id.length() > 1 && id.charAt(id.length() - 1) == quote) {
+            id = id.substring(1, id.length() - 1).trim();
+        }
         if (id.isEmpty() || id.indexOf(':') < 0 || id.indexOf(' ') >= 0) return null;
         StringBuilder arguments = new StringBuilder();
         for (int i = 1; i < parts.size(); i++) {

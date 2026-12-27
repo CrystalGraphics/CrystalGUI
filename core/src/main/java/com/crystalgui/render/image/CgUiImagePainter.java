@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
@@ -105,6 +106,9 @@ public final class CgUiImagePainter {
     /** Weak, so a set of arguments no style holds any more is forgotten: a value brings neither its key nor itself. */
     private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS =
             Collections.synchronizedMap(new WeakHashMap<>());
+    /** Those of {@link #MATERIALS} that failed. Threads: concurrent. */
+    private static final Set<MaterialBrush> FAILED = ConcurrentHashMap.newKeySet();
+    private static final AtomicInteger materialGeneration = new AtomicInteger();
     /** {@link CgSpriteSheet#generation} when {@link #SHEETS} was filled. */
     private static volatile int sheetGeneration = CgSpriteSheet.generation();
     /** Each icon as the dark themes draw it, and as the light ones do: both can be in one frame. */
@@ -132,6 +136,7 @@ public final class CgUiImagePainter {
     public static void forgetResources() {
         PICTURES.clear();
         MATERIALS.clear();
+        FAILED.clear();
         MOVERS.clear();
         MaterialArguments.forget();
         IMAGES.values().removeIf(image -> {
@@ -1028,7 +1033,7 @@ public final class CgUiImagePainter {
 
     /**
      * What {@code m} draws: its material, arguments and all, asked of the asset loader at the first call and never
-     * waited on. Null while it loads, and for good where it failed ({@link #materialFailed}).
+     * waited on. Null while it loads, and where it failed until its file is saved ({@link #materialFailed}).
      *
      * <pre>{@code
      * CgMaterialDefinition drawn = CgUiImagePainter.materialDefinition(m);
@@ -1043,6 +1048,13 @@ public final class CgUiImagePainter {
     public static CgMaterialDefinition materialDefinition(CgUiImage.Material m) {
         MaterialBrush state = MATERIALS.computeIfAbsent(m, k -> new MaterialBrush(CgVfxAssets.ref(CgLookKinds.MATERIAL,
                 k.id())));
+        int generation = state.ref.generation();
+        if (state.generation != generation) {   // its file was saved, or it loaded after failing
+            state.generation = generation;
+            state.failed = false;
+            state.definition = null;
+            state.brush = null;
+        }
         if (state.brush != null || state.failed) return state.definition;
         String failure = state.ref.failure();
         CgMaterialDefinition definition = failure == null ? state.ref.loaded() : null;
@@ -1063,6 +1075,7 @@ public final class CgUiImagePainter {
         }
         if (failure != null) {
             state.failed = true;
+            FAILED.add(state);
             CrystalGuiCore.LOGGER.error("[cgui] {} draws nothing: {}", m.css(), failure);
             return null;
         }
@@ -1073,7 +1086,18 @@ public final class CgUiImagePainter {
         return null;
     }
 
-    /** Whether {@code m} will never draw. */
+    /**
+     * Rises when a {@code material()} that failed can be drawn after all, its file saved: what kept a paint without it
+     * paints again. One drawing needs no telling, as nothing drawn with a material is kept.
+     */
+    public static int materialGeneration() {
+        if (!FAILED.isEmpty() && FAILED.removeIf(state -> state.ref.generation() != state.generation)) {
+            materialGeneration.incrementAndGet();
+        }
+        return materialGeneration.get();
+    }
+
+    /** Whether {@code m} does not draw: its file is missing or wrong, until that is saved. */
     public static boolean materialFailed(CgUiImage.Material m) {
         MaterialBrush state = MATERIALS.get(m);
         return state != null && state.failed;
@@ -1083,6 +1107,8 @@ public final class CgUiImagePainter {
     private static final class MaterialBrush {
         final CgAssetRef<CgMaterialDefinition> ref;
         boolean asked, failed;
+        /** {@link CgAssetRef#generation} of {@link #definition}. */
+        int generation;
         CgMaterialDefinition definition;
         CgBrush brush;
 
