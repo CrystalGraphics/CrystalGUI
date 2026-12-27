@@ -130,6 +130,8 @@ public class Dropdown extends Button {
     public static final String SEPARATOR_PART = "separator";
     /** On each option's row: {@code menuitem:state(option)::part(pre-icon)} is a dropdown's tick and no other menu's. */
     public static final String OPTION_STATE = "option";
+    /** On its list: {@code menu:state(options)::part(scroller)} is what scrolls in it. */
+    public static final String LIST_STATE = "options";
     /** Set on its list: how wide the dropdown is, in the list's own pixels. */
     public static final String WIDTH_VARIABLE = "--dropdown-width";
 
@@ -176,6 +178,7 @@ public class Dropdown extends Button {
         // In the SHADOW tree: the menu is the dropdown's own structure, not content a caller
         // supplies, and it promotes itself to the top layer when it opens.
         menu.set(Attribute.PART, MENU_PART);
+        menu.setState(LIST_STATE, true);
         shadow().append(menu);
 
         // The closed-state marker, via Button's post-icon slot: `dropdown { justify-content:

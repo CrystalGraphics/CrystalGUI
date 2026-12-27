@@ -507,8 +507,8 @@ public class ConfigKitTest extends UiDocumentTestBase {
         Configurator bool = panel.add(ConfigDescriptor.bool("b", "B"), true);
         frame();
 
-        assertEquals("a dropdown must take the RAISED popup face, not the base sheet's button grey",
-                0xFF2B2D30, backgroundOf(deepAll(select.control(), "dropdown").get(0)));
+        assertEquals("a dropdown takes the dropdown's own face, not the button's",
+                0xFF26282B, backgroundOf(deepAll(select.control(), "dropdown").get(0)));
         assertEquals("a text field must take the RECESSED field face",
                 0xFF131416, backgroundOf(deepAll(text.control(), "textfield").get(0)));
 

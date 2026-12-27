@@ -3,7 +3,7 @@
  *   dropdown                  what it shares with a button is in button.css
  *     ::part(label)           the chosen option
  *     ::part(post-icon)       the arrow
- *     ::part(menu)            the list: how it opens is in popover.css
+ *     ::part(menu)            the list, a menu:state(options): how it opens is in popover.css
  *     ::part(option)          a row of it: a menuitem:state(option), :checked for the chosen one
  *     ::part(separator)       the line before a group
  *     ::part(heading)         the group's name
@@ -51,11 +51,15 @@ dropdown {
 
 dropdown::part(menu) {
     min-width: var(--dropdown-width);
-    max-height: min(320px, 100%);
     padding: 4px 0;
     border: var(--border-width) solid var(--menu-border);
     border-radius: var(--dropdown-radius);
     outline: none;
+}
+
+/* The whole list is no taller than the room there is, which Menu sees to */
+menu:state(options)::part(scroller) {
+    max-height: 308px;
 }
 
 dropdown::part(option) {
