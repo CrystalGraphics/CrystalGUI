@@ -98,6 +98,7 @@ import com.crystalgui.document.Document;
 import com.crystalgui.graph.NodeData;
 import com.crystalgui.harness.DesktopBaselineProbe;
 import com.crystalgui.harness.EmojiScrollProbe;
+import com.crystalgui.harness.FilePictureProbe;
 import com.crystalgui.harness.FileScrollProbe;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
@@ -397,6 +398,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (HOVER_SWEEP) hoverSweep = hoverSweepProbe();
         if (EMOJI_SCROLL) emojiScroll = emojiScrollProbe();
         if (!FILE_SCROLL.isEmpty()) fileScroll = fileScrollProbe();
+        if (!FILE_PICTURE.isEmpty()) filePicture = filePictureProbe();
         // The Frame Profiler open for the whole run, live: what its own refresh costs a frame being profiled.
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
         // The bank, an application from a server's files, on its fixture: no server behind it
@@ -643,7 +645,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     }
 
     private boolean probing() {
-        return traceCost != null || hoverSweep != null || emojiScroll != null || fileScroll != null || closeWhenClean || graphCost != null || PROFILER_SHOT
+        return traceCost != null || hoverSweep != null || emojiScroll != null || fileScroll != null || filePicture != null || closeWhenClean || graphCost != null || PROFILER_SHOT
                 || MINIMISE_SHOT || THEMED || bankCanvas != null || PROFILER_ANIMATIONS;
     }
 
@@ -652,6 +654,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (hoverSweep != null && hoverSweep.frame(System.nanoTime() - workStart)) hoverSweepDone = true;
         if (emojiScroll != null && emojiScroll.frame()) emojiScrollDone = true;
         if (fileScroll != null && !fileScrollDone && fileScroll.frame()) fileScrollDone = true;
+        if (filePicture != null) {
+            String shot = filePicture.frame();
+            if (shot != null) ctx.getArtifactService().requestCapture(shot);
+        }
         if (closeWhenClean) {
             Document graph = graphDocument();
             if (graph == null || !graph.isDirty()) {
@@ -1099,6 +1105,25 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     @Nullable
     private FileScrollProbe fileScroll;
     private boolean fileScrollDone;
+
+    /**
+     * -Dcrystalgui.harness.desktop.filePicture=<project:path[@row], separated by commas>: a capture of each file open beside its
+     * preview, then exits. @see FilePictureProbe
+     */
+    private static final String FILE_PICTURE = System.getProperty("crystalgui.harness.desktop.filePicture", "");
+
+    @Nullable
+    private FilePictureProbe filePicture;
+
+    private FilePictureProbe filePictureProbe() {
+        List<FilePictureProbe.Shot> shots = new ArrayList<>();
+        for (String each : FILE_PICTURE.split(",")) {
+            int colon = each.indexOf(':'), row = each.lastIndexOf('@');
+            shots.add(new FilePictureProbe.Shot(CgPath.of(each.substring(0, colon).trim(), each.substring(colon + 1, row < 0 ? each.length() : row).trim()),
+                    row < 0 ? 0 : Integer.parseInt(each.substring(row + 1).trim())));
+        }
+        return new FilePictureProbe(200, shots, (AppDocument) desktop.applications().documentOf(editor), editor.workbench());
+    }
 
     private FileScrollProbe fileScrollProbe() {
         List<CgPath> files = new ArrayList<>();
@@ -2477,7 +2502,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && !baselineDone && !themedDone
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone
                 && !motionClipsDone && !animationsDone;
     }
 
