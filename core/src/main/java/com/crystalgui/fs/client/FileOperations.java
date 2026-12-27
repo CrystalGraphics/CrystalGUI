@@ -14,6 +14,7 @@ import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -211,26 +212,71 @@ public final class FileOperations {
             stream.finish();
             return;
         }
-        pull(stream, response.transfer(), 0L);
+        new Pull(stream, response.transfer(), response.size()).more();
     }
 
-    /**
-     * One window, then the next.
-     *
-     * <p>Serial <em>within</em> a transfer for now, which is honest: the server hands out one transfer
-     * id and answers windows of it, and a client that asked for several at once would have to reassemble
-     * out of order. What the stream buys immediately is that the caller sees each chunk — a progress
-     * bar, a partial parse — rather than nothing until the last one.</p>
-     */
-    private void pull(CgPendingStream<byte[]> stream, String transfer, long offset) {
-        calls.send(FsMethods.READ_CHUNK, FsMessages.CHUNK_REQUEST,
-                        new FsMessages.ChunkRequest(transfer, offset, 0), FsMessages.CHUNK_RESPONSE)
-                .onError(stream::fail)
-                .then(chunk -> {
-                    if (chunk.content().length > 0) stream.emit(chunk.content());
-                    if (chunk.eof()) stream.finish();
-                    else pull(stream, transfer, offset + chunk.content().length);
-                });
+    /** How much of a transfer is asked for at a time; the server may answer with less. */
+    private static final int PIECE_BYTES = 64 * 1024;
+    /** How many pieces are on their way at once: one at a time costs a big file a round trip for each. */
+    private static final int PIECES_AHEAD = 16;
+
+    /** One transfer being read: pieces are asked for ahead, and handed on in order whatever order they land in. */
+    private final class Pull {
+
+        private final CgPendingStream<byte[]> stream;
+        private final String transfer;
+        private final long size;
+        private final Map<Long, byte[]> early = new HashMap<>();
+        private long asked, handedOn;
+        private boolean over;
+
+        Pull(CgPendingStream<byte[]> stream, String transfer, long size) {
+            this.stream = stream;
+            this.transfer = transfer;
+            this.size = size;
+        }
+
+        void more() {
+            while (!over && asked < size && asked - handedOn < (long) PIECES_AHEAD * PIECE_BYTES) {
+                long offset = asked;
+                int length = (int) Math.min(PIECE_BYTES, size - offset);
+                asked += length;
+                ask(offset, length);
+            }
+        }
+
+        private void ask(long offset, int length) {
+            calls.send(FsMethods.READ_CHUNK, FsMessages.CHUNK_REQUEST,
+                            new FsMessages.ChunkRequest(transfer, offset, length), FsMessages.CHUNK_RESPONSE)
+                    .onError(this::fail)
+                    .then(chunk -> landed(offset, length, chunk.content()));
+        }
+
+        private void landed(long offset, int length, byte[] piece) {
+            if (over) return;
+            if (piece.length == 0) {
+                fail(FsError.of(FsError.FAILED, "the file got shorter while it was read"));
+                return;
+            }
+            early.put(offset, piece);
+            if (piece.length < length) ask(offset + piece.length, length - piece.length);
+            for (byte[] next = early.remove(handedOn); next != null; next = early.remove(handedOn)) {
+                handedOn += next.length;
+                stream.emit(next);
+            }
+            if (handedOn < size) {
+                more();
+                return;
+            }
+            over = true;
+            stream.finish();
+        }
+
+        private void fail(CgReplyError why) {
+            if (over) return;
+            over = true;
+            stream.fail(why);
+        }
     }
 
     /**

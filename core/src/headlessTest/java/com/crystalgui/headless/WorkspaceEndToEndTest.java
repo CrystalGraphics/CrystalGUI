@@ -347,6 +347,24 @@ public class WorkspaceEndToEndTest {
         assertEquals(FsError.NOT_FOUND, errors.get(0).code());
     }
 
+    /** Pieces are asked for ahead, so 5 MB is not 80 round trips, and they still join up in order. */
+    @Test
+    public void aBigFileIsReadSeveralPiecesAtATime() {
+        StringBuilder big = new StringBuilder();
+        for (int i = 0; big.length() < 5 * 1024 * 1024; i++) big.append(i).append(' ');
+        files.seed("proj:film.txt", big.toString());
+
+        CgReply<FileOperations.Content> read = workspace.files().readWhole(file("film.txt"));
+        int pumps = 0;
+        while (!read.isDone() && pumps < 200) {
+            pump();
+            pumps++;
+        }
+        assertNotNull("it settled: " + read.error(), read.result());
+        assertEquals(big.toString(), new String(read.result().bytes(), StandardCharsets.UTF_8));
+        assertTrue("in " + pumps + " pumps", pumps <= 3);
+    }
+
     /**
      * <b>Two readers of one large file are one transfer.</b>
      *
