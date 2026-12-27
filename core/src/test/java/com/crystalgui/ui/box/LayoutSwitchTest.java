@@ -48,6 +48,17 @@ public class LayoutSwitchTest {
     }
 
     @Test
+    public void anAbsoluteChildPlacedByInsetsAddsNothingToAStaticParentsScroll() {
+        UIElement holder = new UIElement().addClass("h"), page = new UIElement().addClass("p"),
+                fill = new UIElement().addClass("fill"), corner = new UIElement().addClass("corner");
+        holder.append(page.append(fill, corner));
+        layOut(".h { position: relative; width: 100px; height: 100px; } .p { position: static; height: 100px; }"
+                + " .fill { height: 100px; } .corner { position: absolute; left: 0; top: 0; width: 10px; height: 30px; }",
+                holder);
+        assertEquals(100f, page.box().scrollHeight(), 0.5f);
+    }
+
+    @Test
     public void aPictureStretchesWhereWhatHoldsItIsOnTodaysSet() {
         assertEquals(100f, pictureInACell(CssDefaults.TODAY), 0.5f);
         assertEquals(0f, pictureInACell(CssDefaults.WEB), 0.5f);
