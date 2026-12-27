@@ -84,7 +84,7 @@ final class Composition {
         }
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
-                && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
+                && u.reading() == ClipPath.Reading.RECT && d.autos() == u.autos() && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
             return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
                     u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null, d.autos());
         }

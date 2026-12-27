@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.visual.compat.WebCompat;
@@ -2567,6 +2568,8 @@ public final class AnimationEngine {
     }
 
     private <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {
+        // Not animatable: how keywords are sized is what decides how everything else animates
+        if (property == StylePropertyRegistry.INTERPOLATE_SIZE) return null;
         T found = null;
         for (StyleRule.Declaration declaration : frame.declarations()) {
             if (declaration.property() instanceof VariableProperty && declaration.property().name.equals(property.name)) {
@@ -2619,7 +2622,20 @@ public final class AnimationEngine {
             T inherited = parent == null ? null : parent.getStyle().getComputed(property);
             if (inherited != null) return inherited;
         }
-        return element.getStyle().startingValue(property);
+        T medium = medium(element, property);
+        return medium != null ? medium : element.getStyle().startingValue(property);
+    }
+
+    /** A border width's initial value on the web, {@code medium}, where the side has a line; null otherwise. */
+    @SuppressWarnings("unchecked")
+    private static <T> T medium(Styleable element, StyleProperty<T> property) {
+        StyleProperty<BorderStyle> side = property == LayoutProperties.BORDER_TOP ? StylePropertyRegistry.BORDER_TOP_STYLE
+                : property == LayoutProperties.BORDER_RIGHT ? StylePropertyRegistry.BORDER_RIGHT_STYLE
+                : property == LayoutProperties.BORDER_BOTTOM ? StylePropertyRegistry.BORDER_BOTTOM_STYLE
+                : property == LayoutProperties.BORDER_LEFT ? StylePropertyRegistry.BORDER_LEFT_STYLE : null;
+        if (side == null || !element.getStyle().webDefaultsInside()) return null;
+        BorderStyle line = element.getStyle().getComputed(side);
+        return line == BorderStyle.NONE || line == BorderStyle.HIDDEN ? null : (T) LengthPercentageAuto.length(3f);
     }
 
     /**
