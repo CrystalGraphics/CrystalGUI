@@ -32,11 +32,6 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-css/css-images/parsing/gradient-position-computed.html
-  computes background-image: conic-gradient(at right 10px top 20px, red, blue)
-  computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)
-  computes background-image: conic-gradient(at top 5px right 10px, red, blue)
-  computes background-image: conic-gradient(at bottom 20px left 30px, red, blue)
 css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
 css/css-shapes/parsing/shape-outside-computed.html

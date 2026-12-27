@@ -243,12 +243,24 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /** CSS's {@code <radial-extent>}: the side or corner the ending shape reaches. */
         public enum Extent { CLOSEST_SIDE, CLOSEST_CORNER, FARTHEST_SIDE, FARTHEST_CORNER }
 
-        /** Pixels, or a fraction of the box's width or height. */
-        public record Length(float value, boolean percent) {
+        /**
+         * Pixels, or a fraction of the box's width or height, and {@code offset} pixels past it:
+         * {@code right 10px} is {@code new Length(1f, true, -10f)}.
+         */
+        public record Length(float value, boolean percent, float offset) {
             public static final Length CENTRE = new Length(0.5f, true);
 
+            public Length(float value, boolean percent) {
+                this(value, percent, 0f);
+            }
+
             public float resolve(float reference) {
-                return percent ? value * reference : value;
+                return (percent ? value * reference : value) + offset;
+            }
+
+            /** Whether it is the same share of any box. */
+            public boolean scales() {
+                return percent && offset == 0f;
             }
         }
 
@@ -398,12 +410,12 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /** Whether it reads the same whatever it spans: no corner, and no size or centre in pixels. */
         public boolean fitsAnySpan() {
             if (corner != null || measured) return false;
-            if (radial != null && !(radial.centreX().percent() && radial.centreY().percent()
-                    && (radial.sizeX() == null || radial.sizeX().percent())
-                    && (radial.sizeY() == null || radial.sizeY().percent()))) {
+            if (radial != null && !(radial.centreX().scales() && radial.centreY().scales()
+                    && (radial.sizeX() == null || radial.sizeX().scales())
+                    && (radial.sizeY() == null || radial.sizeY().scales()))) {
                 return false;
             }
-            return conic == null || conic.centreX().percent() && conic.centreY().percent();
+            return conic == null || conic.centreX().scales() && conic.centreY().scales();
         }
 
         public Variant variant() {
@@ -447,7 +459,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         public CgGradient paint(float width, float height) {
             Resolved r = resolved;
             boolean anyBox = radial == null && corner == null && !measured
-                    && (conic == null || conic.centreX().percent() && conic.centreY().percent());
+                    && (conic == null || conic.centreX().scales() && conic.centreY().scales());
             if (r != null && (anyBox || r.width == width && r.height == height)) return r.paint;
             // A box of no width or height draws nothing, and must not divide a centre into infinity
             width = Math.max(width, 1e-3f);
@@ -663,6 +675,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         }
 
         private static String length(Length l) {
+            if (l.offset() != 0f) {
+                return "calc(" + percent(l.value()) + "%" + (l.offset() < 0f ? " - " : " + ") + number(Math.abs(l.offset())) + "px)";
+            }
             return l.percent() ? percent(l.value()) + "%" : number(l.value()) + "px";
         }
 
