@@ -1,14 +1,40 @@
-/* Dropdowns: a button that shows the chosen option, and the menu it opens.
+/* Dropdowns: a box that shows the chosen option, and the list it opens, which looks like part of it.
  *
- *   dropdown                  its box is in button.css
+ *   dropdown                  what it shares with a button is in button.css
  *     ::part(label)           the chosen option
  *     ::part(post-icon)       the arrow
- *     ::part(menu)            the menu, in popover.css
- *     ::part(option)          a row of it, in menu.css; :checked is the chosen one
+ *     ::part(menu)            the list: how it opens is in popover.css
+ *     ::part(option)          a row of it: a menuitem:state(option), :checked for the chosen one
+ *     ::part(separator)       the line before a group
+ *     ::part(heading)         the group's name
+ *
+ * A theme sets --dropdown-*, except --dropdown-width and --dropdown-option-size, which are set on a dropdown.
  */
 
 dropdown {
+    /* Its list's narrowest width: Java sets it to the dropdown's own as the list opens */
+    --dropdown-width: 120px;
+    /* A small dropdown sets this too, since a rule can't reach its options */
+    --dropdown-option-size: var(--font-size-body);
+
     justify-content: space-between;
+    gap: 8px;
+    padding: 0 6px 0 8px;
+    border: var(--border-width) solid var(--dropdown-border);
+    border-radius: var(--dropdown-radius);
+    background: var(--dropdown-bg);
+    color: var(--dropdown-fg);
+
+    &:hover,
+    &:active {
+        background: var(--dropdown-hover-bg);
+    }
+
+    /* While its list is open too, since the focus is on a row of it */
+    &:focus-within {
+        border-color: var(--dropdown-focus-border);
+        outline: none;
+    }
 
     &::part(post-icon) {
         width: 16px;
@@ -17,5 +43,55 @@ dropdown {
         justify-content: center;
         align-items: center;
         overlay: shape("chevron-down");
+        color: var(--dropdown-arrow);
     }
+}
+
+/* ── The list ────────────────────────────────────────────────────────── */
+
+dropdown::part(menu) {
+    min-width: var(--dropdown-width);
+    max-height: min(320px, 100%);
+    padding: 4px 0;
+    border: var(--border-width) solid var(--menu-border);
+    border-radius: var(--dropdown-radius);
+    outline: none;
+}
+
+dropdown::part(option) {
+    min-height: 26px;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 2px 16px 2px 8px;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* One bar: it starts on the chosen option, then follows the mouse or the arrow keys */
+dropdown::part(option):focus {
+    outline: none;
+    background: var(--dropdown-selected-bg);
+}
+
+menuitem:state(option)::part(label) {
+    font-size: var(--dropdown-option-size);
+}
+
+/* No tick: the bar shows what's chosen */
+menuitem:state(option)::part(pre-icon) {
+    display: none;
+}
+
+dropdown::part(separator) {
+    height: 1px;
+    flex-shrink: 0;
+    margin: 4px 0;
+    background: var(--menu-separator);
+}
+
+dropdown::part(heading) {
+    padding: 4px 8px 2px;
+    color: var(--dropdown-heading-fg);
+    font-size: var(--font-size-small);
 }

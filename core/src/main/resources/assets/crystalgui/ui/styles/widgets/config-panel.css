@@ -263,19 +263,11 @@ configuratorgroup configuratorgroup configuratorgroup > .config-group-content > 
         color: var(--config-value-fg);
     }
 
-    dropdown {
-        justify-content: space-between;
-        background: var(--config-popup-bg);
-        color: var(--config-value-fg);
-    }
-
-    button:hover,
-    dropdown:hover {
+    button:hover {
         background: var(--config-dropdown-hover-bg);
     }
 
-    button:active,
-    dropdown:active {
+    button:active {
         background: var(--config-dropdown-pressed-bg);
     }
 }

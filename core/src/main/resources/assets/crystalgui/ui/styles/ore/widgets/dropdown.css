@@ -1,0 +1,35 @@
+/* Dropdowns: the box is a button's sprite, in button.css, and its list is a menu with ticks, as Crystal's menus are. */
+
+dropdown {
+    --dropdown-option-size: var(--font-size-caption);
+
+    border: 0;
+
+    &::part(post-icon) {
+        color: inherit;
+    }
+
+    &::part(menu) {
+        min-width: 120px;
+        max-height: 100%;
+        padding: 4px;
+        border: 0;
+        outline: var(--border-width) solid var(--menu-border);
+        border-radius: var(--menu-radius);
+    }
+
+    &::part(option) {
+        margin-left: 4px;
+        margin-right: 8px;
+        padding: 2px 8px 2px 0;
+        border-radius: var(--radius-small);
+    }
+
+    &::part(option):focus {
+        background: var(--menu-item-focus-bg);
+    }
+}
+
+menuitem:state(option)::part(pre-icon) {
+    display: flex;
+}

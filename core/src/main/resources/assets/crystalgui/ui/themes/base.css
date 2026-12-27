@@ -161,6 +161,16 @@ theme {
     --panel-bg: var(--surface-panel);
 
     /* Menus */
+    --dropdown-arrow: var(--fg-secondary);
+    --dropdown-bg: var(--surface-base);
+    --dropdown-border: var(--border-field);
+    --dropdown-fg: var(--fg);
+    --dropdown-focus-border: var(--accent);
+    --dropdown-heading-fg: var(--fg-hint);
+    --dropdown-hover-bg: var(--hover-bg);
+    --dropdown-radius: var(--radius-small);
+    --dropdown-selected-bg: var(--accent-soft);
+
     --menu-accelerator: var(--fg-hint);
     --menu-arrow: var(--fg-secondary);
     --menu-bg: var(--surface-base);
@@ -289,7 +299,6 @@ theme {
     --config-list-body-bg: var(--surface-panel);
     --config-list-head-bg: var(--surface-raised);
     --config-panel-bg: var(--surface-panel);
-    --config-popup-bg: var(--surface-overlay);
     --config-slider-fill: var(--success);
     --config-swatch-border: var(--border-base);
     --config-value-fg: var(--fg);

@@ -1,4 +1,5 @@
-/* Popovers: panels that open over the page. A menu is one, and so is the list a dropdown opens.
+/* Popovers: panels that open over the page. A menu is one, and so is the list a dropdown opens, which dropdown.css
+ * then makes its own.
  *
  *   popover, menu, dropdown::part(menu)      :open
  *
@@ -10,7 +11,6 @@
 popover,
 menu,
 dropdown::part(menu) {
-    min-width: 120px;
     flex-direction: column;
     padding: 4px;
     outline: var(--border-width) solid var(--menu-border);
@@ -22,6 +22,11 @@ dropdown::part(menu) {
     opacity: 0;
     overflow: hidden;
     transition: opacity var(--motion-fade-fast), display var(--motion-fade-fast) allow-discrete;
+}
+
+popover,
+menu {
+    min-width: 120px;
 }
 
 popover:open,

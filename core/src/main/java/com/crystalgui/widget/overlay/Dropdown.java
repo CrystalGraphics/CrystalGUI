@@ -1,5 +1,11 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.contract.StateType;
+import com.crystalgui.ui.box.Box;
+import com.crystalgraphics.serialization.CgCodecs;
+import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -27,7 +33,12 @@ import java.util.List;
  * quality.addOption("Low").addOption("Medium").addOption("High");
  * quality.select(1);
  * quality.attachSelectionListener(index -> ...);
+ *
+ * // In groups: a line, and a heading over what comes next. Neither can be chosen, and neither counts as an index.
+ * Dropdown theme = new Dropdown().addOptions("Dark", "Light").addHeading("Custom").addOptions("Harbour", "Neon");
  * </pre>
+ *
+ * <p>The list is at least as wide as the dropdown, and opens on the chosen option.</p>
  *
  * <h3>A thin composition, on purpose</h3>
  * <p>Everything hard already exists: {@link Popover} does dismissal and placement, {@link Menu} does the
@@ -59,11 +70,27 @@ public class Dropdown extends Button {
                     // "empty the dropdown", which is what an older peer's description looks like.
                     (dropdown, labels) -> {
                         if (labels == null || labels.isEmpty()) return;
+                        List<Group> groups = dropdown.groups();
                         dropdown.clearOptions();
                         for (String label : labels) dropdown.addOption(label);
+                        dropdown.setGroups(groups);
                     },
                     List.of())
                     .describedAs("The choices, in order.");
+
+    /** A group of options: the index of its first one, and the heading over it, empty for a line alone. */
+    public record Group(int at, String heading) {
+        private static final CgCodec<Group> CODEC = CgCodecs.record(
+                CgCodecs.field("at", CgCodecs.INT, Group::at),
+                CgCodecs.fieldOr("heading", CgCodecs.STRING, Group::heading, ""),
+                Group::new);
+    }
+
+    public static final State<Dropdown, List<Group>> GROUPS =
+            State.of("groups", StateType.<List<Group>>of(CgCodecs.listOf(Group.CODEC), List.class)
+                            .nullAs(List.of()).absentWhen(List::isEmpty),
+                    Dropdown::groups, Dropdown::setGroups, List.of())
+                    .describedAs("Where its groups of options start, and their headings.");
 
     public static final State<Dropdown, Integer> SELECTED =
             State.of("selected", StateTypes.INT, Dropdown::getSelectedIndex, Dropdown::select, -1)
@@ -87,6 +114,7 @@ public class Dropdown extends Button {
     public static final WidgetContract<Dropdown> CONTRACT = WidgetContracts.register(
             WidgetContract.of(Dropdown.class, "dropdown")
                     .state(OPTIONS)
+                    .state(GROUPS)
                     .state(SELECTED)
                     .event(SELECTION)
                     .primary(SELECTED)
@@ -96,6 +124,15 @@ public class Dropdown extends Button {
     public static final String MENU_PART = "menu";
     /** One of its options, {@code dropdown::part(option)} in a sheet; {@code :checked} is the chosen one. */
     public static final String OPTION_PART = "option";
+    /** The heading over a group, {@code dropdown::part(heading)} in a sheet. */
+    public static final String HEADING_PART = "heading";
+    /** The line before a group, {@code dropdown::part(separator)} in a sheet. */
+    public static final String SEPARATOR_PART = "separator";
+    /** On each option's row: {@code menuitem:state(option)::part(pre-icon)} is a dropdown's tick and no other menu's. */
+    public static final String OPTION_STATE = "option";
+    /** Set on its list: how wide the dropdown is, in the list's own pixels. */
+    public static final String WIDTH_VARIABLE = "--dropdown-width";
+
     /**
      * The disclosure arrow — {@code dropdown::part(post-icon)} in a sheet, not {@code ::part(chevron)}.
      *
@@ -110,9 +147,12 @@ public class Dropdown extends Button {
     public final Signal.Value<Integer> onSelectionChanged = new Signal.Value<>();
 
     @Getter
-    private final Menu menu = new Menu();
+    private final Menu menu = new OptionList();
 
     private final List<String> options = new ArrayList<>();
+    private final List<Group> groups = new ArrayList<>();
+    /** The lines and headings in the menu, made from {@link #groups}. */
+    private final List<UIElement> dividers = new ArrayList<>();
     @Getter
     private int selectedIndex = -1;
 
@@ -161,6 +201,7 @@ public class Dropdown extends Button {
         options.add(label);
         MenuItem option = menu.addCheckableItem(label);
         option.set(Attribute.PART, OPTION_PART);
+        option.setState(OPTION_STATE, true);
         option.attachListener(() -> select(index));
         // The option list is state -- writeState says so -- so adding to it has to be announced.
         // Nothing else on this path would: applyLabel() is not called (the shown label does not
@@ -175,8 +216,59 @@ public class Dropdown extends Button {
         return this;
     }
 
+    /** Starts a group: the options added next are under {@code heading}, with a line above it unless it comes first. */
+    public Dropdown addHeading(String heading) {
+        return addGroup(new Group(options.size(), heading));
+    }
+
+    /** Starts a group with a line and no heading. */
+    public Dropdown addSeparator() {
+        return addGroup(new Group(options.size(), ""));
+    }
+
+    private Dropdown addGroup(Group group) {
+        groups.add(group);
+        divide();
+        notifyStateChanged();
+        return this;
+    }
+
+    /** Its groups, in order. Unmodifiable. */
+    public List<Group> groups() {
+        return List.copyOf(groups);
+    }
+
+    public Dropdown setGroups(List<Group> next) {
+        if (next == null || next.equals(groups)) return this;
+        groups.clear();
+        groups.addAll(next);
+        divide();
+        notifyStateChanged();
+        return this;
+    }
+
+    /** Puts a line and a heading before the first option of each group; one with no options yet goes last. */
+    private void divide() {
+        for (UIElement each : dividers) menu.remove(each);
+        dividers.clear();
+        for (Group group : groups) {
+            if (group.at() > 0) divider(new UIElement(), SEPARATOR_PART, group.at());
+            if (!group.heading().isEmpty()) divider(new UIText(group.heading()), HEADING_PART, group.at());
+        }
+    }
+
+    private void divider(UIElement each, String part, int at) {
+        each.set(Attribute.PART, part);
+        each.setHitTest(false);
+        dividers.add(each);
+        if (at >= 0 && at < options.size()) menu.insertAt(menu.indexOf(menu.getItems().get(at)), each);
+        else menu.append(each);
+    }
+
     public void clearOptions() {
         options.clear();
+        groups.clear();
+        divide();
         menu.clearItems();
         selectedIndex = -1;
         applyLabel();
@@ -222,6 +314,41 @@ public class Dropdown extends Button {
     public Dropdown attachSelectionListener(Signal.Value.Listener<Integer> action) {
         onSelectionChanged.connect(action);
         return this;
+    }
+
+    /** The list: at least as wide as the dropdown, and open on the chosen option, as a select's is. */
+    private final class OptionList extends Menu {
+        private float measured = -1f;
+
+        @Override
+        public void reposition() {
+            measure();
+            super.reposition();
+        }
+
+        private void measure() {
+            Box anchor = Dropdown.this.box(), own = box();
+            if (!isOpen() || anchor == null) return;
+            float width = own == null ? anchor.width() : anchor.width() * anchor.zoom() / own.zoom();
+            if (width == measured) return;
+            measured = width;
+            setVariable(WIDTH_VARIABLE, width + "px");
+        }
+
+        @Override
+        protected void onOpened() {
+            super.onOpened();
+            UIDocument window = document();
+            if (window == null || selectedIndex < 0) return;
+            MenuItem chosen = getItems().get(selectedIndex);
+            // Once it has a box: a row that isn't laid out can't take the focus
+            window.scheduler().afterLayout(this, (delta, self) -> {
+                self.disconnect();
+                if (!isOpen() || chosen.box() == null) return;
+                window.focus().requestPointerFocus(chosen);
+                chosen.box().scrollIntoView(Box.Reach.NEAREST);
+            });
+        }
     }
 
     private void applyLabel() {

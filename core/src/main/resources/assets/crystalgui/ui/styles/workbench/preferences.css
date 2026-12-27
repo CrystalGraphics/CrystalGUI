@@ -46,8 +46,12 @@ navigatorview {
         color: var(--nav-fg);
     }
 
-    configurator dropdown {
-        padding-left: 8px;
+    /* As wide as what it shows, not the row */
+    selectcontrol dropdown {
+        width: auto;
+        min-width: 200px;
+        max-width: 100%;
+        flex-grow: 0;
     }
 }
 
