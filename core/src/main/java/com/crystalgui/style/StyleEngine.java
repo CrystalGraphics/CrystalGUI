@@ -1754,6 +1754,8 @@ public final class StyleEngine {
                     sized |= viewport.ofScreen();
                     // A rule from a tree further out counts nothing of this one (Chromium's tree-scoped sibling-index)
                     long place = each.slot().context() > 0 ? 1L << 32 | 1L : siblingsOf(element);
+                    // random() alone is seeded from the element itself, not from where it stands
+                    if (!viewport.rawValue.contains("sibling-")) place = (long) System.identityHashCode(element) << 32;
                     siblings = place;
                     container = viewport.ofContainer() ? containerSize(element) : container;
                     value = viewport.at(viewportWidth, viewportHeight, rem,

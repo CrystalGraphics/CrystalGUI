@@ -181,6 +181,11 @@ public final class DeclarationParser {
         Shorthand shorthand = Shorthands.byName(name);
         // A viewport unit waits for the document's size; an inline style has no pass that would give it one
         boolean viewport = text == null && place != SourcePlace.INLINE && ViewportValue.uses(value);
+        // A random() the property refuses reads as any other value it refuses
+        if (viewport && shorthand == null && value.contains("random(")) {
+            StyleProperty<?> randomised = StylePropertyRegistry.byName(name);
+            viewport = randomised != null && takesRandom(randomised, value);
+        }
         if (shorthand != null) {
             if (viewport) {
                 if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f, 20f), important)) {
@@ -348,6 +353,10 @@ public final class DeclarationParser {
             else if (c == quote) quote = 0;
         }
         return quote != 0;
+    }
+
+    private static <T> boolean takesRandom(StyleProperty<T> property, String value) {
+        return new ViewportValue<>(property, null, value).compute() != null;
     }
 
     private static <T> StyleRule.Declaration inViewport(StyleProperty<T> property, @Nullable Shorthand shorthand,
