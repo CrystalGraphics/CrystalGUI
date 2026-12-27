@@ -1,2 +1,0 @@
-taffy/grid/xgrid_span_2_max_content_minmax_max_content_min_content_indefinite.html
-  every element is where Chrome puts it
