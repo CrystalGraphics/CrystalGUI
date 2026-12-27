@@ -1,8 +1,8 @@
 package com.crystalgui.markdown.view;
 
 import com.crystalgraphics.util.io.CgIO;
-import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.markdown.MarkdownHtml;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -10,7 +10,6 @@ import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.UiClipboard;
@@ -51,33 +50,28 @@ public class MarkdownView extends HtmlView {
         return this;
     }
 
-    @Override
-    protected void made(UINode page) {
-        for (UIElement each : new ArrayList<>(page.children())) {
-            if (each instanceof HtmlElement tag && tag.html().tag().equals("pre")) code(tag);
-            else made(each);
-        }
-    }
-
     /** Colours a block of code, and puts a button to copy it on its corner. */
-    private static void code(HtmlElement block) {
-        if (block.children().size() != 1 || !(block.children().get(0) instanceof HtmlElement code) || !code.html().tag().equals("code")) return;
-        String source = code.html().node().text();
+    @Override
+    protected UIElement finish(HtmlNode node, UIElement made) {
+        HtmlNode code = node.is("pre") && node.children().size() == 1 ? node.children().get(0) : null;
+        if (code == null || !code.is("code")) return made;
+        String source = code.text();
         Language language = language(code.attribute("class"));
         if (language != null && !source.isEmpty()) {
             UIText text = new UIText(source);
             SyntaxHighlighting.highlight(text, source, language);
-            for (UIElement each : new ArrayList<>(code.children())) code.remove(each);
-            code.append(text);
+            UIElement inside = made.children().get(0);
+            for (UIElement each : new ArrayList<>(inside.children())) inside.remove(each);
+            inside.append(text);
         }
-        UINode parent = block.parent();
-        UIElement around = new UIElement().addClass("code"), copy = new UIElement().addClass("copy");
-        parent.insertAt(parent.children().indexOf(block), around);
-        around.append(block);
-        around.append(copy);
+        UIElement copy = new UIElement().addClass("copy");
         copy.events.getGroup(MouseEvent.Up.class).connect(event -> {
             if (event.getButtonId() == 0 && event.isWasPressTarget()) UiClipboard.process().put(TransferData.of(source));
         });
+        UIElement around = new UIElement().addClass("code");
+        around.append(made);
+        around.append(copy);
+        return around;
     }
 
     /** The language a fence names, as {@code language-java}, or null for one nothing here colours. */

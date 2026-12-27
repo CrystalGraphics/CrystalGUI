@@ -10,7 +10,10 @@ import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 /**
  * Makes elements from a page's tree.
@@ -25,14 +28,54 @@ import java.util.List;
 public final class HtmlElementFactory {
 
     private final HtmlHost host;
+    private final BiFunction<HtmlNode, UIElement, UIElement> finish;
+    private final Map<HtmlNode, UIElement> made = new IdentityHashMap<>();
 
     public HtmlElementFactory(HtmlHost host) {
+        this(host, (node, element) -> element);
+    }
+
+    /** @param finish given each element with everything in it, and answers what goes in the page for it: itself, or one around it */
+    public HtmlElementFactory(HtmlHost host, BiFunction<HtmlNode, UIElement, UIElement> finish) {
         this.host = host;
+        this.finish = finish;
+    }
+
+    /** What stands for {@code node} in the page, or null where nothing does. */
+    @Nullable
+    public UIElement made(HtmlNode node) {
+        return made.get(node);
+    }
+
+    /** {@code node} has taken the place of {@code before}, or of nothing where that is null; its element is the same. */
+    void moved(@Nullable HtmlNode before, HtmlNode node) {
+        UIElement element = made.remove(before);
+        if (element != null) made.put(node, element);
+    }
+
+    /** Forgets {@code node} and all that is in it. */
+    void forget(HtmlNode node) {
+        made.remove(node);
+        for (HtmlNode each : node.children()) forget(each);
+    }
+
+    /** Forgets every page made so far. */
+    public void clear() {
+        made.clear();
     }
 
     /** The element of {@code node} and all that is in it, or null for what shows nothing: a comment, a script. */
     @Nullable
     public UIElement create(HtmlNode node) {
+        UIElement element = make(node);
+        if (element == null) return null;
+        element = finish.apply(node, element);
+        made.put(node, element);
+        return element;
+    }
+
+    @Nullable
+    private UIElement make(HtmlNode node) {
         if (node.kind() == HtmlNode.Kind.TEXT) return UIText.node(node.text());
         if (node.kind() != HtmlNode.Kind.ELEMENT) return null;
         if (node.space() == HtmlNode.Space.SVG && node.name().equals("svg")) {

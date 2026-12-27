@@ -5,6 +5,7 @@ import com.crystalgui.html.element.HtmlAttributes;
 import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlElementFactory;
 import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.element.HtmlPatch;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
@@ -15,7 +16,6 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.dom.UINode;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public class HtmlView extends UIElement {
     public HtmlView(HtmlHost host) {
         super(NAME);
         this.host = host;
-        factory = new HtmlElementFactory(host);
+        factory = new HtmlElementFactory(host, this::finish);
         onConnected(this::attach);
     }
 
@@ -111,6 +111,7 @@ public class HtmlView extends UIElement {
         own.clear();
         styles(page);
         for (UIElement child : new ArrayList<>(shadow.children())) shadow.remove(child);
+        factory.clear();
         HtmlNode root = page.first("html");
         if (root == null) root = page.is("html") ? page : null;
         if (root != null) {
@@ -121,14 +122,49 @@ public class HtmlView extends UIElement {
             factory.fill(around, page.children());
             shadow.append(around);
         }
-        made(shadow);
         for (HtmlElement each : new HtmlElement[] {part("html"), part("body")}) if (each != null) each.onBackground(this::background);
         attach();
         return this;
     }
 
-    /** Its elements are made, and in no document yet: for a view that adds to them. */
-    protected void made(UINode page) {
+    /**
+     * Shows the next version of the page, and makes again only what differs from the one here: a {@code <details>} that was
+     * opened stays open, and nothing the same moves or loads again. The first is a {@link #show}, and so is one whose styles or
+     * head differ.
+     */
+    public HtmlView update(HtmlNode next) {
+        HtmlNode was = page == null ? null : page.first("body"), now = next.first("body");
+        HtmlElement body = part("body");
+        if (was == null || now == null || body == null || !HtmlPatch.alike(was, now) || !sameAround(page, next)) return show(next);
+        page = next;
+        HtmlPatch.apply(factory, body, was, now);
+        return this;
+    }
+
+    /** Whether all but the bodies of the two is the same, and neither body brings styles of its own. */
+    private static boolean sameAround(HtmlNode a, HtmlNode b) {
+        HtmlNode html = a.first("html"), other = b.first("html");
+        if (html == null || other == null || !HtmlPatch.alike(html, other)) return false;
+        HtmlNode head = a.first("head"), next = b.first("head");
+        if (head == null ? next != null : next == null || !head.same(next)) return false;
+        return !brings(a.first("body")) && !brings(b.first("body"));
+    }
+
+    private static boolean brings(HtmlNode node) {
+        if (node.is("style") || node.is("link")) return true;
+        for (HtmlNode each : node.children()) if (brings(each)) return true;
+        return false;
+    }
+
+    /** What stands in the page for {@code node}, one of {@link #page()}'s; null for one that shows nothing. */
+    @Nullable
+    public UIElement elementOf(HtmlNode node) {
+        return factory.made(node);
+    }
+
+    /** An element is made, with everything in it, and in no page yet: answers it, or one of the view's own around it. */
+    protected UIElement finish(HtmlNode node, UIElement made) {
+        return made;
     }
 
     /** {@code html} itself, or its {@code body}. */

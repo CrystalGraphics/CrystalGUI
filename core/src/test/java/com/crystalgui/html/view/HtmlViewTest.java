@@ -9,11 +9,13 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
+import com.crystalgui.widget.text.UIText;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class HtmlViewTest extends UiDocumentTestBase {
@@ -120,5 +122,43 @@ public class HtmlViewTest extends UiDocumentTestBase {
             assertEquals(0f, marker.box().y(), 0.1f);
             assertEquals("its right edge is the item's left", 0f, marker.box().x() + marker.box().width(), 0.1f);
         }
+    }
+
+    /** After each edit, the page is what showing it afresh makes, and only what changed was made again. */
+    @Test
+    public void anEditKeepsWhatItDidNotTouch() {
+        String[] pages = {"<h1>One</h1><p>two <b>three</b></p><ul><li>a<li>b</ul><details><summary>S</summary><p>in</p></details><p>end",
+                "<h1>One</h1><p>two <b>threes</b></p><ul><li>a<li>b</ul><details><summary>S</summary><p>in</p></details><p>end",
+                "<h1>One</h1><ul><li>a<li>new<li>b</ul><details><summary>S</summary><p>inside</p><p>more</p></details><p>end",
+                "<p>first<h1>One</h1><ul><li>b</ul><details><summary>S</summary></details><!-- c --><p>end",
+                "<!-- c -->", "", "<p>end", "<p>end<p>end<p>end", "<p>end<p>end", "words <i>and</i> more", "<i>and</i> more words"};
+        show(pages[0], "");
+        HtmlElement h1 = tag("h1"), details = tag("details");
+        for (int i = 1; i < pages.length; i++) {
+            view.update(HtmlParser.document(pages[i]));
+            document.update(400, 300);
+            assertEquals(pages[i], outline(fresh(pages[i]).shadowRoot()), outline(view.shadowRoot()));
+            if (i <= 3) assertSame(pages[i], h1, tag("h1"));
+            if (i <= 3) assertSame(pages[i], details, tag("details"));
+        }
+        // Any page to any other, there and back
+        for (String from : pages) for (String to : pages) {
+            view.update(HtmlParser.document(from));
+            view.update(HtmlParser.document(to));
+            assertEquals(from + " -> " + to, outline(fresh(to).shadowRoot()), outline(view.shadowRoot()));
+        }
+    }
+
+    private static HtmlView fresh(String html) {
+        return new HtmlView(HtmlHost.NONE).show(HtmlParser.document(html));
+    }
+
+    private static String outline(UINode in) {
+        StringBuilder out = new StringBuilder();
+        for (UIElement each : in.children()) {
+            out.append(each instanceof HtmlTag tag ? tag.html().tag() : each instanceof UIText text ? '"' + text.getText() + '"' : "?");
+            out.append('(').append(outline(each)).append(')');
+        }
+        return out.toString();
     }
 }
