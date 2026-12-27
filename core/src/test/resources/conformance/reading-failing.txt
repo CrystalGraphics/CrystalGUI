@@ -123,13 +123,6 @@ css/css-sizing/inheritance-001.html
 css/css-sizing/inheritance-002.html
   height isn't inherited
   width isn't inherited
-css/css-text-decor/parsing/text-decoration-inset-valid.html
-  takes text-decoration-inset: 10%
-  takes text-decoration-inset: 0 20%
-  takes text-decoration-inset: 10% 20%
-  takes text-decoration-inset: 10px -20%
-  takes text-decoration-inset: calc(10% - 1em) 0
-  takes text-decoration-inset: calc(10% + 1ch) calc(-20%)
 css/css-text/inheritance.html
   overflow-wrap is inherited
   white-space-collapse is inherited

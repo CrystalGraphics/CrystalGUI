@@ -235,7 +235,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgTextFlow shapedFlow;
     private int shapedMaxLines;
     private TabSize shapedTab;
-    private float shapedThickness, shapedUnderlineOffset;
+    private float shapedThickness, shapedUnderlineOffset, shapedInsets;
     private CgDecorationStyle shapedDecorationStyle;
     private CgFontPalette shapedPalette;
 
@@ -894,6 +894,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
                 || decorationStyle() != shapedDecorationStyle
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
+                || Float.compare(insets(), shapedInsets) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             emphasisMark = null;
@@ -921,6 +922,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedThickness = ownDecorationThickness();
             shapedDecorationStyle = decorationStyle();
             shapedUnderlineOffset = ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
+            shapedInsets = insets();
         }
         return paragraph;
     }
@@ -1067,8 +1069,28 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgDecorationRules decorationRules() {
         if (ownDecorations().isEmpty()) return CgDecorationRules.DEFAULT;
         DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        float basis = decoratingWidth();
         return new CgDecorationRules(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_SKIP_INK),
-                inset.start(), inset.end());
+                inset.start().resolve(basis), inset.end().resolve(basis));
+    }
+
+    /** The width an inset's percentage is of: the decorating box's, as last laid out. */
+    private float decoratingWidth() {
+        for (UIElement at = this; at != null; at = decoratedBy(at)) {
+            if (at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
+            Box box = at.box();
+            if (box != null) return box.contentBoxWidth();
+            break;
+        }
+        return box() == null ? 0f : box().contentBoxWidth();
+    }
+
+    /** Both insets in pixels, which a percentage moves when the box's width does. */
+    private float insets() {
+        if (ownDecorations().isEmpty()) return 0f;
+        DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        float basis = decoratingWidth();
+        return inset.start().resolve(basis) * 31f + inset.end().resolve(basis);
     }
 
     /** Whether any line here is a spelling or grammar mark, which is wavy and in its own colour. */
