@@ -97,7 +97,10 @@ public final class MarkdownHtml {
         int start = pastFrontMatter(text);
         Writer writer = new Writer(start);
         writer.write(PARSER.parse(start == 0 ? text : text.substring(start)));
-        return writer.page.finish();
+        HtmlNode page = writer.page.finish();
+        // What a stylesheet for Markdown looks for, GitHub's and IntelliJ's
+        page.first("body").offer(new HtmlAttribute("class", "markdown-body"));
+        return page;
     }
 
     private static final Pattern FIELD = Pattern.compile("\\s*(#.*\\s+)*[\\w-]+[ \\t]*:");

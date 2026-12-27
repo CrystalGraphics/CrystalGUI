@@ -23,8 +23,8 @@ The repository-level index, with the full reasoning behind each entry, is
 | **HTML standard**'s character references | `assets/crystalgui/html/entities.txt` | CC BY 4.0 — © WHATWG | The list, as text |
 | **commonmark-java** 0.33.0, the parser | `com/crystalgui/markdown/` | BSD-2-Clause — © 2015 Atlassian Pty Ltd | **Ported source, modified.** Licence below |
 | **cmark-gfm** bare links | `com/crystalgui/markdown/extension/autolinks/Autolinks` | BSD-2-Clause — © 2014 John MacFarlane, © GitHub, Inc. | **Ported source, modified.** The same licence |
-| **IntelliJ**'s Markdown stylesheet | `assets/crystalgui/html/markdown.css` | MIT — © JetBrains, © Sindre Sorhus | **Adapted, modified.** Licence below |
-| **Octicons**, five alert icons | the same file | MIT — © GitHub Inc. | **Unmodified paths.** The same licence |
+| **IntelliJ**'s Markdown stylesheet | `assets/crystalgui/html/intellij/default.css` | MIT — © JetBrains, © Sindre Sorhus | **Unmodified.** Licence below |
+| **Octicons**, five alert icons | `assets/crystalgui/html/markdown.css` | MIT — © GitHub Inc. | **Unmodified paths.** The same licence |
 | **HTML standard**'s suggested rendering | `assets/crystalgui/html/html.css`, `com/crystalgui/html/element/HtmlHints` | BSD-3-Clause — © WHATWG (Apple, Google, Mozilla, Microsoft) | **Modified.** Licence below |
 | **Chromium (Blink)** list bullets and shaded borders | `com/crystalgui/widget/text/ListSymbol`, `com/crystalgui/ui/box/BoxPainter` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** shadow parsing and interpolation | `com/crystalgui/style/property/visual/shadow/{ShadowParser,ShadowList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |

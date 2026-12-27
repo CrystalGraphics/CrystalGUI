@@ -241,7 +241,9 @@ column, plus `display: block` (text too), `position: static`, `overflow-wrap: no
 `style.startingValue(property)`**, never `initialValue`, and never drop a declaration for equalling it
 (`elideReset` only on a property both agree on). A widget's parts take the web's when the widget goes by its
 `webDefaultsFor()` name; the widget itself, and what an app puts in it, take the app's; and a popup or tooltip appended elsewhere its
-opener's (`defaultsSource()`). **A widget declares that name once its sheet is written for the web's values**, and
+opener's (`defaultsSource()`). There too, `white-space: normal` collapses spaces, `font-variant-emoji: normal` is Unicode's list, and a
+`:root` inside an app (`HtmlView`'s `html`) inherits nothing of it but variables and `color-scheme` (`startsPage()`). **A stylesheet
+written for a browser is used unedited**: where it looks wrong, the engine is what to fix. **A widget declares that name once its sheet is written for the web's values**, and
 lists its selectors in `ui/styles/base/web-widgets.css`.
 
 ### Selectors

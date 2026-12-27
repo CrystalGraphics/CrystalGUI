@@ -8,6 +8,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -583,7 +584,7 @@ public final class ElementStyle {
     public StyleColor exactColour(StyleProperty<?> property) {
         var slot = realSlots.get(property);
         if (slot != null && !slot.unset()) return slot.exact() == null ? null : resolvedExact(property, slot.exact());
-        var parent = property.isInheritable() ? host.inheritsFrom() : null;
+        var parent = property.isInheritable() ? above(property) : null;
         return parent == null ? null : parent.getStyle().exactColour(property);
     }
 
@@ -602,7 +603,7 @@ public final class ElementStyle {
      */
     private <T> T inheritedOrInitial(StyleProperty<T> p, boolean settled, boolean inherit) {
         if (inherit || p.isInheritable()) {
-            var parent = host.inheritsFrom();
+            var parent = above(p);
             if (parent != null) {
                 T v = settled ? parent.getStyle().settledSet(p) : parent.getStyle().getComputed(p);
                 if (v != null) return v;
@@ -684,6 +685,20 @@ public final class ElementStyle {
         return cast(best);
     }
 
+    /** What {@code p} is inherited from: nothing, for all but {@code color-scheme}, where a page {@link #startsPage starts}. */
+    @Nullable
+    private Styleable above(StyleProperty<?> p) {
+        return startsPage() && p != WebCompat.COLOR_SCHEME ? null : host.inheritsFrom();
+    }
+
+    /**
+     * Whether it is the root of a page inside an app, which takes nothing of the app's, as a document in an {@code <iframe>}
+     * does: only variables, and the {@code color-scheme} they were chosen for.
+     */
+    boolean startsPage() {
+        return webInside && host.isRoot() && host.inheritsFrom() != null;
+    }
+
     /** Whether {@code slot} leaves {@code p} to the parent's value: it inherits, or it was written {@code inherit}. */
     private static boolean fromParent(StyleProperty<?> p, @Nullable StyleSlot<?> slot) {
         return slot != null && slot.wide() == CssWide.INHERIT || p.isInheritable();
@@ -706,7 +721,7 @@ public final class ElementStyle {
         StyleSlot<T> slot = computeCandidateSlot(p, true);
         if (slot != null && !slot.unset()) return slot.value();
         if (fromParent(p, slot)) {
-            var parent = host.inheritsFrom();
+            var parent = above(p);
             if (parent != null) return parent.getStyle().settledSet(p);
         }
         return null;
@@ -752,7 +767,7 @@ public final class ElementStyle {
         var computedSlot = computedSlots.get(p);
         if (computedSlot != null && !computedSlot.unset()) return (T) computedSlot.value();
         if (fromParent(p, computedSlot)) {
-            var parent = host.inheritsFrom();
+            var parent = above(p);
             if (parent != null) return parent.getStyle().getComputed(p);
         }
         return null;

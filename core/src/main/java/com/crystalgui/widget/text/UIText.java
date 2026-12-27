@@ -54,6 +54,7 @@ import com.crystalgraphics.api.text.CgTextAlign;
 import com.crystalgraphics.api.text.CgShapedRun;
 import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
+import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.text.CgTextDecoration;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.text.cache.CgFontRegistry;
@@ -1015,7 +1016,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         var general = getStyle().getGeneralGroup();
         return request.emoji(emojiPictures)
                 .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
-                .variantEmoji(general.fontVariantEmoji())
+                .variantEmoji(variantEmoji(general))
                 // a wrapped paragraph aligns line by line; an unwrapped one is placed by what its box leaves over
                 .direction(baseDirection())
                 .align(switch (alignment()) {
@@ -2174,5 +2175,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     @Override
     public String toString() {
         return "UIText(" + Objects.toString(text.get(), "") + ")";
+    }
+
+    /** What {@code font-variant-emoji} comes to: on a browser's values {@code normal} is Unicode's own list, as in Chrome, so an arrow is text. */
+    private CgFontVariantEmoji variantEmoji(GeneralGroup general) {
+        CgFontVariantEmoji written = general.fontVariantEmoji();
+        return written == CgFontVariantEmoji.NORMAL && getStyle().webDefaultsInside() ? CgFontVariantEmoji.UNICODE : written;
     }
 }

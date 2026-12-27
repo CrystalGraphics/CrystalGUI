@@ -5,28 +5,10 @@
  * An attribute that needs reading first, such as width or bgcolor, is HtmlHints'.
  */
 
-/* Everything inherited starts over here, whatever the view is in */
+/* A browser's own font. All else a page starts with is the engine's: css-defaults */
 html {
     display: flow-root;
-    color: black;
-    font: normal 16px "Times New Roman", serif;
-    letter-spacing: normal;
-    word-spacing: normal;
-    line-height: normal;
-    text-align: start;
-    text-indent: 0;
-    text-shadow: none;
-    text-transform: none;
-    white-space: normal;
-    white-space-collapse: collapse;
-    direction: ltr;
-    list-style-type: disc;
-    tab-size: 8;
-    overflow-wrap: normal;
-    word-break: normal;
-    cursor: auto;
-    /* An arrow or a tick is text, unless what follows it asks for an emoji */
-    font-variant-emoji: unicode;
+    font: 16px "Times New Roman", serif;
 }
 
 /* A tag nobody knows is inline, as a span is */

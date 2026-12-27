@@ -298,12 +298,12 @@ GitHub, Inc., licensed BSD-2-Clause.
 The examples in `core/src/headlessTest/resources/com/crystalgui/markdown/spec-examples.zip` are the CommonMark spec's 0.31.2 and
 GitHub's, by John MacFarlane, CC BY-SA 4.0; they aren't in any jar.
 
-## IntelliJ's Markdown stylesheet and Octicons — MIT
+## IntelliJ's Markdown stylesheet and Octicons — MIT, Apache-2.0
 
-`core/src/main/resources/assets/crystalgui/html/markdown.css` adapts `default.css` of IntelliJ's Markdown plugin — Copyright (c)
-JetBrains, itself from github-markdown-css, Copyright (c) Sindre Sorhus. **Modified**: its colours are the theme's variables. The
-rules that use them follow the plugin's `PreviewLAFThemeStyles.kt` (Apache-2.0). The five alert icons in it are GitHub's Octicons —
-Copyright (c) GitHub Inc.
+`core/src/main/resources/assets/crystalgui/html/intellij/default.css` is IntelliJ's Markdown plugin's, **unmodified** — Copyright (c)
+JetBrains, itself from github-markdown-css, Copyright (c) Sindre Sorhus, MIT. `html/markdown.css` beside it makes the rules of the
+plugin's `PreviewLAFThemeStyles.kt` (Apache-2.0) with this theme's variables. The five alert icons in it are GitHub's Octicons —
+Copyright (c) GitHub Inc., MIT.
 
 ## Chromium — list bullets and shaded border colours (BSD-3-Clause)
 

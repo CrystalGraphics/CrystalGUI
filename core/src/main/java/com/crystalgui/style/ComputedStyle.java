@@ -8,6 +8,7 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import java.util.ArrayList;
@@ -60,12 +61,20 @@ public final class ComputedStyle {
         return INITIAL;
     }
 
+    /** Only its {@code color-scheme}: what a page inside an app inherits. */
+    private ComputedStyle schemeAlone() {
+        Object scheme = values.get(WebCompat.COLOR_SCHEME);
+        return scheme == null ? new ComputedStyle(Collections.emptyMap(), NONE_INHERITED, 1f)
+                : new ComputedStyle(Collections.singletonMap(WebCompat.COLOR_SCHEME, scheme), new StyleProperty<?>[] {WebCompat.COLOR_SCHEME}, 1f);
+    }
+
     /**
      * Snapshots {@code style}: computed slots first, then inheritance for what has none. Walks what the element has
      * candidates for and what it can inherit, not every registered property: the same answer, built once per element
      * per change, and opening a large panel builds thousands.
      */
     static ComputedStyle of(ElementStyle style, @Nullable ComputedStyle inheritFrom, float zoomBase) {
+        if (inheritFrom != null && style.startsPage()) inheritFrom = inheritFrom.schemeAlone();
         Map<StyleProperty<?>, Object> out = new HashMap<>();
         Set<StyleProperty<?>> registered = registered();
         List<StyleProperty<?>> asked = null;

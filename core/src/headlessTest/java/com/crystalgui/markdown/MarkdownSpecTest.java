@@ -104,7 +104,7 @@ public class MarkdownSpecTest {
         for (HtmlAttribute each : attributes) {
             boolean ours = each.name().equals("id") && node.name().matches("h[1-6]")
                     || each.name().startsWith("data-footnote") || each.name().equals("aria-label")
-                    || each.name().equals("class") && each.value().contains("task-list");
+                    || each.name().equals("class") && (each.value().contains("task-list") || each.value().equals("markdown-body"));
             if (!ours) out.append(' ').append(each.name()).append('=').append(each.value());
         }
         out.append(">\n");

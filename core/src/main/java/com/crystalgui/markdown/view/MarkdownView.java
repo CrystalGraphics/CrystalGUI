@@ -31,11 +31,14 @@ import java.util.Locale;
  */
 public class MarkdownView extends HtmlView {
 
-    private static final String SHEET = "crystalgui:html/markdown.css", SYNTAX = "crystalgui:editor/syntax";
+    /** IntelliJ's, unedited: where it looks wrong here, the engine is what to fix. */
+    private static final String LAYOUT = "crystalgui:html/intellij/default.css";
+    private static final String COLOURS = "crystalgui:html/markdown.css", SYNTAX = "crystalgui:editor/syntax";
 
     public MarkdownView(HtmlHost host) {
         super(host);
-        addStylesheet(StyleSheetRegistry.file(SHEET, css -> sheet(css, SHEET)));
+        addStylesheet(StyleSheetRegistry.file(LAYOUT, css -> sheet(css, LAYOUT)));
+        addStylesheet(StyleSheetRegistry.file(COLOURS, css -> sheet(css, COLOURS)));
         addStylesheet(StyleSheetRegistry.of(SYNTAX));
     }
 

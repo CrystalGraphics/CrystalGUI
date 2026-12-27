@@ -1,6 +1,9 @@
 package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.visual.text.WhiteSpaceShorthand;
+import com.crystalgui.style.property.visual.text.WhiteSpace;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.style.property.layout.WritingFlow;
@@ -1587,7 +1590,10 @@ public final class StyleEngine {
         // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
         // here, not from what was.
         List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots(), style.webDefaultsInside()) : resolved.slots();
-        if (style.webDefaultsInside()) slots = keywordSized(element, match, resolved, slots);
+        if (style.webDefaultsInside()) {
+            slots = webSpaces(style, slots);
+            slots = keywordSized(element, match, resolved, slots);
+        }
         slots = systemFont(slots, style.webDefaultsInside());
         style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
@@ -1629,7 +1635,7 @@ public final class StyleEngine {
     private static List<StyleSlot<?>> keywordSized(Styleable element, Match match, Resolved resolved,
                                                    List<StyleSlot<?>> slots) {
         ElementStyle style = element.getStyle();
-        Styleable above = element.inheritsFrom();
+        Styleable above = valuesFrom(element);
         StyleSlot<?> size = winning(style, slots, StylePropertyRegistry.FONT_SIZE);
         boolean inherited = size == null || size.unset() || size.wide() == CssWide.INHERIT || size.wide() == CssWide.UNSET;
         float around = above == null ? MEDIUM : above.getStyle().getGeneralGroup().fontSize();
@@ -1712,6 +1718,20 @@ public final class StyleEngine {
         return slot.written(slot.property().writtenInitial(), CssWide.INITIAL);
     }
 
+    /**
+     * {@code slots} with spaces collapsing wherever {@code white-space} is {@code normal} or {@code nowrap}, as CSS's does.
+     * On the app's values it says nothing about them: see {@link WhiteSpaceShorthand}.
+     */
+    private static List<StyleSlot<?>> webSpaces(ElementStyle style, List<StyleSlot<?>> slots) {
+        StyleSlot<?> said = winning(style, slots, StylePropertyRegistry.WHITE_SPACE);
+        if (said == null || said.unset() || said.wide() != null || !(said.value() == WhiteSpace.NORMAL || said.value() == WhiteSpace.NOWRAP)) return slots;
+        StyleSlot<?> spaces = winning(style, slots, WebCompat.WHITE_SPACE_COLLAPSE);
+        if (spaces != null && compare(spaces, said) >= 0) return slots;
+        List<StyleSlot<?>> out = new ArrayList<>(slots);
+        out.add(StyleSlot.of(WebCompat.WHITE_SPACE_COLLAPSE, said.origin(), said.context(), said.sourceOrder(), "collapse"));
+        return out;
+    }
+
     private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {
         // Read alone: computed() here would build every element's whole style inside the style pass
         var group = element.getStyle().getComputed(StylePropertyRegistry.SCROLL_MARKER_GROUP);
@@ -1771,10 +1791,20 @@ public final class StyleEngine {
         return resolved;
     }
 
+    /** What {@code element}'s values come from: its parent, or nothing at the root and where a page inside an app starts. */
+    @Nullable
+    private static Styleable valuesFrom(Styleable element) {
+        return element.getStyle().startsPage() ? null : element.inheritsFrom();
+    }
+
+    private static float startSize(Styleable element) {
+        return element.getStyle().startsPage() ? MEDIUM : FontRelative.REFERENCE_FONT_SIZE;
+    }
+
     /** The font size {@code element} inherits: what a {@code font-size} in {@code em} or {@code %} is of. */
     private float inheritedSize(Styleable element) {
-        Styleable from = element.inheritsFrom();
-        return from == null ? FontRelative.REFERENCE_FONT_SIZE : from.getStyle().getGeneralGroup().fontSize();
+        Styleable from = valuesFrom(element);
+        return from == null ? startSize(element) : from.getStyle().getGeneralGroup().fontSize();
     }
 
     /** The height of {@code element}'s line in CSS pixels at {@code fontSize}: an {@code lh}. */
@@ -1785,20 +1815,20 @@ public final class StyleEngine {
 
     /** The line {@code element} inherits: an {@code lh} in {@code font-size} or {@code line-height} is of it. */
     private float parentLineOf(Styleable element) {
-        Styleable from = element.inheritsFrom();
-        return from == null ? FontRelative.REFERENCE_FONT_SIZE * 1.2f : lineOf(from, inheritedSize(element));
+        Styleable from = valuesFrom(element);
+        return from == null ? startSize(element) * 1.2f : lineOf(from, inheritedSize(element));
     }
 
     /** The font weight {@code element} inherits: what {@code bolder} and {@code lighter} are of. */
     private static FontWeight inheritedWeight(Styleable element) {
-        Styleable from = element.inheritsFrom();
+        Styleable from = valuesFrom(element);
         return from == null ? FontWeight.NORMAL : from.getStyle().getGeneralGroup().fontWeight();
     }
 
     /** The element's colour and the one it inherits: what {@code currentcolor} is, on any property and on {@code color}. */
     private static long colours(Styleable element) {
-        Styleable from = element.inheritsFrom();
-        int inherited = from == null ? 0xFFFFFFFF : from.getStyle().getGeneralGroup().color();
+        Styleable from = valuesFrom(element);
+        int inherited = from == null ? element.getStyle().startingValue(StylePropertyRegistry.COLOR) : from.getStyle().getGeneralGroup().color();
         return (long) element.getStyle().getGeneralGroup().color() << 32 | inherited & 0xFFFFFFFFL;
     }
 
@@ -1992,7 +2022,7 @@ public final class StyleEngine {
      * to, else what it inherits.
      */
     private static WritingFlow flowOf(Match match, Styleable element, StyleEnvironment environment) {
-        Styleable from = element.inheritsFrom();
+        Styleable from = valuesFrom(element);
         WritingMode mode = own(match, element, environment, LayoutProperties.WRITING_MODE);
         if (mode == null) {
             mode = from == null ? WritingMode.HORIZONTAL_TB : from.getStyle().computed().get(LayoutProperties.WRITING_MODE);
@@ -2000,7 +2030,7 @@ public final class StyleEngine {
         TaffyDirection direction = own(match, element, environment, LayoutProperties.DIRECTION);
         if (direction == null || direction == TaffyDirection.INHERIT) {
             direction = null;
-            for (Styleable at = from; at != null && direction == null; at = at.inheritsFrom()) {
+            for (Styleable at = from; at != null && direction == null; at = valuesFrom(at)) {
                 TaffyDirection said = at.getStyle().computed().get(LayoutProperties.DIRECTION);
                 if (said != TaffyDirection.INHERIT) direction = said;
             }
