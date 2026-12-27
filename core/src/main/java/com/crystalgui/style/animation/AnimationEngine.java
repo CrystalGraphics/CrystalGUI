@@ -1164,12 +1164,12 @@ public final class AnimationEngine {
     }
 
     /**
-     * Whether {@code from} and {@code to} are pictures a browser has nothing between, on an element on the web's starting
+     * Whether {@code from} and {@code to} are pictures a browser has nothing between, in an app on the web's starting
      * values: any two but a pair of {@code cross-fade()}s or colours. There they swap halfway, and transition only with
-     * {@code allow-discrete}.
+     * {@code allow-discrete}. A widget's parts are on those values in every app, and go on fading in the others.
      */
     private static boolean flipsOnTheWeb(Styleable element, Object from, Object to) {
-        if (!element.getStyle().webDefaults() || from.equals(to)) return false;
+        if (!element.getStyle().webDefaultsInside() || from.equals(to)) return false;
         if (from instanceof LayerList<?> a && to instanceof LayerList<?> b) {
             for (int i = 0, count = Math.max(a.values().size(), b.values().size()); i < count; i++) {
                 if (flipsOnTheWeb(element, a.at(i), b.at(i))) return true;
