@@ -5,6 +5,8 @@ import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -26,9 +28,10 @@ public class CgUiThemesScene extends UiDocumentScene {
     private static final String DARK = "crystalgui:crystal-dark", LIGHT = "crystalgui:crystal-light";
 
     private static final String STYLES = """
+            * { box-sizing: border-box; }
             :root { --mine: #C9A15A; }
-            .columns { flex-direction: row; gap: 16px; padding: 16px; }
-            .panel { width: 260px; padding: 14px; gap: 10px; background-color: var(--surface-panel); }
+            .columns { color: #FFFFFF; display: flex; flex-direction: row; gap: 16px; padding: 16px; }
+            .panel { display: flex; flex-direction: column; width: 260px; padding: 14px; gap: 10px; background-color: var(--surface-panel); }
             .panel text { color: var(--fg); }
             .mine { height: 12px; background-color: var(--mine); }
             .file { width: 32px; height: 32px; overlay: icon("crystalgui:files/java"); }
@@ -49,6 +52,7 @@ public class CgUiThemesScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement columns = new UIElement().addClass("columns");
+        columns.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         columns.append(panel("The player's theme"));
         first = panel("Crystal Light").setTheme(LIGHT);
         columns.append(first);

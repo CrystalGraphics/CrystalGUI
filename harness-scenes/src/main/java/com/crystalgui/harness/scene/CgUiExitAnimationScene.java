@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -26,8 +28,9 @@ public class CgUiExitAnimationScene extends UiDocumentScene {
     private static final boolean CAPTURE = Boolean.getBoolean("crystalgui.harness.exitAnimations.capture");
 
     private static final String STYLES = """
-            .column { padding: 24px; gap: 10px; width: 420px; }
-            .toast { flex-direction: row; align-items: center; height: 48px; padding-left: 16px; border-radius: 8px;
+            * { box-sizing: border-box; }
+            .column { color: #FFFFFF; display: flex; flex-direction: column; padding: 24px; gap: 10px; width: 420px; }
+            .toast { display: flex; flex-direction: row; align-items: center; height: 48px; padding-left: 16px; border-radius: 8px;
                      background-color: #2d3748; }
             .toast text { font-size: 14px; color: #e2e8f0; }
             .toast:state(exiting) { animation: toast-out 600ms ease-in forwards; }
@@ -49,6 +52,7 @@ public class CgUiExitAnimationScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         column = new UIElement().addClass("column");
+        column.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         fill();
         return column;
     }

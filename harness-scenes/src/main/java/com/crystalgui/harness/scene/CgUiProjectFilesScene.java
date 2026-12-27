@@ -6,6 +6,8 @@ import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.mc.CgAssetReloader;
 import com.crystalgraphics.mc.CgReloadListener;
 import com.crystalgraphics.util.io.CgIO;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
@@ -76,8 +78,9 @@ public class CgUiProjectFilesScene extends UiDocumentScene {
         write("ui/styles/all.css", """
                 @import "colors.css";
                 @font-face { font-family: Words; src: url("../fonts/Words.ttf"); }
-                .row { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 16px; padding: 16px; }
-                .cell { gap: 6px; }
+                * { box-sizing: border-box; }
+                .row { display: flex; color: #FFFFFF; flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 16px; padding: 16px; }
+                .cell { display: flex; flex-direction: column; gap: 6px; }
                 .cell text { color: #e0e0e0; }
                 .pic { width: 150px; height: 100px; background-color: #202830; background-size: 100% 100%; }
                 .sheet { background-color: COLOR; }
@@ -145,6 +148,7 @@ public class CgUiProjectFilesScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String kind : new String[] {"sheet", "imported", "whole", "relative", "svg", "icon", "sprite", "mask", "bare", "quoted"}) {
             row.append(cell(kind, new UIElement().addClass("pic").addClass(kind)));
         }

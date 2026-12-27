@@ -12,6 +12,8 @@ import javax.imageio.ImageIO;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -189,7 +191,7 @@ public class CgUiMaskScene extends UiDocumentScene {
 
     @Override
     protected void style(StyleEngine styles) {
-        StringBuilder css = new StringBuilder(".root { background: #000000; }\n"
+        StringBuilder css = new StringBuilder("* { box-sizing: border-box; }\n.root { background: #000000; color: #FFFFFF; }\n"
                 + ".box { position: absolute; width: " + SIZE + "px; height: " + SIZE + "px; background: #0000ff; }\n"
                 // Half out of its clip: the mask must stay on the box, not squash into what shows
                 + ".half { position: absolute; width: " + SIZE + "px; height: 30px; overflow: hidden; }\n"
@@ -214,6 +216,7 @@ public class CgUiMaskScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement root = new UIElement().addClass("root");
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (int i = 0; i < CASES.size(); i++) root.append(new UIElement().addClass("box").addClass("c" + i));
         root.append(new UIElement().addClass("half").append(new UIElement().addClass("sunk")));
         return root;

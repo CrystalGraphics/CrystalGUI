@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -33,10 +35,11 @@ public class CgUiSpringInterruptionScene extends UiDocumentScene {
     private static final boolean CAPTURE = Boolean.getBoolean("crystalgui.harness.springInterruptions.capture");
 
     private static final String STYLES = """
-            .rows { padding: 16px; gap: 10px; }
-            .row { flex-direction: row; align-items: center; gap: 12px; height: 44px; }
+            * { box-sizing: border-box; }
+            .rows { color: #FFFFFF; display: flex; flex-direction: column; padding: 16px; gap: 10px; }
+            .row { display: flex; flex-direction: row; align-items: center; gap: 12px; height: 44px; }
             .label { width: 230px; font-size: 13px; color: #ddd; }
-            .track { width: 560px; height: 44px; background-color: #222831; border-radius: 6px; }
+            .track { display: flex; flex-direction: column; width: 560px; height: 44px; background-color: #222831; border-radius: 6px; }
             .card { width: 36px; height: 36px; margin-top: 4px; margin-left: 4px; border-radius: 6px;
                     background-color: #4a90d9; }
             .timed-timed .card { transition: margin-left 1s linear; }
@@ -70,6 +73,7 @@ public class CgUiSpringInterruptionScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement all = new UIElement().addClass("rows");
+        all.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         row(all, "timed-timed", "timed, then timed: the web's");
         row(all, "timed-spring", "timed, then a spring: speed kept");
         row(all, "spring-timed", "a spring, then timed: speed kept");

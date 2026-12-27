@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -27,7 +29,8 @@ public class CgUiMotionStressScene extends UiDocumentScene {
     private static final int FLIP_FRAMES = 30;
 
     private static final String STYLES = """
-            .grid { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 8px; }
+            * { box-sizing: border-box; }
+            .grid { color: #FFFFFF; display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 8px; }
             .cell { width: 18px; height: 18px; background-color: #3a6ea5; border-radius: 4px;
                     transition: background-color 400ms ease, translate 300ms ease-out; }
             .cell:nth-child(3n) { animation: spin 1.6s linear infinite; }
@@ -55,6 +58,7 @@ public class CgUiMotionStressScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement grid = new UIElement().addClass("grid");
+        grid.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (int i = 0; i < CELLS; i++) {
             UIElement cell = new UIElement().addClass("cell");
             cells.add(cell);

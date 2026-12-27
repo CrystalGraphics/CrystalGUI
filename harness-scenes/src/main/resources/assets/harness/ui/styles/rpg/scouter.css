@@ -24,6 +24,7 @@
 
         /* The title ribbon, 4px to each of its art's units: the bar, then the end of it. The gold line runs under both */
         .status-who {
+            display: flex;
             position: absolute; left: 0; top: 36px; width: 1044px; height: 108px; padding-left: 80px;
             flex-direction: row; align-items: center; gap: 26px;
             isolation: isolate;
@@ -51,10 +52,11 @@
          * reaches further in. They stand level with the fighter
          */
         .menu-head {
+            display: flex;
             top: 0; right: auto; bottom: 0; width: 340px; height: auto; padding: 287px 0 0;
             flex-direction: column; align-items: flex-start; justify-content: flex-start;
         }
-        .menu-tabs { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .menu-tabs { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
         .menu-tab {
             width: 248px; height: 54px; padding: 0 0 0 80px;
             flex-direction: row; align-items: center; justify-content: flex-start;
@@ -86,7 +88,7 @@
         .menu-points-value, .menu-points-unit { color: var(--rpg-points); }
 
         /* The chart, and the attributes in its colours */
-        .status-chart { display: flex; left: 405px; top: 206px; width: 350px; height: 350px; }
+        .status-chart { flex-direction: column; display: flex; left: 405px; top: 206px; width: 350px; height: 350px; }
         .status-chart::before {
             content: ""; position: absolute; inset: -6px;
             background: rgb(1 14 20 / 0.6); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
@@ -105,7 +107,7 @@
         .stage-disc::before { content: ""; position: absolute; inset: 34px; border: 10px dashed rgb(143 233 245 / 0.55); border-radius: 50%; }
 
         /* What the scouter reads. It starts and ends with the fighter; the rest of the numbers wait for a list of their own */
-        .status-reading { position: absolute; right: 80px; top: 176px; width: 460px; height: 206px; justify-content: flex-end; gap: 10px; }
+        .status-reading { display: flex; flex-direction: column; position: absolute; right: 80px; top: 176px; width: 460px; height: 206px; justify-content: flex-end; gap: 10px; }
         .status-power { font-size: min(132px, calc(1150px / var(--letters, 5))); }
         .status-reading::before {
             content: ""; position: absolute; left: -262px; top: 218px; width: 263px; height: 2px;
@@ -118,6 +120,7 @@
         .resource:nth-child(n+6) { display: none; }
         .stats-scroll { right: 80px; top: 849px; width: 460px; }
         .stats {
+            display: flex;
             padding-top: 18px;
             flex-direction: row; flex-wrap: wrap; row-gap: 14px;
             border-top: 1px solid var(--rpg-line);

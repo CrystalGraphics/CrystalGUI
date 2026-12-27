@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.dom.UIElement;
@@ -54,7 +56,8 @@ public class CgUiSpriteStressScene extends UiDocumentScene {
         // viewport a cell still costs its submission and produces no fragments, which measures half the
         // question and reads as a clean win for whichever path submits less.
         styles.addStylesheet(StyleSheet.parse(
-                ".grid { flex-direction: row; flex-wrap: wrap; }"
+                "* { box-sizing: border-box; }"
+                        + ".grid { display: flex; flex-direction: row; flex-wrap: wrap; align-content: flex-start; color: #FFFFFF; }"
                         + ".cell { width: " + CELL + "px; height: " + (CELL * 2 / 3) + "px; margin: 1px;"
                         + "        background: asset(\"crystalgui:ore\", \"button\"); }"
                         + ".spun { transform: rotate(7deg); }"));
@@ -64,6 +67,7 @@ public class CgUiSpriteStressScene extends UiDocumentScene {
     protected UIElement build(HarnessContext ctx) {
         UIElement root = new UIElement();
         root.addClass("grid");
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // PLAIN ELEMENTS, NOT BUTTONS, and that is the whole point of the instrument: a Button also
         // draws a label, text owns a different material, and the switch per widget buries the very
         // difference being measured. An element whose background IS the sprite draws the sprite and

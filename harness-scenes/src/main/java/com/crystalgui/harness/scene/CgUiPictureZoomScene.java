@@ -5,6 +5,8 @@ import com.crystalgraphics.harness.capture.HarnessCapture;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
@@ -41,7 +43,8 @@ public class CgUiPictureZoomScene extends UiDocumentScene {
     private static final String LOOK = "stroke-color: #1A0A40; stroke-width: 2px;"
             + " picture-shadow: 0 0 6px 2px #FFB020 plus-lighter;";
     private static final String STYLES = """
-            .page { flex-direction: row; gap: 24px; padding: 16px; width: 100%%; height: 100%%; background-color: #26282B; }
+            * { box-sizing: border-box; }
+            .page { color: #FFFFFF; display: flex; flex-direction: row; gap: 24px; padding: 16px; width: 100%%; height: 100%%; background-color: #26282B; }
             .sample { width: 72px; height: 72px; }
             .file { overlay: image("crystalgui:textures/gallery/star.png"); image-rendering: smooth; %s }
             .icon { overlay: icon("crystalgui:status/warning"); %s }
@@ -68,6 +71,7 @@ public class CgUiPictureZoomScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement page = new UIElement().addClass("page");
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         file = new UIElement().addClass("sample").addClass("file");
         icon = new UIElement().addClass("sample").addClass("icon");
         page.append(file);

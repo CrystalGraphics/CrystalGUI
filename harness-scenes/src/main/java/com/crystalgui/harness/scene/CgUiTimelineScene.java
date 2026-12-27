@@ -1,6 +1,8 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -89,7 +91,8 @@ public class CgUiTimelineScene extends UiDocumentScene {
     }
 
     private static final String STYLES = """
-            .timeline-scene { background: #16181Dff; padding: 12; }
+            * { box-sizing: border-box; }
+            .timeline-scene { color: #FFFFFF; display: flex; flex-direction: column; background: #16181Dff; padding: 12; }
             .timeline-heading { color: #9AA4B2ff; font-size: 9; }
             spantrack   { color: #0E1014ff; border-color: #E6EAF2ff; font-size: 8; width: 100%; }
             framestrip  { color: #4E9A5Dff; border-color: #C7D2E0ff; width: 100%; }
@@ -101,6 +104,7 @@ public class CgUiTimelineScene extends UiDocumentScene {
                 .layout(l -> l.flexDirection(FlexDirection.COLUMN).gapAll(16))
                 .setFocusPolicy(FocusPolicy.NONE);
         root.addClass("timeline-scene");
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         strip = new FrameStripTrack();
         strip.setRowHeight(112f);

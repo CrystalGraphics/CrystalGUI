@@ -24,6 +24,8 @@ import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -103,14 +105,15 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
     }
 
     private static final String STYLES = """
-            .page { gap: 8px; }
-            .row { flex-direction: row; gap: 20px; padding: 24px; }
+            * { box-sizing: border-box; }
+            .page { color: #FFFFFF; display: flex; flex-direction: column; gap: 8px; }
+            .row { display: flex; flex-direction: row; gap: 20px; padding: 24px; }
             .word { width: 200px; height: 128px; }
             .css { width: 128px; height: 128px; overlay: image("cgui_harness:textures/star.png"); }
             .css-stroke { stroke-color: #2A1060; stroke-width: 4px; }
             .css-glow { picture-shadow: 0 0 5px 2px #30C0FF plus-lighter, inset 3px 3px 2px #401000C0; }
             .inherits { stroke-color: #FFD040; stroke-width: 3px; }
-            .cell { gap: 8px; }
+            .cell { display: flex; flex-direction: column; gap: 8px; }
             .cell text { color: #E0E0E0; }
             .star { width: 128px; height: 128px; }
             .gpu-icon { width: 96px; height: 96px; overlay: icon("crystalgui:status/warning");
@@ -167,6 +170,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement page = new UIElement().addClass("page");
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement row = new UIElement().addClass("row");
         page.append(row);
         String[][] cells = {{"Plain", "plain"}, {"Outlined", "outline"}, {"Glowing", "glow"}, {"Drop shadow", "drop"},
