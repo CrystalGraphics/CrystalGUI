@@ -102,8 +102,8 @@ public class MovementConformanceTest {
                 String expect = check.get("expect").getAsString();
                 for (int n = check.has("fail") ? check.getAsJsonObject("fail").size() : 0; n > 0; n--) score.leaveOut("Chrome fails it too");
                 double at = check.get("at").getAsDouble();
-                // A page that leaves the middle of an address out: what Chrome itself answered has all of it
-                String full = expect.contains("/.../") && check.has("is") ? check.get("is").getAsString() : expect;
+                // A page that leaves the middle of an address out, or a bracket open: what Chrome itself answered has all of it
+                String full = (expect.contains("/.../") || open(expect)) && check.has("is") ? check.get("is").getAsString() : expect;
                 for (JsonElement passed : check.getAsJsonArray("pass")) {
                     String way = passed.getAsString();
                     String what = way + " " + change.said() + " at " + at + " is [" + expect + "]"
@@ -250,6 +250,10 @@ public class MovementConformanceTest {
             if (wrong != null) return (shorthand == null ? "" : each.name + " ") + wrong;
         }
         return null;
+    }
+
+    private static boolean open(String value) {
+        return value.chars().filter(c -> c == '(').count() != value.chars().filter(c -> c == ')').count();
     }
 
     /** Chrome answers an address in full; we keep it as written, which is beside the page or from its root. */
