@@ -30,6 +30,7 @@ import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import dev.vfyjxf.taffy.geometry.FloatSize;
@@ -166,8 +167,11 @@ final class InlineLayout {
         // And `-webkit-box` with a line clamp, which is how the web writes one
         boolean clampBox = style.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT)
                 && style.get(StylePropertyRegistry.LINE_CLAMP).lines() > 0;
+        // A web table's cells and captions are blocks to the layout, though their `display` value is not
+        TableDisplay part = style.get(StylePropertyRegistry.TABLE_DISPLAY);
+        boolean cell = box.bridge.style.webLayout && (part == TableDisplay.CELL || part == TableDisplay.CAPTION);
         return (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
-                && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox)
+                && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox || cell)
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY
                 && !(box.node instanceof InlineText);
