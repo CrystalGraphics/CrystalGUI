@@ -55,6 +55,7 @@ import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.visual.text.FontSizeValue;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.sheet.SourcePlace;
@@ -726,7 +727,8 @@ public final class StyleEngine {
         Applied applied = element.getStyle().applied;
         if (applied == null) return;
         Resolved resolved = applied.resolved();
-        if (resolved.fontUnits() != 0 || resolved.parentUnits() != 0 || resolved.ownLine() != 0 || resolved.parentLine() != 0) {
+        if (resolved.fontUnits() != 0 || resolved.parentUnits() != 0 || resolved.ownLine() != 0 || resolved.parentLine() != 0
+                || resolved.fromFont() != null) {
             dirtyResolve.add(element);
         }
     }
@@ -1206,7 +1208,7 @@ public final class StyleEngine {
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
                     boolean scrollButtons, long siblings, long fontUnits, long parentUnits, int ownLine, int parentLine,
-                    @Nullable WritingFlow flow) {
+                    @Nullable WritingFlow flow, @Nullable FontSizeAdjust fromFont, float ratio) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1704,6 +1706,8 @@ public final class StyleEngine {
                     && (!each.fontRelative() || each.fontBits() == fontBits)
                     && (each.fontUnits() == 0 || each.fontUnits() == FontUnits.of(element))
                     && (each.parentUnits() == 0 || each.parentUnits() == FontUnits.of(element.inheritsFrom()))
+                    && (each.fromFont() == null || Float.floatToIntBits(each.ratio())
+                    == Float.floatToIntBits(FontUnits.ratio(element, each.fromFont().metric())))
                     && (each.ownLine() == 0 || each.ownLine() == Float.floatToIntBits(lineOf(element, fontSize)))
                     && (each.parentLine() == 0 || each.parentLine() == Float.floatToIntBits(parentLineOf(element)))
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
@@ -1811,6 +1815,8 @@ public final class StyleEngine {
         long fontUnits = 0L, parentUnits = 0L;
         int ownLine = 0, parentLine = 0;
         WritingFlow flow = null;
+        FontSizeAdjust fromFont = null;
+        float ratio = 0f;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1852,6 +1858,14 @@ public final class StyleEngine {
                     } else {
                         value = viewport.at(viewportWidth, viewportHeight, rem);
                     }
+                }
+                if (value != null && value.compute() instanceof FontSizeAdjust adjust && adjust.fromFont()) {
+                    fontUnitsUsed = true;
+                    fromFont = adjust;
+                    ratio = FontUnits.ratio(element, adjust.metric());
+                    // With no font to measure, the keyword stays
+                    slots.add(measured(each.slot(), Float.isNaN(ratio) ? adjust : adjust.measured(ratio)));
+                    continue;
                 }
                 fontRelative |= isFontRelative(value);
                 boolean glyphs = isFontRelative(value) && FontUnits.ofGlyphs(value.rawValue);
@@ -1923,7 +1937,7 @@ public final class StyleEngine {
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
                 inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits,
-                ownLine, parentLine, flow);
+                ownLine, parentLine, flow, fromFont, ratio);
     }
 
     /**
@@ -2014,6 +2028,11 @@ public final class StyleEngine {
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
     @Nullable
+    @SuppressWarnings("unchecked")
+    private static <T> StyleSlot<T> measured(StyleSlot<T> place, FontSizeAdjust adjust) {
+        return place.withValue((T) adjust);
+    }
+
     private static boolean ofFontAround(StyleProperty<?> property) {
         return property.name.startsWith("font-");
     }
@@ -2930,7 +2949,9 @@ public final class StyleEngine {
             }
             if (value instanceof DeferredValue || value instanceof ViewportValue || isFontRelative(value)
                     || value instanceof FontWeightValue weight && weight.isRelative()
-                    || value instanceof CurrentColorValue) {
+                    || value instanceof CurrentColorValue
+                    || declaration.property() == StylePropertyRegistry.FONT_SIZE_ADJUST
+                    && value.compute() instanceof FontSizeAdjust adjust && adjust.fromFont()) {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
             }

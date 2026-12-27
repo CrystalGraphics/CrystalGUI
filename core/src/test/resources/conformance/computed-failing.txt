@@ -1,14 +1,2 @@
-css/css-fonts/parsing/font-size-adjust-computed.html
-  computes font-size-adjust: from-font
-  computes font-size-adjust: ex-height from-font
-  computes font-size-adjust: cap-height from-font
-  computes font-size-adjust: ch-width from-font
-  computes font-size-adjust: ic-width from-font
-  computes font-size-adjust: ic-height from-font
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
-css/css-text-decor/parsing/text-decoration-inset-computed.html
-  computes text-decoration-inset: -1ch -1ch
-  computes text-decoration-inset: 1ch -1ch
-  computes text-decoration-inset: calc(1em / 4) calc(-1ch)
-  computes text-decoration-inset: calc(10% + 1ch) calc(-20%)
