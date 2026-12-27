@@ -65,7 +65,9 @@ final class TurnedLayout {
                     || computed.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).subgrid() != null
                     || table != TableDisplay.NONE
                     && !isTable(table);
-            if (bound || mode == host.appliedStyle.get(LayoutProperties.WRITING_MODE)) return host.writing;
+            // A host laid out on axes that are not its own mode's (a vertical subgrid) says nothing about its children
+            WritingMode hosts = host.appliedStyle.get(LayoutProperties.WRITING_MODE);
+            if (bound || mode == hosts && (host.writing != null) == hosts.isVertical()) return host.writing;
         }
         return mode.isVertical() ? mode : null;
     }

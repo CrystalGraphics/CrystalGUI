@@ -142,8 +142,11 @@ public final class BoxStyle {
         bridge.setOverflow(StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_X)),
                 StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_Y)));
         // A grid laid on the screen's axes has its columns the way its rows stack
+        TaffyDirection direction = c.get(LayoutProperties.DIRECTION);
+        // A swapped vertical-rl grid's RTL is the layout's own, and nothing in it inherits that
+        if (bridge.swapsPlacement() && direction.isInherit()) direction = TaffyDirection.LTR;
         bridge.setDirection(bridge.swapsGrid() && TurnedLayout.rightToLeft(c.get(LayoutProperties.WRITING_MODE))
-                ? TaffyDirection.RTL : c.get(LayoutProperties.DIRECTION));
+                ? TaffyDirection.RTL : direction);
         bridge.setPosition(hosted ? TaffyPosition.ABSOLUTE : c.get(LayoutProperties.POSITION));
         bridge.setBoxSizing(c.get(LayoutProperties.BOX_SIZING));
 

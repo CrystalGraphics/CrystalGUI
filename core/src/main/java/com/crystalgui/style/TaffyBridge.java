@@ -385,6 +385,11 @@ public class TaffyBridge {
         return swapGrid;
     }
 
+    /** Whether its grid lines are written for a container that {@link #swapsGrid()}. */
+    public boolean swapsPlacement() {
+        return swapPlacement;
+    }
+
     public void setGridTemplateRows(GridTemplate value) {
         if (swapGrid) templateColumns(value);
         else templateRows(value);
