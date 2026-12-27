@@ -148,7 +148,15 @@ public class ComputedConformanceTest {
         text = points(text).replace("symbols(symbolic ", "symbols(");
         if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
-        if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
+        if (property.name.endsWith("duration") || property.name.endsWith("delay")) return seconds(text);
+        // The long form of a keyword CSS writes short
+        if (property.name.equals("text-emphasis-style")) return text.replace("filled ", "");
+        if (property.name.equals("text-emphasis-position")) return text.replace(" right", "");
+        if (property.name.equals("text-fit")) return text.replace(" consistent", "");
+        if (property.name.equals("margin-trim")) return text.replace("block-start block-end", "block");
+        if (property.name.equals("contain")) return text.replace("style layout paint", "content");
+        if (property.name.startsWith("animation-range-") && text.equals("[0]")) return "[0px]";
+        if (property.name.equals("filter")) return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         // A name written as a string is that name, and a language tag's padding says nothing
         if (property.name.equals("animation-name")) return text.replaceAll("\"([\\w-]+)\"", "$1");
         if (property.name.equals("font-language-override")) return text.replace(" \"", "\"");
