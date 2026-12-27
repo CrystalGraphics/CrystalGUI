@@ -241,6 +241,7 @@ texteditor {
 .editor-zoom-reset {
     min-height: 0;
     padding: 0;
+    border: none;
     outline: none;
     border-radius: 0;
     background: none;

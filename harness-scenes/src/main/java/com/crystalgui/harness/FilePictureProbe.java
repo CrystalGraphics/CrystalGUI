@@ -1,0 +1,105 @@
+package com.crystalgui.harness;
+
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.workbench.Workbench;
+import com.crystalgui.desktop.app.AppDocument;
+import com.crystalgui.workbench.preview.MarkdownPreview;
+import com.crystalgui.workbench.preview.PreviewLayout;
+import com.crystalgui.workbench.preview.PreviewSplit;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2f;
+
+import java.util.List;
+
+/**
+ * Opens files in the editor, one after another, and has each photographed: its text and its preview side by side. A Markdown
+ * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
+ */
+public final class FilePictureProbe {
+
+    private static final long WAIT_NANOS = 2_500_000_000L;
+
+    /** A file, and the row of its text to put at the top. */
+    public record Shot(CgPath file, int row) {
+    }
+
+    private final int startFrame;
+    private final List<Shot> shots;
+    private final AppDocument application;
+    private final Workbench workbench;
+    private int frame, at = -1, stage;
+    private long since;
+
+    public FilePictureProbe(int startFrame, List<Shot> shots, AppDocument application, Workbench workbench) {
+        this.startFrame = startFrame;
+        this.shots = shots;
+        this.application = application;
+        this.workbench = workbench;
+    }
+
+    /** @return the name to capture this frame as, or null. {@link #done()} once the last was taken */
+    @Nullable
+    public String frame() {
+        if (frame++ < startFrame || done()) return null;
+        long now = System.nanoTime();
+        if (at >= 0 && now - since < WAIT_NANOS) return null;
+        since = now;
+        if (at < 0 || stage == 3) {
+            if (at++ >= 0 && done()) return null;
+            stage = 0;
+            application.execute(() -> workbench.openFile(shots.get(at).file()));
+        } else if (stage == 1) {
+            application.execute(this::settle);
+        } else {
+            stage++;
+            String name = shots.get(at).file().name().replace('.', '-') + "-" + shots.get(at).row();
+            return name;
+        }
+        stage++;
+        return null;
+    }
+
+    public boolean done() {
+        return at >= shots.size();
+    }
+
+    private void settle() {
+        TextEditor text = workbench.editorFor(shots.get(at).file());
+        PreviewSplit split = text == null ? null : PreviewSplit.around(text);
+        if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());
+        if (split == null) return;
+        split.choose(PreviewLayout.BOTH);
+        if (!(split.preview() instanceof MarkdownPreview preview)) return;
+        application.document().scheduler().after(text, 1.2, () -> {
+            preview.zoomBy(1);
+            preview.zoomBy(-1);
+            UIElement link = shown(preview, preview.page().page());
+            if (link == null) return;
+            Box box = link.box();
+            Vector2f p = Transform2D.apply(box.localToWorld(), 6f, box.height() * 0.5f);
+            application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) p.x, (int) p.y, 0, 0,
+                    CgMouseCodes.NONE, false, 0f, System.currentTimeMillis()));
+        });
+    }
+
+    @Nullable
+    private static UIElement shown(MarkdownPreview preview, HtmlNode in) {
+        for (HtmlNode each : in.children()) {
+            UIElement made = each.is("a") && each.attribute("href") != null ? preview.page().elementOf(each) : null;
+            if (made != null && made.box() != null) {
+                float y = Box.originIn(made.box(), preview.scroller().box()).y;
+                if (y > 0f && y < preview.scroller().box().height() - 40f) return made;
+            }
+            UIElement below = shown(preview, each);
+            if (below != null) return below;
+        }
+        return null;
+    }
+}
