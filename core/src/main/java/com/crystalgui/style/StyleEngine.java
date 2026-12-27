@@ -1890,7 +1890,7 @@ public final class StyleEngine {
                         }
                         line = height / (sizing ? inheritedSize(element) : fontSize);
                     }
-                    value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units, line));
+                    value = each.slot().property().valueParser.parse(CssMath.fold(FontUnits.inEm(value.rawValue, units, line)));
                 }
                 float against = fontSize;
                 // A `font-*` property is of the size around the element, not of its own, as `font-size` is

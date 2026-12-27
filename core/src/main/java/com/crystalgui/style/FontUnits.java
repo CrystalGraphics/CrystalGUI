@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * <p>{@code ex} and {@code ch} are half an {@code em}, CSS's fallback, where no font can be read, as on a server. A
  * {@code normal} line is 1.2 of the font size.</p>
  */
-final class FontUnits {
+public final class FontUnits {
 
     private static final Pattern WRITTEN = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(ex|ch|lh)\\b",
             Pattern.CASE_INSENSITIVE);
@@ -42,6 +42,16 @@ final class FontUnits {
     private static final Map<List<String>, Map<String, Float>> RATIOS = new ConcurrentHashMap<>();
 
     private FontUnits() {
+    }
+
+    /**
+     * Whether {@code raw} has a unit measured on an element: {@code ex}, {@code ch} or {@code lh}.
+     *
+     * <pre>{@code FontUnits.measured("calc(2ch + 1px)"); // true}</pre>
+     */
+    public static boolean measured(String raw) {
+        return (raw.indexOf('h') >= 0 || raw.indexOf('H') >= 0 || raw.indexOf('x') >= 0 || raw.indexOf('X') >= 0)
+                && WRITTEN.matcher(raw).find();
     }
 
     /** Whether {@code raw} has a unit of the font's own measures: {@code ex} or {@code ch}. */

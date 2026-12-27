@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.FontUnits;
 import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.layout.WritingFlow;
@@ -120,7 +121,8 @@ public final class DeclarationParser {
 
         if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
         // Math that comes to one unit is that literal to everything that reads it
-        value = PropertyAliases.value(name, CssMath.fold(value));
+        // Math in `ex`, `ch` or `lh` is worked out once the element's font is known, not at their fallbacks here
+        value = PropertyAliases.value(name, FontUnits.measured(value) ? value : CssMath.fold(value));
         CssWide keyword = CssWide.of(value);
         // On `color` itself, the current colour is the parent's
         if (keyword == null && name.equals("color") && value.equalsIgnoreCase("currentcolor")) keyword = CssWide.INHERIT;
