@@ -1,5 +1,7 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import com.crystalgui.text.TextPoint;
+import com.crystalgui.text.diagnostic.Diagnostic;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -99,6 +101,24 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
         assertEquals("over the upper one, at its ceiling", CEILING, longDoc, 1f);
         assertTrue("and between them it ramps: " + shortDoc + " < " + middling + " < " + longDoc,
                 middling > shortDoc + 1f && middling < longDoc - 1f);
+    }
+
+    /** A warning over a name with nothing to say of itself: on one line where there's room, and no wider than its cap. */
+    @Test
+    public void aProblemWidensTheBoxToKeepItsLine() {
+        widthFor(0);
+        float shortOne = widthWith("Not used");
+        float longer = widthWith("The value of the lambda parameter app is not used, and neither is its type");
+        float endless = widthWith("The value of the lambda parameter app is not used. ".repeat(12));
+        assertEquals(FLOOR, shortOne, 1f);
+        assertTrue("it wrapped at " + longer, longer > FLOOR + 1f);
+        assertTrue("one long message took the box to " + endless, endless > longer && endless <= CEILING);
+    }
+
+    private float widthWith(String problem) {
+        popup.setProblem(List.of(Diagnostic.warning(new TextPoint(0, 0), new TextPoint(0, 5), problem)), List.of());
+        for (int i = 0; i < 4; i++) frame();
+        return popup.box().width();
     }
 
     /** The endpoints are the sheet's, so the ramp cannot run outside them however long the text is. */

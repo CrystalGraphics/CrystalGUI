@@ -21,6 +21,7 @@ import com.crystalgui.text.lang.TypeRef;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.Name;
@@ -1233,7 +1234,7 @@ public final class DocumentationPopup extends Popover {
         float t = Math.max(0f, Math.min(1f,
                 (contentLength - (float) NARROW_CHARS) / (WIDE_CHARS - NARROW_CHARS)));
         float prose = Math.min(ceiling, proseWidth(ceiling));
-        float width = Math.min(ceiling, Math.max(floor + t * (prose - floor), widestCode()));
+        float width = Math.min(ceiling, Math.max(floor + t * (prose - floor), Math.max(widestCode(), problemWidth())));
         if (width == chosenWidth) return;
         chosenWidth = width;
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.width(width));
@@ -1276,6 +1277,16 @@ public final class DocumentationPopup extends Popover {
         }
         return widest;
     }
+
+    /** How wide the box has to be for its problem on one line, or as much of one as the sheet lets that text have. */
+    private float problemWidth() {
+        Box own = box(), row = problemRow.box();
+        if (own == null || row == null || !problemMessage.isDisplayed() || problemMessage.box() == null) return 0f;
+        return own.width() - row.contentBoxWidth() + (float) Math.ceil(problemMessage.measure(ONE_LINE).width());
+    }
+
+    private static final Measurable.Constraints ONE_LINE = new Measurable.Constraints(Float.NaN, Float.NaN, Float.NaN,
+            Float.NaN, Measurable.Fit.MAX_CONTENT, Measurable.Fit.MAX_CONTENT);
 
     private float overflowed(UIText line, Box own) {
         Box box = line.box();
