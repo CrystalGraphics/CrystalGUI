@@ -13,64 +13,6 @@ css/css-content/parsing/content-valid.html
   takes content: url("picture.svg") "hello" / "alt text"
 css/css-display/inheritance.html
   display isn't inherited
-css/css-display/parsing/display-valid.html
-  takes display: contents
-  takes display: flow list-item
-  takes display: list-item flow
-  takes display: flow-root list-item
-  takes display: list-item flow-root
-  takes display: block flow
-  takes display: flow block
-  takes display: flow-root block
-  takes display: block flow-root
-  takes display: flex block
-  takes display: block flex
-  takes display: grid block
-  takes display: block grid
-  takes display: table block
-  takes display: block table
-  takes display: block ruby
-  takes display: ruby block
-  takes display: block list-item
-  takes display: list-item block
-  takes display: flow block list-item
-  takes display: block flow list-item
-  takes display: flow list-item block
-  takes display: block list-item flow
-  takes display: list-item block flow
-  takes display: list-item flow block
-  takes display: flow-root block list-item
-  takes display: block flow-root list-item
-  takes display: flow-root list-item block
-  takes display: block list-item flow-root
-  takes display: list-item block flow-root
-  takes display: list-item flow-root block
-  takes display: inline flow
-  takes display: flow inline
-  takes display: flow-root inline
-  takes display: inline flow-root
-  takes display: flex inline
-  takes display: inline flex
-  takes display: grid inline
-  takes display: inline grid
-  takes display: table inline
-  takes display: inline table
-  takes display: inline ruby
-  takes display: ruby inline
-  takes display: inline list-item
-  takes display: list-item inline
-  takes display: flow inline list-item
-  takes display: inline flow list-item
-  takes display: flow list-item inline
-  takes display: inline list-item flow
-  takes display: list-item inline flow
-  takes display: list-item flow inline
-  takes display: flow-root inline list-item
-  takes display: inline flow-root list-item
-  takes display: flow-root list-item inline
-  takes display: inline list-item flow-root
-  takes display: list-item inline flow-root
-  takes display: list-item flow-root inline
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
 css/css-flexbox/flex-shorthand-calc.html

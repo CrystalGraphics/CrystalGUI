@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.table;
 
+import javax.annotation.Nullable;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
@@ -39,7 +40,11 @@ public final class DisplayShorthand implements Shorthand {
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
-        String display = value.trim().toLowerCase(Locale.ROOT);
+        String written = value.trim().toLowerCase(Locale.ROOT);
+        boolean contents = written.equals("contents");
+        String keyword = contents ? "block" : keyword(written);
+        if (keyword == null) return false;
+        String display = keyword;
         String part = switch (display) {
             case "table" -> "table";
             case "inline-table" -> "inline-table";
@@ -67,7 +72,7 @@ public final class DisplayShorthand implements Shorthand {
         };
         if (!part.equals("none")) display = "flex";
         else if (!lanes.equals("none")) display = "grid";
-        else display = value;
+        else display = keyword;
         if (level != InlineDisplay.NONE) {
             display = switch (display) {
                 case "inline-flex" -> "flex";
@@ -83,7 +88,48 @@ public final class DisplayShorthand implements Shorthand {
         out.add(Shorthand.declaration(StylePropertyRegistry.INLINE_DISPLAY, level.name().toLowerCase(Locale.ROOT).replace('_', '-'),
                 important));
         out.add(Shorthand.declaration(LayoutProperties.FLOW_DISPLAY,
-                value.trim().equalsIgnoreCase("flow-root") ? "flow-root" : "none", important));
+                contents ? "contents" : keyword.equals("flow-root") ? "flow-root" : "none", important));
         return true;
+    }
+
+    /**
+     * The one keyword a value of several words means, such as {@code inline-flex} for {@code inline flex}; a single
+     * keyword as it is, and null where the words don't go together. {@code list-item} stays one whatever it is beside,
+     * and a {@code block ruby} is a ruby.
+     */
+    @Nullable
+    private static String keyword(String written) {
+        String[] words = written.split("\\s+");
+        if (words.length == 1) return written.equals("flow") ? "block" : written;
+        String outside = null, inside = null;
+        boolean item = false;
+        for (String word : words) {
+            switch (word) {
+                case "block", "inline" -> {
+                    if (outside != null) return null;
+                    outside = word;
+                }
+                case "flow", "flow-root", "flex", "grid", "table", "ruby" -> {
+                    if (inside != null) return null;
+                    inside = word;
+                }
+                case "list-item" -> {
+                    if (item) return null;
+                    item = true;
+                }
+                default -> {
+                    return null;
+                }
+            }
+        }
+        if (item) return inside == null || inside.startsWith("flow") ? "list-item" : null;
+        if (inside == null) return null;
+        if (inside.equals("ruby")) return "ruby";
+        boolean inline = "inline".equals(outside);
+        return switch (inside) {
+            case "flow" -> inline ? "inline" : "block";
+            case "flow-root" -> inline ? "inline-block" : "flow-root";
+            default -> inline ? "inline-" + inside : inside;
+        };
     }
 }

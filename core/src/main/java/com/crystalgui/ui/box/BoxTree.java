@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.FlowDisplay;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.GridPlacement;
 import dev.vfyjxf.taffy.geometry.TaffyLine;
@@ -115,6 +116,8 @@ public final class BoxTree {
     private int hostedSequence;
     private int layoutPasses;
     private int syncPasses;
+    /** Whether the last full walk met a {@code display: contents} element. */
+    private boolean hasContents;
     private float viewportWidth, viewportHeight;
     /** What the root composes from: world space is the surface's device pixels. */
     private static final Matrix4f SURFACE = new Matrix4f();
@@ -546,6 +549,7 @@ public final class BoxTree {
 
     private void sync() {
         syncPasses++;
+        hasContents = false;
         Set<Box> live = Collections.newSetFromMap(new IdentityHashMap<>());
         List<Box> inOrder = new ArrayList<>();
         root = syncNode(document, null, boxes, false, live, inOrder);
@@ -658,6 +662,8 @@ public final class BoxTree {
     /** Whether a change to {@code node}'s box stays inside its subtree: no promotion or mirror reaches across it. */
     private boolean localOnly(UIElement node) {
         if (node == document || node.document() != document) return node.document() != document;
+        // A box hosted past its own parent, which only the full walk rebuilds
+        if (hasContents || contents(node)) return false;
         for (UIElement promoted : document.promotedNodes()) {
             if (UIElement.isShadowIncludingInclusiveAncestor(node, promoted)) return false;
         }
@@ -713,6 +719,12 @@ public final class BoxTree {
             }
         }
         return true;
+    }
+
+    /** {@code display: contents}: no box, and its children laid out in its parent. Text keeps its box. */
+    private static boolean contents(UIElement node) {
+        return node.computedStyle().get(LayoutProperties.FLOW_DISPLAY) == FlowDisplay.CONTENTS
+                && !(node instanceof Measurable);
     }
 
     /** Whether {@code node} has a box when its parent does. The same questions {@link #syncNode} asks. */
@@ -981,6 +993,11 @@ public final class BoxTree {
         // author sheet could override either. @see com.crystalgui.ui.dom.Attribute#HIDDEN
         if (node != document && !node.isDisplayed()) return null;
         if (node.isFrozen() || !node.hasLayoutBox()) return null;
+        if (node != document && contents(node)) {
+            hasContents = true;
+            syncChildren(node, naturalHost, realm, mirror, live, inOrder);
+            return null;
+        }
         Box box = realm.get(node);
         if (box == null) {
             box = new Box(this, node, mirror);
@@ -993,6 +1010,12 @@ public final class BoxTree {
         inOrder.add(box);
         // content-visibility: hidden skips its contents: no box below it, so nothing there lays out, paints or is hit
         if ("hidden".equals(node.computedStyle().get(WebCompat.CONTENT_VISIBILITY))) return box;
+        syncChildren(node, box, realm, mirror, live, inOrder);
+        return box;
+    }
+
+    private void syncChildren(UIElement node, @Nullable Box box, Map<UIElement, Box> realm, boolean mirror,
+                              Set<Box> live, List<Box> inOrder) {
         for (UIElement child : node.composedChildren()) {
             // A carousel's controls are laid out beside it, in what lays it out
             ScrollControls controls = child.scrollControls();
@@ -1004,7 +1027,6 @@ public final class BoxTree {
                 for (UIElement each : controls.after()) syncNode(each, box, realm, mirror, live, inOrder);
             }
         }
-        return box;
     }
 
     private void reap(Iterable<Box> candidates, Set<Box> live) {

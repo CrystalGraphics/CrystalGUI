@@ -1905,7 +1905,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                     || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale();
         }
         // display: none is a structural fact -- a box exists or it does not.
-        if (property == LayoutProperties.DISPLAY) displayChanged();
+        if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
         // Whether its children have an order at all, on the web's set
