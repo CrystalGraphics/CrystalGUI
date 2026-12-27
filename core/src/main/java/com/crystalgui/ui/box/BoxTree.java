@@ -55,6 +55,7 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -301,6 +302,7 @@ public final class BoxTree {
                     }
                 }
             }
+            regroupChildren();
             CgTrace.zoneDone(UiTrace.FRAME, "layout:restyle", restyled);
             CgTrace.add(UiTrace.FRAME, "layout-restyled-boxes", restyledBoxes);
         }
@@ -668,6 +670,7 @@ public final class BoxTree {
             rehost(parentBox);
             for (Box made : built) made.reclassify();
             refreshStyles(created, false);
+            regroupChildren();
             transformsChanged(parentBox);
             return true;
         }
@@ -788,6 +791,7 @@ public final class BoxTree {
                 refreshStyles(box, true);
             }
         }
+        regroupChildren();
         for (Box box : inOrder) standIn(box);
     }
 
@@ -1311,11 +1315,25 @@ public final class BoxTree {
         }
         for (int ci = 0; ci < box.hosted.size(); ci++) refreshStyles(box.hosted.get(ci), changedOnly);
         // Which children run together is their styles' to say, and this box's
-        if (inline.concerns(box)) setTaffyChildren(box);
+        if (inline.concerns(box)) regroupLater(box);
         // Past any inline elements to the block whose lines this is part of
         Box host = box.naturalHost;
         while (host != null && host.inlineRun != null) host = host.naturalHost;
-        if (host != null && inline.concerns(host)) setTaffyChildren(host);
+        if (host != null && inline.concerns(host)) regroupLater(host);
+    }
+
+    /** Whose children are to be asked again which of them run together: once each, however many of them were restyled. */
+    private final Set<Box> regroup = new LinkedHashSet<>();
+
+    // Last where it is asked for again, so that a box comes after all it hosts
+    private void regroupLater(Box box) {
+        regroup.remove(box);
+        regroup.add(box);
+    }
+
+    private void regroupChildren() {
+        for (Box box : regroup) setTaffyChildren(box);
+        regroup.clear();
     }
 
     // ── Read + compose ───────────────────────────────────────────────────────
