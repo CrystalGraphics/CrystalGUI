@@ -341,6 +341,7 @@ public class LayoutProperties {
                     || text.endsWith("baseline") || text.startsWith("space-"))
                     || !across && (text.equals("left") || text.equals("right"))
                     || !items && text.startsWith("self-")
+                    || text.equals("anchor-center") && !property.name.endsWith("-self")
                     || !items && across && text.endsWith("baseline")
                     // the values' own names aren't CSS's
                     || text.startsWith("safe-") || text.equals("last-baseline");
