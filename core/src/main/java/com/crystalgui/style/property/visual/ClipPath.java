@@ -368,7 +368,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             return true;
         }
 
-        /** {@code t} of the way to {@code other}, which {@link #pairsUp}s with this. An arc's flags switch halfway. */
+        /** {@code t} of the way to {@code other}, which {@link #pairsUp}s with this. Part-way, an arc is {@code cw} or {@code large} if either end is. */
         Shape mix(Shape other, float t) {
             List<Step> out = new ArrayList<>(steps.size());
             for (int i = 0; i < steps.size(); i++) {
@@ -381,7 +381,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                         numbers.add(new Number(LengthPercent.lerp(x.length(), y.length(), t), axis, x.value()));
                     } else {
                         boolean flag = Character.toUpperCase(a.command()) == 'A' && k >= 3;
-                        float value = flag ? (t < 0.5f ? x : y).value() : x.value() + (y.value() - x.value()) * t;
+                        float value = !flag ? x.value() + (y.value() - x.value()) * t
+                                : t <= 0f ? x.value() : t >= 1f ? y.value() : Math.max(x.value(), y.value());
                         numbers.add(new Number(null, x.axis(), value));
                     }
                 }
