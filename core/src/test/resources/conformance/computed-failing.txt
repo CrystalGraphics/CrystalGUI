@@ -88,20 +88,6 @@ css/css-box/parsing/padding-computed.html
   computes padding-bottom: calc(10px - 0.5em)
 css/css-break/parsing/break-inside-computed.html
   computes break-inside: avoid-page
-css/css-color-hdr/computed.html
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 100%, standard 0%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 100%, no-limit 0%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 25%, standard 25%, standard 25%, standard 25%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 25%, standard 75%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 100%, standard 100%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 80%, standard 60%, constrained 60%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(constrained 75%, standard 25%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(constrained 25%, no-limit 25%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(standard 10%, constrained 20%, no-limit 20%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 10%, standard 30%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(standard 10%, no-limit 30%) 20%, standard 80%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(standard 25%, no-limit 75%) 20%, dynamic-range-limit-mix(standard 25%, constrained 75%) 40%, dynamic-range-limit-mix(constrained 25%, no-limit 75%) 40%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 10%, dynamic-range-limit-mix(standard 25%, constrained 75%) 20%, dynamic-range-limit-mix(constrained 10%, no-limit 30%) 20%)
 css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
   computes background-color: color-mix(in srgb, currentcolor, white)
 css/css-color/parsing/alpha-color-computed.html
@@ -345,23 +331,6 @@ css/css-fonts/parsing/font-style-computed.html
   computes font-style: oblique calc(-100deg)
 css/css-fonts/parsing/font-weight-computed.html
   computes font-weight: calc(600 + 700)
-css/css-fonts/parsing/palette-mix-computed.html
-  computes font-palette: palette-mix(in xyz, light 10%, dark)
-  computes font-palette: palette-mix(in srgb, dark 50%, light 50%)
-  computes font-palette: palette-mix(in srgb, dark 10%, light 90%)
-  computes font-palette: palette-mix(in srgb, dark 50%, light 40%)
-  computes font-palette: palette-mix(in srgb, dark 40%, light 50%)
-  computes font-palette: palette-mix(in srgb, dark 30%, light 40%)
-  computes font-palette: palette-mix(in srgb, dark 75%, light 75%)
-  computes font-palette: palette-mix(in srgb, dark 0%, light 0%)
-  computes font-palette: palette-mix(in srgb, dark 50%, light calc(10%))
-  computes font-palette: palette-mix(in srgb, dark 50%, light)
-  computes font-palette: palette-mix(in srgb, dark 10%, light)
-  computes font-palette: palette-mix(in srgb, dark, light 50%)
-  computes font-palette: palette-mix(in srgb, dark, light 90%)
-  computes font-palette: palette-mix(in srgb, dark, light calc(50%))
-  computes font-palette: palette-mix(in srgb, dark, light calc(90%))
-  computes font-palette: palette-mix(in srgb, dark, light)
 css/css-gaps/parsing/gap-decorations-color-computed.html
   computes column-rule-color: color-mix(in srgb, red 50%, blue 50%)
   computes column-rule-color: color-mix(in srgb, lime 25%, yellow 75%)

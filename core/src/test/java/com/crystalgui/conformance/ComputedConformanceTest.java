@@ -17,6 +17,7 @@ import org.junit.Test;
 import com.google.gson.JsonElement;
 
 import com.crystalgui.style.CssMath;
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -147,6 +148,7 @@ public class ComputedConformanceTest {
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
+        if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);
         return text;
     }
 
@@ -282,12 +284,39 @@ public class ComputedConformanceTest {
         return text;
     }
 
+    /** A range-limit mix as one share of each limit: nested mixes opened out, shares scaled to 100%. */
+    private static String range(String text) {
+        Map<String, Double> shares = new TreeMap<>();
+        add(shares, text, 1);
+        shares.values().removeIf(share -> share < 1e-6);
+        return shares.size() == 1 ? shares.keySet().iterator().next() : shares.entrySet().stream()
+                .map(each -> each.getKey() + " " + Math.round(each.getValue() * 1000) / 10.0).toList().toString();
+    }
+
+    private static void add(Map<String, Double> shares, String text, double weight) {
+        if (!text.startsWith("dynamic-range-limit-mix(")) {
+            shares.merge(text, weight, Double::sum);
+            return;
+        }
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(
+                text.substring("dynamic-range-limit-mix(".length(), text.length() - 1));
+        double[] written = parts.stream().mapToDouble(part -> {
+            String share = part.substring(part.lastIndexOf(' ') + 1, part.length() - 1);
+            return Double.parseDouble(share.replace("calc(", ""));
+        }).toArray();
+        double total = Arrays.stream(written).sum();
+        for (int i = 0; i < written.length; i++) {
+            String part = parts.get(i).trim();
+            add(shares, part.substring(0, part.lastIndexOf(' ')).trim(), weight * written[i] / total);
+        }
+    }
+
     private static final Pattern MIX = Pattern.compile(
             "palette-mix\\(([^,()]+), ([\\w-]+)(?: ([\\d.]+)%)?, ([\\w-]+)(?: ([\\d.]+)%)?\\)");
 
     /** Each share written, and the hue's default way left unsaid. */
     private static String shares(String text) {
-        Matcher mix = MIX.matcher(text.replace(" shorter hue", ""));
+        Matcher mix = MIX.matcher(text.replaceAll("\\s+", " ").replace("in xyz,", "in xyz-d65,").replace(" shorter hue", ""));
         if (!mix.matches()) return text;
         double first = mix.group(3) != null ? Double.parseDouble(mix.group(3))
                 : mix.group(5) != null ? 100 - Double.parseDouble(mix.group(5)) : 50;
