@@ -264,7 +264,7 @@ public final class StyleEngine {
             if (element == restyling) return;
             variablesMoved = true;
             markUnresolved(element);
-        });
+        }, value -> ViewportValue.uses(value) ? ViewportValue.inPixels(value, this.viewportWidth, this.viewportHeight, this.rem) : value);
         animationEngine.animationPlace(this::placeOfAnimation);
     }
 

@@ -67,6 +67,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.function.LongSupplier;
 
 /**
@@ -306,6 +307,8 @@ public final class AnimationEngine {
     }
 
     private Function<String, PropertyRule> registered = name -> null;
+    /** A variable's keyframe with its viewport and root units as pixels, so two of them blend. */
+    private UnaryOperator<String> absolute = UnaryOperator.identity();
     private Consumer<Styleable> variableMoved = element -> {
     };
 
@@ -313,8 +316,10 @@ public final class AnimationEngine {
      * Lets this engine move custom properties: {@code registered} is a name's {@code @property}, or null, and
      * {@code moved} hears of each element one of whose variables shows another value now. Set by the style engine.
      */
-    public void variables(Function<String, PropertyRule> registered, Consumer<Styleable> moved) {
+    public void variables(Function<String, PropertyRule> registered, Consumer<Styleable> moved,
+                          UnaryOperator<String> absolute) {
         this.registered = registered;
+        this.absolute = absolute;
         this.variableMoved = moved;
     }
 
@@ -2557,7 +2562,7 @@ public final class AnimationEngine {
             if (declaration.property() instanceof VariableProperty && declaration.property().name.equals(property.name)) {
                 String raw = declaration.value().rawValue;
                 String worked = VarText.mayReference(raw) ? environmentNow(element, property.name).work(raw) : raw;
-                if (worked != null) found = (T) TypedValue.compute(((VariableProperty) (StyleProperty<?>) property).syntax, worked);
+                if (worked != null) found = (T) TypedValue.compute(((VariableProperty) (StyleProperty<?>) property).syntax, absolute.apply(worked));
                 continue;
             }
             if (declaration.property() != property) continue;
