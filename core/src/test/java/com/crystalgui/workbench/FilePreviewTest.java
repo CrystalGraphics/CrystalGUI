@@ -1,5 +1,8 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.testsupport.TestPlatformService;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.widget.texteditor.part.FontSizePill;
 import com.crystalgui.html.view.LinkBubble;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -636,6 +639,56 @@ public class FilePreviewTest extends UiDocumentTestBase {
         until(() -> preview.page().page().text().contains("Again"));
         frames(3);
         assertEquals("an edit doesn't move it either", 0f, scroller.scrollTop(), 0f);
+    }
+
+    /** Ctrl and the wheel over a page change its text's size, for every preview and not for the text. */
+    @Test
+    public void theWheelZoomsThePageAloneAndSaysSo() throws InterruptedException {
+        workbench.openFile(GUIDE);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
+        MarkdownPreview preview = (MarkdownPreview) split.preview();
+        until(() -> preview.page().page() != null);
+        frames(3);
+        float text = split.text().editor().getFontSize();
+        UIElement words = preview.page().elementOf(preview.page().page().first("p"));
+        assertEquals(20f, words.computedStyle().get(StylePropertyRegistry.FONT_SIZE) * words.computedStyle().effectiveZoom(), 0.1f);
+
+        preview.scroller().scrollTo(0f, 900f);
+        until(() -> preview.scroller().scrollTop() == 900f);
+        frames(3);
+        UIElement top = topmost(preview);
+        float at = Box.originIn(top.box(), preview.scroller().box()).y;
+
+        point(preview.scroller());
+        TestPlatformService.holdModifiers(CgModifiers.CTRL);
+        try {
+            for (int i = 0; i < 4; i++) {
+                document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, CgMouseCodes.NONE, false, -1f, 5L + i));
+                frames(2);
+            }
+        } finally {
+            TestPlatformService.holdModifiers(0);
+        }
+        assertEquals(24, preview.fontSize());
+        assertEquals(24f, words.computedStyle().get(StylePropertyRegistry.FONT_SIZE) * words.computedStyle().effectiveZoom(), 0.1f);
+        assertEquals("the text has its own", text, split.text().editor().getFontSize(), 0f);
+        frames(3);
+        assertEquals("what was at the top still is", at, Box.originIn(top.box(), preview.scroller().box()).y, 2f);
+        FontSizePill pill = (FontSizePill) preview.view().children().get(2);
+        assertTrue(pill.isShown());
+
+        preview.resetZoom();
+        frames(2);
+        assertEquals(20, preview.fontSize());
+    }
+
+    private static UIElement topmost(MarkdownPreview preview) {
+        for (HtmlNode each : preview.page().page().first("body").children()) {
+            UIElement made = preview.page().elementOf(each);
+            if (made != null && made.box() != null && Box.originIn(made.box(), preview.scroller().box()).y >= 0f) return made;
+        }
+        throw new AssertionError("nothing in view");
     }
 
     /** A link to a part of another file opens that file there, its text and its page. */

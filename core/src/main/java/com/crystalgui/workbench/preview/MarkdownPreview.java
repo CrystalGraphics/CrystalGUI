@@ -1,5 +1,12 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgui.workbench.WorkbenchSettings;
+import com.crystalgui.widget.texteditor.part.FontSizePill;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.html.view.LinkBubble;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgraphics.job.CgJobKey;
@@ -42,13 +49,20 @@ public final class MarkdownPreview implements DocumentEditor {
 
     public static final String CLASS = "markdown-preview";
 
+    /** The preview a command is about. */
+    public static final DataKey<MarkdownPreview> MARKDOWN = DataKey.create("workbench.markdownPreview", MarkdownPreview.class);
+
     private static final String SCROLL = "markdown.scroll";
+    /** The sizes its text can have, and the one its stylesheet is written at. */
+    static final int LEAST = 8, MOST = 72;
+    private static final float WRITTEN = 12f;
 
     private final WorkbenchContext workbench;
     private final Document document;
-    private final UIElement root = new UIElement();
+    private final Root root = new Root();
     private final ScrollerView scroller = new ScrollerView();
     private final LinkBubble bubble = new LinkBubble();
+    private final FontSizePill pill = new FontSizePill(this::resetZoom);
     private final MarkdownView page = new MarkdownView(new Project());
     /** What the project's pictures on another computer are, by address; empty for one that isn't there. */
     private final Map<String, String> fetched = new HashMap<>();
@@ -63,10 +77,12 @@ public final class MarkdownPreview implements DocumentEditor {
         this.workbench = workbench;
         this.document = document;
         root.addClass(CLASS);
-        root.append(scroller).append(bubble);
+        root.append(scroller).append(bubble).append(pill);
         scroller.append(page);
         root.whileConnected(() -> document.model().onChanged().connect(() -> stale = true));
+        root.whileConnected(() -> WorkbenchSettings.host(root, workbench).onChanged.connect(change -> resize()));
         root.onConnected(() -> {
+            resize();
             root.document().scheduler().every(root, seconds -> tick());
             root.document().scheduler().afterLayout(root, seconds -> follow());
         });
@@ -84,6 +100,31 @@ public final class MarkdownPreview implements DocumentEditor {
     /** What the page scrolls in. */
     public ScrollerView scroller() {
         return scroller;
+    }
+
+    /** How big the page's text is, in pixels: every Markdown preview's. */
+    public int fontSize() {
+        return Math.max(LEAST, Math.min(MOST, workbench.resolve(WorkbenchSettings.PREVIEW_FONT_SIZE)));
+    }
+
+    /** Makes the text of every preview {@code steps} pixels bigger, and says so. */
+    public void zoomBy(int steps) {
+        zoomTo(Math.max(LEAST, Math.min(MOST, fontSize() + steps)));
+    }
+
+    public void resetZoom() {
+        zoomTo(WorkbenchSettings.PREVIEW_FONT_SIZE.getDefaultValue());
+    }
+
+    private void zoomTo(int size) {
+        WorkbenchSettings.host(root, workbench).set(WorkbenchSettings.EDITED_AT, WorkbenchSettings.PREVIEW_FONT_SIZE, size);
+        resize();
+        pill.show(size, WorkbenchSettings.PREVIEW_FONT_SIZE.getDefaultValue());
+    }
+
+    /** The whole page grows with its text, as a browser's zoom has it. What is at the top of the view stays there. */
+    private void resize() {
+        page.getStyle().getGeneralGroup().set(StyleOrigin.INLINE, StylePropertyRegistry.ZOOM, fontSize() / WRITTEN);
     }
 
     /** Puts the part of the page that a link to {@code #name} means at the top, now or once the page is made. */
@@ -180,6 +221,26 @@ public final class MarkdownPreview implements DocumentEditor {
     @Override
     public void disposeView() {
         if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
+    }
+
+    private final class Root extends UIElement implements DataProvider {
+
+        @Override
+        public Object getData(DataKey<?> key) {
+            return key == MARKDOWN ? MarkdownPreview.this : null;
+        }
+
+        @Override
+        protected void registerCommands(Commands registry) {
+            super.registerCommands(registry);
+            MarkdownCommands.register();
+        }
+
+        @Override
+        protected void bindKeys() {
+            super.bindKeys();
+            MarkdownCommands.bindKeys(keymap());
+        }
     }
 
     /** The page's pictures and links, looked up beside the file and then from the project's folder. */

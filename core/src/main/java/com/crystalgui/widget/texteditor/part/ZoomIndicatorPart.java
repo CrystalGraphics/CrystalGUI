@@ -5,12 +5,6 @@ import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.core.signal.Connection;
-import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.text.UIText;
-import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.texteditor.TextEditor;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
@@ -23,21 +17,8 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  */
 public final class ZoomIndicatorPart extends EditorViewPart {
 
-    /**
-     * How long the indicator stays up after the last zoom, before it starts fading.
-     *
-     * <p>Roughly IntelliJ's. The <b>fade itself is not here</b> — this only holds a class on the indicator
-     * and drops it when the hold expires; the built-in stylesheet owns how long the fade takes and what it
-     * eases on. A timing in Java would be the same mistake the gutter's metrics were.</p>
-     */
     private float holdSeconds = 4f;
-
-    /** The hold's countdown to the fade. */
-    private Connection holdTimer = Connection.DISCONNECTED;
-
-    private UIElement panel;
-    private UIText label;
-    private Button resetButton;
+    private FontSizePill panel;
 
     public ZoomIndicatorPart(TextEditor editor) {
         super(editor);
@@ -46,65 +27,19 @@ public final class ZoomIndicatorPart extends EditorViewPart {
     /** Seconds the indicator holds before fading. The fade's own duration is CSS. */
     public void setHoldSeconds(float seconds) {
         this.holdSeconds = Math.max(0f, seconds);
+        if (panel != null) panel.setHoldSeconds(holdSeconds);
     }
 
     /** Shows the current size and restarts the hold — pressing zoom again keeps it up. */
     public void show(float baseFontSize) {
-        holdTimer.disconnect();
-        UIDocument document = editor.document();
-        if (document != null) holdTimer = document.scheduler().after(editor, holdSeconds, this::fade);
-        panel();
-        label.setText("Font size: " + Math.round(editor.getFontSize()) + "px");
-        // The reset button names the size it will go back to, as IntelliJ's does. That is the whole reason
-        // it is worth showing: "reset" alone does not say what you are getting, and after three presses
-        // nobody remembers what the sheet said.
-        resetButton.setText("Reset to "
-                + Math.round(baseFontSize > 0f ? baseFontSize : editor.getFontSize()) + "px");
-        // A faded indicator must not be clickable. Opacity is paint, not hit testing -- without this the
-        // reset button stays live over the text for as long as the element exists.
-        panel.setHitTest(true);
-        // setState invalidates the style match itself, so the transition sees the change.
-        panel.setState(TextEditor.SHOWN_STATE, true);
-        editor.markTreeDirty();
-    }
-
-    /**
-     * The hold is over: hands the fade to the cascade.
-     *
-     * <p>Dropping the state rather than writing an opacity is what keeps the timing in the sheet: the
-     * transition on {@code opacity} runs because the computed value changed, and the widget never learns
-     * how long it takes.</p>
-     */
-    private void fade() {
-        if (panel != null) {
-            panel.setState(TextEditor.SHOWN_STATE, false);
-            panel.setHitTest(false);
-        }
-    }
-
-    private UIElement panel() {
         if (panel == null) {
-            panel = new UIElement();
-            panel.addClass(TextEditor.ZOOM_INDICATOR_CLASS);
+            panel = new FontSizePill(editor::resetZoom);
+            panel.setHoldSeconds(holdSeconds);
             panel.setScrollExempt(true);
-
-            label = new UIText("");
-            label.addClass(TextEditor.ZOOM_LABEL_CLASS);
-            label.setHitTest(false);
-            panel.append(label);
-
-            resetButton = new Button("");
-            resetButton.addClass(TextEditor.ZOOM_RESET_CLASS);
-            // NEVER takes focus. A Button focuses on click by default, so pressing reset would move focus
-            // out of the editor and the next keystroke would go nowhere -- from a control whose whole
-            // purpose is to get you back to reading the text.
-            resetButton.setFocusPolicy(FocusPolicy.NONE);
-            resetButton.attachListener(editor::resetZoom);
-            panel.append(resetButton);
-
             editor.append(panel);
         }
-        return panel;
+        panel.show(editor.getFontSize(), baseFontSize > 0f ? baseFontSize : editor.getFontSize());
+        editor.markTreeDirty();
     }
 
     /**
@@ -120,11 +55,11 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         // Both label widths are SHAPED text measurements, so an indicator nobody has summoned was paying
         // for two of them sixty times a second -- the same trap the gutter's digit and the editor's space
         // advance each record, arrived at from the third direction.
-        if (!panel.hasState(TextEditor.SHOWN_STATE)) return;
+        if (!panel.isShown()) return;
         // AND ONLY WHEN SOMETHING IT MEASURES HAS MOVED. The two labels change on a zoom gesture and the
         // chrome size on a theme change; between those the answer is last frame's.
-        final float chrome = label.getStyle().getGeneralGroup().fontSize();
-        String key = label.getText() + ' ' + resetButton.getText() + ' ' + chrome
+        final float chrome = panel.label().getStyle().getGeneralGroup().fontSize();
+        String key = panel.words() + ' ' + chrome
                 + ' ' + editorClientWidth();
         if (key.equals(placedKey)) return;
         placedKey = key;
@@ -144,8 +79,8 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         // the cascade gave the label and measures against that.
         // Measured from both children, because the reset button's label changes with the default size and
         // a box narrower than its content clips it -- the same definite-width rule the lines follow.
-        final float width = textWidthOf(label.getText(), chrome)
-                + textWidthOf(resetButton.getText(), chrome) + chrome * 4f;
+        final float width = textWidthOf(panel.label().getText(), chrome)
+                + textWidthOf(panel.reset().getText(), chrome) + chrome * 4f;
         final float height = chrome * 2f;
         // Centred on the CLIENT box, not on the code area. textOriginX moves with the gutter, which grows
         // with the font -- so anchoring to it made the indicator slide sideways on the very gesture it is
