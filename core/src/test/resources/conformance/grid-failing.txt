@@ -4,5 +4,3 @@ css/css-grid/subgrid/independent-formatting-context.html
   every element is where Chrome puts it
 css/css-grid/subgrid/standalone-axis-size-002.html
   every element is where Chrome puts it
-css/css-grid/subgrid/subgrid-baseline-009.html
-  every element is where Chrome puts it

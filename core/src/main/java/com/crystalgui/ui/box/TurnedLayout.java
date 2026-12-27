@@ -126,6 +126,7 @@ final class TurnedLayout {
             }
             TaffyStyle outer = box.bridge.style.copy();
             if (holder(box).writing != null) turn(outer, holder(box).writing);
+            outer.blockStartsRight = box.writing == null ? null : rightToLeft(box.writing);
             taffy.setStyle(box.proxy, outer);
         } else {
             remove(taffy, box);
@@ -201,6 +202,7 @@ final class TurnedLayout {
             sized.size = swap(box.bridge.style.size);
             sized.minSize = swap(box.bridge.style.minSize);
             sized.maxSize = swap(box.bridge.style.maxSize);
+            baselines(taffy, box, own.size().height, sized);
             taffy.setStyle(box.proxy, sized);
             // What the stand-in measures is its content box, as a leaf's measure is, in screen terms
             box.turnedAlong = own.size().width;
@@ -223,7 +225,7 @@ final class TurnedLayout {
                 boolean turnedHost = host.writing != null;
                 outer.minSize = TaffySize.of(TaffyDimension.length(turnedHost ? height : width),
                         TaffyDimension.length(turnedHost ? width : height));
-                taffy.setStyle(box.proxy, outer);
+            taffy.setStyle(box.proxy, outer);
                 // Left dirty, for the pinned layout that follows
                 taffy.setStyle(box.taffyId, declared);
             }
@@ -331,6 +333,17 @@ final class TurnedLayout {
     // ── Turning ───────────────────────────────────────────────────────────────
 
     /** Writes a physical style into the logical space of {@code mode}. */
+    /** A grid lines vertical boxes up in a column by where their lines' first and last content starts. */
+    private static void baselines(TaffyTree taffy, Box box, float across, TaffyStyle stand) {
+        stand.blockBaseline = stand.lastBlockBaseline = Float.NaN;
+        for (NodeId child : taffy.getChildren(box.taffyId)) {
+            if (taffy.getStyle(child).position == TaffyPosition.ABSOLUTE) continue;
+            float start = taffy.getLayout(child).location().y;
+            if (Float.isNaN(stand.blockBaseline)) stand.blockBaseline = start;
+            stand.lastBlockBaseline = across - start;
+        }
+    }
+
     static void turn(TaffyStyle style, WritingMode mode) {
         style.size = swap(style.size);
         style.minSize = swap(style.minSize);
