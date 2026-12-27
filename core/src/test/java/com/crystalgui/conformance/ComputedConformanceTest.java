@@ -86,7 +86,8 @@ public class ComputedConformanceTest {
                 for (JsonElement answer : answers) {
                     String expected = answer.getAsString();
                     String wrong = !ReadingConformanceTest.takes(property, expected) ? "refuses the answer " + expected
-                            : differs(property, actual, ReadingConformanceTest.target(page.css(), onTarget.formatted(expected)));
+                            : differs(property, actual, ReadingConformanceTest.target(page.css(), onTarget.formatted(expected)),
+                            test.all().has("close"));
                     if (wrong == null) return null;
                     if (problem == null) problem = wrong;
                 }
@@ -96,7 +97,7 @@ public class ComputedConformanceTest {
         score.hold();
     }
 
-    private static String differs(String name, UIElement actual, UIElement expected) {
+    private static String differs(String name, UIElement actual, UIElement expected, boolean close) {
         Shorthand shorthand = Shorthands.byName(name);
         List<StyleProperty<?>> longhands = new ArrayList<>();
         if (shorthand != null) longhands.addAll(shorthand.longhands());
@@ -104,9 +105,21 @@ public class ComputedConformanceTest {
         if (longhands.isEmpty()) return "no such property: " + name;
         for (StyleProperty<?> each : longhands) {
             String is = used(actual, each), should = used(expected, each);
-            if (!is.equals(should)) return each.name + " " + is + ", not " + should;
+            if (!is.equals(should) && !(close && near(is, should))) return each.name + " " + is + ", not " + should;
         }
         return null;
+    }
+
+    private static final Pattern HEX = Pattern.compile("#?[0-9A-Fa-f]{1,8}");
+
+    /** Two colours a step of one of their eight bits apart or less, channel by channel. */
+    private static boolean near(String is, String should) {
+        if (!HEX.matcher(is).matches() || !HEX.matcher(should).matches() || is.length() != should.length()) return false;
+        long a = Long.parseLong(is.substring(1), 16), b = Long.parseLong(should.substring(1), 16);
+        for (int shift = 0; shift < 32; shift += 8) {
+            if (Math.abs((a >> shift & 0xFF) - (b >> shift & 0xFF)) > 1) return false;
+        }
+        return true;
     }
 
     private static <T> String used(UIElement element, StyleProperty<T> property) {

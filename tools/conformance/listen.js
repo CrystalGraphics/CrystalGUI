@@ -30,20 +30,24 @@
   wrap('test_invalid_value', (property, value) => ({ kind: 'invalid', property, value }), verdict);
   // What the page's script had set inline by now: the target's own, but for the property under test, and its ancestors'
   // together, the root's first so a closer one wins
-  const styled = property => {
+  // A value naming currentcolor also takes the target's colour, which a rule of the page's may have given it
+  const styled = (property, value) => {
     const e = document.getElementById('target');
     if (!e || !e.style) return {};
     const own = document.createElement('div').style;
     own.cssText = e.style.cssText;
     own[property] = '';
+    if (property !== 'color' && /currentcolor/i.test(value) && !own.color) own.color = getComputedStyle(e).color;
     let above = '';
     for (let each = e.parentElement; each; each = each.parentElement) {
       if (each.style && each.style.cssText) above = each.style.cssText + ' ' + above;
     }
     return { ...(own.cssText ? { on: own.cssText } : {}), ...(above ? { above: above.trim() } : {}) };
   };
-  wrap('test_computed_value', (property, value, computed) =>
-    ({ kind: 'computed', property, value, expect: or(computed, value), ...styled(property) }), done => {
+  // `close`: the page compares with a tolerance of its own
+  wrap('test_computed_value', (property, value, computed, title, options) =>
+    ({ kind: 'computed', property, value, expect: or(computed, value), ...styled(property, value),
+      ...(options && options.comparisonFunction ? { close: true } : {}) }), done => {
     verdict(done);
     const e = document.getElementById('target');
     if (!e) return;

@@ -237,9 +237,12 @@ public class ReadingConformanceTest {
         return element;
     }
 
+    private static final Pattern ROOT = Pattern.compile("(?<![\\w.#:-])(html|body)(?=\\s*[{,])");
+
     /** {@code #target} in {@code #container}, styled. */
     static UIElement target(String page, String more) {
-        UIDocument document = document(page, more);
+        // The elements a page styles from above are its root here
+        UIDocument document = document(page == null ? null : ROOT.matcher(page).replaceAll(":root"), more);
         UIElement target = new UIElement().setId("target");
         element(document, "container").append(target);
         document.update(800f, 600f);

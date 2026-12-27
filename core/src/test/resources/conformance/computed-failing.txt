@@ -44,47 +44,18 @@ css/css-box/parsing/padding-computed.html
   computes padding-right: 20%
   computes padding-top: calc(10% - 40px)
   computes padding-right: calc(10% + 40px)
-css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
-  computes background-color: color-mix(in srgb, currentcolor, white)
-css/css-color/parsing/color-computed-color-mix-function.html
-  computes color: color-mix(in oklch, white, blue)
-  computes color: color-mix(white 10%, blue)
-  computes color: color-mix(in oklab, white 10%, blue)
 css/css-color/parsing/color-computed-lab.html
   computes color: oklab(4 0 0.1/50%)
   computes color: oklab(calc(0.5 * 3) calc(0.5 - 1) calc(1.5) / calc(-0.5 + 1))
 css/css-color/parsing/color-computed-powerless.html
-  computes color: hsl(from hsl(180 0.001% 50%) h s l)
-  computes color: color(from hsl(180 0.001% 50%) display-p3 r g b)
-  computes color: hwb(from hwb(180 49.999% 50%) h w b)
-  computes color: color(from hwb(180 49.999% 50%) display-p3 r g b)
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
-  computes color: hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha)
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / 50)) + 1) * 50))
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / (50deg * (180 / pi)))) + 1) * 50))
-  computes color: hwb(from rgb(20%, 40%, 60%, 80%) h alpha w / b)
-  computes color: hwb(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha)
-  computes color: hwb(from hwb(20 30 40 / 0.8) calc(h + 1) calc(w + 1) calc(b + 1) / calc(alpha + 0.01))
-  computes color: rgb(from var(--bg-color) r g b / 80%)
-  computes color: lch(from var(--color) calc(l / 2) c h)
-  computes color: rgb(from var(--color) calc(r * .3 + g * .59 + b * .11) calc(r * .3 + g * .59 + b * .11) calc(r * .3 + g * .59 + b * .11))
-  computes color: lch(from var(--color) l 0 h)
-  computes color: hsl(from var(--accent) calc(h + 180) s l)
-  computes color: lab(from var(--mycolor) l a b / 100%)
-  computes color: lab(from var(--mycolor) l a b / calc(alpha * 0.8))
-  computes color: lab(from var(--mycolor) l 0 0)
-  computes color: LCH(from var(--accent) l c calc(h + 180))
-  computes color: lch(from var(--mycolor) l 0 h)
-  computes color: var(--mygray)
-  computes color: lch(from var(--mygray) l 30 h)
   computes color: LCH(from var(--accent) l c calc(h + 180 * sibling-index()))
-  computes background-color: hsl(from currentColor h s calc((sin(l) + 2) * 20))
 css/css-color/parsing/color-computed-rgb.html
   computes color: r\gb(00, 51, 102)
   computes color: r\67 b(00, 51, 102)
-css/css-color/relative-currentcolor-visited-getcomputedstyle.html
-  computes background-color: rgb(from currentcolor r g b)
 css/css-contain/parsing/contain-computed.html
   computes contain: size style layout paint
 css/css-content/parsing/content-computed.html
