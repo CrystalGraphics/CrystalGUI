@@ -2568,7 +2568,7 @@ public final class AnimationEngine {
                 // On `color` itself it is the inherited one
                 Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
                 Integer argb = of == null ? null : of.getStyle().getComputed(StylePropertyRegistry.COLOR);
-                found = (T) (argb != null ? colour.against(argb) : value.compute());
+                found = (T) (argb != null ? colour.against(argb, element.getStyle().environment().darkScheme()) : value.compute());
             } else {
                 found = (T) value.compute();
             }

@@ -21,7 +21,9 @@ import org.jetbrains.annotations.Nullable;
 public class StyleColorProperty extends StyleProperty<StyleColor> {
 
     public StyleColorProperty(String name, StyleColor initialValue) {
-        super(name, StyleColor.class, initialValue, Value::new);
+        super(name, StyleColor.class, initialValue, raw -> CurrentColorValue.namesSystem(raw)
+                ? new CurrentColorValue<>(raw, css -> new Value(css).compute())
+                : new Value(raw));
         setAllowTransition(true);
         setInterpolator(StyleColor::lerp);
     }

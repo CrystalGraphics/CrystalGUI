@@ -237,13 +237,42 @@ public class ReadingConformanceTest {
         return element;
     }
 
+    private static final Pattern ROOT = Pattern.compile("(?<![\\w.#:-])(html|body)(?=\\s*[{,])");
+
     /** {@code #target} in {@code #container}, styled. */
     static UIElement target(String page, String more) {
-        UIDocument document = document(page, more);
+        // The elements a page styles from above are its root here
+        UIDocument document = document(page == null ? null : ROOT.matcher(page).replaceAll(":root"), more);
         UIElement target = new UIElement().setId("target");
         element(document, "container").append(target);
         document.update(800f, 600f);
         return target;
+    }
+
+    /**
+     * {@code #target} among the elements of the page's own {@code body}, styled; as {@link #target(String, String)}
+     * where the body has no {@code #target}.
+     */
+    static UIElement target(String page, String body, String more) {
+        Markup.Tag root = new Markup.Tag("body");
+        StringBuilder inline = new StringBuilder();
+        if (body != null) Markup.of(body).appendTo(root, inline);
+        UIElement target = byId(root, "target");
+        if (target == null) return target(page, more);
+        UIDocument document = document(page == null ? null : ROOT.matcher(page).replaceAll(":root"), inline.toString(), more);
+        document.append(root);
+        document.update(800f, 600f);
+        return target;
+    }
+
+    private static UIElement byId(UIElement in, String id) {
+        for (Object child : in.children()) {
+            if (!(child instanceof UIElement each)) continue;
+            if (id.equals(each.id())) return each;
+            UIElement found = byId(each, id);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     /** Null where the two elements have the same computed {@code name}, longhand or shorthand. */

@@ -35,7 +35,7 @@ final class ColorSchemes {
                 return;
             }
         }
-        String side = light == dark ? "theme" : light ? "light" : "dark";
+        String side = light && dark ? "either" : light ? "light" : dark ? "dark" : "theme";
         variables.add(new StyleRule.Variable(VarText.SCHEME, VarText.parse(side), declared.important()));
     }
 }

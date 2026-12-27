@@ -1262,8 +1262,7 @@ public final class BoxTree {
             lanes.styled(box, computed);
             shrinking.styled(box, computed);
             calcSizes.styled(box, computed);
-            GapRules.watch(taffy, box, computed);
-            if (taffy.watchingGridTracks(box.taffyId)) {
+            if (GapRules.watch(taffy, box, computed)) {
                 ruled.add(box);
             } else {
                 ruled.remove(box);
