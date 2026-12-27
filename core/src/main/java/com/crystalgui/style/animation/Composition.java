@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
@@ -84,6 +85,9 @@ final class Composition {
                 && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
             return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
                     u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
+        }
+        if (over instanceof FontWeight d && under instanceof FontWeight u) {
+            return FontWeight.of(Math.min(1000f, u.value() + d.value()));
         }
         if (over instanceof VerticalAlign d && under instanceof VerticalAlign u && d.length() != null && u.length() != null) {
             return new VerticalAlign(null, u.length().plus(d.length()));

@@ -55,9 +55,9 @@ public class LayoutProperties {
             (from, to, progress) -> {
                 if (progress >= 1f) return to;
                 // Whichever end is not `none`: the element stays laid out for the whole transition, so
-                // there is something on screen to animate.
-                if (from != TaffyDisplay.NONE) return from;
-                return to != TaffyDisplay.NONE ? to : from;
+                // there is something on screen to animate. Two that show swap halfway.
+                if (from == TaffyDisplay.NONE) return to;
+                return to == TaffyDisplay.NONE || progress < 0.5f ? from : to;
             };
 
     /**

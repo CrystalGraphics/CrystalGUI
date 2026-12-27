@@ -810,7 +810,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Float> FONT_WIDTH =
             create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
                     .setInheritable(true).setWriter(width -> plainNumber(width) + "%")
-                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> Math.max(0f, from + (to - from) * t));
     public static final StyleProperty<FontOpticalSizing> FONT_OPTICAL_SIZING =
             create("font-optical-sizing", FontOpticalSizing.class, FontOpticalSizing.AUTO).setInheritable(true);
     public static final StyleProperty<FontSynthesis>
