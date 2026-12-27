@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import org.jetbrains.annotations.Nullable;
 
 import com.crystalgui.app.uibuilder.document.UiBuilderDocument;
+import com.crystalgui.workbench.dock.panel.ContributedContent;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -51,6 +52,8 @@ public final class Artboard extends UIElement {
         applySize();
         setTheme(declaredTheme(document));
         setDesignMode(true);
+        // The document is shown as it would run. Set here, since the copy takes its attributes from the document
+        ContributedContent.hosted(this);
         append(shown);
     }
 

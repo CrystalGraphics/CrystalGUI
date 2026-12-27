@@ -81,9 +81,11 @@ public class FreeTransformTest extends UiDocumentTestBase {
         model.root().append(node);
 
         editor = new UIBuilderView(model);
-        host = new UIElement().layout(l -> l.width(400).height(300));
+        // Wide enough that the transform bar puts none of its fields in the overflow menu
+        host = new UIElement().layout(l -> l.width(1600).height(300));
         host.append(editor.view());
         document.append(host);
+        withDefaultStyles();
         document.update(W, H);
         editor.selection().selectOnly(node);
     }
@@ -766,7 +768,7 @@ public class FreeTransformTest extends UiDocumentTestBase {
      */
     @Test
     public void modZStepsBackFromAFieldInTheOverflow() {
-        withDefaultStyles();
+        host.layout(l -> l.width(400));
         enterFreeTransform();
         for (int i = 0; i < 3; i++) document.frame(0f, W, H);
         ContextToolbar row = editor.contextToolbar();
