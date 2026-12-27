@@ -248,7 +248,8 @@ public final class DeclarationParser {
         StyleRule.Declaration read = viewport ? inViewport(property, null, value, important)
                 : declaration(property, value, text, important, place);
         if (!viewport && text == null && MATH.matcher(declared.value()).find() && read.value() instanceof FontRelative<?> em
-                && em.isFontRelative() && !value.contains("%") && FontRelative.mentionsEm(value)) {
+                && em.isFontRelative() && (!value.contains("%") || value.startsWith("circle(") || value.startsWith("ellipse("))
+                && FontRelative.mentionsEm(value)) {
             read = heldInRange(property, value, important);
         } else if (!viewport && text == null && COMPUTES.matcher(declared.value()).find() && waitsForTheFont(value)
                 && read.value().compute() == null

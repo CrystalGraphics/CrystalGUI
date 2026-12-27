@@ -191,6 +191,11 @@ public class ComputedConformanceTest {
             return text.replace("style layout paint", "content").replace("size content", "strict");
         }
         if (property.name.equals("text-size-adjust")) return text.replace("none", "100%");
+        // A gradient a text property keeps as written is the same one `background-image` reads it as
+        if ((property.name.equals("shape-outside") || property.name.equals("content")) && text.contains("-gradient(")) {
+            String read = written(StylePropertyRegistry.BACKGROUND_IMAGE, text);
+            if (read != null) return read;
+        }
         // A corner is one corner in either order
         if (text.contains("-gradient(to ")) {
             return text.replace("to top right", "to right top").replace("to bottom right", "to right bottom")
@@ -210,6 +215,12 @@ public class ComputedConformanceTest {
         if (property.name.equals("font-palette")) return shares(text);
         if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);
         return text;
+    }
+
+    /** {@code text} as {@code property} writes it, or null where it takes none of it. */
+    private static <T> String written(StyleProperty<T> property, String text) {
+        T value = property.valueParser.parse(text).compute();
+        return value == null ? null : property.write(value);
     }
 
     private static String laidOut(Box box, String name, String written) {

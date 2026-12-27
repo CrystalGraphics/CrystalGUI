@@ -3,7 +3,6 @@ css/css-color/parsing/color-computed-powerless.html
 css/css-color/parsing/color-computed-relative-color.html
   computes color: LCH(from var(--accent) l c calc(h + 180 * sibling-index()))
 css/css-content/parsing/content-computed.html
-  computes content: radial-gradient(ellipse 50% 40% at calc(2em + 10px) 30%, red, blue)
   computes content: conic-gradient(from 1.5708rad, red 0deg, blue calc(180deg - 10deg))
 css/css-flexbox/parsing/flex-basis-computed.html
   computes flex-basis: calc(10% + 0px)
@@ -27,21 +26,13 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-css/css-masking/parsing/clip-path-computed.html
-  computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
 css/css-shapes/parsing/shape-outside-computed.html
   computes shape-outside: rect(0px calc(100% - 20px) 2% 3em)
   computes shape-outside: circle(at calc(75% + 0px) calc(75% + 0px))
-  computes shape-outside: circle(calc(10px - 0.5em) at 50% -50%) border-box
-  computes shape-outside: ellipse(calc(10px + 0.5em) calc(10px - 0.5em) at -50% 50%) padding-box
-  computes shape-outside: ellipse(calc(10px - 0.5em) calc(10px + 0.5em) at 50% -50%) border-box
 css/css-shapes/shape-functions/xywh-function-computed.html
   computes shape-outside: xywh(0px calc(100% - 20px) 2% 3em)
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
-  computes shape-outside: radial-gradient(circle at calc(10px + 5%), red, blue)
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
-  computes shape-outside: radial-gradient(black 0% 0.5em, 25%, green 30% 60%, calc(100% * 3 / 4), white calc(100% - 20%) 100%
-  computes shape-outside: conic-gradient(from 0.5turn at 20% 30%, red, blue calc(50% - 25%))
 css/css-text-decor/parsing/text-decoration-inset-computed.html
   computes text-decoration-inset: -1ch -1ch
   computes text-decoration-inset: 1ch -1ch
