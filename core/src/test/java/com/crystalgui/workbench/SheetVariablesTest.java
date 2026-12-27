@@ -48,7 +48,7 @@ public class SheetVariablesTest extends UiDocumentTestBase {
 
     private static final CgPath PAGE = CgPath.of(PROJECT, "ui/page.html");
     private static final String PAGE_TEXT = "<style>\n:root { --own: #0000ff; }\na { color: var(--own); }\n</style>\n<p>hi</p>\n"
-            + "<STYLE media=\"screen\">\n:root { --second: #00ffff; }\nb { color: var(--second); }\nc { color: var(--gold); }\n</STYLE>\n";
+            + "<STYLE media=\"screen\"><![CDATA[\n:root { --second: #00ffff; }\nb { color: var(--second); }\nc { color: var(--gold); }\n]]></STYLE>\n";
 
     private Workbench workbench;
     private WorkspaceClient workspace;

@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What the CSS variables of each open stylesheet and HTML page are, for its editor to show the colours of.
+ * What the CSS variables of each open stylesheet, HTML page and SVG are, for its editor to show the colours of.
  *
  * <p>The nearest definition wins: the sheet's own, then those the project's other sheets set on {@code :root}, one in
  * the same folder before one further off, then the player's theme. Unsaved text counts. A variable only set on some
@@ -161,7 +161,8 @@ public final class SheetVariables {
     }
 
     private static boolean isPage(CgPath path) {
-        return "html".equalsIgnoreCase(path.extension()) || "htm".equalsIgnoreCase(path.extension());
+        return "html".equalsIgnoreCase(path.extension()) || "htm".equalsIgnoreCase(path.extension())
+                || "svg".equalsIgnoreCase(path.extension());
     }
 
     private static boolean hasRules(CgPath path) {
@@ -170,7 +171,7 @@ public final class SheetVariables {
 
     private static String stylesOf(String page) {
         StringBuilder styles = new StringBuilder();
-        for (Matcher each = STYLE.matcher(page); each.find(); ) styles.append(each.group(1)).append('\n');
+        for (Matcher each = STYLE.matcher(page); each.find(); ) styles.append(each.group(1).replace("<![CDATA[", "").replace("]]>", "")).append('\n');
         return styles.toString();
     }
 

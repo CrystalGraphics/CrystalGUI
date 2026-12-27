@@ -128,7 +128,7 @@
 
 (string_value) @string.value
 
-(escape_sequence) @string.value.escape
+(escape_sequence) @string.escape.value
 
 (color_value) @value.color
 

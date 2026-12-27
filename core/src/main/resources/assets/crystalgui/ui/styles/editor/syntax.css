@@ -217,6 +217,10 @@
     color: var(--syntax-attribute-value);
 }
 
+.syntax-text::highlight(string.attribute.color) {
+    color: var(--syntax-attribute-value);
+}
+
 .syntax-text::highlight(tag.entity) {
     color: var(--syntax-tag-entity);
 }
@@ -261,7 +265,7 @@
     color: var(--syntax-value-string);
 }
 
-.syntax-text::highlight(string.value.escape) {
+.syntax-text::highlight(string.escape.value) {
     color: var(--syntax-value-escape);
 }
 

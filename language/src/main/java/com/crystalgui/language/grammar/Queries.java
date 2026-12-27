@@ -1,7 +1,10 @@
 package com.crystalgui.language.grammar;
 
 import com.crystalgraphics.util.io.CgIO;
+import org.treesitter.TSNode;
 import org.treesitter.TSQuery;
+import org.treesitter.TSQueryCapture;
+import org.treesitter.TSQueryMatch;
 
 import javax.annotation.Nullable;
 
@@ -13,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -225,7 +229,7 @@ final class Queries {
     record LiftedFilter(int at, String capture, Pattern regex) {
     }
 
-    record Prepared(String text, Map<String, Pattern> captureFilters, List<LiftedFilter> lifted) {
+    record Prepared(String text, List<LiftedFilter> lifted) {
     }
 
     /**
@@ -345,8 +349,27 @@ final class Queries {
         return byPattern;
     }
 
+    /**
+     * Whether every lifted test of a match's own pattern holds. One that fails refuses the whole match, as tree-sitter
+     * means it, so a test on an attribute's name can decide what its value is captured as.
+     */
+    static boolean filtersHold(TSQueryMatch match, Map<Integer, Map<String, Pattern>> byPattern, String[] names,
+                               Function<TSNode, String> textOf) {
+        Map<String, Pattern> filters = byPattern.get(match.getPatternIndex());
+        if (filters == null) return true;
+        for (TSQueryCapture capture : match.getCaptures()) {
+            Pattern filter = filters.get(names[capture.getIndex()]);
+            if (filter != null && !filter.matcher(textOf.apply(capture.getNode())).find()) return false;
+        }
+        return true;
+    }
+
+    /** An {@code injections.scm}, whose conditions are applied by {@link #filtersHold} as a highlight query's are. */
+    static Prepared loadInjections(String resourcePath) {
+        return liftUnambiguousPredicates(load(resourcePath));
+    }
+
     private static Prepared liftUnambiguousPredicates(String query) {
-        Map<String, Pattern> filters = new HashMap<>();
         Map<String, Integer> predicateCount = new HashMap<>();
         Map<String, String> regexOf = new HashMap<>();
 
@@ -398,7 +421,7 @@ final class Queries {
             int bytes = text.substring(0, filter.at()).getBytes(StandardCharsets.UTF_8).length;
             byBytes.add(new LiftedFilter(bytes, filter.capture(), filter.regex()));
         }
-        return new Prepared(text, filters, byBytes);
+        return new Prepared(text, byBytes);
     }
 
     /**

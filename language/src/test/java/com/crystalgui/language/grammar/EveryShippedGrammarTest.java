@@ -69,7 +69,7 @@ public class EveryShippedGrammarTest {
                     {"thumb", "selector.part"}, {"switch", "selector.tag"}, {"checked", "selector.pseudo"},
                     {"position", "property.name"}, {"absolute", "value"}, {"3.5", "value.number"}, {"px", "value.unit"}, {"--gap", "value.variable"},
                     {"--size", "property.name"}, {"74", "value.number"}, {"%", "value.unit"}, {"radial-gradient", "value.function"}, {"circle", "value"},
-                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "value.important"}, {"\"hi\"", "string.value"}, {"\\2022", "string.value.escape"},
+                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "value.important"}, {"\"hi\"", "string.value"}, {"\\2022", "string.escape.value"},
                     {"@media", "atrule"}, {"screen", "value"}, {"and", "atrule.operator"},
                     {"@keyframes", "atrule"}, {"year", "value.variable"}, {"from", "atrule"}, {"min-width", "property.name"}, {"40", "value.number"}, {"em", "value.unit"},
                     {"href", "tag.attribute"}, {"[", "punctuation.bracket"}, {"{", "punctuation.bracket"}, {";", "punctuation.delimiter"}};
@@ -103,6 +103,16 @@ public class EveryShippedGrammarTest {
         assertCaptures(Grammar.XML, "<?xml version=\"1.0\"?>\n<!DOCTYPE note SYSTEM \"a.dtd\">\n<note/>\n", new String[][] {
                 {"xml", "tag"}, {"version", "tag.attribute"}, {"\"1.0\"", "string.attribute"}, {"DOCTYPE", "tag.declaration"},
                 {"note", "tag.entity"}, {"\"a.dtd\"", "string.attribute"}});
+    }
+
+    /** An SVG's styles and scripts are coloured as their own files are, bare or in a CDATA section, and no other text is. */
+    @Test
+    public void anSvgsStyleAndScriptAreCssAndJavaScript() {
+        assumeNativeAvailable();
+        assertCaptures(Grammar.XML, "<svg><title>top: 1</title>\n<style>\n  @media print { .sky > a[href] { left: 0 } }\n  #sun { fill: #f80; }\n</style>\n"
+                + "<style><![CDATA[ .moon { right: 0; } ]]></style>\n<script>const a = 1;</script></svg>\n", new String[][] {
+                {"top", "markup"}, {"@media", "atrule"}, {"sky", "selector"}, {"href", "tag.attribute"}, {"left", "property.name"},
+                {"sun", "selector"}, {"#f80", "value.color"}, {"moon", "selector"}, {"right", "property.name"}, {"const", "keyword"}});
     }
 
     /** Each text's first appearance is drawn as its capture; for {@code <card}, only the bracket. */

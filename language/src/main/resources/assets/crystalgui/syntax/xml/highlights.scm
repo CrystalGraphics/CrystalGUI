@@ -134,6 +134,10 @@
 
 (Attribute (AttValue) @string.attribute)
 
+; An attribute that holds a colour, for its swatch
+((Attribute (Name) @tag.attribute (AttValue) @string.attribute.color)
+ (#match? @tag.attribute "^(fill|stroke|color|stop-color|flood-color|lighting-color)$"))
+
 ;; Delimiters & punctuation
 
 [
@@ -155,9 +159,9 @@
 (CharData) @markup
 
 (CDSect
-  (CDStart) @string.attribute
-  (CData) @string.attribute
-  "]]>" @string.attribute)
+  (CDStart) @tag.mark
+  (CData) @markup
+  "]]>" @tag.mark)
 
 ;; Misc
 

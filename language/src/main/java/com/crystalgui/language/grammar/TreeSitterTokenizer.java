@@ -119,14 +119,7 @@ public final class TreeSitterTokenizer
     private String[] captureNames;
 
     /**
-     * Text conditions lifted out of the query, applied here because the pattern that carried them could
-     * not fire at all. See {@code Queries.liftUnambiguousPredicates} — a name is only in this map when
-     * every use of it in the query was guarded by the same test.
-     */
-    private Map<String, Pattern> captureFilters;
-
-    /**
-     * The lifted {@code #match?} tests, keyed by the PATTERN that carried each one.
+     * The {@code #match?} tests lifted out of the query, keyed by the PATTERN that carried each one.
      *
      * <p>By pattern rather than by capture name, which is what lets a capture used both guarded and bare
      * keep both meanings — see {@code Queries.filtersByPattern}. Keyed by name alone,
@@ -180,8 +173,7 @@ public final class TreeSitterTokenizer
      *                  synchronous. See the field note.
      */
     public TreeSitterTokenizer(TSLanguage language, String highlightQuery, JobScheduler scheduler) {
-        this(language, new Queries.Prepared(highlightQuery, java.util.Collections.emptyMap(),
-                java.util.Collections.emptyList()), scheduler);
+        this(language, new Queries.Prepared(highlightQuery, List.of()), scheduler);
     }
 
     TreeSitterTokenizer(TSLanguage language, Queries.Prepared prepared, JobScheduler scheduler) {
@@ -195,7 +187,6 @@ public final class TreeSitterTokenizer
     private void useHighlights(Queries.Prepared prepared) {
         TSQuery next = new TSQuery(language, prepared.text());      // throws on a mistake, before anything is replaced
         this.patternFilters = Queries.filtersByPattern(next, prepared);
-        this.captureFilters = prepared.captureFilters();
         String[] names = new String[next.getCaptureCount()];
         for (int i = 0; i < names.length; i++) {
             String name = next.getCaptureNameForId(i);
@@ -261,8 +252,7 @@ public final class TreeSitterTokenizer
      */
     void withInjections(Grammar host) {
         try {
-            TSQuery injections = new TSQuery(language, Queries.load(host.queryPath("injections.scm")));
-            this.embedded = new EmbeddedLanguages(injections, host);
+            this.embedded = new EmbeddedLanguages(language, Queries.loadInjections(host.queryPath("injections.scm")), host);
         } catch (RuntimeException unavailable) {
             this.embedded = null;
         }
@@ -539,19 +529,14 @@ public final class TreeSitterTokenizer
         List<SyntaxToken> tokens = new ArrayList<>();
         TSQueryMatch match = new TSQueryMatch();
         while (cursor.nextMatch(match)) {
-            if (!predicatesHold(match)) continue;
+            // The lifted conditions too: without them every identifier would be a constant.
+            if (!predicatesHold(match) || !Queries.filtersHold(match, patternFilters, captureNames, this::textOf)) continue;
             int patternIndex = match.getPatternIndex();
             for (TSQueryCapture capture : match.getCaptures()) {
                 int index = capture.getIndex();
                 String name = index >= 0 && index < captureNames.length ? captureNames[index] : null;
                 if (name == null || name.isEmpty()) continue;
                 TSNode node = capture.getNode();
-                // The lifted predicate, re-applied. Without it the SCREAMING_CASE test that separates a
-                // constant from an ordinary identifier would be gone entirely, and every identifier in
-                // the file would be captured as a constant.
-                Map<String, Pattern> guards = patternFilters.get(patternIndex);
-                Pattern filter = guards == null ? captureFilters.get(name) : guards.get(name);
-                if (filter != null && !filter.matcher(textOf(node)).find()) continue;
                 int start = offsets.toUtf16(node.getStartByte());
                 int end = offsets.toUtf16(node.getEndByte());
                 if (end > start) {

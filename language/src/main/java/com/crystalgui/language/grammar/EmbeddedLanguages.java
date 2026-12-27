@@ -3,6 +3,7 @@ package com.crystalgui.language.grammar;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.syntax.SyntaxToken;
+import org.treesitter.TSLanguage;
 import org.treesitter.TSNode;
 import org.treesitter.TSQuery;
 import org.treesitter.TSQueryCapture;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * The other languages inside a file, such as the CSS in an HTML page's {@code <style>}, as {@code injections.scm} finds them.
@@ -37,14 +39,21 @@ final class EmbeddedLanguages {
     record Block(int from, int to, String language, String text, List<SyntaxToken> tokens) {
     }
 
+    private static final String CONTENT = "injection.content";
+
     private final TSQuery query;
+    private final String[] captureNames;
+    private final Map<Integer, Map<String, Pattern>> filters;
     private final Map<String, TreeSitterTokenizer> languages = new LinkedHashMap<>();
 
     /** A query file changed, so the next {@link #read} loads them again: only the parsing thread may touch a language. */
     private volatile boolean reload;
 
-    EmbeddedLanguages(TSQuery query, Grammar host) {
-        this.query = query;
+    EmbeddedLanguages(TSLanguage language, Queries.Prepared injections, Grammar host) {
+        this.query = new TSQuery(language, injections.text());
+        this.filters = Queries.filtersByPattern(query, injections);
+        this.captureNames = new String[query.getCaptureCount()];
+        for (int i = 0; i < captureNames.length; i++) captureNames[i] = query.getCaptureNameForId(i);
         for (Grammar child : host.injectedGrammars()) languages.put(child.directory(), child.newTokenizer(null));
     }
 
@@ -70,8 +79,9 @@ final class EmbeddedLanguages {
         while (cursor.nextMatch(match)) {
             String name = match.getMetadata() == null ? null : match.getMetadata().get("injection.language");
             TreeSitterTokenizer language = name == null ? null : languages.get(name);
-            if (language == null) continue;
+            if (language == null || !Queries.filtersHold(match, filters, captureNames, node -> textOf(node, offsets))) continue;
             for (TSQueryCapture capture : match.getCaptures()) {
+                if (!CONTENT.equals(captureNames[capture.getIndex()])) continue;
                 TSNode node = capture.getNode();
                 int from = offsets.toUtf16(node.getStartByte());
                 int to = offsets.toUtf16(node.getEndByte());
@@ -85,6 +95,10 @@ final class EmbeddedLanguages {
             }
         }
         return blocks;
+    }
+
+    private static String textOf(TSNode node, Utf8Offsets offsets) {
+        return offsets.text().substring(offsets.toUtf16(node.getStartByte()), offsets.toUtf16(node.getEndByte()));
     }
 
     /** Adds the tokens that touch {@code from} to {@code to}, counted from the start of the file. */

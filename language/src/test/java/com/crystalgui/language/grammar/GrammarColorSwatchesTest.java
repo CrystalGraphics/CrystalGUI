@@ -12,8 +12,8 @@ import java.util.List;
 import org.junit.Assume;
 import org.junit.Test;
 
-/** Every way CSS writes a colour, as its grammar reads it, has a swatch of that colour. */
-public class CssColorSwatchesTest {
+/** Every way CSS writes a colour, as its grammar reads it, has a swatch of that colour, and so has a markup attribute that holds one. */
+public class GrammarColorSwatchesTest {
 
     private static final String[] COLORS = {
             "#f80", "#f80c", "#ff8800", "#ff8800cc", "gold", "GOLD", "transparent",
@@ -43,10 +43,27 @@ public class CssColorSwatchesTest {
         assertEquals(List.of(), swatches(".gold, red { transition: opacity 0.2s; width: calc(1px + 2px); color: currentcolor; }"));
     }
 
+    @Test
+    public void anAttributeThatHoldsAColorHasItsSwatch() {
+        for (Grammar grammar : new Grammar[] {Grammar.XML, Grammar.HTML}) {
+            String line = "<a fill='gold' id=\"red\" href=\"#add\" stop-color=\"#1d6076\" stroke=\"rgb(0 0 255)\" color=\"none\"/>";
+            assertEquals(grammar + "", List.of(
+                    new ColorSwatches.Swatch(line.indexOf("gold"), 0xFFFFD700),
+                    new ColorSwatches.Swatch(line.indexOf("#1d6076"), 0xFF1D6076),
+                    new ColorSwatches.Swatch(line.indexOf("rgb"), 0xFF0000FF)), swatches(grammar, line));
+        }
+        String unquoted = "<body bgcolor=#ff0000>";
+        assertEquals(List.of(new ColorSwatches.Swatch(unquoted.indexOf('#'), 0xFFFF0000)), swatches(Grammar.HTML, unquoted));
+    }
+
     private static List<ColorSwatches.Swatch> swatches(String line) {
+        return swatches(Grammar.CSS, line);
+    }
+
+    private static List<ColorSwatches.Swatch> swatches(Grammar grammar, String line) {
         TreeSitterTokenizer tokenizer;
         try {
-            tokenizer = Grammar.CSS.newTokenizer(null);
+            tokenizer = grammar.newTokenizer(null);
         } catch (Throwable nativeUnavailable) {
             Assume.assumeNoException(nativeUnavailable);
             return List.of();
