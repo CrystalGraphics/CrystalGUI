@@ -168,8 +168,6 @@ css/css-flexbox/flex-aspect-ratio-img-row-015.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-percentage-height-stale-width.html
   every element is where Chrome puts it
-css/css-flexbox/flex-base-size-ignores-min-max-width-001.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-base-size-ignores-min-max-width-002.html
   every element is where Chrome puts it
 css/css-flexbox/flex-baseline-overflow-hidden.html
