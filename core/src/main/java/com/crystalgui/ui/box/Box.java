@@ -170,6 +170,11 @@ public final class Box {
     @Nullable NodeId proxy;
     /** As a root of its own: the content size it measured, and the size it was last given. */
     float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    /**
+     * As a root of its own in a grid: its length on screen at its narrowest and as it was measured, and the length of
+     * the row or column it was fitted to, or 0.
+     */
+    float turnedLeast, turnedAlong, turnRoom;
     boolean pinnedTurn;
     @Nullable
     ComputedStyle standFor;
@@ -177,6 +182,8 @@ public final class Box {
     @Nullable
     ComputedStyle standHostFor;
     float standWidth, standHeight, standX, standY;
+    /** How each axis of the static position is aligned where it is {@code safe}: see BoxTree.safely. */
+    byte standSafeX, standSafeY;
     /** The fixed boxes laid out against this one, or null. */
     @Nullable
     List<Box> holdsFixed;

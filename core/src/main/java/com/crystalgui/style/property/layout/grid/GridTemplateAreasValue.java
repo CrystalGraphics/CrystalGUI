@@ -77,7 +77,7 @@ public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
             // Step 2: Convert 2D grid to GridTemplateArea objects
             List<GridTemplateArea> areas = convertGridToAreas(grid);
 
-            return new GridTemplateAreas(areas);
+            return new GridTemplateAreas(areas, grid.size(), columnCount);
         } catch (Exception e) {
             return null;
         }
@@ -178,7 +178,7 @@ public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
 
     /** The declaration that would produce {@code value} — the quoted rows. @see #parse */
     public static String write(GridTemplateAreas value) {
-        return value == null || value.areas().isEmpty() ? "none" : toString(value);
+        return value == null || value.rows() == 0 ? "none" : toString(value);
     }
 
     public static String toString(GridTemplateAreas gridTemplateAreas) {
@@ -187,23 +187,15 @@ public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
         }
 
         List<GridTemplateArea> areas = gridTemplateAreas.areas();
-        if (areas.isEmpty()) {
+        int rows = gridTemplateAreas.rows(), columns = gridTemplateAreas.columns();
+        if (rows == 0) {
             return "";
         }
 
-        // Determine grid dimensions from area bounds
-        int maxRow = 0;
-        int maxCol = 0;
-        for (GridTemplateArea area : areas) {
-            maxRow = Math.max(maxRow, area.getRowEnd());
-            maxCol = Math.max(maxCol, area.getColumnEnd());
-        }
-
-        // Create 2D grid (1-based indices, so we need maxRow and maxCol cells)
         // Initialize with "." for empty cells
-        String[][] grid = new String[maxRow - 1][maxCol - 1];
-        for (int r = 0; r < maxRow - 1; r++) {
-            for (int c = 0; c < maxCol - 1; c++) {
+        String[][] grid = new String[rows][columns];
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
                 grid[r][c] = ".";
             }
         }

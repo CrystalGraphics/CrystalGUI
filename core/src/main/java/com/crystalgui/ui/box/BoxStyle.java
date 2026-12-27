@@ -9,6 +9,8 @@ import com.crystalgui.style.property.layout.FlowDisplay;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
+import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.BorderStyle;
@@ -140,7 +142,17 @@ public final class BoxStyle {
                 || c.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK);
         bridge.setOverflow(StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_X)),
                 StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_Y)));
-        bridge.setDirection(c.get(LayoutProperties.DIRECTION));
+        // A grid laid on the screen's axes has its columns the way its rows stack
+        TaffyDirection direction = c.get(LayoutProperties.DIRECTION);
+        // A swapped vertical-rl grid's RTL is the layout's own, and nothing in it inherits that
+        if (bridge.swapsPlacement() && direction.isInherit()) direction = TaffyDirection.LTR;
+        if (bridge.swapsGrid()) {
+            direction = TurnedLayout.rightToLeft(c.get(LayoutProperties.WRITING_MODE)) ? TaffyDirection.RTL : TaffyDirection.LTR;
+        }
+        bridge.setDirection(direction);
+        // Its columns are the screen's rows, and run the way its lines do
+        bridge.setGridRowsReversed(bridge.swapsGrid() && (c.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL)
+                != (c.get(LayoutProperties.WRITING_MODE) == WritingMode.SIDEWAYS_LR));
         bridge.setPosition(hosted ? TaffyPosition.ABSOLUTE : c.get(LayoutProperties.POSITION));
         bridge.setBoxSizing(c.get(LayoutProperties.BOX_SIZING));
 
@@ -245,8 +257,14 @@ public final class BoxStyle {
         bridge.gap.setVertical(LengthPercentageAuto.AUTO);
         bridge.gap.setHorizontal(LengthPercentageAuto.AUTO);
         bridge.gap.setSize(LPSize.ZERO);
+        boolean swapped = bridge.swapsGrid();
         LengthPercentageAuto rowGap = c.isSet(LayoutProperties.ROW_GAP) ? c.get(LayoutProperties.ROW_GAP) : null;
         LengthPercentageAuto columnGap = c.isSet(LayoutProperties.COLUMN_GAP) ? c.get(LayoutProperties.COLUMN_GAP) : null;
+        if (swapped) {
+            LengthPercentageAuto across = rowGap;
+            rowGap = columnGap;
+            columnGap = across;
+        }
         // auto here is `normal`: no gap
         if (rowGap != null) bridge.gap.setVertical(rowGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(rowGap, z));
         if (columnGap != null) bridge.gap.setHorizontal(columnGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(columnGap, z));

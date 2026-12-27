@@ -12,6 +12,9 @@ import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import dev.vfyjxf.taffy.style.AlignItems;
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import org.joml.Matrix3f;
@@ -343,7 +346,7 @@ public final class BoxTree {
                     && calcSizes.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
                     && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
-                    | inline.apply(taffy, this::read) | fitStands()); pass++) {
+                    | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
                 turned.measure(taffy, width, height);
                 taffy.computeLayout(root.taffyId,
                         viewport(width, height));
@@ -870,11 +873,59 @@ public final class BoxTree {
         style.border = TaffyRect.all(LengthPercentage.ZERO);
         style.aspectRatio = Float.NaN;
         if (box.naturalHost.bridge.style.display == TaffyDisplay.GRID) gridStand(box, style);
+        unsafely(box, style);
         if (space != null) {
             style.margin = TurnedLayout.returned(style.margin, null, space);
             style.size = TaffySize.of(style.size.height, style.size.width);
         }
         return style;
+    }
+
+    /**
+     * Lays the stand-in out without {@code safe}, which is the containing block's to judge and not the parent's, and
+     * notes the axes {@link #safely} then has to. A {@code justify-content} that is {@code safe} stays the parent's.
+     */
+    private static void unsafely(Box box, TaffyStyle style) {
+        box.standSafeX = box.standSafeY = 0;
+        TaffyStyle host = box.naturalHost.bridge.style;
+        if (box.naturalHost.writing != null || host.direction == TaffyDirection.RTL) return;
+        boolean flex = host.display == TaffyDisplay.FLEX;
+        boolean column = flex && (host.flexDirection == FlexDirection.COLUMN || host.flexDirection == FlexDirection.COLUMN_REVERSE);
+        if (!flex || column) {
+            AlignItems across = style.justifySelf != AlignItems.AUTO || flex ? style.justifySelf : host.justifyItems;
+            if (flex) across = style.alignSelf != AlignItems.AUTO ? style.alignSelf : host.alignItems;
+            box.standSafeX = safeKind(across);
+            if (box.standSafeX != 0) {
+                if (flex) style.alignSelf = across.keyword();
+                else style.justifySelf = across.keyword();
+            }
+        }
+        if (!column) {
+            AlignItems down = style.alignSelf != AlignItems.AUTO ? style.alignSelf : host.alignItems;
+            box.standSafeY = safeKind(down);
+            if (box.standSafeY != 0) style.alignSelf = down.keyword();
+        }
+    }
+
+    private static final byte SAFE_CENTRE = 1, SAFE_END = 2;
+
+    private static byte safeKind(AlignItems align) {
+        if (align == null || !align.isSafe()) return 0;
+        AlignItems to = align.keyword();
+        return to == AlignItems.CENTER ? SAFE_CENTRE : to == AlignItems.END || to == AlignItems.FLEX_END ? SAFE_END : 0;
+    }
+
+    /**
+     * CSS Align's {@code safe} against the inset-modified containing block a static position leaves, as Chrome has it:
+     * {@code at} where the box fits, else that block's start.
+     */
+    private static float safely(float at, float size, float before, float after, byte kind, float start, float end) {
+        float outer = size + before + after, from = at - before;
+        if (kind == SAFE_CENTRE) {
+            float centre = from + outer / 2f, half = Math.min(centre - start, end - centre);
+            return outer > 2f * half ? centre - half + before : at;
+        }
+        return kind == SAFE_END && outer > from + outer - start ? start + before : at;
     }
 
     /**
@@ -962,8 +1013,15 @@ public final class BoxTree {
             x += box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
             y += box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
         }
-        if (across) box.x = x;
-        if (down) box.y = y;
+        Box holder = box.fixedIn;
+        if (across) {
+            box.x = safely(x, box.width, box.margin.left, box.margin.right, box.standSafeX,
+                    holder.border.left, holder.width - holder.border.right);
+        }
+        if (down) {
+            box.y = safely(y, box.height, box.margin.top, box.margin.bottom, box.standSafeY,
+                    holder.border.top, holder.height - holder.border.bottom);
+        }
     }
 
     private static void collectHosted(Box box, List<Box> into) {
@@ -1214,6 +1272,8 @@ public final class BoxTree {
             box.appliedHosted = hosted;
             // The whole style is written again as on the screen, and turned below
             box.bridge.turned(null);
+            box.bridge.gridAxes(TurnedLayout.swapsGrid(box, computed),
+                    box.naturalHost != null && box.naturalHost.bridge.swapsGrid());
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
             // A picture is a replaced element, which a container on the web's layout doesn't stretch
             Box host = box.host();

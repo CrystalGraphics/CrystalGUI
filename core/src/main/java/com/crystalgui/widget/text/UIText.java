@@ -1245,7 +1245,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float times = general.lineHeight();
         if (!LineHeightValue.isNormal(times)) return LineHeightValue.pixels(times, general.fontSize());
         // Emphasis marks are half the text's size, and a normal line makes room for them
-        if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) return 0f;
+        if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) {
+            if (!getStyle().wholePixels()) return 0f;
+            // A browser's normal line: ascent, descent and gap each in whole pixels, as Chromium's SimpleFontData
+            CgFontMetrics metrics = resolveFamily().getLayoutMetrics();
+            return Math.round(metrics.getAscender()) + Math.round(metrics.getDescender()) + Math.round(metrics.getLineGap());
+        }
         return resolveFamily().getLayoutMetrics().getLineHeight() + general.fontSize() / 2f;
     }
 

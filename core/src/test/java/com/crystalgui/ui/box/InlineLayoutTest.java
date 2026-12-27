@@ -317,6 +317,20 @@ public class InlineLayoutTest {
         assertTrue(text.box().isInline());
     }
 
+    /** A browser's normal line takes the font's ascent, descent and gap each in whole pixels, as Chrome's does. */
+    @Test
+    public void aBrowsersNormalLineIsInWholePixels() {
+        UIElement p = new UIElement().addClass("p");
+        UIText words = new UIText("words");
+        p.append(words);
+        UIDocument document = new UIDocument();
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse(".p { display: block; width: 300px; font-size: 16px; }"));
+        document.append(p);
+        document.update(400, 300);
+        assertEquals(Math.round(p.box().height()), p.box().height(), 0.001f);
+    }
+
     @Test
     public void onTheWebsDefaultsPreservedSpacesAtTheStartOfALineStay() {
         UIElement p = new UIElement().addClass("p"), q = new UIElement().addClass("p");

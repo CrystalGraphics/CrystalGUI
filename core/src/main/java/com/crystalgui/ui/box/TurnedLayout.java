@@ -65,9 +65,22 @@ final class TurnedLayout {
                     || computed.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).subgrid() != null
                     || table != TableDisplay.NONE
                     && !isTable(table);
-            if (bound || mode == host.appliedStyle.get(LayoutProperties.WRITING_MODE)) return host.writing;
+            // A host laid out on axes that are not its own mode's (a vertical subgrid) says nothing about its children
+            WritingMode hosts = host.appliedStyle.get(LayoutProperties.WRITING_MODE);
+            if (bound || mode == hosts && (host.writing != null) == hosts.isVertical()) return host.writing;
         }
         return mode.isVertical() ? mode : null;
+    }
+
+    /**
+     * Whether {@code box} is a vertical subgrid of a horizontal grid: it is laid out on the screen's axes, to share its
+     * container's tracks, so its rows are the engine's columns.
+     */
+    static boolean swapsGrid(Box box, ComputedStyle computed) {
+        return computed.get(LayoutProperties.WRITING_MODE).isVertical()
+                && (box.naturalHost == null || box.naturalHost.writing == null)
+                && (computed.get(LayoutProperties.GRID_TEMPLATE_ROWS).subgrid() != null
+                || computed.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).subgrid() != null);
     }
 
     private static boolean isTable(TableDisplay role) {
@@ -97,9 +110,16 @@ final class TurnedLayout {
                 taffy.setMeasureFunc(box.proxy, (known, available) -> {
                     // The stand-in is in its host's space, which may itself be turned
                     boolean swapped = holder(box).writing != null;
-                    return new FloatSize(
-                            Float.isNaN(known.width) ? swapped ? box.turnedHeight : box.turnedWidth : known.width,
-                            Float.isNaN(known.height) ? swapped ? box.turnedWidth : box.turnedHeight : known.height);
+                    float width = swapped ? box.turnedHeight : box.turnedWidth;
+                    float height = swapped ? box.turnedWidth : box.turnedHeight;
+                    // A grid's min-content asks how short the lines can be, so that a row is not sized by one long one
+                    if (inGrid(box)) {
+                        boolean alongIsWidth = (box.writing != null) == swapped;
+                        if (alongIsWidth && available.width.isMinContent()) width = box.turnedLeast;
+                        if (!alongIsWidth && available.height.isMinContent()) height = box.turnedLeast;
+                    }
+                    return new FloatSize(Float.isNaN(known.width) ? width : known.width,
+                            Float.isNaN(known.height) ? height : known.height);
                 });
                 roots.add(box);
             }
@@ -114,6 +134,32 @@ final class TurnedLayout {
             box.bridge.turned(box.writing);
         }
         unpin(taffy, box);
+        box.turnRoom = 0f;
+    }
+
+    private static boolean inGrid(Box box) {
+        return holder(box).bridge.style.display == TaffyDisplay.GRID;
+    }
+
+    /**
+     * Wraps each root to the grid area it was given where that is shorter than it was measured, as CSS sizes an
+     * orthogonal grid item against its row or column. True where one has to be measured again.
+     */
+    boolean fitAreas(TaffyTree taffy) {
+        boolean changed = false;
+        for (int i = 0; i < roots.size(); i++) {
+            Box box = roots.get(i);
+            if (!inGrid(box)) continue;
+            FloatSize given = taffy.getLayout(box.proxy).size();
+            float along = (box.writing != null) != (holder(box).writing != null) ? given.height : given.width;
+            boolean shorter = along < box.turnedAlong - 0.5f;
+            boolean longer = box.turnRoom > 0f && along > box.turnRoom + 0.5f;
+            if (along <= 0f || !shorter && !longer || Math.abs(along - box.turnRoom) <= 0.5f) continue;
+            box.turnRoom = along;
+            taffy.markDirty(box.taffyId);
+            changed = true;
+        }
+        return changed;
     }
 
     void remove(TaffyTree taffy, Box box) {
@@ -135,7 +181,11 @@ final class TurnedLayout {
             unpin(taffy, box);
             // A line is as long as its containing block is that way, else the screen
             Box host = holder(box);
-            float room = room(host, box.writing != null, viewportWidth, viewportHeight);
+            float room = box.turnRoom > 0f ? box.turnRoom : room(host, box.writing != null, viewportWidth, viewportHeight);
+            if (inGrid(box)) {
+                taffy.computeLayout(box.taffyId, TaffySize.of(AvailableSpace.minContent(), AvailableSpace.maxContent()));
+                box.turnedLeast = taffy.getLayout(box.taffyId).size().width;
+            }
             // fit-content: Taffy would stretch a root to any definite width it is offered
             taffy.computeLayout(box.taffyId, TaffySize.of(AvailableSpace.maxContent(), AvailableSpace.maxContent()));
             Layout own = taffy.getLayout(box.taffyId);
@@ -150,6 +200,7 @@ final class TurnedLayout {
             sized.maxSize = swap(box.bridge.style.maxSize);
             taffy.setStyle(box.proxy, sized);
             // What the stand-in measures is its content box, as a leaf's measure is, in screen terms
+            box.turnedAlong = own.size().width;
             boolean swapped = box.writing != null;
             float width = swapped ? own.size().height : own.size().width;
             float height = swapped ? own.size().width : own.size().height;
@@ -234,6 +285,8 @@ final class TurnedLayout {
                 float height = turnedHost ? given.width : given.height;
                 float along = box.writing != null ? height : width;
                 float stack = box.writing != null ? width : height;
+                // Float sums in the host can lose a sliver, which would wrap the last thing off the line
+                if (Math.abs(along - box.turnedAlong) < 0.01f) along = box.turnedAlong;
                 pinned.size = TaffySize.of(TaffyDimension.length(along), TaffyDimension.length(stack));
                 // A percentage here is of the host's width, which this root's own layout can't see
                 FloatRect padding = physical(taffy.getLayout(box.proxy).padding(), holder(box).writing);
@@ -291,7 +344,7 @@ final class TurnedLayout {
         return TaffySize.of(size.height, size.width);
     }
 
-    private static boolean rightToLeft(WritingMode mode) {
+    static boolean rightToLeft(WritingMode mode) {
         return mode == WritingMode.VERTICAL_RL || mode == WritingMode.SIDEWAYS_RL;
     }
 

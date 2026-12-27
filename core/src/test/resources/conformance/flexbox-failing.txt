@@ -1,2 +1,0 @@
-taffy/flex/absolute_safe_static_outer_cb_tentative.html
-  every element is where Chrome puts it
