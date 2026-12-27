@@ -40,6 +40,7 @@ pages/css/styling/frosted-glass/
 | CrystalGUI's icons | [`pages/css/reference/images/icons/`](pages/css/reference/images/icons/) |
 | Gradients | [`pages/css/reference/images/gradients/`](pages/css/reference/images/gradients/) |
 | Text gradients | [`pages/css/reference/text/gradients/`](pages/css/reference/text/gradients/) |
+| Vertical text | [`pages/css/reference/text/vertical-text/`](pages/css/reference/text/vertical-text/) |
 
 Add each new page to this table. `studio.py list` shows every page that has a folder.
 

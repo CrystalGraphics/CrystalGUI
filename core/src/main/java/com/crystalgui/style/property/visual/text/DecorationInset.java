@@ -28,6 +28,13 @@ public record DecorationInset(float start, float end, boolean auto) {
         return new DecorationInset(out[0], words.length == 2 ? out[1] : out[0], false);
     }
 
+    /** Partway between two insets; {@code auto} counts as the 1px it is drawn as. */
+    public static DecorationInset interpolate(DecorationInset from, DecorationInset to, float t) {
+        if (t == 0f || from.equals(to)) return from;
+        if (t == 1f) return to;
+        return new DecorationInset(from.start + (to.start - from.start) * t, from.end + (to.end - from.end) * t, false);
+    }
+
     @Override
     public String toString() {
         return auto ? "auto" : start == end ? start + "px" : start + "px " + end + "px";

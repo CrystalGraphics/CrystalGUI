@@ -18,6 +18,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 import java.util.StringJoiner;
 import java.util.Arrays;
 import java.util.Iterator;
+import com.crystalgui.style.sheet.PageDeclarations;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import java.util.Objects;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -345,6 +346,7 @@ public final class StyleEngine {
         sheet.warmValues();
         adoptIfNew();
         sheet.attach(this);
+        ofThisPage(sheet);
         sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetListChanged();
     }
@@ -385,6 +387,7 @@ public final class StyleEngine {
      */
     public boolean replaceStylesheet(StyleSheet sheet, StyleSheet replacement) {
         replacement.warmValues();
+        ofThisPage(replacement);
         boolean found = false;
         for (int i = 0; i < sheets.size(); i++) {
             Installed installed = sheets.get(i);
@@ -396,6 +399,19 @@ public final class StyleEngine {
             sheetListChanged();
         }
         return found;
+    }
+
+    /** The built-in styles' names stay every document's: a document without them still draws in the shipped fonts. */
+    private static void ofThisPage(StyleSheet sheet) {
+        if (sheet.getOrigin() != StyleOrigin.USER_AGENT) PageDeclarations.added(sheet.declarationKey());
+    }
+
+    /** Whether a sheet of this document declares under {@code key}. @see PageDeclarations */
+    public boolean declaresFrom(Object key) {
+        for (int i = 0; i < sheets.size(); i++) {
+            if (sheets.get(i).sheet().declarationKey().equals(key)) return true;
+        }
+        return false;
     }
 
     /** Changes whenever a sheet is installed or removed — so a mirror of the list can tell, per frame, that nothing did. */
@@ -2175,6 +2191,8 @@ public final class StyleEngine {
         GENERATED,
         /** {@code ::part(x)::before}, to the box made for a part. */
         GENERATED_PART,
+        /** {@code ::slotted(x)::before}, to the box made for what is in a slot. */
+        GENERATED_SLOT,
         /** {@code ::backdrop}, to the element behind a modal. */
         BACKDROP
     }
@@ -2303,6 +2321,15 @@ public final class StyleEngine {
                 collect(matched, matcher, sheet.candidatesFor(origin), Via.GENERATED, origin, false, element, sheet,
                         index, proximity, 0);
             }
+            if (root == null || !sheet.invalidation().readsSlotted()) continue;
+            int depth = 0;
+            for (Styleable slot = origin.slottedInto(); slot != null; slot = slot.slottedInto(), depth++) {
+                int fromSlot = proximityOf(slot, root);
+                if (fromSlot >= 0) {
+                    collect(matched, matcher, sheet.slottedCandidatesFor(origin), Via.GENERATED_SLOT, slot, false,
+                            element, sheet, index, fromSlot, -1 - depth);
+                }
+            }
         }
         return matched.build(theme);
     }
@@ -2329,6 +2356,9 @@ public final class StyleEngine {
                         && hasParts(element, pseudo.name()) && matcher.matchesAfterPart(selector, element);
                 case BACKDROP -> pseudo != null && pseudo.name().equals(BACKDROP);
                 case SLOT -> matcher.matchesSlotted(selector, element);
+                case GENERATED_SLOT -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.SLOTTED
+                        && matcher.matchesSlotted(selector, element.generatedFor())
+                        && element.generatedName().equals(generatedAfterPart(selector));
                 case GENERATED -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT
                         && element.isPseudo(pseudo.name()) && matcher.matchesAfterPart(selector, element);
                 case GENERATED_PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
@@ -2354,9 +2384,9 @@ public final class StyleEngine {
             int ranked = context * LAYER_SPAN
                     + (rule.layer() == null ? 0 : asked().layers().getOrDefault(rule.layer(), 0));
             // ::highlight() is paint over the element's text, and no part of its own cascade; `::part(x)::before` is the
-            // part's
+            // part's, and `::slotted(x)::before` the slotted element's
             String painted = via == Via.ITSELF && pseudo != null ? pseudo.name()
-                    : via == Via.PART ? generatedAfterPart(selector) : null;
+                    : via == Via.PART || via == Via.SLOT ? generatedAfterPart(selector) : null;
             if (painted != null) into.addHighlight(painted, rule, sheet, index, near, ranked, element.generatesBoxes());
             else into.add(rule, sheet, index, near, ranked);
         }

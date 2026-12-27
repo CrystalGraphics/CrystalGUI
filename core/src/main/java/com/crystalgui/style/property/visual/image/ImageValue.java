@@ -513,6 +513,8 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             CalcExpression sum = CssMath.mixed(token);
             return sum == null ? null : new Gradient.Stop(0f, 0, false, false, sum);
         }
+        // On a conic gradient an angle and a percentage are both shares of a turn, so math may mix them
+        if (angles && token.endsWith(")")) token = CssMath.fold(anglesAsShares(token));
         if (token.endsWith("%")) {
             Float share = fraction(token.substring(0, token.length() - 1).trim());
             return share == null ? null : new Gradient.Stop(share, 0);
@@ -525,6 +527,13 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         if (!token.endsWith("px")) return null;
         Float pixels = number(token);
         return pixels == null ? null : new Gradient.Stop(pixels, 0, true);
+    }
+
+    private static final Pattern ANGLE_TERM = Pattern.compile("(?<![\\w.#])([\\d.]+)(deg|grad|rad|turn)\\b");
+
+    private static String anglesAsShares(String math) {
+        return ANGLE_TERM.matcher(math).replaceAll(found ->
+                CssAngle.parseDegrees(found.group()) / 3.6f + "%");
     }
 
     /**

@@ -23,6 +23,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BinaryOperator;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -139,6 +141,12 @@ public final class DeclarationParser {
             if (!text.hasReferences()) text = null;
         }
 
+        if (text == null && MATH.matcher(declared.value()).find() && mathWhereItsTypeCannotGo(name, declared.value())) {
+            CrystalGuiCore.LOGGER.warn("{} takes no such type where '{}' has one — skipping declaration",
+                    place.of(name), declared.value());
+            return;
+        }
+
         // A shorthand expands here, at parse time, into longhands that share this declaration's origin,
         // specificity and order -- so the cascade decides ties exactly as a browser's expansion does.
         Shorthand shorthand = Shorthands.byName(name);
@@ -156,7 +164,8 @@ public final class DeclarationParser {
                 }
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
-            } else if (!shorthand.expand(out, value, important)) {
+            } else if (!shorthand.expand(out, value, important)
+                    && !expandClamped(shorthand, out, declared.value(), important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                         place.of(name), value);
             }
@@ -176,7 +185,89 @@ public final class DeclarationParser {
                     property.getAuthoredThrough());
             return;
         }
+        if (text == null && !viewport && MATH.matcher(declared.value()).find()) value = clamped(property, declared.value(), value);
         out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+    }
+
+    /*
+     * CSS takes math that comes out of range and clamps it, so `calc(-10)` is 0 where a literal -10 is refused. The
+     * ranges are the parsers', so a value they refused is read again with what its math came to held at 0, then 1.
+     */
+    private static final int[] FLOORS = {0, 1};
+
+    private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
+
+    private static final Pattern LITERAL = Pattern.compile("(-?[\\d.]+(?:e[+-]?\\d+)?)([a-zA-Z%]*)");
+
+    private static String clamped(StyleProperty<?> property, String written, String folded) {
+        if (property.valueParser.parse(folded).compute() != null) return folded;
+        for (int floor : FLOORS) {
+            String held = atLeast(written, floor);
+            if (!held.equals(folded) && property.valueParser.parse(held).compute() != null) return held;
+        }
+        return folded;
+    }
+
+    /**
+     * Whether math in {@code written} has a type its place refuses, which folding hides: {@code max(0)} reads as the
+     * {@code 0} a length may be written as, and {@code sign(50%)} as a number wherever it is. Asked with a literal of
+     * that type in the math's place: a 1, which only a place for numbers takes, or a {@code 1%}.
+     */
+    private static boolean mathWhereItsTypeCannotGo(String name, String written) {
+        String numbers = replaced(written, (math, result) -> NUMBER.matcher(result).matches() ? "1" : result);
+        String percents = replaced(written, (math, result) ->
+                math.contains("sign(") && math.contains("%") && !result.endsWith("%") ? "1%" : result);
+        return refusedAs(name, written, numbers) || refusedAs(name, written, percents);
+    }
+
+    private static boolean refusedAs(String name, String written, String asked) {
+        String probe = CssMath.fold(asked), folded = CssMath.fold(written);
+        if (probe.equals(folded)) return false;
+        Shorthand shorthand = Shorthands.byName(name);
+        if (shorthand != null) {
+            return !shorthand.expand(new ArrayList<>(), probe, false)
+                    && shorthand.expand(new ArrayList<>(), folded, false);
+        }
+        StyleProperty<?> property = StylePropertyRegistry.byName(name);
+        return property != null && property.valueParser.parse(probe).compute() == null
+                && property.valueParser.parse(folded).compute() != null;
+    }
+
+    private static final Pattern NUMBER = Pattern.compile("-?[\\d.]+(?:e[+-]?\\d+)?");
+
+    private static boolean expandClamped(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
+                                         boolean important) {
+        if (!MATH.matcher(written).find()) return false;
+        for (int floor : FLOORS) {
+            if (shorthand.expand(out, atLeast(written, floor), important)) return true;
+        }
+        return false;
+    }
+
+    /** {@code value} folded, a math function that came to less than {@code floor} written as {@code floor}. */
+    private static String atLeast(String value, int floor) {
+        return replaced(value, (math, result) -> {
+            Matcher literal = LITERAL.matcher(result);
+            return literal.matches() && Float.parseFloat(literal.group(1)) < floor ? floor + literal.group(2) : result;
+        });
+    }
+
+    /** {@code value}, each math function in it replaced by what {@code with} makes of it and what it folds to. */
+    private static String replaced(String value, BinaryOperator<String> with) {
+        StringBuilder out = new StringBuilder();
+        Matcher found = MATH.matcher(value);
+        int copied = 0;
+        while (copied < value.length() && found.find(copied)) {
+            int end = found.end();
+            for (int depth = 1; end < value.length() && depth > 0; end++) {
+                char c = value.charAt(end);
+                depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+            }
+            String math = value.substring(found.start(), end);
+            out.append(value, copied, found.start()).append(with.apply(math, CssMath.fold(math)));
+            copied = end;
+        }
+        return out.append(value.substring(copied)).toString();
     }
 
     private static final Pattern WIDE = Pattern.compile("(?i)initial|inherit|unset|revert|revert-layer|revert-rule");

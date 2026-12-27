@@ -5,6 +5,7 @@ import com.crystalgraphics.harness.SceneRegistry;
 import com.crystalgraphics.harness.config.SceneDescriptor;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgGameDirectory;
+import com.crystalgui.harness.scene.conformance.CgConformanceScene;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiImageAnimationScene;
@@ -12,8 +13,6 @@ import com.crystalgui.harness.scene.CgUiMotionStressScene;
 import com.crystalgui.harness.scene.CgUiExitAnimationScene;
 import com.crystalgui.harness.scene.CgUiSequenceHudScene;
 import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
-import com.crystalgui.harness.scene.CgWptCssScene;
-import com.crystalgui.harness.scene.CgWptSvgScene;
 import com.crystalgui.harness.scene.CgUiSvgCostScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
@@ -120,27 +119,15 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("cgui-wpt-svg")
-                .description("web-platform-tests svg/ files one after another on an 800x600 stage, captured (-Dcrystalgui.harness.wpt.manifest, .root)")
+            SceneDescriptor.builder("cgui-conformance")
+                .description("web-platform-tests picture tests, many documents at once, judged against Chrome's (-Dcrystalgui.harness.conformance.manifest, .chrome, .out)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)
                 .needsDepthBuffer(false)
                 .clearColor(1f, 1f, 1f, 1.0f)
                 .build(),
-            () -> new CgWptSvgScene()
-        );
-
-        reg.register(
-            SceneDescriptor.builder("cgui-wpt-css")
-                .description("web-platform-tests CSS rendering tests one after another on an 800x600 stage, captured (-Dcrystalgui.harness.wpt.manifest)")
-                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
-                .category(SceneDescriptor.Category.SCENE)
-                .needsFbo(false)
-                .needsDepthBuffer(false)
-                .clearColor(1f, 1f, 1f, 1.0f)
-                .build(),
-            () -> new CgWptCssScene()
+            () -> new CgConformanceScene()
         );
 
         reg.register(

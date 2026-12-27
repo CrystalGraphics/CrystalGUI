@@ -644,6 +644,8 @@ public final class BoxPainter {
         pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
         UIElement outer = ctx.paintingElement();
         ctx.paintingElement(node);
+        if (box.isTransformed()) transforms++;
+        canvas.pixelSnap(onWholePixels(box));
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());
@@ -737,6 +739,7 @@ public final class BoxPainter {
             }
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
+            if (box.isTransformed()) transforms--;
             ctx.paintingElement(outer);
             canvas.restore();
         }
@@ -1408,6 +1411,7 @@ public final class BoxPainter {
         // Letters keep drawing a background set above them, so another one records them again
         ComputedStyle behind = ctx.textBehind();
         k[11] = behind == null ? 0f : behindKey(box, ctx, behind);
+        k[12] = onWholePixels(box) ? 1f : 0f;
         if (box.replay == null) box.replay = new BoxReplay();
         boolean same = box.replay.sameAs(segment, k, box.contentRevision, ctx.replayEpoch());
         CgTrace.add(UiTrace.FRAME, same ? "segments-unchanged" : "segments-changed", 1);
@@ -1499,15 +1503,50 @@ public final class BoxPainter {
     /** A moved box's world before rounding, handed to the box at once. */
     private final Matrix4f movedWorld = new Matrix4f();
 
-    /** Clips to the box's padding box, in its own space: the transform now. */
+    /** How many boxes with a {@code transform} what is painted now is inside, itself included. */
+    private int transforms;
+
+    /**
+     * Whether {@code box}'s edges go to whole device pixels, as Blink snaps every box it paints. Only in an app on a
+     * browser's starting values: elsewhere they sit where layout puts them. Not under a transform, which Blink applies
+     * after snapping, so a box it moves by part of a pixel shows that.
+     */
+    private boolean onWholePixels(Box box) {
+        return transforms == 0 && box.node().getStyle().webDefaultsInside();
+    }
+
+    private final float[] onPixels = new float[4];
+
+    /**
+     * The box's padding box in its own space, which is the transform now, as {@code x, y, width, height}: inside its
+     * border as {@link #onWholePixels} moved it.
+     */
+    private float[] paddingBox(Box box, CgCanvas canvas) {
+        FloatRect b = box.overflowEdges();
+        float x0 = 0f, y0 = 0f, x1 = box.width(), y1 = box.height();
+        float[] t = canvas.transform(affine);
+        if (onWholePixels(box) && t[1] == 0f && t[2] == 0f && t[0] > 0f && t[3] > 0f) {
+            x0 = (Math.round(t[4]) - t[4]) / t[0];
+            y0 = (Math.round(t[5]) - t[5]) / t[3];
+            x1 = (Math.round(x1 * t[0] + t[4]) - t[4]) / t[0];
+            y1 = (Math.round(y1 * t[3] + t[5]) - t[5]) / t[3];
+        }
+        float[] out = onPixels;
+        out[0] = x0 + b.left;
+        out[1] = y0 + b.top;
+        out[2] = Math.max(0f, x1 - x0 - b.left - b.right);
+        out[3] = Math.max(0f, y1 - y0 - b.top - b.bottom);
+        return out;
+    }
+
     private static float clipped(float radius, float inset, CornerShape shape) {
         return radius <= 0f ? 0f : Math.max(0f, radius - inset * shape.innerShrink());
     }
 
-    private static void paddingClip(Box box, CgCanvas canvas) {
-        FloatRect b = box.overflowEdges();
-        canvas.clip(b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
-                Math.max(0f, box.height() - b.top - b.bottom));
+    /** Clips to the box's padding box, in its own space: the transform now. */
+    private void paddingClip(Box box, CgCanvas canvas) {
+        float[] p = paddingBox(box, canvas);
+        canvas.clip(p[0], p[1], p[2], p[3]);
     }
 
     /**
@@ -1520,7 +1559,8 @@ public final class BoxPainter {
             canvas.clip(ClipGeometry.path(shape.inner() != null ? shape.inner() : shape.outer(), box, clipPathRect));
             return;
         }
-        cornerClip(box, radiiOf(style, box.width(), box.height()), canvas);
+        float[] p = paddingBox(box, canvas);
+        cornerClip(box, radiiOf(style, box.width(), box.height()), canvas, p[0], p[1], p[2], p[3]);
     }
 
     /**
@@ -1535,10 +1575,13 @@ public final class BoxPainter {
      */
     public static void clipCorners(Box box, ComputedStyle style, CgCanvas canvas) {
         Radii r = radiiOf(style, box.width(), box.height(), new Radii());
-        if (!r.isZero()) cornerClip(box, r, canvas);
+        if (r.isZero()) return;
+        FloatRect b = box.overflowEdges();
+        cornerClip(box, r, canvas, b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
+                Math.max(0f, box.height() - b.top - b.bottom));
     }
 
-    private static void cornerClip(Box box, Radii r, CgCanvas canvas) {
+    private static void cornerClip(Box box, Radii r, CgCanvas canvas, float x, float y, float w, float h) {
         FloatRect b = box.overflowEdges();
         if (r.shaped()) {
             canvas.clip(CornerShapes.inner(box.width(), box.height(), r, b.top, b.right, b.bottom, b.left));
@@ -1555,8 +1598,7 @@ public final class BoxPainter {
                 || kept.bottomLeftX() != blx || kept.bottomLeftY() != bly || kept.cuts() != r.cuts()) {
             box.clipRadii = kept = new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly, r.cuts());
         }
-        canvas.clip(b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
-                Math.max(0f, box.height() - b.top - b.bottom), kept);
+        canvas.clip(x, y, w, h, kept);
     }
 
     /** A context's list, each box painted through the clips of every box between it and {@code context}. */

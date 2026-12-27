@@ -7,6 +7,8 @@ import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Test;
+import com.crystalgui.style.property.visual.text.font.FontAlternates;
+import java.util.List;
 
 import static org.junit.Assert.*;
 
@@ -53,6 +55,14 @@ public class TextStylePropertiesCssTest extends UiDocumentTestBase {
         assertEquals(2f, style.caretWidth(), 0.0001f);
         // CSS hex is #RRGGBBAA — alpha last — repacked to ARGB by the parser.
         assertEquals(0x80FF0000, style.selectionColor());
+    }
+
+    @Test
+    public void fontNamesReadTheirEscapes() {
+        GeneralGroup style = styled("textfield { font-family: font\\62 ; }");
+
+        assertEquals(List.of("fontb"), style.fontFamily());
+        assertEquals("styleset(AlTw)", FontAlternates.parse("styleset(\\41 lTw)").toString());
     }
 
     @Test

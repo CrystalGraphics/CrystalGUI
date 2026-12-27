@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 @SuppressWarnings("unchecked")
 @Accessors(chain = true)
@@ -69,7 +70,17 @@ public class StyleProperty<VALUE> {
         this.type = type;
         this.initialValue = initialValue;
         this.reading = valueParser;
-        this.valueParser = raw -> reading.parse(raw);
+        this.valueParser = this::read;
+    }
+
+    /** {@code calc(10px + 0.5em)} comes to nothing until the font size is known: read then, by the same parser. */
+    private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(calc|min|max|clamp)\\(");
+
+    private StyleValue<VALUE> read(String raw) {
+        StyleValue<VALUE> value = reading.parse(raw);
+        if (!FontRelative.mentionsEm(raw) || !MATH.matcher(raw).find()) return value;
+        if (value instanceof FontRelative<?> relative && relative.isFontRelative()) return value;
+        return new FontRelativeValue<>(raw, text -> reading.parse(text).compute());
     }
 
     /**

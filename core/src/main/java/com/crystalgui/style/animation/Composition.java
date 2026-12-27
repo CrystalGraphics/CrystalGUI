@@ -17,6 +17,8 @@ import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
+import com.crystalgui.style.property.visual.text.font.FontVariations;
+import com.crystalgui.style.property.visual.text.TextIndent;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -82,6 +84,12 @@ final class Composition {
         if (over instanceof ClipPath d && under instanceof ClipPath u) {
             ClipPath sum = ClipPathProperty.add(u, d);
             return sum != null ? sum : over;
+        }
+        if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
+        if (property == WebCompat.SHAPE_MARGIN) return WebCompat.addPixels((String) under, (String) over);
+        if (over instanceof TextIndent d && under instanceof TextIndent u && d.hanging() == u.hanging()
+                && d.eachLine() == u.eachLine()) {
+            return new TextIndent(u.amount().plus(d.amount()), d.hanging(), d.eachLine());
         }
         if (property == WebCompat.SHAPE_OUTSIDE) return WebCompat.addShape((String) under, (String) over);
         if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
@@ -198,6 +206,14 @@ final class Composition {
         }
         if (property.equals("rotate") && under.ops().size() == 1 && over.ops().size() == 1) {
             return Transform.IDENTITY.then(rotations(under.ops().get(0), over.ops().get(0)));
+        }
+        if (!accumulate && property.equals("scale") && under.ops().size() == 2 && over.ops().size() == 2) {
+            Transform.Op a = under.ops().get(0), b = over.ops().get(0), c = under.ops().get(1), d = over.ops().get(1);
+            if (a.kind() == Transform.Kind.SCALE && b.kind() == Transform.Kind.SCALE && c.kind() == Transform.Kind.SCALE_Z
+                    && d.kind() == Transform.Kind.SCALE_Z) {
+                return Transform.IDENTITY.then(Transform.Op.scale(a.fx() * b.fx(), a.fy() * b.fy()))
+                        .then(Transform.Op.scaleZ(c.fx() * d.fx()));
+            }
         }
         return accumulate(under, over);
     }

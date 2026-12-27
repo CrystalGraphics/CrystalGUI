@@ -7063,6 +7063,7 @@ com/crystalgui/desktop/window/WindowIcon
   method public monogram ()Ljava/lang/String;
   method public show (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/desktop/window/WindowIcon;
   method public tileClass ()Ljava/lang/String;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static draws (Ljava/lang/String;)Z
   method public,static paletteIndexOf (Ljava/lang/String;)I
 com/crystalgui/desktop/window/WindowKeyboardMove
@@ -10283,6 +10284,7 @@ com/crystalgui/style/ElementStyle
   method public getSettled (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/Object;
   method public getTaffyBridge ()Lcom/crystalgui/style/TaffyBridge;
   method public inlineDeferredProperties ()Ljava/util/Set;
+  method public inlineDeferredShorthand (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineDeferredText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineTextProperties ()Ljava/util/List;
@@ -10304,6 +10306,7 @@ com/crystalgui/style/ElementStyle
   method public startAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public tickAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public webDefaults ()Z
+  method public webDefaultsInside ()Z
 com/crystalgui/style/GeneralGroup
   access public
   extends com/crystalgui/style/StyleGroup
@@ -10722,6 +10725,7 @@ com/crystalgui/style/StyleEngine
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
   method public containersResized ()Z
   method public counts ()Z
+  method public declaresFrom (Ljava/lang/Object;)Z
   method public deviceScale ()F
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
@@ -11725,6 +11729,7 @@ com/crystalgui/style/property/CssRefusals
   extends java/lang/Object
   field public,static,final AUTO Ljava/util/function/Predicate;
   field public,static,final NEGATIVE Ljava/util/function/Predicate;
+  field public,static,final PERCENT Ljava/util/function/Predicate;
 com/crystalgui/style/property/CssWide
   access public,final,enum
   extends java/lang/Enum
@@ -13867,6 +13872,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final WHITE_SPACE_COLLAPSE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
+  method public,static addPixels (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
   method public,static addShape (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
   method public,static containsLayoutOrPaint (Ljava/lang/String;)Z
   method public,static containsPaint (Ljava/lang/String;)Z
@@ -15043,6 +15049,7 @@ com/crystalgui/style/property/visual/text/CounterStyles$Named
 com/crystalgui/style/property/visual/text/CssStrings
   access public,final
   extends java/lang/Object
+  method public,static identifier (Ljava/lang/String;)Ljava/lang/String;
   method public,static read (Ljava/lang/String;ICLjava/lang/StringBuilder;)I
   method public,static write (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/property/visual/text/DecorationInset
@@ -15056,6 +15063,7 @@ com/crystalgui/style/property/visual/text/DecorationInset
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/DecorationInset;Lcom/crystalgui/style/property/visual/text/DecorationInset;F)Lcom/crystalgui/style/property/visual/text/DecorationInset;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/DecorationInset;
 com/crystalgui/style/property/visual/text/DecorationLengthValue
   access public,final
@@ -15675,6 +15683,7 @@ com/crystalgui/style/property/visual/text/font/FontVariations
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static add (Lcom/crystalgui/style/property/visual/text/font/FontVariations;Lcom/crystalgui/style/property/visual/text/font/FontVariations;)Lcom/crystalgui/style/property/visual/text/font/FontVariations;
   method public,static interpolate (Lcom/crystalgui/style/property/visual/text/font/FontVariations;Lcom/crystalgui/style/property/visual/text/font/FontVariations;F)Lcom/crystalgui/style/property/visual/text/font/FontVariations;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontVariations;
 com/crystalgui/style/property/visual/text/font/FontWidth
@@ -16052,6 +16061,7 @@ com/crystalgui/style/sheet/FontFaces
   access public,final
   extends java/lang/Object
   method public,static family (Ljava/lang/String;)Ljava/util/List;
+  method public,static replaced ()I
   method public,static version ()I
 com/crystalgui/style/sheet/FontFeatureValues
   access public,final
@@ -16129,6 +16139,12 @@ com/crystalgui/style/sheet/NavigationState
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/sheet/PageDeclarations
+  access public,final
+  extends java/lang/Object
+  method public,static added (Ljava/lang/Object;)V
+  method public,static askedBy (Ljava/util/function/Supplier;)V
+  method public,static sees (Ljava/lang/Object;)Z
 com/crystalgui/style/sheet/PositionTryRule
   access public,final,record
   extends java/lang/Record
@@ -16212,6 +16228,7 @@ com/crystalgui/style/sheet/StyleSheet
   field public,static,final DEFAULT Lcom/crystalgui/style/sheet/StyleSheet;
   method public attach (Lcom/crystalgui/style/StyleEngine;)V
   method public candidatesFor (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
+  method public declarationKey ()Ljava/lang/Object;
   method public deleteKeyframes (Ljava/lang/String;)V
   method public getOrigin ()Lcom/crystalgui/style/StyleOrigin;
   method public getRules ()Ljava/util/List;
@@ -16715,6 +16732,7 @@ com/crystalgui/style/variable/DeferredValue
   access public,abstract
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Object;
+  method public shorthand ()Ljava/lang/String;
   method public,abstract names ()Ljava/util/List;
   method public,abstract readsScreen ()Z
   method public,abstract reportInvalid (Lcom/crystalgui/style/variable/StyleEnvironment;)V
@@ -18750,6 +18768,7 @@ com/crystalgui/ui/box/Box
   method public hitTest (FFLjava/util/function/Predicate;)Lcom/crystalgui/ui/box/Box;
   method public hitTestable ()Z
   method public host ()Lcom/crystalgui/ui/box/Box;
+  method public inLines (FF)Lorg/joml/Vector2f;
   method public inkX0 ()F
   method public inkX1 ()F
   method public inkY0 ()F
@@ -21420,6 +21439,7 @@ com/crystalgui/widget/composite/RadarChart
   method public setValues ([D)Lcom/crystalgui/widget/composite/RadarChart;
   method public value (Ljava/lang/String;)D
   method public values ()[D
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/composite/RadarChart$Axis
   access public,final,record
   extends java/lang/Record
@@ -22654,6 +22674,7 @@ com/crystalgui/widget/dnd/DragGhost
   field public,static,final UNLABELLED_STATE Ljava/lang/String;
   method public <init> ()V
   method public apply (Lcom/crystalgui/ui/service/DragPreview;)V
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/dnd/DragGhostPresenter
   access public,final
   extends java/lang/Object
@@ -22833,6 +22854,7 @@ com/crystalgui/widget/game/EntityView
   method public pose ()Lcom/crystalgui/core/property/Property;
   method public show (Lcom/crystalgraphics/mc/render/entity/CgEntityPicture;)Lcom/crystalgui/widget/game/EntityView;
   method public showName ()Lcom/crystalgui/core/property/Property;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/EntityView$Look
   access public,final,record
   extends java/lang/Record
@@ -22892,6 +22914,7 @@ com/crystalgui/widget/game/ItemSlot
   method public slot ()Lcom/crystalgui/core/property/Property;
   method public slotModel ()Lcom/crystalgraphics/mc/container/CgContainers$Slot;
   method public slotModel (Lcom/crystalgraphics/mc/container/CgContainers$Slot;)Lcom/crystalgui/widget/game/ItemSlot;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/ItemTooltip
   access public,final
   extends com/crystalgui/widget/overlay/Tooltip
@@ -22935,6 +22958,7 @@ com/crystalgui/widget/game/ItemView
   method public shown ()Lcom/crystalgraphics/mc/item/CgItemStack;
   method public tooltip ()Lcom/crystalgui/core/property/Property;
   method public tooltipLines (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/game/ItemView;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/ItemView$TooltipStyle
   access public,final,enum
   extends java/lang/Enum
@@ -22958,6 +22982,7 @@ com/crystalgui/widget/game/LabelView
   method public shadow ()Lcom/crystalgui/core/property/Property;
   method public text ()Lcom/crystalgui/core/property/Property;
   method public translated ()Lcom/crystalgui/core/property/Property;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/MenuApplication
   access public,final
   extends java/lang/Object
@@ -23994,6 +24019,7 @@ com/crystalgui/widget/scene/SceneView
   method public view ()Lcom/crystalgraphics/render/view/CgView;
   method public view (Lcom/crystalgui/widget/scene/SceneCamera$View;)Lcom/crystalgui/widget/scene/SceneView;
   method public view (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static showsBlocks ()Z
 com/crystalgui/widget/scene/SceneView$Layers
   access public,final,record

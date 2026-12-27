@@ -35,7 +35,11 @@ public class FontFamilyValue extends StyleValue<List<String>> {
         for (String part : CssParsingUtil.splitTopLevelCommas(trimmed)) {
             String entry = part.trim();
             String path = unquote(entry);
-            if (path.isEmpty() || path.equals(entry) && !unquotedName(entry)) return null;
+            if (path.equals(entry)) {
+                path = CssStrings.identifier(entry);
+                if (!unquotedName(path)) return null;
+            }
+            if (path.isEmpty()) return null;
             paths.add(path);
         }
         return paths.isEmpty() ? null : paths;

@@ -61,6 +61,34 @@ harness.tasks.named<JavaExec>("runHarness") {
     jvmArgumentProviders.add(CommandLineArgumentProvider { flags.get().map { (name, value) -> "-D$name=$value" } })
 }
 
+// ./gradlew conformance draws its picture suites on this harness, which it is told how to start: without the language
+// engine or the asset folders of other projects, which hold every picture up as they load
+evaluationDependsOn(":core")
+project(":core").tasks.named<JavaExec>("conformance") {
+    val run = harness.tasks.named<JavaExec>("runHarness").get()
+    val suite = property("suite") as Property<*>
+    // The picture suites: css_pictures, svg_pictures, svg_animations
+    val drawn = provider { suite.orNull.let { it == null || it.toString().endsWith("_pictures") || it == "svg_animations" } }
+    dependsOn(provider { if (drawn.get()) listOf(run.classpath) else emptyList<Any>() })
+    val launch = layout.buildDirectory.file("conformance/launch.txt").get().asFile
+    systemProperty("crystalgui.conformance.harness", launch.absolutePath)
+    // Plain values: the configuration cache can't keep a task another task holds
+    val java = run.javaLauncher.map { it.executablePath.asFile.path }
+    val folder = run.workingDir.path
+    val classPath = run.classpath
+    val main = run.mainClass
+    val jvmArgs = providers.provider {
+        val unwanted = listOf("crystalgui.engines.dir", "crystalgraphics.resourceOverrideDirs", "crystalgraphics.hotReload.unwatched")
+        run.allJvmArgs.filterNot { arg -> unwanted.any { arg.startsWith("-D$it=") } }
+    }
+    doFirst {
+        if (!drawn.get()) return@doFirst
+        launch.parentFile.mkdirs()
+        launch.writeText((listOf(java.get(), folder) + jvmArgs.get() + listOf("-cp", classPath.asPath, main.get()))
+            .joinToString("\n", postfix = "\n"))
+    }
+}
+
 // -PcgExample=<name>,<name>: the example mods on a run, as on a Minecraft dev run (a path under examples/, or
 // studio/<folder> for the picture studio's copies). Their classes and resources join the harness's, so the plugin each
 // names registers its applications.

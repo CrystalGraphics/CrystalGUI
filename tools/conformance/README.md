@@ -53,7 +53,10 @@ One group:
 ./gradlew conformance --suite=grid
 ```
 
-The groups are `names`, `reading`, `movement`, `grid`, `flexbox`, `css_flexbox`, `block`, `float`, `grid_lanes` and `text`.
+The groups are `names`, `reading`, `movement`, `grid`, `flexbox`, `css_flexbox`, `block`, `float`, `grid_lanes`, `text`, `svg_pictures`, `svg_animations` and
+`css_pictures`. The last is about 21,000 pictures, so it only runs when you name it.
+
+The picture groups need a graphics card, and download web-platform-tests the first time (about 70 MB, 350 MB on disk).
 
 Only the checks that mention something, in every group:
 
@@ -70,8 +73,11 @@ CrystalGUI with those answers:
 ./gradlew conformance --record
 ```
 
-It needs Google Chrome and Python 3. The first time, it also downloads the tests themselves, about 350 MB. Before the scores, it says how
-many of your Chrome's answers are the same as ours. A newer Chrome can answer a few of them differently, so it also says which version each of us asked.
+It needs Google Chrome and Python 3. The first time, it also downloads the tests themselves. Before the scores, it says how
+many of your Chrome's answers are the same as ours.
+
+For the picture groups it takes your Chrome's pictures too, and keeps them. From then on each picture group says how many
+tests pass, how many match Chrome, and how many do both, and only the last counts in the table. A newer Chrome can answer a few of them differently, so it also says which version each of us asked.
 
 ## What the tests are, and who made them
 
@@ -90,7 +96,8 @@ same in all of them. It started in 2010, and it's
 |---|---|
 | **[Reading CSS](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Is `color: #FEDCBA` a colour?* Values that are nearly right are in there too, and those have to be refused. The tests are in the `parsing` folder of each part of CSS, [such as colours](https://github.com/web-platform-tests/wpt/tree/master/css/css-color/parsing) |
 | **[Movement](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Something turns from 100 to 180 degrees. An eighth of the way through, is it at 110?* They're in the `animation` folders, [such as the one for turning and moving](https://github.com/web-platform-tests/wpt/tree/master/css/css-transforms/animation) |
-| **[SVG pictures and animations](https://github.com/web-platform-tests/wpt/tree/master/svg)** | *Does this drawing look the same as it does in Chrome?* `./gradlew conformance` doesn't run these yet. Nearly half of the pictures, and nearly all of the animations, are from [the W3C's own SVG test suite](https://www.w3.org/Graphics/SVG/Test/20110816/) of 2011. The W3C sets the SVG standard, and the group behind it published them to check that a program follows it |
+| **[SVG pictures and animations](https://github.com/web-platform-tests/wpt/tree/master/svg)** | *Does this drawing look the same as it does in Chrome?* Nearly half of the pictures, and nearly all of the animations, are from [the W3C's own SVG test suite](https://www.w3.org/Graphics/SVG/Test/20110816/) of 2011. The W3C sets the SVG standard, and the group behind it published them to check that a program follows it |
+| **[CSS pictures](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Does this page look the same as the page it says it should, and as it does in Chrome?* About 21,000 of them, so they only run when you name them |
 | **[The part of grid that's about subgrids](https://github.com/web-platform-tests/wpt/tree/master/css/css-grid/subgrid)** | *Do the insides of separate cards line up with each other?* |
 | **[Flexbox](https://github.com/web-platform-tests/wpt/tree/master/css/css-flexbox)** | *Where does each card in a row or a column go, and how big is it?* |
 
@@ -154,6 +161,17 @@ So a stylesheet can use 764 of them, and CrystalGUI accepts all 764.
    - it's for printing
    - our test player can't ask it yet. Those are named *not played yet*, and they're still to do
 4. **Everybody runs the same versions:** one commit of web-platform-tests, one of Taffy, Unicode 18, and Chrome 159's answers.
+
+## How a picture is judged
+
+A picture test names a second page, its *reference*, which has to look the same: it draws the answer some simpler way. Some name a
+page that has to look different instead. CrystalGUI draws both and compares every pixel, allowing only the difference the test
+itself writes down. Browsers are scored this way on [wpt.fyi](https://wpt.fyi).
+
+Two wrong pictures can be the same picture, blank ones most of all. So a test that looks like its reference and not like
+Chrome's picture of it fails too. Those are listed by name, in `pictures-css-not-chrome.txt` and its neighbours, so the score is
+the same without Chrome. A test that names no reference can only be held against Chrome's picture, and is left out until
+`--record` has taken one.
 
 ## If you're changing CrystalGUI
 

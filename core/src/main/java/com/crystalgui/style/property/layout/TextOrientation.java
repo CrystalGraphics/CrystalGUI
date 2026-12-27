@@ -1,6 +1,6 @@
 package com.crystalgui.style.property.layout;
 
-/** CSS's {@code text-orientation}: which way characters stand in a vertical line. Kept; nothing draws by it yet. */
+/** CSS's {@code text-orientation}: which way characters stand in a vertical line. Read by text in {@code vertical-rl} and {@code vertical-lr}. */
 public enum TextOrientation {
     MIXED,
     UPRIGHT,
