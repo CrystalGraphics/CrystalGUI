@@ -142,6 +142,7 @@ public class FontFamilyCacheTest {
         display("Display Block", "block");
         FontFamilyCache.resolve(List.of("Display Block"), 16);
         assertTrue("invisible at once", FontFamilyCache.blocksText(List.of("Display Block")));
+        assertTrue("on its way", FontFamilyCache.webFontsPending());
         int before = FontFamilyCache.generation();
         now = 2 * SECOND;
         assertTrue("still in its period", FontFamilyCache.blocksText(List.of("Display Block")));

@@ -45,6 +45,12 @@ final class WebFonts {
         }
     }
 
+    /** Whether any font asked for is still on its way. */
+    static boolean pending() {
+        for (Entry each : FONTS.values()) if (each.pending()) return true;
+        return false;
+    }
+
     static Entry of(String url, Runnable landed) {
         Entry known = FONTS.get(url);
         if (known != null) return known;

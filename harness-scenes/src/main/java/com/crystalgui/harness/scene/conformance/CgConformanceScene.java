@@ -18,6 +18,7 @@ import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.CgUiRenderer;
+import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.dom.UIDocument;
 
 /**
@@ -57,6 +58,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         UIDocument document;
         int age;
         long stoodInSince, since, paintAt;
+        /** A web font was on its way in the last frame: one that has landed since is in the next. */
+        boolean fontsAwaited;
     }
 
     private final ArrayDeque<Page> waiting = new ArrayDeque<>();
@@ -144,6 +147,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
             slot.document = document;
             slot.age = 0;
             slot.stoodInSince = 0;
+            slot.fontsAwaited = false;
             slot.since = System.nanoTime();
             slot.paintAt = 0;
         } catch (Exception | StackOverflowError e) {
@@ -173,7 +177,10 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
             slot.view.presenter().composites(false).present(stage, frame);
             slot.age++;
             if (!sharp && slot.stoodInSince == 0) slot.stoodInSince = System.nanoTime();
+            boolean fonts = !slot.fontsAwaited;
+            slot.fontsAwaited = FontFamilyCache.webFontsPending();
             boolean done = slot.age >= FLOOR && complete && (sharp || settled(slot.stoodInSince))
+                    && fonts && !slot.fontsAwaited
                     && page.ready()
                     && frame.picture() != null;
             if (!done && (slot.age < CEILING || System.nanoTime() - slot.since < page.patienceNanos())) {
