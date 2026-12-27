@@ -199,6 +199,11 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     }
 }
 
+/* The pointer goes with it */
+.picture-stage:has(> .picture-player:state(resting)) > canvasview.picture-canvas {
+    cursor: none;
+}
+
 /* Light on the glass, whatever is behind it: panel.css's are for a solid panel, and as specific as its longest selector */
 .picture-stage .picture-player button:state(action) {
     width: 32px;

@@ -182,6 +182,7 @@ final class PicturePlayer extends UIElement {
         boolean moves = PictureCommands.moves(canvas);
         if (isDisplayed() != moves) setDisplayed(moves);
         if (!moves) {
+            setState(RESTING_STATE, false);
             closePeek();
             return;
         }
