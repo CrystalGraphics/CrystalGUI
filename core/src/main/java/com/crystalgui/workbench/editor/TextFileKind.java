@@ -111,6 +111,7 @@ public final class TextFileKind {
                     // was last changed and to no others -- which reads as the setting working
                     // intermittently.
                     WorkbenchSettings.applyTo(workbench, created);
+                    workbench.textEditorMade(created, document.resource());
                     return new TextEditorView(created);
                 });
     }

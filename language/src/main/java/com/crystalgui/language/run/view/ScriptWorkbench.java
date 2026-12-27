@@ -10,6 +10,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.dispose.Disposable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import com.crystalgui.core.notify.Notification;
@@ -18,6 +19,7 @@ import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.text.syntax.LanguageRegistry;
+import com.crystalgui.widget.texteditor.GutterMark;
 import com.crystalgui.widget.texteditor.TextEditor;
 
 import javax.annotation.Nullable;
@@ -28,6 +30,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 import com.crystalgui.language.run.RunSessions;
 import com.crystalgui.language.run.RunState;
 import com.crystalgui.language.run.ScriptBindings;
@@ -246,6 +249,8 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         // different way to start a script than the keybinding and the palette.
         panel.onRerunRequested.connect(script -> installed.rerun(workbench, script));
 
+        installed.starts = workbench.eachTextEditor((editor, file) -> installed.markStarts(workbench, editor, file));
+
         // THE RUN BOUNDARY, driven off the state the host already reports rather than off the Run
         // command -- a script can also end without anybody pressing anything.
         //
@@ -277,6 +282,26 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         });
         return installed;
     }
+
+    @Nullable private Disposable starts;
+
+    /** Puts a run arrow beside each row of a project's file that its language starts from. */
+    private void markStarts(WorkbenchContext workbench, TextEditor editor, Resource file) {
+        ScriptRuntime runtime = file.asPath() == null ? null : runtimes.forFile(file.name());
+        Function<String, List<ScriptRuntime.Start>> starts = runtime == null ? null : runtime.starts();
+        if (starts == null) return;
+        Runnable run = () -> rerun(workbench, file);
+        editor.setGutterMarks(source -> {
+            List<GutterMark> marks = new ArrayList<>();
+            for (ScriptRuntime.Start start : starts.apply(source)) {
+                marks.add(new GutterMark(start.row(), RUN_MARK_STATE, start.title(), run));
+            }
+            return marks;
+        });
+    }
+
+    /** On a run arrow in the gutter. */
+    public static final String RUN_MARK_STATE = "run";
 
     public ScriptRuntimes runtimes() {
         return runtimes;
@@ -687,6 +712,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
 
     @Override
     public void close() throws IOException {
+        if (starts != null) starts.dispose();
         ScriptCommands.unregister(registry);
         ConsoleCommands.unregister(registry);
         MappingCommands.unregister(registry);

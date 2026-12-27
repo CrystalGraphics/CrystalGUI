@@ -58,9 +58,11 @@ public final class FoldingDecorationsPart extends EditorViewPart {
      */
     private void renderArrows(int firstViewLine, int lastViewLine) {
         UIElement column = editor.foldColumn();
-        if (!editor.isGutterVisible() || !editor.isFoldingEnabled()) {
+        // The marks' column is part of this one, and theirs with folding off too
+        final float marksWidth = editor.gutterMarksWidth();
+        if (!editor.isGutterVisible() || !editor.isFoldingEnabled() && marksWidth == 0f) {
             DecorationPool.hide(column);
-            for (UIElement arrow : arrows) DecorationPool.hide(arrow);
+            hideArrowsFrom(0);
             return;
         }
         DecorationPool.show(column);
@@ -69,12 +71,17 @@ public final class FoldingDecorationsPart extends EditorViewPart {
         // the pane, a whole viewport away from the numbers they belong beside.
         final float columnLeft = editor.gutterLeft() + editor.gutterChevronWidth()
                 + editor.gutterNumberWidth();
-        final float columnWidth = editor.gutterFoldWidth();
+        final float arrowWidth = editor.gutterFoldWidth();
+        final float columnWidth = marksWidth + arrowWidth;
         Box editorBox = editor.box();
         final float columnHeight = editorBox == null ? 0f : editorBox.clientHeight();
         StyleGroup.defaultPipeline(column.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
                         .left(columnLeft).top(0f).width(columnWidth).height(columnHeight));
+        if (!editor.isFoldingEnabled()) {
+            hideArrowsFrom(0);
+            return;
+        }
 
         float height = editor.lineHeight();
         int used = 0;
@@ -95,12 +102,16 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             // own twisty state classes do. No Java decision about the glyph any more.
             arrow.setState(TextEditor.FOLD_COLLAPSED_STATE, region.isCollapsed());
 
-            // Relative to the COLUMN, so left is 0 rather than the gutter offset.
+            // Relative to the COLUMN, so left is the marks' width rather than the gutter offset.
             final float top = editor.topOfViewLine(viewLine);
             StyleGroup.defaultPipeline(arrow.getStyle().getLayoutGroup(),
                     l -> l.positionType(TaffyPosition.ABSOLUTE)
-                            .left(0f).top(top).width(columnWidth).height(height));
+                            .left(marksWidth).top(top).width(arrowWidth).height(height));
         }
+        hideArrowsFrom(used);
+    }
+
+    private void hideArrowsFrom(int used) {
         for (int i = used; i < arrows.size(); i++) {
             DecorationPool.hide(arrows.get(i));
             arrowRows.set(i, -1);

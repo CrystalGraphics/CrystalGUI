@@ -94,6 +94,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import javax.annotation.Nullable;
@@ -1694,6 +1696,24 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         if (tab == null) return null;
         DocumentEditor view = tab.editor();
         return view instanceof TextEditorView text ? text.editor() : null;
+    }
+
+    private final List<BiConsumer<TextEditor, Resource>> textEditorListeners = new CopyOnWriteArrayList<>();
+
+    @Override
+    public Disposable eachTextEditor(BiConsumer<TextEditor, Resource> then) {
+        for (EditorService.Tab tab : editors.tabs()) {
+            for (EditorService.View view : tab.views()) {
+                if (view.editor() instanceof TextEditorView text) then.accept(text.editor(), tab.resource());
+            }
+        }
+        textEditorListeners.add(then);
+        return () -> textEditorListeners.remove(then);
+    }
+
+    /** {@code editor} was made to show {@code file}. */
+    public void textEditorMade(TextEditor editor, Resource file) {
+        for (BiConsumer<TextEditor, Resource> then : textEditorListeners) then.accept(editor, file);
     }
 
     /** The document currently told it is active, so the previous one can be told it is not. */

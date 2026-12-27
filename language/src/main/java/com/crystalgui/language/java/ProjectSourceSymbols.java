@@ -115,7 +115,11 @@ public final class ProjectSourceSymbols implements ContentProvider {
     /** The scan. Package-private so a test can drive it without a workspace. */
     @Nullable
     static SymbolInfo declaredIn(String source, String qualifiedName) {
-        return declaredIn(source, qualifiedName, 0);
+        SymbolInfo declared = declaredIn(source, qualifiedName, 0);
+        if (declared == null || JavaEntryPoint.in(source) == null) return declared;
+        Set<SymbolModifier> modifiers = EnumSet.of(SymbolModifier.RUNNABLE);
+        modifiers.addAll(declared.modifiers());
+        return declared.withModifiers(modifiers.toArray(new SymbolModifier[0]));
     }
 
     @Nullable
@@ -232,7 +236,7 @@ public final class ProjectSourceSymbols implements ContentProvider {
     }
 
     /** Past a string or character literal, escapes honoured. Unterminated runs to the end, as it must. */
-    private static int pastLiteral(String source, int at, char quote) {
+    static int pastLiteral(String source, int at, char quote) {
         int cursor = at + 1;
         while (cursor < source.length()) {
             char here = source.charAt(cursor);
@@ -354,12 +358,12 @@ public final class ProjectSourceSymbols implements ContentProvider {
         return out.toString();
     }
 
-    private static int skipSpace(String source, int at) {
+    static int skipSpace(String source, int at) {
         while (at < source.length() && Character.isWhitespace(source.charAt(at))) at++;
         return at;
     }
 
-    private static int pastIdentifier(String source, int at) {
+    static int pastIdentifier(String source, int at) {
         while (at < source.length() && Character.isJavaIdentifierPart(source.charAt(at))) at++;
         return at;
     }

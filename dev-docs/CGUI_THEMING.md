@@ -762,6 +762,7 @@ Islands Dark's own colours.
 | `--run-action-hover-bg` | `var(--hover-bg)` | base.css |
 | `--run-action-hover-fg` | `var(--fg)` | base.css |
 | `--run-boundary-fg` | `var(--accent)` | base.css |
+| `--run-gutter-fg` | `light-dark(#208A3C, #57965C)` | base.css |
 | `--run-input-fg` | `var(--success)` | base.css |
 | `--run-link-fg` | `var(--link)` | base.css |
 | `--run-live-fg` | `var(--success-icon)` | base.css |

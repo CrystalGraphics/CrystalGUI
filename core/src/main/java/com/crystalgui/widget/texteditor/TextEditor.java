@@ -87,6 +87,7 @@ import com.crystalgui.widget.texteditor.part.ColorSwatchesPart;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
+import com.crystalgui.widget.texteditor.part.GutterMarksPart;
 import com.crystalgui.widget.texteditor.part.EditorViewPart;
 import com.crystalgui.widget.texteditor.part.ErrorStripePart;
 import com.crystalgui.widget.texteditor.part.FoldingDecorationsPart;
@@ -110,6 +111,7 @@ import lombok.Getter;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.IntUnaryOperator;
 
@@ -241,6 +243,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** A square of the colour written after it. @see ColorSwatchesPart */
     public static final String COLOR_SWATCH_CLASS = "editor-color-swatch";
+    /** A button beside a row. @see GutterMark */
+    public static final String GUTTER_MARK_CLASS = "editor-gutter-mark";
     public static final String RULER_CLASS = "editor-ruler";
     public static final String GUTTER_EDGE_CLASS = "editor-gutter-edge";
 
@@ -650,13 +654,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private final QuickFixBulbPart quickFixBulbPart = new QuickFixBulbPart(this);
     private final DiffBandsPart diffBandsPart = new DiffBandsPart(this);
     private final DiffChevronPart diffChevronPart = new DiffChevronPart(this);
+    private final GutterMarksPart gutterMarksPart = new GutterMarksPart(this);
     /** Every part, in paint order, so the frame drives one list rather than a dozen named calls. */
     private final java.util.List<EditorViewPart> viewParts = java.util.List.of(
             // BEFORE the current-line band and the selection, so a diff band is the backmost of the
             // three. All three can be true of one row at once, and the one that answers "where am I"
             // must not be buried under the one that answers "what changed".
             diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, colorSwatchesPart, rulersPart,
-            foldingDecorationsPart,
+            foldingDecorationsPart, gutterMarksPart,
             zoomIndicatorPart, lineNumbersPart, currentLinePart, selectionsPart, squigglesPart, errorStripePart, inspectionWidgetPart,
             quickFixBulbPart, viewCursorsPart, diffChevronPart);
 
@@ -4701,7 +4706,27 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private float measureGutter() {
         if (!gutterVisible) return 0f;
-        return gutterChevronWidth() + gutterNumberWidth() + gutterFoldWidth();
+        return gutterChevronWidth() + gutterNumberWidth() + gutterMarksWidth() + gutterFoldWidth();
+    }
+
+    /**
+     * Puts buttons beside rows, in a column between the numbers and the fold arrows. Null takes the column away.
+     *
+     * <pre>{@code
+     * editor.setGutterMarks(source -> List.of(new GutterMark(rowOf(source), "run", "Run Orrery.main()", this::run)));
+     * }</pre>
+     *
+     * @param marks asked again whenever the text changes, <b>off the frame thread</b>: it may only read the text it gets
+     */
+    public TextEditor setGutterMarks(@Nullable Function<String, List<GutterMark>> marks) {
+        gutterMarksPart.setSource(marks);
+        invalidateWindow();
+        return this;
+    }
+
+    /** The column {@link #setGutterMarks} asks for, or zero. */
+    public float gutterMarksWidth() {
+        return gutterVisible ? gutterMarksPart.width() : 0f;
     }
 
     /**

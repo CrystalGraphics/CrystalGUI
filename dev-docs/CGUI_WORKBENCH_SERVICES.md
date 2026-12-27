@@ -923,6 +923,20 @@ DocumentKind.of("crystalgui:cgui", "UI Document")
         .revealsToolWindows(UiBuilderContribution.HIERARCHY_PANEL, InspectorExtension.TYPE)
 ```
 
+### `eachTextEditor` — adding to every text editor
+
+Every pane's own editor, those open and those opened later. `setGutterMarks` puts buttons beside rows, in a column
+between the numbers and the fold arrows; the Run arrows are one user.
+
+```java
+lifetime.add(workbench.eachTextEditor((editor, file) -> editor.setGutterMarks(source ->
+        List.of(new GutterMark(rowOf(source), "run", "Run Orrery.main()", () -> run(file))))));
+```
+
+- The function is asked again whenever the text changes, **off the frame thread**: it may only read the text it gets.
+- A sheet draws a mark by its state: `.editor-gutter-mark:state(run)`.
+- A language says where its files start in `ScriptRuntime.starts()`, and gets its arrows from that.
+
 ### `Inspector` — one inspector, any subject
 
 ```java
