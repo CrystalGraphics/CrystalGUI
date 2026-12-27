@@ -141,6 +141,8 @@ public class TabView extends UIElement {
     public static final String FADE_CLASS = "tab-strip-fade";
     public static final String FADE_START_CLASS = "fade-start";
     public static final String FADE_END_CLASS = "fade-end";
+    /** How far a fade reaches over the rail: styles/widgets/tabs.css. */
+    private static final float FADE_ROOM = 32f;
 
     /** On the strip while tabs are scrolled out before the rail's start, or past its end. */
     public static final String CLIPPED_START_STATE = "clipped-start";
@@ -588,6 +590,11 @@ public class TabView extends UIElement {
         float start = vertical ? origin.y : origin.x;
         float length = vertical ? wantedBox.height() : wantedBox.width();
 
+        // Clear of the fade over each end, except at the rail's own ends, where scrollTo stops and there is none
+        float room = length + FADE_ROOM * 2f <= viewLength ? FADE_ROOM : 0f;
+        viewStart += room;
+        viewLength -= room * 2f;
+
         float shift = 0f;
         if (start + length > viewStart + viewLength) shift = start + length - viewStart - viewLength;
         // A tab longer than the rail aligns to the rail's START rather than its end, which is what
@@ -596,6 +603,11 @@ public class TabView extends UIElement {
         if (shift == 0f) return;
         if (vertical) rail.scrollTo(rail.scrollLeft(), rail.scrollTop() + shift);
         else rail.scrollTo(rail.scrollLeft() + shift, rail.scrollTop());
+    }
+
+    /** Scrolls the selected tab back into view at the next layout, for a strip whose room changed around it. */
+    public void revealSelected() {
+        pendingReveal = selectedTab;
     }
 
     public TabView selectIndex(int index) {

@@ -1,6 +1,7 @@
 package com.crystalgui.workbench;
 
 
+import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.explorer.ExplorerCommands;
 import com.crystalgui.workbench.chrome.menu.ChromeCommands;
@@ -1246,6 +1247,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         toolWindowHandles.clear();
         kinds.removeOwner(owner);
         newDocuments.removeOwner(owner);
+        previews().removeOwner(owner);
         // EXTENSIONS FIRST, in reverse activation order -- a later one may have been built from an
         // earlier one's contribution, which is the same argument Disposer makes about children.
         for (int i = activeExtensions.size() - 1; i >= 0; i--) activeExtensions.get(i).dispose();
@@ -1694,8 +1696,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         if (resource == null) return null;
         EditorService.Tab tab = editors.tabFor(EditorInput.of(resource));
         if (tab == null) return null;
-        DocumentEditor view = tab.editor();
-        return view instanceof TextEditorView text ? text.editor() : null;
+        TextEditorView text = TextEditorView.in(tab.editor());
+        return text == null ? null : text.editor();
     }
 
     private final List<BiConsumer<TextEditor, Resource>> textEditorListeners = new CopyOnWriteArrayList<>();
@@ -1704,7 +1706,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     public Disposable eachTextEditor(BiConsumer<TextEditor, Resource> then) {
         for (EditorService.Tab tab : editors.tabs()) {
             for (EditorService.View view : tab.views()) {
-                if (view.editor() instanceof TextEditorView text) then.accept(text.editor(), tab.resource());
+                TextEditorView text = TextEditorView.in(view.editor());
+                if (text != null) then.accept(text.editor(), tab.resource());
             }
         }
         textEditorListeners.add(then);
@@ -1918,6 +1921,11 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         return newDocuments;
     }
 
+    public FilePreviews previews() {
+        return FilePreviews.process();
+    }
+
+    @Override
     public DocumentKinds kinds() {
         return kinds;
     }

@@ -1,5 +1,8 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.core.data.DataContext;
+import com.crystalgui.workbench.preview.PreviewLayout;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
@@ -129,6 +132,22 @@ public final class WorkbenchSettings {
                             List.of(TABS_SCROLL, TABS_SQUEEZE, TABS_WRAP), TABS_SCROLL)
                     .description("Scroll the row of tabs, squeeze every tab narrower, or wrap them onto more rows.");
 
+    /** What a file with a preview opens as. The buttons on its tab change it for the next one, as IntelliJ's do. */
+    public static final Setting<String> PREVIEW_LAYOUT =
+            Setting.select("editor.previewLayout", "Open files with a preview as",
+                            List.of(PreviewLayout.TEXT.label(), PreviewLayout.BOTH.label(), PreviewLayout.PREVIEW.label()),
+                            PreviewLayout.BOTH.label())
+                    .description("An SVG has one: its drawing, as you write it.");
+
+    public static PreviewLayout previewLayout(Workbench workbench) {
+        return PreviewLayout.labelled(workbench.resolve(PREVIEW_LAYOUT));
+    }
+
+    public static void keepPreviewLayout(Workbench workbench, PreviewLayout layout) {
+        Settings host = DataContext.from(workbench).get(UiDataKeys.SETTINGS_HOST);
+        (host == null ? workbench.settings() : host).set(EDITED_AT, PREVIEW_LAYOUT, layout.label());
+    }
+
     /** The stored choice as the strip's mode. */
     public static TabView.TabOverflow tabOverflow(Workbench workbench) {
         return switch (workbench.resolve(TAB_OVERFLOW)) {
@@ -214,6 +233,7 @@ public final class WorkbenchSettings {
         registry.register(TAB_SIZE);
         registry.register(CARET_BLINK);
         registry.register(TAB_OVERFLOW);
+        registry.register(PREVIEW_LAYOUT);
         registry.register(RESTORE_SESSION);
         registry.register(RESTORE_VIEW_STATE);
         registry.register(UI_THEME);

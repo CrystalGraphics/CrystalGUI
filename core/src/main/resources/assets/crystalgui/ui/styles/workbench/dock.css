@@ -103,6 +103,25 @@ dockgroup > tabview > .tab-strip {
     }
 }
 
+/* Three more buttons, and the gap to the one at the end */
+dockgroup:state(editor-actions) > tabview > .tab-strip {
+    padding-right: 138px;
+
+    > .tab-strip-fade.fade-end {
+        right: 136px;
+    }
+}
+
+.dock-editor-actions {
+    flex-direction: row;
+    align-items: center;
+    column-gap: 2px;
+}
+
+dockgroup:state(editor-actions) .dock-editor-actions {
+    margin-right: 8px;
+}
+
 /* Tabs on more than one line */
 dockgroup > tabview:state(wrap) > .tab-strip {
     > .tab-rail {

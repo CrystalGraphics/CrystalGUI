@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.workbench.preview.PictureHover;
+import com.crystalgui.workbench.preview.PreviewSplit;
+import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.BytesDocumentModel;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.document.TextDocumentModel;
@@ -68,7 +71,9 @@ public final class TextFileKind {
                     // NOT A TEXT EDITOR FOR SOMETHING THAT IS NOT TEXT. A viewer says what the file is
                     // and offers no way to write nonsense back; VS Code's binary editor and IntelliJ's
                     // "file is not displayable" occupy the same slot.
+                    DocumentEditor preview = workbench.previews().open(document);
                     if (document.model() instanceof BytesDocumentModel binary) {
+                        if (preview != null) return preview;
                         return new BinaryFileView(document.resource(), binary);
                     }
                     TextDocumentModel model = (TextDocumentModel) document.model();
@@ -81,6 +86,7 @@ public final class TextFileKind {
                     created.setTokenizer(model.tokenizer());
                     created.setLanguageServices(model.services());
                     workbench.sheetVariables.follow(created, document.resource());
+                    created.setHoverCards(new PictureHover(workbench, document.resource()));
                     // WRITABLE ONLY IF THE RESOURCE IS. A decompiled class is read-only because its
                     // provider says so, and asking the workbench.workspace is what lets one kind serve both.
                     if (workbench.workspace.isReadOnly(document.resource())) {
@@ -111,7 +117,9 @@ public final class TextFileKind {
                     // intermittently.
                     WorkbenchSettings.applyTo(workbench, created);
                     workbench.textEditorMade(created, document.resource());
-                    return new TextEditorView(created);
+                    TextEditorView text = new TextEditorView(created);
+                    return preview == null ? text : new PreviewSplit(text, preview, WorkbenchSettings.previewLayout(workbench),
+                            chosen -> WorkbenchSettings.keepPreviewLayout(workbench, chosen));
                 });
     }
 }

@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -5132,6 +5133,20 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** A row as it is drawn: its tabs as spaces, and room before each colour for its swatch. */
     private CursorColumns.Line expandedRow(int row, String line) {
         return CursorColumns.expand(line, tabSize, colorSwatches.columnsOn(row), ColorSwatches.ROOM);
+    }
+
+    @Nullable
+    private HoverCards hoverCards;
+
+    /** What resting on some of the text shows instead of documentation; null for nothing. */
+    public void setHoverCards(@Nullable HoverCards cards) {
+        hoverCards = cards;
+    }
+
+    /** The card for the text at {@code offset}, or null where a name's documentation is what a hover shows. */
+    @Nullable
+    public HoverCards.Card hoverCardAt(int offset) {
+        return hoverCards == null ? null : hoverCards.at(buffer().document(), offset);
     }
 
     /**

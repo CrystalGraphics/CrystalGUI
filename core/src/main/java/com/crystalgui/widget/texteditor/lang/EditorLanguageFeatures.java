@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.lang;
 
+import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.signal.ConnectionGroup;
@@ -308,6 +309,17 @@ public final class EditorLanguageFeatures {
         if (window == null) return false;
         float[] anchor = editor.anchorInWindow(offset);
         if (anchor == null) return false;
+        HoverCards.Card card = editor.hoverCardAt(offset);
+        if (card != null) {
+            card.load().accept(content -> {
+                UIDocument live = editor.document();
+                float[] at = live == null || !wanted.getAsBoolean() ? null : editor.anchorInWindow(card.from());
+                if (at == null) return;
+                ensureDocPopup();
+                docPopup.showCardAt(live, content, at[0], at[1], at[2]);
+            });
+            return true;
+        }
 
         // EACH STEP TIMED. This runs from the hover REST TIMER, on the frame thread, and a live run
         // measured `ed:hoverTick 36,087us` -- 36ms in a frame, while scrolling with the pointer parked
