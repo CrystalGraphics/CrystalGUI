@@ -85,33 +85,6 @@ css/css-color/parsing/color-computed-rgb.html
   computes color: r\67 b(00, 51, 102)
 css/css-color/relative-currentcolor-visited-getcomputedstyle.html
   computes background-color: rgb(from currentcolor r g b)
-css/css-color/system-color-consistency.html
-  computes color: ButtonBorder  #5
-  computes color: ButtonFace  #5
-  computes color: ButtonText  #5
-  computes color: ButtonBorder  #6
-  computes color: ButtonFace  #6
-  computes color: ButtonText  #6
-  computes color: ButtonBorder  #7
-  computes color: ButtonFace  #7
-  computes color: ButtonText  #7
-  computes color: ButtonBorder  #8
-  computes color: ButtonFace  #8
-  computes color: ButtonText  #8
-  computes color: CanvasText  #2
-  computes color: Field  #7
-  computes color: FieldText  #7
-  computes color: Field  #8
-  computes color: FieldText  #8
-  computes color: Field  #9
-  computes color: FieldText  #9
-  computes color: Field  #10
-  computes color: FieldText  #10
-  computes color: Field  #11
-  computes color: FieldText  #11
-  computes color: Field  #12
-  computes color: FieldText  #12
-  computes color: LinkText
 css/css-contain/parsing/contain-computed.html
   computes contain: size style layout paint
 css/css-content/parsing/content-computed.html

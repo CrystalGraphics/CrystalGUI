@@ -1816,7 +1816,7 @@ public final class StyleEngine {
                     currentColor = colours(element);
                     // On `color` itself it is the inherited one
                     Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
-                            ? currentColor.intValue() : (int) (currentColor >>> 32));
+                            ? currentColor.intValue() : (int) (currentColor >>> 32), environment.darkScheme());
                     if (made != null) slots.add(coloured(each.slot(), made));
                     continue;
                 }
@@ -1836,7 +1836,7 @@ public final class StyleEngine {
                     // `currentcolor` there is the element's own colour
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
-                        Object made = colour.against((int) (currentColor >>> 32));
+                        Object made = colour.against((int) (currentColor >>> 32), environment.darkScheme());
                         slot = made == null ? null : coloured(each.slot(), made);
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
