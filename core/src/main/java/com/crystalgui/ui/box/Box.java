@@ -176,6 +176,8 @@ public final class Box {
     @Nullable
     ComputedStyle standHostFor;
     float standWidth, standHeight, standX, standY;
+    /** How each axis of the static position is aligned where it is {@code safe}: see BoxTree.safely. */
+    byte standSafeX, standSafeY;
     /** The fixed boxes laid out against this one, or null. */
     @Nullable
     List<Box> holdsFixed;
