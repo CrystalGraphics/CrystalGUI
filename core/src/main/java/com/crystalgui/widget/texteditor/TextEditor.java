@@ -1392,6 +1392,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     public void pasteAtCaret(String text) {
         if (text == null || text.isEmpty()) return;
+        if (byRules(rules -> rules.pasted(buffer.document(), selections.primary(), text))) return;
         if (hasSelection() || !text.endsWith("\n")) {
             insertAtCaret(text);
             return;
@@ -1778,6 +1779,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 collapseCarets();
                 return true;
             case CgKeyCodes.KEY_BACK:
+                if (!ctrl && byRules(TypingRules.Key.BACKSPACE)) return true;
                 // Ctrl+Backspace deletes to the same boundary Ctrl+Left moves to, so the two agree by
                 // construction rather than by two rules that have to be kept in step.
                 deleteEach(head -> new int[] {
@@ -1791,9 +1793,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                         head, ctrl ? nextWordBoundary(head) : Graphemes.next(buffer.document(), head) });
                 return true;
             case CgKeyCodes.KEY_RETURN:
+                if (!ctrl && byRules(shift ? TypingRules.Key.SHIFT_ENTER : TypingRules.Key.ENTER)) return true;
                 insertNewlineWithIndent();
                 return true;
             case CgKeyCodes.KEY_TAB:
+                if (byRules(shift ? TypingRules.Key.SHIFT_TAB : TypingRules.Key.TAB)) return true;
                 if (shift) outdentSelectedLines();
                 else if (selections.hasSelection()) indentSelectedLines();
                 else insertTabAtCarets();
@@ -3972,6 +3976,28 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return new float[] { top.x, top.y, 1f, Math.max(1f, bottom.y - top.y) };
     }
 
+    private boolean byRules(TypingRules.Key key) {
+        return byRules(rules -> rules.key(buffer.document(), selections.primary(), key));
+    }
+
+    /** Asks the language's own rules first. Whether they had an answer. */
+    private boolean byRules(Function<TypingRules, TypingRules.Edit> asks) {
+        if (readOnly || selections.count() != 1) return false;
+        TypingRules rules = tokenizer.as(TypingRules.class);
+        TypingRules.Edit edit = rules == null ? null : asks.apply(rules);
+        if (edit == null) return false;
+        apply(edit);
+        return true;
+    }
+
+    /** Makes an edit that says where the selection is after it. */
+    public void apply(TypingRules.Edit edit) {
+        if (readOnly) return;
+        applyEdit(new ArrayList<>(edit.changes()));
+        setSelection(clampToDocument(edit.after().anchor()), clampToDocument(edit.after().head()));
+        ensureCaretVisible();
+    }
+
     // ── Typing aids ─────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -3989,6 +4015,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void typeCharacter(char typed) {
         if (readOnly) return;
+        if (byRules(rules -> rules.typed(buffer.document(), selections.primary(), typed))) {
+            maybeTriggerCompletion(typed);
+            return;
+        }
         Character closer = language.closerFor(typed);
 
         if (selections.hasSelection() && closer != null) {
@@ -6914,6 +6944,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 if (pending.isEmpty() || isReadOnly()) return;
                 // RE-INDENTED TO WHERE IT LANDS, so a method copied out of one class arrives at the new
                 // one's depth. A shift and not a reformat -- see TypeOperations.reindentForPaste.
+                if (byRules(rules -> rules.pasted(buffer.document(), selections.primary(), pending))) return;
                 insertAtCaret(TypeOperations.reindentForPaste(
                         buffer.document(), selections.primary().start(), pending, indentStyle()));
             });
