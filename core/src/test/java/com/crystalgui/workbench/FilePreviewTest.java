@@ -362,7 +362,18 @@ public class FilePreviewTest extends UiDocumentTestBase {
         frames(20);
         assertEquals(0.5, image.playback().speed(), 0.0);
         assertSame(preview.canvas(), document.focus().focused());
-        int[] over = centreOf((UIElement) preview.view().querySelector(".picture-player-speed"));
+        UIElement speed = (UIElement) preview.view().querySelector(".picture-player-speed");
+        UIElement track = (UIElement) preview.view().querySelector(".picture-player-track");
+        float width = track.box().width();
+        for (double each : new double[] {0.2, 1.0, 1.1, 4.0}) {
+            image.playback().speed(each);
+            frames(2);
+            assertEquals("the timeline stays as it is at " + each, width, track.box().width(), 0.01f);
+            UIText label = (UIText) speed.shadowRoot().querySelector("[part=label]");
+            assertTrue("and the speed fits", label.box().width() <= speed.box().width());
+        }
+        image.playback().speed(0.5);
+        int[] over = centreOf(speed);
         wheel(over[0], over[1], 1f);
         frames(1);
         assertEquals("a notch of the wheel is a tenth", 0.6, image.playback().speed(), 0.0);

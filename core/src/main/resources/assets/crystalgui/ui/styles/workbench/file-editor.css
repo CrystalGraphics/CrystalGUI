@@ -299,13 +299,14 @@ textfield.picture-player-frame {
 }
 
 .picture-player button.picture-player-speed:state(action) {
-    width: auto;
-    min-width: 34px;
-    padding: 0 6px;
+    /* As wide for 1× as for 1.1×, so that a change moves nothing beside it */
+    width: calc(4ch + 8px);
+    padding: 0;
     border: none;
     outline: none;
     color: var(--fg);
     font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
 }
 
 .picture-player-track {

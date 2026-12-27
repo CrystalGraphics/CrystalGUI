@@ -34,7 +34,7 @@ public final class PictureCommands {
     public static final String NEXT_FRAME = "picture.nextFrame";
     public static final String LOOP = "picture.loop";
     static final MenuId SPEED_MENU = MenuId.of("workbench/picture/speed");
-    private static final double[] SPEEDS = {0.25, 0.5, 1.0, 2.0};
+    private static final double[] SPEEDS = {0.2, 0.5, 1.0, 2.0};
     public static final String COPY_SIZE = "picture.copySize";
 
     private PictureCommands() {
@@ -132,7 +132,7 @@ public final class PictureCommands {
         return Math.max(1.0, Math.min(40.0, next)) / 10.0;
     }
 
-    /** {@code 0.25×}, {@code 1×}. */
+    /** {@code 0.2×}, {@code 1×}. */
     static String speedName(double speed) {
         return (speed == Math.rint(speed) ? String.valueOf((long) speed) : String.valueOf(speed)) + "×";
     }
