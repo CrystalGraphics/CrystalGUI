@@ -1755,7 +1755,25 @@ public final class BoxPainter {
     private void paintLines(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         float[] lines = box.fragments;
         if (lines == null) {
-            paintSelf(box, style, ctx, radii);
+            Box legend = Fieldsets.legend(box);
+            // A legend's middle is on the border, and a table's captions are outside its box
+            float above = legend != null ? Math.max(0f, (legend.height - box.border.top) / 2f) : TableLayout.captions(box, false);
+            float below = legend != null ? 0f : TableLayout.captions(box, true);
+            if (legend == null && above == 0f && below == 0f) {
+                paintSelf(box, style, ctx, radii);
+                return;
+            }
+            float height = box.height;
+            box.height = Math.max(0f, height - above - below);
+            ctx.canvas().save().translate(0f, above / box.zoom);
+            try {
+                Radii own = radiiOf(style, box.width(), box.height(), new Radii());
+                if (legend == null) paintSelf(box, style, ctx, own);
+                else paintFieldset(box, legend, above / box.zoom, style, ctx, own);
+            } finally {
+                ctx.canvas().restore();
+                box.height = height;
+            }
             return;
         }
         float width = box.width, height = box.height, total = 0f, before = 0f;
@@ -1779,6 +1797,27 @@ public final class BoxPainter {
             }
             before += lines[i + 2];
         }
+    }
+
+    /** {@link #paintSelf} with no border behind {@code legend}, which starts {@code above} the box. */
+    private void paintFieldset(Box box, Box legend, float above, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
+        CgCanvas canvas = ctx.canvas();
+        long loading = canvas.incompleteDraws();
+        float width = box.width(), height = box.height(), reach = 64f;
+        paintBoxShadow(box, style, ctx, radii, false);
+        paintBackground(box, style, ctx, radii, false);
+        paintBoxShadow(box, style, ctx, radii, true);
+        CgCornerRadii corners = corners(box, radii);
+        float left = legend.x(), top = -above, right = left + legend.width(), bottom = top + Math.max(legend.height(), box.border().top);
+        canvas.save().clip(CgVectorPath.builder()
+                .moveTo(-reach, -reach).lineTo(width + reach, -reach).lineTo(width + reach, height + reach).lineTo(-reach, height + reach).close()
+                .moveTo(left, top).lineTo(right, top).lineTo(right, bottom).lineTo(left, bottom).close()
+                .fillRule(CgFillRule.EVEN_ODD).build());
+        CgUiImage borderImage = style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE);
+        if (borderImage != CgUiImage.NONE) paintBorderImage(box, style, ctx, borderImage, radii);
+        else bordered(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), ctx, box, style, corners);
+        canvas.restore();
+        paintAgainIfLoading(box, ctx, loading);
     }
 
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {

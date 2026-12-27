@@ -52,6 +52,7 @@ import dev.vfyjxf.taffy.tree.NodeId;
 import dev.vfyjxf.taffy.tree.TaffyTree;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -107,8 +108,8 @@ final class InlineLayout {
         private float lineHeight;
         private final List<InlineText.Shadowed> shadows = new ArrayList<>();
         private final ElementFont font = new ElementFont();
-        /** The boxes that are rubies, whose annotations may rise above the first line. */
-        private final List<CgInlineBox> rubies = new ArrayList<>(0);
+        /** The boxes that are rubies, whose annotations may rise above the first line, with how high their bases alone reach. */
+        private final Map<CgInlineBox, Float> rubies = new HashMap<>(0);
 
         private Run(Box container) {
             this.container = container;
@@ -296,7 +297,8 @@ final class InlineLayout {
                 with = Math.max(with, without);
             } else if (box.edge() == null) {
                 with = Math.max(with, box.ascent() - half);
-                if (!run.rubies.contains(box)) without = Math.max(without, box.ascent() - half);
+                Float base = run.rubies.get(box);
+                without = Math.max(without, (base == null ? box.ascent() : base) - half);
             }
         }
         return with <= without ? 0f : Math.min(with - without, roomAbove(run.container));
@@ -761,7 +763,7 @@ final class InlineLayout {
                     held = inlineBox(run, item);
                 } else {
                     held = columnBox(item.tree.taffy, run, part, i);
-                    run.rubies.add(held);
+                    run.rubies.put(held, baseAscent(part));
                 }
                 spans.add(CgStyleSpan.builder().start(text.length()).end(text.length() + 1).box(held)
                         .startSpace(part.before() / zoom).endSpace(part.after() / zoom).baselineShift(part.drop()).build());
@@ -907,6 +909,7 @@ final class InlineLayout {
             float fontSize = item.node.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
             float line = run.lineHeight > 0 ? run.lineHeight : font.getLineHeight();
             ascent = "middle".equals(keyword) ? (height + font.getXHeight()) / 2f
+                    : "-webkit-baseline-middle".equals(keyword) ? height / 2f
                     : "text-top".equals(keyword) ? font.getAscender()
                     : "text-bottom".equals(keyword) ? height - font.getDescender()
                     : ascent - align.shift(fontSize, line);
@@ -1041,6 +1044,16 @@ final class InlineLayout {
         if (part.column() == null) return new FloatSize(part.box().width, part.box().height);
         var size = taffy.getLayout(part.column().node()).size();
         return new FloatSize(size.width, size.height);
+    }
+
+    /** How high {@code part}'s first base reaches from its baseline, in CSS pixels; 0 with none. */
+    private static float baseAscent(Part part) {
+        for (Box child : part.boxes()) {
+            if (child.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.RUBY_TEXT) continue;
+            float baseline = baselineOf(child);
+            return Float.isNaN(baseline) ? 0f : baseline / part.box().zoom;
+        }
+        return 0f;
     }
 
     /** A ruby column in the line, on the baseline of its first base. */

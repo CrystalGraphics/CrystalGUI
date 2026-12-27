@@ -318,4 +318,17 @@ final class TableLayout {
     private static float px(CssLength length, float font, float zoom) {
         return length.unit() == CssLength.Unit.EM ? length.value() * font : length.value() * zoom;
     }
+
+    /** How much of a table's box its captions take, at the top or the {@code bottom}, in device pixels: its border goes round the rest. */
+    static float captions(Box box, boolean bottom) {
+        TableStyle table = box.bridge.style.table;
+        if (table == null || table.part() != TableStyle.Part.TABLE) return 0f;
+        float taken = 0f;
+        for (Box each : box.hosted) {
+            TableStyle part = each.bridge.style.table;
+            if (part == null || part.part() != TableStyle.Part.CAPTION || part.captionBottom() != bottom) continue;
+            taken += each.height + each.margin.top + each.margin.bottom;
+        }
+        return taken;
+    }
 }

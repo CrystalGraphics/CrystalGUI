@@ -246,8 +246,11 @@ hr[align="left" i] { margin-left: 0; margin-right: auto; }
 hr[align="right" i] { margin-left: auto; margin-right: 0; }
 hr:is([color], [noshade]) { border-style: solid; border-color: currentcolor; }
 
-fieldset { margin-inline: 2px; border: 2px groove #c0c0c0; padding-block: 0.35em 0.625em; padding-inline: 0.75em; }
+fieldset { margin-inline: 2px; border: 2px groove #f0f0f0; padding-block: 0.35em 0.625em; padding-inline: 0.75em; }
 legend { padding-inline: 2px; }
+legend[align="left" i] { text-align: left; }
+legend[align="center" i] { text-align: center; }
+legend[align="right" i] { text-align: right; }
 
 /* ---- 15.4: pictures and other embedded content */
 
@@ -260,7 +263,8 @@ iframe:is([frameborder="0"], [frameborder="no" i]) { border: none; }
 :is(embed, iframe, img, input, object)[align="right" i] { float: right; }
 :is(embed, iframe, img, input, object)[align="top" i] { vertical-align: top; }
 :is(embed, iframe, img, input, object)[align="texttop" i] { vertical-align: text-top; }
-:is(embed, iframe, img, input, object):is([align="absmiddle" i], [align="abscenter" i], [align="middle" i], [align="center" i]) { vertical-align: middle; }
+:is(embed, iframe, img, input, object):is([align="absmiddle" i], [align="abscenter" i]) { vertical-align: middle; }
+:is(embed, iframe, img, input, object):is([align="middle" i], [align="center" i]) { vertical-align: -webkit-baseline-middle; }
 :is(embed, iframe, img, input, object)[align="absbottom" i] { vertical-align: bottom; }
 
 /* A picture with nothing to load is its words */
