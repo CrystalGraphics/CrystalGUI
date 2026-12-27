@@ -7,6 +7,7 @@ import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.job.CgHostThread;
@@ -2873,7 +2874,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         highlightsDirty = false;
 
         long syntaxTimed = CgTrace.stamp(UiTrace.FRAME);
-        if (ensureRowSyntax(firstViewLine, lastViewLine)) {
+        if (ensureRowSyntax(firstViewLine, lastViewLine) | rereadColorSwatches()) {
             // Before the bands are made, which are measured on the text as it is drawn
             rebindRealisedLines();
             rebuildEveryRow = true;
@@ -3209,7 +3210,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // may be negative, so a sentinel subtraction can overflow into a SMALL elapsed time.
         if (UIDocument.timeOf(this) - lastEdit < TYPING_SETTLE_SECONDS) return;
         editing = false;
-        if (!staleRows.isEmpty()) markHighlightsDirty();
+        if (!staleRows.isEmpty() || variablesMoved) markHighlightsDirty();
     }
 
     /**
@@ -5103,6 +5104,33 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** A row as it is drawn: its tabs as spaces, and room before each colour for its swatch. */
     private CursorColumns.Line expandedRow(int row, String line) {
         return CursorColumns.expand(line, tabSize, colorSwatches.columnsOn(row), ColorSwatches.ROOM);
+    }
+
+    /**
+     * What the CSS variables this text uses are, so that a {@code var()} shows its colour. Null, as it starts, for not
+     * known: none does.
+     */
+    public void setVariables(@Nullable VariableTable variables) {
+        if (!colorSwatches.setVariables(variables)) return;
+        variablesMoved = true;
+        markHighlightsDirty();
+    }
+
+    private boolean variablesMoved;
+
+    /** Reads the colours of every row again where the variables are other ones. Whether some row's text moved. */
+    private boolean rereadColorSwatches() {
+        // Not in the middle of a word: a row being typed in has no token there, and its text would jump
+        if (!variablesMoved || editing) return false;
+        variablesMoved = false;
+        boolean moved = false;
+        for (Map.Entry<Integer, List<SyntaxToken>> each : rowSyntax.entrySet()) {
+            int row = each.getKey();
+            if (row >= buffer.lineCount() || !colorSwatches.read(row, buffer.line(row), each.getValue())) continue;
+            measuredRows.remove(row);
+            moved = true;
+        }
+        return moved;
     }
 
     public ColorSwatches colorSwatches() {

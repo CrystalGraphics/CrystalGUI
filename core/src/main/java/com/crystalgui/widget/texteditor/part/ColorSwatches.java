@@ -1,7 +1,11 @@
 package com.crystalgui.widget.texteditor.part;
 
 import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.variable.VarText;
+import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.text.syntax.SyntaxToken;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,7 +17,7 @@ import java.util.Map;
  * leaves room before.
  *
  * <p>Read from what the grammar calls a colour, {@code value.color}, a colour's name among the other words, and a call
- * such as {@code rgb(...)}, so any language whose highlight query uses those names has them. Kept apart from the row's
+ * such as {@code rgb(...)} or {@code var(...)}, so any language whose highlight query uses those names has them. Kept apart from the row's
  * tokens because an edit drops the token being typed: a swatch has to stay put through that, or the text would jump
  * with every key.</p>
  */
@@ -29,6 +33,17 @@ public final class ColorSwatches {
     private static final String LITERAL = "value.color", WORD = "value", FUNCTION = "value.function";
 
     private final Map<Integer, List<Swatch>> rows = new HashMap<>();
+
+    /** What a {@code var()} is, or null where nothing says and none has a swatch. */
+    @Nullable
+    private VariableTable variables;
+
+    /** Whether they are other ones, and what was {@link #read} is to be read again. */
+    public boolean setVariables(@Nullable VariableTable next) {
+        boolean same = next == null || variables == null ? next == variables : next.values().equals(variables.values());
+        variables = next;
+        return !same;
+    }
 
     public List<Swatch> on(int row) {
         return rows.getOrDefault(row, List.of());
@@ -60,15 +75,26 @@ public final class ColorSwatches {
     }
 
     /** {@code rgb(...)}, up to the bracket that closes it on this line. */
-    private static Integer call(String line, int from, int open) {
+    @Nullable
+    private Integer call(String line, int from, int open) {
         int depth = 0;
         for (int i = open; i < line.length(); i++) {
             char c = line.charAt(i);
             if (c == '(') depth++;
-            else if (c == ')' && --depth == 0) return ColorValue.parseCssColor(line.substring(from, i + 1));
+            else if (c == ')' && --depth == 0) return colorOf(line.substring(from, i + 1));
             else if (depth == 0) return null;
         }
         return null;
+    }
+
+    @Nullable
+    private Integer colorOf(String value) {
+        if (!value.contains("var(")) return ColorValue.parseCssColor(value);
+        // Each colour in it has a square of its own
+        if (variables == null || value.startsWith("light-dark(")) return null;
+        VarText text = VarText.parse(value);
+        String filled = text == null ? null : text.substitute(variables::get);
+        return filled == null ? null : ColorValue.parseCssColor(filled.trim());
     }
 
     /**

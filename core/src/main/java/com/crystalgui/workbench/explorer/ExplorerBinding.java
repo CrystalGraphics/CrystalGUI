@@ -62,6 +62,7 @@ public final class ExplorerBinding {
                 for (FsMessages.FileChange change : changes) {
                     CgPath moved = CgPath.parse(change.path());
                     workbench.projects().invalidate(moved.parent());
+                    workbench.sheetVariables.fileChanged(moved);
                     if (!change.from().isEmpty()) {
                         workbench.projects().invalidate(CgPath.parse(change.from()).parent());
                     }

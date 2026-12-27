@@ -80,6 +80,7 @@ public final class TextFileKind {
                     created.setLanguage(model.language());
                     created.setTokenizer(model.tokenizer());
                     created.setLanguageServices(model.services());
+                    workbench.sheetVariables.follow(created, document.resource());
                     // WRITABLE ONLY IF THE RESOURCE IS. A decompiled class is read-only because its
                     // provider says so, and asking the workbench.workspace is what lets one kind serve both.
                     if (workbench.workspace.isReadOnly(document.resource())) {

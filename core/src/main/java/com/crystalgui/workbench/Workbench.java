@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.workbench.dock.WorkbenchOpener;
+import com.crystalgui.workbench.editor.SheetVariables;
 import com.crystalgui.workbench.editor.TextFileKind;
 import com.crystalgui.workbench.explorer.BuiltInNewDocuments;
 import com.crystalgui.workbench.explorer.*;
@@ -340,6 +341,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * whichever one somebody forgot. @see ProjectIndex</p>
      */
     private final ProjectIndex projectIndex;
+
+    /** What the open stylesheets' variables are. */
+    public final SheetVariables sheetVariables;
 
     /**
      * An open document's CURRENT text, or null when nothing has it open.
@@ -831,6 +835,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // live in registerCommands, which runs once per CLASS: the second workbench would never register
         // its own index and the first would answer from a file tree nobody is looking at.
         ProjectSourcesRegistry.contribute(projectIndex);
+        this.sheetVariables = new SheetVariables(this, projectIndex);
         this.projectListing = new WorkspaceTreeSource(workspace);
         // PROBLEMS AS A DECORATION. Everything for this already existed -- the weights, the
         // `.decoration-error` classes, the tree's own resolve-and-apply -- and nothing read Markers.
@@ -1252,6 +1257,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // is gone answers questions about a workspace nobody is looking at -- with the whole tree behind
         // it still reachable.
         ProjectSourcesRegistry.remove(projectIndex);
+        sheetVariables.dispose();
         // The tabs, and with them every DocumentReference they hold: a document is disposed by its LAST
         // holder, so a workbench that never closed its tabs kept every file it had ever opened.
         editors.dispose();
@@ -2141,6 +2147,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // A project file's text landed, so anything that resolved without it is stale. Drained here
         // because the read answers on the client's thread. @see #onProjectIndexFilled
         projectSources.announceProjectSourcesMoved();
+        sheetVariables.tick();
         // THE PROJECT LISTING IS ASKED FOR PER FRAME, and the latch is the SOURCE's rather than a
         // panel's -- which is what let the explorer leave, and which for a release was an intention
         // rather than a fact: nothing latched, so this line put a request on the wire every frame for

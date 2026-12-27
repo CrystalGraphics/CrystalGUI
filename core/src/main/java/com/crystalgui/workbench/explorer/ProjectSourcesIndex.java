@@ -188,6 +188,7 @@ public final class ProjectSourcesIndex {
     public void announceProjectSourcesMoved() {
         if (!workbench.projectSourcesMoved) return;
         workbench.projectSourcesMoved = false;
+        workbench.sheetVariables.projectMoved();
         // AND THE TREE, whose rows resolve against the same thing an editor does. A `.java` row shows
         // what the file DECLARES, read through `ProjectSources` -- which answers null for a file nobody
         // has read yet and schedules the read. Without this the row keeps the file-type icon until
