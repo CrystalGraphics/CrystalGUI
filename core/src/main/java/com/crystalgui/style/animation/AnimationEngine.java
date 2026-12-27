@@ -2580,9 +2580,12 @@ public final class AnimationEngine {
      * style pass.
      */
     private static <T> T snapped(Styleable element, StyleProperty<?> property, T value) {
-        boolean whole = element.getStyle().webDefaultsInside()
+        T whole = GapDecoration.wholeWidths(property, value);
+        // The same instance for every property but a line's width, so the styles are asked for those two alone
+        if (whole == value) return value;
+        boolean wanted = element.getStyle().webDefaultsInside()
                 && element.getStyle().getComputed(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
-        return whole ? GapDecoration.wholeWidths(property, value) : value;
+        return wanted ? whole : value;
     }
 
     private <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {

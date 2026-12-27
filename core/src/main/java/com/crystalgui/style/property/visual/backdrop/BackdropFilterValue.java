@@ -18,6 +18,7 @@ import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.visual.image.ImageValue;
 
 /**
@@ -46,7 +47,7 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * which captures nothing.</p>
  *
  * <p>{@code drop-shadow()} and {@code url()} are CSS a pane cannot draw: they are read, so the rest of the list applies,
- * and draw nothing.</p>
+ * and draw nothing. A {@code drop-shadow()} stays in the list, so it blends and is written back.</p>
  *
  * <p>A {@code material()}, with arguments, may stand anywhere in the list, any number of times: its
  * {@code _MainTex} is the backdrop as the functions before it made it, and what follows works on its output. The pane
@@ -107,6 +108,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             if (name.equals("drop-shadow") || name.equals("url")) {
                 if (name.equals("url") ? CssParsingUtil.splitTopLevelSpaces(argument).size() != 1
                         : FilterList.parse(function) == null || spread(argument)) return null;
+                if (name.equals("drop-shadow")) steps.addAll(FilterList.parse(function).toCg(0xFF000000).steps());
                 any = true;
                 continue;
             }
@@ -215,6 +217,12 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             if (x == null) x = neutral(y);
             if (y == null) y = neutral(x);
             if (x.function() != y.function()) return t < 0.5f ? from : to;
+            if (x.function() == CgFilter.Fn.DROP_SHADOW) {
+                float[] p = x.args(), q = y.args();
+                steps.add(shadow(lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t), lerp(p[3], q[3], t),
+                        CgColor.lerpArgbPremultiplied(x.color(), y.color(), t)));
+                continue;
+            }
             steps.add(step(x.function(), x.value() + (y.value() - x.value()) * t,
                     CgColor.lerpArgbPremultiplied(x.color(), y.color(), t)));
         }
@@ -267,6 +275,11 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             CgFilter.Step x = under.get(i), y = over.get(i);
             if (x.function() != y.function() || isMaterial(x) || x.function() == CgFilter.Fn.TINT) return null;
             // Past its range until the blend has taken it, as CSS clamps only what comes out
+            if (x.function() == CgFilter.Fn.DROP_SHADOW) {
+                float[] p = x.args(), q = y.args();
+                out.add(shadow(p[0] + q[0], p[1] + q[1], p[2] + q[2], p[3] + q[3], summed(x.color(), y.color())));
+                continue;
+            }
             out.add(unheld(x.function(), x.value() + y.value() - neutral(x).value(), y.color()));
         }
         return out;
@@ -329,6 +342,44 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         return filter.steps().get(0);
     }
 
+    /** Two colours added as CSS accumulates them: premultiplied, and held to their range. */
+    private static int summed(int a, int b) {
+        int alpha = Math.min(255, (a >>> 24) + (b >>> 24));
+        if (alpha == 0) return 0;
+        int argb = alpha << 24;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            float sum = (a >> shift & 0xFF) * (a >>> 24) + (b >> shift & 0xFF) * (b >>> 24);
+            argb |= Math.min(255, Math.round(sum / alpha)) << shift;
+        }
+        return argb;
+    }
+
+    /**
+     * A {@code drop-shadow()} that names no colour is {@code currentcolor}: written in, so the cascade resolves it for
+     * each element.
+     */
+    public static StyleValue<CgBackdropFilter> declared(String raw) {
+        if (!raw.toLowerCase(Locale.ROOT).contains("drop-shadow(")) return new BackdropFilterValue(raw);
+        List<String> functions = new ArrayList<>(CssParsingUtil.splitTopLevelSpaces(raw.trim()));
+        for (int i = 0; i < functions.size(); i++) {
+            String function = functions.get(i);
+            if (!function.regionMatches(true, 0, "drop-shadow(", 0, 12)) continue;
+            FilterList one = FilterList.parse(function);
+            if (one != null && one.get(0).shadow().color().isCurrentColor()
+                    && !function.toLowerCase(Locale.ROOT).contains("currentcolor")) {
+                functions.set(i, "drop-shadow(currentcolor " + function.substring(12));
+            }
+        }
+        String named = String.join(" ", functions);
+        return CurrentColorValue.names(named)
+                ? new CurrentColorValue<>(named, css -> new BackdropFilterValue(css).compute())
+                : new BackdropFilterValue(raw);
+    }
+
+    private static CgFilter.Step shadow(float x, float y, float sigmaX, float sigmaY, int color) {
+        return CgFilter.dropShadow(x, y, Math.max(0f, sigmaX), Math.max(0f, sigmaY), color).steps().get(0);
+    }
+
     private static float fraction(float value) {
         return Math.max(0f, Math.min(1f, value));
     }
@@ -339,6 +390,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             case BRIGHTNESS, CONTRAST, OPACITY, SATURATE -> step(like.function(), 1f, 0);
             case TINT -> step(CgFilter.Fn.TINT, 0f, like.color() & 0x00FFFFFF);
             case LUMINOSITY -> step(CgFilter.Fn.LUMINOSITY, 0f, like.color());
+            case DROP_SHADOW -> shadow(0f, 0f, 0f, 0f, 0);
             default -> step(like.function(), 0f, 0);
         };
     }
@@ -366,6 +418,8 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 case HUE_ROTATE -> out.add("hue-rotate(" + trim(v) + "deg)");
                 case TINT -> out.add("tint(" + CgColor.toHex(step.color()) + ")");
                 case LUMINOSITY -> out.add("luminosity(" + trim(v) + ")");
+                case DROP_SHADOW -> out.add("drop-shadow(" + trim(v) + "px " + trim(step.args()[1]) + "px "
+                        + trim(step.args()[2]) + "px " + CgColor.toHex(step.color()) + ")");
                 case MATERIAL, MIX -> out.add(MaterialArguments.nearer(image(step), 0f).css());
                 default -> throw new IllegalArgumentException("backdrop-filter has no spelling for " + step.function());
             }

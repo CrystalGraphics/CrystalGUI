@@ -54,6 +54,7 @@ public class StyleValueRoundTripTest {
         // How a colour was written decides how it blends
         assertReadsBack(StylePropertyRegistry.OUTLINE_COLOR, "oklab(0.6 0.1 0)");
         assertReadsBack(StylePropertyRegistry.BOX_SHADOW, "color(srgb 1 1 1 / 0.5) 1px 2px");
+        assertReadsBack(StylePropertyRegistry.BACKDROP_FILTER, "blur(2px) drop-shadow(1px 2px 3px #00ff00)");
         assertReadsBack(StylePropertyRegistry.CLIP_PATH, ClipPath.CLIPS + "rect(auto 10px 20px auto)");
     }
 

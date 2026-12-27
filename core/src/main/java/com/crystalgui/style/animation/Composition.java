@@ -232,7 +232,6 @@ final class Composition {
                 under.yFactor() + over.yFactor(), under.yOffset() + over.yOffset());
     }
 
-    /** Whether no edge is {@code auto}, which is a percentage here and has nothing to add. */
     /** Whether every edge of it that is not {@code auto} is in pixels. */
     private static boolean inPixels(ClipPath rect) {
         return (!rect.top().percent || (rect.autos() & 1) != 0) && (!rect.right().percent || (rect.autos() & 2) != 0)

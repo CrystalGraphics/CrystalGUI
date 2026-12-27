@@ -72,9 +72,6 @@ css/css-values/animations/calc-interpolation.html
   animate left from [0px] to [calc(infinity * 1px)] at 0.75 is [33554400px]
   animation left from [0px] to [calc(infinity * 1px)] at 1.25 is [33554400px]
   animate left from [0px] to [calc(infinity * 1px)] at 1.25 is [33554400px]
-css/filter-effects/animation/backdrop-filter-interpolation-003.html
-  animation backdrop-filter from [none] to [drop-shadow(20px 10px green)] at -1.0 is [drop-shadow(-20px -10px transparent)]
-  animate backdrop-filter from [none] to [drop-shadow(20px 10px green)] at -1.0 is [drop-shadow(-20px -10px transparent)]
 css/motion/animation/offset-path-interpolation-008.html
   transition offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   transition-all offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
