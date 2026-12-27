@@ -431,8 +431,11 @@ public class TaffyBridge {
     }
 
     public void setGridTemplateAreas(GridTemplateAreas value) {
-        if (!Objects.equals(style.gridTemplateAreas, value.areas())) {
+        if (!Objects.equals(style.gridTemplateAreas, value.areas()) || style.gridTemplateAreaRows != value.rows()
+            || style.gridTemplateAreaColumns != value.columns()) {
             style.gridTemplateAreas = value.areas();
+            style.gridTemplateAreaRows = value.rows();
+            style.gridTemplateAreaColumns = value.columns();
             styleList.markTaffyStyleDirty();
         }
     }
