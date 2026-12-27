@@ -65,7 +65,7 @@ public final class PicturePreview implements DocumentEditor {
         grid = button(PictureCommands.GRID, ActionIcons.PIXEL_GRID);
         toolbar.append(squares, grid,
                 rule(), button(PictureCommands.ZOOM_IN, ActionIcons.ZOOM_IN), button(PictureCommands.ZOOM_OUT, ActionIcons.ZOOM_OUT),
-                button(PictureCommands.ACTUAL_SIZE, ActionIcons.ACTUAL_SIZE), button(PictureCommands.RESET_VIEW, ActionIcons.FIT));
+                button(PictureCommands.ACTUAL_SIZE, ActionIcons.ACTUAL_SIZE), button(PictureCommands.FIT, ActionIcons.FIT));
         playing.addClass("picture-playing");
         playing.append(rule(), button(PictureCommands.PREVIOUS_FRAME, ActionIcons.BACK),
                 button(PictureCommands.PLAY, ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause"),

@@ -150,7 +150,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         PreviewSplit split = open();
         PictureCanvas canvas = canvas(split);
         assertEquals("a small picture starts about 128 pixels", 2f, canvas.getZoom(), 0f);
-        assertTrue(canvas.isReset());
+        assertFalse(canvas.isFitted());
 
         canvas.zoomIn();
         canvas.panBy(40f, 0f);
@@ -163,9 +163,16 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
         CgStateMap<Object> kept = new CgStateMap<>(CgPlainOps.INSTANCE);
         split.writeViewState(kept);
-        Commands.process().run(PictureCommands.RESET_VIEW, CommandContext.of(canvas));
-        assertTrue(canvas.isReset());
-        assertEquals("(128 / 32 + 128 / 16) / 2", 6f, canvas.getZoom(), 0f);
+        Commands.process().run(PictureCommands.FIT, CommandContext.of(canvas));
+        assertTrue(canvas.isFitted());
+        assertEquals("it fills the canvas but for a margin", Math.min((canvas.box().width() - 16f) / 32f,
+                (canvas.box().height() - 16f) / 16f), canvas.getZoom(), 0.01f);
+        split.choose(PreviewLayout.PREVIEW);
+        frames(3);
+        assertEquals("and follows its size", Math.min((canvas.box().width() - 16f) / 32f,
+                (canvas.box().height() - 16f) / 16f), canvas.getZoom(), 0.01f);
+        split.choose(PreviewLayout.BOTH);
+        frames(3);
         split.readViewState(kept);
         frames(2);
         assertEquals(zoom, canvas.getZoom(), 1e-4f);

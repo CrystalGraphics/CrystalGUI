@@ -22,7 +22,7 @@ public final class PictureCommands {
 
     public static final MenuId MENU = MenuId.of("workbench/picture/context");
 
-    public static final String RESET_VIEW = "picture.resetView";
+    public static final String FIT = "picture.fit";
     public static final String ACTUAL_SIZE = "picture.actualSize";
     public static final String ZOOM_IN = "picture.zoomIn";
     public static final String ZOOM_OUT = "picture.zoomOut";
@@ -42,7 +42,7 @@ public final class PictureCommands {
     }
 
     static void bindKeys(Keymap keymap) {
-        keymap.bind("0", RESET_VIEW);
+        keymap.bind("0", FIT);
         keymap.bind("1", ACTUAL_SIZE);
         keymap.bind("=", ZOOM_IN);
         keymap.bind("-", ZOOM_OUT);
@@ -53,10 +53,11 @@ public final class PictureCommands {
     }
 
     private static void declare(Commands registry) {
-        registry.register(on(RESET_VIEW, "Reset View", PictureCanvas::resetView).icon(ActionIcons.FIT).menu(MENU, "1_view", 0));
-        registry.register(on(ACTUAL_SIZE, "Actual Size", PictureCanvas::actualSize).icon(ActionIcons.ACTUAL_SIZE).menu(MENU, "1_view", 10));
-        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 20));
-        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 30));
+        registry.register(on(ACTUAL_SIZE, "Actual Size", PictureCanvas::actualSize).icon(ActionIcons.ACTUAL_SIZE).menu(MENU, "1_view", 20));
+        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
+        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
+        registry.register(on(FIT, "Fit Zoom to Window", PictureCanvas::fit).icon(ActionIcons.FIT)
+                .enabledWhen(when(canvas -> !canvas.isFitted())).menu(MENU, "1_view", 30));
         registry.register(on(TRANSPARENCY, "Transparency Squares", canvas -> canvas.setTransparencyShown(!canvas.isTransparencyShown()))
                 .icon(ActionIcons.TRANSPARENCY).toggledWhen(when(PictureCanvas::isTransparencyShown)).menu(MENU, "2_show", 0));
         registry.register(on(GRID, "Pixel Grid", canvas -> canvas.setGridShown(!canvas.isGridShown()))
