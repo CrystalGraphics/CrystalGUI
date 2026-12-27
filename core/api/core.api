@@ -21712,6 +21712,7 @@ com/crystalgui/widget/config/ConfiguratorPanel
   method public row (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/widget/config/ConfigControl;)Lcom/crystalgui/widget/config/Configurator;
   method public scrollExtent (Z)F
   method public setValue (Ljava/lang/String;Ljava/lang/Object;)V
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/config/PanelForm
   access public,final
   extends java/lang/Object
