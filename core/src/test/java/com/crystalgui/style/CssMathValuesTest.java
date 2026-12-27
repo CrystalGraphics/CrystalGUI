@@ -46,7 +46,8 @@ public class CssMathValuesTest extends UiDocumentTestBase {
                 + " width: calc(2 * 3ch); font-size: 10px; height: round(up, 11px, 5px); }");
         assertEquals(0.5f, inner.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
         assertEquals(3f, inner.computedStyle().get(StylePropertyRegistry.LETTER_SPACING), 0.001f);
-        assertEquals(30f, inner.box().width(), 0.5f);
+        // `ch` in math is the font's own, 0.6em in the UI face, as outside it
+        assertEquals(36f, inner.box().width(), 0.5f);
         assertEquals(15f, inner.box().height(), 0.5f);
     }
 
