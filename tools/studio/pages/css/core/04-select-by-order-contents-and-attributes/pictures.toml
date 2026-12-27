@@ -31,36 +31,41 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
 '''
 panel = [
     { label = ".opt:not(:last-child)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "menu", children = [{ class = "opt", children = [{ kind = "text", text = "Resume" }] }, { class = "opt", children = [{ kind = "text", text = "Friends" }] }, { class = "opt", children = [{ kind = "text", text = "Settings" }] }, { class = "opt", children = [{ kind = "text", text = "Quit" }] }] }] }] }, rules = '''
-.menu { width: 190px; padding: 4px 18px; border-radius: 16px; background: #1d2431; }
-.opt { padding: 10px 0; align-items: center; }
+.menu { box-sizing: border-box; width: 190px; padding: 4px 18px; border-radius: 16px; background: #1d2431; }
+.opt { display: flex; flex-direction: column; padding: 10px 0; align-items: center; }
 .opt text { font-size: 21px; }
 .opt:not(:last-child) { border-bottom: 2px solid #56657f; }
 ''' },
     { label = ".step:has(~ .now)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "Tame a wolf" }, { class = "steps", children = [{ class = "step", children = [{ kind = "text", text = "1" }] }, { class = "step", children = [{ kind = "text", text = "2" }] }, { class = "step now", children = [{ kind = "text", text = "3" }] }, { class = "step", children = [{ kind = "text", text = "4" }] }, { class = "step", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = '''
-.col { align-items: center; gap: 18px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .cap { font-size: 22px; font-weight: bold; }
-.steps { flex-direction: row; gap: 8px; }
-.step { width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 21px; background: #1d2431; }
+.steps { display: flex; flex-direction: row; gap: 8px; }
+.step { display: flex; flex-direction: column;
+    width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 21px; background: #1d2431; }
 .step text { font-size: 19px; font-weight: bold; }
 .step.now { border: 3px solid #ffd257; }
 .step:has(~ .now) { background: #3f8f5f; }
 ''' },
     { label = ".level:not(.open)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "level open", children = [{ kind = "text", text = "🌲" }] }, { class = "level open", children = [{ kind = "text", text = "🌵" }] }, { class = "level open", children = [{ kind = "text", text = "🌊" }] }, { class = "level", children = [{ kind = "text", text = "🌋" }] }, { class = "level", children = [{ kind = "text", text = "🏰" }] }, { class = "level", children = [{ kind = "text", text = "👑" }] }] }] }] }, rules = '''
-.grid { width: 210px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
-.level { width: 62px; height: 62px; align-items: center; justify-content: center; border-radius: 14px; background: #3f6f8f; }
+.grid { display: flex; width: 210px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.level { display: flex; flex-direction: column;
+    width: 62px; height: 62px; align-items: center; justify-content: center; border-radius: 14px; background: #3f6f8f; }
 .level text { font-size: 34px; }
 .level:not(.open) { background: #1d2431; opacity: 0.4; }
 ''' },
     { label = ".spell[element=\"fire\"]", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spell", attrs = { element = "ice" }, children = [{ kind = "text", text = "❄️" }, { kind = "text", text = "Frost ring" }] }, { class = "spell", attrs = { element = "fire" }, children = [{ kind = "text", text = "🔥" }, { kind = "text", text = "Fireball" }] }, { class = "spell", attrs = { element = "ice" }, children = [{ kind = "text", text = "🧊" }, { kind = "text", text = "Ice wall" }] }] }] }] }, rules = '''
-.col { width: 210px; gap: 10px; }
-.spell { padding: 8px 14px; flex-direction: row; align-items: center; gap: 12px; border-radius: 14px; background: #1d2431; }
+.col { box-sizing: border-box; display: flex; flex-direction: column; width: 210px; gap: 10px; }
+.spell { display: flex;
+    padding: 8px 14px; flex-direction: row; align-items: center; gap: 12px; border-radius: 14px; background: #1d2431; }
 .spell text { font-size: 20px; }
 .spell[element="fire"] { background: linear-gradient(to right, #b03a1e, #e08a2b); }
 ''' },

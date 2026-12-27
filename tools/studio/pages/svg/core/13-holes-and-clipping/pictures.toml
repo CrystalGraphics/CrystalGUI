@@ -30,7 +30,7 @@ clip = { seconds = 6.4, fps = 30, start = [["point", "window", 350, 360]], later
 name = "uses"
 allows = "reaches past its window's content"
 app = ""
-css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .n { background: #2f3f6b; }"
+css = ".uses { display: flex; box-sizing: border-box; width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .n { background: #2f3f6b; }"
 stage = { class = "uses", children = [{ class = "cell", children = [{ svg = """
 <svg class="g" viewBox="0 0 270 190"><defs><clipPath id="rc"><circle cx="60" cy="60" r="58"/></clipPath></defs><g transform="translate(16 20) scale(0.367)"><g clip-path="url(#rc)">
   <rect width="120" height="120" fill="#c98a2e"/>

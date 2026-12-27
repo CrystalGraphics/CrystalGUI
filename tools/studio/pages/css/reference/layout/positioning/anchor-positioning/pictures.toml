@@ -11,14 +11,18 @@ narrow = true
 window = [20, 20, 290, 262]
 css = """
 .stage { width: 100%; height: 100%; }
-.field { width: 100%; height: 100%; position: relative; background: #475569; }
+.field { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; background: #475569; }
 text { color: #f8fafc; font-size: 17px; white-space: nowrap; }
-.who { position: absolute; left: 100px; top: 84px; width: 90px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; background: #8c6a2f; anchor-name: --it; }
-.f { position: absolute; position-anchor: --it; padding: 5px 8px; border-radius: 8px; background: #ffd257; }
+.who { display: flex; flex-direction: column;
+    position: absolute; left: 100px; top: 84px; width: 90px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; background: #8c6a2f; anchor-name: --it; }
+.f { box-sizing: border-box;
+    position: absolute; position-anchor: --it; padding: 5px 8px; border-radius: 8px; background: #ffd257; }
 .f text { color: #1b140e; font-weight: bold; font-size: 15px; }
 .name { position-area: top left; margin: 0 4px 4px 0; background: #7be08a; }
 .hint { position-area: top; margin-bottom: 7px; }
-.badge { position-area: top right; margin: 0 0 -10px -12px; min-width: 28px; align-items: center; border-radius: 14px; background: #e05252; }
+.badge {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    position-area: top right; margin: 0 0 -10px -12px; min-width: 28px; align-items: center; border-radius: 14px; background: #e05252; }
 .badge text { color: #ffffff; }
 .off { position-area: left; margin-right: 6px; background: #2f3a4a; }
 .off text { color: #cbd5e1; }
@@ -26,7 +30,9 @@ text { color: #f8fafc; font-size: 17px; white-space: nowrap; }
 .lock text { color: #ff9a9a; }
 .stat { position-area: right; margin-left: 5px; padding: 5px 6px; background: #7cc4ff; }
 .typing { position-area: bottom left; margin: 4px -40px 0 0; background: #e8edf5; }
-.menu { position-area: bottom; margin-top: 5px; flex-direction: column; align-items: center; gap: 3px; min-width: 90px; background: #2f3a4a; }
+.menu {
+    box-sizing: border-box; display: flex;
+    position-area: bottom; margin-top: 5px; flex-direction: column; align-items: center; gap: 3px; min-width: 90px; background: #2f3a4a; }
 .menu text { color: #f8fafc; font-weight: normal; }
 .sale { position-area: bottom right; margin: -10px 0 0 -18px; background: #c084fc; }
 """
@@ -54,9 +60,10 @@ window = [20, 20, 360, 260]
 stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "hint", children = [{ kind = "text", text = "Open the map" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; }
-.field { width: 100%; height: 100%; position: relative; background: #475569; }
+.field { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; background: #475569; }
 text { color: #f8fafc; font-size: 22px; }
-.who { position: absolute; left: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
+.who { display: flex; flex-direction: column;
+    position: absolute; left: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
 .hint { position: absolute; position-anchor: --map; position-area: top; margin-bottom: 8px; padding: 6px 12px; border-radius: 10px; background: #ffd257; }
 .hint text { color: #1b140e; font-weight: bold; }
 """
@@ -78,9 +85,10 @@ window = [20, 20, 360, 300]
 stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "hint", children = [{ kind = "text", text = "Open the map" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; }
-.field { width: 100%; height: 100%; position: relative; background: #475569; }
+.field { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; background: #475569; }
 text { color: #f8fafc; font-size: 22px; }
-.who { position: absolute; left: 110px; top: 164px; width: 110px; height: 46px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
+.who { display: flex; flex-direction: column;
+    position: absolute; left: 110px; top: 164px; width: 110px; height: 46px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
 .hint { position: absolute; position-anchor: --map; position-area: bottom; margin-top: 6px; padding: 5px 12px; border-radius: 10px; background: #ffd257; position-try-fallbacks: flip-block; }
 .hint text { color: #1b140e; font-weight: bold; }
 """
@@ -101,11 +109,15 @@ name = "anchor-name"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "btn map", children = [{ kind = "text", text = "Map" }] }, { class = "btn shop", children = [{ kind = "text", text = "Shop" }] }, { class = "tag", children = [{ kind = "text", text = "New!" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { flex-direction: column;
+    display: flex; width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 22px; }
-.field { width: 330px; height: 180px; position: relative; }
-.btn { position: absolute; top: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
+.field { display: flex; flex-direction: column; width: 330px; height: 180px; position: relative; }
+.btn {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    position: absolute; top: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
 .map { left: 30px; }
 .shop { left: 190px; }
 .tag { position: absolute; position-anchor: --map; position-area: top; margin-bottom: 8px; padding: 6px 14px; border-radius: 10px; background: #ffd257; }
@@ -119,7 +131,7 @@ cursor = false
 panel = [
     { label = "anchor-name: --map on Map", first = ".map { anchor-name: --map; }" },
     { label = "anchor-name: --map on Shop", first = ".shop { anchor-name: --map; }" },
-    { label = "--map on both, outlined", rules = ".map, .shop { anchor-name: --map; border: 3px solid #ffd257; }" },
+    { label = "--map on both, outlined", rules = ".map, .shop { box-sizing: border-box; anchor-name: --map; border: 3px solid #ffd257; }" },
 ]
 
 [[picture]]
@@ -127,11 +139,15 @@ name = "position-anchor"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "btn map", children = [{ kind = "text", text = "Map" }] }, { class = "btn shop", children = [{ kind = "text", text = "Shop" }] }, { class = "tag", children = [{ kind = "text", text = "New!" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { flex-direction: column;
+    display: flex; width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 22px; }
-.field { width: 330px; height: 180px; position: relative; }
-.btn { position: absolute; top: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
+.field { display: flex; flex-direction: column; width: 330px; height: 180px; position: relative; }
+.btn {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    position: absolute; top: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
 .map { left: 30px; anchor-name: --map; }
 .shop { left: 190px; anchor-name: --shop; }
 .tag { position: absolute; position-area: top; margin-bottom: 8px; padding: 6px 14px; border-radius: 10px; background: #ffd257; }
@@ -151,12 +167,16 @@ name = "visibility"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ kind = "scrollerview", class = "list", children = [{ class = "row", children = [{ kind = "text", text = "Rex" }] }, { class = "row map", children = [{ kind = "text", text = "Map" }] }, { class = "row", children = [{ kind = "text", text = "Luna" }] }, { class = "row", children = [{ kind = "text", text = "Fang" }] }, { class = "row", children = [{ kind = "text", text = "Moss" }] }, { class = "row", children = [{ kind = "text", text = "Ash" }] }, { class = "row", children = [{ kind = "text", text = "Birch" }] }] }, { class = "hint", children = [{ kind = "text", text = "New!" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 270px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { flex-direction: column;
+    display: flex; width: 352px; height: 270px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 20px; }
-.field { width: 330px; height: 250px; position: relative; justify-content: center; }
-.list { width: 150px; height: 150px; gap: 6px; }
-.row { height: 34px; flex-shrink: 0; padding: 0 12px; justify-content: center; background: #2b3442; }
+.field { display: flex; flex-direction: column;
+    width: 330px; height: 250px; position: relative; justify-content: center; }
+.list { display: flex; flex-direction: column; width: 150px; height: 150px; gap: 6px; }
+.row { display: flex; flex-direction: column; box-sizing: border-box;
+    height: 34px; flex-shrink: 0; padding: 0 12px; justify-content: center; background: #2b3442; }
 .map { background: #8c6a2f; anchor-name: --map; }
 .hint { position: absolute; position-anchor: --map; position-area: right; margin-left: 8px; padding: 4px 12px; border-radius: 10px; background: #ffd257; }
 .hint text { color: #1b140e; font-weight: bold; }
@@ -175,11 +195,16 @@ name = "anchor-scope"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "card", children = [{ class = "claim", children = [{ kind = "text", text = "Claim" }] }, { class = "hint", children = [{ kind = "text", text = "Ready!" }] }] }, { class = "card", children = [{ class = "claim", children = [{ kind = "text", text = "Claim" }] }, { class = "hint", children = [{ kind = "text", text = "Ready!" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; flex-direction: row; gap: 16px; align-items: flex-end; justify-content: center; padding-bottom: 20px; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { display: flex; box-sizing: border-box;
+    width: 352px; height: 200px; flex-direction: row; gap: 16px; align-items: flex-end; justify-content: center; padding-bottom: 20px; background: #475569; }
 text { color: #f8fafc; font-size: 20px; }
-.card { width: 150px; height: 120px; align-items: center; justify-content: flex-end; padding-bottom: 12px; background: #2b3442; border-radius: 10px; }
-.claim { width: 100px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: #8c6a2f; anchor-name: --claim; }
+.card {
+    position: relative; display: flex; flex-direction: column; box-sizing: border-box;
+    width: 150px; height: 120px; align-items: center; justify-content: flex-end; padding-bottom: 12px; background: #2b3442; border-radius: 10px; }
+.claim { display: flex; flex-direction: column;
+    width: 100px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: #8c6a2f; anchor-name: --claim; }
 .hint { position: absolute; position-anchor: --claim; position-area: top; margin-bottom: 6px; padding: 4px 10px; border-radius: 8px; background: #ffd257; }
 .hint text { color: #1b140e; font-weight: bold; }
 """
@@ -197,17 +222,21 @@ panel = [{ css = "anchor-scope: none;" }, { css = "anchor-scope: --claim;" }]
 name = "anchor-function"
 window = [20, 20, 820, 520]
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.field { width: 330px; height: 180px; position: relative; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { flex-direction: column;
+    display: flex; width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.field { display: flex; flex-direction: column; width: 330px; height: 180px; position: relative; }
 text { color: #f8fafc; font-size: 20px; white-space: nowrap; }
 
-.tool { position: absolute; top: 60px; width: 84px; height: 60px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
+.tool { display: flex; flex-direction: column;
+    position: absolute; top: 60px; width: 84px; height: 60px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
 .wood { left: 14px; anchor-name: --wood; }
 .iron { right: 14px; anchor-name: --iron; }
 .link { position: absolute; left: anchor(--wood right); right: anchor(--iron left); top: anchor(--wood center); height: 6px; margin-top: -3px; background: #ffd257; }
 
-.row { position: absolute; left: 60px; width: 210px; height: 34px; align-items: center; justify-content: center; border-radius: 8px; background: #334155; }
+.row { display: flex; flex-direction: column;
+    position: absolute; left: 60px; width: 210px; height: 34px; align-items: center; justify-content: center; border-radius: 8px; background: #334155; }
 .rex { top: 6px; }
 .luna { top: 50px; anchor-name: --first; }
 .fang { top: 92px; }
@@ -216,11 +245,14 @@ text { color: #f8fafc; font-size: 20px; white-space: nowrap; }
 
 .bar { position: absolute; left: 20px; right: 20px; top: 110px; height: 26px; border-radius: 13px; background: #334155; overflow: hidden; anchor-name: --bar; }
 .fill { width: 70%; height: 100%; background: #7be08a; }
-.goal { position: absolute; left: anchor(--bar 70%); bottom: anchor(--bar top); width: 120px; margin-left: -60px; margin-bottom: 8px; padding: 6px 0; align-items: center; border-radius: 10px; background: #ffd257; }
+.goal { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: anchor(--bar 70%); bottom: anchor(--bar top); width: 120px; margin-left: -60px; margin-bottom: 8px; padding: 6px 0; align-items: center; border-radius: 10px; background: #ffd257; }
 .goal text { color: #1b140e; font-weight: bold; }
 
-.sort { position: absolute; left: 60px; top: 8px; width: 210px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --sort; }
-.list { position: absolute; left: anchor(--sort left); right: anchor(--sort right); top: anchor(--sort bottom); bottom: 0; margin-top: 8px; padding: 10px; gap: 6px; align-items: center; border: 3px solid #ffd257; border-radius: 12px; background: #1e293b; }
+.sort { display: flex; flex-direction: column;
+    position: absolute; left: 60px; top: 8px; width: 210px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --sort; }
+.list { display: flex; flex-direction: column;
+    position: absolute; left: anchor(--sort left); right: anchor(--sort right); top: anchor(--sort bottom); bottom: 0; margin-top: 8px; padding: 10px; gap: 6px; align-items: center; border: 3px solid #ffd257; border-radius: 12px; background: #1e293b; }
 """
 crop = ".mat"
 around = 0
@@ -240,12 +272,18 @@ name = "anchor-size-function"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "sort", children = [{ kind = "text", text = "Sort by" }] }, { class = "menu", children = [{ kind = "text", text = "Name" }, { kind = "text", text = "Price" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.field { width: 330px; height: 180px; position: relative; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { flex-direction: column;
+    display: flex; width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.field { display: flex; flex-direction: column; width: 330px; height: 180px; position: relative; }
 text { color: #f8fafc; font-size: 20px; white-space: nowrap; }
-.sort { position: absolute; left: 60px; top: 10px; width: 210px; height: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --sort; }
-.menu { position: absolute; position-anchor: --sort; position-area: bottom; margin-top: 8px; padding: 10px; gap: 6px; align-items: center; border: 3px solid #ffd257; border-radius: 12px; background: #1e293b; }
+.sort { display: flex; flex-direction: column;
+    position: absolute; left: 60px; top: 10px; width: 210px; height: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --sort; }
+.menu {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    position: absolute; position-anchor: --sort; position-area: bottom; margin-top: 8px; padding: 10px; gap: 6px; align-items: center; border: 3px solid #ffd257; border-radius: 12px; background: #1e293b; }
 """
 on = ".menu"
 crop = ".mat"

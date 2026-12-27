@@ -18,8 +18,11 @@ scale = 3
 name = "tooltip"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "anchor", children = [{ kind = "button", text = "Map" }, { kind = "tooltip", text = "Open the map" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 130px; align-items: center; padding-top: 28px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex; box-sizing: border-box;
+    width: 300px; height: 130px; align-items: center; padding-top: 28px; background: #22262d; }
 .anchor { margin-right: 36px; }
 .anchor button { padding: 6px 28px; }
 """
@@ -43,14 +46,17 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     ] },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 420px; align-items: center; padding: 22px; gap: 18px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex; box-sizing: border-box;
+    width: 420px; align-items: center; padding: 22px; gap: 18px; background: #22262d; }
 tooltip { padding: 12px 16px; }
 tooltip::part(heading) { outline: 2px solid #6fd08c; outline-offset: 3px; }
 tooltip::part(label) { outline: 2px solid #ff8a8a; outline-offset: 0px; font-size: 20px; }
 tooltip::part(shortcut) { outline: 2px solid #ffd36b; outline-offset: 0px; font-size: 20px; }
 tooltip::part(description) { outline: 2px solid #7cc4ff; outline-offset: 0px; font-size: 20px; margin-top: 10px; }
-.legend { flex-direction: row; gap: 16px; }
+.legend { display: flex; flex-direction: row; gap: 16px; }
 .legend text { font-size: 16px; }
 .k-heading { color: #6fd08c; }
 .k-label { color: #ff8a8a; }
@@ -65,8 +71,11 @@ on = ".scene"
 name = "tooltip-delay"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "anchor", children = [{ kind = "button", text = "Map" }, { kind = "tooltip", text = "Open the map" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 110px; align-items: center; padding-top: 22px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex; box-sizing: border-box;
+    width: 220px; height: 110px; align-items: center; padding-top: 22px; background: #22262d; }
 .anchor { margin-right: 36px; }
 .anchor button { padding: 6px 28px; }
 """
@@ -94,9 +103,11 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { class = "cell", children = [{ kind = "tooltip", class = "studio-tooltip-shown gilded", text = "Open the map" }] },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 630px; flex-direction: row; flex-wrap: wrap; background: #22262d; }
-.cell { width: 210px; height: 100px; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; width: 630px; flex-direction: row; flex-wrap: wrap; background: #22262d; }
+.cell { display: flex; flex-direction: column;
+    width: 210px; height: 100px; align-items: center; justify-content: center; }
 tooltip::part(label) { font-size: 20px; }
 tooltip.minecraft { background: #100010f0; outline: none; border-radius: 0px; padding: 0px 4px; border: 2px solid #5000ff50; border-image: linear-gradient(#5000ff50, #28007f50) 2; box-shadow: 0 -2px 0 #100010f0, 0 2px 0 #100010f0, -2px 0 0 #100010f0, 2px 0 0 #100010f0; }
 tooltip.minecraft::part(label) { font-family: "Minecraft"; font-size: 20px; color: #ffffff; text-shadow: 2px 2px 0 #3f3f3f; }
@@ -118,10 +129,14 @@ columns = 3
 on = ".tip"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "anchor", children = [{ kind = "text", text = "Map" }] }, { class = "tip", children = [{ kind = "text", text = "tip" }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 150px; background: #22262d; }
-.anchor { position: absolute; left: 88px; top: 60px; width: 60px; height: 30px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; font-size: 13px; anchor-name: --b; }
-.tip { position: absolute; width: 44px; height: 24px; align-items: center; justify-content: center; background: #e2b34a; color: #2b2118; font-size: 12px; position-anchor: --b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { position: relative; display: flex; flex-direction: column; width: 236px; height: 150px; background: #22262d; }
+.anchor { display: flex; flex-direction: column;
+    position: absolute; left: 88px; top: 60px; width: 60px; height: 30px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; font-size: 13px; anchor-name: --b; }
+.tip {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    position: absolute; width: 44px; height: 24px; align-items: center; justify-content: center; background: #e2b34a; color: #2b2118; font-size: 12px; position-anchor: --b; }
 '''
 panel = [
     { css = "position-area: top left;" },
@@ -143,10 +158,14 @@ columns = 2
 on = ".tip"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "anchor", children = [{ kind = "text", text = "Map" }] }, { class = "tip", children = [{ kind = "text", text = "tip" }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 150px; background: #22262d; }
-.anchor { position: absolute; left: 88px; top: 60px; width: 60px; height: 30px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; font-size: 13px; anchor-name: --b; }
-.tip { position: absolute; width: 44px; height: 24px; align-items: center; justify-content: center; background: #e2b34a; color: #2b2118; font-size: 12px; position-anchor: --b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { position: relative; display: flex; flex-direction: column; width: 236px; height: 150px; background: #22262d; }
+.anchor { display: flex; flex-direction: column;
+    position: absolute; left: 88px; top: 60px; width: 60px; height: 30px; align-items: center; justify-content: center; background: #5c4526; color: #f4e9d8; font-size: 13px; anchor-name: --b; }
+.tip {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    position: absolute; width: 44px; height: 24px; align-items: center; justify-content: center; background: #e2b34a; color: #2b2118; font-size: 12px; position-anchor: --b; }
 '''
 panel = [
     { css = "position-area: bottom span-right;" },

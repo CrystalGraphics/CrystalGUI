@@ -10,8 +10,10 @@ examples = []
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "card"
 on = ".card"
@@ -21,6 +23,9 @@ crop = ".scene"
 [setups]
 round-jewels = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 180px;
     height: 110px;
     background: #5c4526;
@@ -32,6 +37,9 @@ round-jewels = """
 """
 round-jewels-fill = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 180px;
     height: 110px;
     background: #5c4526;
@@ -43,6 +51,9 @@ round-jewels-fill = """
 """
 round-gradient = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 180px;
     height: 110px;
     background: #5c4526;
@@ -54,6 +65,9 @@ round-gradient = """
 """
 round-energy = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 180px;
     height: 110px;
     background: #5c4526;
@@ -65,6 +79,9 @@ round-energy = """
 """
 round-nyan = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 180px;
     height: 110px;
     background: #5c4526;
@@ -77,6 +94,9 @@ round-nyan = """
 """
 round-neon = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 180px;
     height: 110px;
     background: #5c4526;
@@ -88,6 +108,9 @@ round-neon = """
 """
 card = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 160px;
     height: 100px;
     align-items: center;
@@ -100,6 +123,9 @@ card = """
 """
 compare = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 140px;
     height: 80px;
     align-items: center;
@@ -110,6 +136,9 @@ compare = """
 """
 changing = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 160px;
     height: 100px;
     align-items: center;
@@ -125,6 +154,9 @@ changing = """
 """
 fading = """
 .card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 160px;
     height: 100px;
     align-items: center;
@@ -218,15 +250,17 @@ name = "compare-space"
 setup = "compare"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .picture { width: 100%; height: 100%; background: image("studio:textures/cottage.png"); background-size: 100% 100%; }
 """
 columns = 3
 panel = [
     { css = "border: none;\noutline: none;" },
     { css = "border: 16px solid;\nborder-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;" },
-    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;", first = ".card { outline-style: solid; }" },
+    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;", first = ".card { display: flex; flex-direction: column; outline-style: solid; }" },
 ]
 
 [[picture]]
@@ -234,8 +268,10 @@ name = "compare-hover"
 setup = "compare"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
 .picture { width: 100%; height: 100%; background: image("studio:textures/cottage.png"); background-size: 100% 100%; }
 """
 columns = 2
@@ -253,13 +289,15 @@ panel = [
 name = "compare-contents"
 setup = "compare"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
 """
 columns = 2
 panel = [
     { css = "border: 16px solid;\nborder-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 fill round;" },
-    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 fill round;", first = ".card { outline-style: solid; }" },
+    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 fill round;", first = ".card { display: flex; flex-direction: column; outline-style: solid; }" },
 ]
 
 [[picture]]
@@ -274,9 +312,11 @@ panel = [
 [[picture]]
 name = "slice"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
-.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { display: flex; flex-direction: column; outline-image-source: url("mymod:textures/gui/jewels.png"); }
 """
 columns = 2
 panel = [
@@ -289,9 +329,12 @@ panel = [
 [[picture]]
 name = "width"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
-.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; outline-image-repeat: round; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { display: flex; flex-direction: column;
+    outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; outline-image-repeat: round; }
 """
 columns = 3
 panel = [
@@ -303,9 +346,12 @@ panel = [
 [[picture]]
 name = "offset"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 250px; height: 190px; align-items: center; justify-content: center; background: #22262d; }
-.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; outline-image-repeat: round; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 250px; height: 190px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { display: flex; flex-direction: column;
+    outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; outline-image-repeat: round; }
 """
 columns = 3
 panel = [
@@ -317,9 +363,13 @@ panel = [
 [[picture]]
 name = "repeat"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 264px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
-.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; width: 188px; outline-width: 24px; outline-style: solid; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 264px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; width: 188px; outline-width: 24px; outline-style: solid; }
 """
 columns = 2
 panel = [

@@ -14,8 +14,10 @@ examples = []
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { class = "corner" }, { class = "detail" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 """
@@ -27,6 +29,9 @@ crop = ".scene"
 [setups]
 glass = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 140px;
     height: 90px;
     border-radius: 16px;
@@ -34,6 +39,9 @@ glass = """
 """
 see-through = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 120px;
     height: 70px;
     align-items: center;
@@ -45,6 +53,9 @@ see-through = """
 """
 filtered = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 130px;
     height: 92px;
     padding: 6px;
@@ -57,6 +68,9 @@ filtered = """
 """
 overview = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 120px;
     height: 70px;
     align-items: center;
@@ -68,6 +82,9 @@ overview = """
 """
 half = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 120px;
     height: 70px;
     align-items: center;
@@ -96,8 +113,10 @@ columns = 2
 # once round the ripple's wave
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 """
@@ -125,11 +144,13 @@ name = "backdrop-filter-presets-change"
 # Under the presets: a hover clip, its pointer shown as in every clip. Each card starts with no backdrop filter and
 # turns into its preset, then back. The page's words give the transition; the preset is on :hover
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { transition: backdrop-filter 1s; }
+.scene .card { display: flex; flex-direction: column; transition: backdrop-filter 1s; }
 """
 fresh = true
 clip = { seconds = 3.0, fps = 15, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 120, 70, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
@@ -364,8 +385,10 @@ panel = [{ css = "opacity: 0.6;" }, { css = "background: #2b211899;" }]
 name = "filter"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
 .picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
@@ -527,8 +550,10 @@ panel = [
 name = "filter-material-pixelate"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
 .picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
@@ -542,8 +567,10 @@ panel = [
 name = "filter-material-ripple"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
 .picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
@@ -560,11 +587,13 @@ name = "backdrop-filter-material-pixelate"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "glass"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { border: 1px solid #ffffff; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid #ffffff; }
 """
 panel = [
     { css = "backdrop-filter:\n  material(\n  mymod:pixelate,\n  _Size 2);" },
@@ -577,11 +606,13 @@ name = "backdrop-filter-material-ripple"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "glass"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { border: 1px solid #ffffff; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid #ffffff; }
 """
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
 panel = [
@@ -595,18 +626,20 @@ panel = [
 name = "filter-material-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
 .picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
-.scene .card { transition: filter 1s; }
+.scene .card { display: flex; flex-direction: column; transition: filter 1s; }
 """
 setup = "filtered"
 fresh = true
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "pixelate: _Size 1 to 8", first = ".scene .card { filter: material(mymod:pixelate, _Size 1); } .scene .card:hover { filter: material(mymod:pixelate, _Size 8); }" },
-    { label = "ripple: _Wave 0 to 6", first = ".scene .card { filter: material(mymod:ripple, _Wave 0); } .scene .card:hover { filter: material(mymod:ripple, _Wave 6); }" },
+    { label = "pixelate: _Size 1 to 8", first = ".scene .card { display: flex; flex-direction: column; filter: material(mymod:pixelate, _Size 1); } .scene .card:hover { filter: material(mymod:pixelate, _Size 8); }" },
+    { label = "ripple: _Wave 0 to 6", first = ".scene .card { display: flex; flex-direction: column; filter: material(mymod:ripple, _Wave 0); } .scene .card:hover { filter: material(mymod:ripple, _Wave 6); }" },
 ]
 columns = 2
 
@@ -615,19 +648,21 @@ name = "backdrop-filter-material-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "glass"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { border: 1px solid #ffffff; }
-.scene .card { transition: backdrop-filter 1s; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid #ffffff; }
+.scene .card { display: flex; flex-direction: column; transition: backdrop-filter 1s; }
 """
 fresh = true
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "pixelate: _Size 1 to 8", first = ".scene .card { backdrop-filter: material(mymod:pixelate, _Size 1); } .scene .card:hover { backdrop-filter: material(mymod:pixelate, _Size 8); }" },
-    { label = "ripple: _Wave 0 to 6", first = ".scene .card { backdrop-filter: material(mymod:ripple, _Wave 0); } .scene .card:hover { backdrop-filter: material(mymod:ripple, _Wave 6); }" },
+    { label = "pixelate: _Size 1 to 8", first = ".scene .card { display: flex; flex-direction: column; backdrop-filter: material(mymod:pixelate, _Size 1); } .scene .card:hover { backdrop-filter: material(mymod:pixelate, _Size 8); }" },
+    { label = "ripple: _Wave 0 to 6", first = ".scene .card { display: flex; flex-direction: column; backdrop-filter: material(mymod:ripple, _Wave 0); } .scene .card:hover { backdrop-filter: material(mymod:ripple, _Wave 6); }" },
 ]
 columns = 2
 
@@ -637,17 +672,19 @@ name = "backdrop-filter-material-chain"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "glass"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { border: 1px solid #ffffff; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid #ffffff; }
 """
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
 panel = [
     { css = "backdrop-filter:\n  material(\n  mymod:ripple)\n  blur(2px);" },
     { css = "backdrop-filter:\n  material(\n  mymod:pixelate)\n  material(\n  mymod:ripple);" },
-    { first = ".stage .scene .card { border: none; }", css = "backdrop-filter:\n  material(\n  mymod:pixelate)\n  bezel(16px) ior(2)\n  specular(1) glow(0.6)\n  edge(1) edge-width(3px);" },
+    { first = ".stage .scene .card { display: flex; flex-direction: column; box-sizing: border-box; border: none; }", css = "backdrop-filter:\n  material(\n  mymod:pixelate)\n  bezel(16px) ior(2)\n  specular(1) glow(0.6)\n  edge(1) edge-width(3px);" },
 ]
 columns = 3
 
@@ -656,17 +693,19 @@ columns = 3
 name = "filter-material-crossfade"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
 .picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
-.scene .card { transition: filter 1s; }
+.scene .card { display: flex; flex-direction: column; transition: filter 1s; }
 """
 setup = "filtered"
 fresh = true
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "pixelate to ripple", first = ".scene .card { filter: material(mymod:pixelate, _Size 6); } .scene .card:hover { filter: material(mymod:ripple, _Wave 6); }" },
+    { label = "pixelate to ripple", first = ".scene .card { display: flex; flex-direction: column; filter: material(mymod:pixelate, _Size 6); } .scene .card:hover { filter: material(mymod:ripple, _Wave 6); }" },
 ]
 
 # two different materials cross-fade
@@ -675,18 +714,20 @@ name = "backdrop-filter-material-crossfade"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "glass"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { border: 1px solid #ffffff; }
-.scene .card { transition: backdrop-filter 1s; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; border: 1px solid #ffffff; }
+.scene .card { display: flex; flex-direction: column; transition: backdrop-filter 1s; }
 """
 fresh = true
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "pixelate to ripple", first = ".scene .card { backdrop-filter: material(mymod:pixelate, _Size 6); } .scene .card:hover { backdrop-filter: material(mymod:ripple, _Wave 6); }" },
+    { label = "pixelate to ripple", first = ".scene .card { display: flex; flex-direction: column; backdrop-filter: material(mymod:pixelate, _Size 6); } .scene .card:hover { backdrop-filter: material(mymod:ripple, _Wave 6); }" },
 ]
 
 [[picture]]
@@ -694,13 +735,18 @@ name = "webkit-box-reflect"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "portrait", children = [{ kind = "text", text = "Iron" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
 
-.mat { height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
-.portrait { width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
+.mat { display: flex; flex-direction: column; box-sizing: border-box;
+    height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
+.portrait { display: flex; flex-direction: column;
+    width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
 .portrait text { font-size: 34px; font-weight: bold; }
 """
 on = ".portrait"
@@ -714,13 +760,18 @@ name = "webkit-box-reflect-fade"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "portrait", children = [{ kind = "text", text = "Iron" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
 
-.mat { height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
-.portrait { width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
+.mat { display: flex; flex-direction: column; box-sizing: border-box;
+    height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
+.portrait { display: flex; flex-direction: column;
+    width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
 .portrait text { font-size: 34px; font-weight: bold; }
 """
 on = ".portrait"

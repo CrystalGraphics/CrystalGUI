@@ -12,7 +12,8 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 
@@ -21,7 +22,8 @@ name = "kinds"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -92,7 +94,8 @@ panel = [
 name = "grid"
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 340px; height: 340px; background: #22262d; }
 """
 window = [20, 20, 640, 420]
@@ -132,8 +135,10 @@ panel = [
 ]
 crop = ".frame"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.frame { width: 220px; height: 220px; align-items: center; justify-content: center; background: #14161a; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.frame { display: flex; flex-direction: column;
+    width: 220px; height: 220px; align-items: center; justify-content: center; background: #14161a; }
 .card { background: #22262d; }
 """
 stage = { class = "stage", children = [{ class = "frame", children = [{ svg = """
@@ -181,7 +186,8 @@ clip = { seconds = 3.2, fps = 30, start = [["point", ".stage", 120, 230]], later
     [1.9, ["glide", ".stage", 120, 230, 0.5]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 240px; height: 140px; background: #22262d; }
 .groove { fill: #3a404b; transition: fill 0.35s; }
 .knob { fill: #f4e9d8; cx: 44px; transition: cx 0.35s; }
@@ -214,7 +220,8 @@ name = "pulse"
 clip = { seconds = 2.0, fps = 30, start = [] }
 moving = true
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 240px; height: 240px; background: #22262d; }
 .wave { fill: none; stroke: #ff6b5e; stroke-width: 4px; animation: spread 2s linear infinite; }
 .late { animation-delay: -1s; }
@@ -305,7 +312,8 @@ name = "d-make"
 columns = 3
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 panel = [
@@ -453,7 +461,8 @@ clip = { seconds = 3.2, fps = 30, start = [["point", ".stage", 110, 250]], later
     [1.9, ["glide", ".stage", 110, 250, 0.5]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 200px; height: 200px; background: #22262d; }
 .sign {
     fill: #7ee08a;
@@ -475,7 +484,8 @@ stage = { class = "stage", children = [{ svg = """
 name = "path-length"
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 .line { fill: none; stroke: #ffd257; stroke-width: 10px; stroke-dasharray: 0.8px 0.2px; path-length: 5; }
 """
@@ -499,7 +509,8 @@ name = "path-length-values"
 columns = 4
 on = ".line"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 .line { fill: none; stroke: #ffd257; stroke-width: 10px; stroke-dasharray: 0.8px 0.2px; }
 """

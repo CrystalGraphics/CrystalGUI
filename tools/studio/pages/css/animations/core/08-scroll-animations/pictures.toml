@@ -31,50 +31,60 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use rc", children = [{ class = "pg", children = [{ class = "st", children = [{ kind = "text", text = "Slice the leeks" }] }, { class = "st", children = [{ kind = "text", text = "Fry them gently" }] }, { class = "st", children = [{ kind = "text", text = "Add the potatoes" }] }, { class = "st", children = [{ kind = "text", text = "Pour in the water" }] }, { class = "st", children = [{ kind = "text", text = "Cook, then blend" }] }, { class = "st", children = [{ kind = "text", text = "Taste it" }] }] }, { class = "lit" }, { class = "bar" }] }, { class = "use ar", children = [{ class = "pg", children = [{ class = "hd" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "hd" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }] }, { class = "rl" }, { class = "bar" }] }, { class = "use fm", children = [{ class = "rw", children = [{ class = "ps p1" }, { class = "ps p2" }, { class = "ps p3" }] }] }, { class = "use hs", children = [{ class = "pg", children = [{ children = [{ kind = "text", class = "yr", text = "1998" }, { kind = "text", text = "A shed, and two bicycles" }] }, { children = [{ kind = "text", class = "yr", text = "2006" }, { kind = "text", text = "The first shop" }] }, { children = [{ kind = "text", class = "yr", text = "2015" }, { kind = "text", text = "Two hundred of us" }] }, { children = [{ kind = "text", class = "yr", text = "2024" }, { kind = "text", text = "Bicycles for everybody" }] }] }, { class = "rail" }, { class = "drawn" }, { class = "bar" }] }, { class = "use pr", children = [{ class = "pg", children = [{ class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }] }, { class = "top" }, { class = "me", children = [{ kind = "text", text = "M" }] }, { class = "bar" }] }, { class = "use tb", children = [{ class = "pg", children = [{ class = "tr", children = [{ kind = "text", text = "Harbour" }, { kind = "text", text = "212" }] }, { class = "tr", children = [{ kind = "text", text = "Old Town" }, { kind = "text", text = "198" }] }, { class = "tr", children = [{ kind = "text", text = "Museum" }, { kind = "text", text = "176" }] }, { class = "tr", children = [{ kind = "text", text = "Lakeside" }, { kind = "text", text = "154" }] }, { class = "tr", children = [{ kind = "text", text = "Mill Lane" }, { kind = "text", text = "131" }] }, { class = "tr", children = [{ kind = "text", text = "Park Row" }, { kind = "text", text = "120" }] }, { class = "tr", children = [{ kind = "text", text = "High Street" }, { kind = "text", text = "97" }] }, { class = "tr", children = [{ kind = "text", text = "The Green" }, { kind = "text", text = "80" }] }] }, { class = "th", children = [{ kind = "text", text = "Stop" }, { kind = "text", text = "People" }] }, { class = "bar" }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
-.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { display: flex; flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use {
+    position: relative; display: flex; flex-direction: column;
+    width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
 @keyframes down { from, 6% { translate: 0px 0px; } 46%, 54% { translate: 0px -150px; } 94%, to { translate: 0px 0px; } }
-.pg { position: absolute; left: 0; top: 0; width: 280px; animation: down 6s ease-in-out infinite; }
-.bar { position: absolute; right: 5px; top: 8px; width: 4px; height: 60px; border-radius: 2px; background: #00000040; animation: thumb 6s ease-in-out infinite; }
+.pg { box-sizing: border-box;
+    position: absolute; left: 0; top: 0; width: 280px; animation: down 6s ease-in-out infinite; }
+.bar { box-sizing: border-box;
+    position: absolute; right: 5px; top: 8px; width: 4px; height: 60px; border-radius: 2px; background: #00000040; animation: thumb 6s ease-in-out infinite; }
 @keyframes thumb { from, 6% { translate: 0px 0px; } 46%, 54% { translate: 0px 112px; } 94%, to { translate: 0px 0px; } }
-.rc { background: #fbf4e6; color: #4a3d28; }
-.rc .pg { padding: 66px 22px; gap: 14px; }
-.st { height: 36px; padding: 0 14px; justify-content: center; border-radius: 10px; background: #f0e3c8; }
-.lit { position: absolute; left: 22px; top: 66px; width: 236px; height: 36px; border-radius: 10px; border: 3px solid #e8663d; }
-.ar { background: #ffffff; }
-.ar .pg { padding: 20px 26px; gap: 11px; }
+.rc { position: relative; display: flex; flex-direction: column; background: #fbf4e6; color: #4a3d28; }
+.rc .pg { box-sizing: border-box; display: flex; flex-direction: column; padding: 66px 22px; gap: 14px; }
+.st { display: flex; flex-direction: column; box-sizing: border-box;
+    height: 36px; padding: 0 14px; justify-content: center; border-radius: 10px; background: #f0e3c8; }
+.lit { box-sizing: border-box;
+    position: absolute; left: 22px; top: 66px; width: 236px; height: 36px; border-radius: 10px; border: 3px solid #e8663d; }
+.ar { position: relative; display: flex; flex-direction: column; background: #ffffff; }
+.ar .pg { box-sizing: border-box; display: flex; flex-direction: column; padding: 20px 26px; gap: 11px; }
 .ln { height: 9px; border-radius: 5px; background: #d9deea; }
 .hd { height: 18px; width: 150px; border-radius: 6px; background: #3a4257; }
 .rl { position: absolute; left: 0; top: 0; width: 280px; height: 5px; background: #5b6cff; transform-origin: left; animation: rl 6s ease-in-out infinite; }
 @keyframes rl { from, 6% { scale: 0 1; } 46%, 54% { scale: 1 1; } 94%, to { scale: 0 1; } }
-.fm { background: #14121f; justify-content: center; }
-.rw { flex-direction: row; gap: 12px; padding-left: 90px; animation: rw 6s ease-in-out infinite; }
+.fm { display: flex; flex-direction: column; background: #14121f; justify-content: center; }
+.rw { display: flex; flex-direction: row; gap: 12px; padding-left: 90px; animation: rw 6s ease-in-out infinite; }
 @keyframes rw { from, 6% { translate: 0px 0; } 46%, 54% { translate: -224px 0; } 94%, to { translate: 0px 0; } }
-.ps { width: 100px; height: 134px; border-radius: 10px; scale: 0.82; }
+.ps { box-sizing: border-box; width: 100px; height: 134px; border-radius: 10px; scale: 0.82; }
 @keyframes p1 { from, 6% { scale: 1.05; } 26%, 74% { scale: 0.82; } 94%, to { scale: 1.05; } }
 @keyframes p2 { from, 6% { scale: 0.82; } 26% { scale: 1.05; } 46%, 54% { scale: 0.82; } 74% { scale: 1.05; } 94%, to { scale: 0.82; } }
 @keyframes p3 { from, 26% { scale: 0.82; } 46%, 54% { scale: 1.05; } 74%, to { scale: 0.82; } }
 .p1 { animation: p1 6s ease-in-out infinite; background: linear-gradient(160deg, #ff8b5e, #a02f62); }
 .p2 { animation: p2 6s ease-in-out infinite; background: linear-gradient(160deg, #46c2ff, #3a3f9c); }
 .p3 { animation: p3 6s ease-in-out infinite; background: linear-gradient(160deg, #67cf94, #1f5e52); }
-.hs { background: #eef1f8; color: #26304a; }
-.hs .pg { padding: 24px 24px 24px 64px; gap: 38px; }
+.hs { position: relative; display: flex; flex-direction: column; background: #eef1f8; color: #26304a; }
+.hs .pg { box-sizing: border-box; display: flex; flex-direction: column; padding: 24px 24px 24px 64px; gap: 38px; }
 .rail { position: absolute; left: 40px; top: 30px; width: 4px; height: 266px; background: #d3daea; }
 .drawn { position: absolute; left: 40px; top: 30px; width: 4px; height: 266px; background: #3f8fe0; transform-origin: top; animation: dr 6s ease-in-out infinite; }
 @keyframes dr { from, 6% { scale: 1 0.25; } 46%, 54% { scale: 1 1; } 94%, to { scale: 1 0.25; } }
 .yr { font-weight: bold; }
-.pr { background: #ffffff; color: #3a4257; }
-.pr .pg { padding: 118px 26px 0 26px; gap: 11px; }
+.pr { position: relative; display: flex; flex-direction: column; background: #ffffff; color: #3a4257; }
+.pr .pg { box-sizing: border-box; display: flex; flex-direction: column; padding: 118px 26px 0 26px; gap: 11px; }
 .top { position: absolute; left: 0; top: 0; width: 280px; height: 100px; background: linear-gradient(160deg, #8a63d8, #e0567f); animation: tp 6s ease-in-out infinite; transform-origin: top; }
 @keyframes tp { from, 6% { scale: 1 1; } 26%, 74% { scale: 1 0.46; } 94%, to { scale: 1 1; } }
-.me { position: absolute; left: 24px; top: 56px; width: 78px; height: 78px; border-radius: 39px; border: 4px solid #ffffff; align-items: center; justify-content: center; background: #e8663d; color: #ffffff; font-weight: bold; animation: me 6s ease-in-out infinite; transform-origin: left top; }
+.me { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 24px; top: 56px; width: 78px; height: 78px; border-radius: 39px; border: 4px solid #ffffff; align-items: center; justify-content: center; background: #e8663d; color: #ffffff; font-weight: bold; animation: me 6s ease-in-out infinite; transform-origin: left top; }
 .me text { font-size: 28px; }
 @keyframes me { from, 6% { translate: 0px 0px; scale: 1; } 26%, 74% { translate: -10px -52px; scale: 0.48; } 94%, to { translate: 0px 0px; scale: 1; } }
-.tb { background: #ffffff; color: #3a4257; }
-.tb .pg { padding: 48px 20px; gap: 0; }
-.tr { flex-direction: row; justify-content: space-between; height: 32px; align-items: center; border-bottom: 1px solid #e5e9f2; }
-.th { position: absolute; left: 0; top: 0; width: 280px; height: 40px; padding: 0 20px; flex-direction: row; justify-content: space-between; align-items: center; background: #f3f5fa; font-weight: bold; animation: th 6s ease-in-out infinite; }
+.tb { position: relative; display: flex; flex-direction: column; background: #ffffff; color: #3a4257; }
+.tb .pg { box-sizing: border-box; display: flex; flex-direction: column; padding: 48px 20px; gap: 0; }
+.tr { display: flex; box-sizing: border-box;
+    flex-direction: row; justify-content: space-between; height: 32px; align-items: center; border-bottom: 1px solid #e5e9f2; }
+.th { display: flex; box-sizing: border-box;
+    position: absolute; left: 0; top: 0; width: 280px; height: 40px; padding: 0 20px; flex-direction: row; justify-content: space-between; align-items: center; background: #f3f5fa; font-weight: bold; animation: th 6s ease-in-out infinite; }
 @keyframes th { from, 6% { box-shadow: 0 0px 0px #00000000; } 16%, 84% { box-shadow: 0 6px 14px #00000050; } 94%, to { box-shadow: 0 0px 0px #00000000; } }
 '''
 crop = ".uses"
@@ -89,22 +99,28 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "board", children = [{ class = "left", children = [{ class = "lane", children = [{ kind = "text", class = "nm", text = "the clock" }, { class = "tk", children = [{ class = "mk clock" }] }] }, { class = "lane", children = [{ kind = "text", class = "nm", text = "the scrolling" }, { class = "tk", children = [{ class = "mk hand" }] }] }] }, { class = "win", children = [{ class = "pg", children = [{ class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }] }, { class = "sb" }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.board { width: 800px; height: 250px; padding: 30px; flex-direction: row; gap: 44px; align-items: center; border-radius: 18px; background: #1a1f2b; }
-.left { width: 470px; gap: 46px; }
-.lane { gap: 14px; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.board { display: flex; box-sizing: border-box;
+    width: 800px; height: 250px; padding: 30px; flex-direction: row; gap: 44px; align-items: center; border-radius: 18px; background: #1a1f2b; }
+.left { display: flex; flex-direction: column; width: 470px; gap: 46px; }
+.lane { display: flex; flex-direction: column; gap: 14px; }
 .tk { width: 470px; height: 10px; border-radius: 5px; background: #39425a; }
 .mk { position: absolute; top: -7px; left: 0; width: 24px; height: 24px; border-radius: 12px; background: #ffd257; }
 .clock { animation: run 2.5s linear infinite; }
 @keyframes run { to { translate: 446px 0; } }
 .hand { animation: hand 5s ease-in-out infinite; }
 @keyframes hand { from, 10% { translate: 0px 0; } 30%, 45% { translate: 300px 0; } 55%, 62% { translate: 180px 0; } 78%, 85% { translate: 446px 0; } to { translate: 0px 0; } }
-.win { width: 220px; height: 190px; border-radius: 12px; overflow: hidden; background: #f3efe6; }
-.pg { position: absolute; left: 0; top: 0; width: 220px; padding: 16px; gap: 10px; animation: pg 5s ease-in-out infinite; }
+.win {
+    position: relative; display: flex; flex-direction: column;
+    width: 220px; height: 190px; border-radius: 12px; overflow: hidden; background: #f3efe6; }
+.pg { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 0; top: 0; width: 220px; padding: 16px; gap: 10px; animation: pg 5s ease-in-out infinite; }
 .r { height: 30px; border-radius: 8px; background: #ffffff; }
 .r:nth-child(3n) { background: #ffd9b0; }
 @keyframes pg { from, 10% { translate: 0 0px; } 30%, 45% { translate: 0 -174px; } 55%, 62% { translate: 0 -104px; } 78%, 85% { translate: 0 -258px; } to { translate: 0 0px; } }
-.sb { position: absolute; right: 6px; top: 8px; width: 7px; height: 70px; border-radius: 4px; background: #8a7f6a; animation: sb 5s ease-in-out infinite; }
+.sb { box-sizing: border-box;
+    position: absolute; right: 6px; top: 8px; width: 7px; height: 70px; border-radius: 4px; background: #8a7f6a; animation: sb 5s ease-in-out infinite; }
 @keyframes sb { from, 10% { translate: 0 0px; } 30%, 45% { translate: 0 70px; } 55%, 62% { translate: 0 42px; } 78%, 85% { translate: 0 104px; } to { translate: 0 0px; } }
 .nm { font-size: 18px; }
 '''

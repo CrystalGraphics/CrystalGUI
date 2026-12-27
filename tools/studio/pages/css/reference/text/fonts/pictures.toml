@@ -11,8 +11,10 @@ examples = []
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
 """
 setup = "card"
 on = ".title"
@@ -23,6 +25,8 @@ scale = 4
 [setups]
 card = """
 .card {
+    display: flex;
+    flex-direction: column;
     width: 330px;
     height: 140px;
     align-items: center;
@@ -90,8 +94,10 @@ panel = [
 [[picture]]
 name = "emoji"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 460px; height: 170px; align-items: center; justify-content: center; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 460px; height: 170px; align-items: center; justify-content: center; background: #1e2227; }
 """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", style = { width = "430px", height = "130px" }, children = [{ kind = "text", class = "title", text = "😭 😂✌💔🫃" }] }] }] }
 columns = 1
@@ -104,8 +110,10 @@ panel = [
 [[picture]]
 name = "math"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 640px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 640px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
 """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", style = { width = "580px", height = "160px" }, children = [{ kind = "text", class = "title", text = "∫ ∑ ∏ √ ∞ ≈ ≠ ≤ ≥ ± × ÷ ∂ ∇ π ∈ ∀ ∃" }] }] }] }
 columns = 1
@@ -171,7 +179,7 @@ panel = [
     { css = "font-style: italic;" },
     { css = "font-style: oblique;" },
     { css = "font-style: oblique 30deg;" },
-    { first = ".scene .card { align-items: flex-start; }", css = "font-style: oblique 60deg;" },
+    { first = ".scene .card { display: flex; flex-direction: column; align-items: flex-start; }", css = "font-style: oblique 60deg;" },
     { css = "font-style: oblique -10deg;" },
 ]
 
@@ -180,8 +188,10 @@ name = "text-transform"
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "feed the Wolves" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
 .scene .title { font-size: 36px; }
 """
 panel = [
@@ -201,5 +211,5 @@ fresh = true
 clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 24, 24, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { look = "font-style from normal to oblique 20deg", first = ".card:hover .title { font-style: oblique 20deg; }", css = "font-style: normal;\ntransition: font-style 1s;" },
-    { look = "font-style from normal to oblique 60deg", first = ".card:hover .title { font-style: oblique 60deg; }\n.scene .card { align-items: flex-start; }", css = "font-style: normal;\ntransition: font-style 1s;" },
+    { look = "font-style from normal to oblique 60deg", first = ".card:hover .title { font-style: oblique 60deg; }\n.scene .card { display: flex; flex-direction: column; align-items: flex-start; }", css = "font-style: normal;\ntransition: font-style 1s;" },
 ]

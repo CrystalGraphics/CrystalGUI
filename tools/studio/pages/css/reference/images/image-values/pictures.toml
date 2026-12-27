@@ -16,8 +16,11 @@ examples = ["css/reference/backgrounds-and-images/stripes"]
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -27,6 +30,9 @@ crop = ".scene"
 [setups]
 card = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 140px;
     height: 90px;
     align-items: center;
@@ -37,12 +43,14 @@ card = """
 """
 square = """
 .card {
+    box-sizing: border-box;
     width: 140px;
     height: 140px;
 }
 """
 large = """
 .card {
+    box-sizing: border-box;
     width: 250px;
     height: 150px;
     border-radius: 8px;
@@ -50,12 +58,14 @@ large = """
 """
 button = """
 .card {
+    box-sizing: border-box;
     width: 116px;
     height: 44px;
 }
 """
 badge-fading = """
 .card {
+    box-sizing: border-box;
     width: 140px;
     height: 140px;
     background-image: image("mymod:textures/gui/badge.png");
@@ -65,6 +75,7 @@ badge-fading = """
 """
 fading = """
 .card {
+    box-sizing: border-box;
     width: 100px;
     height: 60px;
     border-radius: 8px;
@@ -81,13 +92,16 @@ fading = """
 name = "overview"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 340px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 340px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 columns = 2
 panel = [
-    { first = ".stage .card { width: 150px; }\n.card { background-size: 100% 100%; }", css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
+    { first = ".stage .card { box-sizing: border-box; width: 150px; }\n.card { background-size: 100% 100%; }", css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
     { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\");" },
     { css = "background-image:\n  icon(\"mymod:potion\");" },
     { css = "background-image:\n  shape(\"chevron-down\");" },
@@ -101,28 +115,32 @@ panel = [
 name = "overview-moving"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 340px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 340px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
 columns = 2
 panel = [
     { css = "background-image:\n  material(mymod:neon);" },
-    { first = ".stage .card { width: 150px; }\n.card { background-size: 100% 100%; }", css = "background-image:\n  url(\"mymod:textures/gui/nyan.webp\");" },
+    { first = ".stage .card { box-sizing: border-box; width: 150px; }\n.card { background-size: 100% 100%; }", css = "background-image:\n  url(\"mymod:textures/gui/nyan.webp\");" },
 ]
 
 [[picture]]
 name = "image-area"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "chart" }, { class = "outline area" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "16", class = "tick across a1" }, { kind = "text", text = "16", class = "tick down d1" }, { kind = "text", text = "32", class = "tick across a2" }, { kind = "text", text = "32", class = "tick down d2" }, { kind = "text", text = "48", class = "tick across a3" }, { kind = "text", text = "48", class = "tick down d3" }, { kind = "text", text = "64", class = "tick across a4" }, { kind = "text", text = "64", class = "tick down d4" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { padding: 12px 26px 14px 12px; background: #22262d; }
-.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box; padding: 12px 26px 14px 12px; background: #22262d; }
+.board { display: flex; flex-direction: column; position: relative; padding-left: 30px; padding-top: 22px; }
 .chart { width: 256px; height: 256px; overlay: grid(64px, #ffffff80); }
-.outline { position: absolute; border: 3px solid #ff6347; }
+.outline { box-sizing: border-box; position: absolute; border: 3px solid #ff6347; }
 .chart { background-image: image("mymod:textures/gui/scroll.png"); background-size: 100% 100%; }
-.area { left: 30px; top: 86px; width: 128px; height: 64px; }
+.area { box-sizing: border-box; left: 30px; top: 86px; width: 128px; height: 64px; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
 .down { left: 0px; width: 25px; text-align: right; }
@@ -142,8 +160,11 @@ css = """
 name = "image"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "square"
 panel = [
@@ -160,14 +181,15 @@ columns = 2
 name = "image-size-map"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "chart" }, { class = "outline right" }, { class = "outline wrong" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "32", class = "tick across a1" }, { kind = "text", text = "32", class = "tick down d1" }, { kind = "text", text = "64", class = "tick across a2" }, { kind = "text", text = "64", class = "tick down d2" }, { kind = "text", text = "96", class = "tick across a3" }, { kind = "text", text = "96", class = "tick down d3" }, { kind = "text", text = "128", class = "tick across a4" }, { kind = "text", text = "128", class = "tick down d4" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { padding: 12px 26px 14px 12px; background: #22262d; }
-.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box; padding: 12px 26px 14px 12px; background: #22262d; }
+.board { display: flex; flex-direction: column; position: relative; padding-left: 30px; padding-top: 22px; }
 .chart { width: 256px; height: 256px; overlay: grid(64px, #ffffff80); }
-.outline { position: absolute; border: 3px solid #ff6347; }
+.outline { box-sizing: border-box; position: absolute; border: 3px solid #ff6347; }
 .chart { background-image: image("mymod:textures/gui/big-scroll.png"); background-size: 100% 100%; }
-.wrong { left: 30px; top: 54px; width: 64px; height: 32px; }
-.right { left: 30px; top: 86px; width: 128px; height: 64px; border-color: #ffd700; }
+.wrong { box-sizing: border-box; left: 30px; top: 54px; width: 64px; height: 32px; }
+.right { box-sizing: border-box; left: 30px; top: 86px; width: 128px; height: 64px; border-color: #ffd700; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
 .down { left: 0px; width: 25px; text-align: right; }
@@ -188,8 +210,11 @@ css = """
 name = "image-size"
 like = "image"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 320px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\");", first = ".card { background-size: 100% 100%; }" },
@@ -202,14 +227,16 @@ name = "image-set-files"
 webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 56px; height: 56px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column;
+    display: flex; width: 56px; height: 56px; align-items: center; justify-content: center; background: #22262d; }
 """
 columns = 2
 zoom = 3
 panel = [
-    { label = "crest.png, 48 wide", first = ".stage .card { width: 24px; height: 24px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest.png\"); background-size: 100% 100%; }" },
-    { label = "crest-2x.png, 96 wide", first = ".stage .card { width: 48px; height: 48px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest-2x.png\"); background-size: 100% 100%; }" },
+    { label = "crest.png, 48 wide", first = ".stage .card { box-sizing: border-box; width: 24px; height: 24px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest.png\"); background-size: 100% 100%; }" },
+    { label = "crest-2x.png, 96 wide", first = ".stage .card { box-sizing: border-box; width: 48px; height: 48px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest-2x.png\"); background-size: 100% 100%; }" },
 ]
 
 # One file against image-set(), at GUI scales 1 and 2
@@ -218,9 +245,11 @@ name = "image-set"
 webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 56px; height: 56px; align-items: center; justify-content: center; background: #22262d; }
-.stage .card { width: 48px; height: 48px; border-radius: 0; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column;
+    display: flex; width: 56px; height: 56px; align-items: center; justify-content: center; background: #22262d; }
+.stage .card { box-sizing: border-box; width: 48px; height: 48px; border-radius: 0; }
 """
 columns = 2
 zoom = 3
@@ -237,15 +266,16 @@ name = "image-set-any"
 webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column; display: flex; align-items: center; justify-content: center; background: #22262d; }
 """
 columns = 2
 zoom = 2
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { label = "scale 1", scale = 1, first = ".stage .scene { width: 232px; height: 160px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); background-size: 100% 100%; }" },
-    { label = "scale 2", scale = 2, first = ".stage .scene { width: 116px; height: 80px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); background-size: 100% 100%; }" },
+    { label = "scale 1", scale = 1, first = ".stage .scene { width: 232px; height: 160px; } .stage .card { box-sizing: border-box; width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); background-size: 100% 100%; }" },
+    { label = "scale 2", scale = 2, first = ".stage .scene { width: 116px; height: 80px; } .stage .card { box-sizing: border-box; width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); background-size: 100% 100%; }" },
 ]
 
 # panel.png as it is, eight times as big, with its pixels counted along the top and the left
@@ -253,9 +283,10 @@ panel = [
 name = "sprite-png"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "8", class = "tick across a1" }, { kind = "text", text = "16", class = "tick across a2" }, { kind = "text", text = "24", class = "tick across a3" }, { kind = "text", text = "32", class = "tick across a4" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "8", class = "tick down d1" }, { kind = "text", text = "16", class = "tick down d2" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { padding: 12px 26px 14px 12px; background: #22262d; }
-.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box; padding: 12px 26px 14px 12px; background: #22262d; }
+.board { display: flex; flex-direction: column; position: relative; padding-left: 30px; padding-top: 22px; }
 .file { width: 256px; height: 128px; background-image: image("mymod:textures/gui/panel.png"); background-size: 100% 100%; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
@@ -282,9 +313,11 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { class = "side", children = [{ class = "element", children = [{ class = "cut v1" }, { class = "cut v2" }, { class = "cut h1" }, { class = "cut h2" }, { class = "chip e1", children = [{ kind = "text", text = "1" }] }, { class = "chip e2", children = [{ kind = "text", text = "2" }] }, { class = "chip e3", children = [{ kind = "text", text = "3" }] }, { class = "chip e4", children = [{ kind = "text", text = "4" }] }, { class = "chip e5", children = [{ kind = "text", text = "5" }] }, { class = "chip e6", children = [{ kind = "text", text = "6" }] }, { class = "chip e7", children = [{ kind = "text", text = "7" }] }, { class = "chip e8", children = [{ kind = "text", text = "8" }] }, { class = "chip e9", children = [{ kind = "text", text = "9" }] }] }, { kind = "text", text = "In the element", class = "caption" }] },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.side { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
+.side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .file { position: relative; width: 128px; height: 128px; background-image: image("mymod:textures/gui/panel.png", "0 0 16 16"); background-size: 100% 100%; }
 .element { position: relative; width: 288px; height: 176px; background-image: sprite("mymod:textures/gui/panel.png", "0 0 128 128", "32 32 32 32", "256 128"); }
 .cut { position: absolute; background: #ff6347; }
@@ -296,7 +329,8 @@ css = """
 .element .v2 { left: 255px; top: 0px; width: 2px; height: 176px; }
 .element .h1 { left: 0px; top: 31px; width: 288px; height: 2px; }
 .element .h2 { left: 0px; top: 143px; width: 288px; height: 2px; }
-.chip { position: absolute; width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 4px; background: #000000b3; font-size: 12px; color: #ffffff; }
+.chip { display: flex; flex-direction: column;
+    position: absolute; width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 4px; background: #000000b3; font-size: 12px; color: #ffffff; }
 .f1 { left: 7px; top: 7px; }
 .f2 { left: 55px; top: 7px; }
 .f3 { left: 103px; top: 7px; }
@@ -325,8 +359,10 @@ name = "sprite"
 webp = "it shows single pixels"
 like = "image"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column;
+    display: flex; width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "button"
 zoom = 2
@@ -344,12 +380,17 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { kind = "text", text = "The button: \"16 0 16 16\"", class = "caption for-button" },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
-.pixels { position: relative; width: 256px; height: 128px; margin-bottom: 6px;
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column; box-sizing: border-box;
+    display: flex; align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
+.pixels {
+    display: flex;
+    flex-direction: column; position: relative; width: 256px; height: 128px; margin-bottom: 6px;
     background-image: image("mymod:textures/gui/panel.png");
     background-size: 100% 100%; overlay: grid(8px, #ffffff2e); }
-.outline { position: absolute; top: 0px; width: 128px; height: 128px; border: 3px solid #ff6347; }
+.outline { box-sizing: border-box;
+    position: absolute; top: 0px; width: 128px; height: 128px; border: 3px solid #ff6347; }
 .panel { left: 0px; }
 .button { left: 128px; border-color: #ffd700; }
 .caption { font-size: 12px; }
@@ -366,10 +407,13 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { class = "sprite", children = [{ class = "pixels button", children = [{ class = "cut v4" }, { class = "cut v12" }, { class = "cut h2" }, { class = "cut h10" }] }, { kind = "text", text = "\"16 0 16 16\", \"4 2 4 6\"", class = "caption" }] },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 36px; padding: 18px 24px; background: #22262d; }
-.sprite { align-items: center; gap: 10px; }
-.pixels { position: relative; width: 128px; height: 128px; overlay: grid(8px, #ffffff2e); }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: row; gap: 36px; padding: 18px 24px; background: #22262d; }
+.sprite { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pixels { display: flex; flex-direction: column;
+    position: relative; width: 128px; height: 128px; overlay: grid(8px, #ffffff2e); }
 .button { background-image: image("mymod:textures/gui/panel.png", "16 0 16 16"); background-size: 100% 100%; }
 .cut { position: absolute; background: #ff6347; }
 .v4, .v12 { top: 0px; width: 2px; height: 128px; }
@@ -389,8 +433,10 @@ name = "sprite-sides"
 webp = "it shows single pixels"
 like = "image"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column;
+    display: flex; width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "button"
 zoom = 2
@@ -422,14 +468,18 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { kind = "text", text = "\"gem\": { \"sprite\": [16, 0, 8, 8] }", class = "caption for-gem" },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
-.pixels { position: relative; width: 256px; height: 128px; margin-bottom: 6px;
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column; box-sizing: border-box;
+    display: flex; align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
+.pixels {
+    display: flex;
+    flex-direction: column; position: relative; width: 256px; height: 128px; margin-bottom: 6px;
     background-image: image("mymod:textures/gui/theme.png");
     background-size: 100% 100%; overlay: grid(8px, #ffffff2e); }
-.outline { position: absolute; top: 0px; border: 3px solid #ff6347; }
-.panel { left: 0px; width: 128px; height: 128px; }
-.gem { left: 128px; width: 64px; height: 64px; border-color: #ffd700; }
+.outline { box-sizing: border-box; position: absolute; top: 0px; border: 3px solid #ff6347; }
+.panel { box-sizing: border-box; left: 0px; width: 128px; height: 128px; }
+.gem { box-sizing: border-box; left: 128px; width: 64px; height: 64px; border-color: #ffd700; }
 .caption { font-size: 12px; }
 .for-panel { color: #ff6347; }
 .for-gem { color: #ffd700; }
@@ -440,8 +490,11 @@ css = """
 name = "asset"
 like = "image"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 100px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 100px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "button"
 panel = [
@@ -456,8 +509,10 @@ columns = 3
 name = "asset-fields"
 webp = "it shows single pixels"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column;
+    display: flex; width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
 .plain { background-image: asset("studio:fields", "plain"); }
 .border { background-image: asset("studio:fields", "border"); }
 .scale { background-image: asset("studio:fields", "scale"); }
@@ -486,9 +541,10 @@ columns = 2
 name = "pattern-png"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "10", class = "tick across a1" }, { kind = "text", text = "20", class = "tick across a2" }, { kind = "text", text = "30", class = "tick across a3" }, { kind = "text", text = "40", class = "tick across a4" }, { kind = "text", text = "53", class = "tick across a5" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "11", class = "tick down d1" }, { kind = "text", text = "22", class = "tick down d2" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { padding: 12px 26px 14px 12px; background: #22262d; }
-.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box; padding: 12px 26px 14px 12px; background: #22262d; }
+.board { display: flex; flex-direction: column; position: relative; padding-left: 30px; padding-top: 22px; }
 .file { width: 424px; height: 176px; background-image: image("mymod:textures/gui/nyan-cat.png"); background-size: 100% 100%; outline: 1px solid #ffffff40; outline-offset: 0; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
@@ -509,8 +565,11 @@ css = """
 name = "pattern"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 190px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 190px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .card { outline: 1px solid #ffffff40; outline-offset: 0; }
 """
 setup = "card"
@@ -529,8 +588,10 @@ panel = [
 name = "pattern-fixed"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { class = "card lower" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 12px; width: 316px; height: 125px; padding: 12px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; gap: 12px; width: 316px; height: 125px; padding: 12px; background: #22262d; }
 .card { outline: 1px solid #ffffff40; outline-offset: 0; }
 .lower { margin-top: 11px; }
 """
@@ -546,8 +607,11 @@ panel = [
 name = "pattern-colour"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "card"
 panel = [
@@ -559,9 +623,12 @@ panel = [
 name = "pattern-letters"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
+.card { box-sizing: border-box;
+    width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); background-size: 100% 100%; }
 .title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; stroke-align: outset; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); }
 """
 
@@ -570,9 +637,12 @@ css = """
 name = "pattern-animated"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.card { width: 140px; height: 88px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
+.card { box-sizing: border-box;
+    width: 140px; height: 88px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); background-size: 100% 100%; }
 .title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; stroke-align: outset; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); }
 """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
@@ -582,8 +652,11 @@ clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 name = "pattern-svg"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 190px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 190px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .card { background-color: #003366; }
 """
 setup = "card"
@@ -599,9 +672,12 @@ panel = [
 name = "pattern-svg-letters"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
-.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
+.card { box-sizing: border-box;
+    width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); background-size: 100% 100%; }
 .title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; stroke-align: outset; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/star.svg"), 30deg); }
 """
 
@@ -609,8 +685,11 @@ css = """
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "icon"
 panel = [{ css = """
@@ -630,8 +709,11 @@ columns = 2
 [[picture]]
 name = "icon-theme"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: var(--surface-panel); }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: var(--surface-panel); }
 .card { background-image: icon("mymod:sword"); }
 """
 panel = [
@@ -658,8 +740,11 @@ columns = 2
 name = "cross-fade-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "badge-fading"
 on = ".card:hover"
@@ -682,8 +767,11 @@ clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later
     [2.4, ["glide", ".scene", 118, 106, 0.4]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 110px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { css = "background-image:\n  linear-gradient(to right,\n    navy 50%, teal 50%);" },
@@ -693,9 +781,12 @@ panel = [
 [[picture]]
 name = "shape"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 460px; height: 300px; flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 6px; background: #22262d; }
-.cell { width: 106px; height: 64px; align-items: center; justify-content: center; gap: 4px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    width: 460px; height: 300px; flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 6px; background: #22262d; }
+.cell { display: flex; flex-direction: column;
+    width: 106px; height: 64px; align-items: center; justify-content: center; gap: 4px; }
 .picture { width: 42px; height: 42px; border-radius: 6px; background-color: #3a404b; }
 .cell text { font-size: 12px; white-space: nowrap; color: #f2f3f5; }
 .chevron-up { background-image: shape("chevron-up"); }
@@ -762,8 +853,11 @@ panel = [
 name = "material-wash"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }
@@ -774,8 +868,11 @@ panel = [{ label = "", first = ".card { background-image: material(mymod:wash); 
 name = "material-edge"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }
@@ -786,8 +883,11 @@ panel = [{ label = "", first = ".card { background-color: #2b3040; background-im
 name = "material-neon"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }
@@ -798,8 +898,11 @@ panel = [{ label = "", first = ".card { background-image: material(mymod:neon); 
 name = "material-colours"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }
@@ -814,8 +917,11 @@ panel = [
 name = "material-blend"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.0, fps = 20, start = [["point", ".stage", 40, 300]], later = [
@@ -829,27 +935,33 @@ panel = [{ label = "", first = ".stage .card { background-image: material(mymod:
 name = "material-shadow"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }
-panel = [{ label = "", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura); }" }]
+panel = [{ label = "", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura); }" }]
 
 [[picture]]
 name = "material-shadow-values"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { label = "the shader's own", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura); }" },
-    { label = "_Inner #ffe14a, _Outer #ff3a1f", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f); }" },
-    { label = "_Inner #eaff6a, _Outer #12a56b", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #eaff6a, _Outer #12a56b); }" },
-    { label = "_Speed 3", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Speed 3); }" },
+    { label = "the shader's own", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura); }" },
+    { label = "_Inner #ffe14a, _Outer #ff3a1f", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f); }" },
+    { label = "_Inner #eaff6a, _Outer #12a56b", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #eaff6a, _Outer #12a56b); }" },
+    { label = "_Speed 3", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Speed 3); }" },
 ]
 columns = 1
 
@@ -857,15 +969,18 @@ columns = 1
 name = "material-shadow-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 fresh = true
 clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 125, 75, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "colours blend", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 18px 10px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f); }" },
-    { label = "the shadow grows", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 6px 2px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura); }" },
+    { label = "colours blend", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 18px 10px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f); }" },
+    { label = "the shadow grows", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 6px 2px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura); }" },
 ]
 columns = 1
 
@@ -873,14 +988,17 @@ columns = 1
 name = "material-shadow-fade"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 fresh = true
 clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 125, 75, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "a different material fades in", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 18px 10px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:neon); }" },
+    { label = "a different material fades in", first = ".stage .card { box-sizing: border-box; width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 18px 10px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:neon); }" },
 ]
 columns = 1
 
@@ -897,8 +1015,11 @@ name = "image-rendering"
 webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 .card { background-image: image("mymod:textures/gui/scroll.png", "0 16 32 16"); background-size: 100% 100%; }
 """
 columns = 2
@@ -909,8 +1030,10 @@ panel = [{ css = "image-rendering: pixelated;" }, { css = "image-rendering: smoo
 name = "image-rendering-zoom"
 stage = { class = "stage", children = [{ class = "window", children = [{ class = "photo" }, { class = "cat" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.window { width: 220px; height: 154px; align-items: center; justify-content: center; overflow: hidden; background: #26262b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.window { display: flex; flex-direction: column;
+    width: 220px; height: 154px; align-items: center; justify-content: center; overflow: hidden; background: #26262b; }
 .photo { width: 220px; height: 154px; background: image("studio:textures/bridge.png"); background-size: 100% 100%; animation: zoom 3s linear infinite alternate; }
 .cat { width: 80px; height: 33px; background: image("mymod:textures/gui/nyan-cat.png"); background-size: 100% 100%; animation: grow 3s linear infinite alternate; }
 @keyframes zoom { from { transform: scale(1); } to { transform: scale(1.2); } }
@@ -935,9 +1058,12 @@ name = "image-rendering-shrunk"
 webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 42px; height: 36px; align-items: center; justify-content: center; background: #22262d; }
-.stage .card { width: 28px; height: 28px; border-radius: 0; background-image: image("mymod:textures/gui/nyan.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: column;
+    display: flex; width: 42px; height: 36px; align-items: center; justify-content: center; background: #22262d; }
+.stage .card { box-sizing: border-box;
+    width: 28px; height: 28px; border-radius: 0; background-image: image("mymod:textures/gui/nyan.png"); background-size: 100% 100%; }
 """
 columns = 2
 zoom = 5
@@ -948,8 +1074,11 @@ panel = [{ css = "image-rendering: pixelated;" }, { css = "image-rendering: auto
 name = "material-keywords"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
@@ -966,8 +1095,11 @@ columns = 2
 name = "material-radius"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 clip = { seconds = 3.36, fps = 20, start = [] }

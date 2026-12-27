@@ -28,7 +28,8 @@ name = "frames"
 allows = "reaches past its window's content"
 app = ""
 css = """
-.frs { width: 860px; height: 538px; padding: 20px; gap: 18px; background: #14171d; } .fr { flex-direction: row; align-items: center; justify-content: space-between; }
+.frs { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 860px; height: 538px; padding: 20px; gap: 18px; background: #14171d; } .fr { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
 .paper, .seen { width: 300px; height: 154px; } .seen { width: 308px; height: 154px; } .say { font-family: monospace; font-size: 15px; color: #c9d1dc; } .lft { width: 300px; }
 """
 stage = { class = "frs", children = [{ class = "fr", children = [{ class = "lft", children = [{ svg = """
@@ -184,11 +185,19 @@ name = "uses"
 allows = "reaches past its window's content"
 app = ""
 css = """
-.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; color: white; font-size: 16px; } .cell { width: 412px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; }
-.hud { background: image("studio:textures/bridge.png") center / cover; } .mini { position: absolute; left: 14px; bottom: 14px; width: 104px; height: 104px; border-radius: 52px; border: 3px solid white; } .me { position: absolute; left: 62px; bottom: 60px; width: 12px; height: 12px; border-radius: 6px; background: #ff2e4d; border: 2px solid white; }
-.trip { background: white; color: #1b1e25; } .strip { width: 412px; height: 104px; } .in { padding: 14px 18px; gap: 4px; } .b { font-size: 22px; font-weight: bold; } .s { color: #5b6472; }
-.logos { flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #f4efe4; }
-.list { padding: 14px 18px; gap: 9px; justify-content: center; } .li { flex-direction: row; align-items: center; gap: 14px; font-size: 19px; } .sq { width: 48px; height: 48px; border-radius: 6px; } .li .b { font-size: 19px; }.lg20 { width: 20px; height: 20px; } .lg40 { width: 40px; height: 40px; } .lg76 { width: 76px; height: 76px; } .lg128 { width: 128px; height: 128px; }
+.uses { display: flex; box-sizing: border-box;
+    width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; color: white; font-size: 16px; } .cell {
+    position: relative; display: flex; box-sizing: border-box;
+    width: 412px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; }
+.hud { position: relative;
+    display: flex; flex-direction: column; background: image("studio:textures/bridge.png") center / cover; } .mini { box-sizing: border-box;
+    position: absolute; left: 14px; bottom: 14px; width: 104px; height: 104px; border-radius: 52px; border: 3px solid white; } .me { box-sizing: border-box;
+    position: absolute; left: 62px; bottom: 60px; width: 12px; height: 12px; border-radius: 6px; background: #ff2e4d; border: 2px solid white; }
+.trip { display: flex; flex-direction: column; background: white; color: #1b1e25; } .strip { box-sizing: border-box; width: 412px; height: 104px; } .in { display: flex; flex-direction: column; padding: 14px 18px; gap: 4px; } .b { font-size: 22px; font-weight: bold; } .s { color: #5b6472; }
+.logos { display: flex;
+    flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #f4efe4; }
+.list { display: flex; flex-direction: column; box-sizing: border-box;
+    padding: 14px 18px; gap: 9px; justify-content: center; } .li { display: flex; flex-direction: row; align-items: center; gap: 14px; font-size: 19px; } .sq { width: 48px; height: 48px; border-radius: 6px; } .li .b { font-size: 19px; }.lg20 { width: 20px; height: 20px; } .lg40 { width: 40px; height: 40px; } .lg76 { width: 76px; height: 76px; } .lg128 { width: 128px; height: 128px; }
 """
 stage = { class = "uses", children = [{ class = "cell hud", children = [{ svg = """
 <svg class="mini" viewBox="112 34 48 48" preserveAspectRatio="xMidYMid slice">

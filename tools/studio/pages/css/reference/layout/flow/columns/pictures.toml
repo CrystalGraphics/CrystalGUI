@@ -22,28 +22,37 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
     { label = "a lore book", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ kind = "text", text = "The first winter was the worst. We had one torch, half a loaf of bread and a dog who would not stop barking at the dark. By spring we had walls." }] }] }] }, rules = """
-.b { display: block; width: 262px; column-count: 2; column-gap: 20px; padding: 16px; border-radius: 10px; background: #f0e2bf; column-rule: 2px solid #c8ad75; }
+.b { box-sizing: border-box;
+    display: block; width: 262px; column-count: 2; column-gap: 20px; padding: 16px; border-radius: 10px; background: #f0e2bf; column-rule: 2px solid #c8ad75; }
 .b text { color: #4a3a1c; font-size: 16px; white-space: normal; }
 """ },
     { label = "credits", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "n", children = [{ kind = "text", text = "🦊 Efe" }] }, { class = "n", children = [{ kind = "text", text = "🐺 Alex" }] }, { class = "n", children = [{ kind = "text", text = "🐻 Steve" }] }, { class = "n", children = [{ kind = "text", text = "🐼 Noor" }] }, { class = "n", children = [{ kind = "text", text = "🦁 Kai" }] }, { class = "n", children = [{ kind = "text", text = "🐸 Lily" }] }] }] }] }, rules = """
-.b { width: 262px; column-count: 3; column-gap: 8px; padding: 14px 10px; border-radius: 16px; background: #1d2431; }
-.n { align-items: center; padding: 18px 2px; }
+.b {
+    display: flex;
+    flex-direction: column; box-sizing: border-box;
+    width: 262px; column-count: 3; column-gap: 8px; padding: 14px 10px; border-radius: 16px; background: #1d2431; }
+.n { display: flex; flex-direction: column; align-items: center; padding: 18px 2px; }
 .n text { font-size: 15px; }
 """ },
     { label = "a mod list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "m", children = [{ kind = "text", text = "⚔️" }] }, { class = "m", children = [{ kind = "text", text = "🏹" }] }, { class = "m", children = [{ kind = "text", text = "🧪" }] }, { class = "m", children = [{ kind = "text", text = "🐝" }] }, { class = "m", children = [{ kind = "text", text = "🚂" }] }, { class = "m", children = [{ kind = "text", text = "🌵" }] }, { class = "m", children = [{ kind = "text", text = "🎣" }] }, { class = "m", children = [{ kind = "text", text = "🔮" }] }] }] }] }, rules = """
-.b { width: 258px; column-count: 4; column-gap: 8px; }
-.m { height: 58px; align-items: center; justify-content: center; margin-bottom: 8px; border-radius: 14px; background: #1d2431; }
+.b { display: flex; flex-direction: column; box-sizing: border-box; width: 258px; column-count: 4; column-gap: 8px; }
+.m { display: flex; flex-direction: column;
+    height: 58px; align-items: center; justify-content: center; margin-bottom: 8px; border-radius: 14px; background: #1d2431; }
 .m text { font-size: 32px; }
 """ },
     { label = "a changelog", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "h", children = [{ kind = "text", text = "Update 1.4" }] }, { class = "e", children = [{ kind = "text", text = "🐺 Wolves" }] }, { class = "e", children = [{ kind = "text", text = "⛵ Boats" }] }, { class = "e", children = [{ kind = "text", text = "🦇 Caves" }] }, { class = "e", children = [{ kind = "text", text = "🌸 Trees" }] }] }] }] }, rules = """
-.b { width: 260px; column-count: 2; column-gap: 9px; }
-.h { column-span: all; align-items: center; margin-bottom: 9px; padding: 12px; border-radius: 12px; background: #4a3f22; }
+.b { display: flex; flex-direction: column; box-sizing: border-box; width: 260px; column-count: 2; column-gap: 9px; }
+.h { display: flex; flex-direction: column;
+    column-span: all; align-items: center; margin-bottom: 9px; padding: 12px; border-radius: 12px; background: #4a3f22; }
 .h text { color: #f6d27a; font-size: 19px; font-weight: bold; }
 .e { margin-bottom: 9px; padding: 16px 12px; border-radius: 12px; background: #1d2431; }
 .e text { font-size: 17px; }
@@ -56,9 +65,12 @@ columns = 2
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }
@@ -76,16 +88,19 @@ columns = 2
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item head", children = [{ kind = "text", text = "Wolves" }] }, { class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item head", children = [{ kind = "text", text = "Foxes" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }
 '''
 panel = [
-    { label = "column-span: none;", first = ".list { column-count: 3; }" },
-    { label = "column-span: all;", first = ".list { column-count: 3; }\n.head { column-span: all; }" },
+    { label = "column-span: none;", first = ".list { display: flex; flex-direction: column; column-count: 3; }" },
+    { label = "column-span: all;", first = ".list { display: flex; flex-direction: column; column-count: 3; }\n.head { column-span: all; }" },
 ]
 
 [[picture]]
@@ -94,9 +109,12 @@ columns = 2
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }
@@ -113,13 +131,16 @@ name = "story"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "story", children = [{ kind = "text", text = "The wolves came down from the hills at dusk. They took nothing, and by morning there were paw prints round every door in the village, going in a circle and back to the trees." }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
-.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
 
 .card { height: 250px; }
-.story { display: block; width: 312px; column-gap: 20px; }
+.story { box-sizing: border-box; display: block; width: 312px; column-gap: 20px; }
 .story text { font-size: 18px; }
 """
 on = ".story"
@@ -134,9 +155,12 @@ columns = 3
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }
@@ -153,9 +177,12 @@ columns = 2
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }
@@ -171,13 +198,16 @@ columns = 2
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item head", children = [{ kind = "text", text = "Wolves" }] }, { class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item head", children = [{ kind = "text", text = "Foxes" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }
-.list { column-count: 3; }
+.list { display: flex; flex-direction: column; column-count: 3; }
 '''
 panel = [
     { label = "no break-before" },
@@ -190,9 +220,12 @@ columns = 2
 on = ".list"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
-.list { width: 212px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { display: flex; flex-direction: column; width: 212px; }
 .item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
 .head { background: #5c4526; padding: 3px 2px; }
 .head text { font-size: 11px; }

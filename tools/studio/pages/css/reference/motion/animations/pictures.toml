@@ -10,8 +10,9 @@ examples = ["css/reference/motion/animations/queue", "css/reference/motion/anima
 [defaults]
 stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { box-sizing: border-box; width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
 """
 setup = "slide"
 on = ".card"
@@ -87,8 +88,10 @@ spin = """
 name = "overview"
 stage = { class = "stage", children = [{ class = "track", children = [{ class = "card a" }, { class = "card b" }, { class = "card c" }, { class = "card d" }, { class = "card e" }, { class = "card f" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.track { width: 420px; height: 112px; flex-direction: row; align-items: center; justify-content: space-around; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { display: flex;
+    width: 420px; height: 112px; flex-direction: row; align-items: center; justify-content: space-around; background: #22262d; }
 """
 setup = "overview"
 panel = [{ css = "animation-iteration-count: infinite;" }]
@@ -107,13 +110,15 @@ cursor = false
 moving = true
 clip = { seconds = 2.4, fps = 30, start = [] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; width: 280px; height: 220px; position: relative; background: #2b3445; }
 """
 panel = [
     { label = "loot waiting to be picked up", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shade" }, { class = "loot", children = [{ kind = "text", text = "💎" }] }] }] }, rules = """
 .shade { position: absolute; left: 90px; top: 178px; width: 100px; height: 18px; border-radius: 9px; background: #141a26; animation: shade 2.4s ease-in-out infinite; }
-.loot { position: absolute; left: 84px; top: 52px; width: 112px; height: 112px; align-items: center; justify-content: center; border-radius: 28px; background: #2f6f7d; animation: float 2.4s ease-in-out infinite; }
+.loot { display: flex; flex-direction: column;
+    position: absolute; left: 84px; top: 52px; width: 112px; height: 112px; align-items: center; justify-content: center; border-radius: 28px; background: #2f6f7d; animation: float 2.4s ease-in-out infinite; }
 .loot text { font-size: 64px; }
 @keyframes float {
     from, to { transform: translateY(8px); }
@@ -126,7 +131,8 @@ panel = [
 """ },
     { label = "low health", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "ring" }, { class = "heart", children = [{ kind = "text", text = "❤️" }] }] }] }, rules = """
 .ring { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; border-radius: 55px; background: #e05252; animation: ring 1.2s ease-out infinite; }
-.heart { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; align-items: center; justify-content: center; border-radius: 55px; background: #7a3b46; animation: beat 1.2s ease-in-out infinite; }
+.heart { display: flex; flex-direction: column;
+    position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; align-items: center; justify-content: center; border-radius: 55px; background: #7a3b46; animation: beat 1.2s ease-in-out infinite; }
 .heart text { font-size: 60px; }
 @keyframes beat {
     from, 40%, to { transform: scale(1); }
@@ -138,7 +144,8 @@ panel = [
 }
 """ },
     { label = "a reward to open", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "gift", children = [{ kind = "text", text = "🎁" }] }] }] }, rules = """
-.gift { position: absolute; left: 80px; top: 50px; width: 120px; height: 120px; align-items: center; justify-content: center; border-radius: 30px; background: #6b5a8e; animation: wobble 2.4s ease-in-out infinite; }
+.gift { display: flex; flex-direction: column;
+    position: absolute; left: 80px; top: 50px; width: 120px; height: 120px; align-items: center; justify-content: center; border-radius: 30px; background: #6b5a8e; animation: wobble 2.4s ease-in-out infinite; }
 .gift text { font-size: 68px; }
 @keyframes wobble {
     from, 50%, to { transform: rotate(0deg) scale(1); }
@@ -150,7 +157,8 @@ panel = [
 """ },
     { label = "a portal", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "portal" }, { class = "hole", children = [{ kind = "text", text = "🐺" }] }] }] }, rules = """
 .portal { position: absolute; left: 60px; top: 30px; width: 160px; height: 160px; border-radius: 80px; background: conic-gradient(#1fb6ff, #7a5cff, #ff5fd2, #1fb6ff); animation: turn 2.4s linear infinite; }
-.hole { position: absolute; left: 76px; top: 46px; width: 128px; height: 128px; align-items: center; justify-content: center; border-radius: 64px; background: #171c2b; }
+.hole { display: flex; flex-direction: column;
+    position: absolute; left: 76px; top: 46px; width: 128px; height: 128px; align-items: center; justify-content: center; border-radius: 64px; background: #171c2b; }
 .hole text { font-size: 62px; animation: pull 2.4s ease-in-out infinite; }
 @keyframes turn {
     from { transform: rotate(0deg); }
@@ -189,8 +197,10 @@ clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
 name = "stagger"
 stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }, { class = "card" }, { class = "card" }, { class = "card" }, { class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.track { width: 300px; height: 84px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { display: flex;
+    width: 300px; height: 84px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; background: #22262d; }
 .card { width: 44px; height: 44px; border-radius: 8px; background: #d9a93f; }
 .track:hover .card { animation: rise 0.5s ease-out both; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
@@ -234,8 +244,9 @@ clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
 name = "paused"
 stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.track { width: 300px; height: 80px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { display: flex; width: 300px; height: 80px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "spin"
 panel = [{ css = "animation-play-state: running;" }]
@@ -251,13 +262,16 @@ scale = 2
 window = [20, 20, 640, 480]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bar" }, { kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 240px; height: 200px; padding: 10px; background: #22262d; }
 .bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item { display: flex; flex-direction: column;
+    height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
 .item text { color: #f4e9d8; font-size: 14px; }
-.scene { timeline-scope: --list; }
+.scene { display: flex; flex-direction: column; timeline-scope: --list; }
 .list { scroll-timeline: --list; }
 @keyframes fill { from { transform: scaleX(0); } }
 .bar { animation: fill linear both; animation-timeline: --list; }
@@ -276,14 +290,18 @@ scale = 2
 window = [20, 20, 640, 480]
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 240px; height: 200px; padding: 10px; background: #22262d; }
 .bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item { display: flex; flex-direction: column;
+    height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
 .item text { color: #f4e9d8; font-size: 14px; }
 @keyframes arrive { from { opacity: 0.1; transform: translateX(-60px); } }
-.item { animation: arrive linear both; animation-timeline: view(); animation-range: entry; }
+.item { display: flex; flex-direction: column;
+    animation: arrive linear both; animation-timeline: view(); animation-range: entry; }
 '''
 panel = [{ label = "", first = "" }]
 clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
@@ -299,14 +317,18 @@ scale = 2
 window = [20, 20, 640, 480]
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 240px; height: 200px; padding: 10px; background: #22262d; }
 .bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item { display: flex; flex-direction: column;
+    height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
 .item text { color: #f4e9d8; font-size: 14px; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-90px); } }
-.item { timeline-trigger: --seen view() contain; animation: arrive 0.5s ease-out both; animation-trigger: --seen play-forwards play-backwards; }
+.item { display: flex; flex-direction: column;
+    timeline-trigger: --seen view() contain; animation: arrive 0.5s ease-out both; animation-trigger: --seen play-forwards play-backwards; }
 '''
 panel = [{ label = "", first = "" }]
 clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
@@ -387,12 +409,15 @@ scale = 2
 cursor = false
 css = """
 .queue-page {
+    display: flex;
     width: 100%; height: 100%;
     flex-direction: row; align-items: center; justify-content: center; gap: 24px;
     background: #101012;
 }
 
 .column {
+    display: flex;
+    flex-direction: column;
     width: 200px;
     align-items: center; gap: 10px;
 }
@@ -403,6 +428,8 @@ css = """
 }
 
 .area {
+    display: flex;
+    flex-direction: column;
     width: 200px; height: 60px;
     align-items: center; justify-content: center;
 }

@@ -35,19 +35,22 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
 '''
 panel = [
     { label = "no CSS of yours", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "f", children = [{ kind = "button", text = "Play" }, { kind = "checkbox", text = "Music", state = { checked = true } }, { kind = "slider", style = { width = "180px" }, state = { min = 0, max = 10, step = 1, value = 6 } }] }] }] }, rules = '''
-.f { gap: 18px; align-items: center; }
+.f { display: flex; flex-direction: column; gap: 18px; align-items: center; }
 ''' },
     { label = "a pirate game", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "f", children = [{ kind = "button", text = "Play" }, { kind = "checkbox", text = "Music", state = { checked = true } }, { kind = "slider", style = { width = "180px" }, state = { min = 0, max = 10, step = 1, value = 6 } }] }] }] }, rules = '''
 .scene { background: #3a2615; }
-.f { gap: 18px; align-items: center; }
-button { width: 150px; height: 46px; border: 3px solid #e0b050; border-radius: 6px; background: #7a4a22; color: #ffe9b8; font-size: 22px; }
+.f { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+button { box-sizing: border-box;
+    width: 150px; height: 46px; border: 3px solid #e0b050; border-radius: 6px; background: #7a4a22; color: #ffe9b8; font-size: 22px; }
 checkbox { color: #ffe9b8; }
 checkbox::part(mark) { border: 2px solid #e0b050; background: #7a4a22; }
 slider::part(fill) { background: #e0b050; }
@@ -55,8 +58,9 @@ slider::part(thumb) { border-color: #7a4a22; background: #ffe9b8; }
 ''' },
     { label = "a space game", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "f", children = [{ kind = "button", text = "Play" }, { kind = "checkbox", text = "Music", state = { checked = true } }, { kind = "slider", style = { width = "180px" }, state = { min = 0, max = 10, step = 1, value = 6 } }] }] }] }, rules = '''
 .scene { background: #0b0714; }
-.f { gap: 18px; align-items: center; }
-button { width: 150px; height: 46px; border: 2px solid #ff4fd8; border-radius: 0; background: #1c0b2b; color: #ff9be9; font-size: 22px; box-shadow: 0 0 14px #ff4fd8; }
+.f { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+button { box-sizing: border-box;
+    width: 150px; height: 46px; border: 2px solid #ff4fd8; border-radius: 0; background: #1c0b2b; color: #ff9be9; font-size: 22px; box-shadow: 0 0 14px #ff4fd8; }
 checkbox { color: #5ff0ff; }
 checkbox::part(mark) { border: 2px solid #5ff0ff; border-radius: 0; background: #0b2430; }
 slider::part(fill) { background: #5ff0ff; }
@@ -64,7 +68,7 @@ slider::part(thumb) { border-color: #5ff0ff; background: #0b0714; }
 ''' },
     { label = "a farming game", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "f", children = [{ kind = "button", text = "Play" }, { kind = "checkbox", text = "Music", state = { checked = true } }, { kind = "slider", style = { width = "180px" }, state = { min = 0, max = 10, step = 1, value = 6 } }] }] }] }, rules = '''
 .scene { background: #fbe6ea; }
-.f { gap: 18px; align-items: center; }
+.f { display: flex; flex-direction: column; gap: 18px; align-items: center; }
 button { width: 150px; height: 48px; border-radius: 24px; background: #ff8fab; color: white; font-size: 22px; font-weight: bold; }
 checkbox { color: #8a4b5e; }
 checkbox::part(mark) { border-radius: 50%; background: #ff8fab; }

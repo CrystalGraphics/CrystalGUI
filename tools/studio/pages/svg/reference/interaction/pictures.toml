@@ -26,7 +26,8 @@ clip = { seconds = 4.2, fps = 30, start = [["point", ".stage", 20, 20]], later =
     [3.4, ["glide", ".stage", 20, 20, 0.4]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -114,7 +115,8 @@ clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 20, 20]], later =
     [3.2, ["glide", ".stage", 20, 20, 0.5]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 .land path {
     fill: #3f7a5a;
@@ -219,7 +221,8 @@ clip = { seconds = 4.4, fps = 30, start = [["point", ".stage", 10, 90]], later =
     [3.7, ["glide", ".stage", 10, 90, 0.4]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 .ring { fill: none; stroke: #6ec6ff; stroke-width: 12px; }
 .ring:hover { stroke: #ffd257; }
@@ -248,7 +251,8 @@ clip = { seconds = 4.6, fps = 30, start = [["point", ".stage", 20, 20]], later =
     [4.1, ["glide", ".stage", 20, 20, 0.4]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 320px; height: 160px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -288,7 +292,8 @@ clip = { seconds = 3.6, fps = 30, start = [["click", "window", 20, 60]], later =
     [2.4, ["key", "tab"]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 360px; height: 180px; background: #22262d; }
 .gems circle { fill: #3a2a55; stroke: #b04fd6; stroke-width: 3px; }
 .gems circle:focus-visible { fill: #e08cff; }
@@ -314,7 +319,8 @@ clip = { seconds = 3.6, fps = 30, start = [["point", ".card", 56, 82]], later = 
     [3.0, ["click", ".stage", 20, 20]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 360px; height: 180px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """

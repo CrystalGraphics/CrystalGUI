@@ -12,7 +12,8 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 
@@ -21,7 +22,8 @@ name = "made"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -166,7 +168,8 @@ name = "clip-units"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -207,7 +210,8 @@ clip = { seconds = 3.4, fps = 30, start = [["point", ".stage", 320, 300]], later
     [2.0, ["glide", ".stage", 320, 300, 0.5]],
 ] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 360px; height: 180px; background: #22262d; }
 .lens { r: 22px; transition: r 0.5s; }
 .card:hover .lens { r: 130px; }
@@ -278,7 +282,8 @@ columns = 2
 wrap = true
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -333,7 +338,8 @@ panel = [
 name = "mask-type"
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 .card { background: #22262d; }
 """
@@ -383,10 +389,12 @@ columns = 2
 scale = 3
 crop = ".photo"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 160px; background: #22262d; }
 .tools { position: absolute; width: 0; height: 0; }
-.photo { align-items: center; justify-content: center; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
+.photo { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 .photo text { color: white; font-size: 30px; font-weight: bold; text-shadow: 0 2px 4px black; }
 """
 panel = [

@@ -65,8 +65,9 @@ scale = 2
 stage = { class = "page board", children = [{ class = "half jump", children = [{ kind = "text", class = "cap", text = "jumps" }, { class = "list", children = [{ class = "row k0", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Bread" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row k1", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Call Leo" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row off", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Water the plants" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row off o2", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Fix the gate" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row k4", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Birthday card" }, { class = "strike" }] }] }, { class = "grip" }] }] }] }] }, { class = "half glide", children = [{ kind = "text", class = "cap", text = "glides" }, { class = "list", children = [{ class = "row k0", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Bread" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row k1", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Call Leo" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row off", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Water the plants" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row off o2", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Fix the gate" }, { class = "strike" }] }] }, { class = "grip" }] }] }, { class = "row k4", children = [{ class = "floor", children = [{ kind = "text", class = "floor-words", text = "Remove" }] }, { class = "face", children = [{ class = "tick" }, { class = "body", children = [{ class = "words", children = [{ kind = "text", class = "what", text = "Birthday card" }, { class = "strike" }] }] }, { class = "grip" }] }] }] }] }] }
 rules = '''
 .board.page { width: 720px; height: 310px; background: #dfe3f1; }
-.page.board { padding: 0; flex-direction: row; }
-.half { width: 360px; height: 310px; padding: 14px 26px; }
+.page.board { display: flex; padding: 0; flex-direction: row; }
+.half { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 360px; height: 310px; padding: 14px 26px; }
 .page .cap { font-size: 16px; opacity: 0.65; margin-bottom: 8px; }
 .k1 { --place: 1; } .off { --place: 2; } .o2 { --place: 3; } .k4 { --place: 4; }
 .half .off { animation: fade 4s ease-out infinite; }
@@ -119,8 +120,9 @@ crop = ".board"
 stage = { class = "board", children = [{ class = "cell", children = [{ class = "queue", children = [{ kind = "text", class = "song", text = "Low tide" }, { kind = "text", class = "song", text = "Paper boats" }, { kind = "text", class = "song", text = "Harbour" }, { kind = "text", class = "song", text = "Lanterns" }] }] }, { class = "cell", children = [{ class = "columns", children = [{ class = "column" }, { class = "column" }, { class = "card" }] }] }, { class = "cell", children = [{ class = "loaded", children = [{ class = "bar" }, { class = "bar" }, { class = "bar" }, { class = "bar" }, { class = "bar" }] }] }, { class = "cell", children = [{ class = "votes", children = [{ kind = "text", class = "vote", text = "Pizza" }, { kind = "text", class = "vote", text = "Noodles" }] }] }, { class = "cell", children = [{ class = "pinned", children = [{ class = "line" }, { class = "line" }, { class = "line" }] }] }, { class = "cell", children = [{ class = "flagged", children = [{ kind = "text", class = "flag-words", text = "Call the vet" }, { class = "ribbon" }] }] }] }
 css = '''
 .board { width: 660px; height: 300px; background: #dfe3f1; }
-.board { flex-direction: row; flex-wrap: wrap; }
-.cell { width: 220px; height: 150px; align-items: center; justify-content: center; }
+.board { display: flex; flex-direction: row; flex-wrap: wrap; }
+.cell { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; }
 .board text { font-size: 17px; color: #23263a; }
 .queue {
     width: 130px;
@@ -142,6 +144,7 @@ css = '''
 }
 
 .columns {
+    display: flex;
     width: 140px;
     height: 96px;
     flex-direction: row;
@@ -179,6 +182,8 @@ css = '''
 }
 
 .loaded {
+    display: flex;
+    flex-direction: column;
     width: 130px;
     gap: 7px;
 }
@@ -202,6 +207,8 @@ css = '''
 }
 
 .votes {
+    display: flex;
+    flex-direction: column;
     width: 120px;
     gap: 6px;
 }
@@ -224,6 +231,8 @@ css = '''
 }
 
 .pinned {
+    display: flex;
+    flex-direction: column;
     width: 130px;
     gap: 8px;
 }
@@ -246,6 +255,10 @@ css = '''
 }
 
 .flagged {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 44px;
     padding: 0 14px;
@@ -255,6 +268,7 @@ css = '''
 }
 
 .ribbon {
+    box-sizing: border-box;
     position: absolute;
     right: 14px;
     top: 0;

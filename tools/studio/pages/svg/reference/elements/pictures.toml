@@ -12,7 +12,8 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 
@@ -21,7 +22,8 @@ name = "made"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -85,7 +87,8 @@ name = "order"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -142,7 +145,8 @@ wrap = true
 columns = 3
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 220px; height: 220px; background: #22262d; }
 """
 panel = [
@@ -243,7 +247,8 @@ name = "transform-order"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 220px; height: 220px; background: #22262d; }
 """
 panel = [
@@ -284,7 +289,8 @@ name = "matrix"
 columns = 3
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 panel = [
@@ -331,7 +337,8 @@ name = "defs"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -357,7 +364,8 @@ panel = [
 name = "use"
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 560px; height: 118px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -376,7 +384,8 @@ stage = { class = "stage", children = [{ svg = """
 name = "symbol"
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 560px; height: 200px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -395,7 +404,8 @@ stage = { class = "stage", children = [{ svg = """
 name = "nested"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 200px; height: 200px; background: #22262d; }
 """
 panel = [
@@ -451,7 +461,8 @@ name = "view"
 columns = 3
 on = ".card"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 240px; height: 120px; background: #22262d; }
 """
 scale = 3
@@ -466,7 +477,8 @@ panel = [
 name = "style"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 200px; height: 200px; background: #22262d; }
 """
 panel = [
@@ -496,7 +508,8 @@ name = "switch"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [

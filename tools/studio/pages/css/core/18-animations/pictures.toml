@@ -182,7 +182,8 @@ crop = ".notifications-scene"
 cursor = false
 stage = { class = "shot", children = [{ class = "scene notifications-scene", children = [{ class = "notes", children = [{ class = "note saved", children = [{ class = "world", children = [{ class = "tick" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Riverside saved" }, { kind = "text", class = "more", text = "214 days, 38 MB" }] }, { class = "time" }] }, { class = "note friend", children = [{ class = "face", children = [{ kind = "text", text = "M" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Mia joined your world" }, { kind = "text", class = "more", text = "Waiting at the front gate" }] }, { class = "time" }] }, { class = "note failed", children = [{ class = "cross" }, { class = "words", children = [{ kind = "text", class = "what", text = "Couldn't upload Riverside" }, { kind = "text", class = "more", text = "It's 12 MB too big" }] }, { class = "fix", children = [{ kind = "text", text = "Make room" }] }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 .note, .note .time, .tick { animation-iteration-count: infinite; }
 '''
 clip = { seconds = 7, fps = 30, start = [] }
@@ -196,7 +197,8 @@ crop = ".level-scene"
 cursor = false
 stage = { class = "shot", children = [{ class = "scene level-scene", children = [{ class = "level", children = [{ class = "top", children = [{ class = "num", children = [{ kind = "text", class = "digits old", text = "12" }, { kind = "text", class = "digits new", text = "13" }] }, { class = "lines", children = [{ class = "line", children = [{ kind = "text", class = "big old", text = "Builder" }, { kind = "text", class = "big new", text = "Level 13" }] }, { class = "line", children = [{ kind = "text", class = "little old", text = "360 XP to go" }, { kind = "text", class = "little new", text = "You can now build above the clouds" }] }] }, { class = "gain", children = [{ kind = "text", text = "+360 XP" }] }] }, { class = "bar", children = [{ class = "earned" }, { class = "fill", children = [{ class = "wave" }] }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 .level .bar, .level .earned, .level .fill, .level .wave, .level .gain, .level .old, .level .new { animation-iteration-count: infinite; }
 '''
 clip = { seconds = 6, fps = 30, start = [] }
@@ -210,7 +212,8 @@ crop = ".menu-scene"
 cursor = false
 stage = { class = "shot", children = [{ class = "scene menu-scene", children = [{ class = "choices", children = [{ class = "choice", children = [{ kind = "text", class = "word", text = "Continue" }, { kind = "text", class = "note-text", text = "Riverside, day 214" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "New world" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Friends" }, { kind = "text", class = "note-text", text = "3 online" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Settings" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Quit" }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 @keyframes enter { from { transform: translateX(-60px); opacity: 0; animation-timing-function: ease-out; } 10%, 90% { transform: translateX(0px); opacity: 1; } 94%, to { transform: translateX(0px); opacity: 0; } }
 .choice { animation-duration: 5s; animation-iteration-count: infinite; }
 '''
@@ -226,7 +229,8 @@ cursor = false
 moving = true
 stage = { class = "shot", children = [{ class = "scene jeb-scene", children = [{ class = "pen", children = [{ class = "pen-glow", children = [{ class = "wool" }] }, { class = "pen-edge", children = [{ class = "wool" }] }, { class = "field", children = [{ class = "garden" }, { class = "dusk" }, { class = "shade" }, { kind = "entityview", class = "sheep", state = { entity = "sheep{CustomName:'{\"text\":\"jeb_\"}'}", pose = "body 62 head 30 4" } }, { kind = "text", class = "name-tag", text = "jeb_" }, { kind = "text", class = "fact", text = "One sheep, sixteen colours of wool" }, { class = "shear", children = [{ kind = "itemview", class = "tool", state = { items = 'minecraft:shears' } }, { kind = "text", text = "Shear" }] }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 
 '''
 clip = { seconds = 20, fps = 30, start = [] }
@@ -241,7 +245,8 @@ cursor = false
 moving = true
 stage = { class = "shot", children = [{ class = "scene toasts-scene", children = [{ class = "toasts", children = [{ class = "toast home", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:red_bed' } }, { class = "says", children = [{ kind = "text", class = "title", text = "Home set" }, { kind = "text", class = "detail", text = "You will wake up at Riverside" }] }, { class = "left" }] }, { class = "toast pal", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:bone' } }, { class = "says", children = [{ kind = "text", class = "title", text = "Fang joined your party" }, { kind = "text", class = "detail", text = "4 of 5 wolves" }] }, { class = "left" }] }, { class = "toast short", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:emerald' } }, { class = "says", children = [{ kind = "text", class = "title", text = "You need 38 more emeralds" }, { kind = "text", class = "detail", text = "A saddle costs 50" }] }, { class = "left" }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 .toast, .left { animation-iteration-count: infinite; }
 '''
 clip = { seconds = 6, fps = 30, start = [] }
@@ -256,7 +261,8 @@ cursor = false
 moving = true
 stage = { class = "shot", children = [{ class = "scene xp-scene", children = [{ class = "hud", children = [{ class = "count", children = [{ kind = "text", class = "lv was", text = "29" }, { kind = "text", class = "lv now", text = "30" }] }, { class = "track", children = [{ class = "green", children = [{ class = "shine-through" }] }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notes-flash" }] }, { class = "said", children = [{ kind = "itemview", class = "book", state = { items = 'minecraft:enchanted_book' } }, { kind = "text", text = "Level 30. The best enchantments are open." }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 .hud .count, .green, .shine-through, .notes-flash, .hud .was, .hud .now, .said { animation-iteration-count: infinite; }
 '''
 clip = { seconds = 6, fps = 30, start = [] }
@@ -271,7 +277,8 @@ cursor = false
 moving = true
 stage = { class = "shot", children = [{ class = "scene shortcuts-scene", children = [{ class = "rows", children = [{ kind = "text", class = "place", text = "Riverside" }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:filled_map' } }, { kind = "text", class = "called", text = "Map" }, { class = "key", children = [{ kind = "text", text = "M" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:bundle' } }, { kind = "text", class = "called", text = "Backpack" }, { kind = "text", class = "amount", text = "41 / 54" }, { class = "key", children = [{ kind = "text", text = "E" }] }] }, { class = "row ready", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:writable_book' } }, { kind = "text", class = "called", text = "Quests" }, { kind = "text", class = "amount", text = "2 ready" }, { class = "key", children = [{ kind = "text", text = "J" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:blaze_powder' } }, { kind = "text", class = "called", text = "Abilities" }, { class = "key", children = [{ kind = "text", text = "K" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:comparator' } }, { kind = "text", class = "called", text = "Settings" }, { class = "key", children = [{ kind = "text", text = "O" }] }] }] }] }] }
 rules = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
 @keyframes march { from { transform: translateX(-420px); animation-timing-function: ease-out; } 9% { transform: translateX(10px); } 12%, 88% { transform: translateX(0px); } 94%, to { transform: translateX(-420px); } }
 .row { animation-duration: 5s; animation-iteration-count: infinite; }
 '''

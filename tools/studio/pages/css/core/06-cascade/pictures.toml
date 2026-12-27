@@ -39,35 +39,41 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
 '''
 panel = [
     { label = "a sale beats the usual price", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "c", children = [{ kind = "text", class = "icon", text = "🗡️" }, { kind = "text", class = "price", text = "50" }] }, { class = "c sale", children = [{ kind = "text", class = "icon", text = "🛡️" }, { kind = "text", class = "price", text = "20" }] }] }] }] }, rules = '''
 .row { flex-direction: row; gap: 14px; }
-.c { width: 108px; height: 140px; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; background: #1d2431; }
+.c { display: flex; flex-direction: column;
+    width: 108px; height: 140px; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; background: #1d2431; }
 .icon { font-size: 54px; }
 .price { color: #ffd257; font-size: 26px; font-weight: bold; }
 .sale .price { color: #ff6b5e; font-size: 32px; }
 ''' },
     { label = "selected beats rare", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inv", children = [{ class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s rare", children = [{ kind = "text", text = "🔮" }] }, { class = "s", children = [{ kind = "text", text = "🪵" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s rare on", children = [{ kind = "text", text = "🗡️" }] }, { class = "s", children = [{ kind = "text", text = "🍞" }] }] }] }] }, rules = '''
-.inv { width: 190px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
-.s { width: 54px; height: 54px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 12px; background: #1d2431; }
+.inv { display: flex; width: 190px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.s { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 54px; height: 54px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 12px; background: #1d2431; }
 .s text { font-size: 30px; }
 .s.rare { border-color: #b57bff; background: #43306b; }
 .s.on { border-color: white; background: #56657f; }
 ''' },
     { label = "danger beats healthy", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "text", text = "Luna" }, { class = "hp", children = [{ class = "fill" }] }, { kind = "text", text = "Fang" }, { class = "hp low", children = [{ class = "fill" }] }] }] }] }, rules = '''
-.col { width: 210px; gap: 8px; }
-.hp { height: 26px; padding: 4px; border-radius: 13px; background: #141a26; margin-bottom: 8px; }
+.col { display: flex; flex-direction: column; width: 210px; gap: 8px; }
+.hp { box-sizing: border-box;
+    height: 26px; padding: 4px; border-radius: 13px; background: #141a26; margin-bottom: 8px; }
 .fill { width: 160px; height: 18px; border-radius: 9px; background: #54b87a; }
 .low .fill { width: 36px; background: #e05252; }
 ''' },
     { label = "sold out beats gold", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "b", children = [{ kind = "text", text = "Buy" }] }, { class = "b out", children = [{ kind = "text", text = "Sold out" }] }] }] }] }, rules = '''
-.col { gap: 18px; }
-.b { width: 170px; height: 52px; align-items: center; justify-content: center; border-radius: 14px; background: #d9a93f; }
+.col { display: flex; flex-direction: column; gap: 18px; }
+.b { display: flex; flex-direction: column;
+    width: 170px; height: 52px; align-items: center; justify-content: center; border-radius: 14px; background: #d9a93f; }
 .b text { color: #2b1d0c; font-size: 22px; font-weight: bold; }
 .b.out { background: #3b4250; }
 .b.out text { color: #8b94a3; }

@@ -15,9 +15,14 @@ examples = []
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Moon gate" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -27,6 +32,9 @@ crop = ".scene"
 [setups]
 compared = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     overflow: hidden;
@@ -34,6 +42,9 @@ compared = """
 """
 card = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     align-items: center;
@@ -43,6 +54,10 @@ card = """
 """
 cornered = """
 .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     align-items: center;
@@ -51,6 +66,7 @@ cornered = """
 }
 
 .corner {
+    box-sizing: border-box;
     position: absolute;
     right: 8px;
     top: 8px;
@@ -62,6 +78,9 @@ cornered = """
 """
 masked = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     border: 4px solid #ffd257;
@@ -69,6 +88,9 @@ masked = """
 """
 masked-layers = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     border: 4px solid #ffd257;
@@ -78,12 +100,18 @@ masked-layers = """
 """
 shapes = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 180px;
     height: 120px;
 }
 """
 masked-box = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     padding: 14px;
@@ -95,6 +123,9 @@ masked-box = """
 """
 heart = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     mask: image("mymod:textures/gui/heart.png");
@@ -105,6 +136,9 @@ heart = """
 """
 small-heart = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     mask: image("mymod:textures/gui/heart.png");
@@ -114,6 +148,9 @@ small-heart = """
 """
 opening = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     mask: #ffffff;
@@ -121,17 +158,24 @@ opening = """
 }
 
 .scene:hover .card {
+    display: flex;
+    flex-direction: column;
     mask-offset: 0%;
 }
 """
 cutting = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 150px;
     height: 100px;
     transition: clip-path 1s;
 }
 
 .scene:hover .card {
+    display: flex;
+    flex-direction: column;
     clip-path: inset(0 0 50%);
 }
 """
@@ -141,9 +185,14 @@ cutting = """
 name = "overview"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 320px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.picture { box-sizing: border-box;
+    width: 100%; height: 100%; background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "compared"
 panel = [
@@ -165,9 +214,11 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { class = "side", children = [{ class = "file spotlight" }, { kind = "text", text = "spotlight.png", class = "caption" }] },
 ] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 36px; padding: 18px 28px 14px 28px; background: #22262d; }
-.side { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: row; gap: 36px; padding: 18px 28px 14px 28px; background: #22262d; }
+.side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .file { width: 96px; height: 96px; outline: 1px solid #8a909c; outline-offset: 0; }
 .heart { background-image: image("mymod:textures/gui/heart.png"); background-size: 100% 100%; }
 .spotlight { background-image: image("mymod:textures/gui/spotlight.png"); background-size: 100% 100%; }
@@ -178,9 +229,14 @@ css = """
 name = "mask"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
@@ -199,9 +255,14 @@ columns = 3
 name = "mask-moving"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 260px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 260px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "shapes"
 clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
@@ -217,9 +278,14 @@ columns = 2
 name = "mask-shapes"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "shapes"
 panel = [
@@ -236,9 +302,14 @@ columns = 2
 name = "mask-layers"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
@@ -251,14 +322,19 @@ columns = 2
 name = "mask-image"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
     { css = "mask-image: none;" },
-    { css = "mask-image: url(\n  \"mymod:textures/gui/heart.png\");", first = ".card { mask-size: 100% 100%; }" },
+    { css = "mask-image: url(\n  \"mymod:textures/gui/heart.png\");", first = ".card { display: flex; flex-direction: column; mask-size: 100% 100%; }" },
 ]
 columns = 2
 
@@ -266,9 +342,14 @@ columns = 2
 name = "mask-composite"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked-layers"
 panel = [
@@ -283,9 +364,14 @@ columns = 2
 name = "mask-invert"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
@@ -298,9 +384,14 @@ columns = 2
 name = "mask-origin"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.picture { box-sizing: border-box;
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "masked-box"
 panel = [
@@ -315,10 +406,15 @@ columns = 3
 name = "mask-size"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "frame", children = [{ class = "card" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .frame { width: 150px; height: 100px; background: #5c4526; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "heart"
 panel = [
@@ -369,9 +465,14 @@ columns = 2
 name = "mask-offset-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "opening"
 panel = [{ css = "transition: none;" }, { css = "transition: mask-offset 1s;" }]
@@ -420,12 +521,15 @@ name = "clip-path-inset"
 setup = ""
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "ghost" }, { class = "card" }, { class = "kept" }, { kind = "text", text = "20px", class = "gap top" }, { kind = "text", text = "40px", class = "gap right" }, { kind = "text", text = "30px", class = "gap bottom" }, { kind = "text", text = "60px", class = "gap left" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { padding: 16px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { box-sizing: border-box; padding: 16px; background: #22262d; }
 .board { position: relative; width: 240px; height: 160px; }
 .ghost { position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; opacity: 0.3; }
-.card { position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; clip-path: inset(20px 40px 30px 60px); }
-.kept { position: absolute; left: 60px; top: 20px; width: 140px; height: 110px; border: 2px solid gold; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; clip-path: inset(20px 40px 30px 60px); }
+.kept { box-sizing: border-box;
+    position: absolute; left: 60px; top: 20px; width: 140px; height: 110px; border: 2px solid gold; }
 .gap { position: absolute; font-size: 12px; color: #ffffff; text-align: center; text-shadow: 1px 1px 0px #000000; }
 .top { left: 100px; top: 3px; width: 60px; }
 .bottom { left: 100px; top: 138px; width: 60px; }
@@ -543,9 +647,14 @@ panel = [
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Moon gate" }, { class = "corner" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "cornered"
 name = "clip-path-inside"
@@ -557,9 +666,14 @@ clip-path:
 [[picture]]
 name = "clip-path-change"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "cutting"
@@ -576,9 +690,14 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { width: 212px; height: 126px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; mask-image: url("mymod:textures/gui/heart.png"); }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 212px; height: 126px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; mask-image: url("mymod:textures/gui/heart.png"); }
 '''
 panel = [
     { css = "mask-repeat: repeat;" },
@@ -596,9 +715,14 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { width: 212px; height: 126px; background: image("studio:textures/moon-gate.png") center / cover; mask-image: url("mymod:textures/gui/heart.png"), url("mymod:textures/gui/heart.png"); mask-repeat: no-repeat; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 212px; height: 126px; background: image("studio:textures/moon-gate.png") center / cover; mask-image: url("mymod:textures/gui/heart.png"), url("mymod:textures/gui/heart.png"); mask-repeat: no-repeat; }
 '''
 panel = [
     { css = "mask-position:\n  left top, right bottom;\nmask-size: 96px;" },

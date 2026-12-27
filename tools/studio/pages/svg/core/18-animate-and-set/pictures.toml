@@ -35,6 +35,8 @@ css = """
 /* Something's on its way */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -54,6 +56,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -109,6 +112,8 @@ css = """
 /* Something's on its way */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -128,6 +133,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -190,6 +196,8 @@ css = """
 /* Something's on its way */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -209,6 +217,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -275,6 +284,8 @@ css = """
 /* Something's on its way */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -294,6 +305,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -384,6 +396,8 @@ css = """
 /* Something's on its way */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -403,6 +417,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -491,7 +506,7 @@ name = "step-5"
 step = 5
 app = ""
 allows = "reaches past its window's content"
-css = ".tw { width: 560px; height: 200px; flex-direction: row; align-items: center; justify-content: center; gap: 110px; background: #171b26; } .big { width: 140px; height: 140px; }"
+css = ".tw { display: flex; width: 560px; height: 200px; flex-direction: row; align-items: center; justify-content: center; gap: 110px; background: #171b26; } .big { width: 140px; height: 140px; }"
 stage = { class = "tw", children = [{ svg = """
 <svg class="big" viewBox="0 0 60 60">
   <g id="dots" fill="#7db4ff">
@@ -539,6 +554,8 @@ css = """
 /* Something's on its way */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -558,6 +575,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -659,7 +677,7 @@ clip = { seconds = 1.6, fps = 30, start = [], later = [] }
 name = "uses"
 allows = "reaches past its window's content"
 app = ""
-css = ".uses { width: 868px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+css = ".uses { display: flex; box-sizing: border-box; width: 868px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
 stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#1f2636"/><rect x="66" y="64" width="138" height="64" rx="32" fill="#34405a"/><path d="M84 118 L70 144 L108 126 Z" fill="#34405a"/><circle cx="105" cy="96" r="9" fill="#cdd8ef"><animate attributeName="cy" values="96;84;96;96;96" dur="1s" repeatCount="indefinite"/></circle><circle cx="135" cy="96" r="9" fill="#cdd8ef"><animate attributeName="cy" values="96;96;84;96;96" dur="1s" repeatCount="indefinite"/></circle><circle cx="165" cy="96" r="9" fill="#cdd8ef"><animate attributeName="cy" values="96;96;96;84;96" dur="1s" repeatCount="indefinite"/></circle></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#101318"/><circle cx="82" cy="95" r="16" fill="#ff3b3b"><animate attributeName="opacity" values="1;1;0;0;1" dur="1s" keyTimes="0;0.45;0.55;0.9;1" repeatCount="indefinite"/></circle><text x="112" y="108" font-size="40" font-weight="bold" fill="#f3f5f8" text-anchor="start">00:42</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#3a1d52"/><g fill="#ff8ad8"><rect x="57" y="80.0" width="12" height="30" rx="6"><animate attributeName="height" values="30;70;30" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="80.0;60.0;80.0" dur="1s" repeatCount="indefinite"/></rect><rect x="77" y="53.0" width="12" height="84" rx="6"><animate attributeName="height" values="84;36;84" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="53.0;77.0;53.0" dur="1s" repeatCount="indefinite"/></rect><rect x="97" y="70.0" width="12" height="50" rx="6"><animate attributeName="height" values="50;100;50" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="70.0;45.0;70.0" dur="1s" repeatCount="indefinite"/></rect><rect x="117" y="40.0" width="12" height="110" rx="6"><animate attributeName="height" values="110;44;110" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="40.0;73.0;40.0" dur="1s" repeatCount="indefinite"/></rect><rect x="137" y="63.0" width="12" height="64" rx="6"><animate attributeName="height" values="64;104;64" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="63.0;43.0;63.0" dur="1s" repeatCount="indefinite"/></rect><rect x="157" y="47.0" width="12" height="96" rx="6"><animate attributeName="height" values="96;30;96" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="47.0;80.0;47.0" dur="1s" repeatCount="indefinite"/></rect><rect x="177" y="75.0" width="12" height="40" rx="6"><animate attributeName="height" values="40;86;40" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="75.0;52.0;75.0" dur="1s" repeatCount="indefinite"/></rect><rect x="197" y="82.0" width="12" height="26" rx="6"><animate attributeName="height" values="26;56;26" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="82.0;67.0;82.0" dur="1s" repeatCount="indefinite"/></rect></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#cfe0ee"/><g stroke="#3f7fc0" stroke-width="6" stroke-linecap="round"><path d="M96 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" repeatCount="indefinite"/></path><path d="M122 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" begin="-0.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-0.3s" repeatCount="indefinite"/></path><path d="M148 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" begin="-0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-0.6s" repeatCount="indefinite"/></path><path d="M174 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" begin="-0.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-0.9s" repeatCount="indefinite"/></path></g><path d="M88 116 a30 30 0 0 1 4 -59 a42 42 0 0 1 80 -4 a32 32 0 0 1 10 63 Z" fill="#7f93a8"/></svg>' }] }, { class = "cell", children = [{ svg = """
 <svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#17110f"/><circle cx="135" cy="70" r="58" fill="#ff9a3c" opacity="0.14"><animate attributeName="r" values="58;66;58" dur="1s" repeatCount="indefinite"/></circle><rect x="117" y="100" width="36" height="80" rx="4" fill="#efe3cc"/><path d="M135 100 V88" stroke="#3b2a20" stroke-width="4"/><g transform="translate(99 30) scale(1.2)"><path fill="#ffb347"><animate attributeName="d" dur="1s" repeatCount="indefinite" values="      M30 6 C42 24 46 34 30 48 C14 34 18 24 30 6 Z;
       M36 8 C40 24 48 36 30 48 C16 36 22 26 36 8 Z;

@@ -33,7 +33,8 @@ cursor = false
 stage = { class = "page board", children = [{ class = "leaf l0", children = [{ class = "sky" }] }, { class = "leaf l1", children = [{ class = "far" }] }, { class = "leaf l2", children = [{ class = "town town-lisbon", children = [{ class = "houses" }] }] }, { class = "leaf l3", children = [{ class = "street", children = [{ class = "ground" }] }] }, { kind = "text", class = "say s0", text = "the sky: 0px" }, { kind = "text", class = "say s1", text = "the hills: 3px" }, { kind = "text", class = "say s2", text = "the town: 8px" }, { kind = "text", class = "say s3", text = "the street: 16px" }] }
 rules = '''
 .page.board { width: 880px; height: 300px; background: #22303a; perspective: 1400px; --day: 1; --evening: 0; }
-.leaf { position: absolute; top: 14px; width: 380px; height: 238px; transform: rotateY(38deg); border: 1.5px solid #ffffff73; overflow: hidden; background: #ffffff14; }
+.leaf { box-sizing: border-box;
+    position: absolute; top: 14px; width: 380px; height: 238px; transform: rotateY(38deg); border: 1.5px solid #ffffff73; overflow: hidden; background: #ffffff14; }
 .l0 { left: 0px; } .l1 { left: 150px; } .l2 { left: 310px; } .l3 { left: 480px; }
 .leaf > * { position: absolute; left: 0 !important; top: 0 !important; width: 800px !important; height: 500px !important; transform-origin: left top; scale: 0.475; opacity: 1; translate: 0 0 !important; }
 .say { position: absolute; top: 268px; width: 200px; font-size: 17px; text-align: center; color: #f4f1e6; }
@@ -70,7 +71,7 @@ scale = 1.8
 stage = { class = "page board", children = [{ class = "third bergen", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-bergen", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "rain", children = [{ class = "drops front" }] }] }, { kind = "text", class = "cap", text = "one sheet" }] }, { class = "third bergen", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-bergen", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "rain", children = [{ class = "drops front" }, { class = "drops middle" }] }] }, { kind = "text", class = "cap", text = "two" }] }, { class = "third bergen", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-bergen", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "rain", children = [{ class = "drops front" }, { class = "drops middle" }, { class = "drops back" }] }] }, { kind = "text", class = "cap", text = "three" }] }] }
 rules = '''
 .board.page { width: 822px; height: 300px; background: #13232e; }
-.page.board { flex-direction: row; gap: 6px; }
+.page.board { display: flex; flex-direction: row; gap: 6px; }
 .third { width: 270px; height: 300px; overflow: hidden; }
 .third .scene { left: -250px; top: -170px; width: 760px; height: 470px; }
 .cap { position: absolute; left: 10px; bottom: 8px; font-size: 16px; color: #f4f1e6; }
@@ -90,7 +91,7 @@ scale = 1.8
 stage = { class = "page board", children = [{ class = "third sapporo", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-sapporo", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "snow", children = [{ class = "still", children = [{ class = "flakes back" }] }, { class = "still", children = [{ class = "flakes middle" }] }, { class = "still", children = [{ class = "flakes front" }] }] }] }, { kind = "text", class = "cap", text = "straight down" }] }, { class = "third sapporo", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-sapporo", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "snow", children = [{ class = "sway", children = [{ class = "flakes back" }] }, { class = "sway", children = [{ class = "flakes middle" }] }, { class = "sway", children = [{ class = "flakes front" }] }] }] }, { kind = "text", class = "cap", text = "swaying" }] }] }
 rules = '''
 .board.page { width: 766px; height: 300px; background: #13232e; }
-.page.board { flex-direction: row; gap: 6px; }
+.page.board { display: flex; flex-direction: row; gap: 6px; }
 .third { width: 380px; height: 300px; overflow: hidden; }
 .third .scene { left: -150px; top: -150px; width: 760px; height: 470px; }
 .still { position: absolute; left: -40px; top: 0; width: 860px; height: 100%; }
@@ -111,7 +112,7 @@ scale = 2
 stage = { class = "page board", children = [{ class = "fifth lisbon h70", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "7:00" }] }, { class = "fifth lisbon h130", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "13:00" }] }, { class = "fifth lisbon h185", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "18:30" }] }, { class = "fifth lisbon h200", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "20:00" }] }, { class = "fifth lisbon h230", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "23:00" }] }] }
 rules = '''
 .board.page { width: 880px; height: 300px; background: #13232e; }
-.page.board { flex-direction: row; gap: 5px; }
+.page.board { display: flex; flex-direction: row; gap: 5px; }
 .fifth { width: 172px; height: 300px; overflow: hidden; }
 .fifth .scene { top: -60px; width: 760px; height: 470px; }
 .h70 { --hour: 7; } .h70 .scene { left: -14px; } .h130 { --hour: 13; } .h130 .scene { left: -318px; } .h185 { --hour: 18.5; } .h185 .scene { left: -560px; } .h200 { --hour: 20; } .h200 .scene { left: -480px; } .h230 { --hour: 23; } .h230 .scene { left: -480px; }
@@ -131,10 +132,11 @@ scale = 2
 stage = { class = "board", children = [{ class = "cell c0", children = [{ class = "stars", children = [{ class = "some" }, { class = "others" }] }] }, { class = "cell c1", children = [{ class = "clouds", children = [{ class = "cloud" }, { class = "cloud near-cloud" }] }] }, { class = "cell c2", children = [{ class = "beam", children = [{ class = "dust" }] }] }, { class = "cell c3", children = [{ class = "waves", children = [{ class = "wave" }, { class = "wave front-wave" }] }] }, { class = "cell c4", children = [{ class = "flies", children = [{ class = "fly" }, { class = "fly" }, { class = "fly" }, { class = "fly" }] }] }, { class = "cell c5", children = [{ class = "storm", children = [{ class = "bolt" }, { class = "thick" }] }] }] }
 css = '''
 .board { width: 660px; height: 280px; background: #13232e; }
-.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-.cell { width: 217px; height: 138px; overflow: hidden; }
-.c0 { background: #101a33; } .c1 { background: #7db6dd; } .c2 { background: #2a2018; } .c3 { background: #cfe3ea; } .c4 { background: #14261f; } .c5 { background: #0c101c; }
+.board { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cell { position: relative; display: flex; flex-direction: column; width: 217px; height: 138px; overflow: hidden; }
+.c0 { position: relative; display: flex; flex-direction: column; background: #101a33; } .c1 { background: #7db6dd; } .c2 { position: relative; display: flex; flex-direction: column; background: #2a2018; } .c3 { position: relative; display: flex; flex-direction: column; background: #cfe3ea; } .c4 { position: relative; display: flex; flex-direction: column; background: #14261f; } .c5 { position: relative; display: flex; flex-direction: column; background: #0c101c; }
 .stars, .some, .others {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;
@@ -192,6 +194,7 @@ css = '''
 }
 
 .beam {
+    box-sizing: border-box;
     position: absolute;
     left: 30px;
     top: 0;
@@ -216,6 +219,7 @@ css = '''
 }
 
 .waves {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     bottom: 0;
@@ -246,6 +250,7 @@ css = '''
 }
 
 .flies {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;
@@ -285,6 +290,7 @@ css = '''
 }
 
 .storm, .bolt, .thick {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;

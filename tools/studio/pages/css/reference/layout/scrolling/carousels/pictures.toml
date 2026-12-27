@@ -21,26 +21,35 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
     { label = "a skin picker", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "🐺" }, { kind = "text", text = "Wolf" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🦊" }, { kind = "text", text = "Fox" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🐻" }, { kind = "text", text = "Bear" }] }] }] }] }, rules = """
-.scene { flex-direction: column; gap: 12px; }
-.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #1d2431; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.scene { display: flex; flex-direction: column; gap: 12px; }
+.t {
+    box-sizing: border-box; display: flex;
+    width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #1d2431; scroll-snap-type: x mandatory; scroll-marker-group: after; }
 .t::scroll-marker-group { gap: 9px; justify-content: center; }
-.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s { display: flex; flex-direction: column;
+    width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
 .s .e { font-size: 84px; }
 .s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #5b6b85; }
 .s::scroll-marker:target-current { background-color: #ffffff; }
 """ },
     { label = "screenshots", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "🌅" }, { kind = "text", text = "Sunset" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🏔️" }, { kind = "text", text = "Peak" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🏰" }, { kind = "text", text = "Castle" }] }] }] }] }, rules = """
-.scene { flex-direction: column; gap: 12px; }
-.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a3f22; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.scene { display: flex; flex-direction: column; gap: 12px; }
+.t {
+    box-sizing: border-box; display: flex;
+    width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a3f22; scroll-snap-type: x mandatory; scroll-marker-group: after; }
 .t::scroll-marker-group { gap: 9px; justify-content: center; }
-.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s { display: flex; flex-direction: column;
+    width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
 .s .e { font-size: 84px; }
 .s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #6b5a2e; }
@@ -48,20 +57,26 @@ panel = [
 .s::scroll-marker:target-current { width: 42px; }
 """ },
     { label = "a tutorial", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "⛏️" }, { kind = "text", text = "1. Dig" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🪵" }, { kind = "text", text = "2. Build" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🔥" }, { kind = "text", text = "3. Cook" }] }] }] }] }, rules = """
-.scene { flex-direction: column; gap: 12px; }
-.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #2f4a3a; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.scene { display: flex; flex-direction: column; gap: 12px; }
+.t {
+    box-sizing: border-box; display: flex;
+    width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #2f4a3a; scroll-snap-type: x mandatory; scroll-marker-group: after; }
 .t::scroll-marker-group { gap: 9px; justify-content: center; }
-.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s { display: flex; flex-direction: column;
+    width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
 .s .e { font-size: 84px; }
 .s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #3f6b50; }
 .s::scroll-marker:target-current { background-color: #86efac; }
 """ },
     { label = "a featured item", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", class = "e", text = "⚔️" }, { kind = "text", text = "New!" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🏹" }, { kind = "text", text = "Sale" }] }, { class = "s", children = [{ kind = "text", class = "e", text = "🛡️" }, { kind = "text", text = "Rare" }] }] }] }] }, rules = """
-.scene { flex-direction: column; gap: 12px; }
-.t { width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a2b45; scroll-snap-type: x mandatory; scroll-marker-group: after; }
+.scene { display: flex; flex-direction: column; gap: 12px; }
+.t {
+    box-sizing: border-box; display: flex;
+    width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a2b45; scroll-snap-type: x mandatory; scroll-marker-group: after; }
 .t::scroll-marker-group { gap: 9px; justify-content: center; }
-.s { width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
+.s { display: flex; flex-direction: column;
+    width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
 .s .e { font-size: 84px; }
 .s::scroll-marker { content: ""; width: 14px; height: 14px; border-radius: 7px; background-color: #7a4a72; }
@@ -75,16 +90,21 @@ panel = [
 name = "carousel"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "hold a", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.hold { align-items: center; gap: 8px; }
-.track { flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
-.slide { width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
+.hold { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.track { display: flex;
+    flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.slide { display: flex; flex-direction: column;
+    width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
 .slide text { color: #1b140c; font-size: 34px; }
 .s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
-.track::scroll-marker-group { gap: 8px; height: 22px; align-items: center; justify-content: center; }
+.track::scroll-marker-group {
+    gap: 8px; height: 22px; align-items: center; justify-content: center; }
 .slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
 .slide::scroll-marker:target-current { background-color: #ffffff; }
 .track { scroll-marker-group: after; }
@@ -94,7 +114,8 @@ css = """
 .hold { width: 270px; }
 .track::scroll-button(left) { left: 6px; }
 .track::scroll-button(right) { right: 6px; }
-.track::scroll-button(*) { position: absolute; top: 55px; z-index: 2; width: 30px; height: 30px; align-items: center; justify-content: center; background: #3a4150; color: #ffffff; font-size: 20px; line-height: 30px; text-align: center; border-radius: 15px; }
+.track::scroll-button(*) { display: flex;
+    position: absolute; top: 55px; z-index: 2; width: 30px; height: 30px; align-items: center; justify-content: center; background: #3a4150; color: #ffffff; font-size: 20px; line-height: 30px; text-align: center; border-radius: 15px; }
 .track::scroll-button(*):disabled { opacity: 0.3; }
 """
 on = ".scene"
@@ -107,16 +128,21 @@ clip = { seconds = 5.2, fps = 25, start = [["point", ".hold", 249, 70]], later =
 name = "markers"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "hold dots", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "dots", class = "cap" }] }, { class = "col", children = [{ class = "hold bars", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "bars", class = "cap" }] }, { class = "col", children = [{ class = "hold grow", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "the current one stretches", class = "cap" }] }, { class = "col", children = [{ class = "hold nums", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "numbers", class = "cap" }] }, { class = "col", children = [{ class = "hold names", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = "names", class = "cap" }] }, { class = "col", children = [{ class = "hold trail", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }, { kind = "text", text = ":target-before", class = "cap" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.hold { align-items: center; gap: 8px; }
-.track { flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
-.slide { width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
+.hold { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.track { display: flex;
+    flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.slide { display: flex; flex-direction: column;
+    width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
 .slide text { color: #1b140c; font-size: 34px; }
 .s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
-.track::scroll-marker-group { gap: 8px; height: 22px; align-items: center; justify-content: center; }
+.track::scroll-marker-group {
+    gap: 8px; height: 22px; align-items: center; justify-content: center; }
 .slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
 .slide::scroll-marker:target-current { background-color: #ffffff; }
 .track { scroll-marker-group: after; }
@@ -143,24 +169,28 @@ columns = 1
 name = "contents"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "contents", children = [{ kind = "text", text = "Wolves", class = "link l0", attrs = { href = "#kind0" } }, { kind = "text", text = "Cats", class = "link l1", attrs = { href = "#kind1" } }, { kind = "text", text = "Parrots", class = "link l2", attrs = { href = "#kind2" } }] }, { kind = "scrollerview", class = "list", children = [{ class = "section", id = "kind0", children = [{ class = "head h1", children = [{ kind = "text", text = "Wolves" }] }, { class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }] }, { class = "section", id = "kind1", children = [{ class = "head h2", children = [{ kind = "text", text = "Cats" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }] }, { class = "section", id = "kind2", children = [{ class = "head h3", children = [{ kind = "text", text = "Parrots" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }] }, { class = "space" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex;
+    flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
-.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.list { box-sizing: border-box; width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { display: flex; flex-direction: column;
+    height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
 .item text { color: #1b140c; font-size: 20px; }
 .blue { background: #5b8fd6; }
 .list { height: 230px; }
 .section { flex-shrink: 0; }
 .item { height: 38px; background: #3a4150; }
 .item text { color: #e2e8f0; font-size: 18px; }
-.head { height: 34px; flex-shrink: 0; align-items: center; justify-content: center; }
+.head { display: flex; flex-direction: column;
+    height: 34px; flex-shrink: 0; align-items: center; justify-content: center; }
 .head text { color: #1b140c; font-size: 18px; }
 .h1 { background: #d9a93f; } .h2 { background: #d9728f; } .h3 { background: #5fae7f; }
-.b .head { position: sticky; top: 0; }.contents { gap: 6px; padding: 8px; }
+.b .head { position: sticky; top: 0; }.contents { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .contents { scroll-target-group: auto; }
-.link { color: #cbd5e1; font-size: 20px; padding: 6px 12px; width: 120px; border-radius: 6px; }
+.link { box-sizing: border-box; color: #cbd5e1; font-size: 20px; padding: 6px 12px; width: 120px; border-radius: 6px; }
 .link:target-current { color: #1b140c; background-color: #d9a93f; }
 .list { height: 190px; scroll-behavior: smooth; scroll-duration: 0.3s; }
 .space { height: 60px; flex-shrink: 0; }
@@ -175,16 +205,21 @@ clip = { seconds = 5.2, fps = 25, start = [["point", ".list", 100, 90]], later =
 name = "marker-group"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "hold a", children = [{ class = "track", children = [{ class = "slide s0", children = [{ kind = "text", text = "Rex" }] }, { class = "slide s1", children = [{ kind = "text", text = "Luna" }] }, { class = "slide s2", children = [{ kind = "text", text = "Fang" }] }, { class = "slide s3", children = [{ kind = "text", text = "Moss" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 640px; gap: 26px 30px; padding: 24px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.hold { align-items: center; gap: 8px; }
-.track { flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
-.slide { width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
+.hold { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.track { display: flex;
+    flex-direction: row; width: 270px; height: 140px; overflow: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-duration: 0.3s; }
+.slide { display: flex; flex-direction: column;
+    width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
 .slide text { color: #1b140c; font-size: 34px; }
 .s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
-.track::scroll-marker-group { gap: 8px; height: 22px; align-items: center; justify-content: center; }
+.track::scroll-marker-group {
+    gap: 8px; height: 22px; align-items: center; justify-content: center; }
 .slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
 .slide::scroll-marker:target-current { background-color: #ffffff; }
 .track { scroll-marker-group: after; }

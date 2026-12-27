@@ -19,18 +19,25 @@ cursor = false
 name = "media"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
-.shop { gap: 14px; }
-.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { display: flex; gap: 14px; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
 .card text { color: #f4e9d8; font-size: 24px; }
 
 .shop {
+    display: flex;
     flex-direction: row;
 }
 
 @media (max-width: 400px) {
     .shop {
+        display: flex;
         flex-direction: column;
     }
 }
@@ -44,14 +51,20 @@ panel = [
 name = "orientation"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
-.shop { flex-direction: row; gap: 14px; }
-.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { display: flex; flex-direction: row; gap: 14px; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
 .card text { color: #f4e9d8; font-size: 24px; }
 
 @media (orientation: portrait) {
     .shop {
+        display: flex;
         flex-direction: column;
     }
 }
@@ -67,13 +80,16 @@ scale = 3
 window = [20, 20, 780, 420]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inventory narrow", children = [{ class = "items", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }] }] }, { class = "inventory wide", children = [{ class = "items", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: flex-start; gap: 36px; padding: 24px 30px; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex;
+    flex-direction: row; align-items: flex-start; gap: 36px; padding: 24px 30px; background: #1e2227; }
 .inventory { padding: 10px; background: #2b303b; border: 2px solid #7f8da5; }
 .narrow { width: 200px; }
 .wide { width: 420px; }
-.items { gap: 8px; }
-.item { background: #d9a93f; padding: 8px 22px; align-items: center; }
+.items { display: flex; gap: 8px; }
+.item { display: flex; flex-direction: column; background: #d9a93f; padding: 8px 22px; align-items: center; }
 .item text { color: #1b140c; font-size: 20px; }
 
 .inventory {
@@ -82,6 +98,7 @@ css = """
 
 @container (min-width: 300px) {
     .items {
+        display: flex;
         flex-direction: row;
     }
 }
@@ -94,9 +111,14 @@ name = "scroll-state"
 cursor = true
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "quests", children = [{ kind = "text", class = "row", text = "Feed the wolves" }, { kind = "text", class = "row", text = "Find the lost wolf" }, { kind = "text", class = "row", text = "Clear the den" }, { kind = "text", class = "row", text = "Guard the flock" }, { kind = "text", class = "row", text = "Bring three bones" }, { kind = "text", class = "row", text = "Howl at the moon" }, { kind = "text", class = "row", text = "Track the bear" }, { kind = "text", class = "more-arrow", text = "More below" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 360px; height: 260px; align-items: center; justify-content: center; background: #1e2227; }
-.quests { width: 300px; height: 220px; padding: 10px; gap: 8px; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 360px; height: 260px; align-items: center; justify-content: center; background: #1e2227; }
+.quests { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 300px; height: 220px; padding: 10px; gap: 8px; background: #475569; }
 .row { flex-shrink: 0; padding: 8px 10px; background: #2b3440; color: #f8fafc; font-size: 20px; }
 .more-arrow { flex-shrink: 0; padding: 6px 10px; background: #5c4526; color: #ffd257; font-size: 18px; font-weight: bold; }
 
@@ -123,16 +145,22 @@ name = "custom-media"
 columns = 2
 may_match = true
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
-.shop { flex-direction: row; gap: 14px; }
-.card { width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { display: flex; flex-direction: row; gap: 14px; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 140px; height: 90px; align-items: center; justify-content: center; background: #5c4526; border: 2px solid #c9a15a; }
 .card text { color: #f4e9d8; font-size: 24px; }
 
 @custom-media --narrow (max-width: 600px);
 
 @media (--narrow) {
     .shop {
+        display: flex;
         flex-direction: column;
     }
 }

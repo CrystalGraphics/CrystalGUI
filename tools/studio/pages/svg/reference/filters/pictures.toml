@@ -12,8 +12,9 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 180px; height: 180px; background: #22262d; }
 """
 
 [[picture]]
@@ -21,8 +22,9 @@ name = "made"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 280px; height: 140px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
     { label = "a neon sign", stage = { class = "stage", children = [{ svg = """
@@ -187,8 +189,9 @@ name = "first"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 180px; height: 180px; background: #22262d; }
 """
 panel = [
     { label = "no filter", stage = { class = "stage", children = [{ svg = """
@@ -287,8 +290,9 @@ name = "region"
 wrap = true
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 260px; height: 260px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 260px; height: 260px; background: #22262d; }
 """
 scale = 3
 panel = [
@@ -660,8 +664,9 @@ name = "colour-matrix"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 280px; height: 140px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
     { label = "no filter", stage = { class = "stage", children = [{ svg = """
@@ -763,8 +768,9 @@ wrap = true
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 280px; height: 140px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
     { label = "type=\"linear\" slope=\"1.8\"", stage = { class = "stage", children = [{ svg = """
@@ -1050,8 +1056,9 @@ scale = 1
 zoom = 3
 label_size = 30
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 280px; height: 140px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
     { label = "no filter", stage = { class = "stage", children = [{ svg = """
@@ -1213,8 +1220,9 @@ clip = { seconds = 3.0, fps = 30, start = [] }
 moving = true
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 240px; height: 240px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 240px; height: 240px; background: #22262d; }
 .glow { animation: charge 3s ease-in-out infinite; }
 @keyframes charge {
     0%, 100% { flood-color: #6ec6ff; flood-opacity: 0.15; }
@@ -1240,8 +1248,9 @@ name = "flood-opacity"
 columns = 3
 on = ".glow"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 180px; height: 180px; background: #22262d; }
 .glow { flood-color: #6ec6ff; }
 """
 panel = [
@@ -1294,8 +1303,9 @@ columns = 2
 scale = 3
 on = "filter"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 280px; height: 110px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 280px; height: 110px; background: #22262d; }
 """
 panel = [
     { css = "color-interpolation-filters: linearrgb;" },
@@ -1320,10 +1330,13 @@ columns = 3
 scale = 3
 crop = ".sign"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 200px; height: 130px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 200px; height: 130px; background: #22262d; }
 .tools { position: absolute; width: 0; height: 0; }
-.sign { align-items: center; justify-content: center; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; border: 4px solid #f4e9d8; border-radius: 12px; }
+.sign {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; border: 4px solid #f4e9d8; border-radius: 12px; }
 .sign text { color: white; font-size: 28px; font-weight: bold; text-shadow: 0 2px 4px black; }
 """
 panel = [

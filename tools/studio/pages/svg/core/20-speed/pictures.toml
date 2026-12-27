@@ -23,7 +23,7 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/award.css"
 name = "finished"
 allows = "reaches past its window's content"
 app = ""
-css = ".tw { width: 760px; height: 380px; flex-direction: row; align-items: center; justify-content: center; gap: 24px; background: radial-gradient(#57304a, #1c0f1f); } .award { width: 340px; height: 340px; }"
+css = ".tw { display: flex; width: 760px; height: 380px; flex-direction: row; align-items: center; justify-content: center; gap: 24px; background: radial-gradient(#57304a, #1c0f1f); } .award { width: 340px; height: 340px; }"
 stage = { class = "tw", children = [{ svg = """
 <svg class="award" viewBox="0 0 240 240">
   <defs>
@@ -474,7 +474,7 @@ clip = { seconds = 4.4, fps = 30, start = [], later = [] }
 name = "uses"
 allows = "reaches past its window's content"
 app = ""
-css = ".uses { width: 868px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+css = ".uses { display: flex; box-sizing: border-box; width: 868px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
 stage = { class = "uses", children = [{ class = "cell", children = [{ svg = """
 <svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#1d2a3f"/><g transform="translate(135 95)"><g><rect x="-86" y="-30" width="172" height="60" rx="18" fill="#3f8cff"/><text x="0" y="7" font-size="21" font-weight="bold" fill="white" text-anchor="middle">On my way!</text>    <animateTransform attributeName="transform" type="scale" values="0;0;0;1.12;0.96;1;1;1" keyTimes="0.0000;0.0833;0.0833;0.1875;0.2396;0.2917;0.2917;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0.5 0.5 1;0.4 0 0.6 1;0.4 0 0.6 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
 </g></g></svg>

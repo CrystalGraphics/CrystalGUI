@@ -12,8 +12,10 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 250px; height: 190px; flex-direction: row; align-items: center; justify-content: center; gap: 14px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex;
+    width: 250px; height: 190px; flex-direction: row; align-items: center; justify-content: center; gap: 14px; background: #22262d; }
 """
 
 [[picture]]
@@ -295,7 +297,8 @@ panel = [
 name = "coin"
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 200px; height: 200px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """

@@ -12,7 +12,8 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 
@@ -21,7 +22,8 @@ name = "looks"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -159,7 +161,8 @@ name = "dash-ruler"
 scale = 3
 window = [20, 20, 760, 400]
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 620px; height: 150px; background: #22262d; }
 
 """
@@ -177,7 +180,8 @@ wrap = true
 columns = 4
 on = ".line"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 .line { path-length: 100; stroke-dasharray: 25px 75px; }
 """
@@ -195,7 +199,8 @@ clip = { seconds = 4.0, fps = 30, start = [] }
 moving = true
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 240px; height: 240px; background: #22262d; }
 .sketch {
     fill: none; stroke: #f4e9d8; stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round;
@@ -220,7 +225,8 @@ clip = { seconds = 1.6, fps = 30, start = [] }
 moving = true
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 360px; height: 180px; background: #22262d; }
 .route {
     fill: none; stroke: #ffd257; stroke-width: 5px; stroke-linecap: round;
@@ -294,7 +300,8 @@ wrap = true
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 on = ".route"
@@ -417,7 +424,8 @@ name = "vector-effect"
 columns = 2
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 300px; height: 152px; background: #22262d; }
 .icon { fill: none; stroke: #ffd257; stroke-width: 6px; stroke-linecap: round; }
 """
@@ -448,7 +456,8 @@ zoom = 7
 scale = 1
 on = ".edge"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 48px; height: 48px; background: #22262d; }
 
 """

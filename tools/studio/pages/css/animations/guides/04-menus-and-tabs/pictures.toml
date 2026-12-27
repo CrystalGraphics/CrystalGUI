@@ -60,8 +60,8 @@ scale = 2
 stage = { class = "page board", children = [{ class = "lane", children = [{ kind = "text", class = "cap", text = "both ends together" }, { class = "tabs same", children = [{ class = "tab", children = [{ kind = "text", class = "tab-words", text = "All" }] }, { class = "tab", children = [{ kind = "text", class = "tab-words", text = "Photos" }] }, { class = "tab", children = [{ kind = "text", class = "tab-words", text = "Papers" }] }, { class = "tab", children = [{ kind = "text", class = "tab-words", text = "Shared with me" }] }, { class = "line" }] }] }, { class = "lane", children = [{ kind = "text", class = "cap", text = "the front end first" }, { class = "tabs soft", children = [{ class = "tab", children = [{ kind = "text", class = "tab-words", text = "All" }] }, { class = "tab", children = [{ kind = "text", class = "tab-words", text = "Photos" }] }, { class = "tab", children = [{ kind = "text", class = "tab-words", text = "Papers" }] }, { class = "tab", children = [{ kind = "text", class = "tab-words", text = "Shared with me" }] }, { class = "line" }] }] }] }
 rules = '''
 .board.page { width: 700px; height: 190px; background: #26292c; }
-.board { flex-direction: column; }
-.lane { height: 92px; padding: 12px 28px; }
+.board { display: flex; flex-direction: column; }
+.lane { box-sizing: border-box; height: 92px; padding: 12px 28px; }
 .page .cap { font-size: 15px; opacity: 0.6; }
 .lane .tabs { width: 480px; margin: 4px 0 0 0; scale: 1; gap: 0; }
 .lane .tab { position: absolute; top: 0; }
@@ -88,8 +88,8 @@ scale = 2.2
 stage = { class = "page board", children = [{ class = "lane2", children = [{ kind = "text", class = "cap", text = "each one waits" }, { class = "tools cold", children = [{ class = "tool", children = [{ class = "icon plus" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "New folder" }] }] }, { class = "tool", children = [{ class = "icon copy" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Copy" }] }] }, { class = "tool", children = [{ class = "icon move" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Move to" }] }] }, { class = "tool", children = [{ class = "icon pen" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Rename" }] }] }, { class = "tool", children = [{ class = "icon share" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Share" }] }] }] }] }, { class = "lane2", children = [{ kind = "text", class = "cap", text = "only the first one waits" }, { class = "tools warm", children = [{ class = "tool", children = [{ class = "icon plus" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "New folder" }] }] }, { class = "tool", children = [{ class = "icon copy" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Copy" }] }] }, { class = "tool", children = [{ class = "icon move" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Move to" }] }] }, { class = "tool", children = [{ class = "icon pen" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Rename" }] }] }, { class = "tool", children = [{ class = "icon share" }, { class = "tip", children = [{ kind = "text", class = "tip-words", text = "Share" }] }] }] }] }] }
 rules = '''
 .board.page { width: 330px; height: 240px; background: #26292c; }
-.board { flex-direction: column; }
-.lane2 { height: 120px; padding: 14px 28px; }
+.board { display: flex; flex-direction: column; }
+.lane2 { box-sizing: border-box; height: 120px; padding: 14px 28px; }
 .page .cap { font-size: 15px; opacity: 0.6; margin-bottom: 8px; }
 .warm .tool:nth-child(1):hover .tip { transition: opacity 0.12s 0.5s; }
 '''
@@ -106,7 +106,7 @@ scale = 2
 stage = { class = "page board", children = [{ class = "spot each", children = [{ class = "menu", children = [{ class = "light" }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Newest" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Oldest" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Name" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Biggest" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Smallest" }] }] }] }, { class = "spot one", children = [{ class = "menu", children = [{ class = "light" }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Newest" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Oldest" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Name" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Biggest" }] }, { class = "choice", children = [{ kind = "text", class = "choice-words", text = "Smallest" }] }] }] }] }
 rules = '''
 .board.page { width: 520px; height: 210px; background: #26292c; }
-.board { flex-direction: row; }
+.board { display: flex; flex-direction: row; }
 .spot { width: 260px; height: 210px; }
 .board .menu { left: 55px; right: auto; top: 20px; opacity: 1; scale: 1; pointer-events: auto; }
 .each .light { opacity: 0; }
@@ -132,15 +132,18 @@ scale = 2
 stage = { class = "page board", children = [{ class = "half jump", children = [{ kind = "text", class = "cap", text = "swapped" }, { class = "mini", children = [{ class = "names", children = [{ kind = "text", class = "n1", text = "All" }, { kind = "text", class = "n2", text = "Photos" }, { class = "under" }] }, { class = "sheets", children = [{ class = "sheet s1", children = [{ class = "picture lake" }, { class = "picture paper" }, { class = "picture cat" }, { class = "picture paper" }] }, { class = "sheet s2", children = [{ class = "picture kite" }, { class = "picture cake" }, { class = "picture lake" }, { class = "picture cat" }] }] }] }] }, { class = "half slide", children = [{ kind = "text", class = "cap", text = "with a direction" }, { class = "mini", children = [{ class = "names", children = [{ kind = "text", class = "n1", text = "All" }, { kind = "text", class = "n2", text = "Photos" }, { class = "under" }] }, { class = "sheets", children = [{ class = "sheet s1", children = [{ class = "picture lake" }, { class = "picture paper" }, { class = "picture cat" }, { class = "picture paper" }] }, { class = "sheet s2", children = [{ class = "picture kite" }, { class = "picture cake" }, { class = "picture lake" }, { class = "picture cat" }] }] }] }] }] }
 rules = '''
 .board.page { width: 760px; height: 330px; background: #26292c; }
-.board { flex-direction: row; }
-.half { width: 380px; padding: 16px 28px; }
+.board { display: flex; flex-direction: row; }
+.half { box-sizing: border-box; width: 380px; padding: 16px 28px; }
 .page .cap { font-size: 16px; opacity: 0.6; margin-bottom: 8px; }
-.mini { width: 324px; height: 260px; background: #1c1e20; }
-.names { height: 36px; padding: 6px 16px; flex-direction: row; gap: 24px; }
-.under { position: absolute; bottom: 0; height: 3px; background: #52b9bf; left: 14px; width: 24px; animation: under 4s infinite; }
+.mini { display: flex; flex-direction: column; width: 324px; height: 260px; background: #1c1e20; }
+.names { position: relative;
+    display: flex; box-sizing: border-box; height: 36px; padding: 6px 16px; flex-direction: row; gap: 24px; }
+.under { box-sizing: border-box;
+    position: absolute; bottom: 0; height: 3px; background: #52b9bf; left: 14px; width: 24px; animation: under 4s infinite; }
 @keyframes under { 0%, 25% { left: 14px; width: 24px; } 33%, 62% { left: 61px; width: 52px; } 70%, 100% { left: 14px; width: 24px; } }
-.mini .sheets { width: 324px; }
-.mini .sheet { padding: 14px 16px; gap: 12px; transition: none; animation: 4s ease-out infinite; }
+.mini .sheets { display: flex; flex-direction: column; width: 324px; }
+.mini .sheet {
+    padding: 14px 16px; gap: 12px; transition: none; animation: 4s ease-out infinite; }
 .mini .picture { width: 140px; height: 96px; }
 .s1 { animation-name: first !important; }
 .s2 { animation-name: second !important; }
@@ -161,12 +164,14 @@ crop = ".board"
 stage = { class = "board", children = [{ class = "cell", children = [{ class = "path", children = [{ kind = "text", class = "step", text = "Home" }, { kind = "text", class = "step", text = "›  Photos" }, { class = "next", children = [{ kind = "text", class = "step", text = "›  Lakes" }] }] }] }, { class = "cell", children = [{ class = "more", children = [{ class = "first", children = [{ kind = "text", class = "row", text = "Open" }, { kind = "text", class = "row", text = "Send to  ›" }, { kind = "text", class = "row", text = "Rename" }] }, { class = "second", children = [{ kind = "text", class = "row", text = "Priya" }, { kind = "text", class = "row", text = "Leo" }] }] }] }, { class = "cell", children = [{ class = "ask", children = [{ kind = "text", class = "row", text = "Find or do anything" }] }] }, { class = "cell", children = [{ class = "dock", children = [{ class = "item" }, { class = "item" }, { class = "item" }, { class = "item" }, { class = "item" }] }] }, { class = "cell", children = [{ class = "tree", children = [{ class = "folder", children = [{ class = "point" }, { kind = "text", class = "row", text = "Photos" }] }, { class = "inside", children = [{ kind = "text", class = "row", text = "lake.jpg" }, { kind = "text", class = "row", text = "cat.jpg" }, { kind = "text", class = "row", text = "kite.jpg" }] }] }] }, { class = "cell", children = [{ class = "fan", children = [{ class = "leaf" }, { class = "leaf" }, { class = "leaf" }, { class = "stem" }] }] }] }
 css = '''
 .board { width: 660px; height: 300px; background: #26292c; }
-.board { flex-direction: row; flex-wrap: wrap; }
-.cell { width: 220px; height: 150px; align-items: center; justify-content: center; overflow: hidden; }
-.cell .tree { width: 110px; height: 110px; }
+.board { display: flex; flex-direction: row; flex-wrap: wrap; }
+.cell { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; overflow: hidden; }
+.cell .tree { display: flex; flex-direction: column; width: 110px; height: 110px; }
 .cell .more { width: 104px; margin-right: 60px; }
 .board text { font-size: 16px; color: #dfe2e4; }
 .path {
+    display: flex;
     flex-direction: row;
     gap: 8px;
 }
@@ -183,6 +188,9 @@ css = '''
 }
 
 .first, .second {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 104px;
     padding: 6px 10px;
     gap: 5px;
@@ -208,6 +216,7 @@ css = '''
 }
 
 .ask {
+    box-sizing: border-box;
     width: 176px;
     padding: 9px 12px;
     border-radius: 6px;
@@ -227,6 +236,7 @@ css = '''
 }
 
 .dock {
+    display: flex;
     flex-direction: row;
     align-items: flex-end;
     gap: 12px;
@@ -250,6 +260,7 @@ css = '''
 }
 
 .folder {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -264,6 +275,7 @@ css = '''
 }
 
 .inside {
+    box-sizing: border-box;
     height: 0;
     padding-left: 15px;
     overflow: hidden;
@@ -272,6 +284,7 @@ css = '''
 }
 
 .cell:hover .tree .inside {
+    box-sizing: border-box;
     height: auto;
 }
 

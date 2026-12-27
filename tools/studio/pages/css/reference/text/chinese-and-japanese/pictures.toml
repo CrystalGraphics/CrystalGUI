@@ -10,8 +10,10 @@ examples = []
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
 """
 setup = "card"
 on = ".title"
@@ -23,6 +25,9 @@ columns = 1
 [setups]
 marks = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 300px;
     height: 150px;
     justify-content: center;
@@ -37,6 +42,9 @@ marks = """
 """
 card = """
 .card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 300px;
     height: 150px;
     justify-content: center;
@@ -64,9 +72,11 @@ name = "line-break"
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "\u3042\u3063\u304b\u3063\u305f\u3063" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 360px; height: 300px; justify-content: center; align-items: center; background: #1e2227; }
-.scene .card { width: 134px; height: 280px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 360px; height: 300px; justify-content: center; align-items: center; background: #1e2227; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; width: 134px; height: 280px; }
 """
 edges = ".title"
 panel = [
@@ -104,8 +114,10 @@ panel = [
 [[picture]]
 name = "text-emphasis"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 520px; height: 246px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 520px; height: 246px; justify-content: center; padding-left: 20px; background: #1e2227; }
 """
 columns = 2
 setup = "marks"
@@ -119,8 +131,10 @@ panel = [
 [[picture]]
 name = "text-emphasis-style"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 520px; height: 246px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 520px; height: 246px; justify-content: center; padding-left: 20px; background: #1e2227; }
 """
 columns = 2
 setup = "marks"
@@ -157,9 +171,11 @@ panel = [
 [[picture]]
 name = "text-spacing"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
-.scene .card { width: 400px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.scene .card { display: flex; flex-direction: column; box-sizing: border-box; width: 400px; }
 """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "「狼」「湖」狼abc" }] }] }] }
 edges = ".title"

@@ -20,8 +20,11 @@ scale = 3
 around = 0
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .pair {
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row; align-items: center; justify-content: space-between;
     width: 330px; height: 270px; padding: 0 18px 0 20px;
     background: #22262d;
@@ -44,7 +47,8 @@ crop = ".card"
 scale = 3
 around = 0
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 400px; height: 400px; background: #1b140e; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -87,7 +91,8 @@ crop = ".card"
 scale = 3
 around = 0
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 300px; height: 300px; background: #1b140e; }
 """
 columns = 2
@@ -141,9 +146,10 @@ crop = ".sheet"
 scale = 3
 around = 0
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.sheet { flex-direction: row; gap: 5px; padding: 26px 16px; background: #22262d; }
-.piece { gap: 12px; align-items: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.sheet { display: flex; flex-direction: row; gap: 5px; padding: 26px 16px; background: #22262d; }
+.piece { display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .code { font-family: monospace; font-size: 15px; padding: 8px 7px; border-radius: 6px; background: #3a4150; color: #f4e9d8; }
 .what { width: 88px; font-size: 13px; color: #c9cfda; text-align: center; }
 .p0 .code, .p5 .code { background: #6b2f86; }
@@ -166,11 +172,13 @@ crop = ".pair"
 scale = 3
 around = 0
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.pair { flex-direction: row; gap: 26px; padding: 18px; background: #22262d; }
-.side { gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.pair { display: flex; flex-direction: row; gap: 26px; padding: 18px; background: #22262d; }
+.side { display: flex; flex-direction: column; gap: 10px; }
 .heading { font-family: monospace; font-size: 14px; color: #c9cfda; }
-.outer { width: 250px; padding: 14px; gap: 10px; border: 2px solid #6ec6ff; border-radius: 10px; background: #1b2434; }
+.outer { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 250px; padding: 14px; gap: 10px; border: 2px solid #6ec6ff; border-radius: 10px; background: #1b2434; }
 .name { font-family: monospace; font-size: 15px; font-weight: bold; color: #6ec6ff; }
 .inner { padding: 10px 12px; border: 2px solid #ffd257; border-radius: 8px; background: #3a2f18; font-family: monospace; font-size: 15px; color: #ffe9b0; }
 """
@@ -186,7 +194,8 @@ crop = ".card"
 scale = 3
 around = 0
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 400px; height: 400px; background: #1b140e; }
 """
 stage = { class = "stage", children = [{ svg = """

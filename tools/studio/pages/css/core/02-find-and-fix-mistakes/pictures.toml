@@ -35,36 +35,40 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
 '''
 panel = [
     { label = "colour: gold;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "card old", children = [{ kind = "text", class = "icon", text = "🗡️" }, { kind = "text", class = "price", text = "50" }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "card new", children = [{ kind = "text", class = "icon", text = "🗡️" }, { kind = "text", class = "price", text = "50" }] }] }] }] }] }, expects = "is no style property", rules = '''
-.two { flex-direction: row; gap: 16px; }
-.col { width: 116px; align-items: center; gap: 10px; }
+.two { display: flex; flex-direction: row; gap: 16px; }
+.col { display: flex; flex-direction: column; width: 116px; align-items: center; gap: 10px; }
 .cap { color: #94a3b8; font-size: 13px; }
-.card { width: 108px; height: 120px; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: #1d2431; }
+.card { display: flex; flex-direction: column;
+    width: 108px; height: 120px; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: #1d2431; }
 .icon { font-size: 50px; }
 .price { font-size: 24px; font-weight: bold; }
 .old .price { colour: gold; }
 .new .price { color: gold; }
 ''' },
     { label = "width: 80 px;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "bar old", children = [{ class = "fill" }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "bar new", children = [{ class = "fill" }] }] }] }] }] }, expects = "does not take", rules = '''
-.two { flex-direction: row; gap: 16px; }
-.col { width: 116px; align-items: center; gap: 10px; }
+.two { display: flex; flex-direction: row; gap: 16px; }
+.col { display: flex; flex-direction: column; width: 116px; align-items: center; gap: 10px; }
 .cap { color: #94a3b8; font-size: 13px; }
-.bar { width: 112px; height: 30px; padding: 4px; border-radius: 15px; background: #141a26; }
+.bar { box-sizing: border-box; width: 112px; height: 30px; padding: 4px; border-radius: 15px; background: #141a26; }
 .fill { width: 0px; height: 22px; border-radius: 11px; background: #e05252; }
 .old .fill { width: 80 px; }
 .new .fill { width: 80px; }
 ''' },
     { label = "padding: 12px", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "card old", children = [{ kind = "text", class = "icon", text = "🐉" }, { kind = "text", text = "Dragon" }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "card new", children = [{ kind = "text", class = "icon", text = "🐉" }, { kind = "text", text = "Dragon" }] }] }] }] }] }, expects = "does not take", rules = '''
-.two { flex-direction: row; gap: 16px; }
-.col { width: 116px; align-items: center; gap: 10px; }
+.two { display: flex; flex-direction: row; gap: 16px; }
+.col { display: flex; flex-direction: column; width: 116px; align-items: center; gap: 10px; }
 .cap { color: #94a3b8; font-size: 13px; }
-.card { width: 108px; align-items: center; gap: 4px; border: 2px solid #e88a8a; border-radius: 16px; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 108px; align-items: center; gap: 4px; border: 2px solid #e88a8a; border-radius: 16px; }
 .icon { font-size: 50px; }
 .old {
     padding: 12px
@@ -76,11 +80,12 @@ panel = [
 }
 ''' },
     { label = ".slot:frist-child", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "row old", children = [{ class = "slot", children = [{ kind = "text", text = "⚔️" }] }, { class = "slot", children = [{ kind = "text", text = "🏹" }] }, { class = "slot", children = [{ kind = "text", text = "🍎" }] }, { class = "slot", children = [{ kind = "text", text = "🧪" }] }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "row new", children = [{ class = "slot", children = [{ kind = "text", text = "⚔️" }] }, { class = "slot", children = [{ kind = "text", text = "🏹" }] }, { class = "slot", children = [{ kind = "text", text = "🍎" }] }, { class = "slot", children = [{ kind = "text", text = "🧪" }] }] }] }] }] }] }, expects = "Dropping the rule for", rules = '''
-.two { flex-direction: row; gap: 16px; }
-.col { width: 116px; align-items: center; gap: 10px; }
+.two { display: flex; flex-direction: row; gap: 16px; }
+.col { display: flex; flex-direction: column; width: 116px; align-items: center; gap: 10px; }
 .cap { color: #94a3b8; font-size: 13px; }
-.row { width: 112px; flex-direction: row; flex-wrap: wrap; gap: 8px; }
-.slot { width: 52px; height: 52px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 12px; background: #1d2431; }
+.row { display: flex; width: 112px; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.slot { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 52px; height: 52px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 12px; background: #1d2431; }
 .slot text { font-size: 28px; }
 .old .slot:frist-child { border-color: gold; background: #5a4430; }
 .new .slot:first-child { border-color: gold; background: #5a4430; }

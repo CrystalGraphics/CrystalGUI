@@ -54,7 +54,7 @@ around = 0
 name = "uitext"
 scale = 1
 stage = { class = "stage", children = [{ kind = "text", class = "example", text = "Feed the wolves" }] }
-css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+css = ".stage { display: flex; flex-direction: column; width: 100%; height: 100%; align-items: center; justify-content: center; }"
 crop = ".example"
 around = 10
 
@@ -62,7 +62,7 @@ around = 10
 name = "button"
 scale = 1
 stage = { class = "stage", children = [{ kind = "button", class = "example", text = "Accept" }] }
-css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+css = ".stage { display: flex; flex-direction: column; width: 100%; height: 100%; align-items: center; justify-content: center; }"
 crop = ".example"
 around = 10
 
@@ -71,7 +71,8 @@ name = "itemview"
 scale = 1
 stage = { class = "stage", children = [{ kind = "itemview", class = "example", state = { items = "minecraft:emerald 10" } }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .example { width: 48px; height: 48px; }
 """
 crop = ".example"
@@ -81,7 +82,7 @@ around = 10
 name = "switch"
 scale = 1
 stage = { class = "stage", children = [{ kind = "switch", class = "example" }] }
-css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+css = ".stage { display: flex; flex-direction: column; width: 100%; height: 100%; align-items: center; justify-content: center; }"
 crop = ".example"
 around = 10
 
@@ -90,7 +91,8 @@ name = "slider"
 scale = 1
 stage = { class = "stage", children = [{ kind = "slider", class = "example", state = { value = 0.5 } }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .example { width: 160px; }
 """
 crop = ".example"

@@ -12,8 +12,10 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 180px; height: 180px; background: #22262d; }
 """
 
 [[picture]]
@@ -22,30 +24,37 @@ columns = 2
 moving = true
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 280px; height: 140px; background: #22262d; }
-.card { align-items: center; justify-content: center; border-radius: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 280px; height: 140px; background: #22262d; }
+.card { flex-direction: column; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
 .card text { font-size: 24px; font-weight: bold; color: #f4e9d8; }
 """
 panel = [
     { label = "one in the middle", stage = { class = "stage", children = [{ class = "card", children = [] }] }, rules = """
-.card { background: url("mymod:textures/gui/lantern.svg") 50% 50% / 110px no-repeat #22262d; }
+.card { display: flex; flex-direction: column;
+    background: url("mymod:textures/gui/lantern.svg") 50% 50% / 110px no-repeat #22262d; }
 """ },
     { label = "a pattern of them", stage = { class = "stage", children = [{ class = "card", children = [] }] }, rules = """
-.card { background: url("mymod:textures/gui/lantern.svg") 0 0 / 46px 46px #2b2a5e; }
+.card { display: flex; flex-direction: column;
+    background: url("mymod:textures/gui/lantern.svg") 0 0 / 46px 46px #2b2a5e; }
 """ },
     { label = "beside words", stage = { class = "stage", children = [{ class = "card", children = [{ class = "icon" }, { kind = "text", text = "Night market" }] }] }, rules = """
-.card { flex-direction: row; gap: 10px; }
+.card { display: flex; flex-direction: row; gap: 10px; }
 .icon { width: 52px; height: 52px; background: url("mymod:textures/gui/lantern.svg") 50% 50% / contain no-repeat; }
 """ },
     { label = "big, and half off the card", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Night market" }] }] }, rules = """
-.card { background: url("mymod:textures/gui/lantern.svg") 170px 50% / 220px no-repeat #1b1a38; align-items: flex-start; padding-left: 20px; }
+.card {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    background: url("mymod:textures/gui/lantern.svg") 170px 50% / 220px no-repeat #1b1a38; align-items: flex-start; padding-left: 20px; }
 """ },
     { label = "scattered", stage = { class = "stage", children = [{ class = "card", children = [] }] }, rules = """
-.card { background: pattern(url("mymod:textures/gui/star.svg"), 30deg) #2a1c3f; }
+.card { display: flex; flex-direction: column; background: pattern(url("mymod:textures/gui/star.svg"), 30deg) #2a1c3f; }
 """ },
     { label = "cutting a picture", stage = { class = "stage", children = [{ class = "card", children = [] }] }, rules = """
-.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; mask: url("mymod:textures/gui/loot.svg#heart") 50% 50% / 130px no-repeat; }
+.card { display: flex; flex-direction: column;
+    background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; mask: url("mymod:textures/gui/loot.svg#heart") 50% 50% / 130px no-repeat; }
 """ },
 ]
 
@@ -54,8 +63,9 @@ name = "sizes"
 scale = 3
 moving = true
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.row { flex-direction: row; gap: 26px; align-items: flex-end; padding: 16px 24px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.row { display: flex; flex-direction: row; gap: 26px; align-items: flex-end; padding: 16px 24px; background: #22262d; }
 .a, .b, .c, .d { background: url("mymod:textures/gui/lantern.svg") 50% 50% / contain no-repeat; }
 .a { width: 16px; height: 16px; }
 .b { width: 48px; height: 48px; }
@@ -70,8 +80,10 @@ name = "shapes"
 columns = 4
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 180px; height: 180px; background: #22262d; }
 .glass { fill: #ffb347; }
 .iron { fill: #3a3f4b; }
 .flame { fill: #fff1c4; }
@@ -107,16 +119,24 @@ columns = 3
 moving = true
 scale = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 200px; height: 130px; background: #22262d; align-items: center; justify-content: center; border-radius: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 200px; height: 130px; background: #22262d; align-items: center; justify-content: center; border-radius: 10px; }
 """
 panel = [
     { label = "url()", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Night market" }] }] }, rules = """
-.card { background: url("mymod:textures/gui/lantern.svg") 8px 50% / 70px no-repeat #1b1a38; padding-left: 64px; }
+.card {
+    display: flex;
+    flex-direction: column; box-sizing: border-box;
+    background: url("mymod:textures/gui/lantern.svg") 8px 50% / 70px no-repeat #1b1a38; padding-left: 64px; }
 .card text { font-size: 16px; font-weight: bold; color: #f4e9d8; }
 """ },
     { label = "icon()", stage = { class = "stage", children = [{ class = "card", children = [{ class = "brew", children = [{ class = "mark" }, { kind = "text", text = "Brew" }] }] }] }, rules = """
-.brew { flex-direction: row; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: #3a4150; }
+.brew { display: flex;
+    flex-direction: row; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: #3a4150; }
 .mark { width: 28px; height: 28px; overlay: icon("mymod:potion"); color: #f4e9d8; }
 .brew text { font-size: 18px; font-weight: bold; color: #f4e9d8; }
 """ },
@@ -129,8 +149,10 @@ panel = [
 name = "fit"
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 260px; height: 130px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 260px; height: 130px; background: #22262d; }
 """
 scale = 2
 panel = [
@@ -182,11 +204,12 @@ panel = [
 name = "current-color"
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
-.card { width: 180px; height: 110px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { box-sizing: border-box; width: 180px; height: 180px; background: #22262d; }
+.card { box-sizing: border-box; width: 180px; height: 110px; }
 .card { overlay: icon("mymod:potion"); }
-.card { align-items: center; justify-content: center; }
+.card { flex-direction: column; display: flex; align-items: center; justify-content: center; }
 """
 on = ".card"
 stage = { class = "stage", children = [{ class = "card" }] }
@@ -202,9 +225,12 @@ moving = true
 scale = 2
 clip = { seconds = 3.0, fps = 30, start = [] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 240px; height: 240px; background: #22262d; }
-.card { background: url("mymod:textures/gui/lantern.svg") 50% 50% / 180px no-repeat #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 240px; height: 240px; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    background: url("mymod:textures/gui/lantern.svg") 50% 50% / 180px no-repeat #22262d; }
 """
 stage = { class = "stage", children = [{ class = "card" }] }
 
@@ -213,14 +239,16 @@ name = "symbols"
 columns = 4
 on = ".card"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 200px; height: 110px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 200px; height: 110px; background: #22262d; }
 """
 scale = 3
 stage = { class = "stage", children = [{ class = "card" }] }
 panel = [
-    { label = "loot.svg", rules = ".card { background: url(\"mymod:textures/gui/loot.svg\") 50% 50% / contain no-repeat #22262d; }" },
-    { label = "loot.svg#coin", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#coin\") 50% 50% / contain no-repeat #22262d; }" },
-    { label = "loot.svg#gem", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#gem\") 50% 50% / contain no-repeat #22262d; }" },
-    { label = "loot.svg#heart", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#heart\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg", rules = ".card { display: flex; flex-direction: column; background: url(\"mymod:textures/gui/loot.svg\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg#coin", rules = ".card { display: flex; flex-direction: column; background: url(\"mymod:textures/gui/loot.svg#coin\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg#gem", rules = ".card { display: flex; flex-direction: column; background: url(\"mymod:textures/gui/loot.svg#gem\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg#heart", rules = ".card { display: flex; flex-direction: column; background: url(\"mymod:textures/gui/loot.svg#heart\") 50% 50% / contain no-repeat #22262d; }" },
 ]
