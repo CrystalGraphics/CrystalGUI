@@ -1,5 +1,7 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.property.FontRelativeValue;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.layout.WritingFlow;
 import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.CssMath;
@@ -213,7 +215,13 @@ public final class DeclarationParser {
             return;
         }
         if (text == null && !viewport && MATH.matcher(declared.value()).find()) value = clamped(property, declared.value(), value);
-        out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+        StyleRule.Declaration read = viewport ? inViewport(property, null, value, important)
+                : declaration(property, value, text, important, place);
+        if (!viewport && text == null && MATH.matcher(declared.value()).find() && read.value() instanceof FontRelative<?> em
+                && em.isFontRelative() && !value.contains("%") && FontRelative.mentionsEm(value)) {
+            read = heldInRange(property, value, important);
+        }
+        out.add(read);
     }
 
     /*
@@ -329,6 +337,27 @@ public final class DeclarationParser {
                                                         String value, boolean important) {
         return new StyleRule.Declaration(property, new ViewportValue<>(property, shorthand, value), important);
     }
+
+    /** Math in {@code em} comes out of range only once the font size is known, and is clamped there. */
+    private static <T> StyleRule.Declaration heldInRange(StyleProperty<T> property, String value, boolean important) {
+        return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
+            T computed = property.valueParser.parse(pixels).compute();
+            // The last first: a shadow's blur follows its offsets, which may be negative
+            for (String held = pixels; computed == null; computed = property.valueParser.parse(held).compute()) {
+                Matcher negative = NEGATIVE.matcher(held);
+                int at = -1, end = -1;
+                while (negative.find()) {
+                    at = negative.start();
+                    end = negative.end();
+                }
+                if (at < 0) break;
+                held = held.substring(0, at) + "0" + held.substring(end);
+            }
+            return computed;
+        }), important);
+    }
+
+    private static final Pattern NEGATIVE = Pattern.compile("(?<![\\w.])-[\\d.]+(?=px|%)");
 
     private static <T> StyleRule.Declaration wide(StyleProperty<T> property, CssWide keyword, boolean important) {
         return new StyleRule.Declaration(property, new CssWideValue<>(keyword), important);
