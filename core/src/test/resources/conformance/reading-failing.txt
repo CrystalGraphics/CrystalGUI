@@ -122,8 +122,6 @@ css/css-fonts/font-variation-settings-calc.html
 css/css-fonts/parsing/font-feature-settings-valid.html
   takes font-feature-settings: "\22\7d\2f\2a"
   takes font-feature-settings: "\22\22\22\22"
-css/css-fonts/parsing/font-style-valid.html
-  takes font-style: oblique calc(100deg)
 css/css-grid/inheritance.html
   grid-auto-columns isn't inherited
   grid-auto-rows isn't inherited
