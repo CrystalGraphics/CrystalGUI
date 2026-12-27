@@ -14,6 +14,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import com.crystalgraphics.image.codec.webp.CgWebpMux;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
@@ -39,6 +40,7 @@ import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
 import com.crystalgui.workbench.dock.DockGroup;
@@ -53,7 +55,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
     private static final String PROJECT = "scratch";
     private static final CgPath ICON = CgPath.of(PROJECT, "icon.svg"), PLAIN = CgPath.of(PROJECT, "plain.txt"),
-            SHEET = CgPath.of(PROJECT, "styles/card.css");
+            SHEET = CgPath.of(PROJECT, "styles/card.css"), FILM = CgPath.of(PROJECT, "film.webp");
     private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\"/></svg>";
 
     private Workbench workbench;
@@ -66,6 +68,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         CgProtocols.resetForTesting();
         InMemoryFileSystem files = new InMemoryFileSystem().seed(ICON.toString(), SVG).seed(PLAIN.toString(), "one")
                 .seed(SHEET.toString(), "a { background: url(\"../icon.svg\"); }\nb { background: url(\"gone.svg\"); }");
+        files.write(FILM, film(), true, false);
         WorkspaceService service = new WorkspaceService(
                 new ProjectRegistry().register(() -> List.of(new WorkspaceProject(PROJECT, "Scratch", Paths.get("/srv/scratch")))),
                 files, WorkspacePermission.ALLOW_ALL);
@@ -225,5 +228,50 @@ public class FilePreviewTest extends UiDocumentTestBase {
         editor.closeQuickDocumentation();
         frames(2);
         assertSame(null, document.querySelector(".picture-card"));
+    }
+
+    /** Ten frames of 100 ms. */
+    private static byte[] film() {
+        CgWebpMux mux = new CgWebpMux(8, 8);
+        byte[] canvas = new byte[8 * 8 * 4];
+        for (int f = 0; f < 10; f++) {
+            for (int p = 0; p < 8 * 8; p++) {
+                canvas[p * 4] = (byte) (f * 20);
+                canvas[p * 4 + 3] = -1;
+            }
+            mux.add(canvas, 100);
+        }
+        return mux.finish(0);
+    }
+
+    /** Its controls work from the file's own times, whichever size of it is decoded to be drawn. */
+    @Test
+    public void aMovingPictureStepsAndSeeks() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        PictureCanvas canvas = preview.canvas();
+        until(() -> canvas.image() != null && canvas.image().timeline() != null);
+        frames(3);
+        assertNotNull("its player is up", preview.view().querySelector(".picture-player").box());
+
+        CommandContext on = CommandContext.of(canvas);
+        Commands.process().run(PictureCommands.PLAY, on);
+        assertTrue(canvas.image().playback().paused());
+        canvas.image().playback().seek(0);
+        Commands.process().run(PictureCommands.NEXT_FRAME, on);
+        Commands.process().run(PictureCommands.NEXT_FRAME, on);
+        assertEquals(200, canvas.image().playback().positionMs());
+        for (int i = 0; i < 3; i++) Commands.process().run(PictureCommands.PREVIOUS_FRAME, on);
+        assertEquals("round to the last", 900, canvas.image().playback().positionMs());
+
+        Slider timeline = (Slider) preview.view().querySelector(".picture-player-timeline");
+        frames(1);
+        assertEquals(900f, timeline.getValue(), 0f);
+        timeline.setValue(450f);
+        assertEquals(450, canvas.image().playback().positionMs());
+        assertTrue("a place on it is held, not played from", canvas.image().playback().paused());
+        Commands.process().run(PictureCommands.RESTART, on);
+        assertFalse(canvas.image().playback().paused());
     }
 }

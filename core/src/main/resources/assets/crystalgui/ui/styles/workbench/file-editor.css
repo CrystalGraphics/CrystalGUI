@@ -9,10 +9,15 @@
  *   .picture-preview            what an SVG or a picture file looks like
  *     .picture-toolbar
  *       .picture-toolbar-rule   between two groups of buttons
- *       .picture-playing        the buttons of one that moves
  *       .picture-info           its size and zoom
- *     .picture-canvas           a canvasview, :state(transparency)
- *       .picture-canvas-picture
+ *     .picture-stage
+ *       .picture-canvas         a canvasview, :state(transparency)
+ *         .picture-canvas-picture
+ *       .picture-player         what plays one that moves, :state(resting)
+ *         .picture-player-buttons
+ *           .picture-player-play
+ *         .picture-player-time
+ *         .picture-player-timeline  a slider
  *     .picture-problem          what is unfinished in the text
  *   .picture-card               the picture an address names, in the box a hover opens
  */
@@ -85,12 +90,6 @@ texteditor.file-editor {
     padding: 0 8px;
 }
 
-.picture-playing {
-    flex-direction: row;
-    align-items: center;
-    column-gap: 2px;
-}
-
 .picture-toolbar-rule {
     width: 1px;
     height: 16px;
@@ -104,10 +103,16 @@ texteditor.file-editor {
     font-size: var(--font-size-caption);
 }
 
-canvasview.picture-canvas {
+.picture-stage {
+    container-type: inline-size;
     width: 100%;
     height: 0;
     flex-grow: 1;
+}
+
+canvasview.picture-canvas {
+    width: 100%;
+    height: 100%;
     cursor: grab;
 
     &:state(panning) {
@@ -124,6 +129,101 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     /* The squares behind it, whose size on screen is the same at any zoom. Its border colour is every other one */
     background-color: var(--picture-square-b);
     border-color: var(--picture-square-a);
+}
+
+/* A pill over the bottom of the picture, as a video's controls are */
+.picture-player {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: 640px;
+    margin: 0 auto;
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    padding: 0 18px 0 8px;
+    border-radius: var(--radius-pill);
+    background: rgb(from var(--surface-panel) r g b / 78%);
+    backdrop-filter: blur(16px);
+    outline: var(--border-width) solid var(--border-base);
+    box-shadow: var(--shadow-popup);
+    transition: opacity var(--motion-fade-fast);
+
+    &:state(resting) {
+        opacity: 0;
+        transition: opacity var(--motion-fade-slow);
+    }
+}
+
+.picture-player-buttons {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 10px;
+
+    > button:state(action) {
+        border-radius: var(--radius-pill);
+    }
+
+    /* As specific as the rule for every icon button, in panel.css, which it comes after */
+    > button.picture-player-play:state(action) {
+        width: 34px;
+        height: 34px;
+        margin: 0 2px;
+        padding: 7px;
+        color: var(--fg);
+    }
+}
+
+.picture-player-time {
+    flex-shrink: 0;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+}
+
+.picture-player-timeline {
+    width: 0;
+    height: 28px;
+    flex-grow: 1;
+    margin: 0 8px;
+    padding: 0 6px;
+
+    &::part(fill),
+    &::part(spacer) {
+        height: 4px;
+    }
+
+    &::part(fill) {
+        background: var(--accent);
+    }
+
+    &::part(spacer) {
+        background: rgb(from var(--fg) r g b / 18%);
+    }
+
+    &::part(thumb) {
+        width: 12px;
+        height: 12px;
+        margin: 0 -6px;
+        border: none;
+        background: var(--fg);
+        transition: scale var(--motion-move-fast);
+    }
+
+    &:hover::part(thumb),
+    &:active::part(thumb) {
+        scale: 1.25;
+    }
+}
+
+/* Beside its text, there's only room to play it and move along it */
+@container (max-width: 380px) {
+    .picture-player-buttons > button:state(action):not(.picture-player-play),
+    .picture-player-time:last-child {
+        display: none;
+    }
 }
 
 .picture-card {

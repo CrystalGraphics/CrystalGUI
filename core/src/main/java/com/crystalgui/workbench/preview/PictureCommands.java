@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImagePlayback;
 import com.crystalgraphics.image.CgImageTimeline;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.job.CgHostThread;
@@ -48,6 +48,8 @@ public final class PictureCommands {
         keymap.bind("-", ZOOM_OUT);
         keymap.bind("G", GRID);
         keymap.bind("T", TRANSPARENCY);
+        keymap.bind("SPACE", PLAY);
+        keymap.bind("HOME", RESTART);
         keymap.bind(",", PREVIOUS_FRAME);
         keymap.bind(".", NEXT_FRAME);
     }
@@ -68,17 +70,18 @@ public final class PictureCommands {
         }).icon(ActionIcons.COPY).menu(MENU, "4_copy", 0));
 
         registry.register(on(PLAY, "Play", canvas -> {
-            CgImage image = canvas.image();
-            if (image.playback().paused()) image.playback().play();
-            else image.playback().pause();
+            CgImagePlayback playback = canvas.image().playback();
+            if (ended(canvas)) playback.restart();
+            else if (playback.paused()) playback.play();
+            else playback.pause();
         }).icon(ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause").enabledWhen(when(PictureCommands::moves))
-                .toggledWhen(when(canvas -> moves(canvas) && !canvas.image().playback().paused())));
+                .toggledWhen(when(canvas -> plays(canvas))));
         registry.register(on(RESTART, "Play from the Start", canvas -> canvas.image().playback().restart())
-                .icon(ActionIcons.RESTART).enabledWhen(when(PictureCommands::moves)));
+                .icon(ActionIcons.FROM_START).enabledWhen(when(PictureCommands::moves)));
         registry.register(on(PREVIOUS_FRAME, "Previous Frame", canvas -> step(canvas, -1))
-                .icon(ActionIcons.BACK).enabledWhen(when(PictureCommands::moves)));
+                .icon(ActionIcons.PREVIOUS_FRAME).enabledWhen(when(PictureCommands::moves)));
         registry.register(on(NEXT_FRAME, "Next Frame", canvas -> step(canvas, 1))
-                .icon(ActionIcons.FORWARD).enabledWhen(when(PictureCommands::moves)));
+                .icon(ActionIcons.NEXT_FRAME).enabledWhen(when(PictureCommands::moves)));
 
         // Only where they mean something: a still has nothing to play, and a PNG's tab has no text to show
         registry.contributeMenu(MENU, (menu, context) -> {
@@ -105,16 +108,29 @@ public final class PictureCommands {
     }
 
     static boolean moves(PictureCanvas canvas) {
-        return canvas.image() != null && canvas.image().count() > 1;
+        CgImageTimeline times = canvas.image() == null ? null : canvas.image().timeline();
+        return times != null && times.count() > 1;
+    }
+
+    /** Whether it is one that plays a number of times, and has. */
+    static boolean ended(PictureCanvas canvas) {
+        return moves(canvas) && canvas.image().timeline().endedAt(canvas.image().playback().positionMs());
+    }
+
+    static boolean plays(PictureCanvas canvas) {
+        return moves(canvas) && !canvas.image().playback().paused() && !ended(canvas);
+    }
+
+    /** The frame it is at, from 0. */
+    static int frameOf(PictureCanvas canvas) {
+        return canvas.image().timeline().frameAt(canvas.image().playback().positionMs());
     }
 
     private static void step(PictureCanvas canvas, int by) {
-        CgImage image = canvas.image();
-        CgImageTimeline timeline = image.timeline();
-        if (timeline == null) return;
-        int next = Math.floorMod(image.currentFrame() + by, timeline.count());
-        image.playback().pause();
-        image.playback().seek(timeline.startMs(next));
+        CgImageTimeline times = canvas.image().timeline();
+        int next = Math.floorMod(frameOf(canvas) + by, times.count());
+        canvas.image().playback().pause();
+        canvas.image().playback().seek(times.startMs(next));
     }
 
     private static MenuEntry row(Commands registry, String id, String group, int order, CommandContext context) {
