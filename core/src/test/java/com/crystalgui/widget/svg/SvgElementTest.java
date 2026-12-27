@@ -86,10 +86,15 @@ public class SvgElementTest extends UiDocumentTestBase {
         SvgElement svg = svg();
         SvgShape circle = SvgShape.circle(0, 25, 10);
         circle.presentation("r", "calc(5 * 4%)");
+        circle.presentation("stroke-width", "calc(100 - 40)");
+        circle.presentation("cy", "min(1e1, 2 * 10)");
         svg.append(circle);
         frame();
         assertEquals(90f, el(circle).computedStyle().get(SvgProperties.CX).resolve(100f), 1e-4f);
         assertEquals(20f, el(circle).computedStyle().get(SvgProperties.R).resolve(100f), 1e-4f);
+        // Without a unit in it, the function is a number, which an attribute reads as pixels
+        assertEquals(60f, el(circle).computedStyle().get(StylePropertyRegistry.STROKE_WIDTH).at(0).resolve(100f), 1e-4f);
+        assertEquals(10f, el(circle).computedStyle().get(SvgProperties.CY).resolve(100f), 1e-4f);
     }
 
     @Test
