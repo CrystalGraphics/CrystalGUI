@@ -33,8 +33,6 @@ css/css-backgrounds/parsing/box-shadow-invalid.html
   refuses box-shadow: 1 2
 css/css-borders/parsing/border-image-invalid.html
   refuses border-image: 1 / none / 1px
-css/css-borders/parsing/border-image-source-invalid.html
-  refuses border-image-source: none, url("http://www.example.com/")
 css/css-break/parsing/break-inside-valid.html
   takes break-inside: avoid-page
 css/css-color/inheritance.html
@@ -111,10 +109,6 @@ css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
 css/css-easing/timing-functions-syntax-valid.html
   takes animation-timing-function: steps(calc(5 / 2), start)
-css/css-env/env-parsing.html
-  takes width: env(safe-area-inset-top)
-  takes width: env(safe-area-inset-top,)
-  takes width: env(safe-area-inset-top, )
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
 css/css-flexbox/flex-shorthand-calc.html
@@ -228,16 +222,7 @@ css/css-sizing/inheritance-002.html
   height isn't inherited
   width isn't inherited
 css/css-sizing/parsing/size-valid.html
-  takes size: initial
-  takes size: inherit
-  takes size: revert
   takes size: revert-layer
-  takes size: unset
-  takes size: 640px 480px
-  takes size: 8.5in 11in
-  takes size: 3in 10in
-  takes size: auto
-  takes size: 100px 100px
 css/css-sizing/stretch/parsing.html
   expands flex: 1 0 stretch
 css/css-text-decor/parsing/text-decoration-inset-valid.html
@@ -276,12 +261,8 @@ css/css-transforms/parsing/transform-origin-valid.html
   takes transform-origin: calc(2em + 3ex)
 css/css-transforms/parsing/webkit-perspective-valid.tentative.html
   takes -webkit-perspective: revert-layer
-  takes -webkit-perspective: 1000
-  takes -webkit-perspective: 25
 css/css-transforms/parsing/webkit-transform-valid.tentative.html
   takes -webkit-transform: revert-layer
-  takes -webkit-transform: perspective(1000)
-  takes -webkit-transform: perspective(25)
 css/css-transitions/inheritance.html
   transition-delay isn't inherited
   transition-duration isn't inherited

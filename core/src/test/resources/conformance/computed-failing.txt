@@ -111,11 +111,6 @@ css/css-color/parsing/color-computed-lab.html
   computes color: oklab(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 0.5 / 0.52)
   computes color: lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
   computes color: oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.52)
-css/css-color/parsing/color-computed-none.html
-  computes color: hwb(from lch(none none 180) h w b)
-  computes color: hwb(from oklch(none none 180) h w b)
-  computes color: color-mix(in hwb, lch(none none 180), hwb(11 33 44))
-  computes color: color-mix(in hwb, oklch(none none 180), hwb(11 33 44))
 css/css-color/parsing/color-computed-powerless.html
   computes color: hsl(from hsl(180 0.001% 50%) h s l)
   computes color: color(from hsl(180 0.001% 50%) display-p3 r g b)
@@ -270,12 +265,6 @@ css/css-display/reading-flow/reading-order-computed.html
   computes reading-order: calc(34.1)
 css/css-easing/timing-functions-syntax-computed.html
   computes animation-timing-function: steps(calc(5 / 2), start)
-css/css-env/indexed-env-fallback.tentative.html
-  computes margin-left: calc(100px + env(safe-area-inset-top, 50px))
-  computes margin-left: calc(100px + env(safe-area-inset-top 0, 50px))
-  computes margin-left: calc(100px + env(safe-area-inset-top 0 0, 50px))
-  computes margin-left: calc(100px + env(safe-area-inset-top 0))
-  computes margin-left: env(unknown 0 1, 50px)
 css/css-flexbox/balance/flex-line-count-computed.html
   computes flex-line-count: calc(NaN)
 css/css-flexbox/parsing/flex-basis-computed.html
