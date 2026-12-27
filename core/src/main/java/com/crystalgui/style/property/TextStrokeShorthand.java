@@ -34,8 +34,10 @@ final class TextStrokeShorthand implements Shorthand {
                 width = read;
             }
         }
-        out.add(width != null ? width : Shorthand.initial(StylePropertyRegistry.STROKE_WIDTH, important));
-        out.add(colour != null ? colour : Shorthand.initial(StylePropertyRegistry.STROKE_COLOR, important));
+        // A width left out is 0, not stroke-width's own 1px
+        out.add(width != null ? width : Shorthand.declaration(StylePropertyRegistry.STROKE_WIDTH, "0px", important));
+        // And a colour left out is the text's own
+        out.add(colour != null ? colour : Shorthand.declaration(StylePropertyRegistry.STROKE_COLOR, "currentcolor", important));
         return true;
     }
 }

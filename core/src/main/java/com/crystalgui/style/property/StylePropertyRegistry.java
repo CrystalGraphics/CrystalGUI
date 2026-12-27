@@ -865,7 +865,8 @@ public class StylePropertyRegistry {
         boolean quoted = text.length() > 2 && (text.startsWith("\"") && text.endsWith("\"")
                 || text.startsWith("'") && text.endsWith("'"));
         if (!quoted) return null;
-        String tag = text.substring(1, text.length() - 1);
+        // Trailing spaces pad a tag to four, and compute away
+        String tag = text.substring(1, text.length() - 1).stripTrailing();
         return tag.matches("[\\x20-\\x7e]{1,4}") && !tag.isBlank() ? tag : null;
     }
 

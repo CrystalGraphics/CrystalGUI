@@ -131,7 +131,8 @@ public class ComputedConformanceTest {
         }
         if (value instanceof List<?> items && property.name.startsWith("animation-range-")) {
             String whole = property.name.endsWith("start") ? "0%" : "100%";
-            return items.stream().map(item -> edge((String) item, whole)).toList().toString();
+            float size = element.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
+            return items.stream().map(item -> edge(pixels((String) item, size), whole)).toList().toString();
         }
         if (property.name.equals("line-height")) {
             float size = element.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
@@ -162,7 +163,7 @@ public class ComputedConformanceTest {
             String laid = laidOut(element.box(), property.name, text);
             if (laid != null) return laid;
         }
-        if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color")) {
+        if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color") || property.name.equals("stroke-color")) {
             return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         }
         // A rectangle kept as text, as offset-path keeps it
@@ -176,6 +177,8 @@ public class ComputedConformanceTest {
         text = points(text).replace("symbols(symbolic ", "symbols(");
         if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
+        // `auto` computes to no time where nothing drives the animation
+        if (property.name.equals("animation-duration")) return seconds(text.replace("auto", "0s"));
         if (property.name.endsWith("duration") || property.name.endsWith("delay")) return seconds(text);
         // The long form of a keyword CSS writes short
         if (property.name.equals("text-emphasis-style")) return text.replace("filled ", "");
@@ -277,6 +280,12 @@ public class ComputedConformanceTest {
         while (found.find()) shapes.add(new String[]{found.group(1), found.group(2)});
         if (shapes.isEmpty()) return text;
         if (shapes.size() == 2 && Arrays.equals(shapes.get(0), shapes.get(1))) shapes.remove(1);
+        if (shapes.size() == 2 && shapes.get(0)[0].equals(shapes.get(1)[0])
+                && (shapes.get(0)[1] == null || shapes.get(0)[1].equals("border-box"))
+                && (shapes.get(1)[1] == null || shapes.get(1)[1].equals("padding-box"))) {
+            shapes.remove(1);
+            shapes.get(0)[1] = null;
+        }
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < shapes.size(); i++) {
             String usual = shapes.size() == 1 ? "half-border-box" : i == 0 ? "border-box" : "padding-box";
@@ -418,6 +427,8 @@ public class ComputedConformanceTest {
 
     private static String edge(String item, String whole) {
         String[] words = item.trim().split("\\s+");
+        for (int i = 0; i < words.length; i++) if (words[i].equals("0")) words[i] = "0px";
+        item = String.join(" ", words);
         if (words.length == 2 && words[1].equals(whole)) return words[0];
         return words.length == 1 && words[0].equals(whole) ? "normal" : item;
     }
