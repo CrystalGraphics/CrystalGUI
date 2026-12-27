@@ -12,10 +12,6 @@ css/css-anchor-position/container-queries/container-type-anchored-parsing.html
   takes container-type: anchored inline-size
 css/css-anchor-position/parsing/position-try-fallbacks-parsing.html
   takes position-try-fallbacks: flip-start flip-inline flip-y flip-block flip-x
-css/css-animations/parsing/animation-range-shorthand.html
-  expands animation-range: normal entry 100%
-  expands animation-range: entry 0%, exit
-  expands animation-range: exit calc(10% + 50px)
 css/css-animations/parsing/animation-shorthand.html
   expands animation: anim paused both reverse, 4 1s -3s cubic-bezier(0, -2, 1, 3)
   expands animation: 4 1s -3s cubic-bezier(0, -2, 1, 3), anim paused both reverse
@@ -163,8 +159,6 @@ css/css-inline/inheritance.html
   baseline-shift isn't inherited
 css/css-inline/initial-letter/initial-letter-valid.html
   takes initial-letter: 1.23 calc(45.6)
-  takes initial-letter: drop 1.23
-  takes initial-letter: raise 1.23
 css/css-inline/parsing/alignment-baseline-valid.html
   takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
