@@ -29,6 +29,27 @@ public final class FontSizeValue extends StyleValue<Float> implements FontRelati
     private static final Map<String, Float> KEYWORDS = Map.of("xx-small", 9f, "x-small", 10f, "small", 13f,
             "medium", 16f, "large", 18f, "x-large", 24f, "xx-large", 32f, "xxx-large", 48f, "math", Float.NaN);
 
+    /** Chromium's keyword sizes where the family is {@code monospace} alone, of 13px, beside the ones above. */
+    private static final float[][] MONOSPACE = {{9f, 9f}, {10f, 10f}, {13f, 12f}, {16f, 13f}, {18f, 16f}, {24f, 20f},
+            {32f, 26f}, {48f, 39f}};
+
+    /**
+     * The keyword's size where the family is {@code monospace} alone, for a keyword of {@code pixels} elsewhere:
+     * {@code monospace(16f)}, which is {@code medium}, is 13.
+     */
+    public static float monospace(float pixels) {
+        for (float[] each : MONOSPACE) {
+            if (each[0] == pixels) return each[1];
+        }
+        return pixels;
+    }
+
+    /** The size the keyword written comes to, or NaN where no keyword of a size of its own is. */
+    public float keyword() {
+        Float pixels = KEYWORDS.get(rawValue.trim().toLowerCase(Locale.ROOT));
+        return pixels == null ? Float.NaN : pixels;
+    }
+
     /** How many of the inherited size this is, or NaN for a size of its own. */
     private final float multiple;
 

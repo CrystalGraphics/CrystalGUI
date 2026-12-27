@@ -73,6 +73,28 @@ public class CssDefaultsTest {
         assertEquals(Overflow.AUTO, web.getStyle().computed().get(StylePropertyRegistry.OVERFLOW_Y));
     }
 
+    /** Chromium's keyword sizes are of 13px where the family is {@code monospace} alone, in an app on the web's values. */
+    @Test
+    public void aKeywordSizeInMonospaceAloneIsOfThirteenOnTheWeb() {
+        UIElement today = add(document, "code");
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement unsized = add(page, "code"), serif = add(unsized, "serif"), sized = add(unsized, "sized");
+        UIElement twice = add(page, "twice"), large = add(page, "large");
+        styled(".code { font-family: monospace; } .serif { font-family: serif; } .sized { font-size: 16px; }"
+                + ".twice { font-family: monospace, monospace; } .large { font: xx-large monospace; }");
+        assertEquals(16f, size(today), 0f);
+        assertEquals(13f, size(unsized), 0f);
+        assertEquals(16f, size(serif), 0f);
+        assertEquals(16f, size(sized), 0f);
+        assertEquals(16f, size(twice), 0f);
+        assertEquals(26f, size(large), 0f);
+    }
+
+    private static float size(UIElement element) {
+        return element.getStyle().getGeneralGroup().fontSize();
+    }
+
     /** A widget's parts take the web's values in every app, but text in them starts as the app's does. */
     @Test
     public void anInheritedPropertyStartsAsTheAppsDoes() {

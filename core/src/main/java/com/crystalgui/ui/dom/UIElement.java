@@ -1898,6 +1898,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
+        // A keyword's size below is of 13px or 16 by the family it inherits
+        if (property == StylePropertyRegistry.FONT_FAMILY && oldValue != null && getStyle().webDefaultsInside()) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markUnresolved(node);
+            }
+        }
         // `ex` and `ch` are of the font and `lh` of the line, and cost nothing in a document that writes none
         if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST
                 || property == StylePropertyRegistry.LINE_HEIGHT) {
