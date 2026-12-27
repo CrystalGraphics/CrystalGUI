@@ -56,6 +56,19 @@ final class HtmlHints {
             case "img", "embed", "iframe", "object", "video", "canvas" -> embedded();
             case "input" -> {
                 if ("image".equalsIgnoreCase(node.attribute("type"))) embedded();
+                // So many average letters, and what the widest needs over them
+                Integer size = count(node.attribute("size"));
+                if (size != null && size > 0) hint("contain-intrinsic-width", "calc(" + size + " * 0.525em + 2.175em)");
+            }
+            case "textarea" -> {
+                Integer rows = count(node.attribute("rows")), cols = count(node.attribute("cols"));
+                if (rows != null && rows > 0) hint("contain-intrinsic-height", "calc(" + rows + " * 1.125em)");
+                // And its scroll bar
+                if (cols != null && cols > 0) hint("contain-intrinsic-width", "calc(" + cols + " * 0.55em + 15px)");
+            }
+            case "select" -> {
+                Integer rows = count(node.attribute("size"));
+                if (rows != null && rows > 1) hint("height", "calc(" + rows + " * 1.275em + 2px)");
             }
             case "table" -> table();
             case "col", "colgroup" -> dimension("width", "width", true);

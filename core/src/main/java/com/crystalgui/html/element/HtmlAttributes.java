@@ -3,6 +3,7 @@ package com.crystalgui.html.element;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.html.tree.HtmlAttribute;
 import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.ElementDeclarations;
 import com.crystalgui.ui.dom.Attribute;
@@ -10,6 +11,8 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.regex.Pattern;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -109,9 +112,23 @@ public final class HtmlAttributes {
     void style() {
         ElementDeclarations.clearHints(element);
         String hints = HtmlHints.of(node);
-        if (!hints.isEmpty()) ElementDeclarations.hint(element, DeclarationParser.parseBlock(hints));
+        List<StyleRule.Declaration> ofFont = null;
+        if (!hints.isEmpty()) {
+            List<StyleRule.Declaration> all = DeclarationParser.parseBlock(hints);
+            // Those of its font size go through the cascade, where it is known. The rest are the same for every element
+            ofFont = all.stream().filter(HtmlAttributes::ofFont).toList();
+            ElementDeclarations.hint(element, ofFont.isEmpty() ? all : all.stream().filter(each -> !ofFont(each)).toList());
+        }
+        element.getStyle().setHinted(ofFont);
         String inline = values.get("style");
         element.getStyle().setDeclared(inline == null ? null : DeclarationParser.parseBlock(inline));
+    }
+
+    private static final Pattern FONT_SIZED = Pattern.compile("[0-9.]em\\b");
+
+    private static boolean ofFont(StyleRule.Declaration each) {
+        String said = each.value().rawValue;
+        return said != null && FONT_SIZED.matcher(said).find();
     }
 
     /** Takes the attributes of {@code other}, telling {@code changed} the name of each that is not as it was. */

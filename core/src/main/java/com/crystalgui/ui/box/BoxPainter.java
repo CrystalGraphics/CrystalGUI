@@ -2036,7 +2036,8 @@ public final class BoxPainter {
      */
     private float behindKey(Box box, CgUiPaintContext ctx, ComputedStyle behind) {
         float x = 0f, y = 0f, width = 0f, height = 0f;
-        if (behindBox != null && behindBox != box) {
+        // A block draws the lines in it itself, and they seldom fill it
+        if (behindBox != null && (behindBox != box || box.inlineRuns != null)) {
             Vector2f at = Box.originIn(box, behindBox);
             FloatRect border = behindBox.border();
             x = border.left - at.x;
@@ -2157,7 +2158,15 @@ public final class BoxPainter {
 
     /** One tile of layer {@code index}, as its origin, size, position and attachment put it, in {@link #laid}. */
     private void layBackground(Box box, ComputedStyle painted, CgUiImage layer, int index) {
-        originBox(box, painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
+        UIElement area = box.node().backgroundArea();
+        if (area != null && area.box() != null && painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index) != BackgroundAttachment.FIXED) {
+            originBox(area.box(), painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
+            Vector2f at = Box.originIn(area.box(), box);
+            originBox[0] += at.x;
+            originBox[1] += at.y;
+        } else {
+            originBox(box, painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
+        }
         if (painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index) == BackgroundAttachment.LOCAL) {
             // Over everything the box scrolls, and moving with it
             originBox[0] -= box.scrollLeft();
@@ -2367,9 +2376,9 @@ public final class BoxPainter {
     @Nullable
     private static UIElement backgroundNode(UIElement node) {
         UIElement parent = node.parentElement();
-        if (parent != null && parent.backgroundFrom() == node) return null;
+        if (node.backgroundTaken() || parent != null && parent.backgroundFrom() == node) return null;
         UIElement from = node.backgroundFrom();
-        return from != null && from.parentElement() == node ? from : node;
+        return from != null && (from.parentElement() == node || from.backgroundTaken()) ? from : node;
     }
 
     /** Draws {@code draw} with the box's border, each side its own width, colour and line style. */

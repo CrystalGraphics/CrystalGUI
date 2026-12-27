@@ -353,4 +353,62 @@ public class HtmlViewTest extends UiDocumentTestBase {
         assertEquals(0xFF00FF00, color("html"));
         assertEquals(33f, tag("p").computedStyle().get(StylePropertyRegistry.FONT_SIZE), 0f);
     }
+
+    /** A line cut short with an ellipsis needs as much room as it would whole: only its own box may be narrower. */
+    @Test
+    public void anEllipsisTakesNothingOffAColumn() {
+        show("<div><i>a</i><p>Words that go on for a good while longer than this</div>",
+                "div { display: grid; grid-template-columns: 2fr 1fr; width: 300px } p { margin: 0; overflow: visible; white-space: nowrap }");
+        float whole = tag("p").box().width();
+        view.addStylesheet(HtmlView.sheet("p { text-overflow: ellipsis }", "more"));
+        document.update(400, 300);
+        assertEquals(whole, tag("p").box().width(), 0.5f);
+        assertTrue(whole > 200f);
+    }
+
+    /** A form is there to be used: one radio button of a group is on, a label ticks its box, and a slider goes where it is pressed. */
+    @Test
+    public void controlsAnswerToAPress() {
+        show("<form><input type=radio name=a checked><input type=radio name=a id=b><label for=c>Tick</label><input type=checkbox id=c>"
+                + "<input type=range min=0 max=10></form>", "input[type=range] { width: 116px; margin: 0 }");
+        List<HtmlElement> inputs = all("input");
+        press(inputs.get(1), 5f);
+        assertFalse(inputs.get(0).isChecked());
+        assertTrue(inputs.get(1).isChecked());
+        press(tag("label"), 5f);
+        assertTrue(inputs.get(2).isChecked());
+        press(inputs.get(3), 8f + 70f);
+        assertEquals("7", inputs.get(3).attributeText("value"));
+    }
+
+    private void press(HtmlElement on, float x) {
+        int at = Math.round(on.box().worldX() + x), down = Math.round(on.box().worldY() + on.box().height() / 2f);
+        for (int each = 0; each < 3; each++) {
+            document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(at, down, 0, 0, each == 0 ? CgMouseCodes.NONE : 0, each == 1, 0f, each));
+            document.frame(1f / 60f, 400f, 300f);
+        }
+    }
+
+    private List<HtmlElement> all(String name) {
+        List<HtmlElement> found = new ArrayList<>();
+        collect(view.shadowRoot(), name, found);
+        return found;
+    }
+
+    private static void collect(UINode in, String name, List<HtmlElement> out) {
+        for (UIElement child : in.children()) {
+            if (child instanceof HtmlElement tag && tag.html().tag().equals(name)) out.add(tag);
+            collect(child, name, out);
+        }
+    }
+
+    /** A control's size is of its own font, and is its contents' whatever box-sizing says. */
+    @Test
+    public void aControlIsAsLargeAsWhatItHolds() {
+        show("<input size=10><textarea rows=3></textarea><select><option>One<option>A longer one</select>",
+                "* { box-sizing: border-box } input { font-size: 20px }");
+        assertEquals("10 letters at 20px, and its edges", 156.5f, tag("input").box().width(), 1.5f);
+        assertEquals(51f, tag("textarea").box().height(), 1f);
+        assertTrue("as wide as its widest choice", tag("select").box().width() > 80f);
+    }
 }

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -192,9 +193,19 @@ final class InlineLayout {
         boolean cell = box.bridge.style.webLayout && (part == TableDisplay.CELL || part == TableDisplay.CAPTION);
         return (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
                 && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox || cell)
-                && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE
+                && (style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE || blockified(box))
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY
                 && !(box.node instanceof InlineText);
+    }
+
+    /** Whether an inline element is a block where it is: a float, out of flow, or an item of a flex or grid container. */
+    private static boolean blockified(Box box) {
+        if (!box.node.computedStyle().webDefaults()) return false;
+        if (floated(box) || outOfFlow(box)) return true;
+        // A table's cell is a flex container to the layout, and holds lines all the same
+        if (box.host() == null || formsRuns(box.host())) return false;
+        TaffyDisplay around = box.host().node.computedStyle().get(LayoutProperties.DISPLAY);
+        return around == TaffyDisplay.FLEX || around == TaffyDisplay.GRID;
     }
 
     /** Whether {@code box}'s children are to be asked again which of them run together. */
@@ -543,8 +554,13 @@ final class InlineLayout {
                 float width = !Float.isNaN(known.width) ? known.width
                         : available.width.isDefinite() ? available.width.getValue() : Float.NaN;
                 // The narrowest a paragraph can be: broken after every word
-                if (Float.isNaN(width) && available.width.isMinContent()) width = 0.01f;
                 boolean narrowest = Float.isNaN(known.width) && available.width.isMinContent();
+                if (narrowest && web(run)) {
+                    fresh(run);
+                    // One line cut short is no narrower for it: only what clips it is
+                    if (run.cuts && !run.wraps) narrowest = false;
+                }
+                if (narrowest) width = 0.01f;
                 Flowed flowed = narrowest ? narrowest(run, width / zoom) : flow(run, Float.isNaN(width) ? 0f : width / zoom);
                 // Whole pixels up: the engine rounds, and a hair under its own width would wrap the last word. A browser's
                 // layout keeps 64ths of one, and so does ours on its values
@@ -927,7 +943,11 @@ final class InlineLayout {
 
     /** How far an atomic box reaches above the baseline: to its first line's baseline, else its whole margin box. */
     private static float above(Box box) {
-        float baseline = baselineOf(box);
+        ComputedStyle style = box.node.computedStyle();
+        // An inline block that scrolls or hides what overflows it stands on its bottom margin (CSS2 10.8.1)
+        boolean onItsEdge = style.webDefaults() && style.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK
+                && box.clips() && style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.CLIP && style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK;
+        float baseline = onItsEdge ? Float.NaN : baselineOf(box);
         return Float.isNaN(baseline) ? box.height + box.margin.top + box.margin.bottom : baseline + box.margin.top;
     }
 

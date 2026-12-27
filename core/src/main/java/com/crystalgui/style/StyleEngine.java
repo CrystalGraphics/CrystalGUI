@@ -1235,13 +1235,14 @@ public final class StyleEngine {
                  Map<String, VarText> variables, Set<String> userAgent, Set<String> important,
                  Map<String, StyleSlot<Object>> places, @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
 
-        /** As this with the declarations of a {@code style} attribute, which are above every rule's. */
-        Match with(List<StyleRule.Declaration> attribute) {
+        /** As this with the declarations of a {@code style} attribute, which are above every rule's, or under them as {@code hints}. */
+        Match with(List<StyleRule.Declaration> attribute, boolean hints) {
             List<Matched> all = new ArrayList<>(declarations);
             boolean allReady = ready != null;
             long order = 0;
             for (StyleRule.Declaration each : attribute) {
-                Matched made = MatchBuilder.matched(each, each.important() ? StyleOrigin.IMPORTANT : StyleOrigin.INLINE, 0,
+                Matched made = hints ? MatchBuilder.matched(each, StyleOrigin.STYLESHEET, 0, 0, StyleSlot.UNSCOPED, -1, SourcePlace.INLINE)
+                        : MatchBuilder.matched(each, each.important() ? StyleOrigin.IMPORTANT : StyleOrigin.INLINE, 0,
                         each.important() ? Integer.MAX_VALUE : 0, StyleSlot.UNSCOPED, order++, SourcePlace.INLINE);
                 if (made == null) continue;
                 all.add(made);

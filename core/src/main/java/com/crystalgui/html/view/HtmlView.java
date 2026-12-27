@@ -13,6 +13,7 @@ import com.crystalgui.html.element.HtmlPatch;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -123,9 +124,9 @@ public class HtmlView extends UIElement {
             factory.fill(around, page.children());
             shadow.append(around);
         }
-        for (HtmlElement each : new HtmlElement[] {part("html"), part("body")}) if (each != null) each.onBackground(this::background);
+        for (HtmlElement each : new HtmlElement[] {part("html"), part("body")}) if (each != null) each.onBackground(this::propagate);
         attach();
-        if (canvas != 0) background();
+        propagate();
         return this;
     }
 
@@ -284,44 +285,55 @@ public class HtmlView extends UIElement {
         return null;
     }
 
-    /** The colour behind the page: {@code html}'s, or its {@code body}'s where it has none, however short they are. */
-    private void background() {
-        int colour = 0;
-        for (String each : new String[] {"html", "body"}) {
-            HtmlElement part = part(each);
-            if (part != null && colour >>> 24 == 0) colour = part.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
-        }
-        if (colour >>> 24 != 0xFF && canvas != 0) {
-            HtmlElement html = part("html");
-            boolean dark = html != null && html.computedStyle().get(WebCompat.COLOR_SCHEME).contains("dark") && !html.getStyle().environment().theme().isLight();
-            colour = over(colour, canvas == CANVAS && dark ? DARK_CANVAS : canvas);
-        }
-        getStyle().getGeneralGroup().backgroundColor(colour);
-        if (painted != null) painted.run();
-    }
-
-    private static int over(int top, int under) {
-        int alpha = top >>> 24, out = 0xFF;
-        for (int shift = 16; shift >= 0; shift -= 8) {
-            out = out << 8 | ((top >>> shift & 0xFF) * alpha + (under >>> shift & 0xFF) * (255 - alpha) + 127) / 255;
-        }
-        return out;
-    }
-
-    /** What a browser's window has behind a page: white, or nearly black for a page that says it has a dark scheme. */
-    public static final int CANVAS = 0xFFFFFFFF;
-    private static final int DARK_CANVAS = 0xFF121212;
-    private int canvas;
+    /** Whose background is all of the page's: {@code html}'s, or its {@code body}'s where it has none. */
     @Nullable
-    private Runnable painted;
+    private HtmlElement behind;
+    /** Paints that background in place of this, or null. */
+    @Nullable
+    private UIElement painter;
 
-    /** What is behind a page that has no background, {@code 0xAARRGGBB}; nothing by default. */
-    public void setCanvas(int argb) {
-        canvas = argb;
+    /** Has {@code painter}, which this is in, paint the page's background over all of itself. */
+    final void paintedBy(UIElement painter) {
+        this.painter = painter;
     }
 
-    final void onBackground(Runnable changed) {
-        painted = changed;
+    /** @see #backgroundFrom */
+    @Nullable
+    final UIElement background() {
+        return behind;
+    }
+
+    @Override
+    @Nullable
+    public UIElement backgroundFrom() {
+        return painter == null ? behind : null;
+    }
+
+    /** As in a browser: however short {@code html} is, an image starts at its corner, is as large as it says of it, and goes on past it. */
+    @Override
+    @Nullable
+    public UIElement backgroundArea() {
+        return behind == null ? null : part("html");
+    }
+
+    private void propagate() {
+        HtmlElement html = part("html"), body = part("body");
+        HtmlElement from = html == null || painted(html) || body == null ? html : body;
+        if (html != null) html.takeBackground(from == html);
+        if (body != null) body.takeBackground(from == body);
+        behind = from;
+        (painter == null ? this : painter).repaint();
+    }
+
+    private static boolean painted(HtmlElement part) {
+        return part.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 != 0
+                || part.computedStyle().get(StylePropertyRegistry.BACKGROUND_IMAGE) != CgUiImage.NONE;
+    }
+
+    /** Whether the page says it can be dark, and is in a dark theme. */
+    final boolean isDark() {
+        HtmlElement html = part("html");
+        return html != null && html.computedStyle().get(WebCompat.COLOR_SCHEME).contains("dark") && !html.getStyle().environment().theme().isLight();
     }
 
     private static UIElement web(UIElement root) {

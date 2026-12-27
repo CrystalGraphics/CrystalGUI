@@ -2600,13 +2600,27 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }</pre>
      *
      * <ul>
-     *   <li>Only a direct child is honoured.</li>
+     *   <li>Only a direct child is honoured, or one further in that says it is {@link #backgroundTaken}.</li>
      *   <li>The colour and image move; the child's border, backdrop and shadow stay its own.</li>
      *   <li>Call {@link #repaint()} when the child's computed style changes, which this element cannot see.</li>
      * </ul>
      */
     @Nullable
     public UIElement backgroundFrom() {
+        return null;
+    }
+
+    /** Whether something around this that is not its parent paints its background, by {@link #backgroundFrom}. */
+    public boolean backgroundTaken() {
+        return false;
+    }
+
+    /**
+     * What the images of a background painted {@linkplain #backgroundFrom for another} are placed by, tiling on past it: null
+     * for this element's own box. A browser's canvas places them by the root element's.
+     */
+    @Nullable
+    public UIElement backgroundArea() {
         return null;
     }
 

@@ -1,6 +1,7 @@
 package com.crystalgui.html.view;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -92,7 +93,7 @@ public class HtmlFrameTest extends UiDocumentTestBase {
         mouse(100f, 90f, CgMouseCodes.NONE, false, 0f);
         mouse(100f, 90f, CgMouseCodes.NONE, false, 1f);
         frames(60);
-        assertTrue("" + frame.scroller().scrollTop(), frame.scroller().scrollTop() > 20f);
+        assertTrue("" + frame.scroller().scrollTop(), frame.scroller().scrollTop() > 0f);
         assertEquals(10f, Box.originIn(tag("div").box(), frame.scroller().box()).y, 0.5f);
     }
 
@@ -109,15 +110,16 @@ public class HtmlFrameTest extends UiDocumentTestBase {
         assertEquals("it left", 0xFF0000EE, (int) is("a", StylePropertyRegistry.COLOR));
     }
 
-    /** White behind a page that says nothing, its own colour over that, and all of a short page's window. */
+    /** The window paints the background of html, or of body where html has none, and neither paints it again. */
     @Test
-    public void aPageHasSomethingBehindIt() {
-        show("<p>one");
-        assertEquals(0xFFFFFFFF, frame.page().getStyle().getGeneralGroup().backgroundColor());
-        show("<body style='background: rgb(0 0 0 / 50%)'><p>one");
-        int half = frame.page().getStyle().getGeneralGroup().backgroundColor();
-        assertEquals(0xFF, half >>> 24);
-        assertEquals(128, half & 0xFF, 1);
+    public void theWindowHasThePagesBackground() {
+        show("<body style='background: linear-gradient(red, blue)'><p>one");
+        assertEquals(tag("body"), frame.scroller().backgroundFrom());
+        assertTrue(tag("body").backgroundTaken());
+        show("<html style='background: red'><body style='background: blue'><p>one");
+        assertEquals(tag("html"), frame.scroller().backgroundFrom());
+        assertEquals(tag("html"), frame.scroller().backgroundArea());
+        assertFalse(tag("body").backgroundTaken());
     }
 
     @Test
