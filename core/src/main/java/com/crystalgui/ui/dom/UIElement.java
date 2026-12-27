@@ -1,5 +1,7 @@
 package com.crystalgui.ui.dom;
 
+import dev.vfyjxf.taffy.style.AlignItems;
+import dev.vfyjxf.taffy.style.FlexDirection;
 import com.crystalgui.style.CssDefaults;
 import java.util.Arrays;
 import com.crystalgui.ui.box.ScrollStates;
@@ -1038,7 +1040,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /** Whether this generated box shows a picture. */
-    private boolean pictureBox;
+    private String pseudoShape;
 
     /** What {@code counter()} and the quote words come to here, as {@link CounterWalk} last found them. */
     @Nullable
@@ -1091,7 +1093,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         HighlightStyle style = document.styles().highlightStyle(this, pseudo);
         GeneratedContent wanted = pseudoContent(pseudo, style);
         String picture = wanted.picture();
-        String content = picture != null ? picture : generatedString(pseudo, wanted);
+        List<GeneratedContent> runs = wanted.runs();
+        String content = picture != null ? picture : runs != null ? "" : generatedString(pseudo, wanted);
+        StringBuilder kinds = new StringBuilder();
+        if (runs == null) kinds.append(picture != null ? 'p' : 't');
+        else for (GeneratedContent run : runs) kinds.append(run.picture() != null ? 'p' : 't');
+        String shape = kinds.toString();
         if (GeneratedContent.MARKER.equals(pseudo)) {
             // A list item's marker is its count unless a rule writes one; nothing else has a marker
             if (countedMarkerText == null) content = null;
@@ -1099,7 +1106,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
         UIElement made = had;
         // A box that shows the other kind of content is made again
-        if (made != null && (content == null || made.pictureBox != (picture != null))) {
+        if (made != null && (content == null || !shape.equals(made.pseudoShape))) {
             if (made == generatedBefore) generatedBefore = null;
             else if (made == generatedAfter) generatedAfter = null;
             else generatedMarker = null;
@@ -1109,9 +1116,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
         if (content == null) return null;
         if (made == null) {
-            made = GeneratedBox.create(picture != null);
+            made = runs == null ? GeneratedBox.create(picture != null) : generatedRow(runs);
             if (made == null) return null;
-            made.pictureBox = picture != null;
+            made.pseudoShape = shape;
             made.pseudoName = pseudo;
             if (generatedRoot == null) {
                 generatedRoot = new ShadowRoot(this, false);
@@ -1128,7 +1135,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (GeneratedContent.MARKER.equals(pseudo) && content.endsWith(" ")) {
             content = content.substring(0, content.length() - 1) + '\u00A0';
         }
-        ((GeneratedBox) made).generate(content);
+        if (runs == null) ((GeneratedBox) made).generate(content);
+        else fillRow(made, pseudo, wanted, runs);
         // Inside, a marker is the item's first word; outside, the default rule hangs it before the item
         if (GeneratedContent.MARKER.equals(pseudo)) {
             boolean inside = "inside".equals(computedStyle().get(WebCompat.LIST_STYLE_POSITION));
@@ -1136,6 +1144,35 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             else made.getStyle().clearInline();
         }
         return made;
+    }
+
+    /** A box for pictures beside text: a row of one box each. Null where no widget layer is loaded. */
+    @Nullable
+    private static UIElement generatedRow(List<GeneratedContent> runs) {
+        UIElement row = new UIElement();
+        for (GeneratedContent run : runs) {
+            UIElement part = GeneratedBox.create(run.picture() != null);
+            if (part == null) return null;
+            row.append(part);
+        }
+        StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
+                layout -> layout.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
+        return row;
+    }
+
+    private void fillRow(UIElement row, String pseudo, GeneratedContent wanted, List<GeneratedContent> runs) {
+        // Counters are counted for the content as a whole, so the first text shows all of it
+        String counted = wanted.counts() ? generatedString(pseudo, wanted) : null;
+        boolean first = true;
+        for (int i = 0; i < runs.size(); i++) {
+            GeneratedContent run = runs.get(i);
+            String shown = run.picture();
+            if (shown == null) {
+                shown = !wanted.counts() ? run.text(this::attributeText) : first && counted != null ? counted : "";
+                first = false;
+            }
+            ((GeneratedBox) row.children().get(i)).generate(shown == null ? "" : shown);
+        }
     }
 
     @Override

@@ -111,7 +111,7 @@ public class GeneratedCounterTest extends UiDocumentTestBase {
         assertEquals("none", GeneratedContent.parse("attr(rank, \"none\")").text(name -> null));
         assertEquals("none", GeneratedContent.parse("attr(rank, \"none\")").text(name -> ""));
         assertNull(GeneratedContent.parse("\"a\" / url(x.png)"));
-        assertNull(GeneratedContent.parse("url(x.png) \"a\""));
+        assertEquals(2, GeneratedContent.parse("url(x.png) \"a\"").runs().size());
         // a style no sheet names is decimal when it is used, as in CSS; one that is no identifier is refused
         assertEquals("1", GeneratedContent.parse("counter(a, runes)").text(name -> "",
                 new GeneratedContent.Counting() {
