@@ -76,6 +76,11 @@ dockgroup > tabview > .tab-strip {
     /* Room for the button at the end */
     padding-right: 40px;
 
+    > .tab-rail {
+        /* The tabs of files that aren't the project's own are tinted, and would run together */
+        column-gap: 4px;
+    }
+
     > .tab-strip-actions {
         right: 6px;
     }
