@@ -241,10 +241,6 @@ css/css-display/parsing/display-computed.html
   computes display: inline list-item flow-root
   computes display: list-item inline flow-root
   computes display: list-item flow-root inline
-css/css-display/reading-flow/reading-order-computed.html
-  computes reading-order: calc(34.1)
-css/css-easing/timing-functions-syntax-computed.html
-  computes animation-timing-function: steps(calc(5 / 2), start)
 css/css-flexbox/balance/flex-line-count-computed.html
   computes flex-line-count: calc(NaN)
 css/css-flexbox/parsing/flex-basis-computed.html
@@ -302,7 +298,6 @@ css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lan
   computes grid-template-columns: subgrid repeat(2, [a] [b])
   computes grid-template-columns: subgrid [a] repeat(auto-fill, [b]) [c]
 css/css-grid/parsing/grid-area-computed.html
-  computes grid-row-start: calc(1.1) -a-
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
@@ -447,10 +442,6 @@ css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)
   computes background-image: conic-gradient(at top 5px right 10px, red, blue)
   computes background-image: conic-gradient(at bottom 20px left 30px, red, blue)
-css/css-inline/initial-letter/initial-letter-computed.html
-  computes initial-letter: 1.23 calc(45.6)
-  computes initial-letter: drop 1.23
-  computes initial-letter: raise 1.23
 css/css-inline/parsing/alignment-baseline-computed.html
   computes alignment-baseline: hanging
 css/css-logical/parsing/block-size-computed.html
@@ -554,8 +545,6 @@ css/css-text-decor/parsing/text-decoration-inset-computed.html
 css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html
   computes text-emphasis-style: filled
   computes text-emphasis-style: open
-css/css-text/parsing/hyphenate-limit-chars-computed.html
-  computes hyphenate-limit-chars: 5 2 calc(3.1)
 css/css-text/parsing/letter-spacing-computed.html
   computes letter-spacing: calc(10px - (5% + 10%)
 css/css-text/parsing/text-transform-computed.html

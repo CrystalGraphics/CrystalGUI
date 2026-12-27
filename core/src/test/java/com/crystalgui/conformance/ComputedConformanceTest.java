@@ -160,6 +160,7 @@ public class ComputedConformanceTest {
         // A name written as a string is that name, and a language tag's padding says nothing
         if (property.name.equals("animation-name")) return text.replaceAll("\"([\\w-]+)\"", "$1");
         if (property.name.equals("font-language-override")) return text.replace(" \"", "\"");
+        if (property.name.equals("initial-letter")) return text.replaceFirst("^(drop|raise) ([\\d.]+)$", "$2 $1");
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
         if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);

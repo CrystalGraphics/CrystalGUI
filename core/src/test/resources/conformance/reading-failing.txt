@@ -99,12 +99,8 @@ css/css-display/parsing/display-valid.html
   takes display: inline list-item flow-root
   takes display: list-item inline flow-root
   takes display: list-item flow-root inline
-css/css-display/reading-flow/reading-order-valid.html
-  takes reading-order: calc(34.1)
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
-css/css-easing/timing-functions-syntax-valid.html
-  takes animation-timing-function: steps(calc(5 / 2), start)
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
 css/css-flexbox/flex-shorthand-calc.html
@@ -155,8 +151,6 @@ css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
   baseline-shift isn't inherited
-css/css-inline/initial-letter/initial-letter-valid.html
-  takes initial-letter: 1.23 calc(45.6)
 css/css-inline/parsing/alignment-baseline-valid.html
   takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
