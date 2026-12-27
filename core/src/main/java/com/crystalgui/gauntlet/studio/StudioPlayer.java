@@ -150,7 +150,8 @@ public final class StudioPlayer {
             Map.entry("delete", CgKeyCodes.KEY_DELETE), Map.entry("up", CgKeyCodes.KEY_UP),
             Map.entry("down", CgKeyCodes.KEY_DOWN), Map.entry("left", CgKeyCodes.KEY_LEFT),
             Map.entry("right", CgKeyCodes.KEY_RIGHT), Map.entry("home", CgKeyCodes.KEY_HOME),
-            Map.entry("end", CgKeyCodes.KEY_END));
+            Map.entry("end", CgKeyCodes.KEY_END), Map.entry("shift", CgKeyCodes.KEY_LSHIFT),
+            Map.entry("ctrl", CgKeyCodes.KEY_LCONTROL), Map.entry("alt", CgKeyCodes.KEY_LMENU));
     /** The keys that are called what's printed on them. Their codes follow each other along a row of the keyboard. */
     private static final String[] KEY_ROWS = {"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"};
     private static final int[] ROW_STARTS = {CgKeyCodes.KEY_1, CgKeyCodes.KEY_Q, CgKeyCodes.KEY_A, CgKeyCodes.KEY_Z};

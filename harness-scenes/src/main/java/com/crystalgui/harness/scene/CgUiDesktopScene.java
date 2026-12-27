@@ -3,7 +3,11 @@ package com.crystalgui.harness.scene;
 import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.core.settings.PreferencesStore;
 import com.crystalgui.desktop.app.AppWindow;
+import com.crystalgraphics.gpu.resource.CgTexture2D;
+import com.crystalgraphics.api.texture.CgTextures;
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgraphics.render.stage.CgRenderStage;
+import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgui.style.animation.AnimatedValue;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.widget.control.Slider;
@@ -268,6 +272,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
         ui.afterFrames(frame -> afterDesktop(ctx, frame));
+        if (!PICTURE.isEmpty()) world = CgRenderStage.HUD.register(1000, this::drawPicture);
         ui.openAtStart(() -> build(ctx));
         document = CgUiScreen.document();
         viewport = CgUiScreen.viewport();
@@ -278,6 +283,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Here as well as in init: inline, this runs inside openAtStart, before init has read them
         document = CgUiScreen.document();
         desktop = Desktop.of(document);
+        if (!PICTURE.isEmpty()) {
+            openEditorWindow();
+            return;
+        }
 
         WindowFrame welcome = desktop.addWindow(new WindowFrame("Welcome"));
         // HIDE_ON_CLOSE, so one window in the scene demonstrates the other half of the policy: its
@@ -396,7 +405,21 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         }
         // A SIZE THIS SCENE CHOOSES, over whatever the arrangement record says: the whole exercise here
         // is watching the editor share a desktop, so it starts small enough to see the other windows.
-        DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
+        // Over a picture it is alone, and stays where it was left.
+        if (PICTURE.isEmpty()) DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
+    }
+
+    /** {@code -Dcrystalgui.harness.desktop.picture=<image>}: this picture for a world, and only the editor open. */
+    private static final String PICTURE = System.getProperty("crystalgui.harness.desktop.picture", "");
+
+    private CgRenderStage.Registration world;
+
+    /** Covers the window before the desktop draws, so its glass filters it as it does a game's world. */
+    private void drawPicture(CgStageFrame stage) {
+        CgTexture2D picture = CgTextures.of(PICTURE);
+        float scale = Math.max((float) stage.width() / picture.getWidth(), (float) stage.height() / picture.getHeight());
+        float w = picture.getWidth() * scale, h = picture.getHeight() * scale;
+        stage.canvas().image(picture, (stage.width() - w) / 2f, (stage.height() - h) / 2f, w, h);
     }
 
     private UIElement paragraph(String... lines) {
@@ -2426,6 +2449,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     public void dispose() {
         ui.sceneKeys(null);
         ui.afterFrames(null);
+        if (world != null) world.close();
     }
 
     @Override
