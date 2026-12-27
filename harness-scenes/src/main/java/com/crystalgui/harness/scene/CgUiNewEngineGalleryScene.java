@@ -1,6 +1,8 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.core.notify.StatusBar;
 import com.crystalgui.ui.dom.UIElement;
@@ -61,6 +63,7 @@ import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.AlignItems;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import com.crystalgraphics.harness.FrameInfo;
@@ -121,7 +124,10 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
      * that passes whatever the widgets do.</p>
      */
     private static final String SCENE_CSS = """
+            * { box-sizing: border-box; }
             #page {
+                display: flex;
+                color: #FFFFFF;
                 /* Stated rather than relied on. It USED to be load-bearing: BoxStyle wrote CSS's
                    initials for anything unset, so an unset direction was `row` where the old bridge
                    defaulted to `column`, and this scene laid out sideways with every section on one
@@ -135,6 +141,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 padding: 12;
             }
             #column {
+                display: flex;
                 width: 100%;
                 flex-direction: column;
                 gap: 14px;
@@ -142,6 +149,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 padding-right: 14;
             }
             .section {
+                display: flex;
                 width: 100%;
                 flex-direction: column;
                 align-items: flex-start;
@@ -159,7 +167,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                removed outright on a leaf. The rules are on the twisty's OWN box rather than on the
                row, because a row carries the depth indent as padding-left and a rule there would
                out-specify it and flatten the tree. */
-            .tv-row { flex-direction: row; align-items: center; gap: 4px; height: 22; }
+            .tv-row { display: flex; flex-direction: row; align-items: center; gap: 4px; height: 22; }
             .tv-twisty {
                 width: 11px; height: 11px; flex-shrink: 0; padding-left: 3px;
                 color: #98C379; overlay: shape("chevron-right");
@@ -168,6 +176,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
             .tv-row:state(expanded) > .tv-twisty { transform: rotate(90deg); }
             .tv-row:state(leaf) > .tv-twisty { overlay: none; }
             .row {
+                display: flex;
                 width: 100%;
                 flex-direction: row;
                 gap: 10px;
@@ -183,14 +192,17 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 background-color: #1B1B1B;
                 border-radius: 4;
             }
-            .split-demo { width: 100%; height: 180; }
-            .tabs-demo  { width: 100%; height: 200; }
+            .split-demo { width: 100%; height: 40px; }
+            .tabs-demo  { width: 100%; height: 66px; }
+            /* Both overhang their section by the heading's height, as they always have */
+            .split-demo, .tabs-demo { margin-bottom: -32px; }
             /* A panel is sized by its rows; the cap is so a long kit does not own the whole page. */
             .config-demo {
                 width: 100%;
                 max-height: 420;
             }
             .config-log {
+                display: flex;
                 width: 100%;
                 flex-direction: column;
                 gap: 2px;
@@ -199,8 +211,9 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 border-radius: 4;
             }
             .pane-body {
+                display: flex;
+                min-height: 0;
                 width: 100%;
-                height: 0;
                 flex-grow: 1;
                 flex-direction: column;
                 align-items: center;
@@ -211,6 +224,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
     private UIElement buildRoot() {
         UIElement page = new UIElement().setId("page");
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         ScrollerView scroller = new ScrollerView();
         StyleGroup.inlinePipeline(scroller.getStyle().getLayoutGroup(),
@@ -403,7 +417,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(16f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(16f));
         box.append(controls);
         box.append(stack);
         return box;
@@ -444,7 +458,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(16f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(16f));
         box.append(controls);
         box.append(stage);
         return box;
@@ -546,7 +560,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(16f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(16f));
         box.append(panel);
         box.append(log);
         return box;
@@ -599,7 +613,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
         box.append(list);
         box.append(counter);
         return box;
@@ -715,7 +729,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
         box.append(bar);
         box.append(log);
         return box;
@@ -814,7 +828,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
         box.append(graph);
         box.append(status);
         // THE SECOND INPUT IS LEFT FREE so the replace rule is reachable by hand: drag `Time`'s output
@@ -861,7 +875,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
         UIElement box = new UIElement();
         StyleGroup.inlinePipeline(box.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexDirection(FlexDirection.COLUMN).gapAll(12f));
         box.append(canvas);
         box.append(status);
         return box;

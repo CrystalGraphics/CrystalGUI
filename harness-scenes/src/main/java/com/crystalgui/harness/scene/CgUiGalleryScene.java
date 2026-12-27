@@ -2,6 +2,7 @@ package com.crystalgui.harness.scene;
 
 import java.util.function.BiFunction;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.vector.CgStrokeCap;
@@ -172,6 +173,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
                 .setFocusPolicy(FocusPolicy.NONE);
         root.addClass("gallery-root");
         root.addClass("panel");
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         root.append(header());
 
