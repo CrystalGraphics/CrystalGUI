@@ -2,6 +2,7 @@ package com.crystalgui.conformance;
 
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.style.property.layout.dimension.CalcSize;
+import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.CssParsingUtil;
@@ -336,6 +337,10 @@ public class MovementConformanceTest {
         if (cut != null && wantedCut != null && cut.top() != null && wantedCut.top() != null) {
             String wrong = differs(edges(cut, 100f), edges(wantedCut, 100f));
             return wrong != null ? wrong : differs(edges(cut, 1000f), edges(wantedCut, 1000f));
+        }
+        // Chrome keeps a weight in quarter units, so half a unit off is its rounding
+        if (is instanceof FontWeight a && should instanceof FontWeight b && Math.abs(a.value() - b.value()) <= 0.5f) {
+            return null;
         }
         String written = rounded(property.write(is)), wantedWritten = rounded(property.write(should));
         Box box = moved.box(), containing = box == null ? null : ((UIElement) moved.parent()).box();

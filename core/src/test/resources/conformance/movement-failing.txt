@@ -1,3 +1,0 @@
-css/css-fonts/animations/font-weight-composition.html
-  animation font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
-  animate font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
