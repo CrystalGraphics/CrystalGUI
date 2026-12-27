@@ -1,13 +1,3 @@
-css/css-align/parsing/gap-computed.html
-  computes gap: calc(-0.5em + 10px)
-  computes gap: calc(-0.5em + 10px) calc(0.5em + 10px)
-css/css-align/parsing/grid-column-gap-computed.html
-  computes grid-column-gap: calc(10px - 0.5em)
-css/css-align/parsing/grid-gap-computed.html
-  computes grid-gap: calc(-0.5em + 10px)
-  computes grid-gap: calc(-0.5em + 10px) calc(0.5em + 10px)
-css/css-align/parsing/grid-row-gap-computed.html
-  computes grid-row-gap: calc(-0.5em + 10px)
 css/css-anchor-position/anchor-ident-function.html
   computes left: anchor(--a1 left)
   computes left: anchor(--a2 left)
@@ -59,8 +49,6 @@ css/css-content/parsing/content-computed.html
   computes content: conic-gradient(from 1.5708rad, red 0deg, blue calc(180deg - 10deg))
 css/css-flexbox/parsing/flex-basis-computed.html
   computes flex-basis: calc(10% + 0px)
-css/css-flexbox/parsing/flex-computed.html
-  computes flex: calc(10px - 0.5em)
 css/css-fonts/font-weight-sign-function.html
   computes font-weight: calc(sign(1rem - 1px) * -10000)
   computes font-weight: calc(sign(1rem - 1px) * 10000)
@@ -86,24 +74,6 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-css/css-gaps/parsing/gap-decorations-width-computed.html
-  computes rule-width: calc(10px - 0.5em)
-css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lanes-column-subgrid-computed.html
-  computes grid-template-rows: subgrid
-  computes grid-template-rows: subgrid [a]
-  computes grid-template-rows: subgrid [a] [b]
-  computes grid-template-rows: subgrid [a] [] [b]
-  computes grid-template-rows: subgrid repeat(auto-fill, [a])
-  computes grid-template-rows: subgrid repeat(2, [a] [b])
-  computes grid-template-rows: subgrid [a] repeat(auto-fill, [b]) [c]
-css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lanes-row-subgrid-computed.html
-  computes grid-template-columns: subgrid
-  computes grid-template-columns: subgrid [a]
-  computes grid-template-columns: subgrid [a] [b]
-  computes grid-template-columns: subgrid [a] [] [b]
-  computes grid-template-columns: subgrid repeat(auto-fill, [a])
-  computes grid-template-columns: subgrid repeat(2, [a] [b])
-  computes grid-template-columns: subgrid [a] repeat(auto-fill, [b]) [c]
 css/css-grid/parsing/grid-area-computed.html
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
@@ -116,43 +86,27 @@ css/css-images/parsing/gradient-position-computed.html
 css/css-logical/parsing/block-size-computed.html
   computes block-size: auto
   computes block-size: 20%
-  computes block-size: calc(-0.5em + 10px)
   computes block-size: min-content
   computes block-size: max-content
-css/css-logical/parsing/border-block-width-computed.html
-  computes border-block-start-width: calc(10px - 0.5em)
-  computes border-block-end-width: calc(10px - 0.5em)
-css/css-logical/parsing/border-inline-width-computed.html
-  computes border-inline-start-width: calc(10px - 0.5em)
-  computes border-inline-end-width: calc(10px - 0.5em)
 css/css-logical/parsing/inline-size-computed.html
   computes inline-size: auto
   computes inline-size: 20%
-  computes inline-size: calc(-0.5em + 10px)
   computes inline-size: min-content
   computes inline-size: max-content
 css/css-logical/parsing/margin-block-inline-computed.html
   computes margin-block-end: 10%
   computes margin-block-start: calc(10% + 40px)
   computes margin-inline-end: calc(10% + 40px)
-css/css-logical/parsing/max-block-size-computed.html
-  computes max-block-size: calc(10px - 0.5em)
-css/css-logical/parsing/max-inline-size-computed.html
-  computes max-inline-size: calc(10px - 0.5em)
 css/css-logical/parsing/min-block-size-computed.html
   computes min-block-size: auto
-  computes min-block-size: calc(10px - 0.5em)
 css/css-logical/parsing/min-inline-size-computed.html
   computes min-inline-size: auto
-  computes min-inline-size: calc(10px - 0.5em)
 css/css-logical/parsing/padding-block-inline-computed.html
   computes padding-block-end: 10%
   computes padding-block-start: calc(10% + 40px)
   computes padding-block-end: calc(10% - 40px)
   computes padding-inline-start: calc(10% - 40px)
   computes padding-inline-end: calc(10% + 40px)
-  computes padding-block-start: calc(10px - 0.5em)
-  computes padding-inline-end: calc(10px - 0.5em)
 css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
 css/css-masking/parsing/mask-image-computed.html
@@ -167,15 +121,6 @@ css/css-overflow/parsing/overflow-computed.html
 css/css-overflow/parsing/scroll-markers-computed.html
   computes scroll-marker-group: before
   computes scroll-marker-group: after
-css/css-scroll-snap/parsing/scroll-padding-block-inline-computed.html
-  computes scroll-padding-block-start: calc(10px - 0.5em)
-  computes scroll-padding-block-end: calc(10px - 0.5em)
-  computes scroll-padding-inline-start: calc(10px - 0.5em)
-  computes scroll-padding-inline-end: calc(10px - 0.5em)
-  computes scroll-padding-block: calc(10px - 0.5em)
-  computes scroll-padding-inline: calc(10px - 0.5em)
-css/css-scroll-snap/parsing/scroll-padding-computed.html
-  computes scroll-padding: calc(10px - 0.5em)
 css/css-shapes/parsing/shape-image-threshold-computed.html
   computes shape-image-threshold: 50%
 css/css-shapes/parsing/shape-outside-computed.html

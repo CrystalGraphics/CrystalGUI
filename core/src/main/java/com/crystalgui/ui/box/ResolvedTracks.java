@@ -1,11 +1,13 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.ui.dom.UIElement;
 
 import dev.vfyjxf.taffy.style.GridRepetition;
 import dev.vfyjxf.taffy.style.GridTemplateComponent;
+import dev.vfyjxf.taffy.style.SubgridLineNames;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TrackSizingFunction;
@@ -28,15 +30,25 @@ final class ResolvedTracks {
         if (box.appliedStyle == null || box.appliedStyle.get(LayoutProperties.DISPLAY) != TaffyDisplay.GRID) return null;
         GridTemplate written = box.appliedStyle.get(columns
                 ? LayoutProperties.GRID_TEMPLATE_COLUMNS : LayoutProperties.GRID_TEMPLATE_ROWS);
-        // A subgrid's tracks are its parent's; `subgrid` outside a grid is `none`
-        if (written.subgrid() != null && box.node().parent() instanceof UIElement parent && parent.box() != null
-                && parent.box().appliedStyle != null
-                && parent.box().appliedStyle.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID) {
-            return written;
-        }
         TaffyTree.GridTracks tracks = box.tree.taffy.gridTracks(box.taffyId);
         if (tracks == null) return null;
         float[] sizes = columns ? tracks.columnSize() : tracks.rowSize();
+        // A subgrid's tracks are its parent's, so it answers its own line names, one set a line. Where it can't share
+        // them it is `none`: outside a grid, and across a grid-lanes' lanes
+        if (written.subgrid() != null) {
+            if (!(box.node().parent() instanceof UIElement parent) || parent.box() == null) return GridTemplate.EMPTY;
+            ComputedStyle outer = parent.box().appliedStyle;
+            if (outer == null || outer.get(LayoutProperties.DISPLAY) != TaffyDisplay.GRID
+                    || LanesLayout.lanes(outer) && LanesLayout.columns(outer) != columns) {
+                return GridTemplate.EMPTY;
+            }
+            List<List<String>> named = written.subgrid().lines(sizes.length);
+            List<SubgridLineNames.Part> lines = new ArrayList<>();
+            for (int i = 0; i <= sizes.length; i++) {
+                lines.add(SubgridLineNames.once(i < named.size() ? named.get(i) : List.of()));
+            }
+            return new GridTemplate(List.of(), List.of(), new SubgridLineNames(lines));
+        }
         if (sizes.length == 0) return GridTemplate.EMPTY;
         int before = columns ? tracks.columnsBefore() : tracks.rowsBefore();
         int explicit = columns ? tracks.columnsTemplate() : tracks.rowsTemplate();

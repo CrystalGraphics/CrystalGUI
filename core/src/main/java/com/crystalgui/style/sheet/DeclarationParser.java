@@ -208,6 +208,10 @@ public final class DeclarationParser {
                         place.of(name), value);
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
+            } else if (MATH.matcher(declared.value()).find() && !declared.value().contains("%")
+                    && expandInFont(shorthand, out, declared.value(), important)) {
+                // Math in em comes out of range only once the font size is known, as heldInRange has it
+                return;
             } else if (!expands(shorthand, out, value, MATH.matcher(declared.value()).find(), important)
                     && !expandClamped(shorthand, out, declared.value(), important)
                     && !expandInFont(shorthand, out, declared.value(), important)) {
@@ -396,15 +400,8 @@ public final class DeclarationParser {
         return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
             T computed = property.valueParser.parse(CssMath.fold(pixels)).compute();
             // The last first: a shadow's blur follows its offsets, which may be negative
-            for (String held = pixels; computed == null; computed = property.valueParser.parse(held).compute()) {
-                Matcher negative = NEGATIVE.matcher(held);
-                int at = -1, end = -1;
-                while (negative.find()) {
-                    at = negative.start();
-                    end = negative.end();
-                }
-                if (at < 0) break;
-                held = held.substring(0, at) + "0" + held.substring(end);
+            for (String held = atZero(pixels); computed == null && held != null; held = atZero(held)) {
+                computed = property.valueParser.parse(held).compute();
             }
             return computed;
         }), important);
@@ -446,8 +443,26 @@ public final class DeclarationParser {
     private static boolean expandAt(Shorthand shorthand, List<StyleRule.Declaration> out, String written, float fontSize,
                                     boolean important) {
         String pixels = FontRelative.inPixels(written, fontSize);
-        return expands(shorthand, out, CssMath.fold(pixels), true, important)
-                || expandClamped(shorthand, out, pixels, important);
+        if (expands(shorthand, out, CssMath.fold(pixels), true, important)
+                || expandClamped(shorthand, out, pixels, important)) {
+            return true;
+        }
+        for (String held = atZero(CssMath.fold(pixels)); held != null; held = atZero(held)) {
+            if (expands(shorthand, out, held, true, important)) return true;
+        }
+        return false;
+    }
+
+    /** {@code pixels} with its last negative length at 0, or null with none: the last first, as a shadow's blur is. */
+    @Nullable
+    private static String atZero(String pixels) {
+        Matcher negative = NEGATIVE.matcher(pixels);
+        int at = -1, end = -1;
+        while (negative.find()) {
+            at = negative.start();
+            end = negative.end();
+        }
+        return at < 0 ? null : pixels.substring(0, at) + "0" + pixels.substring(end);
     }
 
     @SuppressWarnings("unchecked")
