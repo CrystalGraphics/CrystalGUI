@@ -113,8 +113,6 @@ css/css-logical/inheritance.html
   border-inline-end-width isn't inherited
   border-inline-start-width isn't inherited
   inline-size isn't inherited
-css/css-mixins/functions/dashed-function-parsing.html
-  refuses top: --func(})
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited

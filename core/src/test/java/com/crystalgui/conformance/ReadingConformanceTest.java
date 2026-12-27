@@ -252,6 +252,7 @@ public class ReadingConformanceTest {
         List<CssSyntax.Declaration> written = CssSyntax.declarations(css);
         if (written.size() != 1 || written.get(0).important()) return false;
         if (value.contains(";") && !written.get(0).value().contains(";")) return false;
+        if (value.contains("}") && !written.get(0).value().contains("}")) return false;
         if (property.startsWith("--")) {
             StyleSheet sheet = kept("a { " + css + " }");
             return warned == 0 && !sheet.getRules().isEmpty();
