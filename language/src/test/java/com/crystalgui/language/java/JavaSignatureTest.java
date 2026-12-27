@@ -895,7 +895,8 @@ public class JavaSignatureTest {
 
     /**
      * <b>A method declared in this file is quoted too</b> — so its parameters carry their real names and
-     * the author's own wrapping, rather than a layout this class invents from a binding.
+     * the author's own words, rather than what this class invents from a binding. Too long for a line, each parameter
+     * has its own.
      */
     @Test
     public void aMethodDeclaredInThisFileIsQuotedWithItsParameterNames() {
@@ -907,7 +908,7 @@ public class JavaSignatureTest {
                 + "}\n";
         Signature signature = signatureAt(source, "pick");
 
-        assertEquals("protected final <T> T pick(T first, T second) throws IllegalStateException",
+        assertEquals("protected final <T> T pick(\n    T first,\n    T second\n) throws IllegalStateException",
                 signature.text());
         assertEquals("keyword", captureOf(signature, "throws"));
         assertEquals("variable.parameter", captureOf(signature, "first"));
@@ -1205,5 +1206,35 @@ public class JavaSignatureTest {
                 signature.text().contains("class Script"));
         assertFalse("a separator was written with nothing before it: <" + signature.text() + ">",
                 signature.text().contains(".Script"));
+    }
+
+    /** A quoted declaration too long for a line gets one parameter a line, in the author's own words. */
+    @Test
+    public void aLongQuotedSignatureHasOneParameterALine() {
+        String source = "public class Script {\n"
+                + "    @SuppressWarnings(\"unused\") static void planet(@Deprecated java.util.Map<String, String> sky, String name, int distance, int size, double years) { }\n"
+                + "    void use() { planet(null, null, 1, 2, 3); }\n"
+                + "}\n";
+        Signature signature = signatureAt(source, "planet(null");
+        String text = signature.text();
+        assertTrue("<" + text + ">", text.endsWith("static void planet(\n    @Deprecated java.util.Map<String, String> sky,\n"
+                + "    String name,\n    int distance,\n    int size,\n    double years\n)"));
+        for (SyntaxToken token : signature.tokens()) {
+            String word = text.substring(token.start(), token.end());
+            assertEquals("a colour moved off its word: <" + word + ">", word.trim(), word);
+        }
+        assertNotNull(captureOf(signature, "years"));
+    }
+
+    /** A field's value is never laid out as parameters, however long, and keeps its colour where the popup cuts it. */
+    @Test
+    public void aLongFieldKeepsItsValueAsWrittenAndColoured() {
+        StringBuilder value = new StringBuilder(".sky { background: radial-gradient(circle at 50% 50%, #2a1c3d, #0a0d1c 62%); }");
+        while (value.length() < 2000) value.append(" .sun { width: 42px; }");
+        String source = "public class Script {\n    static final String CSS = \"" + value + "\";\n    String use() { return CSS; }\n}\n";
+        Signature signature = signatureAt(source, "CSS; }");
+        assertTrue("<" + signature.text() + ">", signature.text().contains("radial-gradient(circle at 50% 50%, #2a1c3d"));
+        assertTrue("cut short", signature.text().endsWith("…"));
+        assertEquals("string", captureOf(signature, "radial-gradient"));
     }
 }

@@ -82,7 +82,7 @@ public final class JavaDocs {
      * failure.</p>
      */
     @Nullable
-    public static String render(@Nullable Javadoc javadoc) {
+    public static String render(@Nullable Javadoc javadoc, @Nullable String source) {
         if (javadoc == null) return null;
         StringBuilder out = new StringBuilder();
         List<Section> tagged = new ArrayList<>();
@@ -92,8 +92,8 @@ public final class JavaDocs {
             TagElement tag = (TagElement) each;
             String name = tag.getTagName();
             String text = TagElement.TAG_SEE.equals(name)
-                    ? seeText(tag.fragments())
-                    : flatten(tag.fragments(), hasASubject(name));
+                    ? seeText(tag.fragments(), source)
+                    : flatten(tag.fragments(), hasASubject(name), source);
             if (text.isBlank()) continue;
             if (name == null) {
                 // THE DESCRIPTION, which is the one tag with no name and always comes first.
@@ -283,13 +283,14 @@ public final class JavaDocs {
      * description: the first fragment of a block tag is its subject, and separating it from the prose
      * would leave a list of descriptions with no way to tell which parameter each belongs to.</p>
      */
-    private static String flatten(List<?> fragments, boolean keepFirstAsSubject) {
+    private static String flatten(List<?> fragments, boolean keepFirstAsSubject, @Nullable String source) {
         StringBuilder out = new StringBuilder();
         boolean first = true;
         boolean previousWasText = false;
+        Object previous = null;
         boolean dashPending = false;
         for (Object fragment : fragments) {
-            String piece = pieceOf(fragment);
+            String piece = pieceOf(fragment, source);
             if (piece == null) continue;
             boolean isText = fragment instanceof TextElement;
             if (out.length() > 0) {
@@ -302,25 +303,19 @@ public final class JavaDocs {
                     out.append(" —");
                     dashPending = false;
                 }
-                // A LINE BREAK IS TWO ADJACENT TEXT FRAGMENTS, and that is a fact about JDT rather than a
-                // guess: it breaks a doc comment into one `TextElement` per SOURCE LINE, and subdivides a
-                // line only around inline tags -- so two text fragments are never adjacent within a line,
-                // and where they are adjacent there was a newline between them.
-                //
-                // The newline has to survive, because inside a `<pre>` it IS the sample's structure and
-                // the emitter cannot know it is inside one -- only the parser tracks that. Joining with a
-                // space instead is why `char data[] = {'a','b','c'};` and `String str = new String(data);`
-                // arrived as one long line that ran out of the popup: two statements, correct characters,
-                // and the shape of the sample destroyed. Everywhere else `MarkupParser` collapses the
-                // newline to a space exactly as it collapses the author's own wrapping, so prose is
-                // unaffected and no caller has to say which case it is in.
-                if (isText && previousWasText) out.append('\n');
+                // The author's own spacing, from the file: JDT gives a line's text without its indentation, which
+                // inside a <pre> is the sample's shape. Prose has it collapsed by MarkupParser
+                String between = between(previous, fragment, source);
+                if (between != null) out.append(between);
+                // Two texts in a row are two lines: JDT splits a line only around its inline tags
+                else if (isText && previousWasText) out.append('\n');
                 else if (!piece.startsWith(" ") && needsSpace(out)) out.append(' ');
             }
             out.append(piece);
             if (first && keepFirstAsSubject) dashPending = true;
             first = false;
             previousWasText = isText;
+            previous = fragment;
         }
         // STRIP, NOT TRIM. `trim()` removes every character <= U+0020, control codes included, so it ate
         // the leading half of INHERIT_DOC whenever a comment OPENED with `{@inheritDoc}` -- which is the
@@ -330,13 +325,35 @@ public final class JavaDocs {
         return out.toString().strip();
     }
 
+    /**
+     * What the author wrote between two fragments: nothing, a space, or a line break and the next line's indentation,
+     * without the comment's own star. Null when the source can't say.
+     */
+    @Nullable
+    private static String between(@Nullable Object before, Object after, @Nullable String source) {
+        if (source == null || !(before instanceof ASTNode) || !(after instanceof ASTNode)) return null;
+        int from = ((ASTNode) before).getStartPosition() + ((ASTNode) before).getLength();
+        int to = ((ASTNode) after).getStartPosition();
+        if (from < 0 || to < from || to > source.length()) return null;
+        String gap = source.substring(from, to);
+        for (int at = 0; at < gap.length(); at++) {
+            if (gap.charAt(at) != '*' && !Character.isWhitespace(gap.charAt(at))) return null;
+        }
+        int line = gap.lastIndexOf('\n');
+        if (line < 0) return gap.isEmpty() ? "" : " ";
+        String indent = gap.substring(line + 1);
+        int star = indent.indexOf('*');
+        if (star >= 0) indent = indent.substring(star + 1);
+        return "\n" + (indent.startsWith(" ") ? indent.substring(1) : indent);
+    }
+
     private static boolean needsSpace(StringBuilder out) {
         char last = out.charAt(out.length() - 1);
         return last != ' ' && last != '\n';
     }
 
     @Nullable
-    private static String pieceOf(Object fragment) {
+    private static String pieceOf(Object fragment, @Nullable String source) {
         if (fragment instanceof TextElement) {
             // VERBATIM. The author's HTML is the structure; see the note on render().
             return ((TextElement) fragment).getText();
@@ -346,7 +363,7 @@ public final class JavaDocs {
             // BEFORE the empty check, because this is the one inline tag whose whole content is its
             // absence: `{@inheritDoc}` has no fragments, so it would be dropped as an empty tag.
             if (TagElement.TAG_INHERITDOC.equals(tag.getTagName())) return INHERIT_DOC;
-            String subject = flatten(tag.fragments(), false);
+            String subject = flatten(tag.fragments(), false, source);
             if (subject.isEmpty()) return null;
             String name = tag.getTagName();
             if (name == null) return subject;
@@ -373,7 +390,7 @@ public final class JavaDocs {
                     // own grammar rather than a guess. The reference still goes in the href: it is the
                     // half that can be resolved, and dropping it means re-deriving a target from display
                     // text later.
-                    return referenceLink(tag.fragments());
+                    return referenceLink(tag.fragments(), source);
                 }
                 case TagElement.TAG_VALUE:
                     return "<code>" + escape(subject) + "</code>";
@@ -426,12 +443,12 @@ public final class JavaDocs {
      * ({@code @see <a href="...">}). Both arrive as a leading {@code TextElement} and are left exactly
      * as written — shortening a sentence at its last dot would take the end off it.</p>
      */
-    private static String seeText(List<?> fragments) {
+    private static String seeText(List<?> fragments, @Nullable String source) {
         if (!fragments.isEmpty() && !(fragments.get(0) instanceof TextElement)) {
-            String link = referenceLink(fragments);
+            String link = referenceLink(fragments, source);
             if (link != null) return link;
         }
-        return flatten(fragments, false);
+        return flatten(fragments, false, source);
     }
 
     /**
@@ -442,10 +459,10 @@ public final class JavaDocs {
      * href because it is the half that can be resolved; the label is what a reader wants to see, and
      * when there is none the reference is shortened for display.</p>
      */
-    private static String referenceLink(List<?> parts) {
+    private static String referenceLink(List<?> parts, @Nullable String source) {
         Object first = parts.isEmpty() ? null : parts.get(0);
-        String reference = parts.isEmpty() ? "" : flatten(parts.subList(0, 1), false);
-        String label = parts.size() > 1 ? flatten(parts.subList(1, parts.size()), false) : "";
+        String reference = parts.isEmpty() ? "" : flatten(parts.subList(0, 1), false, source);
+        String label = parts.size() > 1 ? flatten(parts.subList(1, parts.size()), false, source) : "";
         // THE LABEL IS ALREADY MARKUP; A DERIVED NAME IS NOT. `flatten` passes an author's HTML
         // through verbatim -- that is the whole design, the author's markup is the structure -- so a
         // label has been rendered by the time it arrives here and escaping it again turns it back into
