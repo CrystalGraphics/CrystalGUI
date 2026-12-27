@@ -315,7 +315,7 @@ public final class AnimationEngine {
     /** A variable's keyframe with its viewport and root units as pixels, so two of them blend. */
     private UnaryOperator<String> absolute = UnaryOperator.identity();
     /** A keyframe's viewport or root units, against the document as it is. */
-    private Function<ViewportValue<?>, StyleValue<?>> sizedNow = value -> value;
+    private BiFunction<Styleable, ViewportValue<?>, StyleValue<?>> sizedNow = (element, value) -> value;
     private Consumer<Styleable> variableMoved = element -> {
     };
 
@@ -324,7 +324,8 @@ public final class AnimationEngine {
      * {@code moved} hears of each element one of whose variables shows another value now. Set by the style engine.
      */
     public void variables(Function<String, PropertyRule> registered, Consumer<Styleable> moved,
-                          UnaryOperator<String> absolute, Function<ViewportValue<?>, StyleValue<?>> sizedNow) {
+                          UnaryOperator<String> absolute,
+                          BiFunction<Styleable, ViewportValue<?>, StyleValue<?>> sizedNow) {
         this.sizedNow = sizedNow;
         this.registered = registered;
         this.absolute = absolute;
@@ -2248,8 +2249,8 @@ public final class AnimationEngine {
                 : easing.ease(x));
         // An animation below its start shows the start, where a transition of `display` shows the other end
         if (at < 0 && property.isDiscrete()) return from;
-        // Nor has an animation of `display` whose easing undershoots; a transition's box stays up
-        if (!transition && local < 0 && property == LayoutProperties.DISPLAY) return from;
+        // An animation of `display` is at its first value until it has moved; a transition's box is up from the start
+        if (!transition && local <= 0 && property == LayoutProperties.DISPLAY) return from;
         if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
@@ -2598,7 +2599,7 @@ public final class AnimationEngine {
             if (declaration.property() != property) continue;
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
-            if (value instanceof ViewportValue<?> viewport) value = sizedNow.apply(viewport);
+            if (value instanceof ViewportValue<?> viewport) value = sizedNow.apply(element, viewport);
             if (value == null) continue;
             if (value instanceof CssWideValue<?> wide) {
                 found = keyword(element, property, wide.keyword());

@@ -267,7 +267,15 @@ public final class StyleEngine {
             markUnresolved(element);
         }, value -> ViewportValue.uses(value)
                 ? ViewportValue.inPixels(value, this.viewportWidth, this.viewportHeight, this.rootFontSize) : value,
-                value -> value.at(this.viewportWidth, this.viewportHeight, this.rootFontSize));
+                (element, value) -> {
+            // With no sibling function, `at` keeps the stand-in every element is given
+            if (!value.ofSiblings() || !value.rawValue.contains("sibling-")) {
+                return value.at(this.viewportWidth, this.viewportHeight, this.rootFontSize);
+            }
+            long place = siblingsOf(element);
+            return value.at(this.viewportWidth, this.viewportHeight, this.rootFontSize, this.viewportWidth,
+                    this.viewportHeight, (int) (place >>> 32), (int) place);
+        });
         animationEngine.animationPlace(this::placeOfAnimation);
     }
 
@@ -592,6 +600,7 @@ public final class StyleEngine {
      */
     public void childrenMoved(SiblingGroup parent, int before, int after) {
         // sibling-index() and sibling-count() move with the children, whatever the selectors read
+        counted = null;
         Set<Styleable> counted = countingBelow.get(parent);
         if (counted != null) {
             for (Styleable element : counted) markUnresolved(element);
