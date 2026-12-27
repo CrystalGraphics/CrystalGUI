@@ -134,14 +134,13 @@ public final class EditorLanguageFeatures {
      */
     public boolean goToDefinition() {
         return resolveAt(LANE_DEFINITION, editor.getCaret(), symbol -> {
-            DeclarationSite site = symbol.declaration();
-            if (site == null) return;
-            if (site.isSameDocument()) {
-                editor.revealAt(site.start());
-            } else {
-                editor.onDefinitionChosen.emit(site);
-            }
+            if (symbol.declaration() != null) goTo(symbol.declaration());
         });
+    }
+
+    private void goTo(DeclarationSite site) {
+        if (site.isSameDocument()) editor.revealAt(site.start());
+        else editor.onDefinitionChosen.emit(site);
     }
 
     // ── Code actions ────────────────────────────────────────────────────────────────────────────
@@ -371,11 +370,14 @@ public final class EditorLanguageFeatures {
             closeQuickDocumentation();
             showCodeActionsAt(offset);
         }));
-        // THE FOOTER'S PENCIL. The popup closes first: go-to-definition moves the caret, and a
-        // documentation box left open over the destination describes the symbol you have just left.
+        // To what the popup shows, which a link in it may have changed, and from the word it opened on: the caret goes
+        // there first, as Ctrl+Click puts it, so going back returns to it
         popupActions.add(docPopup.onGoToDeclaration.connect(() -> {
+            SymbolInfo symbol = docPopup.shownSymbol();
             closeQuickDocumentation();
-            goToDefinition();
+            if (symbol == null || symbol.declaration() == null) return;
+            editor.setCaret(offset);
+            goTo(symbol.declaration());
         }));
         requestCodeActions(offset, available -> {
             if (docPopup != null && docPopup.isOpen()) {

@@ -12,8 +12,9 @@
  *     .documentation-separator
  *     .documentation-scroll        :state(more-below)
  *       .documentation-body        what its comment says (widgets/markup.css)
- *     .documentation-footer        the file it comes from
- *       .documentation-footer-icon  .documentation-footer-text  .documentation-footer-edit
+ *     .documentation-footer        the file it comes from, and the way there
+ *       .documentation-footer-icon  .documentation-footer-text  .documentation-footer-origin
+ *       .documentation-footer-go
  *
  * A theme sets --doc-* (themes/base.css, Documentation pop-ups).
  */
@@ -199,35 +200,47 @@ documentationpopup {
 
     /* ── Where it comes from ─────────────────────────────────────────────────────────────────────────────────────── */
 
+    /* One button: the file it opens, what that comes with, and an arrow */
     .documentation-footer {
         flex-direction: row;
         align-items: center;
         gap: 8px;
-    }
+        margin-top: 4px;
+        cursor: pointer;
 
-    .documentation-footer-icon,
-    .documentation-footer-edit {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
+        &:hover .documentation-footer-text,
+        &:hover .documentation-footer-go {
+            color: var(--link);
+        }
     }
 
     .documentation-footer-icon {
-        background: icon("crystalgui:files/text");
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
     }
 
     .documentation-footer-text {
-        width: 0;
-        flex-grow: 1;
+        flex-shrink: 0;
+        color: var(--doc-body-fg);
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+    }
+
+    .documentation-footer-origin {
+        flex-shrink: 0;
         color: var(--doc-footer-fg);
         font-size: var(--font-size-small);
         white-space: nowrap;
-        text-overflow: ellipsis;
     }
 
-    .documentation-footer-edit {
-        background: icon("crystalgui:actions/edit");
-        cursor: pointer;
+    .documentation-footer-go {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        margin-left: auto;
+        overlay: icon("crystalgui:actions/forward");
+        color: var(--doc-footer-fg);
     }
 }
 

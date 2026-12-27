@@ -1062,7 +1062,8 @@ public final class JavaSignatures {
         if (key == null) return null;
         ASTNode declaration = source.unit().findDeclaringNode(key);
         if (declaration == null) return null;
-        return siteOf(source.unit(), declaration, topLevel, source.workspacePath());
+        DeclarationSite site = siteOf(source.unit(), declaration, topLevel, source.workspacePath());
+        return site == null ? null : site.from(source.origin());
     }
 
     /**
@@ -1099,7 +1100,8 @@ public final class JavaSignatures {
         // -- there is nothing to compute one from yet -- but a type is not the answer to "where is this
         // method declared", and the top of the file is where every member of every sourceless class used
         // to arrive. @see DeclarationSite#member
-        return DeclarationSite.inLibraryMember(topLevel, memberNameOf(binding));
+        DeclarationSite site = DeclarationSite.inLibraryMember(topLevel, memberNameOf(binding));
+        return site == null ? null : site.from("decompiled");
     }
 
     /**
