@@ -1,7 +1,7 @@
 // Runs in each page: turns it into what CrystalGUI has too (flex columns for blocks, a sized block for text), then records
 // every element's own CSS and where the browser put it.
 (function () {
-  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|writing-mode|aspect-ratio|container-type|contain|float|clear)$/;
+  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|writing-mode|text-orientation|aspect-ratio|container-type|contain|float|clear)$/;
   const px = n => Math.round(n * 1000) / 1000;
   const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
   // In shrinking pages (flexbox's own tests) items keep their flex-shrink; elsewhere none shrinks, there or here
@@ -58,6 +58,7 @@
       if (/^inline/.test(d) || (table && /^(inline-)?table$/.test(d) && !/flex|grid/.test(old.get(e.parentElement) || '')))
         e.style.setProperty('align-self', 'flex-start', 'important');
       if (table) e.style.setProperty('display', d, 'important');
+      else if (/grid-lanes/.test(d)) e.style.setProperty('display', 'grid-lanes', 'important');
       else if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
       else if (d !== 'none' && flows) {

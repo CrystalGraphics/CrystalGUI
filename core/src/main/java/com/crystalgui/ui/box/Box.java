@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.svg.render.SvgPaths;
@@ -169,6 +170,11 @@ public final class Box {
     @Nullable NodeId proxy;
     /** As a root of its own: the content size it measured, and the size it was last given. */
     float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    /**
+     * As a root of its own in a grid: its length on screen at its narrowest and as it was measured, and the length of
+     * the row or column it was fitted to, or 0.
+     */
+    float turnedLeast, turnedAlong, turnRoom;
     boolean pinnedTurn;
     @Nullable
     ComputedStyle standFor;
@@ -176,6 +182,8 @@ public final class Box {
     @Nullable
     ComputedStyle standHostFor;
     float standWidth, standHeight, standX, standY;
+    /** How each axis of the static position is aligned where it is {@code safe}: see BoxTree.safely. */
+    byte standSafeX, standSafeY;
     /** The fixed boxes laid out against this one, or null. */
     @Nullable
     List<Box> holdsFixed;
@@ -377,6 +385,29 @@ public final class Box {
 
     /** A grid's tracks at its last layout, while it draws gap rules ({@link GapRules}); else null. */
     dev.vfyjxf.taffy.tree.TaffyTree.GridTracks tracks;
+
+    /**
+     * This grid's columns as laid out, as a browser's {@code getComputedStyle} answers {@code grid-template-columns}:
+     * every track in CSS pixels, implicit ones too and a collapsed one 0, under the template's line names.
+     *
+     * <pre>{@code
+     * // grid-template-columns: [side] 80px repeat(auto-fill, 1fr);  in a box 280px wide
+     * GridTemplate columns = element.box().gridColumns();           // [side] 80px 200px
+     * }</pre>
+     *
+     * <p>Null where this is no grid, or has not been laid out. {@code none} is an empty template; a subgrid answers its
+     * own template.</p>
+     */
+    @Nullable
+    public GridTemplate gridColumns() {
+        return ResolvedTracks.of(this, true);
+    }
+
+    /** {@link #gridColumns()}, for the rows. */
+    @Nullable
+    public GridTemplate gridRows() {
+        return ResolvedTracks.of(this, false);
+    }
 
     /** {@code column-gap} in device pixels over a box {@code width} wide. */
     float columnGapPx(ComputedStyle style, float width) {
@@ -841,6 +872,8 @@ public final class Box {
     public boolean insideKeptSurface() {
         for (Box above = host(); above != null; above = above.host()) {
             if (above.keepsSurface() || above.spatial && !above.preserves3d()) return true;
+            // Shown only as a picture, though not in one yet: a popup layer is, a frame after what opens in it
+            if (above.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return true;
         }
         return false;
     }

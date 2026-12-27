@@ -21,6 +21,7 @@ import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.layout.PageStack;
 import com.crystalgui.widget.layout.SplitView;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.ui.event.KeyboardEvent;
 
@@ -71,6 +72,12 @@ public class NavigatorView<T> extends UIElement {
     public static final String NODE_CLASS = "nav-row";
 
 
+    /** On a node with nothing above it, which the sheet draws heavier. */
+    public static final String TOP_STATE = "top";
+
+    /** How tall a node is, in pixels. */
+    private static final float NODE_HEIGHT = 26f;
+
     /** The node's text. */
     public static final String LABEL_CLASS = "nav-label";
 
@@ -91,8 +98,8 @@ public class NavigatorView<T> extends UIElement {
     @Nullable
     private TreeSearch<T> search;
     private final Breadcrumbs breadcrumbs = new Breadcrumbs();
-    private final Button back = new Button("<");
-    private final Button forward = new Button(">");
+    private final Button back = new Button();
+    private final Button forward = new Button();
     private final PageStack<T> pages = new PageStack<>();
     private final NavigationHistory<T> history = new NavigationHistory<>();
 
@@ -116,9 +123,11 @@ public class NavigatorView<T> extends UIElement {
         forward.addClass(FORWARD_CLASS);
         back.attachListener(this::goBack);
         forward.attachListener(this::goForward);
+        header.append(breadcrumbs);
         header.append(back);
         header.append(forward);
-        header.append(breadcrumbs);
+        Tooltip.attach(back, "Back");
+        Tooltip.attach(forward, "Forward");
         breadcrumbs.onSegmentChosen.connect(this::onBreadcrumb);
 
         detail.addClass(DETAIL_CLASS);
@@ -183,8 +192,11 @@ public class NavigatorView<T> extends UIElement {
             widest = Math.max(widest, left + labelBox.width());
         }
         if (widest <= 0f) return true;   // nothing laid out yet
-        float wanted = Math.min(MAX_SIDEBAR_WIDTH, widest + SIDEBAR_PADDING);
-        if (wanted == sidebarMinimum) return true;
+        float wanted = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, widest + SIDEBAR_PADDING));
+        // A window's first layouts are smaller than its size, and a share taken from one of those is no share of this
+        float room = split.box() == null ? 0f : split.box().width();
+        if (wanted == sidebarMinimum && (userSizedSidebar || room == fittedTo)) return true;
+        fittedTo = room;
         // GROWS FREELY, SHRINKS ONLY WHEN THE CONTENT CHANGED.
         //
         // Monotonic growth was the original rule, and its reason was sound: this measures the REALISED
@@ -236,6 +248,12 @@ public class NavigatorView<T> extends UIElement {
     /** Room for the arrow, the gap and the pane's own padding, plus a little air. */
     private static final float SIDEBAR_PADDING = 28f;
 
+    /** With only short names, as wide as IntelliJ's. */
+    private static final float MIN_SIDEBAR_WIDTH = 236f;
+
+    /** The width the split had when the sidebar's share of it was last set. */
+    private float fittedTo;
+
     /** However long a label gets, the tree must not take the whole window. */
     private static final float MAX_SIDEBAR_WIDTH = 320f;
 
@@ -276,6 +294,7 @@ public class NavigatorView<T> extends UIElement {
         // beside a working page, which reads as the tree having no items rather than no way to paint
         // them. A caller wanting icons or badges replaces it; a caller wanting a list of names should not
         // have to write one to see anything.
+        tree.setItemHeight(NODE_HEIGHT);
         tree.setRenderer(new TitleRenderer());
         tree.onSelectionChanged.connect(selected -> onTreeSelection());
         // The one event that changes what the widest row could be. A fold must be able to give the width
@@ -578,6 +597,7 @@ public class NavigatorView<T> extends UIElement {
 
         @Override
         public void bind(T item, TreeRow<T> row, int index, UIElement template) {
+            template.setState(TOP_STATE, row.depth() == 0);
             for (UIElement child : template.children()) {
                 if (child instanceof UIText label) label.setText(titleOf.apply(item));
             }

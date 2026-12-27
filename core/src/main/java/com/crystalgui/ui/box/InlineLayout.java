@@ -218,8 +218,10 @@ final class InlineLayout {
         if (position == TaffyPosition.ABSOLUTE || box.fixedIn != null) return false;
         InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
         if (level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK || level == InlineDisplay.RUBY) return true;
-        // On today's values a text nothing placed joins the line; on a browser's it is a block, as a <p> is
-        return box.node instanceof InlineText && !style.isSet(LayoutProperties.DISPLAY) && !style.webDefaults();
+        // Nothing placed it. On today's values a text joins the line; on a browser's it is a block, as a <p> is, and only
+        // ::before and ::after start as inline
+        if (style.isSet(LayoutProperties.DISPLAY)) return false;
+        return style.webDefaults() ? box.node.generatedFor() != null : box.node instanceof InlineText;
     }
 
     // Positioned against something else: it neither joins a line nor ends one
@@ -384,7 +386,10 @@ final class InlineLayout {
      */
     NodeId[] children(TaffyTree taffy, Box box, List<Box> under) {
         List<Run> before = box.inlineRuns;
-        for (int i = 0; i < box.hosted.size(); i++) unmark(box.hosted.get(i));
+        // What an inline element of a line hosts was marked by the line's own container
+        if (box.inlineRun == null || !opens(box)) {
+            for (int i = 0; i < box.hosted.size(); i++) unmark(box.hosted.get(i));
+        }
         List<Run> runs = null;
         List<NodeId> out = new ArrayList<>(under.size());
         boolean block = formsRuns(box);
@@ -936,7 +941,8 @@ final class InlineLayout {
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
         float half = laid == null ? 0f : halfLeading(run, laid);
         float lineTop = laid == null ? 0f : half - trim(run, laid, true);
-        int paragraph = 0, last = -1;
+        int paragraph = 0, reached = 0;
+        boolean emptied = false;
         for (int line = 0; laid != null && line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
             float height = laid.baked().lineHeight()[line], ascent = ascent(run, laid, line, half), width = 0f;
@@ -951,11 +957,21 @@ final class InlineLayout {
                 rise = column * columns.tall();
             }
             float top = lineTop - rise;
+            // Offsets are within a paragraph, and no line says which. One that starts over, follows one that got to
+            // its newline, or is empty is the next: two one-run paragraphs both start at 0
+            int newline = run.text.indexOf('\n', paragraph), lowest = Integer.MAX_VALUE, highest = 0;
+            for (CgShapedRun shaped : runs) {
+                lowest = Math.min(lowest, shaped.sourceStart());
+                highest = Math.max(highest, shaped.sourceEnd());
+            }
+            if (line > 0 && newline >= 0
+                    && (emptied || runs.isEmpty() || paragraph + reached >= newline || lowest < reached)) {
+                paragraph = newline + 1;
+            }
+            emptied = runs.isEmpty();
+            reached = highest;
             for (int r = 0; r < runs.size(); r++) {
                 CgShapedRun shaped = runs.get(r);
-                // Offsets are within a paragraph; one starting over is the next, past a newline
-                if (shaped.sourceStart() < last) paragraph = run.text.indexOf('\n', paragraph) + 1;
-                last = shaped.sourceStart();
                 int at = paragraph + shaped.sourceStart(), item = 0;
                 while (item + 1 < run.parts.size() && at >= run.starts[item + 1]) item++;
                 float from = x, to = x + shaped.totalAdvance();
@@ -1144,7 +1160,7 @@ final class InlineLayout {
      * what the app chose: a widget's parts are on the web's values in every app, and keep its lines' heights.
      */
     private static float wholePixels(Run run) {
-        return run.container.node.getStyle().webDefaultsInside() ? run.container.zoom : 0f;
+        return run.container.node.getStyle().wholePixels() ? run.container.zoom : 0f;
     }
 
     /** {@code font}'s metrics as {@code run}'s lines measure them. */

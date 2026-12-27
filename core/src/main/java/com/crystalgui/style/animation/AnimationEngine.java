@@ -360,6 +360,8 @@ public final class AnimationEngine {
             spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The animations started this tick, which wait with a promoted one started beside them. */
     private final List<Running> startedNow = new ArrayList<>();
+    /** What was on the compositor last tick and still waited for its first present. Reused. */
+    private final List<CompositorAnimation> withdrawn = new ArrayList<>();
     @Nullable
     private CompositorAnimation groupStart;
 
@@ -1167,12 +1169,12 @@ public final class AnimationEngine {
     }
 
     /**
-     * Whether {@code from} and {@code to} are pictures a browser has nothing between, on an element on the web's starting
+     * Whether {@code from} and {@code to} are pictures a browser has nothing between, in an app on the web's starting
      * values: any two but a pair of {@code cross-fade()}s or colours. There they swap halfway, and transition only with
-     * {@code allow-discrete}.
+     * {@code allow-discrete}. A widget's parts are on those values in every app, and go on fading in the others.
      */
     private static boolean flipsOnTheWeb(Styleable element, Object from, Object to) {
-        if (!element.getStyle().webDefaults() || from.equals(to)) return false;
+        if (!element.getStyle().webDefaultsInside() || from.equals(to)) return false;
         if (from instanceof LayerList<?> a && to instanceof LayerList<?> b) {
             for (int i = 0, count = Math.max(a.values().size(), b.values().size()); i < count; i++) {
                 if (flipsOnTheWeb(element, a.at(i), b.at(i))) return true;
@@ -1521,6 +1523,8 @@ public final class AnimationEngine {
             for (Styleable element : changed) read(element, now);
             changed.clear();
         }
+        withdrawn.clear();
+        for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
         promoted.clear();
         startedNow.clear();
         groupStart = null;
@@ -1554,6 +1558,8 @@ public final class AnimationEngine {
         } finally {
             ticking = false;
         }
+        // Taken back before its frame was presented: nothing will start it, so it starts here for whatever waits on it
+        for (int i = 0; i < withdrawn.size(); i++) if (!promoted.contains(withdrawn.get(i))) withdrawn.get(i).startAt(now);
         announcePromotion();
         // Chromium's synchronized start: what started beside a promoted animation waits for the compositor's start too
         if (groupStart != null) {
@@ -2562,7 +2568,7 @@ public final class AnimationEngine {
                 // On `color` itself it is the inherited one
                 Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
                 Integer argb = of == null ? null : of.getStyle().getComputed(StylePropertyRegistry.COLOR);
-                found = (T) (argb != null ? colour.against(argb) : value.compute());
+                found = (T) (argb != null ? colour.against(argb, element.getStyle().environment().darkScheme()) : value.compute());
             } else {
                 found = (T) value.compute();
             }
@@ -2573,6 +2579,8 @@ public final class AnimationEngine {
     /** What a CSS-wide keyword in a keyframe comes to on {@code element}. */
     @Nullable
     private static <T> T keyword(Styleable element, StyleProperty<T> property, CssWide keyword) {
+        // Under an animation, a layer back is what the element settles to without it
+        if (keyword == CssWide.REVERT_LAYER) return element.getStyle().getSettled(property);
         if (keyword == CssWide.REVERT) {
             StyleSlot<T> under = element.getStyle().candidateAt(property, StyleOrigin.USER_AGENT);
             if (under == null) under = element.getStyle().candidateAt(property, StyleOrigin.DEFAULT);
@@ -2584,7 +2592,7 @@ public final class AnimationEngine {
             T inherited = parent == null ? null : parent.getStyle().getComputed(property);
             if (inherited != null) return inherited;
         }
-        return property.initialValue(element.getStyle().webDefaults());
+        return element.getStyle().startingValue(property);
     }
 
     /**

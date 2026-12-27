@@ -210,6 +210,17 @@ public final class UiSequence implements Executor {
             return true;
         }
         if (abandoned) return true;
+        if (running == Thread.currentThread()) {
+            // Held further up this very stack, by a sequence that waits for the one calling: waiting would never end
+            UiSequence caller = CURRENT.get();
+            CURRENT.set(this);
+            try {
+                task.run();
+            } finally {
+                CURRENT.set(caller);
+            }
+            return true;
+        }
         // CLAIMED THE WAY A TURN CLAIMS IT, so a turn and this can never overlap.
         long started = System.nanoTime();
         while (!scheduled.compareAndSet(false, true)) {

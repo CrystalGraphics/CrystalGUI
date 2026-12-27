@@ -101,8 +101,7 @@ public final class ReadableSymbols {
         // top of the file, which reads as the jump being unimplemented for library types.
         DeclarationSite site = shown.declaration();
         if (site == null || site.member() == null || !site.member().equals(symbol.name())) return shown;
-        return shown.withDeclaration(new DeclarationSite(site.resource(), site.start(), site.end(),
-                readable));
+        return shown.withDeclaration(site.withMember(readable));
     }
 
     /**

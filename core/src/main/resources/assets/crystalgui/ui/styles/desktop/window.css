@@ -21,6 +21,8 @@ window {
     max-height: 100%;
     resize: both;
     outline: var(--window-outline);
+    /* Outside its edge, whatever outline it has: further in, the line is drawn over its buttons */
+    outline-offset: 0;
     border-radius: var(--window-radius);
     box-shadow: var(--window-shadow);
     background: var(--window-glass-tint);

@@ -2,6 +2,8 @@ package com.crystalgui.style.property.visual.compat;
 
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
+import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -148,6 +150,17 @@ public final class WebCompat {
     private static boolean image(String v) {
         return v.startsWith("url(") && v.endsWith(")") || function(v, "image-set", "linear-gradient", "radial-gradient",
                 "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "cross-fade", "image", "element");
+    }
+
+    /** A radial gradient with a radius below 0, which CSS refuses: math in {@code em} is held to 0 where one comes out. */
+    private static boolean negativeRadius(String image) {
+        if (!function(image, "radial-gradient", "repeating-radial-gradient")) return false;
+        String arguments = image.substring(image.indexOf('(') + 1, image.length() - 1);
+        for (String word : CssParsingUtil.splitTopLevelSpaces(CssParsingUtil.splitTopLevelCommas(arguments).get(0).trim())) {
+            if (word.equals("at")) return false;
+            if (word.startsWith("-")) return true;
+        }
+        return false;
     }
 
     /** One of the named basic shapes, written as {@code clip-path} takes it. */
@@ -304,7 +317,10 @@ public final class WebCompat {
     private static String threshold(String value) {
         float number = value.endsWith("%") ? Float.parseFloat(value.substring(0, value.length() - 1)) / 100f
                 : Float.parseFloat(value);
-        return number <= 0f ? "0" : number >= 1f ? "1" : value;
+        if (number <= 0f) return "0";
+        if (number >= 1f) return "1";
+        // A percentage computes to its number
+        return value.endsWith("%") ? new BigDecimal(Float.toString(number)).stripTrailingZeros().toPlainString() : value;
     }
 
     private static String canonical(String value) {
@@ -445,7 +461,9 @@ public final class WebCompat {
             "start end", true, v -> v.equals("none") || v.equals("all") || some("start", "end").test(v));
     public static final StyleProperty<String> INITIAL_LETTER = prop("initial-letter", "normal", false, v -> {
         if (v.equals("normal")) return true;
-        List<String> t = CssParsingUtil.splitTopLevelSpaces(v);
+        List<String> t = new ArrayList<>(CssParsingUtil.splitTopLevelSpaces(v));
+        // The keyword may come first
+        if (t.size() == 2 && (t.get(0).equals("drop") || t.get(0).equals("raise"))) Collections.reverse(t);
         if (t.isEmpty() || t.size() > 2 || !number(t.get(0)) || Float.parseFloat(t.get(0)) < 1f) return false;
         return t.size() == 1 || integer(t.get(1), 1) || t.get(1).equals("drop") || t.get(1).equals("raise");
     });
@@ -462,7 +480,8 @@ public final class WebCompat {
         boolean shape = false, box = false;
         for (String t : CssParsingUtil.splitTopLevelSpaces(v)) {
             if (words("margin-box", "border-box", "padding-box", "content-box", "half-border-box").test(t) && !box) box = true;
-            else if (!shape && (basicShape(t, "inset", "circle", "ellipse", "polygon", "rect", "xywh", "path", "shape") || image(t))) shape = true;
+            else if (!shape && (basicShape(t, "inset", "circle", "ellipse", "polygon", "rect", "xywh", "path", "shape")
+                    || image(t) && !negativeRadius(t))) shape = true;
             else return false;
         }
         return shape || box;

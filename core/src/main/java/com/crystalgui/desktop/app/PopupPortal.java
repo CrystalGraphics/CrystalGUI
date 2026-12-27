@@ -156,6 +156,19 @@ final class PopupPortal extends UIElement {
         setPlace(windowBox.worldX() / scale + originX, windowBox.worldY() / scale + originY, occupied[2] / units - originX,
                 occupied[3] / units - originY);
         slotsFor(layer.rectangles());
+        // The application draws its picture after it says it changed, and this one's drawing is kept: looked at again
+        if (!paintedIs(layer.picture())) repaint();
+    }
+
+    /** What the last paint drew of the popups: their picture, null for none, and where its corner and edges were. */
+    @Nullable
+    private Surface painted;
+    private float paintedLeft, paintedTop, paintedWidth, paintedHeight;
+
+    private boolean paintedIs(@Nullable Surface now) {
+        if (now != painted || now == null) return now == painted;
+        return now.pictureLeft() == paintedLeft && now.pictureTop() == paintedTop
+                && now.pictureDeviceWidth() == paintedWidth && now.pictureDeviceHeight() == paintedHeight;
     }
 
     /**
@@ -198,8 +211,13 @@ final class PopupPortal extends UIElement {
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
-        Surface picture = layer.picture();
-        if (picture == null || width <= 0f) return;
+        Surface picture = width > 0f ? layer.picture() : null;
+        painted = picture;
+        if (picture == null) return;
+        paintedLeft = picture.pictureLeft();
+        paintedTop = picture.pictureTop();
+        paintedWidth = picture.pictureDeviceWidth();
+        paintedHeight = picture.pictureDeviceHeight();
         // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
         float s = units * appDocument.scale();   // the shell's scale
         picture.drawPicture(ctx, picture.pictureLeft() / s - originX, picture.pictureTop() / s - originY,

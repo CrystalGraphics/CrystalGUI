@@ -1,6 +1,8 @@
 package com.crystalgui.widget.texteditor.doc;
 
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
@@ -25,8 +27,6 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.dnd.Resizer;
-import com.crystalgui.ui.input.keymap.KeyChord;
-import com.crystalgui.ui.input.keymap.Keymap;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
@@ -39,7 +39,6 @@ import com.crystalgui.widget.text.UIText;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.text.SyntaxHighlighting;
 import com.crystalgui.text.TextRange;
-import com.crystalgui.widget.texteditor.EditorCommands;
 import com.crystalgui.widget.texteditor.TextEditor;
 import lombok.Getter;
 
@@ -169,18 +168,8 @@ public final class DocumentationPopup extends Popover {
      * case where it says something no other band does — the symbol is declared somewhere else, and
      * this is the only place that names where.</p>
      *
-     * <h3>A pencil, and deliberately no kebab</h3>
-     *
-     * <p>The pencil runs {@code editor.goToDefinition} — the same command Ctrl+B and Ctrl+Click run,
-     * with a different affordance, which is what §24.1 says it is for. A distinct target rather than
-     * making the whole row clickable, because the row's other half is a filename and a filename reads
-     * as information rather than as a button.</p>
-     *
-     * <p><b>No kebab.</b> §24.1's anatomy has one beside the pencil and names its four entries: font
-     * size, show-the-toolbar, Show-on-Mouse-Move and Download-documentation — <b>settings that do not
-     * exist</b>. A kebab opening an empty menu is the shape this class already warns about one band up:
-     * an affordance offering nothing from a list of perfectly good options. It arrives with the first
-     * setting that is real.</p>
+     * <p>It says the file and line it opens, and what that file comes with ({@link DeclarationSite#origin}). All of it is
+     * one button, which goes where Ctrl+Click on the word does.</p>
      */
     public static final String FOOTER_CLASS = "documentation-footer";
 
@@ -188,8 +177,10 @@ public final class DocumentationPopup extends Popover {
 
     public static final String FOOTER_TEXT_CLASS = "documentation-footer-text";
 
-    /** Go-to-definition with a different affordance — the same command Ctrl+B and Ctrl+Click run. */
-    public static final String FOOTER_EDIT_CLASS = "documentation-footer-edit";
+    /** What the file comes with: {@code JDK 25}, a library, or that it is decompiled. */
+    public static final String FOOTER_ORIGIN_CLASS = "documentation-footer-origin";
+
+    public static final String FOOTER_GO_CLASS = "documentation-footer-go";
     public static final String PROBLEM_CLASS = "documentation-problem";
     public static final String PROBLEM_MESSAGE_CLASS = "documentation-problem-message";
     public static final String PROBLEM_ACTIONS_CLASS = "documentation-problem-actions";
@@ -258,11 +249,13 @@ public final class DocumentationPopup extends Popover {
 
     private final UIElement footerRow = new UIElement();
 
-    private final UIElement footerIcon = new UIElement();
+    private final SymbolIcon footerIcon = new SymbolIcon();
 
     private final UIText footerText = new UIText("");
 
-    private final UIElement footerEdit = new UIElement();
+    private final UIText footerOrigin = new UIText("");
+
+    private final UIElement footerGo = new UIElement();
 
     /**
      * The prose band — <b>a {@link MarkupView}, not a text element</b>.
@@ -347,6 +340,11 @@ public final class DocumentationPopup extends Popover {
     @Getter
     private boolean pinned;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public DocumentationPopup() {
         super(NAME);
         // AUTO: light dismiss and Escape, both from the stacks UIDocument already keeps. MANUAL would mean
@@ -396,16 +394,20 @@ public final class DocumentationPopup extends Popover {
         footerIcon.setHitTest(false);
         footerText.addClass(FOOTER_TEXT_CLASS);
         footerText.setHitTest(false);
-        footerEdit.addClass(FOOTER_EDIT_CLASS);
+        footerOrigin.addClass(FOOTER_ORIGIN_CLASS);
+        footerOrigin.setHitTest(false);
+        footerGo.addClass(FOOTER_GO_CLASS);
+        footerGo.setHitTest(false);
         // ON THE MOUSE-DOWN, for the reason the problem actions are: this popup is light-dismissable, so
         // a press closes it and the row is gone before any mouse-up could arrive.
-        footerEdit.onMouseDown.connect(event -> {
+        footerRow.onMouseDown.connect(event -> {
             onGoToDeclaration.emit();
             event.stopPropagation();
         });
         footerRow.append(footerIcon);
         footerRow.append(footerText);
-        footerRow.append(footerEdit);
+        footerRow.append(footerOrigin);
+        footerRow.append(footerGo);
         body.addClass(BODY_CLASS);
         body.onLinkActivated.connect(onLinkActivated::emit);
 
@@ -478,6 +480,8 @@ public final class DocumentationPopup extends Popover {
         // The footer stays outside it and pinned: it is an action bar, and IntelliJ keeps its own at the
         // bottom of the popup rather than at the bottom of the document.
         scroller.addClass(SCROLL_CLASS);
+        // One long line widens the box or scrolls by itself: it never keeps the text around it from wrapping
+        scroller.setFitsCrossAxis(true);
         scroller.append(ownerRow);
         scroller.append(definition);
         scroller.append(separator);
@@ -724,6 +728,7 @@ public final class DocumentationPopup extends Popover {
         // grow left from there, which is what IntelliJ does and what the activity bar's tooltips already
         // do here. AnchoredPlacement flips to the other side when there is no room, so a narrow window
         // degrades rather than clipping.
+        fitsRoom(false);
         setPreferredSide(AnchoredPlacement.Side.LEFT);
         setOffset(STRIPE_GAP);
         setState(PROBLEM_ONLY_STATE, true);
@@ -752,13 +757,14 @@ public final class DocumentationPopup extends Popover {
         this.shown = null;
         // RESTORED, for the reason show() records: showProblems changes both and this is one reused
         // instance, so an in-text hover after a stripe hover would open sideways off its own anchor.
+        fitsRoom(false);
         setPreferredSide(AnchoredPlacement.Side.BOTTOM);
         setOffset(0f);
         setState(PROBLEM_ONLY_STATE, true);
         clearUserSizing();
         if (parent() == null) window.addOverlay(this, null);
         // Below the token's LINE rather than its top, or the box covers the word it is describing.
-        showAt(x, y + lineHeight, null);
+        showAt(x, y + lineHeight, null).clears(lineHeight);
         ownerRow.setDisplayed(false);
         definition.setDisplayed(false);
         bodyShown = false;
@@ -828,6 +834,8 @@ public final class DocumentationPopup extends Popover {
         this.shown = symbol;
         // RESTORED, because showProblems changes both and this popup is one reused instance -- a hover in
         // the text after one on the stripe would otherwise open sideways off its own anchor.
+        // Its line stays in view: with too little room on either side, the documentation scrolls in less
+        fitsRoom(true);
         setPreferredSide(AnchoredPlacement.Side.BOTTOM);
         setOffset(0f);
         setState(PROBLEM_ONLY_STATE, false);
@@ -861,7 +869,7 @@ public final class DocumentationPopup extends Popover {
         //
         // Below the token's LINE rather than its top, or the box covers the word it is describing.
         long timed = CgTrace.stamp(UiTrace.FLOW);
-        showAt(x, y + lineHeight, null);
+        showAt(x, y + lineHeight, null).clears(lineHeight);
         CgTrace.spanDone(UiTrace.FLOW, "doc.showAt", timed);
         // THE BUILD, TIMED. Moving the RESOLVE to a worker left this behind: the frame that receives the
         // answer was measured at `done:java-resolve 68,117us`, and everything in that number is here --
@@ -1166,40 +1174,6 @@ public final class DocumentationPopup extends Popover {
      * @see #FOOTER_CLASS
      */
     /**
-     * The pencil's tooltip, naming the LIVE chord.
-     *
-     * <p>A 12px glyph with no label is unguessable, and "go to the declaration" is not what a pencil
-     * suggests — IntelliJ tooltips the same control, reading "Jump to Source". Ours says the same and
-     * appends whatever the keymap currently binds.</p>
-     *
-     * <p><b>Not from the constructor.</b> {@code Keymap.acceleratorFor} resolves outward from this
-     * element, so it can only answer once the popup is in a tree whose editor has installed its keymap
-     * — which is never true while the popup is being built. Re-asked as the footer renders, which is
-     * once per hover and is where the row's other contents are decided anyway.</p>
-     *
-     * <p><b>And the Tooltip is RETAINED, never re-attached.</b> {@code Tooltip.attach} adds a listener
-     * pair each time and does not replace what is there, so calling it twice leaves the first tooltip
-     * showing its stale text. {@code SearchReplaceBar} and {@code StatusBarView} both carry this note;
-     * this is the third place it applies.</p>
-     */
-    private void refreshFooterTooltip() {
-        KeyChord chord = Keymap.acceleratorFor(this, EditorCommands.GO_TO_DEFINITION);
-        String text = chord == null ? "Jump to Source" : "Jump to Source  " + chord;
-        if (text.equals(footerTooltipText)) return;
-        footerTooltipText = text;
-        if (footerTooltip == null) footerTooltip = Tooltip.attach(footerEdit, text);
-        else footerTooltip.setText(text);
-    }
-
-    /** What the pencil's tooltip currently says — the only observable of it. */
-    @Nullable
-    private String footerTooltipText;
-
-    /** Retained, because {@code attach} adds rather than replaces. @see #refreshFooterTooltip */
-    @Nullable
-    private Tooltip footerTooltip;
-
-    /**
      * How wide this popup opens, as a function of how much there is to read.
      *
      * <p>Ported from IntelliJ Community's {@code DocumentationEditorPane#getPreferredContentWidth}
@@ -1226,6 +1200,12 @@ public final class DocumentationPopup extends Popover {
     /** @see #sizeToContentLength */
     private static final int WIDE_CHARS = 1000;
 
+    /** Where the ramp ends, in the sheet; past it, up to {@code max-width}, only a long line of code widens the box. */
+    private static final String PROSE_WIDTH = "--doc-prose-width";
+
+    /** On the scroller while there is more below. */
+    public static final String MORE_BELOW_STATE = "more-below";
+
     /** How much there is to read in the popup as it stands. @see #sizeToContentLength */
     private int contentLength;
 
@@ -1236,11 +1216,75 @@ public final class DocumentationPopup extends Popover {
         // cascade reaches this element, and while a drag has the bounds released. Both are answered by
         // leaving the box alone -- the first because computedChanged asks again the moment they land,
         // the second because a width the reader chose is not this method's to overwrite.
-        if (floor == null || ceiling == null || ceiling <= floor) return;
+        if (floor == null || ceiling == null) return;
+        // Never wider than the space popups have
+        UIDocument document = document();
+        if (box() != null && document != null && document.box() != null) {
+            float room = document.popupBounds() != null ? document.popupBounds().width() : document.box().width();
+            ceiling = Math.min(ceiling, room * document.box().zoom() / box().zoom());
+        }
+        if (ceiling <= floor) return;
         float t = Math.max(0f, Math.min(1f,
                 (contentLength - (float) NARROW_CHARS) / (WIDE_CHARS - NARROW_CHARS)));
-        float width = floor + t * (ceiling - floor);
+        float prose = Math.min(ceiling, proseWidth(ceiling));
+        float width = Math.min(ceiling, Math.max(floor + t * (prose - floor), widestCode()));
+        if (width == chosenWidth) return;
+        chosenWidth = width;
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.width(width));
+    }
+
+    private float chosenWidth = -1f;
+
+    private float proseWidth(float otherwise) {
+        String said = variable(PROSE_WIDTH);
+        if (said == null || !said.trim().endsWith("px")) return otherwise;
+        return Float.parseFloat(said.trim().substring(0, said.trim().length() - 2));
+    }
+
+    /** How wide the box has to be for its owner, or its longest line of signature or sample; 0 before they are laid out. */
+    private float widestCode() {
+        Box own = box();
+        if (own == null) return 0f;
+        float widest = 0f;
+        // To the owner text's right edge, past its icon
+        Box owner = ownerText.box(), row = ownerRow.box();
+        if (owner != null && row != null && ownerRow.isDisplayed()) {
+            widest = own.width() - row.width() + owner.x() + owner.width();
+        }
+        if (footerRow.isDisplayed() && footerRow.box() != null) {
+            float across = own.padding().left + own.padding().right, gap = 8f;
+            for (UIElement each : footerRow.children()) {
+                if (each.isDisplayed() && each.box() != null) across += each.box().width() + gap;
+            }
+            widest = Math.max(widest, across);
+        }
+        for (UIText line : definitionLines) widest = Math.max(widest, overflowed(line, own));
+        for (UIElement each : body.composedSubtree()) {
+            if (!each.hasClass(MarkupView.CODE_BLOCK_CLASS)) continue;
+            Box block = each.box();
+            if (block == null) continue;
+            // The sample's own width, not scrollWidth(), which is never less than the block's and so never shrinks
+            float sample = 0f;
+            for (UIElement line : each.children()) if (line.box() != null) sample = Math.max(sample, line.box().width());
+            widest = Math.max(widest, own.width() - block.width() + block.padding().left + block.padding().right + sample);
+        }
+        return widest;
+    }
+
+    private float overflowed(UIText line, Box own) {
+        Box box = line.box();
+        return box == null || definition.box() == null || line.text().isEmpty() ? 0f : own.width() - definition.box().width() + box.width();
+    }
+
+    /** With its lines laid out, the box can be as wide as they need; and the scroller knows what it hides. */
+    @Override
+    public void reposition() {
+        if (isOpen()) {
+            sizeToContentLength();
+            Box scrolls = scroller.box();
+            scroller.setState(MORE_BELOW_STATE, scrolls != null && scroller.scrollTop() < scrolls.maxScrollTop() - 1f);
+        }
+        super.reposition();
     }
 
 
@@ -1278,14 +1322,18 @@ public final class DocumentationPopup extends Popover {
         // row's own padding is what separates it now, which is the same distance without the line.
         footerRule.setDisplayed(false);
         footerRow.setDisplayed(elsewhere);
-        if (elsewhere) refreshFooterTooltip();
-        if (!elsewhere) {
-            footerText.setText("");
-            return;
-        }
-        // THE NAME, not the whole path. A popup is not a place to read a path from -- what a reader
-        // wants is which file, and the pencil is what takes them to it.
-        footerText.setText(resource.name());
+        if (!elsewhere) return;
+        String name = resource.name();
+        // A library's file is named for its class, com.example.Thing
+        if (site.isLibrary()) name = name.substring(name.lastIndexOf('.') + 1) + ".java";
+        // Its type's icon, as its tab and the project have; a file of no one type has its file icon
+        if (site.declares() != null) footerIcon.show(site.declares(), null);
+        else footerIcon.showNothing();
+        CgUiImage glyph = site.declares() != null ? null : FileIconTheme.getDefault().imageFor(name, false, false);
+        StyleGroup.defaultPipeline(footerIcon.getStyle().getGeneralGroup(), g -> g.overlay(glyph == null ? CgUiImage.NONE : glyph));
+        footerText.setText(site.hasPosition() ? name + ":" + (site.start().row() + 1) : name);
+        footerOrigin.setDisplayed(site.origin() != null);
+        footerOrigin.setText(site.origin() == null ? "" : site.origin());
     }
 
     private void renderDefinition(SymbolInfo symbol) {

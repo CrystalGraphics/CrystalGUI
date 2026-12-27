@@ -103,7 +103,19 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
     /** The id in {@code url(#id)}, or null for any other function. */
     @Nullable
     public String referenceId() {
-        return kind == Kind.REFERENCE ? ((CgUiImage.Picture) material).path().substring(1) : null;
+        String address = address();
+        return address != null && address.startsWith("#") ? address.substring(1) : null;
+    }
+
+    /** A CSS {@code url()} as written, without its quotes; null for any other function. */
+    @Nullable
+    String address() {
+        return kind == Kind.REFERENCE ? ((CgUiImage.Picture) material).path() : null;
+    }
+
+    /** CSS's {@code url()}: {@code #id} is an SVG filter element, and another file's is taken and does nothing. */
+    static FilterFunction url(String address) {
+        return new FilterFunction(Kind.REFERENCE, 0f, null, CgUiImage.Picture.of(address));
     }
 
     /** 0 is unchanged, 1 grey. */

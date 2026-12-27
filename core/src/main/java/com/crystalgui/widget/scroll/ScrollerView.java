@@ -515,7 +515,8 @@ public class ScrollerView extends UIElement implements ViewState {
             float maxTop = maxScrollTop();
             float maxLeft = horizontalRange();
 
-            paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
+            paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR),
+                    computedStyle().get(StylePropertyRegistry.COLOR));
             setState(THIN_BARS_STATE, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
             boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
             // A stable gutter is kept with nothing to scroll, for any value that could
@@ -595,14 +596,19 @@ public class ScrollerView extends UIElement implements ViewState {
         return this;
     }
 
-    private ScrollbarColor barColor = ScrollbarColor.AUTO;
+    /** What the bars were last told; the theme's own while {@code barThemed}. */
+    private boolean barThemed = true;
+    private int barThumb, barTrack;
 
     /** The bars read their colours from these variables, so {@code scrollbar-color} only sets them. */
-    private void paintBars(ScrollbarColor color) {
-        if (color.equals(barColor)) return;
-        barColor = color;
-        String thumb = color.auto() ? null : CgColor.toHex(color.thumb());
-        String track = color.auto() ? null : CgColor.toHex(color.track());
+    private void paintBars(ScrollbarColor color, int current) {
+        boolean themed = color.auto();
+        int thumbArgb = themed ? 0 : color.thumb().resolve(current), trackArgb = themed ? 0 : color.track().resolve(current);
+        if (themed == barThemed && thumbArgb == barThumb && trackArgb == barTrack) return;
+        barThemed = themed;
+        barThumb = thumbArgb;
+        barTrack = trackArgb;
+        String thumb = themed ? null : CgColor.toHex(thumbArgb), track = themed ? null : CgColor.toHex(trackArgb);
         for (Scroller bar : new Scroller[]{verticalScroller, horizontalScroller}) {
             bar.setVariable("--scrollbar-thumb", thumb);
             bar.setVariable("--scrollbar-thumb-hover", thumb);

@@ -150,7 +150,6 @@ public final class PropertyAliases {
             Map.entry("grid-gap", "gap"),
             // Chromium's legacy names that are a standard property here with another grammar for a word or two
             Map.entry("-webkit-border-image", "border-image"),
-            Map.entry("-webkit-text-stroke", "stroke"),
             Map.entry("-webkit-text-stroke-color", "stroke-color"),
             Map.entry("-webkit-text-stroke-width", "stroke-width"),
             Map.entry("-webkit-text-fill-color", "fill-color"),

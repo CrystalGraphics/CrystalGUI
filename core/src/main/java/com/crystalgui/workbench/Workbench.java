@@ -53,10 +53,12 @@ import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
+import com.crystalgui.workbench.chrome.preferences.Preferences;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
 import com.crystalgui.workbench.chrome.status.StatusBarView;
 import com.crystalgui.workbench.decoration.FileDecoration;
 import com.crystalgui.workbench.decoration.FileDecorationProvider;
+import com.crystalgui.core.settings.Settings;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.desktop.app.FloatSpace;
 import com.crystalgui.workbench.dock.DockArea;
@@ -1190,6 +1192,16 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     public void useFloats(FloatSpace space) {
         dock.useFloats(space);
         toolWindowManager().useFloats(space);
+    }
+
+    @Nullable
+    private Preferences preferences;
+
+    /** Opens its Preferences window over {@code settings}, or brings it forward, on {@code page} when there is one. */
+    public Preferences showPreferences(Settings settings, @Nullable String page) {
+        if (preferences == null || preferences.settings() != settings) preferences = new Preferences(settings);
+        preferences.show(toolWindowManager().floats(document(), this), page);
+        return preferences;
     }
 
     /**

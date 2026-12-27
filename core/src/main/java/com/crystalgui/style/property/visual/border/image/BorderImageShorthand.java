@@ -110,7 +110,8 @@ public final class BorderImageShorthand implements Shorthand {
                 repeat.add(token);
                 repeats++;
             } else if (token.equalsIgnoreCase("none") || token.indexOf('(') >= 0) {
-                if (source != null) return false;
+                // The source is no part of what a slash starts
+                if (source != null || slot > 0 && counts[slot] == 0) return false;
                 source = token;
             } else {
                 numbers[slot].add(token);

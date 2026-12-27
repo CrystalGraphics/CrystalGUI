@@ -59,7 +59,7 @@ public final class FlexShorthand implements Shorthand {
                     // A third number is the basis only as a bare zero
                     else if (token.equals("0") && basis == null) basis = token;
                     else return false;
-                } else if (basis == null && (CssLength.parse(token) != null || isBasisKeyword(token))) {
+                } else if (basis == null && (CssLength.parse(token) != null || isBasisKeyword(token) || isMath(token))) {
                     basis = token;
                 } else {
                     return false;
@@ -74,6 +74,11 @@ public final class FlexShorthand implements Shorthand {
         out.add(basis != null ? Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis, important)
                 : new StyleRule.Declaration(LayoutProperties.FLEX_BASIS, StyleValue.of("0%", OMITTED_BASIS), important));
         return true;
+    }
+
+    /** Math the basis takes and no single length can hold, as {@code calc(10px + 0.5em)}. */
+    private static boolean isMath(String token) {
+        return token.indexOf('(') >= 0 && LayoutProperties.FLEX_BASIS.valueParser.parse(token).compute() != null;
     }
 
     /**
@@ -94,7 +99,7 @@ public final class FlexShorthand implements Shorthand {
 
     private static boolean isBasisKeyword(String token) {
         String t = token.toLowerCase(Locale.ROOT);
-        return t.equals("auto") || t.equals("content") || t.endsWith("-content");
+        return t.equals("auto") || t.equals("content") || t.equals("stretch") || t.endsWith("-content");
     }
 
     /** A unitless number. A bare 0 is a number here, as CSS reads {@code flex: 0}. */

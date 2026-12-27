@@ -85,8 +85,8 @@ public final class BackgroundShorthand implements Shorthand {
             down.add(y);
             repeats.add(layer.repeat);
             // One box is both; two are the origin then the clip
-            origins.add(layer.origin);
-            clips.add(layer.intoText ? "text" : layer.clip == null ? layer.origin : layer.clip);
+            origins.add(layer.origin == null && layer.area ? "border-box" : layer.origin);
+            clips.add(layer.intoText ? "text" : layer.area ? "border-area" : layer.clip == null ? layer.origin : layer.clip);
             attachments.add(layer.attachment);
         }
 
@@ -117,9 +117,10 @@ public final class BackgroundShorthand implements Shorthand {
         @Nullable String image, color, position, size, repeat, origin, clip, attachment;
 
         boolean intoText;
+        boolean area;
 
         boolean places() {
-            return position != null || size != null || repeat != null || origin != null || attachment != null || intoText;
+            return position != null || size != null || repeat != null || origin != null || attachment != null || intoText || area;
         }
 
         @Nullable
@@ -150,6 +151,8 @@ public final class BackgroundShorthand implements Shorthand {
                     if (layer.origin == null) layer.origin = word;
                     else if (layer.clip == null) layer.clip = word;
                     else return null;
+                } else if (lower.equals("border-area") && !layer.area) {
+                    layer.area = true;
                 } else if (lower.equals("text") && !layer.intoText) {
                     layer.intoText = true;
                 } else if (layer.color == null && isColor(word)) {

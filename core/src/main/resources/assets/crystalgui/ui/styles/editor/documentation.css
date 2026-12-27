@@ -10,18 +10,22 @@
  *     .documentation-definition-box
  *       .documentation-definition  a line of its signature
  *     .documentation-separator
- *     .documentation-scroll
+ *     .documentation-scroll        :state(more-below)
  *       .documentation-body        what its comment says (widgets/markup.css)
- *     .documentation-footer        the file it comes from
- *       .documentation-footer-icon  .documentation-footer-text  .documentation-footer-edit
+ *     .documentation-footer        the file it comes from, and the way there
+ *       .documentation-footer-icon  .documentation-footer-text  .documentation-footer-origin
+ *       .documentation-footer-go
  *
  * A theme sets --doc-* (themes/base.css, Documentation pop-ups).
  */
 
 documentationpopup {
     z-index: 910;
-    min-width: 500px;
-    max-width: 700px;
+    /* As wide as there is to read, up to this; a long line of code takes it on to max-width */
+    --doc-prose-width: 700px;
+
+    min-width: 360px;
+    max-width: 1040px;
     overflow: hidden;
     resize: both;
     gap: 6px;
@@ -115,8 +119,10 @@ documentationpopup {
     }
 
     .documentation-owner-text {
+        flex-shrink: 0;
         color: var(--doc-owner-fg);
         font-size: var(--font-size-small);
+        white-space: nowrap;
 
         &::highlight(doc-owner-note) {
             color: var(--doc-owner-note-fg);
@@ -152,10 +158,19 @@ documentationpopup {
 
     .documentation-scroll {
         width: 100%;
+        min-height: 0;
         max-height: 400px;
+        flex-shrink: 1;
         flex-direction: column;
         gap: 6px;
-        overflow: auto;
+        /* Only a sample scrolls sideways, by itself */
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        /* The last line fades out, instead of being cut through */
+        &:state(more-below) {
+            mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent);
+        }
 
         documentationpopup:state(user-sized-height) & {
             height: 0;
@@ -172,43 +187,61 @@ documentationpopup {
     }
 
     .markup-paragraph,
-    .markup-bullet,
-    .markup-code > text {
+    .markup-bullet {
         font-size: var(--font-size-label);
+        line-height: 1.45;
+    }
+
+    /* The size of the signature */
+    .markup-code > text {
+        font-size: var(--font-size-small);
         line-height: 1.45;
     }
 
     /* ── Where it comes from ─────────────────────────────────────────────────────────────────────────────────────── */
 
+    /* One button: the file it opens, what that comes with, and an arrow */
     .documentation-footer {
         flex-direction: row;
         align-items: center;
         gap: 8px;
-    }
+        margin-top: 4px;
+        cursor: pointer;
 
-    .documentation-footer-icon,
-    .documentation-footer-edit {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
+        &:hover .documentation-footer-text,
+        &:hover .documentation-footer-go {
+            color: var(--link);
+        }
     }
 
     .documentation-footer-icon {
-        background: icon("crystalgui:files/text");
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        margin-right: 0;
     }
 
     .documentation-footer-text {
-        width: 0;
-        flex-grow: 1;
+        flex-shrink: 0;
+        color: var(--doc-body-fg);
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+    }
+
+    .documentation-footer-origin {
+        flex-shrink: 0;
         color: var(--doc-footer-fg);
         font-size: var(--font-size-small);
         white-space: nowrap;
-        text-overflow: ellipsis;
     }
 
-    .documentation-footer-edit {
-        background: icon("crystalgui:actions/edit");
-        cursor: pointer;
+    .documentation-footer-go {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        margin-left: auto;
+        overlay: icon("crystalgui:actions/forward");
+        color: var(--doc-footer-fg);
     }
 }
 

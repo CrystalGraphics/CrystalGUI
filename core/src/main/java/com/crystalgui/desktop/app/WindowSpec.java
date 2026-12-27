@@ -70,6 +70,8 @@ public final class WindowSpec {
     @Setter(AccessLevel.NONE)
     private boolean placed;
     @Setter(AccessLevel.NONE)
+    private boolean centred;
+    @Setter(AccessLevel.NONE)
     @Nullable
     private AppWindow owner;
     @Setter(AccessLevel.NONE)
@@ -103,6 +105,12 @@ public final class WindowSpec {
         this.left = left;
         this.top = top;
         this.placed = true;
+        return this;
+    }
+
+    /** Opens in the middle of its {@link #ownedBy owner}, as a dialog does. It needs a {@link #size}. */
+    public WindowSpec centredOnOwner() {
+        this.centred = true;
         return this;
     }
 

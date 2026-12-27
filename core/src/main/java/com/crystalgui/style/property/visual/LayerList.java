@@ -57,8 +57,7 @@ public record LayerList<T>(List<T> values) {
         if (layers.stream().allMatch(Objects::isNull)) return Shorthand.initial(property, important);
         String unsaid = property.write(property.initialValue);
         StringJoiner out = new StringJoiner(", ");
-        if (layers.stream().distinct().count() == 1) out.add(layers.get(0));
-        else for (String layer : layers) out.add(layer == null ? unsaid : layer);
+        for (String layer : layers) out.add(layer == null ? unsaid : layer);
         return Shorthand.declaration(property, out.toString(), important);
     }
 

@@ -56,7 +56,7 @@ public final class AnimationShorthand implements Shorthand {
                 if (part[at] != null) return false;
                 part[at] = token;
             }
-            String[] initial = {"none", "0s", "ease", "0s", "1", "normal", "none", "running"};
+            String[] initial = {"none", "auto", "ease", "0s", "1", "normal", "none", "running"};
             for (int i = 0; i < 8; i++) columns.get(i).add(part[i] == null ? initial[i] : part[i]);
         }
         if (columns.get(0).isEmpty()) return false;

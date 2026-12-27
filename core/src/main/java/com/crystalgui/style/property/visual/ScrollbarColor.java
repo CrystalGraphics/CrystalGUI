@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual;
 
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
@@ -13,11 +14,12 @@ import java.util.List;
  *
  * <pre>{@code
  * .chat { scrollbar-color: gold #1b140c; }
+ * .hint { scrollbar-color: currentcolor transparent; }   // the thumb follows the text's colour
  * }</pre>
  */
-public record ScrollbarColor(boolean auto, int thumb, int track) {
+public record ScrollbarColor(boolean auto, StyleColor thumb, StyleColor track) {
 
-    public static final ScrollbarColor AUTO = new ScrollbarColor(true, 0, 0);
+    public static final ScrollbarColor AUTO = new ScrollbarColor(true, StyleColor.TRANSPARENT, StyleColor.TRANSPARENT);
 
     @Nullable
     public static ScrollbarColor parse(String raw) {
@@ -25,13 +27,24 @@ public record ScrollbarColor(boolean auto, int thumb, int track) {
         if (text.equalsIgnoreCase("auto")) return AUTO;
         List<String> parts = CssParsingUtil.splitTopLevelSpaces(text);
         if (parts.size() != 2) return null;
-        Integer thumb = ColorValue.parseCssColor(parts.get(0)), track = ColorValue.parseCssColor(parts.get(1));
+        StyleColor thumb = color(parts.get(0)), track = color(parts.get(1));
         return thumb == null || track == null ? null : new ScrollbarColor(false, thumb, track);
+    }
+
+    @Nullable
+    private static StyleColor color(String text) {
+        if (text.equalsIgnoreCase("currentcolor")) return StyleColor.CURRENT;
+        Integer argb = ColorValue.parseCssColor(text);
+        return argb == null ? null : StyleColor.of(argb);
     }
 
     @Override
     public String toString() {
-        return auto ? "auto" : CgColor.toHex(thumb) + " " + CgColor.toHex(track);
+        return auto ? "auto" : text(thumb) + " " + text(track);
+    }
+
+    private static String text(StyleColor color) {
+        return color.isCurrentColor() ? "currentcolor" : CgColor.toHex(color.resolve(0));
     }
 
     public static final class Value extends StyleValue<ScrollbarColor> {

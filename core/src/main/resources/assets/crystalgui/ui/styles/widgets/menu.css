@@ -9,7 +9,7 @@
  *           ::part(post-icon)  its keyboard shortcut, or the arrow of a submenu
  *         .menu-separator      a line between groups
  *
- * A dropdown's rows are dropdown::part(option), because they're inside the dropdown.
+ * A dropdown's rows are dropdown::part(option), in dropdown.css.
  * A theme sets --menu-* and --kind-glyph-*.
  */
 
@@ -43,8 +43,7 @@ menu {
 
 /* ── Rows ────────────────────────────────────────────────────────────── */
 
-menuitem,
-dropdown::part(option) {
+menuitem {
     min-height: 22px;
     justify-content: flex-start;
     align-items: center;
@@ -57,14 +56,11 @@ dropdown::part(option) {
 }
 
 menuitem:hover,
-menuitem:focus,
-dropdown::part(option):hover,
-dropdown::part(option):focus {
+menuitem:focus {
     background: var(--menu-item-focus-bg);
 }
 
-menuitem:focus-visible,
-dropdown::part(option):focus-visible {
+menuitem:focus-visible {
     outline: none;
 }
 
@@ -123,8 +119,7 @@ menuitem:state(checkable):checked::part(pre-icon) {
     overlay: shape("checkmark");
 }
 
-menu:state(has-checks) menuitem,
-dropdown::part(option) {
+menu:state(has-checks) menuitem {
     padding-left: 0;
 }
 

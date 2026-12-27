@@ -15,6 +15,7 @@
 @import "ore/base/focus.css" layer(ore.base);
 
 @import "ore/widgets/button.css" layer(ore.widgets);
+@import "ore/widgets/dropdown.css" layer(ore.widgets);
 @import "ore/widgets/checkbox.css" layer(ore.widgets);
 @import "ore/widgets/switch.css" layer(ore.widgets);
 @import "ore/widgets/slider.css" layer(ore.widgets);

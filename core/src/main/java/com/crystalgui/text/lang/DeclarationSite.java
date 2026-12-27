@@ -40,13 +40,20 @@ import javax.annotation.Nullable;
  * @param start    first character of the declaration's name
  * @param end      one past its last character
  * @param member   the member to find once the text exists, or null when {@code start} is already right
+ * @param origin   what it comes with, as a reader would say it: {@code JDK 25}, {@code joml 1.10.8}. Null when that is the
+ *                 project being edited
+ * @param declares what kind of type the file is for, so it can wear that type's icon; null for a file of no one type
  */
 public record DeclarationSite(@Nullable Resource resource, TextPoint start, TextPoint end,
-                              @Nullable String member) {
+                              @Nullable String member, @Nullable String origin, @Nullable SymbolKind declares) {
+
+    public DeclarationSite(@Nullable Resource resource, TextPoint start, TextPoint end, @Nullable String member) {
+        this(resource, start, end, member, null, null);
+    }
 
     /** A site whose position is already known — everything but the sourceless-classpath case. */
     public DeclarationSite(@Nullable Resource resource, TextPoint start, TextPoint end) {
-        this(resource, start, end, null);
+        this(resource, start, end, null, null, null);
     }
 
     public DeclarationSite {
@@ -139,6 +146,25 @@ public record DeclarationSite(@Nullable Resource resource, TextPoint start, Text
         return new DeclarationSite(Resource.of(Resource.SCHEME_LIBRARY, topLevelBinaryName),
                 new TextPoint(0, 0), new TextPoint(0, 0),
                 member == null || member.isEmpty() ? null : member);
+    }
+
+    /** This site, saying what it comes with. */
+    public DeclarationSite from(@Nullable String what) {
+        return new DeclarationSite(resource, start, end, member, what, declares);
+    }
+
+    /** This site, in the file of a {@code kind}: {@code INTERFACE} for all of {@code Map.java}, {@code Map.Entry} too. */
+    public DeclarationSite declaring(@Nullable SymbolKind kind) {
+        return new DeclarationSite(resource, start, end, member, origin, kind);
+    }
+
+    public DeclarationSite withMember(@Nullable String name) {
+        return new DeclarationSite(resource, start, end, name, origin, declares);
+    }
+
+    /** Whether {@link #start} is a place in the text, rather than a stand-in until the text exists. */
+    public boolean hasPosition() {
+        return member == null && (start.row() > 0 || start.column() > 0);
     }
 
     /** Whether this points into a type the workspace does not contain. @see #inLibrary */

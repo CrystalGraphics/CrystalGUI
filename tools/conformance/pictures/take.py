@@ -162,6 +162,10 @@ class Server(http.server.ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
+# Raised when a change here or in chrome.py makes older pictures wrong; PictureConformanceTest asks for the same one
+RECORDER = 2
+
+
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("--list", type=Path, required=True)
@@ -220,7 +224,8 @@ def main():
     lines = (f"{i}\tcss\t{(out / 'tree' / f't{i}.txt').as_posix()}" if css else f"{i}\tsvg\t" + "\t".join(row)
              for i, row in wanted)
     (out / "manifest.txt").write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
-    (out / "version.txt").write_text(f"wpt {wpt.COMMIT}\nchrome {browser_version(chrome)}\n", encoding="utf-8", newline="\n")
+    (out / "version.txt").write_text(f"wpt {wpt.COMMIT}\nchrome {browser_version(chrome)}\nrecorder {RECORDER}\n",
+                                     encoding="utf-8", newline="\n")
     for (index, row), why in lost:
         print(f"  no picture: {index} {row[0]}: {why}")
     print(f"{len(wanted) - len(lost)} recorded, {len(lost)} not, in {time.monotonic() - started:.0f} s")

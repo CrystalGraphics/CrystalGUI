@@ -64,6 +64,15 @@ public final class StyleEnvironment {
         return table.get(name);
     }
 
+    /**
+     * Whether {@code color-scheme} asks for the dark system colours: {@code dark}, or {@code light dark} in a dark theme.
+     * A theme alone does not, so {@code CanvasText} is black where no sheet names a scheme, as on the web.
+     */
+    public boolean darkScheme() {
+        String set = own.isEmpty() ? null : own.get(VarText.SCHEME);
+        return "dark".equals(set) || "either".equals(set) && !theme.isLight();
+    }
+
     /** The theme the element is in. Its own variables are the theme's, whatever a rule made of them since. */
     public ResolvedTheme theme() {
         return theme;
@@ -124,7 +133,8 @@ public final class StyleEnvironment {
     private StyleEnvironment and(Map<String, String> values) {
         Map<String, String> next = null;
         for (Map.Entry<String, String> each : values.entrySet()) {
-            String had = get(each.getKey());
+            // What was set, not the theme's side get() answers: `dark` in a dark theme still says something
+            String had = each.getKey().equals(VarText.SCHEME) ? own.get(VarText.SCHEME) : get(each.getKey());
             if (had == null ? each.getValue() == null : had.equals(each.getValue())) continue;
             if (next == null) next = new HashMap<>(own);
             next.put(each.getKey(), each.getValue());

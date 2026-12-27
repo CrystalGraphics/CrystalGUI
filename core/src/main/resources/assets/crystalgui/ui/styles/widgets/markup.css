@@ -46,8 +46,6 @@ markupview {
     .markup-heading,
     .markup-bullet {
         &::highlight(markup-code) {
-            padding-left: 6px;
-            padding-right: 6px;
             border-radius: var(--radius-small);
             background-color: var(--markup-code-bg);
             color: var(--markup-code-fg);
@@ -91,6 +89,7 @@ markupview {
         overflow: auto;
 
         > text {
+            align-self: flex-start;
             color: var(--markup-pre-fg);
             font-family: var(--font-mono);
             white-space: nowrap;

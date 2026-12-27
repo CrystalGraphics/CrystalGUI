@@ -57,9 +57,15 @@ public final class TimelineShorthands {
                 ? 2 : 1;
         String start = String.join(" ", words.subList(0, split));
         String end = String.join(" ", words.subList(split, words.size()));
-        // A lone phase names both ends of itself
-        if (end.isEmpty()) end = phase != null && split == 1 && phase != AnimationRange.Phase.NORMAL ? start : initial;
-        return new String[] {start, end};
+        // A named start, offset or not, ends where that range does
+        if (end.isEmpty()) end = phase != null && phase != AnimationRange.Phase.NORMAL ? words.get(0) : initial;
+        return new String[] {bare(start, "0%"), bare(end, "100%")};
+    }
+
+    /** A named edge without the offset that is its own, as CSS writes it: {@code entry 0%} is {@code entry}. */
+    private static String bare(String edge, String own) {
+        int space = edge.indexOf(' ');
+        return space > 0 && !edge.startsWith("normal ") && edge.substring(space + 1).equals(own) ? edge.substring(0, space) : edge;
     }
 
     public static final Shorthand ACTIVATION_RANGE = range("timeline-trigger-activation-range",

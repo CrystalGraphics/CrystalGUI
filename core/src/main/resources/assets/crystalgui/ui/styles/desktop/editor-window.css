@@ -3,6 +3,7 @@
  *   window.dock-window              tabs dragged out of the editor
  *   window.tool-window              a tool window, floating or windowed
  *     .window-dock                  puts it back
+ *   window.preferences-window       Preferences
  *   window.app-crystalgui-editor    the Crystal Editor
  *
  * After window.css, whose rules these change.
@@ -34,6 +35,30 @@
     /* It is put back, not closed */
     .window-maximize,
     .window-close {
+        display: none;
+    }
+}
+
+.preferences-window {
+    min-width: 640px;
+    min-height: 440px;
+    /* The editor behind it is the same colour */
+    outline: 1px solid var(--border-base);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
+    background: var(--nav-bg);
+    backdrop-filter: none;
+
+    > .window-title-bar {
+        background: var(--nav-bg);
+    }
+
+    .window-title {
+        color: var(--nav-fg);
+        font-size: 14px;
+    }
+
+    .window-pin,
+    .window-minimize {
         display: none;
     }
 }

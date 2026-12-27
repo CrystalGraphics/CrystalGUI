@@ -304,7 +304,6 @@ Islands Dark's own colours.
 | `--config-list-body-bg` | `var(--surface-panel)` | base.css |
 | `--config-list-head-bg` | `var(--surface-raised)` | base.css |
 | `--config-panel-bg` | `var(--surface-panel)` | base.css |
-| `--config-popup-bg` | `var(--surface-overlay)` | base.css |
 | `--config-slider-fill` | `var(--success)` | base.css |
 | `--config-swatch-border` | `var(--border-base)` | base.css |
 | `--config-value-fg` | `var(--fg)` | base.css |
@@ -359,6 +358,15 @@ Islands Dark's own colours.
 | `--dock-insertion-bg` | `light-dark(rgb(from var(--accent) r g b / 16%), rgb(from var(--accent) r g b / 19%))` | base.css |
 | `--dock-insertion-border` | `var(--accent)` | base.css |
 | `--dock-missing-bg` | `var(--surface-raised)` | base.css |
+| `--dropdown-arrow` | `var(--fg-secondary)` | base.css |
+| `--dropdown-bg` | `var(--surface-base)` | base.css |
+| `--dropdown-border` | `var(--border-field)` | base.css |
+| `--dropdown-fg` | `var(--fg)` | base.css |
+| `--dropdown-focus-border` | `var(--accent)` | base.css |
+| `--dropdown-heading-fg` | `var(--fg-hint)` | base.css |
+| `--dropdown-hover-bg` | `var(--hover-bg)` | base.css |
+| `--dropdown-radius` | `var(--radius-small)` | base.css |
+| `--dropdown-selected-bg` | `var(--accent-soft)` | base.css |
 | `--editor-bg` | `#191A1C` | islands-dark.css |
 | `--editor-caret` | `#CED0D6` | islands-dark.css |
 | `--editor-current-line` | `#1F2024` | islands-dark.css |
@@ -624,8 +632,11 @@ Islands Dark's own colours.
 | `--motion-move-fast` | `150ms ease-out` | base.css |
 | `--motion-move-slow` | `350ms cubic-bezier(0, 0, 0, 1)` | base.css |
 | `--nav-arrow-fg` | `var(--fg-secondary)` | base.css |
-| `--nav-label-fg` | `var(--fg-secondary)` | base.css |
-| `--nav-sidebar-bg` | `var(--surface-panel)` | base.css |
+| `--nav-bg` | `var(--surface-panel)` | base.css |
+| `--nav-divider` | `var(--surface-base)` | base.css |
+| `--nav-fg` | `color-mix(in srgb, var(--fg) 93%, var(--surface-panel))` | base.css |
+| `--nav-link-fg` | `color-mix(in srgb, var(--accent-hover) 78%, var(--fg))` | base.css |
+| `--nav-selected-bg` | `var(--accent-soft)` | base.css |
 | `--notification-bg` | `var(--surface-base)` | base.css |
 | `--notification-close-fg` | `var(--fg-hint)` | base.css |
 | `--notification-close-hover-bg` | `var(--hover-bg)` | base.css |

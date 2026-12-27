@@ -41,14 +41,7 @@ public class LayoutConformanceTest {
             Map.entry("line-names-007", PARENT_HOLDS),
             Map.entry("grid_absolute_hoisted_descendant_auto_placement", PARENT_HOLDS),
             Map.entry("grid_absolute_hoisted_descendant_grid_area", PARENT_HOLDS),
-            Map.entry("grid_absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
-            Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS),
-            Map.entry("absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
-            Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite",
-                    "Taffy differs too, and leaves its own test of it out"),
-            Map.entry("independent-formatting-context", "Chrome gives a size-contained subgrid no height, despite height: 100px"),
-            Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"),
-            Map.entry("subgrid-paint-containment-change-crash", "a list of names gives the span, as the spec says; Chrome's is 1"));
+            Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS));
 
     private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
     private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");

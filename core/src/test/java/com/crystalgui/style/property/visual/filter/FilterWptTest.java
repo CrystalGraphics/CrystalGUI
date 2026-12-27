@@ -126,9 +126,11 @@ public class FilterWptTest {
     public void whatElseItReadsAndDoesNot() {
         computed("BLUR(2PX)sepia( 50% )", "blur(2px) sepia(0.5)");
         computed("drop-shadow(rgb(4, 5, 6)1px 2px)", "drop-shadow(#040506 1px 2px 0px)");
+        // Another file's filter is taken, written back, and draws nothing
+        computed("url(x.svg#f) blur(2px)", "url(x.svg#f) blur(2px)");
         for (String raw : new String[]{"", "  ", "blur", "blur (2px)", "blur(2px", "blur(2px))", "blur(2px), sepia(1)",
                 "(2px)", "blur(1e99px)", "brightness(1e99)", "brightness(0x10)", "brightness(1f)", "brightness(NaN)",
-                "hue-rotate(45 deg)", "url(x.svg#f) blur(2px)", "tint(red)", "bezel(8px)"}) {
+                "hue-rotate(45 deg)", "tint(red)", "bezel(8px)"}) {
             assertNull(raw, FilterList.parse(raw));
         }
     }

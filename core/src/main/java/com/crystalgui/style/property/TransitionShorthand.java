@@ -32,15 +32,16 @@ final class TransitionShorthand implements Shorthand {
             return false;
         }
         out.add(Shorthand.declaration(TRANSITION, value, important));
-        for (StyleProperty<?> part : longhands().subList(1, 5)) out.add(Shorthand.initial(part, important));
-        // What the entries say, so `allow-discrete` in one is `transition-behavior` of that entry
-        StringBuilder behaviors = new StringBuilder();
-        for (TransitionSpec spec : specs) {
-            if (behaviors.length() > 0) behaviors.append(", ");
-            behaviors.append(spec.allowDiscrete() ? "allow-discrete" : "normal");
-        }
-        out.add(behaviors.length() == 0 ? Shorthand.initial(TRANSITION_BEHAVIOR, important)
-                : Shorthand.declaration(TRANSITION_BEHAVIOR, behaviors.toString(), important));
+        List<List<String>> implied = TransitionSpec.implied(specs);
+        out.add(part(TRANSITION_PROPERTY, implied.get(0), important));
+        out.add(part(TRANSITION_DURATION, implied.get(1), important));
+        out.add(part(TRANSITION_TIMING_FUNCTION, implied.get(2), important));
+        out.add(part(TRANSITION_DELAY, implied.get(3), important));
+        out.add(part(TRANSITION_BEHAVIOR, implied.get(4), important));
         return true;
+    }
+
+    private static StyleRule.Declaration part(StyleProperty<List<String>> property, List<String> items, boolean important) {
+        return new StyleRule.Declaration(property, StyleValue.of(property.write(items), items), important);
     }
 }

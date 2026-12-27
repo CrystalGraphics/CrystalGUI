@@ -712,7 +712,8 @@ public final class ToolWindowManager {
         this.floats = space;
     }
 
-    private FloatSpace floats(UIDocument window, UIElement anchor) {
+    /** How this workbench opens windows of the desktop, for one {@code anchor} asks for. */
+    public FloatSpace floats(UIDocument window, UIElement anchor) {
         if (floats == null) {
             AppWindow owner = window.focus().scopeOf(anchor) instanceof WindowFrame frame ? AppWindow.of(frame) : null;
             floats = FloatSpace.onDesktop(Desktop.of(window), null, owner);

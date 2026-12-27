@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -51,5 +52,14 @@ public class CommandEnablementIsTotalTest extends UiDocumentTestBase {
         if (!broke.isEmpty()) {
             fail("enablement threw for " + broke.size() + " command(s):\n  " + String.join("\n  ", broke));
         }
+    }
+
+    /** The desktop is asked for a key before the app in its window: a command it can't run must not take the key. */
+    @Test
+    public void preferencesIsDisabledWhereThereIsNoEditor() {
+        Commands.process().resetForTesting();
+        ExplorerCommands.register();
+
+        assertFalse(Commands.process().get(ExplorerCommands.PREFERENCES).isEnabled(CommandContext.of(document)));
     }
 }

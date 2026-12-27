@@ -204,14 +204,19 @@ public final class ElementFont {
     public static float adjusted(List<String> stack, float size, FontSizeAdjust adjust) {
         if (Float.isNaN(adjust.value())) return size;
         int at = Math.max(1, Math.round(size));
+        float measure = measure(stack, at, adjust.metric());
+        return measure <= 0f ? size : size * adjust.value() / (measure / at);
+    }
+
+    /** One of {@code font-size-adjust}'s measures of {@code stack}'s first font, in pixels at {@code at}. */
+    public static float measure(List<String> stack, int at, String metric) {
         CgFontFamily plain = FontFamilyCache.resolve(stack, at);
         CgFontMetrics metrics = plain.getPrimaryFont().getMetrics();
-        float measure = switch (adjust.metric()) {
+        return switch (metric) {
             case "cap-height" -> metrics.getCapHeight();
             case "ch-width" -> CgTextLayout.of("0", plain).build().totalWidth();
             case "ic-width", "ic-height" -> CgTextLayout.of("\u6C34", plain).build().totalWidth();
             default -> metrics.getXHeight();
         };
-        return measure <= 0f ? size : size * adjust.value() / (measure / at);
     }
 }

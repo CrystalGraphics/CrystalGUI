@@ -1,5 +1,6 @@
 package com.crystalgui.style.transition;
 
+import com.crystalgui.style.CssMath;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -95,7 +96,8 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
             Double value = null;
             List<Double> at = new ArrayList<>(2);
             boolean afterPosition = false;
-            for (String word : stop.trim().split("\\s+")) {
+            for (String written : CssParsingUtil.splitTopLevelSpaces(stop.trim())) {
+                String word = written.indexOf('(') < 0 ? written : CssMath.fold(written);
                 boolean percent = word.endsWith("%");
                 double number;
                 try {

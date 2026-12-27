@@ -7,6 +7,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -59,6 +60,55 @@ public class CssDefaultsTest {
         styled("");
         assertEquals(0f, shrink(plain), 0f);
         assertEquals(FlexDirection.COLUMN, direction(plain));
+    }
+
+    @Test
+    public void visibleBesideAScrollingAxisIsAutoOnTheWebAlone() {
+        UIElement today = add(document, "row");
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement web = add(page, "row");
+        styled(".row { overflow-x: hidden; }");
+        assertEquals(Overflow.VISIBLE, today.getStyle().computed().get(StylePropertyRegistry.OVERFLOW_Y));
+        assertEquals(Overflow.AUTO, web.getStyle().computed().get(StylePropertyRegistry.OVERFLOW_Y));
+    }
+
+    /** Chromium's keyword sizes are of 13px where the family is {@code monospace} alone, in an app on the web's values. */
+    @Test
+    public void aKeywordSizeInMonospaceAloneIsOfThirteenOnTheWeb() {
+        UIElement today = add(document, "code");
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement unsized = add(page, "code"), serif = add(unsized, "serif"), sized = add(unsized, "sized");
+        UIElement twice = add(page, "twice"), large = add(page, "large");
+        styled(".code { font-family: monospace; } .serif { font-family: serif; } .sized { font-size: 16px; }"
+                + ".twice { font-family: monospace, monospace; } .large { font: xx-large monospace; }");
+        assertEquals(16f, size(today), 0f);
+        assertEquals(13f, size(unsized), 0f);
+        assertEquals(16f, size(serif), 0f);
+        assertEquals(16f, size(sized), 0f);
+        assertEquals(16f, size(twice), 0f);
+        assertEquals(26f, size(large), 0f);
+    }
+
+    private static float size(UIElement element) {
+        return element.getStyle().getGeneralGroup().fontSize();
+    }
+
+    /** A widget's parts take the web's values in every app, but text in them starts as the app's does. */
+    @Test
+    public void anInheritedPropertyStartsAsTheAppsDoes() {
+        ScrollerView today = new ScrollerView(), web = new ScrollerView();
+        document.append(today);
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        page.append(web);
+        builtIns();
+        styled(".none { width: 1px; }");
+        UIElement part = today.shadowChildren().get(0), webPart = web.shadowChildren().get(0);
+        assertTrue(part.getStyle().webDefaults());
+        assertEquals(-1, (int) part.getStyle().computed().get(StylePropertyRegistry.COLOR));
+        assertEquals(0xFF000000, (int) webPart.getStyle().computed().get(StylePropertyRegistry.COLOR));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout.grid;
 
+import com.crystalgui.style.CssParsingUtil;
 import java.util.Locale;
 import com.crystalgui.style.property.StyleValue;
 import dev.vfyjxf.taffy.geometry.TaffyLine;
@@ -59,7 +60,7 @@ public class GridValue extends StyleValue<Grid> {
         boolean span = false;
         Integer number = null;
         String name = null;
-        String[] tokens = value.split("\\s+");
+        String[] tokens = CssParsingUtil.splitTopLevelSpaces(value).toArray(new String[0]);
         for (int i = 0; i < tokens.length; i++) {
             String token = tokens[i];
             // `span` leads or trails; it never splits a number from its name
@@ -84,8 +85,7 @@ public class GridValue extends StyleValue<Grid> {
 
     /** A custom identifier: not a keyword CSS keeps for itself. */
     private static boolean isName(String token) {
-        return token.matches("(-?[\\p{L}_]|--)[\\p{L}\\p{N}_-]*") && !token.toLowerCase(Locale.ROOT)
-                .matches("auto|span|inherit|initial|unset|revert|revert-layer|default");
+        return CssParsingUtil.isCustomIdent(token) && !token.equalsIgnoreCase("auto") && !token.equalsIgnoreCase("span");
     }
 
     // ==================== Serialization to CSS String ====================

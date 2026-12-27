@@ -1,5 +1,9 @@
 package com.crystalgui.language.java.assist;
 
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.util.Properties;
+import java.io.FileInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -130,10 +134,13 @@ public final class SourceArchives {
         final String text;
         /** True for the JDK's own {@code src.zip}. @see AttachedSources */
         final boolean platform;
+        /** @see Archive#label */
+        final String origin;
 
-        Found(String text, boolean platform) {
+        Found(String text, boolean platform, String origin) {
             this.text = text;
             this.platform = platform;
+            this.origin = origin;
         }
     }
 
@@ -146,7 +153,7 @@ public final class SourceArchives {
         for (Archive archive : archives) {
             String text = archive.read(path);
             if (text != null) {
-                found = new Found(text, archive.platform());
+                found = new Found(text, archive.platform(), archive.label());
                 break;
             }
         }
@@ -372,6 +379,37 @@ public final class SourceArchives {
     /** Maven's convention first, then the one some older publications use. */
     private static final String[] SOURCE_SUFFIXES = {"-sources.jar", "-src.jar"};
 
+    /** {@code joml-1.10.8-sources.jar} is {@code joml 1.10.8}. */
+    static String libraryLabel(String fileName) {
+        String name = fileName;
+        for (String suffix : SOURCE_SUFFIXES) {
+            if (name.endsWith(suffix)) name = name.substring(0, name.length() - suffix.length());
+        }
+        return name.replaceFirst("-(?=\\d)", " ");
+    }
+
+    /** {@code JDK 25}, from the {@code release} file beside it or its own name; {@code JDK} when neither says. */
+    static String jdkLabel(File sources) {
+        File directory = sources.getParentFile();
+        for (int up = 0; up < 2 && directory != null; up++, directory = directory.getParentFile()) {
+            File release = new File(directory, "release");
+            if (!release.isFile()) continue;
+            Properties said = new Properties();
+            try (InputStream in = new FileInputStream(release)) {
+                said.load(in);
+            } catch (IOException | RuntimeException unreadable) {
+                continue;
+            }
+            Matcher version = JDK_VERSION.matcher(said.getProperty("JAVA_VERSION", ""));
+            if (version.find()) return "JDK " + version.group(1);
+        }
+        Matcher named = JDK_VERSION.matcher(sources.getName());
+        return named.find() ? "JDK " + named.group(1) : "JDK";
+    }
+
+    /** The feature release: 25 of {@code 25.0.2}, 8 of {@code 1.8.0_402}. */
+    private static final Pattern JDK_VERSION = Pattern.compile("(?:\\b1\\.)?(\\d+)");
+
     // ── One archive ─────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -388,6 +426,9 @@ public final class SourceArchives {
 
         /** The JDK's own {@code src.zip}, which is parsed differently. @see AttachedSources */
         boolean platform();
+
+        /** What a reader would call it: {@code JDK 25}, {@code joml 1.10.8}, or the id of the mod that bundles it. */
+        String label();
 
         /** The decoded text at {@code packagePath} ({@code java/util/List.java}), or null. */
         String read(String packagePath);
@@ -431,6 +472,11 @@ public final class SourceArchives {
         }
 
         /** {@code assets/crystalgraphics/sources/} → {@code crystalgraphics}, for the diagnostic line. */
+        @Override
+        public String label() {
+            return namespace();
+        }
+
         String namespace() {
             return BundledSources.namespaceOf(prefix);
         }
@@ -488,6 +534,7 @@ public final class SourceArchives {
         private final boolean platform;
         /** Package path to the archive's own entry name; null until something asks. */
         private Map<String, String> entries;
+        private String label;
 
         ZipArchive(File file, boolean platform) {
             this.file = file;
@@ -527,6 +574,12 @@ public final class SourceArchives {
         }
 
         /** Where this archive is — the only thing that distinguishes one {@code src.zip} from another. */
+        @Override
+        public String label() {
+            if (label == null) label = platform ? jdkLabel(file) : libraryLabel(file.getName());
+            return label;
+        }
+
         String path() {
             return file.getAbsolutePath();
         }

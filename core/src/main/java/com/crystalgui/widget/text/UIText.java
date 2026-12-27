@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.ui.box.InlineText;
 import com.crystalgui.ui.dom.UIDocument;
@@ -9,6 +10,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
@@ -235,7 +237,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgTextFlow shapedFlow;
     private int shapedMaxLines;
     private TabSize shapedTab;
-    private float shapedThickness, shapedUnderlineOffset;
+    private float shapedThickness, shapedUnderlineOffset, shapedInsets;
     private CgDecorationStyle shapedDecorationStyle;
     private CgFontPalette shapedPalette;
 
@@ -378,7 +380,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         content();      // brings `lead` and `trail` up to date
         if (unsized()) return "";
         String piece = lead + ownContent(true) + trail;
-        return afterSpace && piece.startsWith(" ") ? piece.substring(1) : piece;
+        String mode = computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
+        // Today's values start at preserve and have always dropped it, so only an app on the web's keeps it
+        boolean kept = getStyle().webDefaultsInside() && (mode.equals("preserve") || mode.equals("break-spaces"));
+        return afterSpace && !kept && piece.startsWith(" ") ? piece.substring(1) : piece;
     }
 
     @Override
@@ -486,11 +491,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /**
-     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values. 0
+     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values,
+     * unless {@code pixel-snap} is {@code none}. 0
      * elsewhere, a widget's own label in another app included.
      */
     private float wholePixels() {
-        if (!getStyle().webDefaultsInside()) return 0f;
+        if (!getStyle().wholePixels()) return 0f;
         Box box = box();
         return box == null ? 1f : box.zoom();
     }
@@ -890,6 +896,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
                 || decorationStyle() != shapedDecorationStyle
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
+                || Float.compare(insets(), shapedInsets) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             emphasisMark = null;
@@ -917,6 +924,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedThickness = ownDecorationThickness();
             shapedDecorationStyle = decorationStyle();
             shapedUnderlineOffset = ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
+            shapedInsets = insets();
         }
         return paragraph;
     }
@@ -1063,8 +1071,28 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgDecorationRules decorationRules() {
         if (ownDecorations().isEmpty()) return CgDecorationRules.DEFAULT;
         DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        float basis = decoratingWidth();
         return new CgDecorationRules(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_SKIP_INK),
-                inset.start(), inset.end());
+                inset.start().resolve(basis), inset.end().resolve(basis));
+    }
+
+    /** The width an inset's percentage is of: the decorating box's, as last laid out. */
+    private float decoratingWidth() {
+        for (UIElement at = this; at != null; at = decoratedBy(at)) {
+            if (at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
+            Box box = at.box();
+            if (box != null) return box.contentBoxWidth();
+            break;
+        }
+        return box() == null ? 0f : box().contentBoxWidth();
+    }
+
+    /** Both insets in pixels, which a percentage moves when the box's width does. */
+    private float insets() {
+        if (ownDecorations().isEmpty()) return 0f;
+        DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        float basis = decoratingWidth();
+        return inset.start().resolve(basis) * 31f + inset.end().resolve(basis);
     }
 
     /** Whether any line here is a spelling or grammar mark, which is wavy and in its own colour. */
@@ -1219,7 +1247,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float times = general.lineHeight();
         if (!LineHeightValue.isNormal(times)) return LineHeightValue.pixels(times, general.fontSize());
         // Emphasis marks are half the text's size, and a normal line makes room for them
-        if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) return 0f;
+        if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) {
+            if (!getStyle().wholePixels()) return 0f;
+            // A browser's normal line: ascent, descent and gap each in whole pixels, as Chromium's SimpleFontData
+            CgFontMetrics metrics = resolveFamily().getLayoutMetrics();
+            return Math.round(metrics.getAscender()) + Math.round(metrics.getDescender()) + Math.round(metrics.getLineGap());
+        }
         return resolveFamily().getLayoutMetrics().getLineHeight() + general.fontSize() / 2f;
     }
 
@@ -1981,8 +2014,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (style == null || width <= 0f) return;
         int background = style.backgroundColor();
         if ((background >>> 24) == 0) return;
-        ctx.canvas().fill(x, y, width, height, background);
+        CgCornerRadii corners = style.cornerRadii(width, height);
+        if (corners == null) {
+            ctx.canvas().fill(x, y, width, height, background);
+            return;
+        }
+        if (roundedBands == null) roundedBands = new CgUiImagePainter();
+        roundedBands.fill(ctx, background, x, y, width, height).radii(corners).draw();
     }
+
+    /** For a band with a border-radius; most text never has one. */
+    @Nullable
+    private CgUiImagePainter roundedBands;
 
     // ── Ellipsis ─────────────────────────────────────────────────────────────
 

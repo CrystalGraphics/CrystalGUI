@@ -46,7 +46,8 @@ public class CssMathValuesTest extends UiDocumentTestBase {
                 + " width: calc(2 * 3ch); font-size: 10px; height: round(up, 11px, 5px); }");
         assertEquals(0.5f, inner.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
         assertEquals(3f, inner.computedStyle().get(StylePropertyRegistry.LETTER_SPACING), 0.001f);
-        assertEquals(30f, inner.box().width(), 0.5f);
+        // `ch` in math is the font's own, 0.6em in the UI face, as outside it
+        assertEquals(36f, inner.box().width(), 0.5f);
         assertEquals(15f, inner.box().height(), 0.5f);
     }
 
@@ -56,6 +57,8 @@ public class CssMathValuesTest extends UiDocumentTestBase {
         assertEquals("200ms", CssMath.fold("calc(0.1s * 2)"));
         assertEquals("1", CssMath.fold("sin(90deg)"));
         assertEquals("7", CssMath.fold("sqrt(pow(7, 2))"));
+        assertEquals("1", CssMath.fold("progress(150px, 0px, 100px)"));
+        assertEquals("1.5", CssMath.fold("progress(no-clamp 150px, 0px, 100px)"));
         assertEquals("calc(100% - 2px)", CssMath.fold("calc(100% - 2px)"));
         assertEquals("calc(1px + 1s)", CssMath.fold("calc(1px + 1s)"));
         assertEquals("url(max(1,2).png) \"calc(1)\"", CssMath.fold("url(max(1,2).png) \"calc(1)\""));

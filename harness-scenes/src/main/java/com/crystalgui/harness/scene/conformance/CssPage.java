@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene.conformance;
 
+import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImages;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 import javax.annotation.Nullable;
 
@@ -18,6 +22,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -66,7 +71,11 @@ final class CssPage implements Page {
             :where(small) { font-size: smaller; }
             :where(big) { font-size: larger; }
             :where(.wpt-text) { display: inline; }
+            :where(img, embed, object, input) { display: inline; object-fit: fill; }
             :where(br[data-wpt-line]) { height: 1lh; }
+            /* Inside an inline element a br is a preserved newline: a block there breaks nothing */
+            :where(span, a, b, i, em, strong, code, font, u, s, small, big, label, mark) > br:not([data-wpt-line]) { display: inline; }
+            :where(span, a, b, i, em, strong, code, font, u, s, small, big, label, mark) > br:not([data-wpt-line])::before { content: "\\A"; white-space: pre; }
             :where(ruby) { display: ruby; }
             :where(rt) { display: ruby-text; font-size: 50%; line-height: normal; }
             :where(rp) { display: none; }
@@ -85,7 +94,7 @@ final class CssPage implements Page {
 
     private static final String STAGE = """
             .wpt-stage { width: 800px; height: 600px; background-color: #FFFFFF; overflow: hidden; display: block;
-                         pointer-events: none; }
+                         pointer-events: none; isolation: isolate; }
             .wpt-bits { position: fixed !important; left: 640px !important; top: 596px !important; flex-direction: row !important; height: 4px !important; z-index: 2147483647 !important; display: flex !important; }
             .wpt-bit { width: 9px !important; height: 4px !important; display: block !important; }
             .wpt-on { background-color: #000000 !important; }
@@ -117,6 +126,22 @@ final class CssPage implements Page {
         }
     }
 
+    /** An element showing a picture file, named as its tag. */
+    private static final class Img extends UIImage {
+        final Map<String, String> attributes = new HashMap<>();
+
+        Img(String tag) {
+            super(Name.of(tag.toLowerCase(Locale.ROOT)));
+        }
+
+        @Override
+        @Nullable
+        public String attributeText(String name) {
+            String written = attributes.get(name);
+            return written != null ? written : super.attributeText(name);
+        }
+    }
+
     private final int index;
     private final Path tree;
     private StyleEngine styles;
@@ -125,6 +150,13 @@ final class CssPage implements Page {
     private Tag html;
     @Nullable
     private StyleSheet testSheet, canvasSheet;
+
+    /** What attributes say of an element's style, under every rule of the page. */
+    private final StringBuilder hints = new StringBuilder();
+    private final List<CgImage> pictures = new ArrayList<>();
+    private boolean loaded;
+    @Nullable
+    private StyleSheet hintSheet;
 
     CssPage(int index, Path tree) {
         this.index = index;
@@ -139,6 +171,19 @@ final class CssPage implements Page {
     @Override
     public Comparison comparison() {
         return Comparison.CSS;
+    }
+
+    /** A picture decodes on a worker, and is laid out the frame after it lands. */
+    @Override
+    public boolean ready() {
+        boolean was = loaded;
+        loaded = pictures.stream().allMatch(image -> image.ready() || image.error() != null);
+        return pictures.isEmpty() || was && loaded;
+    }
+
+    @Override
+    public long patienceNanos() {
+        return pictures.isEmpty() ? Page.super.patienceNanos() : 60_000_000_000L;
     }
 
     @Override
@@ -157,34 +202,46 @@ final class CssPage implements Page {
         top.append(bits);
         Pages.fill(document, top);
         List<UIElement> open = new ArrayList<>();
-        Tag last = null;
-        for (String line : Files.readAllLines(tree, StandardCharsets.UTF_8)) {
+        UIElement last = null;
+        Map<String, String> attributes = null;
+        String tag = null;
+        List<String> lines = Files.readAllLines(tree, StandardCharsets.UTF_8);
+        for (int at = 0; at < lines.size(); at++) {
+            String line = lines.get(at);
             String[] part = line.split("\t", -1);
             switch (part[0]) {
-                case "S" -> {
-                    testSheet = StyleSheet.parse(text(part[1]), "a wpt test " + index);
-                    styles.addStylesheet(testSheet);
-                }
+                case "S" -> testSheet = StyleSheet.parse(text(part[1]), "a wpt test " + index);
                 case "A" -> {
                     String value = text(part[2]);
                     if (last == null) break;
-                    last.attributes.put(part[1], value);
+                    attributes.put(part[1], value);
                     if (part[1].equals("id")) last.setId(value);
                     if (part[1].equals("class")) {
                         for (String each : value.trim().split("\\s+")) if (!each.isEmpty()) last.addClass(each);
                     }
+                    if (last instanceof Img img) picture(img, tag, part[1], value);
                 }
                 case "E", "T" -> {
                     int depth = Integer.parseInt(part[1]);
                     while (open.size() > depth) open.remove(open.size() - 1);
                     UIElement parent = open.isEmpty() ? stage : open.get(open.size() - 1);
                     if (part[0].equals("T")) {
-                        parent.append(new UIText(text(part[2])).addClass("wpt").addClass("wpt-text"));
+                        if (!(parent instanceof Img)) parent.append(new UIText(text(part[2])).addClass("wpt").addClass("wpt-text"));
                     } else {
-                        last = new Tag(part[2]);
+                        tag = part[2];
+                        if (tag.equals("img") || showsPicture(lines, at)) {
+                            Img img = new Img(tag);
+                            attributes = img.attributes;
+                            last = img;
+                        } else {
+                            Tag made = new Tag(tag);
+                            if (html == null) html = made;
+                            attributes = made.attributes;
+                            last = made;
+                        }
                         last.addClass("wpt");
-                        if (html == null) html = last;
-                        parent.append(last);
+                        // What a picture's element holds is what shows without it
+                        if (open.isEmpty() || !(parent instanceof Img)) parent.append(last);
                         open.add(last);
                     }
                 }
@@ -192,7 +249,47 @@ final class CssPage implements Page {
                 }
             }
         }
+        // Under the test's rules, so that one of the same weight beats an attribute
+        if (!hints.isEmpty()) {
+            hintSheet = StyleSheet.parse(hints.toString(), "a wpt test's attributes " + index);
+            styles.addStylesheet(hintSheet);
+        }
+        if (testSheet != null) styles.addStylesheet(testSheet);
     }
+
+    /** Whether the element the line at {@code at} opens names a picture among its attributes. */
+    private static boolean showsPicture(List<String> lines, int at) {
+        for (int i = at + 1; i < lines.size() && lines.get(i).startsWith("A\t"); i++) {
+            if (lines.get(i).startsWith("A\tdata-wpt-src\t")) return true;
+        }
+        return false;
+    }
+
+    private void picture(Img img, String tag, String name, String value) {
+        if (name.equals("data-wpt-src")) {
+            img.src().set(value);
+            if (!value.endsWith(".svg") && !value.startsWith("data:image/svg")) pictures.add(CgImages.of(value));
+        } else if (name.equals("width") || name.equals("height")) {
+            hint(img, name, length(value));
+        }
+    }
+
+    /** A dimension attribute as CSS writes it: a number is pixels, and what follows one that isn't a percent is junk. */
+    @Nullable
+    private static String length(String value) {
+        Matcher read = LENGTH.matcher(value);
+        return read.lookingAt() ? read.group(1) + (read.group(2) != null ? "%" : "px") : null;
+    }
+
+    private static final Pattern LENGTH = Pattern.compile("\\s*(\\d+(?:\\.\\d+)?)(%)?");
+
+    private void hint(Img element, String property, @Nullable String value) {
+        if (value == null) return;
+        String number = element.attributes.computeIfAbsent("data-wpt-hint", k -> Integer.toString(++hinted));
+        hints.append(":where([data-wpt-hint=\"").append(number).append("\"]) { ").append(property).append(": ").append(value).append("; }\n");
+    }
+
+    private int hinted;
 
     @Override
     public void settle(int age) {
@@ -202,6 +299,7 @@ final class CssPage implements Page {
     @Override
     public void dispose() {
         if (testSheet != null) styles.removeStylesheet(testSheet);
+        if (hintSheet != null) styles.removeStylesheet(hintSheet);
         if (canvasSheet != null) styles.removeStylesheet(canvasSheet);
     }
 

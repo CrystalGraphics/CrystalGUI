@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.svg;
 
+import com.crystalgui.style.property.FontRelativeValue;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import java.util.Locale;
@@ -42,7 +44,7 @@ public final class SvgProperties {
     }
 
     public enum AlignmentBaseline {
-        BASELINE, TEXT_BOTTOM, ALPHABETIC, IDEOGRAPHIC, MIDDLE, CENTRAL, MATHEMATICAL, TEXT_TOP, BOTTOM, CENTER, TOP
+        BASELINE, TEXT_BOTTOM, HANGING, ALPHABETIC, IDEOGRAPHIC, MIDDLE, CENTRAL, MATHEMATICAL, TEXT_TOP, BOTTOM, CENTER, TOP
     }
 
     public enum MaskType { LUMINANCE, ALPHA }
@@ -109,8 +111,12 @@ public final class SvgProperties {
                     .refusing(raw -> raw.trim().toLowerCase(Locale.ROOT).matches("bottom|center|top"));
     /** {@code baseline-shift}: a length, {@code sub}, {@code super}, {@code top}, {@code center} or {@code bottom}. */
     public static final StyleProperty<String> BASELINE_SHIFT = StylePropertyRegistry.create("baseline-shift", String.class,
-            "0", raw -> {
+            "0px", raw -> {
                 String text = raw.trim().toLowerCase(Locale.ROOT);
+                if (FontRelative.mentionsEm(text)
+                        && LengthPercent.parse(FontRelative.inPixels(text, FontRelative.REFERENCE_FONT_SIZE)) != null) {
+                    return new FontRelativeValue<>(text, pixels -> pixels);
+                }
                 boolean ok = text.matches("sub|super|top|center|bottom") || LengthPercent.parse(text) != null;
                 return StyleValue.of(raw, ok ? text : null);
             }).setAllowTransition(true).setInterpolator(SvgProperties::blendShift);

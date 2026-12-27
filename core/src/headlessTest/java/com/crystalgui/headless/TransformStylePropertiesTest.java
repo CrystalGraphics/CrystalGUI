@@ -134,12 +134,12 @@ public class TransformStylePropertiesTest {
     public void lengthPercentValuedPropertiesRoundTrip() {
         UIElement element = new UIElement();
         element.getStyle().getGeneralGroup()
-                .textOffsetY(LengthPercent.px(1.5f))
-                .outlineWidth(LengthPercent.percent(0.1f));
+                .textOffsetY(LengthPercent.percent(0.1f))
+                .outlineWidth(LengthPercent.px(1.5f));
 
         var style = roundTrip(element, CgJsonOps.INSTANCE).getStyle().getGeneralGroup();
-        assertEquals(LengthPercent.px(1.5f), style.textOffsetY());
-        assertEquals(LengthPercent.percent(0.1f), style.outlineWidth());
+        assertEquals(LengthPercent.percent(0.1f), style.textOffsetY());
+        assertEquals(LengthPercent.px(1.5f), style.outlineWidth());
     }
 
     private static <T> UIElement roundTrip(UIElement source, CgDynamicOps<T> ops) {

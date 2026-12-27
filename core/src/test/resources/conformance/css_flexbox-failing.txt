@@ -70,26 +70,6 @@ css/css-flexbox/alignment/flex-align-baseline-006.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-007.html
   every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-flex-002.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-flex-004.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-grid-002.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-grid-003.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-line-clamp-002.tentative.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-line-clamp-003.tentative.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-multicol-002.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-multicol-003.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-overflow-002.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-overflow-003.html
-  every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-table-001.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-table-002.html
@@ -111,8 +91,6 @@ css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html
 css/css-flexbox/auto-height-column-with-border-and-padding.html
   every element is where Chrome puts it
 css/css-flexbox/balance/balance-line-break-crash.html
-  every element is where Chrome puts it
-css/css-flexbox/baseline-synthesis-001.html
   every element is where Chrome puts it
 css/css-flexbox/baseline-synthesis-003.html
   every element is where Chrome puts it
@@ -289,8 +267,6 @@ css/css-flexbox/flexbox_rowspan-overflow.html
 css/css-flexbox/flexbox_rowspan.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_stf-fixpos.html
-  every element is where Chrome puts it
-css/css-flexbox/gap-010-ltr.html
   every element is where Chrome puts it
 css/css-flexbox/height-percentage-with-dynamic-container-size.html
   every element is where Chrome puts it

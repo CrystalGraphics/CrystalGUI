@@ -5,6 +5,7 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.ui.dom.*;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.PseudoClasses;
@@ -129,7 +130,14 @@ public class Popover extends UIElement {
      */
     public Popover fitsRoom(boolean fits) {
         this.fitsRoom = fits;
+        if (!fits) dropRoom();
         return this;
+    }
+
+    /** Takes back the maximum that fitting wrote. */
+    private void dropRoom() {
+        getStyle().removeCandidates(LayoutProperties.MAX_HEIGHT, slot -> slot.origin() == StyleOrigin.INLINE);
+        getStyle().removeCandidates(LayoutProperties.MAX_WIDTH, slot -> slot.origin() == StyleOrigin.INLINE);
     }
 
     /** Whether placement writes this popover's width as its anchor's. @see #matchesAnchorWidth */
@@ -219,6 +227,8 @@ public class Popover extends UIElement {
     @Nullable
     private UIElement anchor;
     private float pointX, pointY;
+    /** @see #clears */
+    private float pointClears;
     private boolean anchoredToPoint;
     /** Asked for the point at each placement; null for a fixed one. */
     @Nullable
@@ -391,6 +401,7 @@ public class Popover extends UIElement {
     public Popover showAt(float rootX, float rootY, @Nullable UIElement invoker) {
         this.pointX = rootX;
         this.pointY = rootY;
+        this.pointClears = 0f;
         this.pointSource = null;
         this.pointZoom = 0f;
         this.anchoredToPoint = true;
@@ -821,6 +832,8 @@ public class Popover extends UIElement {
      */
     public Popover moveTo(float rootLeft, float rootTop) {
         freelyPositioned = true;
+        // Off its anchor, there is no side for it to fit
+        if (fitsRoom) dropRoom();
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.left(rootLeft).top(rootTop));
         return this;
     }
@@ -855,6 +868,19 @@ public class Popover extends UIElement {
     public void applyResizeOrigin(float left, float top) {
         moveTo(left, top);
     }
+    /**
+     * What it was opened at is under a line of text this tall: opening upwards, it ends above the line and not over it.
+     *
+     * <pre>{@code
+     * popover.showAt(x, y + lineHeight, null).clears(lineHeight);   // after showAt, which forgets it
+     * }</pre>
+     */
+    public Popover clears(float lineHeight) {
+        this.pointClears = lineHeight;
+        reposition();
+        return this;
+    }
+
     /** Re-runs placement against the current anchor. */
     public void reposition() {
         if (!open) return;
@@ -873,7 +899,9 @@ public class Popover extends UIElement {
                 pointZoom = zoom;
             }
             float kept = pointZoom / zoom;
-            AnchoredPlacement.placeAtPoint(this, pointX * kept, pointY * kept, preferredSide, offset, fitsRoom);
+            float clears = pointClears * kept;
+            AnchoredPlacement.placeInRect(this, new AnchoredPlacement.Rect(pointX * kept, pointY * kept - clears, 0f, clears),
+                    preferredSide, offset, AnchoredPlacement.CrossAlign.START, fitsRoom);
         } else if (anchor != null) {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null

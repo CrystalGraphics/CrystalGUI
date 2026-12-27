@@ -161,6 +161,16 @@ theme {
     --panel-bg: var(--surface-panel);
 
     /* Menus */
+    --dropdown-arrow: var(--fg-secondary);
+    --dropdown-bg: var(--surface-base);
+    --dropdown-border: var(--border-field);
+    --dropdown-fg: var(--fg);
+    --dropdown-focus-border: var(--accent);
+    --dropdown-heading-fg: var(--fg-hint);
+    --dropdown-hover-bg: var(--hover-bg);
+    --dropdown-radius: var(--radius-small);
+    --dropdown-selected-bg: var(--accent-soft);
+
     --menu-accelerator: var(--fg-hint);
     --menu-arrow: var(--fg-secondary);
     --menu-bg: var(--surface-base);
@@ -289,7 +299,6 @@ theme {
     --config-list-body-bg: var(--surface-panel);
     --config-list-head-bg: var(--surface-raised);
     --config-panel-bg: var(--surface-panel);
-    --config-popup-bg: var(--surface-overlay);
     --config-slider-fill: var(--success);
     --config-swatch-border: var(--border-base);
     --config-value-fg: var(--fg);
@@ -542,9 +551,12 @@ theme {
     --hidden-veil-recessed: rgb(from var(--surface-recessed) r g b / 60%);
 
     /* The sidebar of a settings page */
+    --nav-bg: var(--surface-panel);
+    --nav-fg: color-mix(in srgb, var(--fg) 93%, var(--surface-panel));
     --nav-arrow-fg: var(--fg-secondary);
-    --nav-label-fg: var(--fg-secondary);
-    --nav-sidebar-bg: var(--surface-panel);
+    --nav-divider: var(--surface-base);
+    --nav-selected-bg: var(--accent-soft);
+    --nav-link-fg: color-mix(in srgb, var(--accent-hover) 78%, var(--fg));
 
     /* The command palette and prompts */
     --palette-bg: var(--surface-panel);

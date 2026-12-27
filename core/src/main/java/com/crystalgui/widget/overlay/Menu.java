@@ -159,7 +159,8 @@ public class Menu extends Popover {
         ScrollerView scroller = new ScrollerView();
         scroller.set(Attribute.PART, SCROLLER_PART);
         scroller.append(this.items);
-        shadow().append(scroller);
+        // Not shadow(), whose own slot comes first and would take the rows out of the scroller
+        attachShadow().append(scroller);
 
         // CLICK_NOT_TABBABLE, not FOCUSABLE: this is a real focus target now (see onOpened below), but
         // a menu is still "one tab stop" per MenuItem's own doc — Tab has nothing to do inside an open

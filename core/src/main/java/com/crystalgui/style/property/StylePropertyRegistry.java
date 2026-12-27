@@ -253,7 +253,9 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<FilterList> FILTER = create(new FilterProperty("filter"));
 
-    public static final StyleProperty<CgUiImage> OVERLAY = image("overlay");
+    public static final StyleProperty<CgUiImage> OVERLAY = image("overlay")
+            // CSS's own `overlay: auto`, which a browser ignores from an author
+            .parsing(read -> raw -> raw.trim().equalsIgnoreCase("auto") ? StyleValue.of(raw, CgUiImage.NONE) : read.parse(raw));
     // Geometry longhands for the `overlay` layer, mirroring CSS background-origin / object-fit /
     // object-position. Defaults reproduce the engine's pre-existing behaviour exactly (stretch to
     // the full border box), so adding them changes nothing until a stylesheet opts in. Deliberately
@@ -316,7 +318,8 @@ public class StylePropertyRegistry {
      * last. {@code text}, as the first value on a text element, draws the whole background through its letters.
      */
     public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_CLIP = create(
-            keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX))
+            LayerList.property("background-clip", BoxOrigin.BORDER_BOX, StylePropertyRegistry::clip,
+                    StylePropertyRegistry::keyword))
             .elideReset();
     /** CSS {@code background-attachment}. @see BackgroundAttachment */
     public static final StyleProperty<LayerList<BackgroundAttachment>> BACKGROUND_ATTACHMENT = create(
@@ -334,7 +337,8 @@ public class StylePropertyRegistry {
             .setInterpolator(CssNumbers::blendZoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
-    public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);
+    public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true)
+            .webInitial(0xFF000000);
     // Matches real CSS: font-size/font-family both inherit by default. Default font-family points
     // at the same default font CgUiPaintContext already loads, so an element with no font-family
     // anywhere in its ancestor chain still resolves to something that works.
@@ -861,8 +865,10 @@ public class StylePropertyRegistry {
         boolean quoted = text.length() > 2 && (text.startsWith("\"") && text.endsWith("\"")
                 || text.startsWith("'") && text.endsWith("'"));
         if (!quoted) return null;
+        // Trailing spaces pad a tag to four at most, and compute away
         String tag = text.substring(1, text.length() - 1);
-        return tag.matches("[\\x20-\\x7e]{1,4}") && !tag.isBlank() ? tag : null;
+        if (!tag.matches("[\\x20-\\x7e]{1,4}") || tag.isBlank()) return null;
+        return tag.stripTrailing();
     }
 
     private static StyleProperty<FontFeatures> features(String name, FontFeatures initial,
@@ -1253,7 +1259,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<TextWrapStyle> TEXT_WRAP_STYLE =
             create("text-wrap-style", TextWrapStyle.class, TextWrapStyle.AUTO).setInheritable(true);
     public static final StyleProperty<ContainerType> CONTAINER_TYPE =
-            create("container-type", ContainerType.class, ContainerType.NORMAL);
+            create("container-type", ContainerType.class, ContainerType.NORMAL,
+                    raw -> StyleValue.of(raw, ContainerType.parse(raw))).setWriter(ContainerType::css);
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
             create("container-name", String.class, "none", raw -> StyleValue.of(raw, containerNames(raw.trim())))
@@ -1306,7 +1313,8 @@ public class StylePropertyRegistry {
 
     /** The inline level {@code display} names; written through it. */
     public static final StyleProperty<InlineDisplay> INLINE_DISPLAY =
-            create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display");
+            create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display")
+                    .webKeywordInitial(InlineDisplay.INLINE);
     public static final StyleProperty<BorderCollapse> BORDER_COLLAPSE =
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
@@ -1501,15 +1509,21 @@ public class StylePropertyRegistry {
         return create(name, List.of(initial), raw -> new AnimationList(raw, item)).setWriter(AnimationList::write);
     }
 
+    /** A range's edges, which are keywords and lengths: read in any case, kept in lower. */
+    private static StyleProperty<List<String>> rangeEdges(String name, String initial, Predicate<String> item) {
+        return create(name, List.of(initial), raw -> new AnimationList(raw.toLowerCase(Locale.ROOT), item))
+                .setWriter(AnimationList::write);
+    }
+
     public static final StyleProperty<List<String>> ANIMATION_COMPOSITION =
             animation("animation-composition", "replace", AnimationGrammar.COMPOSITION);
     // ── Scroll-driven animations. @see com.crystalgui.style.animation.AnimationTimeline ──
     public static final StyleProperty<List<String>> ANIMATION_TIMELINE =
             animation("animation-timeline", "auto", AnimationGrammar.TIMELINE);
     public static final StyleProperty<List<String>> ANIMATION_RANGE_START =
-            animation("animation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("animation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> ANIMATION_RANGE_END =
-            animation("animation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("animation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> SCROLL_TIMELINE_NAME =
             animation("scroll-timeline-name", "none", AnimationGrammar.TIMELINE_NAME);
     public static final StyleProperty<List<String>> SCROLL_TIMELINE_AXIS =
@@ -1571,13 +1585,13 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<String>> TIMELINE_TRIGGER_SOURCE =
             animation("timeline-trigger-source", "auto", AnimationGrammar.TIMELINE);
     public static final StyleProperty<List<String>> ACTIVATION_RANGE_START =
-            animation("timeline-trigger-activation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("timeline-trigger-activation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> ACTIVATION_RANGE_END =
-            animation("timeline-trigger-activation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("timeline-trigger-activation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> ACTIVE_RANGE_START =
-            animation("timeline-trigger-active-range-start", "auto", AnimationGrammar.ACTIVE_EDGE);
+            rangeEdges("timeline-trigger-active-range-start", "auto", AnimationGrammar.ACTIVE_EDGE);
     public static final StyleProperty<List<String>> ACTIVE_RANGE_END =
-            animation("timeline-trigger-active-range-end", "auto", AnimationGrammar.ACTIVE_EDGE);
+            rangeEdges("timeline-trigger-active-range-end", "auto", AnimationGrammar.ACTIVE_EDGE);
     public static final StyleProperty<List<String>> TRIGGER_SCOPE = create(dashedNames("trigger-scope", true));
     /** CSS {@code timeline-scope}: names declared anywhere below this element, seen by all of it. */
     public static final StyleProperty<List<String>> TIMELINE_SCOPE = create(dashedNames("timeline-scope", true));
@@ -1842,11 +1856,20 @@ public class StylePropertyRegistry {
         return LayerList.property(name, initial, EnumValue.of(type), StylePropertyRegistry::keyword);
     }
 
+    /** As any box keyword, and {@code text} beside {@code border-area} comes to the text. */
+    private static StyleValue<BoxOrigin> clip(String raw) {
+        List<String> words = List.of(raw.trim().toLowerCase(Locale.ROOT).split("\\s+"));
+        if (words.size() == 2 && words.contains("text") && words.contains("border-area")) {
+            return StyleValue.of(raw, BoxOrigin.TEXT);
+        }
+        return StyleValue.of(raw, EnumValue.of(BoxOrigin.class).parse(raw.trim()).compute());
+    }
+
     /** A box keyword where {@code text} is not one: only {@code background-clip} takes that. */
     @Nullable
     private static BoxOrigin box(String raw) {
         BoxOrigin box = EnumValue.of(BoxOrigin.class).parse(raw.trim()).compute();
-        return box == BoxOrigin.TEXT ? null : box;
+        return box == BoxOrigin.TEXT || box == BoxOrigin.BORDER_AREA ? null : box;
     }
 
     /** A constant as CSS spells it: {@code PADDING_BOX} is {@code padding-box}. */

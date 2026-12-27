@@ -35,10 +35,9 @@ import java.util.List;
  *   <li><b>A grace before hiding</b>, because the box opens <em>below</em> the token: reaching for it
  *       leaves the token immediately, and the editor's {@code Leave} and the popup's {@code Enter} are
  *       two dispatches whose order within a frame is not something to depend on.</li>
- *   <li><b>Nothing hides on a move at all.</b> Every route to the popup crosses the next line of code,
- *       and that line has words on it — so "the pointer is over a different word now" closed the box
- *       about a third of the way down its own top border. The old box is replaced when a new lookup
- *       actually fires, which is the one moment it is genuinely wrong.</li>
+ *   <li><b>Nothing hides on the move itself.</b> The way to the popup can cross other words, so leaving the token
+ *       only starts the grace, once, and reaching the popup or coming back stops it.</li>
+ *   <li><b>A scroll closes it</b>, unless it is pinned: the word it is for has moved.</li>
  * </ul>
  */
 public final class HoverDocumentation {
@@ -72,7 +71,7 @@ public final class HoverDocumentation {
      * for it, every time; a grace makes the two orderings indistinguishable. VS Code's
      * {@code editor.hover.sticky} is the same idea with a different name.</p>
      */
-    private static final float GRACE_SECONDS = 0.25f;
+    private static final float GRACE_SECONDS = 0.125f;
 
     private boolean enabled = true;
     private int wordUnderPointer = -1;
@@ -81,6 +80,10 @@ public final class HoverDocumentation {
     private Connection rest = Connection.DISCONNECTED;
     /** Over no word with a box up: it goes once this runs out. */
     private Connection grace = Connection.DISCONNECTED;
+    /** Off the word the box is for, with the grace running. */
+    private boolean leaving;
+    private float pointedX = Float.NaN, pointedY = Float.NaN;
+    private float seenTop = Float.NaN, seenLeft = Float.NaN;
 
     /** {@code Show on Mouse Move} — IntelliJ's own name for this, and on by default as it is there. */
     public void setEnabled(boolean value) {
@@ -141,6 +144,10 @@ public final class HoverDocumentation {
      * timer should measure how long the pointer has been <em>still</em> and only a move can restart that.
      */
     public void pointerMoved() {
+        // Text sliding under a still pointer, as in a scroll, sends moves too: that isn't pointing at anything
+        if (editor.pointerX() == pointedX && editor.pointerY() == pointedY) return;
+        pointedX = editor.pointerX();
+        pointedY = editor.pointerY();
         if (suppressed()) {
             cancel();
             return;
@@ -160,22 +167,18 @@ public final class HoverDocumentation {
         if (word == wordUnderPointer) return;
         wordUnderPointer = word;
         rest.disconnect();
-        grace.disconnect();
         if (word >= 0 && word != shownFor) rest = after(DELAY_SECONDS, this::rested);
-        else if (word < 0 && shownFor >= 0) grace = after(GRACE_SECONDS, this::graceOver);
-        // NOTHING IS HIDDEN HERE, on any path. A move only ever RE-AIMS the timer.
-        //
-        // Hiding on "the pointer is over a different word now" is the obvious rule and it makes the popup
-        // unreachable, because the box opens BELOW the token: every route to it crosses the next line of
-        // code, and that line has words on it. So reaching for the popup read as "you asked about
-        // something else" and closed it about a third of the way down the top border -- which is exactly
-        // where the pointer stops being over the token's line and starts being over the line beneath.
-        //
-        // Hiding on "over no word" fails the same way through the gaps between tokens.
-        //
-        // So the box now survives the whole traversal and is replaced only when a NEW lookup actually
-        // fires -- see tickHoverDocumentation, which hides immediately before asking. The pointer
-        // crosses a line in a few frames and the delay is 400ms, so nothing fires in transit.
+        if (shownFor < 0) return;
+        if (word == shownFor) {
+            grace.disconnect();
+            leaving = false;
+        } else if (!leaving) {
+            // Once, on the way out: restarted at each word crossed, it would never run out
+            leaving = true;
+            grace = after(GRACE_SECONDS, this::graceOver);
+        }
+        // Nothing is hidden here: the box touches the token's line, and the way to it can cross other words and the
+        // gaps between them. The grace is what that takes.
     }
 
     /**
@@ -229,6 +232,16 @@ public final class HoverDocumentation {
      */
     /** Forgets what hover opened, without touching a Ctrl+Q popup. */
     /** Whether the popup has been pinned by a press — see {@code DocumentationPopup.isPinned()}. */
+    /** Where the text is scrolled to, each frame. Moving closes the box, since its word moved, unless it is pinned. */
+    public void scrolledTo(float top, float left) {
+        boolean moved = !Float.isNaN(seenTop) && (top != seenTop || left != seenLeft);
+        seenTop = top;
+        seenLeft = left;
+        if (!moved) return;
+        cancel();
+        if (!isPinned()) editor.closeQuickDocumentation();
+    }
+
     private boolean isPinned() {
         DocumentationPopup popup = editor.documentationPopup();
         return popup != null && popup.isOpen() && popup.isPinned();
@@ -236,12 +249,14 @@ public final class HoverDocumentation {
 
     public void forget() {
         shownFor = -1;
+        leaving = false;
         grace.disconnect();
     }
 
     public void hide() {
         if (shownFor < 0) return;
         shownFor = -1;
+        leaving = false;
         grace.disconnect();
         if (editor.documentationPopup() != null && editor.documentationPopup().isOpen()) editor.documentationPopup().hide();
     }
@@ -271,12 +286,14 @@ public final class HoverDocumentation {
         // so a word that resolves to nothing leaves an empty popup rather than the previous symbol's. @see Resolver
         hide();
         shownFor = word;
-        editor.langFeatures().showDocumentationAt(word);
+        leaving = false;
+        // An answer that comes after the pointer has left is for nobody
+        editor.langFeatures().showDocumentationAt(word, () -> shownFor == word);
     }
 
     /** Over no word for the grace: the box goes, unless it holds the pointer or a pin. */
     private void graceOver() {
-        if (!enabled || isPinned() || wordUnderPointer >= 0) return;
+        if (!enabled || isPinned() || !leaving) return;
         if (pointerInPopup()) {
             grace = after(GRACE_SECONDS, this::graceOver);
             return;

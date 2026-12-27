@@ -36,7 +36,7 @@ public final class CssMath {
 
     private static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?([a-z]+|%)?");
     private static final Pattern FUNCTION = Pattern.compile(
-            "(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|log|exp)\\(");
+            "(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|log|exp|progress)\\(");
 
     private enum Type { NUMBER, PX, PERCENT, EM, ANGLE, TIME, MIXED }
 
@@ -71,7 +71,9 @@ public final class CssMath {
     private record Mixed(String text, Term term) implements CalcExpression {
         @Override
         public float resolve(float basis) {
-            return (float) term.at(basis);
+            float value = (float) term.at(basis);
+            // CSS reads a NaN as 0, where there is a basis: without one the whole stays indefinite
+            return Float.isNaN(value) && !Float.isNaN(basis) ? 0f : value;
         }
 
         @Override
@@ -109,6 +111,7 @@ public final class CssMath {
         StringBuilder out = new StringBuilder();
         int copied = 0;
         Matcher found = FUNCTION.matcher(lower);
+        int mixedUntil = 0;
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
             if (c == '"' || c == '\'') {
@@ -129,7 +132,8 @@ public final class CssMath {
             if (!found.region(i, value.length()).lookingAt()) continue;
             int end = closing(value, i);
             if (end < 0) break;
-            String written = literal(lower.substring(i, end + 1));
+            String written = literal(lower.substring(i, end + 1), i < mixedUntil);
+            if (written == null) mixedUntil = Math.max(mixedUntil, end);
             if (written != null) {
                 out.append(value, copied, i).append(written);
                 copied = end + 1;
@@ -158,11 +162,12 @@ public final class CssMath {
     }
 
     @Nullable
-    private static String literal(String function) {
+    private static String literal(String function, boolean insideMix) {
         Term term = whole(function);
         if (term == null || term.type == Type.MIXED) return null;
         // A colour channel reads its own, where an infinite hue is 0
-        if (term.type == Type.NUMBER && !Double.isFinite(term.value)) return null;
+        // Nor inside a sum only layout can add, where infinity less infinity is not the two largest lengths apart
+        if ((term.type == Type.NUMBER || insideMix) && Double.isInfinite(term.value)) return null;
         // As CSS computes it at the top of an expression: NaN is 0, and infinity is as far as a browser goes
         float value = Double.isNaN(term.value) ? 0f : (float) Math.max(-HUGE, Math.min(HUGE, term.value));
         String number = value == Math.rint(value) && Math.abs(value) < 1e9f ? String.valueOf((long) value)
@@ -290,8 +295,12 @@ public final class CssMath {
                 else return null;
             } else if (take("/")) {
                 Term right = factor();
-                if (right == null || right.type != Type.NUMBER || right.value == 0d) return null;
-                left = scaled(left, 1d / right.value);
+                if (right == null) return null;
+                if (right.type == Type.NUMBER) left = scaled(left, 1d / right.value);
+                // One length, angle or time over another of its kind is a number: `calc(1em / 1px)`
+                else if (right.type == left.type && left.type != Type.PERCENT && left.type != Type.MIXED) {
+                    left = new Term(Type.NUMBER, left.value / right.value);
+                } else return null;
             } else {
                 // what follows may be a `+`, which needs the space before it
                 at = before;
@@ -410,6 +419,12 @@ public final class CssMath {
             }
         }
         if (name.equals("clamp")) return clamp();
+        // `progress(no-clamp 150px, 0px, 100px)` is 1.5; without the word, 1
+        boolean unclamped = false;
+        if (name.equals("progress")) {
+            blank();
+            unclamped = take("no-clamp");
+        }
         List<Term> args = arguments();
         if (args == null) return null;
         int count = args.size();
@@ -461,6 +476,11 @@ public final class CssMath {
         Term a = terms[0];
         double radians = a.type == Type.ANGLE ? Math.toRadians(a.value) : a.value;
         return switch (name) {
+            case "progress" -> {
+                if (count != 3) yield null;
+                double progress = terms[2].value == terms[1].value ? 0 : (a.value - terms[1].value) / (terms[2].value - terms[1].value);
+                yield new Term(Type.NUMBER, unclamped ? progress : Math.max(0, Math.min(1, progress)));
+            }
             case "sign" -> count != 1 ? null : new Term(Type.NUMBER, Math.signum(a.value));
             case "sin" -> trig(a, count, Math.sin(radians));
             case "cos" -> trig(a, count, Math.cos(radians));

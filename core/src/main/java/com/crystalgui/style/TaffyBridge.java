@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import org.jetbrains.annotations.Nullable;
+import dev.vfyjxf.taffy.style.CalcExpression;
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.layout.grid.GridAuto;
@@ -228,43 +229,73 @@ public class TaffyBridge {
     }
 
     public void setAlignItems(AlignItems alignItems) {
-        if (style.alignItems != alignItems) {
-            style.alignItems = alignItems;
+        if (swapGrid) justifyItemsTo(alignItems);
+        else alignItemsTo(alignItems);
+    }
+
+    private void justifyItemsTo(AlignItems value) {
+        if (style.justifyItems != value) {
+            style.justifyItems = value;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    private void alignItemsTo(AlignItems value) {
+        if (style.alignItems != value) {
+            style.alignItems = value;
             styleList.markTaffyStyleDirty();
         }
     }
 
     public void setJustifyContent(AlignContent justifyContent) {
-        if (style.justifyContent != justifyContent) {
-            style.justifyContent = justifyContent;
-            styleList.markTaffyStyleDirty();
-        }
+        if (swapGrid) alignContentTo(justifyContent);
+        else justifyContentTo(justifyContent);
     }
 
     public void setJustifySelf(AlignItems justifySelf) {
-        if (style.justifySelf != justifySelf) {
-            style.justifySelf = justifySelf;
-            styleList.markTaffyStyleDirty();
-        }
+        if (swapPlacement) alignSelfTo(justifySelf);
+        else justifySelfTo(justifySelf);
     }
 
     public void setJustifyItems(AlignItems justifyItems) {
-        if (style.justifyItems != justifyItems) {
-            style.justifyItems = justifyItems;
+        if (swapGrid) alignItemsTo(justifyItems);
+        else justifyItemsTo(justifyItems);
+    }
+
+    public void setAlignSelf(AlignItems alignSelf) {
+        if (swapPlacement) justifySelfTo(alignSelf);
+        else alignSelfTo(alignSelf);
+    }
+
+    private void justifySelfTo(AlignItems value) {
+        if (style.justifySelf != value) {
+            style.justifySelf = value;
             styleList.markTaffyStyleDirty();
         }
     }
 
-    public void setAlignSelf(AlignItems alignSelf) {
-        if (style.alignSelf != alignSelf) {
-            style.alignSelf = alignSelf;
+    private void alignSelfTo(AlignItems value) {
+        if (style.alignSelf != value) {
+            style.alignSelf = value;
             styleList.markTaffyStyleDirty();
         }
     }
 
     public void setAlignContent(AlignContent alignContent) {
-        if (style.alignContent != alignContent) {
-            style.alignContent = alignContent;
+        if (swapGrid) justifyContentTo(alignContent);
+        else alignContentTo(alignContent);
+    }
+
+    private void justifyContentTo(AlignContent value) {
+        if (style.justifyContent != value) {
+            style.justifyContent = value;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    private void alignContentTo(AlignContent value) {
+        if (style.alignContent != value) {
+            style.alignContent = value;
             styleList.markTaffyStyleDirty();
         }
     }
@@ -321,7 +352,68 @@ public class TaffyBridge {
 
     // ==================== Grid Properties ====================
 
+    /** Whether this box's rows are written as columns, and its own placement in its container the same way. */
+    private boolean swapGrid, swapPlacement;
+
+    /**
+     * For a grid whose writing mode runs across the screen's while its tracks are its container's: the grid
+     * properties set from now on land on the other axis. {@code own} is for the box's tracks, {@code placement} for
+     * its {@code grid-row} and {@code grid-column}.
+     *
+     * <pre>{@code
+     * bridge.gridAxes(true, false);    // a vertical-rl subgrid in a horizontal grid
+     * bridge.setGridAutoRows(auto);    // writes style.gridAutoColumns
+     * }</pre>
+     */
+    public void gridAxes(boolean own, boolean placement) {
+        if (swapGrid == own && swapPlacement == placement) return;
+        // What was written for the other axes is not this way's
+        TaffyStyle unset = DEFAULT_TAFFY_STYLE;
+        if (swapGrid != own) {
+            style.gridTemplateRowsWithRepeat = style.gridTemplateColumnsWithRepeat = unset.gridTemplateRowsWithRepeat;
+            style.gridTemplateRowNames = style.gridTemplateColumnNames = unset.gridTemplateRowNames;
+            style.gridTemplateRowsSubgrid = style.gridTemplateColumnsSubgrid = null;
+            style.gridAutoRows = style.gridAutoColumns = unset.gridAutoRows;
+            style.gridAutoFlow = unset.gridAutoFlow;
+        }
+        if (swapPlacement != placement) style.gridRow = style.gridColumn = unset.gridRow;
+        swapGrid = own;
+        swapPlacement = placement;
+        styleList.markTaffyStyleDirty();
+    }
+
+    public boolean swapsGrid() {
+        return swapGrid;
+    }
+
+    public void setSizeContained(boolean contained) {
+        if (style.sizeContained == contained) return;
+        style.sizeContained = contained;
+        styleList.markTaffyStyleDirty();
+    }
+
+    public void setGridRowsReversed(boolean reversed) {
+        if (style.gridRowsReversed == reversed) return;
+        style.gridRowsReversed = reversed;
+        styleList.markTaffyStyleDirty();
+    }
+
+    /** Whether its grid lines are written for a container that {@link #swapsGrid()}. */
+    public boolean swapsPlacement() {
+        return swapPlacement;
+    }
+
     public void setGridTemplateRows(GridTemplate value) {
+        if (swapGrid) templateColumns(value);
+        else templateRows(value);
+    }
+
+    public void setGridTemplateColumns(GridTemplate value) {
+        if (swapGrid) templateRows(value);
+        else templateColumns(value);
+    }
+
+    private void templateRows(GridTemplate value) {
         if (style.gridTemplateRowsWithRepeat.equals(value.components()) && style.gridTemplateRowNames.equals(value.names())
                 && Objects.equals(style.gridTemplateRowsSubgrid, value.subgrid())) return;
         style.gridTemplateRowsWithRepeat = value.components();
@@ -330,7 +422,7 @@ public class TaffyBridge {
         styleList.markTaffyStyleDirty();
     }
 
-    public void setGridTemplateColumns(GridTemplate value) {
+    private void templateColumns(GridTemplate value) {
         if (style.gridTemplateColumnsWithRepeat.equals(value.components())
                 && style.gridTemplateColumnNames.equals(value.names())
                 && Objects.equals(style.gridTemplateColumnsSubgrid, value.subgrid())) return;
@@ -357,20 +449,33 @@ public class TaffyBridge {
     }
 
     public void setGridTemplateAreas(GridTemplateAreas value) {
-        if (!Objects.equals(style.gridTemplateAreas, value.areas())) {
+        if (!Objects.equals(style.gridTemplateAreas, value.areas()) || style.gridTemplateAreaRows != value.rows()
+            || style.gridTemplateAreaColumns != value.columns()) {
             style.gridTemplateAreas = value.areas();
+            style.gridTemplateAreaRows = value.rows();
+            style.gridTemplateAreaColumns = value.columns();
             styleList.markTaffyStyleDirty();
         }
     }
 
     public void setGridAutoRows(GridAuto value) {
+        if (swapGrid) autoColumns(value);
+        else autoRows(value);
+    }
+
+    public void setGridAutoColumns(GridAuto value) {
+        if (swapGrid) autoRows(value);
+        else autoColumns(value);
+    }
+
+    private void autoRows(GridAuto value) {
         if (!Objects.equals(style.gridAutoRows, value.values())) {
             style.gridAutoRows = value.values();
             styleList.markTaffyStyleDirty();
         }
     }
 
-    public void setGridAutoColumns(GridAuto value) {
+    private void autoColumns(GridAuto value) {
         if (!Objects.equals(style.gridAutoColumns, value.values())) {
             style.gridAutoColumns = value.values();
             styleList.markTaffyStyleDirty();
@@ -378,6 +483,14 @@ public class TaffyBridge {
     }
 
     public void setGridAutoFlow(GridAutoFlow value) {
+        if (swapGrid) {
+            value = switch (value) {
+                case ROW -> GridAutoFlow.COLUMN;
+                case COLUMN -> GridAutoFlow.ROW;
+                case ROW_DENSE -> GridAutoFlow.COLUMN_DENSE;
+                case COLUMN_DENSE -> GridAutoFlow.ROW_DENSE;
+            };
+        }
         if (style.gridAutoFlow != value) {
             style.gridAutoFlow = value;
             styleList.markTaffyStyleDirty();
@@ -385,13 +498,23 @@ public class TaffyBridge {
     }
 
     public void setGridRow(Grid value) {
+        if (swapPlacement) columnLines(value);
+        else rowLines(value);
+    }
+
+    public void setGridColumn(Grid value) {
+        if (swapPlacement) rowLines(value);
+        else columnLines(value);
+    }
+
+    private void rowLines(Grid value) {
         if (!Objects.equals(style.gridRow, value.grid())) {
             style.gridRow = value.grid();
             styleList.markTaffyStyleDirty();
         }
     }
 
-    public void setGridColumn(Grid value) {
+    private void columnLines(Grid value) {
         if (!Objects.equals(style.gridColumn, value.grid())) {
             style.gridColumn = value.grid();
             styleList.markTaffyStyleDirty();
@@ -400,7 +523,7 @@ public class TaffyBridge {
 
     /** Puts the item on {@code lines} of one axis; whether that moved it. */
     public boolean pinGridLines(boolean column, Grid lines) {
-        if (Objects.equals(column ? style.gridColumn : style.gridRow, lines.grid())) return false;
+        if (Objects.equals(column != swapPlacement ? style.gridColumn : style.gridRow, lines.grid())) return false;
         if (column) setGridColumn(lines);
         else setGridRow(lines);
         return true;
@@ -530,9 +653,18 @@ public class TaffyBridge {
      * variant) — the style properties feeding them are {@code LengthPercentageAuto} (shared type with
      * margin/inset), so this converts at the write boundary. AUTO itself has no LengthPercentage
      * equivalent; falls back to zero. */
+    /** A padding's, border's or gap's math: CSS holds what comes out below zero at zero. */
+    private record AtLeastZero(CalcExpression of) implements CalcExpression {
+        @Override
+        public float resolve(float basis) {
+            return Math.max(0f, of.resolve(basis));
+        }
+    }
+
     private static LengthPercentage toLP(LengthPercentageAuto lpa) {
         if (lpa.isPercent()) return LengthPercentage.percent(lpa.getValue());
         if (lpa.isLength()) return LengthPercentage.length(lpa.getValue());
+        if (lpa.isCalc()) return LengthPercentage.calc(new AtLeastZero(lpa.getCalcExpression()));
         return LengthPercentage.ZERO;
     }
 
@@ -597,6 +729,7 @@ public class TaffyBridge {
         public static LengthPercentage toLP(LengthPercentageAuto lpa) {
             if (lpa.isPercent()) return LengthPercentage.percent(lpa.getValue());
             if (lpa.isLength()) return LengthPercentage.length(lpa.getValue());
+            if (lpa.isCalc()) return LengthPercentage.calc(new AtLeastZero(lpa.getCalcExpression()));
             return LengthPercentage.ZERO;
         }
     }
