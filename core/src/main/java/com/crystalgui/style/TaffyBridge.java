@@ -386,6 +386,12 @@ public class TaffyBridge {
         return swapGrid;
     }
 
+    public void setSizeContained(boolean contained) {
+        if (style.sizeContained == contained) return;
+        style.sizeContained = contained;
+        styleList.markTaffyStyleDirty();
+    }
+
     public void setGridRowsReversed(boolean reversed) {
         if (style.gridRowsReversed == reversed) return;
         style.gridRowsReversed = reversed;

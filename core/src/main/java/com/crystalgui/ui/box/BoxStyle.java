@@ -150,6 +150,8 @@ public final class BoxStyle {
             direction = TurnedLayout.rightToLeft(c.get(LayoutProperties.WRITING_MODE)) ? TaffyDirection.RTL : TaffyDirection.LTR;
         }
         bridge.setDirection(direction);
+        String contain = c.get(WebCompat.CONTAIN);
+        bridge.setSizeContained(contain.equals("strict") || (" " + contain + " ").contains(" size "));
         // Its columns are the screen's rows, and run the way its lines do
         bridge.setGridRowsReversed(bridge.swapsGrid() && (c.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL)
                 != (c.get(LayoutProperties.WRITING_MODE) == WritingMode.SIDEWAYS_LR));
@@ -278,7 +280,8 @@ public final class BoxStyle {
         if (c.isSet(LayoutProperties.GRID_TEMPLATE_AREAS)) bridge.setGridTemplateAreas(c.get(LayoutProperties.GRID_TEMPLATE_AREAS));
         if (c.isSet(LayoutProperties.GRID_AUTO_ROWS)) bridge.setGridAutoRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_ROWS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_COLUMNS), z));
-        if (c.isSet(LayoutProperties.GRID_AUTO_FLOW)) bridge.setGridAutoFlow(c.get(LayoutProperties.GRID_AUTO_FLOW));
+        // A swapped grid's unset flow still has to be turned
+        if (swapped || c.isSet(LayoutProperties.GRID_AUTO_FLOW)) bridge.setGridAutoFlow(c.get(LayoutProperties.GRID_AUTO_FLOW));
         Grid row = gridLines(c, LayoutProperties.GRID_ROW, LayoutProperties.GRID_ROW_START, LayoutProperties.GRID_ROW_END);
         if (row != null) bridge.setGridRow(row);
         Grid column = gridLines(c, LayoutProperties.GRID_COLUMN, LayoutProperties.GRID_COLUMN_START,

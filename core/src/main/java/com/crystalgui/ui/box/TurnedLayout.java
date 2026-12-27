@@ -5,6 +5,7 @@ import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.layout.TextOrientation;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.geometry.FloatPoint;
 import dev.vfyjxf.taffy.geometry.FloatRect;
@@ -73,12 +74,12 @@ final class TurnedLayout {
     }
 
     /**
-     * Whether {@code box} is a vertical subgrid of a horizontal grid: it is laid out on the screen's axes, to share its
-     * container's tracks, so its rows are the engine's columns.
+     * Whether {@code box} is a subgrid crossing its container's grid, vertical in a horizontal one or the reverse: it is
+     * laid out on the container's axes, to share its tracks, so its rows are the engine's columns.
      */
     static boolean swapsGrid(Box box, ComputedStyle computed) {
         return computed.get(LayoutProperties.WRITING_MODE).isVertical()
-                && (box.naturalHost == null || box.naturalHost.writing == null)
+                != (box.naturalHost != null && box.naturalHost.writing != null)
                 && (computed.get(LayoutProperties.GRID_TEMPLATE_ROWS).subgrid() != null
                 || computed.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).subgrid() != null);
     }
@@ -102,7 +103,7 @@ final class TurnedLayout {
      * After {@code box}'s style was written to its bridge as physical: keeps what the stand-in takes from it, and turns
      * the box's own.
      */
-    void styled(TaffyTree taffy, Box box) {
+    void styled(TaffyTree taffy, Box box, ComputedStyle computed) {
         boolean wanted = orthogonal(box);
         if (wanted) {
             if (box.proxy == null) {
@@ -125,10 +126,13 @@ final class TurnedLayout {
             }
             TaffyStyle outer = box.bridge.style.copy();
             if (holder(box).writing != null) turn(outer, holder(box).writing);
+            outer.blockStartsRight = box.writing == null ? null : rightToLeft(box.writing);
             taffy.setStyle(box.proxy, outer);
         } else {
             remove(taffy, box);
         }
+        box.bridge.style.centralBaseline = (box.writing == WritingMode.VERTICAL_RL || box.writing == WritingMode.VERTICAL_LR)
+                && computed.get(LayoutProperties.TEXT_ORIENTATION) != TextOrientation.SIDEWAYS;
         if (box.writing != null) {
             turn(box.bridge.style, box.writing);
             box.bridge.turned(box.writing);
@@ -198,6 +202,7 @@ final class TurnedLayout {
             sized.size = swap(box.bridge.style.size);
             sized.minSize = swap(box.bridge.style.minSize);
             sized.maxSize = swap(box.bridge.style.maxSize);
+            baselines(taffy, box, own.size().height, sized);
             taffy.setStyle(box.proxy, sized);
             // What the stand-in measures is its content box, as a leaf's measure is, in screen terms
             box.turnedAlong = own.size().width;
@@ -328,6 +333,17 @@ final class TurnedLayout {
     // ── Turning ───────────────────────────────────────────────────────────────
 
     /** Writes a physical style into the logical space of {@code mode}. */
+    /** A grid lines vertical boxes up in a column by where their lines' first and last content starts. */
+    private static void baselines(TaffyTree taffy, Box box, float across, TaffyStyle stand) {
+        stand.blockBaseline = stand.lastBlockBaseline = Float.NaN;
+        for (NodeId child : taffy.getChildren(box.taffyId)) {
+            if (taffy.getStyle(child).position == TaffyPosition.ABSOLUTE) continue;
+            float start = taffy.getLayout(child).location().y;
+            if (Float.isNaN(stand.blockBaseline)) stand.blockBaseline = start;
+            stand.lastBlockBaseline = across - start;
+        }
+    }
+
     static void turn(TaffyStyle style, WritingMode mode) {
         style.size = swap(style.size);
         style.minSize = swap(style.minSize);
