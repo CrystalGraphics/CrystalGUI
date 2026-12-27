@@ -1917,13 +1917,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * needed — and iterating to a fixed point is exactly the oscillation this exists to stop. CSS
      * overflow resolution stops here for the same reason.</p>
      *
-     * <p>Reads the previous pass's {@code widestSeen}, which is the same bargain {@link #scrollWidth()}
+     * <p>Reads the previous pass's {@code widestSeen}, which is the same bargain {@link #measureWidestRealisedLine()}
      * already documents: a high-water mark that only grows between resets, stale by at most a frame.</p>
      */
     private void measureScrollbars() {
         float clientWidth = clientWidthOrZero();
         float clientHeight = clientHeightOrZero();
-        float contentWidth = scrollWidth();
+        float contentWidth = widestSeen;
         float barWidth = widthOf(verticalScroller());
         float barHeight = heightOf(horizontalScroller());
 
@@ -2069,8 +2069,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return horizontal ? scrollWidth() : scrollHeight();
     }
 
+    /** The widest line, <b>plus the strip the vertical scrollbar covers</b>, so a line's end scrolls clear of the bar. */
     private float scrollWidth() {
-        return textViewport == null ? 0f : widestSeen;
+        if (textViewport == null) return 0f;
+        // Wrapped lines already stop at the bar, and a mirrored editor has its bar on the left
+        return softWrap || gutterOnRight ? widestSeen : widestSeen + verticalBarThickness();
     }
 
     /**
@@ -5576,17 +5579,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (box != null) box.setTransform(Transform.translate(x, y));
     }
 
-    /** Width of the code area — the client box, less the gutter and whatever the vertical bar covers. */
+    /** Width of the code area: the client box less the gutter. The text runs under the vertical bar, which is see-through. */
     public float textViewportWidth() {
         // MIRRORED, the gutter is at the far end rather than behind the origin, so its width comes off
         // the far side instead of having already been skipped by textViewportLeft. Forgetting it lets the
         // text run underneath the numbers, which reads as the gutter being transparent.
-        // Mirrored, the bar is already behind textViewportLeft and the gutter is at the far end;
-        // unmirrored it is the other way round. Subtracting both in either case takes a bar's width
-        // out twice and leaves a strip of dead space down one side.
         float gutterInset = gutterOnRight ? gutterWidth : 0f;
-        float barInset = gutterOnRight ? 0f : verticalBarThickness();
-        return Math.max(0f, clientWidthOrZero() - textViewportLeft() - barInset - gutterInset);
+        return Math.max(0f, clientWidthOrZero() - textViewportLeft() - gutterInset);
     }
 
     /**
@@ -5608,11 +5607,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private void layOutTextViewport() {
         final float left = textViewportLeft();
         final float width = textViewportWidth();
-        final float height = viewportHeight();
+        // Not viewportHeight(): the text runs under the horizontal bar too
+        final float height = clientHeightOrZero();
         StyleGroup.defaultPipeline(textViewport().getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
                         .left(left).top(0f).width(width).height(height));
-        layOutMirroredGutter(height);
+        layOutMirroredGutter(viewportHeight());
     }
 
     /**
@@ -6054,7 +6054,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         float margin = Math.max(1f, spaceAdvance()) * HORIZONTAL_REVEAL_MARGIN;
         float left = finiteOrZero(scrollLeft());
-        float width = textViewportWidth();
+        // Clear of the bar, which the text runs under
+        float width = textViewportWidth() - (gutterOnRight ? 0f : verticalBarThickness());
         if (width <= 0f) return;
 
         float wanted = left;

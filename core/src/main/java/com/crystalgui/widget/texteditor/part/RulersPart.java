@@ -1,6 +1,7 @@
 package com.crystalgui.widget.texteditor.part;
 
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -39,7 +40,9 @@ public final class RulersPart extends EditorViewPart {
             return;
         }
 
-        final float height = editor.viewportHeight();
+        // The whole height, as the text has: both run under the horizontal bar
+        Box box = editor.box();
+        final float height = box == null ? 0f : box.clientHeight();
         final float pad = editor.codeLeftPad();
         pool.beginPass();
         for (int column : columns) {
