@@ -39,4 +39,21 @@ public class ContainerUnitTest extends UiDocumentTestBase {
         update();
         assertEquals(150f, first.children().get(0).box().width(), 0.5f);
     }
+
+    /** Written with a variable, a shorthand waits for its container as a longhand does, and follows it. */
+    @Test
+    public void aShorthandsVariablesMeasureTheContainerToo() {
+        document.styles().addStylesheet(StyleSheet.parse(".card { container-type: size; width: 200px; height: 100px;"
+                + " --unit: calc(100cqw / 100); } .card.wide { width: 300px; }"
+                + " .bar { --size: 10; width: 20px; height: 20px;"
+                + " margin: calc(var(--size) * var(--unit)) 0 0 calc(var(--size) / -2 * var(--unit)); }"));
+        UIElement card = card();
+        update();
+        assertEquals(-10f, card.children().get(0).box().x(), 0.5f);
+        assertEquals(20f, card.children().get(0).box().y(), 0.5f);
+        card.addClass("wide");
+        update();
+        assertEquals(-15f, card.children().get(0).box().x(), 0.5f);
+        assertEquals(30f, card.children().get(0).box().y(), 0.5f);
+    }
 }
