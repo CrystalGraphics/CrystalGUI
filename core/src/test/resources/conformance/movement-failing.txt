@@ -40,19 +40,9 @@ css/css-color/animation/color-interpolation.html
   transition-all color from [color(srgb 0 0 0)] to [color(srgb 1 1 1)] at 0.6 is [oklab(0.6 0 0)]
   animation color from [color(srgb 0 0 0)] to [color(srgb 1 1 1)] at 0.6 is [oklab(0.6 0 0)]
   animate color from [color(srgb 0 0 0)] to [color(srgb 1 1 1)] at 0.6 is [oklab(0.6 0 0)]
-css/css-fonts/animations/font-variation-settings-interpolation.html
-  transition font-variation-settings from ['aaaa' 30, 'bbbb' 20] to ['aaaa' 20, 'bbbb' 30] at 3.40282E38 is ['aaaa' -3.40282e+38, 'bbbb' 3.40282e+38]
-  transition-all font-variation-settings from ['aaaa' 30, 'bbbb' 20] to ['aaaa' 20, 'bbbb' 30] at 3.40282E38 is ['aaaa' -3.40282e+38, 'bbbb' 3.40282e+38]
-  animation font-variation-settings from ['aaaa' 30, 'bbbb' 20] to ['aaaa' 20, 'bbbb' 30] at 3.40282E38 is ['aaaa' -3.40282e+38, 'bbbb' 3.40282e+38]
-  animate font-variation-settings from ['aaaa' 30, 'bbbb' 20] to ['aaaa' 20, 'bbbb' 30] at 3.40282E38 is ['aaaa' -3.40282e+38, 'bbbb' 3.40282e+38]
 css/css-fonts/animations/font-weight-composition.html
   animation font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
   animate font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
-css/css-masking/animations/clip-path-interpolation-shape.html
-  transition clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-  transition-all clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-  animation clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-  animate clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
 css/css-transforms/animation/transform-interpolation-verify-reftests.html
   transition transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
   transition-all transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
@@ -72,8 +62,3 @@ css/css-values/animations/calc-interpolation.html
   animate left from [0px] to [calc(infinity * 1px)] at 0.75 is [33554400px]
   animation left from [0px] to [calc(infinity * 1px)] at 1.25 is [33554400px]
   animate left from [0px] to [calc(infinity * 1px)] at 1.25 is [33554400px]
-css/motion/animation/offset-path-interpolation-008.html
-  transition offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-  transition-all offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-  animation offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-  animate offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]

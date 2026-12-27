@@ -16,6 +16,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -375,13 +376,14 @@ public class MovementConformanceTest {
             String wrong = differs(small, smallWanted);
             return wrong != null ? wrong : differs(pixels(is, 1000f), pixels(should, 1000f));
         }
+        if (written.contains("shape(") && halfway(canonical(property, is), canonical(property, should))) return null;
         if (written.contains("calc(") || wantedWritten.contains("calc(")) {
             String wrong = differs(worked(written, 100f), worked(wantedWritten, 100f));
             return wrong != null ? wrong : differs(worked(written, 1000f), worked(wantedWritten, 1000f));
         }
         // A path or shape has many spellings; blended with itself it is written the one way
         if (written.contains("path(") || written.contains("shape(")) {
-            return differs(canonical(property, is), canonical(property, should));
+            return differs(rounded(canonical(property, is)), rounded(canonical(property, should)));
         }
         return differs(current(written, moved), current(wantedWritten, wanted));
     }
@@ -398,7 +400,22 @@ public class MovementConformanceTest {
 
     private static <T> String canonical(StyleProperty<T> property, Object value) {
         T typed = property.type.cast(value);
-        return rounded(property.write(property.getInterpolator().interpolate(typed, typed, 0.5f)));
+        return property.write(property.getInterpolator().interpolate(typed, typed, 0.5f));
+    }
+
+    /**
+     * Whether the two are one text but for numbers half a hundredth apart at most, where the wanted one is written to
+     * two decimals: which of the two neighbours Chrome wrote is its float's to say.
+     */
+    private static boolean halfway(String ours, String wanted) {
+        if (ours == null || wanted == null || !NUMBER.matcher(ours).replaceAll("#").equals(NUMBER.matcher(wanted).replaceAll("#"))) {
+            return false;
+        }
+        Matcher mine = NUMBER.matcher(ours), theirs = NUMBER.matcher(wanted);
+        while (mine.find() && theirs.find()) {
+            if (Math.abs(Double.parseDouble(mine.group()) - Double.parseDouble(theirs.group())) > 0.00501) return false;
+        }
+        return true;
     }
 
     /** A shadow list with each {@code currentcolor} share read in the element's {@code color}. */
@@ -528,12 +545,16 @@ public class MovementConformanceTest {
     private static final Pattern NUMBER = Pattern.compile("-?\\d*\\.\\d+(?:[eE]-?\\d+)?");
 
     /** Their {@code roundNumbers}: two decimal places. */
+    private static final BigDecimal HUGE = BigDecimal.valueOf(1e20);
+
     private static String rounded(String value) {
         if (value == null) return null;
         Matcher number = NUMBER.matcher(value.trim());
         StringBuffer out = new StringBuffer();
         while (number.find()) {
-            String plain = new BigDecimal(number.group()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+            BigDecimal exact = new BigDecimal(number.group());
+            if (exact.abs().compareTo(HUGE) >= 0) exact = exact.round(new MathContext(6, RoundingMode.HALF_UP));
+            String plain = exact.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
             number.appendReplacement(out, plain.equals("-0") ? "0" : plain);
         }
         return number.appendTail(out).toString();

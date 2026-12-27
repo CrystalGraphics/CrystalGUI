@@ -42,7 +42,8 @@ public record FontVariations(String css, Map<String, Float> axes) {
             if (at == raw.length()) {
                 StringBuilder css = new StringBuilder();
                 axes.forEach((tag, value) -> css.append(css.isEmpty() ? "\"" : ", \"").append(tag).append("\" ")
-                        .append(value == Math.rint(value) ? String.valueOf(value.intValue()) : value.toString()));
+                        .append(value == Math.rint(value) && Math.abs(value) < 1e9f ? String.valueOf(value.intValue())
+                                : value.toString()));
                 return new FontVariations(css.toString(), Map.copyOf(axes));
             }
             if (raw.charAt(at) != ',') return null;
@@ -73,7 +74,9 @@ public record FontVariations(String css, Map<String, Float> axes) {
         for (int at = 0; found.region(at, from.css.length()).lookingAt(); at = found.end() + 1) {
             String tag = found.group(2);
             float a = from.axes.get(tag), b = to.axes.get(tag);
-            css.append(css.isEmpty() ? "\"" : ", \"").append(tag).append("\" ").append(a + (b - a) * t);
+            // In doubles and held to a float, so an easing run far past an end stays a number
+            double mixed = Math.max(-Float.MAX_VALUE, Math.min(Float.MAX_VALUE, a + ((double) b - a) * t));
+            css.append(css.isEmpty() ? "\"" : ", \"").append(tag).append("\" ").append((float) mixed);
             if (found.end() >= from.css.length()) break;
         }
         FontVariations mixed = parse(css.toString());
