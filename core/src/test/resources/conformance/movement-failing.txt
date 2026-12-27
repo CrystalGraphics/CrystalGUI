@@ -20,10 +20,6 @@ css/css-animations/text-decoration-inset-auto.html
   animation text-decoration-inset from [10%] to [auto] at 1.0 is [calc(0% + 1px)]
   animate text-decoration-inset from [10%] to [auto] at 1.0 is [calc(0% + 1px)]
 css/css-backgrounds/animations/background-color-interpolation.html
-  animation background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at -0.5 is [rgba(0, 0, 255, 0.38)]
-  animate background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at -0.5 is [rgba(0, 0, 255, 0.38)]
-  animation background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at 0.0 is [rgba(0, 0, 255, 0.5)]
-  animate background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at 0.0 is [rgba(0, 0, 255, 0.5)]
   transition background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at 0.25 is [rgba(0, 85, 170, 0.56)]
   transition-all background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at 0.25 is [rgba(0, 85, 170, 0.56)]
   animation background-color from [currentcolor] to [rgba(0, 255, 0, 0.75)] at 0.25 is [rgba(0, 85, 170, 0.56)]
@@ -400,15 +396,6 @@ css/css-fonts/animations/system-fonts.html
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.6 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.0 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is ["Segoe UI"] for font-family
-css/css-gaps/animation/row-rule-color-interpolation.html
-  transition row-rule-color from [initial] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  transition-all row-rule-color from [initial] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  animation row-rule-color from [initial] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  animate row-rule-color from [initial] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  transition row-rule-color from [unset] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  transition-all row-rule-color from [unset] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  animation row-rule-color from [unset] to [lime] at 0.0 is [rgb(255, 165, 0)]
-  animate row-rule-color from [unset] to [lime] at 0.0 is [rgb(255, 165, 0)]
 css/css-gaps/animation/row-rule-width-interpolation.html
   transition row-rule-width from [initial] to [40px] at 0.3 is [14px]
   transition-all row-rule-width from [initial] to [40px] at 0.3 is [14px]
@@ -998,19 +985,6 @@ css/css-masking/clip-path/animations/clip-path-interpolation-discrete.html
   transition-all clip-path from [stroke-box] to [url("abc")] at 1.5 is [url(http://127.0.0.1:63351/.../abc)]
   animation clip-path from [stroke-box] to [url("abc")] at 1.5 is [url(http://127.0.0.1:63351/.../abc)]
   animate clip-path from [stroke-box] to [url("abc")] at 1.5 is [url(http://127.0.0.1:63351/.../abc)]
-css/css-multicol/animation/column-rule-color-interpolation.html
-  transition column-rule-color from [initial] to [rgb(70, 70, 170)] at 0.0 is [rgb(70, 170, 70)]
-  transition-all column-rule-color from [initial] to [rgb(70, 70, 170)] at 0.0 is [rgb(70, 170, 70)]
-  animation column-rule-color from [initial] to [rgb(70, 70, 170)] at 0.0 is [rgb(70, 170, 70)]
-  animate column-rule-color from [initial] to [rgb(70, 70, 170)] at 0.0 is [rgb(70, 170, 70)]
-  transition column-rule-color from [currentcolor] to [rgb(170, 70, 70)] at 0.0 is [rgb(70, 170, 70)]
-  transition-all column-rule-color from [currentcolor] to [rgb(170, 70, 70)] at 0.0 is [rgb(70, 170, 70)]
-  animation column-rule-color from [currentcolor] to [rgb(170, 70, 70)] at 0.0 is [rgb(70, 170, 70)]
-  animate column-rule-color from [currentcolor] to [rgb(170, 70, 70)] at 0.0 is [rgb(70, 170, 70)]
-  transition column-rule-color from [unset] to [rgb(0, 255, 0)] at 0.0 is [rgb(70, 170, 70)]
-  transition-all column-rule-color from [unset] to [rgb(0, 255, 0)] at 0.0 is [rgb(70, 170, 70)]
-  animation column-rule-color from [unset] to [rgb(0, 255, 0)] at 0.0 is [rgb(70, 170, 70)]
-  animate column-rule-color from [unset] to [rgb(0, 255, 0)] at 0.0 is [rgb(70, 170, 70)]
 css/css-position/overlay/animation/overlay-interpolation.html
   transition overlay from [auto] to [none] at -1.0 is [auto]
   animation overlay from [auto] to [none] at -1.0 is [auto]
