@@ -18,6 +18,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.text.Rope;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.workbench.editor.BinaryFileView;
@@ -92,6 +93,11 @@ public final class PicturePreview implements DocumentEditor {
         stage.addClass(STAGE_CLASS);
         stage.append(canvas, player);
         root.append(toolbar, stage, problem);
+        // A press on any of its controls leaves the keys with the picture, not with the tabs around it
+        root.setFocusPolicy(FocusPolicy.CLICK);
+        root.onFocus.connect(event -> {
+            if (event.getTarget() == root) root.document().focus().requestPointerFocus(canvas);
+        });
         stage.onMouseMove.attachListener((element, event) -> player.stir(), true, false);
         root.whileConnected(() -> document.model().onChanged().connect(() -> stale = true));
         root.onConnected(() -> root.document().scheduler().every(root, this::tick));

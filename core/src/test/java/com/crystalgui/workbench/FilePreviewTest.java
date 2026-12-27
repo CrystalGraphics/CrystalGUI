@@ -21,6 +21,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.image.codec.webp.CgWebpMux;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
@@ -54,6 +56,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
@@ -336,6 +339,88 @@ public class FilePreviewTest extends UiDocumentTestBase {
         }
         assertFalse("it ends as the bars", triangle.equals(mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH)));
         assertTrue("through shapes between them: " + shapes, shapes.size() > 4);
+    }
+
+    /** Every control leaves the keys with the picture, and the play button takes a press anywhere on it. */
+    @Test
+    public void itsControlsLeaveTheKeysWithThePicture() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        frames(3);
+        UIElement play = (UIElement) preview.view().querySelector(".picture-player-play");
+        clickOn((UIElement) preview.view().querySelector(".picture-player-speed"));
+        frames(3);
+        for (UIElement each : document.querySelectorAll("menuitem")) {
+            if (((MenuItem) each).getText().startsWith("0.5")) {
+                clickOn(each);
+                break;
+            }
+        }
+        frames(20);
+        assertEquals(0.5, image.playback().speed(), 0.0);
+        assertSame(preview.canvas(), document.focus().focused());
+        int[] over = centreOf((UIElement) preview.view().querySelector(".picture-player-speed"));
+        wheel(over[0], over[1], 1f);
+        frames(1);
+        assertEquals("a notch of the wheel is a tenth", 0.6, image.playback().speed(), 0.0);
+        for (int i = 0; i < 8; i++) {
+            wheel(over[0], over[1], -1f);
+            frames(1);
+        }
+        assertEquals("and never stops it", 0.1, image.playback().speed(), 0.0);
+
+        clickOn(play);
+        assertTrue("a press on its mark", image.playback().paused());
+        int[] at = centreOf(play);
+        click(at[0] - 13, at[1]);
+        assertFalse("a press beside it", image.playback().paused());
+        for (String control : new String[] {".picture-player-play", ".picture-player-timeline", ".picture-player-buttons > button", ".picture-toolbar > button"}) {
+            clickOn((UIElement) preview.view().querySelector(control));
+            assertSame(control, preview.canvas(), document.focus().focused());
+            boolean before = image.playback().paused();
+            key(CgKeyCodes.KEY_SPACE, true);
+            key(CgKeyCodes.KEY_SPACE, false);
+            assertEquals("Space after " + control, !before, image.playback().paused());
+        }
+    }
+
+    /** A held step runs on through the frames; a held toggle is one press. */
+    @Test
+    public void aHeldKeyStepsAndNeverToggles() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        frames(3);
+        clickOn(preview.canvas());
+        image.playback().pause();
+        image.playback().seek(0);
+        hold(CgKeyCodes.KEY_PERIOD, 5);
+        assertEquals(500, image.playback().positionMs());
+        hold(CgKeyCodes.KEY_COMMA, 3);
+        assertEquals(200, image.playback().positionMs());
+        hold(CgKeyCodes.KEY_SPACE, 4);
+        assertFalse("it plays, from one press", image.playback().paused());
+    }
+
+    private void hold(int key, int times) {
+        for (int i = 0; i < times; i++) {
+            document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, true, i > 0, 1000 + i * 33));
+            frames(1);
+        }
+        key(key, false);
+    }
+
+    private void clickOn(UIElement on) {
+        int[] at = centreOf(on);
+        move(at[0], at[1]);
+        frames(2);
+        click(at[0], at[1]);
+        frames(2);
     }
 
     /** Pointing along the timeline shows the frame there and leaves the picture where it is; a press goes to it. */

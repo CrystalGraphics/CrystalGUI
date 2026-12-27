@@ -5,6 +5,7 @@ import com.crystalgraphics.image.CgImageTimeline;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
@@ -77,6 +78,8 @@ final class PicturePlayer extends UIElement {
         UIElement time = group("picture-player-time", at, length);
 
         timeline.addClass("picture-player-timeline");
+        // The picture has the keys: a frame back and a frame on, where a slider's arrows go a hundredth
+        timeline.setFocusPolicy(FocusPolicy.NONE);
         timeline.onDragging.connect(this::dragged);
         timeline.onValueChanged.connect(this::go);
         timeline.onMouseMove.attachListener((element, event) ->
@@ -105,6 +108,11 @@ final class PicturePlayer extends UIElement {
         speed.addClass("picture-player-speed");
         // The mark would sit on its text
         speed.setDropdownMark(false);
+        speed.onMouseScroll.connect(event -> {
+            if (canvas.image() == null) return;
+            canvas.image().playback().speed(PictureCommands.speedStep(canvas.image().playback().speed(), event.getScroll()));
+            event.preventDefault();
+        });
         loop = button(PictureCommands.LOOP, ActionIcons.LOOP);
         append(buttons, time, track, group("picture-player-frames", frame, frames), speed, loop);
         setDisplayed(false);

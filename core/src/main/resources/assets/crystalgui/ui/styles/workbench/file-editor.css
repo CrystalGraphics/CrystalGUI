@@ -196,15 +196,30 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     }
 }
 
+/* Light on the glass, whatever is behind it: panel.css's are for a solid panel, and as specific as its longest selector */
+.picture-stage .picture-player button:state(action) {
+    border-radius: var(--radius-pill);
+
+    &:hover {
+        background: rgb(from var(--fg) r g b / 14%);
+        color: var(--fg);
+    }
+
+    &:state(selected) {
+        background: rgb(from var(--fg) r g b / 20%);
+        color: var(--fg);
+    }
+
+    &:state(selected):hover {
+        background: rgb(from var(--fg) r g b / 28%);
+    }
+}
+
 .picture-player-buttons {
     flex-direction: row;
     align-items: center;
     column-gap: 4px;
     flex-shrink: 0;
-
-    > button:state(action) {
-        border-radius: var(--radius-pill);
-    }
 
     /* As specific as the rule for every icon button, in panel.css, which it comes after */
     > button.picture-player-play:state(action) {
@@ -219,10 +234,12 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
         transition: scale var(--motion-move-fast);
 
         &:hover {
+            background: color-mix(in srgb, var(--fg), white 60%);
             scale: 1.06;
         }
 
         &:active {
+            background: var(--fg);
             scale: 0.94;
         }
     }

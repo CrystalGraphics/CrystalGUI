@@ -60,8 +60,8 @@ public final class PictureCommands {
 
     private static void declare(Commands registry) {
         registry.register(on(ACTUAL_SIZE, "Actual Size", PictureCanvas::actualSize).icon(ActionIcons.ACTUAL_SIZE).menu(MENU, "1_view", 20));
-        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
-        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
+        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).repeats().icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
+        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).repeats().icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
         registry.register(on(FIT, "Fit Zoom to Window", PictureCanvas::fit).icon(ActionIcons.FIT)
                 .toggledWhen(when(PictureCanvas::isFitted)).menu(MENU, "1_view", 30));
         registry.register(on(TRANSPARENCY, "Transparency Squares", canvas -> canvas.setTransparencyShown(!canvas.isTransparencyShown()))
@@ -82,9 +82,9 @@ public final class PictureCommands {
                 .toggledWhen(when(canvas -> plays(canvas))));
         registry.register(on(RESTART, "Play from the Start", canvas -> canvas.image().playback().restart())
                 .icon(ActionIcons.FROM_START).enabledWhen(when(PictureCommands::moves)));
-        registry.register(on(PREVIOUS_FRAME, "Previous Frame", canvas -> step(canvas, -1))
+        registry.register(on(PREVIOUS_FRAME, "Previous Frame", canvas -> step(canvas, -1)).repeats()
                 .icon(ActionIcons.PREVIOUS_FRAME).enabledWhen(when(PictureCommands::moves)));
-        registry.register(on(NEXT_FRAME, "Next Frame", canvas -> step(canvas, 1))
+        registry.register(on(NEXT_FRAME, "Next Frame", canvas -> step(canvas, 1)).repeats()
                 .icon(ActionIcons.NEXT_FRAME).enabledWhen(when(PictureCommands::moves)));
 
         registry.register(on(LOOP, "Loop", canvas -> canvas.image().loop(!canvas.image().loops()))
@@ -123,6 +123,13 @@ public final class PictureCommands {
     /** {@code 64 × 48}, as a person reads it. */
     static String sizeOf(PictureCanvas canvas) {
         return Math.round(canvas.pictureWidth()) + " × " + Math.round(canvas.pictureHeight());
+    }
+
+    /** {@code notches} of the wheel on from {@code speed}: a tenth each, over the tenths. */
+    static double speedStep(double speed, float notches) {
+        double tenths = speed * 10.0;
+        double next = notches > 0f ? Math.floor(tenths + 1e-6) + 1 : Math.ceil(tenths - 1e-6) - 1;
+        return Math.max(1.0, Math.min(40.0, next)) / 10.0;
     }
 
     /** {@code 0.25×}, {@code 1×}. */
