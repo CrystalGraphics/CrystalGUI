@@ -37,9 +37,18 @@ public record BorderShape(ClipPath outer, @Nullable ClipPath inner) {
         if (parts == null || parts.isEmpty() || parts.size() > 2) return null;
         ClipPath outer = ClipPath.parse(parts.get(0));
         if (outer == null) return null;
-        if (parts.size() == 1) return new BorderShape(outer, null);
+        if (parts.size() == 1) return new BorderShape(unsaid(outer, ClipPath.GeometryBox.HALF_BORDER_BOX), null);
         ClipPath inner = ClipPath.parse(parts.get(1));
-        return inner == null ? null : new BorderShape(outer, inner);
+        if (inner == null) return null;
+        // The two boxes go unsaid only as the pair they would be anyway
+        boolean usual = outer.box() == ClipPath.GeometryBox.BORDER_BOX && inner.box() == ClipPath.GeometryBox.PADDING_BOX
+                && !outer.ownsBox() && !inner.ownsBox();
+        return usual ? new BorderShape(outer.in(null), inner.in(null)) : new BorderShape(outer, inner);
+    }
+
+    /** A shape that names the box it would have anyway, without it, as CSS computes it. */
+    private static ClipPath unsaid(ClipPath shape, ClipPath.GeometryBox usual) {
+        return !shape.ownsBox() && shape.box() == usual ? shape.in(null) : shape;
     }
 
     /** The shapes written, or null where a box has no shape before it. */
