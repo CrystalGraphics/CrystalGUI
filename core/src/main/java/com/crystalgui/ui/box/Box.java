@@ -169,6 +169,11 @@ public final class Box {
     @Nullable NodeId proxy;
     /** As a root of its own: the content size it measured, and the size it was last given. */
     float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    /**
+     * As a root of its own in a grid: its length on screen at its narrowest and as it was measured, and the length of
+     * the row or column it was fitted to, or 0.
+     */
+    float turnedLeast, turnedAlong, turnRoom;
     boolean pinnedTurn;
     @Nullable
     ComputedStyle standFor;

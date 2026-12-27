@@ -346,7 +346,7 @@ public final class BoxTree {
                     && calcSizes.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
                     && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
-                    | inline.apply(taffy, this::read) | fitStands()); pass++) {
+                    | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
                 turned.measure(taffy, width, height);
                 taffy.computeLayout(root.taffyId,
                         viewport(width, height));

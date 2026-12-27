@@ -18,14 +18,6 @@ css/css-grid/subgrid/orthogonal-writing-mode-006.html
   every element is where Chrome puts it
 css/css-grid/subgrid/standalone-axis-size-002.html
   every element is where Chrome puts it
-css/css-grid/subgrid/standalone-axis-size-010.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/standalone-axis-size-011.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/standalone-axis-size-012.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/standalone-axis-size-013.html
-  every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-002.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-006.html
