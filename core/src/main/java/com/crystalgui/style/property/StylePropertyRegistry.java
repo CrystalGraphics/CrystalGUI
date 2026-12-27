@@ -1065,7 +1065,8 @@ public class StylePropertyRegistry {
 
     // CSS border-image: drawn over the background in place of the border once it loads
     public static final StyleProperty<CgUiImage> BORDER_IMAGE_SOURCE =
-            create(new ImageProperty("border-image-source"));
+            create(new ImageProperty("border-image-source"))
+                    .refusing(raw -> CssParsingUtil.splitTopLevelCommas(raw).size() > 1);
     public static final StyleProperty<BorderImageSlice> BORDER_IMAGE_SLICE =
             create("border-image-slice", BorderImageSlice.class, BorderImageSlice.INITIAL, BorderImageSlice.Value::new)
                     .setWriter(BorderImageSlice::write).setAllowTransition(true)
