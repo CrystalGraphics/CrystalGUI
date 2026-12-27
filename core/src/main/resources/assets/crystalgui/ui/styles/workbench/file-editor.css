@@ -17,9 +17,16 @@
  *         .picture-canvas-picture
  *       .picture-player         what plays one that moves, :state(resting)
  *         .picture-player-buttons
- *           .picture-player-play
+ *           .picture-player-play    :state(playing)
+ *             .picture-player-mark
  *         .picture-player-time
- *         .picture-player-timeline  a slider
+ *         .picture-player-track
+ *           .picture-player-timeline  a slider
+ *           .picture-player-marks   a line for each frame of a short one
+ *           .picture-player-peek    the frame pointed at, :state(shown)
+ *         .picture-player-frames
+ *           .picture-player-frame   a textfield
+ *         .picture-player-speed
  *     .picture-problem          what is unfinished in the text
  *   .picture-card               the picture an address names, in the box a hover opens
  */
@@ -174,12 +181,12 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     margin: 0 auto;
     flex-direction: row;
     align-items: center;
-    height: 44px;
-    padding: 0 18px 0 8px;
+    column-gap: 12px;
+    height: 48px;
+    padding: 0 10px;
     border-radius: var(--radius-pill);
-    background: rgb(from var(--surface-panel) r g b / 78%);
-    backdrop-filter: blur(16px);
-    outline: var(--border-width) solid var(--border-base);
+    background: rgb(from var(--surface-raised) r g b / 72%);
+    backdrop-filter: blur(20px) saturate(1.4);
     box-shadow: var(--shadow-popup);
     transition: opacity var(--motion-fade-fast);
 
@@ -192,8 +199,8 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
 .picture-player-buttons {
     flex-direction: row;
     align-items: center;
+    column-gap: 4px;
     flex-shrink: 0;
-    margin-right: 10px;
 
     > button:state(action) {
         border-radius: var(--radius-pill);
@@ -203,29 +210,101 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     > button.picture-player-play:state(action) {
         width: 34px;
         height: 34px;
-        margin: 0 2px;
-        padding: 7px;
-        color: var(--fg);
+        padding: 0;
+        align-items: center;
+        justify-content: center;
+        /* Its icon only names it: the mark is what's drawn */
+        overlay: none;
+        background: var(--fg);
+        transition: scale var(--motion-move-fast);
+
+        &:hover {
+            scale: 1.06;
+        }
+
+        &:active {
+            scale: 0.94;
+        }
     }
 }
 
-.picture-player-time {
-    flex-shrink: 0;
-    color: var(--fg-secondary);
-    font-size: var(--font-size-caption);
-    font-variant-numeric: tabular-nums;
+/* A triangle cut down the middle. Each half has as many corners as a bar, so it turns into one */
+.picture-player-mark {
+    width: 16px;
+    height: 16px;
+    background: var(--surface-panel);
+    clip-path: path("M3.5 2 L8.6 4.9 L8.6 11.1 L3.5 14 Z M8.4 4.8 L14 8 L14 8 L8.4 11.2 Z");
+    transition: clip-path var(--motion-move);
+
+    button:state(playing) > & {
+        clip-path: path("M3.5 2.5 L6.7 2.5 L6.7 13.5 L3.5 13.5 Z M9.3 2.5 L12.5 2.5 L12.5 13.5 L9.3 13.5 Z");
+    }
 }
 
-.picture-player-timeline {
+.picture-player-time,
+.picture-player-frames {
+    flex-direction: row;
+    align-items: center;
+    column-gap: 3px;
+    flex-shrink: 0;
+
+    > text {
+        color: var(--fg);
+        font-size: var(--font-size-caption);
+        font-variant-numeric: tabular-nums;
+    }
+
+    > .picture-player-of {
+        color: var(--fg-secondary);
+    }
+}
+
+/* A number until it's pointed at, and a box to type in then */
+textfield.picture-player-frame {
+    /* As wide as the last frame's number, which its element sets */
+    --digits: 3ch;
+
+    width: calc(var(--digits) + 10px);
+    height: 26px;
+    min-height: 0;
+    padding: 0 3px;
+    border-color: transparent;
+    border-radius: var(--radius-small);
+    background: transparent;
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+
+    &:hover,
+    &:focus {
+        background: rgb(from var(--fg) r g b / 10%);
+    }
+}
+
+.picture-player button.picture-player-speed:state(action) {
+    width: auto;
+    min-width: 34px;
+    padding: 0 6px;
+    border: none;
+    outline: none;
+    color: var(--fg);
+    font-size: var(--font-size-caption);
+}
+
+.picture-player-track {
     width: 0;
     height: 28px;
     flex-grow: 1;
-    margin: 0 8px;
-    padding: 0 6px;
+}
+
+.picture-player-timeline {
+    width: 100%;
+    height: 100%;
 
     &::part(fill),
     &::part(spacer) {
         height: 4px;
+        transition: height var(--motion-move-fast);
     }
 
     &::part(fill) {
@@ -233,7 +312,7 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     }
 
     &::part(spacer) {
-        background: rgb(from var(--fg) r g b / 18%);
+        background: rgb(from var(--fg) r g b / 22%);
     }
 
     &::part(thumb) {
@@ -245,9 +324,54 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
         transition: scale var(--motion-move-fast);
     }
 
-    &:hover::part(thumb),
-    &:active::part(thumb) {
-        scale: 1.25;
+    &:hover,
+    &:active {
+        &::part(fill),
+        &::part(spacer) {
+            height: 8px;
+        }
+
+        &::part(thumb) {
+            scale: 1.25;
+        }
+    }
+}
+
+/* Where each frame starts, cut into the line */
+.picture-player-marks {
+    position: absolute;
+    inset: 0;
+
+    > * {
+        position: absolute;
+        top: 10px;
+        bottom: 10px;
+        width: 2px;
+        margin-left: -1px;
+        background: rgb(from var(--surface-panel) r g b / 70%);
+    }
+}
+
+/* The frame pointed at, over the timeline */
+.picture-player-peek {
+    position: absolute;
+    bottom: 50px;
+    align-items: center;
+    row-gap: 4px;
+    padding: 4px 4px 6px;
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-popup);
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    > text {
+        font-size: var(--font-size-caption);
+        font-variant-numeric: tabular-nums;
     }
 }
 
@@ -258,9 +382,16 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     }
 }
 
-@container (max-width: 380px) {
-    .picture-player-buttons > button:state(action):not(.picture-player-play),
-    .picture-player-time:last-child {
+@container (max-width: 560px) {
+    .picture-player-time > .picture-player-of,
+    .picture-player button.picture-player-speed:state(action) {
+        display: none;
+    }
+}
+
+@container (max-width: 440px) {
+    .picture-player-frames,
+    .picture-player-buttons > button:state(action):not(.picture-player-play) {
         display: none;
     }
 }

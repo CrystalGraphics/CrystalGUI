@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.preview;
 
 import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImagePlayback;
 import com.crystalgraphics.image.CgImages;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
@@ -61,8 +62,10 @@ public final class PicturePreview implements DocumentEditor {
     private boolean stacked;
     private static final float AWAY_SECONDS = 20f;
     private float away;
-    private long resumeAt;
-    private boolean resumePaused;
+    /** The clock of one put away, held where it was. */
+    @Nullable
+    private CgImagePlayback resume;
+    private boolean resumePaused, resumeLoops;
     private boolean stale = true;
     private long bytes;
 
@@ -139,10 +142,13 @@ public final class PicturePreview implements DocumentEditor {
             turn.icon(stacked ? ActionIcons.PREVIEW_BELOW : ActionIcons.TEXT_AND_PREVIEW);
         }
         CgImage image = canvas.image();
+        if (resume != null && image != null && image.timeline() != null) {
+            image.loop(resumeLoops);
+            resume = null;
+        }
         player.tick(seconds);
         if (image != null && image.error() != null) say("This picture can't be read: " + image.error());
         String now = canvas.pictureWidth() <= 0f ? "" : PictureCommands.sizeOf(canvas) + "   "
-                + frames()
                 + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size((int) bytes);
         if (!now.equals(info.getText())) info.setText(now);
         String scale = canvas.pictureWidth() <= 0f ? "" : Math.round(canvas.getZoom() * 100f) + "%";
@@ -153,16 +159,14 @@ public final class PicturePreview implements DocumentEditor {
     private void putAway() {
         CgImage image = canvas.image();
         if (image != null) {
-            resumeAt = image.playback().positionMs();
-            resumePaused = image.playback().paused();
+            resume = image.playback();
+            resumePaused = resume.paused();
+            resumeLoops = image.loops();
+            resume.pause();
         }
+        player.closePeek();
         canvas.clear();
         stale = true;
-    }
-
-    private String frames() {
-        return PictureCommands.moves(canvas) ? "Frame " + (PictureCommands.frameOf(canvas) + 1) + " of "
-                + canvas.image().timeline().count() + "   " : "";
     }
 
     private void read() {
@@ -170,13 +174,13 @@ public final class PicturePreview implements DocumentEditor {
             bytes = file.size();
             say(null);
             CgImage image = CgImages.of(document.resource().name(), file.bytes());
-            if (resumeAt > 0 || resumePaused) {
+            if (resume != null) {
+                image.playback().speed(resume.speed());
                 if (resumePaused) image.playback().pause();
-                image.playback().seek(resumeAt);
+                image.playback().seek(resume.positionMs());
             }
-            resumeAt = 0;
-            resumePaused = false;
             canvas.show(image);
+            player.peeksWith(() -> CgImages.of(document.resource().name(), file.bytes()));
             return;
         }
         Rope text = ((TextDocumentModel) document.model()).buffer().document();
@@ -227,6 +231,7 @@ public final class PicturePreview implements DocumentEditor {
     @Override
     public void disposeView() {
         if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
+        player.closePeek();
         canvas.clear();
     }
 }

@@ -9,10 +9,13 @@ import static org.junit.Assert.fail;
 
 import java.lang.ref.WeakReference;
 import java.nio.file.Paths;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+import org.joml.Vector3f;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -40,13 +43,18 @@ import com.crystalgui.fs.server.WorkspaceService;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
 import com.crystalgui.workbench.dock.DockGroup;
@@ -285,10 +293,79 @@ public class FilePreviewTest extends UiDocumentTestBase {
         frames(1);
         assertEquals(900f, timeline.getValue(), 0f);
         timeline.setValue(450f);
-        assertEquals(450, canvas.image().playback().positionMs());
+        assertEquals("the frame there, whole", 400, canvas.image().playback().positionMs());
+        assertEquals(400f, timeline.getValue(), 0f);
         assertTrue("a place on it is held, not played from", canvas.image().playback().paused());
         Commands.process().run(PictureCommands.RESTART, on);
         assertFalse(canvas.image().playback().paused());
+
+        Commands.process().run("picture.speed.0.5", on);
+        assertEquals(0.5, canvas.image().playback().speed(), 0.0);
+        frames(1);
+        assertEquals("0.5×", ((ActionButton) preview.view().querySelector(".picture-player-speed")).getText());
+        boolean looped = canvas.image().loops();
+        Commands.process().run(PictureCommands.LOOP, on);
+        assertEquals(!looped, canvas.image().loops());
+
+        TextField frame = (TextField) preview.view().querySelector(".picture-player-frame");
+        document.focus().requestFocus(frame);
+        frames(2);
+        assertTrue("it holds still to be typed over", canvas.image().playback().paused());
+        frame.setText("7");
+        frame.onSubmit.emit("7");
+        assertEquals(600, canvas.image().playback().positionMs());
+    }
+
+    /** The triangle's two halves become the two bars, and not all at once. */
+    @Test
+    public void thePlayMarkTurnsIntoThePauseMark() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        UIElement mark = (UIElement) preview.view().querySelector(".picture-player-mark");
+        image.playback().pause();
+        frames(60);
+        ClipPath triangle = mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH);
+        image.playback().play();
+        Set<String> shapes = new LinkedHashSet<>();
+        for (int i = 0; i < 60; i++) {
+            frames(1);
+            shapes.add(String.valueOf(mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH)));
+        }
+        assertFalse("it ends as the bars", triangle.equals(mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH)));
+        assertTrue("through shapes between them: " + shapes, shapes.size() > 4);
+    }
+
+    /** Pointing along the timeline shows the frame there and leaves the picture where it is; a press goes to it. */
+    @Test
+    public void pointingAtTheTimelineShowsTheFrameThere() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        image.playback().pause();
+        image.playback().seek(0);
+        frames(3);
+        UIElement line = (UIElement) preview.view().querySelector(".picture-player-timeline");
+        UIElement peek = (UIElement) preview.view().querySelector(".picture-player-peek");
+        assertFalse(peek.hasState("shown"));
+        Vector3f at = line.box().localToWorld().transformPosition(new Vector3f(line.box().width() * 0.5f, line.box().height() / 2f, 0f));
+        move(at.x(), at.y());
+        frames(2);
+        assertTrue(peek.hasState("shown"));
+        assertEquals("Frame 5", ((UIText) peek.querySelector("text")).getText());
+        assertEquals("the picture stays where it is", 0, image.playback().positionMs());
+        assertEquals("a mark between each two frames' starts", 8, preview.view().querySelector(".picture-player-marks").children().size());
+        press(at.x(), at.y());
+        release(at.x(), at.y());
+        frames(2);
+        assertEquals(400, image.playback().positionMs());
+        move(2f, 2f);
+        frames(2);
+        assertFalse(peek.hasState("shown"));
     }
 
     /** Closing a preview's tab leaves nothing of it: no picture at any size, no view, no copy of the file. */
