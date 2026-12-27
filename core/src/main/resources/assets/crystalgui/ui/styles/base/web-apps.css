@@ -518,7 +518,8 @@ librarytoolwindow {
 }
 
 /* White is what text started as with nothing above it saying a colour; the web's set starts black */
-/* The problems panel only where nothing is around it: in a workbench it inherits the theme's */
+/* The panels only where nothing is around them: in a workbench they inherit the theme's */
+document > notificationsview,
 document > problemspanel,
 launcher,
 notificationballoons,
@@ -529,9 +530,12 @@ windowswitcher {
 
 /* Our own look keeps lines and box edges between pixels, which the web's set would snap */
 .app-inspector,
+.binary-file,
 .command-palette,
 .cue-selector,
 .failure-window > .window-content,
+.file-preview-split,
+.picture-preview,
 .preferences-window navigatorview,
 .taskbar-designer-content,
 .window-title-bar,
@@ -539,10 +543,14 @@ application,
 frameprofiler,
 gallery,
 hierarchytoolwindow,
+viewcontainer inspector,
 launcher,
 librarytoolwindow,
 notificationballoons,
+notificationsview,
 problemspanel,
+projectfiletree,
+shadergrapheditor,
 taskbar,
 vfxlab,
 windowswitcher {
