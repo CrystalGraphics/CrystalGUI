@@ -2,6 +2,8 @@ package com.crystalgui.app.shadergraph;
 
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.service.FrameScheduler;
 import java.util.List;
 import java.util.Map;
@@ -162,6 +164,7 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
 
     public ShaderGraphView(ShaderGraphDocument document) {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         this.document = document;
         this.graph = new GraphView(document.graph(), document.history(), SHADER_EXTENSIONS);
         graph.addClass(GRAPH_CLASS);

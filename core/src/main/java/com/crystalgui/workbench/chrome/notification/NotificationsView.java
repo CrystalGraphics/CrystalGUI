@@ -1,5 +1,7 @@
 package com.crystalgui.workbench.chrome.notification;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.desktop.notification.NotificationCard;
@@ -72,6 +74,7 @@ public class NotificationsView extends UIElement {
 
     public NotificationsView() {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         whileConnected(() -> NotificationService.current().onDidChange.subscribe(this::apply));
         // OPENING THE PANEL IS READING IT, which is why the mark is here and not in a click handler.
         onConnected(() -> {
