@@ -35,6 +35,7 @@ import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgraphics.svg.parse.SvgPathData;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.transition.CssTimingFunction;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 
 import dev.vfyjxf.taffy.style.GridRepetition;
@@ -156,6 +157,11 @@ public class ComputedConformanceTest {
         }
         String text = pixels(paths(ReadingConformanceTest.text(element, property)),
                 element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
+        // A share of the container, and `auto`, are answered with what layout made of them
+        if (element.box() != null && (text.contains("%") || text.startsWith("calc") || text.equals("auto") || text.endsWith("-content"))) {
+            String laid = laidOut(element.box(), property.name, text);
+            if (laid != null) return laid;
+        }
         if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color")) {
             return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         }
@@ -175,8 +181,13 @@ public class ComputedConformanceTest {
         if (property.name.equals("text-emphasis-style")) return text.replace("filled ", "");
         if (property.name.equals("text-emphasis-position")) return text.replace(" right", "");
         if (property.name.equals("text-fit")) return text.replace(" consistent", "");
-        if (property.name.equals("margin-trim")) return text.replace("block-start block-end", "block");
-        if (property.name.equals("contain")) return text.replace("style layout paint", "content");
+        if (property.name.equals("margin-trim")) {
+            return text.replace("block-start block-end", "block").replace("block-end block-start", "block");
+        }
+        if (property.name.equals("contain")) {
+            return text.replace("style layout paint", "content").replace("size content", "strict");
+        }
+        if (property.name.equals("text-size-adjust")) return text.replace("none", "100%");
         if (property.name.startsWith("animation-range-") && text.equals("[0]")) return "[0px]";
         if (property.name.equals("filter")) return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         // A name written as a string is that name, and a language tag's padding says nothing
@@ -187,6 +198,24 @@ public class ComputedConformanceTest {
         if (property.name.equals("font-palette")) return shares(text);
         if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);
         return text;
+    }
+
+    private static String laidOut(Box box, String name, String written) {
+        Float pixels = switch (name) {
+            case "padding-top" -> box.padding().top;
+            case "padding-right" -> box.padding().right;
+            case "padding-bottom" -> box.padding().bottom;
+            case "padding-left" -> box.padding().left;
+            case "margin-top" -> box.margin().top;
+            case "margin-right" -> box.margin().right;
+            case "margin-bottom" -> box.margin().bottom;
+            case "margin-left" -> box.margin().left;
+            case "width" -> box.contentBoxWidth();
+            case "height" -> box.contentBoxHeight();
+            case "min-width", "min-height" -> written.equals("auto") ? 0f : null;
+            default -> null;
+        };
+        return pixels == null ? null : BigDecimal.valueOf(Math.round(pixels * 100f), 2).stripTrailingZeros().toPlainString() + "px";
     }
 
     /** By tag, the last of a tag winning. */

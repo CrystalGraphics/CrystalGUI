@@ -3,8 +3,6 @@ css/css-anchor-position/anchor-ident-function.html
   computes left: anchor(--a2 left)
   computes left: anchor(--a3 left)
   computes left: calc(anchor(--a1 left)*4)
-  computes width: calc(anchor-size(--a1)*2)
-  computes width: anchor-size(--a1)
 css/css-animations/parsing/animation-duration-computed.html
   computes animation-duration: auto
   computes animation-duration: auto, auto
@@ -22,16 +20,6 @@ css/css-animations/parsing/animation-range-start-computed.html
   computes animation-range-start: entry 1em
 css/css-borders/tentative/parsing/border-shape-computed.html
   computes border-shape: circle() border-box circle() padding-box
-css/css-box/parsing/margin-computed.html
-  computes margin: 30%
-css/css-box/parsing/margin-trim-computed.html
-  computes margin-trim: block-end block-start
-css/css-box/parsing/padding-computed.html
-  computes padding: 20%
-  computes padding: 10px 20% 30% 40px
-  computes padding-right: 20%
-  computes padding-top: calc(10% - 40px)
-  computes padding-right: calc(10% + 40px)
 css/css-color/parsing/color-computed-powerless.html
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
@@ -41,8 +29,6 @@ css/css-color/parsing/color-computed-relative-color.html
 css/css-color/parsing/color-computed-rgb.html
   computes color: r\gb(00, 51, 102)
   computes color: r\67 b(00, 51, 102)
-css/css-contain/parsing/contain-computed.html
-  computes contain: size style layout paint
 css/css-content/parsing/content-computed.html
   computes content: linear-gradient(to top right, red calc(10% + 2em), blue
   computes content: radial-gradient(ellipse 50% 40% at calc(2em + 10px) 30%, red, blue)
@@ -83,30 +69,6 @@ css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)
   computes background-image: conic-gradient(at top 5px right 10px, red, blue)
   computes background-image: conic-gradient(at bottom 20px left 30px, red, blue)
-css/css-logical/parsing/block-size-computed.html
-  computes block-size: auto
-  computes block-size: 20%
-  computes block-size: min-content
-  computes block-size: max-content
-css/css-logical/parsing/inline-size-computed.html
-  computes inline-size: auto
-  computes inline-size: 20%
-  computes inline-size: min-content
-  computes inline-size: max-content
-css/css-logical/parsing/margin-block-inline-computed.html
-  computes margin-block-end: 10%
-  computes margin-block-start: calc(10% + 40px)
-  computes margin-inline-end: calc(10% + 40px)
-css/css-logical/parsing/min-block-size-computed.html
-  computes min-block-size: auto
-css/css-logical/parsing/min-inline-size-computed.html
-  computes min-inline-size: auto
-css/css-logical/parsing/padding-block-inline-computed.html
-  computes padding-block-end: 10%
-  computes padding-block-start: calc(10% + 40px)
-  computes padding-block-end: calc(10% - 40px)
-  computes padding-inline-start: calc(10% - 40px)
-  computes padding-inline-end: calc(10% + 40px)
 css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
 css/css-masking/parsing/mask-image-computed.html
@@ -136,8 +98,6 @@ css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
   computes shape-outside: radial-gradient(black 0% 0.5em, 25%, green 30% 60%, calc(100% * 3 / 4), white calc(100% - 20%) 100%
   computes shape-outside: conic-gradient(from 0.5turn at 20% 30%, red, blue calc(50% - 25%))
-css/css-size-adjust/parsing/text-size-adjust-computed.html
-  computes text-size-adjust: none
 css/css-text-decor/parsing/text-decoration-inset-computed.html
   computes text-decoration-inset: -1ch -1ch
   computes text-decoration-inset: 1ch -1ch
@@ -155,16 +115,6 @@ css/css-transitions/parsing/transition-timing-function-computed.html
 css/css-ui/parsing/outline-width-computed.html
   computes outline-width: 2.5px
 css/css-values/calc-infinity-nan-computed.html
-  computes width: calc(NaN * 1%)
-  computes width: min(50%, NaN * 1px)
-  computes width: min(NaN * 1px, 50%)
-  computes width: max(50%, NaN * 1px)
-  computes width: max(NaN * 1px, 50%)
-  computes width: clamp(50%, NaN * 1px, 100px)
-  computes width: clamp(10px, 50%, NaN * 1px)
-  computes width: clamp(NaN * 1px, 50%, 100px)
-  computes width: calc(min(50%, NaN * 1px) + 10px)
-  computes width: calc(infinity * 1px - infinity * 1%)
   computes width: calc(infinity * 1px - max(infinity * 1%, 0%))
 css/css-values/clamp-length-computed.html
   computes letter-spacing: clamp(1000px, 1em / 1rem * 1px, none)

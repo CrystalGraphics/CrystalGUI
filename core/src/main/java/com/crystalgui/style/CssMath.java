@@ -71,7 +71,9 @@ public final class CssMath {
     private record Mixed(String text, Term term) implements CalcExpression {
         @Override
         public float resolve(float basis) {
-            return (float) term.at(basis);
+            float value = (float) term.at(basis);
+            // CSS reads a NaN as 0, where there is a basis: without one the whole stays indefinite
+            return Float.isNaN(value) && !Float.isNaN(basis) ? 0f : value;
         }
 
         @Override

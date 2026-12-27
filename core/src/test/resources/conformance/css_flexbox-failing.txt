@@ -290,8 +290,6 @@ css/css-flexbox/flexbox_rowspan.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_stf-fixpos.html
   every element is where Chrome puts it
-css/css-flexbox/gap-010-ltr.html
-  every element is where Chrome puts it
 css/css-flexbox/height-percentage-with-dynamic-container-size.html
   every element is where Chrome puts it
 css/css-flexbox/image-as-flexitem-size-007.html
