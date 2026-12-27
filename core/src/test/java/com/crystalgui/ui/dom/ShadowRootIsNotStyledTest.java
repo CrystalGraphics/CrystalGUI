@@ -77,6 +77,13 @@ public class ShadowRootIsNotStyledTest extends UiDocumentTestBase {
         assertTrue("and so must its host", styled.contains(button));
     }
 
+    @Test
+    public void nothingInAShadowTreeIsTheRoot() {
+        Button button = shadowHostingWidget();
+        assertTrue(document.isRoot());
+        assertFalse(part(button, Button.LABEL_PART).isRoot());
+    }
+
     /**
      * The type-level half, asserted rather than left to the compiler.
      *
