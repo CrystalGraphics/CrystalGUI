@@ -70,4 +70,53 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
         assertEquals("two to a line there", 50f, items[2].box().x(), 0.5f);
         assertEquals("past it", 0f, items[4].box().x(), 0.5f);
     }
+
+    /** A web table's cell forms lines, so an auto table takes the room beside a float. */
+    @Test
+    public void aTableBesideAFloatFillsWhatIsLeft() {
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse("body, .page { margin: 0; } .page { width: 300px; } "
+                + ".table { display: table; border-spacing: 0; } .row { display: table-row; } "
+                + ".cell { display: table-cell; } .float { float: left; width: 100px; height: 100px; } "
+                + ".item { display: inline-block; width: 150px; height: 50px; vertical-align: bottom; }"));
+        UIElement page = new UIElement(), floated = new UIElement(), table = new UIElement();
+        UIElement row = new UIElement(), cell = new UIElement();
+        page.addClass("page");
+        floated.addClass("float");
+        table.addClass("table");
+        row.addClass("row");
+        cell.addClass("cell");
+        for (int i = 0; i < 2; i++) {
+            UIElement item = new UIElement();
+            item.addClass("item");
+            cell.append(item);
+        }
+        row.append(cell);
+        table.append(row);
+        page.append(floated);
+        page.append(table);
+        document.append(page);
+        document.update(W, H);
+        assertEquals("beside the float", 100f, table.box().x(), 0.5f);
+        assertEquals("all that is left", 200f, table.box().width(), 0.5f);
+    }
+
+    /** A shrink-to-fit box is as wide as its right float and the line beside it together. */
+    @Test
+    public void aShrunkBoxHasRoomForARightFloatAndItsLine() {
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse("body { margin: 0; } .shrunk { float: left; } "
+                + ".float { float: right; width: 100px; height: 40px; } "
+                + ".item { display: inline-block; width: 100px; height: 40px; vertical-align: top; }"));
+        UIElement shrunk = new UIElement(), floated = new UIElement(), item = new UIElement();
+        shrunk.addClass("shrunk");
+        floated.addClass("float");
+        item.addClass("item");
+        shrunk.append(floated);
+        shrunk.append(item);
+        document.append(shrunk);
+        document.update(W, H);
+        assertEquals(200f, shrunk.box().width(), 0.5f);
+        assertEquals(0f, item.box().y(), 0.5f);
+    }
 }

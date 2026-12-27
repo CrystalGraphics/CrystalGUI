@@ -251,7 +251,8 @@ public class TabView extends UIElement {
             if (syncingBar) return;
             Box box = rail.box();
             if (box == null) return;
-            float left = tabSide.isVertical() ? box.scrollLeft() : v * box.maxScrollLeft();
+            float left = tabSide.isVertical() ? box.scrollLeft()
+                    : box.minScrollLeft() + v * (box.maxScrollLeft() - box.minScrollLeft());
             float top = tabSide.isVertical() ? v * box.maxScrollTop() : box.scrollTop();
             // A DRAG LANDS INSTANTLY, as ScrollerView's own bars do: the rail eases, and the thumb would lag the cursor.
             if (bar.isDragging()) rail.setScrollOffsets(left, top);
@@ -771,7 +772,7 @@ public class TabView extends UIElement {
     private static float contentExtent(@Nullable Box box, boolean horizontal) {
         if (box == null) return 0f;
         return horizontal
-                ? box.clientWidth() + box.maxScrollLeft()
+                ? box.clientWidth() + box.maxScrollLeft() - box.minScrollLeft()
                 : box.clientHeight() + box.maxScrollTop();
     }
 
@@ -792,7 +793,7 @@ public class TabView extends UIElement {
             if (railBox == null) return;
             boolean vertical = tabSide.isVertical();
             if (vertical) placeOverRail(railBox);
-            float max = vertical ? railBox.maxScrollTop() : railBox.maxScrollLeft();
+            float max = vertical ? railBox.maxScrollTop() : railBox.maxScrollLeft() - railBox.minScrollLeft();
             float content = contentExtent(railBox, !vertical);
             float client = vertical ? railBox.clientHeight() : railBox.clientWidth();
 
@@ -801,7 +802,7 @@ public class TabView extends UIElement {
             boolean scrolls = max > 0f && tabOverflow == TabOverflow.SCROLL;
             StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(),
                     l -> l.display(scrolls ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
-            float scrolled = vertical ? rail.scrollTop() : rail.scrollLeft();
+            float scrolled = vertical ? rail.scrollTop() : rail.scrollLeft() - railBox.minScrollLeft();
             // HALF A PIXEL OF SLACK, or a rail scrolled to its end by a fractional amount keeps its fade.
             strip.setState(CLIPPED_START_STATE, max > 0f && scrolled > 0.5f);
             strip.setState(CLIPPED_END_STATE, max > 0f && scrolled < max - 0.5f);

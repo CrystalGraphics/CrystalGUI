@@ -419,7 +419,7 @@ public class LayoutProperties {
     /** {@code none}, {@code max-width}'s name for no limit, where the engine's type says {@code auto}. */
     private static StyleProperty<TaffyDimension> maximum(StyleProperty<TaffyDimension> property) {
         // none is read ahead of the refusals, so the auto it means is not refused as a written auto is
-        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
+        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(raw -> raw.contains("calc-size(auto")))
                 .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("none")
                         ? StyleValue.of(raw, TaffyDimension.auto()) : parser.parse(raw));
         property.setWriter(value -> instead(value, "none"));
