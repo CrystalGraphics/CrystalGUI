@@ -236,6 +236,8 @@ public final class DeclarationParser {
 
     private static String clamped(StyleProperty<?> property, String written, String folded) {
         if (property.valueParser.parse(folded).compute() != null) return folded;
+        String within = within(written);
+        if (!within.equals(folded) && property.valueParser.parse(within).compute() != null) return within;
         for (int floor : FLOORS) {
             String held = atLeast(written, floor);
             if (!held.equals(folded) && property.valueParser.parse(held).compute() != null) return held;
@@ -273,10 +275,25 @@ public final class DeclarationParser {
     private static boolean expandClamped(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
                                          boolean important) {
         if (!MATH.matcher(written).find()) return false;
+        if (shorthand.expand(out, within(written), important)) return true;
         for (int floor : FLOORS) {
             if (shorthand.expand(out, atLeast(written, floor), important)) return true;
         }
         return false;
+    }
+
+    /**
+     * {@code value} folded, its math held to the two ranges with a top: an oblique angle's, 90 degrees either way, and
+     * a font weight's 1000.
+     */
+    private static String within(String value) {
+        return replaced(value, (math, result) -> {
+            Matcher literal = LITERAL.matcher(result);
+            if (!literal.matches()) return result;
+            float number = Float.parseFloat(literal.group(1));
+            if (literal.group(2).equals("deg") && Math.abs(number) > 90) return number < 0 ? "-90deg" : "90deg";
+            return literal.group(2).isEmpty() && number > 1000 ? "1000" : result;
+        });
     }
 
     /** {@code value} folded, a math function that came to less than {@code floor} written as {@code floor}. */
