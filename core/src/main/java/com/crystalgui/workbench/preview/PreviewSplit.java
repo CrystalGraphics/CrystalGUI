@@ -157,10 +157,10 @@ public final class PreviewSplit implements DocumentEditor {
         preview.disposeView();
     }
 
-    /** The split {@code preview} is one half of, or null. */
+    /** The split {@code half} is in, its text or its preview, or null. */
     @Nullable
-    static PreviewSplit around(UIElement preview) {
-        for (UIElement at = preview.parentElement(); at != null; at = at.parentElement()) {
+    public static PreviewSplit around(UIElement half) {
+        for (UIElement at = half.parentElement(); at != null; at = at.parentElement()) {
             if (at instanceof Root found) return found.split();
         }
         return null;

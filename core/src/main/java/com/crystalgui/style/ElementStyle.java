@@ -695,7 +695,7 @@ public final class ElementStyle {
      * Whether it is the root of a page inside an app, which takes nothing of the app's, as a document in an {@code <iframe>}
      * does: only variables, and the {@code color-scheme} they were chosen for.
      */
-    boolean startsPage() {
+    public boolean startsPage() {
         return webInside && host.isRoot() && host.inheritsFrom() != null;
     }
 

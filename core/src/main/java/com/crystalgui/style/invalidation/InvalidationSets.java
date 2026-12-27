@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What each class, id, state and position in a sheet's selectors can reach from the element it changes on. <b>Anything
+ * What each class, id, attribute, state and position in a sheet's selectors can reach from the element it changes on. <b>Anything
  * it misses keeps an old style.</b> The element itself and its exposed parts are always matched again, so they are not
  * in here.
  *
@@ -144,7 +144,7 @@ public final class InvalidationSets {
     private final Map<String, ByKey> customStates = new HashMap<>();
     private final ByKey empty = new ByKey();
     private boolean readsEmpty;
-    private final Set<String> attributes = new HashSet<>();
+    private final Map<String, ByKey> attributes = new HashMap<>();
     /** For the children whose position from the start, or siblings before them, may be new; and from the end. */
     private final Moved fromStart = new Moved();
     private final Moved fromEnd = new Moved();
@@ -220,6 +220,7 @@ public final class InvalidationSets {
         states.clear();
         besideStates.clear();
         customStates.clear();
+        attributes.clear();
         empty.clear();
         readsEmpty = false;
         fromStart.clear();
@@ -276,12 +277,22 @@ public final class InvalidationSets {
         return empty.of(changed);
     }
 
-    /** Whether any selector has {@code :empty}. */
     /** Whether a rule asks for attribute {@code name}. */
     public boolean readsAttribute(String name) {
-        return attributes.contains(name);
+        return attributes.containsKey(name);
     }
 
+    /**
+     * What attribute {@code name} changing on {@code changed} reaches, or null for nothing. One inside a {@code :has()} is
+     * in {@link UpReaches#any()} alone.
+     */
+    @Nullable
+    public InvalidationReach ofAttribute(String name, Styleable changed) {
+        ByKey reach = attributes.get(name);
+        return reach == null ? null : reach.of(changed);
+    }
+
+    /** Whether any selector has {@code :empty}. */
     public boolean readsEmpty() {
         return readsEmpty;
     }
@@ -377,8 +388,8 @@ public final class InvalidationSets {
             case STATE -> {
                 if (reach != null) customStates.computeIfAbsent(test.name(), k -> new ByKey()).add(keys, reach);
             }
-            case ATTRIBUTE -> attributes.add(test.name());
-            case LANG -> attributes.add("lang");
+            case ATTRIBUTE -> attributes.computeIfAbsent(test.name(), k -> new ByKey()).add(keys, reach);
+            case LANG -> attributes.computeIfAbsent("lang", k -> new ByKey()).add(keys, reach);
             case EMPTY -> {
                 readsEmpty = true;
                 empty.add(keys, reach);
@@ -430,8 +441,8 @@ public final class InvalidationSets {
                 if (mayBeAbove) collect(test, Collections.emptySet(), Path.BELOW, InvalidationSet.EVERYTHING);
                 switch (test.kind()) {
                     case CLASS -> into(up.classes, test.name(), keys, target);
-                    case ATTRIBUTE -> attributes.add(test.name());
-                    case LANG -> attributes.add("lang");
+                    case ATTRIBUTE -> attributes.computeIfAbsent(test.name(), k -> new ByKey());
+                    case LANG -> attributes.computeIfAbsent("lang", k -> new ByKey());
                     case PSEUDO_CLASS -> into(up.states, test.pseudoClass(), keys, target);
                     case STATE -> into(up.customStates, test.name(), keys, target);
                     case EMPTY -> {

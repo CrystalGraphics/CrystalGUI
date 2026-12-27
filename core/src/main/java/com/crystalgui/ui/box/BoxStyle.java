@@ -139,7 +139,11 @@ public final class BoxStyle {
         bridge.setFloat(c.get(LayoutProperties.FLOAT));
         bridge.setClear(c.get(LayoutProperties.CLEAR));
         bridge.setFlowRoot(c.get(LayoutProperties.FLOW_DISPLAY) == FlowDisplay.FLOW_ROOT
-                || c.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK);
+                || c.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK
+                || WebCompat.containsLayoutOrPaint(c));
+        boolean widthHeld = WebCompat.containsSize(c, true), heightHeld = WebCompat.containsSize(c, false);
+        bridge.setContainedSize(widthHeld ? z * WebCompat.intrinsicSize(c, true, Float.NaN) : Float.NaN,
+                heightHeld ? z * WebCompat.intrinsicSize(c, false, Float.NaN) : Float.NaN);
         bridge.setOverflow(StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_X)),
                 StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_Y)));
         // A grid laid on the screen's axes has its columns the way its rows stack
@@ -294,7 +298,7 @@ public final class BoxStyle {
         GridTemplate template = c.get(property);
         if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
         ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
-        boolean alone = container.sizes() || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
+        boolean alone = container.sizes() || WebCompat.containsLayoutOrPaint(c);
         return alone ? GridTemplate.EMPTY : template;
     }
 

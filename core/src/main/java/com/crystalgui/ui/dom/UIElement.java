@@ -825,20 +825,25 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** {@code [class^=…]} reads the list whole, so no one class says what a change can reach. */
     private void classAttributeChanged() {
-        if (document != null && document.styles().readsAttribute("class")) restyleTree();
+        if (document == null || !document.styles().readsAttribute("class")) return;
+        StyleEngine engine = changedHere();
+        if (engine == null) return;
+        markReach(engine, engine.reachOfAttribute("class", this));
+        UpReaches up = engine.reachUp();
+        if (up != null) markUp(engine, up, up.any());
     }
 
     /** Tells the cascade that what {@link #attributeText} answers for {@code name} changed. */
     protected final void attributeTextChanged(String name) {
         if (document == null) return;
         invalidateStyleMatch();
-        if (document.styles().readsAttribute(name)) restyleTree();
+        besideAttribute(name);
     }
 
-    private void restyleTree() {
-        UIElement top = this;
-        while (top.parent() instanceof UIElement above) top = above;
-        top.markSubtreeDirty(document.styles());
+    /** What a rule on attribute {@code name} reaches past what {@link #invalidateStyleMatch} marks: this element's siblings. */
+    private void besideAttribute(String name) {
+        StyleEngine engine = styleEngine();
+        if (engine != null) markBeside(engine, engine.reachOfAttribute(name, this));
     }
 
     /**
@@ -962,8 +967,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (key == Attribute.SCROLL_EXEMPT && box != null) box.tree().transformsChanged(box);
             if (key != Attribute.THEME) invalidateStyleMatch();
             else if (document != null) document.styles().onThemeSet(this);
-            // An attribute selector can reach anywhere from here, `:has()` upward too: only for a name a sheet asks
-            if (document != null && document.styles().readsAttribute(key.name())) restyleTree();
+            if (key == Attribute.THEME && document != null && document.styles().readsAttribute(key.name())) invalidateStyleMatch();
+            besideAttribute(key.name());
             if (key == Attribute.LANG) {
                 for (UIElement at : composedSubtree()) at.languageChanged();
             }
@@ -993,7 +998,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** After {@link #set} changed {@code key}, for an element whose drawing reads attributes. */
     protected void attributeSet(Attribute<?> key) {
-        if (document != null) document.countersStale();
+        if (document != null) document.countersStale(this);
         if (generatedBefore != null || generatedAfter != null) generatedContentChanged();     // content: attr()
     }
 
@@ -1012,6 +1017,19 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         generatedBefore = generate(generatedBefore, GeneratedContent.BEFORE);
         generatedAfter = generate(generatedAfter, GeneratedContent.AFTER);
         generatedMarker = generate(generatedMarker, GeneratedContent.MARKER);
+    }
+
+    /** {@link CounterWalk}'s: this contains style, and what was in force around it when its contents were counted. */
+    boolean countsAlone;
+    @Nullable
+    CounterWalk.Around countedWithin;
+
+    @Override
+    public void restyled() {
+        if (document == null) return;
+        document.countersStale(this);
+        // Itself is counted out there, or it has just stopped or started counting alone
+        if (countsAlone) document.countersStale(composedParent() == null ? document : composedParent());
     }
 
     /** The text {@link CounterWalk} counted for a list item's {@code ::marker}. */
@@ -1980,7 +1998,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             boolean content = property == StylePropertyRegistry.CONTENT;
             if (content) owner.generatedContentChanged();
             if (content || property == StylePropertyRegistry.COUNTER_RESET || property == StylePropertyRegistry.COUNTER_SET
-                    || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale();
+                    || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale(owner);
         }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
@@ -1988,8 +2006,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == StylePropertyRegistry.ORDER) structureChanged();
         // Whether its children have an order at all, on the web's set
         if (property == LayoutProperties.DISPLAY && getStyle().webDefaults()) structureChanged();
-        // content-visibility: hidden takes the contents' boxes away, so it changes what the box tree walks
-        if (property == WebCompat.CONTENT_VISIBILITY) structureChanged();
+        // It takes the contents' boxes away, so it changes what the box tree walks. auto starts with them out, and the
+        // first layout says whether it is near
+        if (property == WebCompat.CONTENT_VISIBILITY) {
+            leavesOut = "auto".equals(newValue);
+            skipContents(leavesOut || "hidden".equals(newValue));
+        }
         // Decorations are drawn by the text below, whose own style doesn't change with them
         // The line is read alone: computedStyle() here would build the whole style on every colour change
         var decoration = property == StylePropertyRegistry.COLOR
@@ -2024,6 +2046,60 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * @param modal the modal that absorbed the press
      */
     public void pressBlocked(UIElement modal) {
+    }
+
+    /** Whether {@code content-visibility} gives what is inside no boxes now. */
+    private boolean skipsContents;
+    /** Whether it is {@code auto}, whose skipped contents are not styled either, and whether a style pass passed any by. */
+    private boolean leavesOut, passedBy;
+    private float rememberedWidth = Float.NaN, rememberedHeight = Float.NaN;
+
+    /** Whether {@code content-visibility} leaves this element's contents without boxes now. */
+    public final boolean skipsContents() {
+        return skipsContents;
+    }
+
+    /** Whether its contents are left out while they are far from the view: {@code content-visibility: auto}. */
+    public final boolean leavesOutContents() {
+        return leavesOut;
+    }
+
+    /** The box tree's: whether the contents are left out from now on. */
+    public final void skipContents(boolean skip) {
+        if (skipsContents == skip) return;
+        skipsContents = skip;
+        if (!skip && passedBy) {
+            passedBy = false;
+            StyleEngine engine = styleEngine();
+            for (UIElement inside : engine == null ? List.<UIElement>of() : composedSubtree()) {
+                if (inside != this) engine.markDirty(inside);
+            }
+        }
+        if (box != null) box.tree().standFor(box);
+        // Each of them alone, so that the box tree builds or drops those and walks nothing else
+        for (UIElement child : composedChildren()) child.displayChanged();
+    }
+
+    /** The size of the contents when they were last shown, on one axis in CSS pixels; NaN before that. */
+    public final float rememberedSize(boolean width) {
+        return width ? rememberedWidth : rememberedHeight;
+    }
+
+    /** The box tree's, as it leaves the contents out. */
+    public final void rememberSize(float width, float height) {
+        rememberedWidth = width;
+        rememberedHeight = height;
+    }
+
+    @Override
+    public final boolean leavesOutStyle() {
+        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+            if (at.skipsContents && at.leavesOut) {
+                at.passedBy = true;
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -36,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -97,6 +98,7 @@ import com.crystalgui.document.Document;
 import com.crystalgui.graph.NodeData;
 import com.crystalgui.harness.DesktopBaselineProbe;
 import com.crystalgui.harness.EmojiScrollProbe;
+import com.crystalgui.harness.FileScrollProbe;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.harness.HoverSweepProbe;
@@ -394,6 +396,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (GRAPH_COST) graphCost = graphCostProbe();
         if (HOVER_SWEEP) hoverSweep = hoverSweepProbe();
         if (EMOJI_SCROLL) emojiScroll = emojiScrollProbe();
+        if (!FILE_SCROLL.isEmpty()) fileScroll = fileScrollProbe();
         // The Frame Profiler open for the whole run, live: what its own refresh costs a frame being profiled.
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
         // The bank, an application from a server's files, on its fixture: no server behind it
@@ -640,7 +643,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     }
 
     private boolean probing() {
-        return traceCost != null || hoverSweep != null || emojiScroll != null || closeWhenClean || graphCost != null || PROFILER_SHOT
+        return traceCost != null || hoverSweep != null || emojiScroll != null || fileScroll != null || closeWhenClean || graphCost != null || PROFILER_SHOT
                 || MINIMISE_SHOT || THEMED || bankCanvas != null || PROFILER_ANIMATIONS;
     }
 
@@ -648,6 +651,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (traceCost != null && traceCost.frame(System.nanoTime() - workStart)) traceCostDone = true;
         if (hoverSweep != null && hoverSweep.frame(System.nanoTime() - workStart)) hoverSweepDone = true;
         if (emojiScroll != null && emojiScroll.frame()) emojiScrollDone = true;
+        if (fileScroll != null && !fileScrollDone && fileScroll.frame()) fileScrollDone = true;
         if (closeWhenClean) {
             Document graph = graphDocument();
             if (graph == null || !graph.isDirty()) {
@@ -1085,6 +1089,25 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     @Nullable
     private EmojiScrollProbe emojiScroll;
     private boolean emojiScrollDone;
+
+    /**
+     * -Dcrystalgui.harness.desktop.fileScroll=<project:path, separated by commas>: each file wheeled through as
+     * its text, its preview and both. Prints {@code [file-scroll]} lines and exits. @see FileScrollProbe
+     */
+    private static final String FILE_SCROLL = System.getProperty("crystalgui.harness.desktop.fileScroll", "");
+
+    @Nullable
+    private FileScrollProbe fileScroll;
+    private boolean fileScrollDone;
+
+    private FileScrollProbe fileScrollProbe() {
+        List<CgPath> files = new ArrayList<>();
+        for (String each : FILE_SCROLL.split(",")) {
+            int colon = each.indexOf(':');
+            files.add(CgPath.of(colon < 0 ? HarnessServer.PROJECT_ID : each.substring(0, colon).trim(), each.substring(colon + 1).trim()));
+        }
+        return new FileScrollProbe(300, files, (AppDocument) desktop.applications().documentOf(editor), editor.workbench());
+    }
 
     private EmojiScrollProbe emojiScrollProbe() {
         WindowFrame window = desktop.addWindow(new WindowFrame("Emoji"));
@@ -2454,7 +2477,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && !baselineDone && !themedDone
                 && !motionClipsDone && !animationsDone;
     }
 

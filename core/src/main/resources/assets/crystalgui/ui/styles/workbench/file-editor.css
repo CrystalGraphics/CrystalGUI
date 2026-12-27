@@ -105,6 +105,8 @@ texteditor.file-editor {
 
     > htmlview {
         width: 100%;
+        /* A long file is not measured, all of it, to find how wide it would like to be */
+        contain: inline-size;
         padding: 12px 0;
         /* Its 12px text as big as the rest of the app's, and its spacing with it */
         zoom: 1.6667;

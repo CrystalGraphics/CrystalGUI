@@ -253,7 +253,11 @@ parsing cases) read `research_repos/wpt-css` and skip when it is absent.
   of the nearest ancestor with `container-type: scroll-state` (`ContainerType`), and remembers each container's answers
   (`scrollContainers`) so a rule is matched again when they move.
 - **`content-visibility: hidden`** removes the contents' boxes (`BoxTree`), so nothing below lays out, paints or is hit
-  while the element keeps its own box; any other value draws its contents.
+  while the element keeps its own box. **`auto`** does the same to what is far from its scroller's view, unstyled too
+  (`ContentVisibility`): asked after each layout, and what comes into view is styled and laid out in the same frame.
+- **`contain: size`** and `inline-size` size a box as if it were empty (`TaffyStyle.containedWidth`), and on a page's
+  elements `container-type` does. **`contain: style`**, `content-visibility` and the root of a page inside an app count
+  their counters alone, so `CounterWalk` walks only those something changed in.
 - **`max-content-sizing: shrink-to-fit`** (Chromium's block and flex property, not a lanes one) shrinks a `fit-content` or
   `max-content` wide box to its widest wrapped line, trailing space left out: `ui/box/ShrinkToFit`, a pass beside the
   layout (`ui/box/CLAUDE.md`).

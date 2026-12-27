@@ -1,11 +1,13 @@
 package com.crystalgui.style.property.visual.compat;
 
 import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.FontRelative;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
@@ -52,12 +54,14 @@ import java.util.function.UnaryOperator;
  *   <li><b>Bidi on inline elements</b>: {@code unicode-bidi} reorders an inline element's words; on a block it does
  *       nothing.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
- *       its border box, as {@code overflow: clip} does. It and {@code contain: layout} stop a grid being a subgrid; the rest
- *       of {@code contain} does nothing.</li>
+ *       its border box, as {@code overflow: clip} does. It and {@code contain: layout} stop a grid being a subgrid, and
+ *       lay the contents out as a formatting context of their own.</li>
+ *   <li><b>Size containment</b>: {@code contain: size} and {@code inline-size} give a box the size it would have empty, or
+ *       its {@code contain-intrinsic-size}. {@code contain: style} keeps what counters do inside it.</li>
  *   <li><b>A second route to what a theme sets</b>: {@code accent-color}. A checkbox, switch or slider takes its
  *       checked and fill colours from its own rules ({@code checkbox:checked::part(mark)}), which a theme already
  *       sets, so reading it would add a second way to the same colours.</li>
- *   <li><b>No effect yet</b>: {@code contain-intrinsic-*}, {@code content-visibility},
+ *   <li><b>No effect yet</b>:
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
  *       {@code size},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
@@ -455,6 +459,64 @@ public final class WebCompat {
             "auto", "content-width", "content-height", "content-block-size", "content-inline-size");
 
     // ── containment ──
+
+    /** A length one of these holds, in CSS pixels: {@code em} by the element's own font size. */
+    public static float pixels(String length, ComputedStyle style) {
+        CssLength parsed = CssLength.parse(length);
+        if (parsed == null) return 0f;
+        return parsed.unit() == CssLength.Unit.EM ? parsed.value() * style.get(StylePropertyRegistry.FONT_SIZE) : parsed.value();
+    }
+
+    /** Whether {@code style} contains layout or paint: {@code contain} says so, or {@code content-visibility} does. */
+    public static boolean containsLayoutOrPaint(ComputedStyle style) {
+        return !style.get(CONTENT_VISIBILITY).equals("visible") || containsLayoutOrPaint(style.get(CONTAIN));
+    }
+
+    /**
+     * Whether {@code style} contains its size along one axis, and so is as big there as if it were empty: {@code contain},
+     * or on a page's element {@code container-type}. An app's containers keep the size of what is in them.
+     */
+    public static boolean containsSize(ComputedStyle style, boolean width) {
+        if (style.webDefaults()) {
+            ContainerType container = style.get(StylePropertyRegistry.CONTAINER_TYPE);
+            if (width ? container.sizes() : container == ContainerType.SIZE || container == ContainerType.SIZE_SCROLL_STATE) return true;
+        }
+        String contain = style.get(CONTAIN);
+        if (contain.equals("none")) return false;
+        for (String word : contain.trim().split("\\s+")) {
+            if (word.equals("size") || word.equals("strict") || width && word.equals("inline-size")) return true;
+        }
+        return false;
+    }
+
+    /**
+     * {@code contain-intrinsic-width} or {@code -height} in CSS pixels, 0 for {@code none}. @param remembered the size it
+     * had when it last showed its contents, which {@code auto} takes; NaN for one that never has
+     */
+    public static float intrinsicSize(ComputedStyle style, boolean width, float remembered) {
+        String value = style.get(width ? CONTAIN_INTRINSIC_WIDTH : CONTAIN_INTRINSIC_HEIGHT);
+        if (value.startsWith("auto ")) {
+            if (!Float.isNaN(remembered)) return remembered;
+            value = value.substring(5).trim();
+        }
+        return value.equals("none") ? 0f : pixels(value, style);
+    }
+
+    /** Whether {@code style} contains style: what counters and quotes do inside it stays there. */
+    public static boolean containsStyle(ComputedStyle style) {
+        if (!style.get(CONTENT_VISIBILITY).equals("visible")) return true;
+        String contain = style.get(CONTAIN);
+        if (contain.equals("none")) return false;
+        for (String word : contain.trim().split("\\s+")) {
+            if (word.equals("style") || word.equals("content") || word.equals("strict")) return true;
+        }
+        return false;
+    }
+
+    /** As {@link #containsLayoutOrPaint(ComputedStyle)}, for paint alone. */
+    public static boolean containsPaint(ComputedStyle style) {
+        return !style.get(CONTENT_VISIBILITY).equals("visible") || containsPaint(style.get(CONTAIN));
+    }
 
     public static final StyleProperty<String> CONTAIN = prop("contain", "none", false, v ->
             v.equals("none") || v.equals("strict") || v.equals("content")

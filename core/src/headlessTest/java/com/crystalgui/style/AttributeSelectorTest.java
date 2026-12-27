@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import org.junit.Test;
 
@@ -78,5 +79,19 @@ public class AttributeSelectorTest {
         card.removeClass("last");
         document.update(100f, 100f);
         assertEquals(20f, card.box().width(), 0.5f);
+    }
+
+    @Test
+    public void anAttributeReachesASiblingAndNothingItCannot() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c, .d, .e { width: 10px; height: 5px; } .c[rarity=epic] + .d { width: 30px; }"));
+        UIElement card = new UIElement().addClass("c"), beside = new UIElement().addClass("d"), far = new UIElement().addClass("e");
+        document.append(card).append(beside).append(far);
+        document.update(100f, 100f);
+        document.styles().resetRematchCountForTesting();
+        card.set(RARITY, "epic");
+        document.update(100f, 100f);
+        assertEquals(30f, beside.box().width(), 0.5f);
+        assertFalse("only what the rule names", document.styles().rematchedForTesting().contains(far));
     }
 }

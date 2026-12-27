@@ -60,6 +60,9 @@ blockquote.markdown-alert { border-left-color: var(--alert); }
     mask: var(--alert-icon) center / contain no-repeat;
 }
 
+/* A long file is laid out near the view and nowhere else. A block not seen yet is about two lines tall */
+body > * { content-visibility: auto; contain-intrinsic-size: auto 40px; }
+
 /* ---- a block of code, and its button */
 
 .code { display: block; position: relative; }
