@@ -33,9 +33,6 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.ZoomedLengths;
-import com.crystalgui.style.property.layout.dimension.CalcSize;
-import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -361,7 +358,6 @@ public final class BoxTree {
             composeIfDirty();
             scrolling.afterLayout();
         }
-        if (document.styles().hasIntrinsicRequests()) measureIntrinsics(width, height);
         composeIfDirty();
     }
 
@@ -377,42 +373,6 @@ public final class BoxTree {
         boolean vertical = root.writing != null;
         return TaffySize.of(AvailableSpace.definite(vertical ? height : width),
                 AvailableSpace.definite(vertical ? width : height));
-    }
-
-    /**
-     * Sizes a transition to {@code auto}, {@code min-content}, {@code max-content} or {@code fit-content} needs: each
-     * box is laid out once with its keyword to read what it comes to, then as it was. Costs nothing but a check where
-     * no such transition waits.
-     */
-    private void measureIntrinsics(float width, float height) {
-        boolean measured = false;
-        for (AnimationEngine.Request request : document.styles().intrinsicRequests()) {
-            if (!(request.element() instanceof UIElement node)) continue;
-            Box box = boxes.get(node);
-            if (box == null || box.read && taffy.isDirty(box.taffyId)) continue;
-            boolean horizontal = request.property() == LayoutProperties.WIDTH;
-            float zoom = box.zoom();
-            if (horizontal) box.bridge.setWidth(ZoomedLengths.of(request.keyword(), zoom));
-            else box.bridge.setHeight(ZoomedLengths.of(request.keyword(), zoom));
-            taffy.markDirty(box.taffyId);
-            taffy.computeLayout(root.taffyId, viewport(width, height));
-            layoutPasses++;
-            Layout layout = taffy.getLayout(box.taffyId);
-            float pixels = (horizontal ? layout.size().width : layout.size().height) / zoom;
-            // A calc-size(): what the measured size comes to
-            if (CalcSize.is(request.keyword())) pixels = ((CalcSize) request.keyword().getCalcExpression()).resolve(pixels);
-            // As it was: what the slot shows now
-            if (horizontal) box.bridge.setWidth(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.WIDTH), zoom));
-            else box.bridge.setHeight(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.HEIGHT), zoom));
-            taffy.markDirty(box.taffyId);
-            document.styles().resolveIntrinsic(request, pixels);
-            measured = true;
-        }
-        if (!measured) return;
-        taffy.computeLayout(root.taffyId, viewport(width, height));
-        layoutPasses++;
-        readAll();
-        composeIfDirty();
     }
 
     /** Boxes whose computed style changed in this pass's restyle. A trace count. */

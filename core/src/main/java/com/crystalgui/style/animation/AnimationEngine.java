@@ -254,8 +254,6 @@ public final class AnimationEngine {
 
     /** The document's time, in nanoseconds. */
     private final LongSupplier time;
-    /** Size transitions to a keyword, waiting for a layout to say how big the keyword is. */
-    private final Map<Running, Request> awaiting = new IdentityHashMap<>();
     /** Transition events a tick reached, sent once it is over: a listener may remove the element it is told of. */
     private final List<TransitionEvent> transitionEvents = new ArrayList<>();
 
@@ -688,7 +686,6 @@ public final class AnimationEngine {
         if (one.transitioned != null) {
             Animated animated = active.get(element);
             if (animated != null && animated.transitions.remove(one)) {
-                awaiting.remove(one);
                 element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
                 endSlot(element, animated, one.transitioned);
             }
@@ -964,13 +961,6 @@ public final class AnimationEngine {
 
     // ── Transitions ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    /** {@code property} of {@code element} is to become {@code keyword}: how many pixels is that? */
-    public record Request(Styleable element, StyleProperty<?> property, TaffyDimension keyword) {
-    }
-
-    private record Ends(TaffyDimension from, boolean pending) {
-    }
-
     private record TransitionEvent(Styleable element, String property, TransitionPhase phase) {
     }
 
@@ -1021,8 +1011,7 @@ public final class AnimationEngine {
             return false;
         }
         // A pair that does not blend is the discrete case too, unless a material draws it or `interpolate-size` joins them
-        if (!spec.allowDiscrete() && spec.material() == null && (keywordAgainstNumber(from, to) || !blends(property, from, to))
-                && intrinsicEnds(element, property, from, to) == null) {
+        if (!spec.allowDiscrete() && spec.material() == null && (keywordAgainstNumber(from, to) || !blends(property, from, to))) {
             cancelTransition(element, property);
             return false;
         }
@@ -1036,31 +1025,27 @@ public final class AnimationEngine {
         double shortening = 1;
         Carry[] carries = null;
         if (inFlight != null) {
-            boolean waits = awaiting.containsKey(inFlight);
-            double progress = waits ? 0 : transitionProgress(inFlight, now);
-            animateFrom = waits ? inFlight.from : transitionValue(inFlight, progress);
+            double progress = transitionProgress(inFlight, now);
+            animateFrom = transitionValue(inFlight, progress);
             // From the colour it was showing, not the int it showed
-            fromExact = inFlight.toExact == null ? null : waits ? inFlight.fromExact
-                    : blendedExact(inFlight, progress);
+            fromExact = inFlight.toExact == null ? null : blendedExact(inFlight, progress);
             CgSpringEasing spring = springOf(easing);
             // A timed transition back to where the last one started runs for as long as that one had run, as the web's
             // reversing rule (Blink's CalculateTransitionUpdateForPropertyHandle)
-            if (spring == null && !waits && Objects.equals(to, inFlight.reversingStart)) {
+            if (spring == null && Objects.equals(to, inFlight.reversingStart)) {
                 reversingStart = inFlight.to;
                 shortening = Math.max(0, Math.min(1, progress * inFlight.shortening + (1 - inFlight.shortening)));
                 duration = (long) (duration * shortening);
                 if (delay < 0) delay = (long) (delay * shortening);
             }
             // A spring, or anything interrupting one, keeps the speed it had: the web drops it
-            if (!waits && duration > 0 && (spring != null || springOf(inFlight.spec.effectEasing()) != null)) {
+            if (duration > 0 && (spring != null || springOf(inFlight.spec.effectEasing()) != null)) {
                 carries = carried(property, inFlight, progress, animateFrom, to, easing, duration);
                 if (carries != null && spring != null) easing = withCarry(easing, spring, carries);
             }
             animated.transitions.remove(inFlight);
             transitionCancelled(element, inFlight);
         }
-        Ends ends = intrinsicEnds(element, property, animateFrom, to);
-        if (ends != null) animateFrom = ends.from();
         Running one = new Running();
         one.transitioned = property;
         one.from = animateFrom;
@@ -1082,7 +1067,6 @@ public final class AnimationEngine {
                 delay, 0, 1, false, false, false, true, false, AnimationTimeline.AUTO, AnimationRange.NORMAL,
                 Composition.Mode.REPLACE, null);
         one.named = new StyleProperty<?>[] {property};
-        if (ends != null && ends.pending()) awaiting.put(one, new Request(element, property, (TaffyDimension) to));
         if (animated == null) {
             animated = new Animated();
             active.put(element, animated);
@@ -1094,26 +1078,6 @@ public final class AnimationEngine {
         animated.shown.put(property, animateFrom);
         element.transitionEvent(property.name, TransitionPhase.RUN);
         return true;
-    }
-
-    /** Whether a layout has sizes to measure for transitions. */
-    public boolean hasRequests() {
-        return !awaiting.isEmpty();
-    }
-
-    public List<Request> requests() {
-        return new ArrayList<>(awaiting.values());
-    }
-
-    /** The keyword of {@code request} came to {@code pixels}: the transition runs from where it is to there. */
-    public void resolve(Request request, float pixels) {
-        Animated animated = active.get(request.element());
-        if (animated == null) return;
-        Running one = transitionOf(animated, request.property());
-        if (one == null || awaiting.remove(one) == null) return;
-        one.to = TaffyDimension.length(pixels);
-        one.start = time.getAsLong();
-        animated.stale = true;
     }
 
     @Nullable
@@ -1145,7 +1109,6 @@ public final class AnimationEngine {
     }
 
     private void transitionCancelled(Styleable element, Running one) {
-        awaiting.remove(one);
         one.cancelled = true;
         if (one.handle != null) one.handle.cancelledByEngine();
         element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
@@ -1158,8 +1121,7 @@ public final class AnimationEngine {
             one.begun = true;
             transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.START));
         }
-        boolean waits = awaiting.containsKey(one);
-        double progress = waits ? 0 : transitionProgress(one, now);
+        double progress = transitionProgress(one, now);
         if (progress >= 1) {
             if (!one.ended) {
                 one.ended = true;
@@ -1450,22 +1412,6 @@ public final class AnimationEngine {
                 || type == TaffyDimension.Type.STRETCH;
     }
 
-    /** What a size transition runs between with {@code interpolate-size: allow-keywords}, or null for the ordinary one. */
-    @Nullable
-    private static Ends intrinsicEnds(Styleable element, StyleProperty<?> property, Object from, Object to) {
-        if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT) return null;
-        if (!(from instanceof TaffyDimension f) || !(to instanceof TaffyDimension t)) return null;
-        boolean fromKeyword = keyword(f), toKeyword = keyword(t);
-        // A calc-size() blends as a calculation, which layout resolves: nothing is measured. Nor do two words blend
-        if (fromKeyword == toKeyword || CalcSize.is(f) || CalcSize.is(t)) return null;
-        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
-            return null;
-        }
-        if (!(fromKeyword || f.isLength()) || !(toKeyword || t.isLength())) return null;
-        float pixels = fromKeyword ? element.measuredSize(property == LayoutProperties.WIDTH) : f.getValue();
-        return Float.isNaN(pixels) ? null : new Ends(TaffyDimension.length(pixels), toKeyword);
-    }
-
     /**
      * On {@code min-*} and {@code max-*}, a sizing keyword against a length as {@code calc-size(keyword, size)} where
      * {@code interpolate-size} allows it, which blends with the length; anything else as it is. Layout measures the
@@ -1547,7 +1493,6 @@ public final class AnimationEngine {
         gone.waiting = false;
         for (int i = 0; i < gone.transitions.size(); i++) {
             Running one = gone.transitions.get(i);
-            awaiting.remove(one);
             one.cancelled = true;
             element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
             if (one.handle != null) one.handle.cancelledByEngine();
@@ -1814,7 +1759,7 @@ public final class AnimationEngine {
         for (int i = 0; i < animated.transitions.size(); i++) {
             Running one = animated.transitions.get(i);
             double position = position(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
-            still &= position == one.position && !awaiting.containsKey(one);
+            still &= position == one.position;
             one.position = position;
         }
         for (int i = 0; i < animated.running.size(); i++) {
@@ -1862,7 +1807,6 @@ public final class AnimationEngine {
             Running one = animated.transitions.get(i);
             if (one.ended && one.rate > 0) {
                 animated.transitions.remove(i);
-                awaiting.remove(one);
             }
         }
         // What no animation shows any more goes back to the cascade
@@ -2287,7 +2231,7 @@ public final class AnimationEngine {
         if (!transition && local <= 0 && property == LayoutProperties.DISPLAY) return from;
         if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
-        if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
+        if (keywordAgainstNumber(from, to)) return local < 0.5f ? from : to;
         if (property instanceof ColorProperty && !added) {
             StyleColor exactFrom = exact(element, fromFrame, property), exactTo = exact(element, toFrame, property);
             if (exactFrom != null || exactTo != null) {
@@ -2555,8 +2499,7 @@ public final class AnimationEngine {
         AnimationSpec spec = one.spec;
         if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO || spec.trigger() != null) return false;
         if (twoValued(one)) {
-            return one.material == null && CompositorAnimation.compositable(one.transitioned) && !one.ended
-                    && !awaiting.containsKey(one);
+            return one.material == null && CompositorAnimation.compositable(one.transitioned) && !one.ended;
         }
         if (one.named == null || one.named.length == 0) return false;
         for (StyleProperty<?> property : one.named) {

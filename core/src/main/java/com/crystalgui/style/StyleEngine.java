@@ -243,18 +243,6 @@ public final class StyleEngine {
         animationEngine.keyframesChanged();
     }
 
-    /** Whether a size transition waits for a layout to measure the keyword it goes to. */
-    public boolean hasIntrinsicRequests() {
-        return animationEngine.hasRequests();
-    }
-
-    public List<AnimationEngine.Request> intrinsicRequests() {
-        return animationEngine.requests();
-    }
-
-    public void resolveIntrinsic(AnimationEngine.Request request, float pixels) {
-        animationEngine.resolve(request, pixels);
-    }
     private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
     /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
     @Nullable
