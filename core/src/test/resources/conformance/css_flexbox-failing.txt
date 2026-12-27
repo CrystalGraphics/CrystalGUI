@@ -328,8 +328,6 @@ css/css-flexbox/intrinsic-size/row-005.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-compat-001.html
   every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/row-wrap-001.html
-  every element is where Chrome puts it
 css/css-flexbox/item-with-max-height-and-scrollbar.html
   every element is where Chrome puts it
 css/css-flexbox/justify-content-sideways-001.html
