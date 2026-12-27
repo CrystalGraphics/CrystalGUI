@@ -265,12 +265,6 @@ css/css-display/reading-flow/reading-order-computed.html
   computes reading-order: calc(34.1)
 css/css-easing/timing-functions-syntax-computed.html
   computes animation-timing-function: steps(calc(5 / 2), start)
-css/css-env/indexed-env-fallback.tentative.html
-  computes margin-left: calc(100px + env(safe-area-inset-top, 50px))
-  computes margin-left: calc(100px + env(safe-area-inset-top 0, 50px))
-  computes margin-left: calc(100px + env(safe-area-inset-top 0 0, 50px))
-  computes margin-left: calc(100px + env(safe-area-inset-top 0))
-  computes margin-left: env(unknown 0 1, 50px)
 css/css-flexbox/balance/flex-line-count-computed.html
   computes flex-line-count: calc(NaN)
 css/css-flexbox/parsing/flex-basis-computed.html

@@ -72,12 +72,39 @@ public final class DeclarationParser {
         for (int i = from; i < out.size(); i++) out.set(i, out.get(i).asLogical());
     }
 
+    /**
+     * {@code env()} read where it is written: a safe-area inset is 0, as nothing here covers a window's edge, and any
+     * other name is its fallback, or {@code unset} where it has none.
+     */
+    private static String environment(String value) {
+        for (int at = value.toLowerCase(Locale.ROOT).indexOf("env("); at >= 0; at = value.toLowerCase(Locale.ROOT).indexOf("env(")) {
+            int depth = 0, comma = -1, end = at + 3;
+            for (; end < value.length(); end++) {
+                char c = value.charAt(end);
+                if (c == '(') depth++;
+                else if (c == ')' && --depth == 0) break;
+                else if (c == ',' && depth == 1 && comma < 0) comma = end;
+            }
+            if (end == value.length()) return value;
+            String name = value.substring(at + 4, comma < 0 ? end : comma).trim();
+            // Anything else stays as written, and is refused
+            if (!name.matches("[-_a-zA-Z][-_a-zA-Z0-9]*(\\s+\\d+)*")) return value;
+            String read;
+            if (name.matches("(?i)safe-area(-max)?-inset-(top|right|bottom|left)")) read = "0px";
+            else if (comma >= 0) read = value.substring(comma + 1, end).trim();
+            else return "unset";
+            value = value.substring(0, at) + read + value.substring(end + 1);
+        }
+        return value;
+    }
+
     private static void parseNamed(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
         // A custom property never comes here: every other name ignores case
         String name = declared.name().toLowerCase(Locale.ROOT);
         String value = declared.value();
         boolean important = declared.important();
 
+        if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
         // Math that comes to one unit is that literal to everything that reads it
         value = PropertyAliases.value(name, CssMath.fold(value));
         CssWide keyword = CssWide.of(value);

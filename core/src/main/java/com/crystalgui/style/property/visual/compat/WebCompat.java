@@ -56,6 +56,7 @@ import java.util.function.UnaryOperator;
  *       sets, so reading it would add a second way to the same colours.</li>
  *   <li><b>No effect yet</b>: {@code contain-intrinsic-*}, {@code content-visibility},
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
+ *       {@code size},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code column-height}, {@code column-wrap},
@@ -92,6 +93,18 @@ public final class WebCompat {
     private static boolean length(String v, boolean percent) {
         CssLength l = CssLength.parse(v);
         return l != null && l.value() >= 0f && (percent || l.unit() != CssLength.Unit.PERCENT);
+    }
+
+    /** {@code @page}'s {@code size}: {@code auto}, one or two lengths, or a paper's name and its way up. */
+    private static boolean pageSize(String v) {
+        if (v.equals("auto")) return true;
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(v);
+        if (parts.isEmpty() || parts.size() > 2) return false;
+        if (parts.stream().allMatch(part -> length(part, false))) return true;
+        Predicate<String> paper = words("a5", "a4", "a3", "b5", "b4", "jis-b5", "jis-b4", "letter", "legal", "ledger");
+        Predicate<String> way = words("portrait", "landscape");
+        long papers = parts.stream().filter(paper).count(), ways = parts.stream().filter(way).count();
+        return papers <= 1 && ways <= 1 && papers + ways == parts.size();
     }
 
     private static boolean integer(String v, int least) {
@@ -336,6 +349,7 @@ public final class WebCompat {
     public static final StyleProperty<String> WIDOWS = prop("widows", "2", true, v -> integer(v, 1))
             .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
     public static final StyleProperty<String> PAGE = prop("page", "auto", false, v -> ident(v));
+    public static final StyleProperty<String> SIZE = prop("size", "auto", false, WebCompat::pageSize);
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
             v -> v.equals("auto") || length(v, false))
             .setAllowTransition(true).setInterpolator(WebCompat::blendPixels);
