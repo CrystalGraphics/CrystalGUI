@@ -1430,12 +1430,16 @@ public final class AnimationEngine {
         if (!(value instanceof TaffyDimension size) || CalcSize.is(size) || !keyword(size)) return value;
         // A maximum's `auto` is CSS's `none`, which has nothing between it and a length
         if (size.isAuto() && (property == LayoutProperties.MAX_WIDTH || property == LayoutProperties.MAX_HEIGHT)) return value;
-        if (!(other instanceof TaffyDimension against) || !(against.isLength() || CalcSize.is(against))) return value;
-        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+        if (!(other instanceof TaffyDimension against) || !(against.isLength() || against.isPercent() || against.isCalc())) {
+            return value;
+        }
+        // A calc-size() blends with a keyword by itself
+        if (!CalcSize.is(against)
+                && element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
             return value;
         }
         String word = size.getType().name().toLowerCase(Locale.ROOT).replace('_', '-');
-        return TaffyDimension.calc(new CalcSize("calc-size(" + word + ", size)", size, basis -> basis));
+        return TaffyDimension.calc(new CalcSize("calc-size(" + word + ", size)", size, (basis, container) -> basis, 1));
     }
 
     private static boolean keywordAgainstNumber(Object from, Object to) {

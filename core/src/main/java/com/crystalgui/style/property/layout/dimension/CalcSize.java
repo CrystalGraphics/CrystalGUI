@@ -2,28 +2,45 @@ package com.crystalgui.style.property.layout.dimension;
 
 import dev.vfyjxf.taffy.style.CalcExpression;
 import dev.vfyjxf.taffy.style.TaffyDimension;
+import javax.annotation.Nullable;
 
 /**
  * {@code calc-size(auto, size + 20px)}: a size worked out from what a keyword comes to, which a box tree measures.
  *
  * <pre>{@code
  * .drawer { height: calc-size(auto, size + 20px); }     // as tall as its contents, and 20px more
- * .panel  { width: calc-size(fit-content, size * 2); }
+ * .panel  { width: calc-size(fit-content, size * 2 + 10%); }
+ * .drawer { height: calc-size(any, 50px); }             // 50px, which still blends with a keyword
  * }</pre>
  *
- * <p>Layout gives the box its {@link #basis} keyword; after it, the box tree asks {@link #resolve} what that size comes to
- * and pins it. {@code size} is written as {@code 100%} inside, so it is an expression of the basis size.</p>
+ * <p>With a keyword {@link #basis}, layout gives the box that keyword; after it, the box tree asks the
+ * {@link #calculation} what the measured size comes to and pins it. With none, as for {@code any} or a basis that is
+ * already a length or a percentage, there is nothing to measure and layout reads it as a {@code calc()}. A percentage is
+ * of the containing block either way.</p>
  *
- * @param text       as written
- * @param basis      {@code auto}, {@code min-content}, {@code max-content}, {@code fit-content} or {@code stretch}
- * @param expression what the size comes to, a percentage in it being of the basis size
+ * @param text        as written
+ * @param basis       {@code auto}, {@code min-content}, {@code max-content}, {@code fit-content}, {@code stretch},
+ *                    {@code content} or a percentage; null for {@code any} and a length, which agree with every basis
+ * @param calculation what the size comes to
+ * @param spread      how many times {@code size} stands in it once nested ones are written out; past
+ *                    {@link #BLENDS} a blend flips halfway, as a browser's limit on expansion has it
  */
-public record CalcSize(String text, TaffyDimension basis, CalcExpression expression) implements CalcExpression {
+public record CalcSize(String text, @Nullable TaffyDimension basis, Calculation calculation, int spread)
+        implements CalcExpression {
 
-    /** What the size comes to when the basis is {@code size} pixels. */
+    /** The most {@link #spread} a {@code calc-size()} can have and still be blended. */
+    public static final int BLENDS = 1 << 16;
+
+    /** A {@code calc-size()}'s second argument: {@code size} is the basis, a percentage is of {@code container}. */
+    @FunctionalInterface
+    public interface Calculation {
+        float resolve(float size, float container);
+    }
+
+    /** As a {@code calc()} that layout works out: {@code container} is what a percentage is of. */
     @Override
-    public float resolve(float size) {
-        return expression.resolve(size);
+    public float resolve(float container) {
+        return calculation.resolve(0f, container);
     }
 
     @Override
@@ -44,5 +61,15 @@ public record CalcSize(String text, TaffyDimension basis, CalcExpression express
     /** Whether {@code size} is a {@code calc-size()}. */
     public static boolean is(TaffyDimension size) {
         return size != null && size.isCalc() && size.getCalcExpression() instanceof CalcSize;
+    }
+
+    /** Whether {@code size} is one whose keyword has to be measured. */
+    public static boolean measures(TaffyDimension size) {
+        return is(size) && ((CalcSize) size.getCalcExpression()).measured();
+    }
+
+    /** Whether the basis is a keyword, which a box tree measures. */
+    public boolean measured() {
+        return basis != null && !basis.isPercent() && !basis.isCalc();
     }
 }

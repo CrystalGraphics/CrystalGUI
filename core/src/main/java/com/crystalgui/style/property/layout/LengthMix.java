@@ -77,7 +77,7 @@ public final class LengthMix {
         return percent ? LengthPercentageAuto.percent(mixed.percent) : LengthPercentageAuto.length(mixed.pixels);
     }
 
-    /** A {@code calc-size()} is not mixed here: its basis has to agree first. */
+    /** A {@code calc-size()} to be measured is not mixed here: its basis has to agree first. */
     @Nullable
     public static TaffyDimension of(TaffyDimension from, TaffyDimension to, float t) {
         Sum a = sum(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
@@ -94,8 +94,8 @@ public final class LengthMix {
         if (length) return new Sum(value, 0f, List.of());
         if (percent) return new Sum(0f, value, List.of());
         if (expression instanceof Sum blended) return blended;
-        // calc-size() is a size, not a length
-        if (expression == null || expression instanceof CalcSize) return null;
+        // A calc-size() to be measured is a size, not a length
+        if (expression == null || expression instanceof CalcSize size && size.measured()) return null;
         return new Sum(0f, 0f, List.of(new Part(expression, 1f)));
     }
 
