@@ -204,6 +204,9 @@ public final class DocumentationPopup extends Popover {
      */
     public static final String PROBLEM_ONLY_STATE = "problem-only";
 
+    /** A package: its name beside its icon, and nothing else. */
+    public static final String PACKAGE_STATE = "package";
+
     /**
      * {@code ::highlight()} names for the definition line — a <b>public</b> contract, because the
      * stylesheet names all three and a theme may restyle them.
@@ -1015,6 +1018,9 @@ public final class DocumentationPopup extends Popover {
         markOwnerPath(container == null ? "" : container, symbol.containerKind());
 
         long timed = CgTrace.stamp(UiTrace.FLOW);
+        boolean pack = symbol.kind() == SymbolKind.PACKAGE && container != null && !container.isEmpty();
+        setState(PACKAGE_STATE, pack);
+        definition.setDisplayed(!pack);
         renderDefinition(symbol);
         CgTrace.spanDone(UiTrace.FLOW, "doc.renderDefinition", timed);
 

@@ -1076,4 +1076,18 @@ public class JavaAnalysisTest {
         }
     }
 
+
+    /** Each word of a package is the package up to it; an import's last word is its type. */
+    @Test
+    public void aPackageIsNamedUpToTheWord() {
+        String source = "import java.util.zip.CRC32;\nimport java.util.*;\npublic class Script { }\n";
+        try (SourceAnalyzer.Analysis analysis = analyzer.analyze("Script", source, List.of(), 8, 1L)) {
+            SymbolInfo util = analysis.resolveAt(source.indexOf("util.zip") + 1);
+            assertEquals(SymbolKind.PACKAGE, util.kind());
+            assertEquals("java.util", util.container());
+            assertEquals("java.util", analysis.resolveAt(source.indexOf("util.*") + 1).container());
+            assertEquals("java", analysis.resolveAt(1 + source.indexOf("java")).container());
+            assertEquals(SymbolKind.CLASS, analysis.resolveAt(source.indexOf("CRC32") + 1).kind());
+        }
+    }
 }

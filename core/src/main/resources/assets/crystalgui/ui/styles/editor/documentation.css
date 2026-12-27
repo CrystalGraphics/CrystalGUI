@@ -1,6 +1,6 @@
 /* Documentation: the box a text editor shows for the name or the problem under the mouse.
  *
- *   documentationpopup             :state(pinned | problem-only)
+ *   documentationpopup             :state(pinned | problem-only | package)
  *     .documentation-problem       :state(no-message) when there are only fixes to offer
  *       .documentation-problem-message
  *       .documentation-problem-actions
@@ -42,6 +42,12 @@ documentationpopup {
 
     &:state(problem-only) {
         padding-bottom: 0;
+    }
+
+    /* Only as large as the name */
+    &:state(package) {
+        min-width: 0;
+        padding: 8px 14px;
     }
 
     /* ── The problem, across the top ─────────────────────────────────────────────────────────────────────────────── */

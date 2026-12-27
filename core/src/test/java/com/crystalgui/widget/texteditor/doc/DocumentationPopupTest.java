@@ -654,4 +654,20 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
         for (UIElement each : popup.composedSubtree()) if (each.hasClass(part)) return ((UIText) each).getText();
         throw new AssertionError(part);
     }
+
+    /** A package is its full name beside its icon, in a box no larger than that. */
+    @Test
+    public void aPackageIsOnlyItsName() {
+        show(new SymbolInfo("crystalgui", SymbolKind.PACKAGE, null, "com.crystalgui", null, Set.of(), null));
+        assertEquals("com.crystalgui", footer(DocumentationPopup.OWNER_TEXT_CLASS));
+        for (UIElement each : popup.composedSubtree()) {
+            if (each.hasClass(DocumentationPopup.DEFINITION_BOX_CLASS)) assertFalse(each.isDisplayed());
+        }
+        frame();
+        assertTrue("" + popup.box().width(), popup.box().width() < 300f);
+
+        show(field("x", "int"));
+        assertTrue("and the next one has its declaration", popup.definitionText().contains("x"));
+        assertFalse(popup.hasState(DocumentationPopup.PACKAGE_STATE));
+    }
 }

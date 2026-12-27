@@ -38,6 +38,7 @@ import org.eclipse.jdt.core.dom.ForStatement;
 import org.eclipse.jdt.core.dom.IBinding;
 import org.eclipse.jdt.core.dom.IMethodBinding;
 import org.eclipse.jdt.core.dom.IPackageBinding;
+import org.eclipse.jdt.core.dom.ImportDeclaration;
 import org.eclipse.jdt.core.dom.ITypeBinding;
 import org.eclipse.jdt.core.dom.LambdaExpression;
 import org.eclipse.jdt.core.dom.IVariableBinding;
@@ -788,6 +789,20 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
         }
 
         /** Whether a name sits inside a {@code package} or {@code import} path. */
+        /** Whether {@code name} is the type an import names, found or not. */
+        private static boolean importsType(SimpleName name) {
+            ASTNode path = name.getParent() instanceof QualifiedName ? name.getParent() : name;
+            return path.getParent() instanceof ImportDeclaration && !((ImportDeclaration) path.getParent()).isOnDemand()
+                    && (path == name || ((QualifiedName) path).getName() == name);
+        }
+
+        /** {@code com.crystalgui} for the second word of {@code com.crystalgui.ui.dom}: a package, by its whole name. */
+        private static SymbolInfo packageUpTo(SimpleName name) {
+            String qualified = name.getParent() instanceof QualifiedName path && path.getName() == name
+                    ? path.getFullyQualifiedName() : name.getIdentifier();
+            return new SymbolInfo(name.getIdentifier(), SymbolKind.PACKAGE, null, qualified, null, Set.of(), null);
+        }
+
         private static boolean inPackagePath(SimpleName name) {
             ASTNode node = name.getParent();
             while (node instanceof QualifiedName) node = node.getParent();
@@ -1181,6 +1196,9 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
             SimpleName name = nameAt(resolved, offset);
             if (name != null) {
                 IBinding binding = bindingFor(name);
+                if (binding instanceof IPackageBinding || binding == null && inPackagePath(name) && !importsType(name)) {
+                    return packageUpTo(name);
+                }
                 return binding == null ? null : describe(resolved, name, binding);
             }
             return expressionAt(resolved, offset);
