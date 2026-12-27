@@ -156,17 +156,6 @@ css/css-masking/animations/clip-path-interpolation-shape.html
   transition-all clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   animation clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   animate clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-css/css-shapes/animation/shape-margin-composition.html
-  animation shape-margin over [10%] from add [100px] to add [20%] at -0.3 is [calc(130px + 4%)]
-  animate shape-margin over [10%] from add [100px] to add [20%] at -0.3 is [calc(130px + 4%)]
-  animation shape-margin over [10%] from add [100px] to add [20%] at 0.0 is [calc(100px + 10%)]
-  animate shape-margin over [10%] from add [100px] to add [20%] at 0.0 is [calc(100px + 10%)]
-  animation shape-margin over [10%] from add [100px] to add [20%] at 0.5 is [calc(50px + 20%)]
-  animate shape-margin over [10%] from add [100px] to add [20%] at 0.5 is [calc(50px + 20%)]
-  animation shape-margin over [10%] from add [100px] to add [20%] at 1.0 is [30%]
-  animate shape-margin over [10%] from add [100px] to add [20%] at 1.0 is [30%]
-  animation shape-margin over [10%] from add [100px] to add [20%] at 1.5 is [calc(-50px + 40%)]
-  animate shape-margin over [10%] from add [100px] to add [20%] at 1.5 is [calc(-50px + 40%)]
 css/css-shapes/animation/shape-outside-composition.html
   animation shape-outside over [circle(100px at 20px 20%)] from add [circle(50px at 50px 50%)] to [circle(50% at 150px 150%)] at 1.5 is [circle(calc(-75px + 75%) at 190px 190%)]
   animate shape-outside over [circle(100px at 20px 20%)] from add [circle(50px at 50px 50%)] to [circle(50% at 150px 150%)] at 1.5 is [circle(calc(-75px + 75%) at 190px 190%)]

@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.visual.ClipPath;
@@ -311,6 +312,18 @@ public final class WebCompat {
      * Word by word, numbers of one unit blended and never below zero, which none of these take; a {@code 0} needs no
      * unit. Any other difference changes the whole value halfway.
      */
+    /** A {@code calc()} of pixels and a percentage. */
+    private static boolean sum(String value) {
+        LengthPercent length = value.indexOf('(') < 0 ? null : LengthPercent.parse(value);
+        return length != null && length.isCalc();
+    }
+
+    private static String blendMargin(String from, String to, float t) {
+        LengthPercent a = LengthPercent.parse(from), b = LengthPercent.parse(to);
+        if (a == null || b == null || !a.isCalc() && !b.isCalc() && a.percent == b.percent) return blendNumbers(from, to, t);
+        return LengthPercent.lerp(a, b, t).toString();
+    }
+
     private static String blendNumbers(String from, String to, float t) {
         String[] a = from.trim().split("\\s+"), b = to.trim().split("\\s+");
         String nearer = t < 0.5f ? from : to;
@@ -368,7 +381,10 @@ public final class WebCompat {
     /** Two lengths in pixels added, as {@code shape-margin} and {@code baseline-shift} compose; else {@code over}. */
     public static String addPixels(String under, String over) {
         CssLength a = CssLength.parse(under), b = CssLength.parse(over);
-        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) {
+            LengthPercent x = LengthPercent.parse(under), y = LengthPercent.parse(over);
+            return x == null || y == null ? over : x.plus(y).toString();
+        }
         float sum = a.value() + b.value();
         return (sum == (int) sum ? String.valueOf((int) sum) : String.valueOf(sum)) + "px";
     }
@@ -549,8 +565,8 @@ public final class WebCompat {
         }
         return shape || box;
     }, WebCompat::canonical).setAllowTransition(true).setInterpolator(WebCompat::blendShape);
-    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
-            .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
+    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true) || sum(v))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendMargin);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
             v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)), WebCompat::threshold)
             .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
