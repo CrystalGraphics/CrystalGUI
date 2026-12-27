@@ -81,6 +81,8 @@ import com.crystalgui.widget.texteditor.fold.EditorFolding;
 import com.crystalgui.widget.texteditor.lang.EditorDiagnostics;
 import com.crystalgui.widget.texteditor.lang.EditorLanguageFeatures;
 import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
+import com.crystalgui.widget.texteditor.part.ColorSwatches;
+import com.crystalgui.widget.texteditor.part.ColorSwatchesPart;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
@@ -235,6 +237,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** Added to the one guide belonging to the block the caret is in — see {@code layOutIndentGuides}. */
     public static final String ACTIVE_GUIDE_STATE = "active";
     public static final String WHITESPACE_CLASS = "editor-whitespace";
+
+    /** A square of the colour written after it. @see ColorSwatchesPart */
+    public static final String COLOR_SWATCH_CLASS = "editor-color-swatch";
     public static final String RULER_CLASS = "editor-ruler";
     public static final String GUTTER_EDGE_CLASS = "editor-gutter-edge";
 
@@ -626,6 +631,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     private final RulersPart rulersPart = new RulersPart(this);
     private final WhitespacePart whitespacePart = new WhitespacePart(this);
+
+    private final ColorSwatches colorSwatches = new ColorSwatches();
+    private final ColorSwatchesPart colorSwatchesPart = new ColorSwatchesPart(this);
     private final IndentGuidesPart indentGuidesPart = new IndentGuidesPart(this);
     private final GutterEdgePart gutterEdgePart = new GutterEdgePart(this);
     private final FoldingDecorationsPart foldingDecorationsPart = new FoldingDecorationsPart(this);
@@ -646,7 +654,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // BEFORE the current-line band and the selection, so a diff band is the backmost of the
             // three. All three can be true of one row at once, and the one that answers "where am I"
             // must not be buried under the one that answers "what changed".
-            diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, rulersPart,
+            diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, colorSwatchesPart, rulersPart,
             foldingDecorationsPart,
             zoomIndicatorPart, lineNumbersPart, currentLinePart, selectionsPart, squigglesPart, errorStripePart, inspectionWidgetPart,
             quickFixBulbPart, viewCursorsPart, diffChevronPart);
@@ -2306,6 +2314,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             markHighlightsDirty();
         });
         rowSyntax.clear();
+        forgetColorSwatches();
         markHighlightsDirty();
         highlightedFrom = -1;
         highlightedTo = -1;
@@ -2358,6 +2367,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                     announced -> problems.install(services.id(), announced));
         }
         rowSyntax.clear();
+        forgetColorSwatches();
         markHighlightsDirty();
         highlightedFrom = -1;
         highlightedTo = -1;
@@ -2863,7 +2873,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         highlightsDirty = false;
 
         long syntaxTimed = CgTrace.stamp(UiTrace.FRAME);
-        ensureRowSyntax(firstViewLine, lastViewLine);
+        if (ensureRowSyntax(firstViewLine, lastViewLine)) {
+            // Before the bands are made, which are measured on the text as it is drawn
+            rebindRealisedLines();
+            rebuildEveryRow = true;
+        }
         CgTrace.zoneDone(UiTrace.FRAME, "ed:ensureRowSyntax", syntaxTimed);
         long bandsTimed = CgTrace.stamp(UiTrace.FRAME);
         int rebuilt = 0;
@@ -2974,8 +2988,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // tab, which is nearly all of them: display equals source there, so the mapping is the
             // identity and there is nothing to expand.
             String source = buffer.line(modelRow);
-            CursorColumns.Line expanded =
-                    source.indexOf('\t') < 0 ? null : CursorColumns.expand(source, tabSize);
+            CursorColumns.Line expanded = source.indexOf('\t') < 0 && colorSwatches.on(modelRow).isEmpty()
+                    ? null : expandedRow(modelRow, source);
             int viewSourceStart = lineStart - rowStart;
             int displayFrom = expanded == null ? viewSourceStart : expanded.displayIndexOf(viewSourceStart);
             for (List<TextRange> ranges : byName.values()) {
@@ -3280,8 +3294,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * small queries are slower than one slightly larger one. Rows in the span that were already cached
      * are re-filled from the same result, which is free and keeps the code honest about what the span
      * covers.</p>
+     *
+     * @return whether some row's colours moved, and its text with them
      */
-    private void ensureRowSyntax(int firstViewLine, int lastViewLine) {
+    private boolean ensureRowSyntax(int firstViewLine, int lastViewLine) {
         // ADOPTED HERE AND NOWHERE ELSE. Everything upstream only ever RECORDS that a row's answer has
         // changed; this is the one place a new one replaces what is on screen, and it runs only once
         // typing has settled. See settleSyntaxIfIdle.
@@ -3300,7 +3316,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         }
         SemanticTokenProvider semantic = languageServices == null
                 ? SemanticTokenProvider.NONE : languageServices.semanticTokens();
-        if (tokenizer == SyntaxTokenizer.NONE && semantic == SemanticTokenProvider.NONE) return;
+        if (tokenizer == SyntaxTokenizer.NONE && semantic == SemanticTokenProvider.NONE) return false;
 
         int firstMissing = Integer.MAX_VALUE;
         int lastMissing = -1;
@@ -3311,7 +3327,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             firstMissing = Math.min(firstMissing, row);
             lastMissing = Math.max(lastMissing, row);
         }
-        if (lastMissing < 0) return;
+        if (lastMissing < 0) return false;
 
         int lineCount = buffer.lineCount();
         firstMissing = Math.max(0, Math.min(firstMissing, lineCount - 1));
@@ -3337,7 +3353,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             rowSyntax.put(row, new ArrayList<>());
             filling.add(row);
         }
-        if (filling.isEmpty()) return;
+        if (filling.isEmpty()) return false;
 
         long grammarTimed = CgTrace.stamp(UiTrace.FRAME);
         List<SyntaxToken> grammarTokens = tokenizer.tokenize(buffer.document(), spanStart, spanEnd);
@@ -3375,6 +3391,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         for (SyntaxToken token : semanticTokens) {
             distributeToRows(token, firstMissing, lastMissing, filling);
         }
+        boolean moved = false;
+        for (int row : filling) {
+            if (!colorSwatches.read(row, buffer.line(row), rowSyntax.get(row))) continue;
+            measuredRows.remove(row);
+            moved = true;
+        }
+        return moved;
     }
 
     /**
@@ -3487,6 +3510,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // starting over, and rare enough that a full re-tokenise on settle is the right trade.
         if (changes.size() != 1) {
             rowSyntax.clear();
+            forgetColorSwatches();
             staleRows.clear();
             return;
         }
@@ -3496,6 +3520,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         int lineDelta = buffer.lineCount() - previousLineCount;
         if (lineDelta != 0) {
             renumberRowSyntax(firstRow, lineDelta);
+            CharSequence inserted = edit.insert();
+            colorSwatches.renumber(firstRow, lineDelta, start - buffer.document().lineStartOffset(firstRow),
+                    edit.to() > edit.from(), inserted.length() - inserted.toString().lastIndexOf('\n') - 1);
+            measuredRows.clear();
             staleRows.add(firstRow);
             return;
         }
@@ -3508,10 +3536,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         int inserted = edit.insert().length();
         if (start + inserted > rowStart + rowLength || replaced > rowLength) {
             rowSyntax.clear();
+            forgetColorSwatches();
             staleRows.clear();
             return;
         }
         shiftRowSyntax(firstRow, start - rowStart, replaced, inserted);
+        colorSwatches.edited(firstRow, start - rowStart, replaced, inserted, buffer.line(firstRow));
+        measuredRows.remove(firstRow);
         staleRows.add(firstRow);
     }
 
@@ -4988,7 +5019,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             measuredRows.clear();
             measuredPacks = packs;
         }
-        return measuredRows.computeIfAbsent(row, r -> measureRow(buffer.line(r)));
+        return measuredRows.computeIfAbsent(row, r -> measureRow(expandedRow(r, buffer.line(r))));
     }
 
     /**
@@ -5069,9 +5100,28 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return Math.max(0, Math.min(offset, buffer.length()));
     }
 
-    /** Expands tabs through {@link CursorColumns} and measures the result. */
-    private RowMetrics measureRow(String line) {
-        CursorColumns.Line expanded = CursorColumns.expand(line, tabSize);
+    /** A row as it is drawn: its tabs as spaces, and room before each colour for its swatch. */
+    private CursorColumns.Line expandedRow(int row, String line) {
+        return CursorColumns.expand(line, tabSize, colorSwatches.columnsOn(row), ColorSwatches.ROOM);
+    }
+
+    public ColorSwatches colorSwatches() {
+        return colorSwatches;
+    }
+
+    /** How wide the room for the swatch at {@code column} is. */
+    public float roomBefore(int row, int column) {
+        float[] widths = rowMetrics(row).widths();
+        int at = Math.min(rowMetrics(row).line().displayIndexOf(column), widths.length - 1);
+        return widths[at] - widths[Math.max(0, at - ColorSwatches.ROOM)];
+    }
+
+    private void forgetColorSwatches() {
+        colorSwatches.clear();
+        measuredRows.clear();
+    }
+
+    private RowMetrics measureRow(CursorColumns.Line expanded) {
         CgFontFamily family = resolveFamily();
         return new RowMetrics(expanded, caretOffsets(expanded.display(), family, emojiPictures));
     }
@@ -5664,7 +5714,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     };
 
     private float[] columnOffsetsOf(String line) {
-        RowMetrics metrics = measureRow(line);
+        RowMetrics metrics = measureRow(CursorColumns.expand(line, tabSize));
         float[] widths = metrics.widths();
         float[] out = new float[line.length() + 1];
         for (int column = 0; column <= line.length(); column++) {

@@ -45,19 +45,36 @@ public final class CursorColumns {
         }
     }
 
+    private static final int[] NOWHERE = {};
+
     public static Line expand(String line, int tabSize) {
-        int stops = Math.max(1, tabSize);
+        return expand(line, tabSize, NOWHERE, 0);
+    }
+
+    /**
+     * With {@code room} blank characters before each of {@code columns}, in order, for something drawn there that the
+     * line doesn't have. A place in the room is that column's, and tab stops are where they would be without it.
+     */
+    public static Line expand(String line, int tabSize, int[] columns, int room) {
+        int stops = Math.max(1, tabSize), next = 0;
         StringBuilder display = new StringBuilder(line.length());
         int[] columnToDisplay = new int[line.length() + 1];
+        int roomed = 0;
 
         for (int column = 0; column < line.length(); column++) {
+            while (next < columns.length && columns[next] < column) next++;
+            if (next < columns.length && columns[next] == column) {
+                next++;
+                roomed += room;
+                for (int i = 0; i < room; i++) display.append(' ');
+            }
             columnToDisplay[column] = display.length();
             char c = line.charAt(column);
             if (c == '\t') {
                 // To the NEXT STOP, which depends on where we already are -- not a fixed number of
                 // spaces. `ab\tc` fills to column 4, `a\tc` fills to column 4 as well, and that is the
                 // whole point of a tab stop.
-                int width = stops - (display.length() % stops);
+                int width = stops - ((display.length() - roomed) % stops);
                 for (int i = 0; i < width; i++) display.append(' ');
             } else {
                 display.append(shown(c));
@@ -70,6 +87,10 @@ public final class CursorColumns {
         for (int index = 0; index <= display.length(); index++) {
             while (column < line.length() && columnToDisplay[column + 1] <= index) column++;
             displayToColumn[index] = column;
+        }
+        for (int at : columns) {
+            if (at >= line.length()) continue;
+            for (int i = 1; i <= room; i++) displayToColumn[columnToDisplay[at] - i] = at;
         }
         return new Line(display.toString(), columnToDisplay, displayToColumn);
     }

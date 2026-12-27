@@ -14,6 +14,7 @@
  *         .editor-selection
  *         .editor-indent-guide      :state(active) around the block the caret is in
  *         .editor-whitespace        a dot for a space
+ *         .editor-color-swatch      a square of the colour written after it
  *         .editor-fold-placeholder  the ... in place of folded rows
  *         .editor-caret
  *     .editor-quick-fix             the light bulb
@@ -107,6 +108,11 @@ texteditor {
         z-index: 0;
         color: var(--editor-whitespace);
         white-space: nowrap;
+    }
+
+    /* Its background is the colour */
+    .editor-color-swatch {
+        border: 1px solid var(--editor-fg);
     }
 
     .editor-ruler {
