@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.assist;
 
+import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.Signature;
@@ -173,7 +174,11 @@ public final class JavaSignatures {
         // reach the classpath: with a quote available for nearly everything, "try flat, then broken" was
         // running the whole assembly twice to arrive back at the same substring.
         Signature quoted = quoted(binding);
-        if (quoted != null) return quoted;
+        if (quoted != null) {
+            // Only a method has parameters: a field's first bracket is in its value
+            return binding instanceof IMethodBinding && longestLine(quoted.text()) > MAX_SIGNATURE_LINE
+                    ? oneParameterPerLine(quoted) : quoted;
+        }
 
         Signature flat = render(binding, kind, name, false);
         // TRIED FLAT FIRST, and kept if it fits. Breaking unconditionally would put a two-word field
@@ -184,6 +189,70 @@ public final class JavaSignatures {
         // declaration and breaks parameter lists that would have fit comfortably.
         return longestLine(flat.text()) <= MAX_SIGNATURE_LINE ? flat
                 : render(binding, kind, name, true);
+    }
+
+    /**
+     * {@code quoted} with each parameter on a line of its own, as IntelliJ lays out one too long for a line. Its own
+     * words stay as the author wrote them: names, annotations and all. Unchanged when it has no parameters.
+     */
+    static Signature oneParameterPerLine(Signature quoted) {
+        String text = quoted.text();
+        int open = parametersAt(text);
+        if (open < 0) return quoted;
+        StringBuilder out = new StringBuilder(text.length() + 64);
+        int[] moved = new int[text.length() + 1];
+        int depth = 0;
+        boolean inside = false, fresh = false;
+        for (int at = 0; at < text.length(); at++) {
+            char c = text.charAt(at);
+            // A break's own spaces, and the author's inside the list
+            if (inside && Character.isWhitespace(c)) {
+                moved[at] = out.length();
+                if (!fresh && out.charAt(out.length() - 1) != ' ') out.append(' ');
+                continue;
+            }
+            if (inside && c == ')' && depth == 1) {
+                while (out.charAt(out.length() - 1) == ' ') out.setLength(out.length() - 1);
+                out.append('\n');
+                inside = false;
+            }
+            fresh = false;
+            moved[at] = out.length();
+            out.append(c);
+            if (at == open) inside = true;
+            if (!inside) continue;
+            if (c == '(' || c == '<' || c == '[' || c == '{') depth++;
+            else if (c == ')' || c == '>' || c == ']' || c == '}') depth--;
+            if (at == open || c == ',' && depth == 1) {
+                out.append("\n    ");
+                fresh = true;
+            }
+        }
+        moved[text.length()] = out.length();
+        List<SyntaxToken> tokens = new ArrayList<>(quoted.tokens().size());
+        for (SyntaxToken token : quoted.tokens()) {
+            tokens.add(new SyntaxToken(moved[token.start()], moved[token.end() - 1] + 1, token.name()));
+        }
+        return new Signature(out.toString(), tokens);
+    }
+
+    /** Where the parameter list opens, past any annotation's own brackets; -1 for a declaration with no parameters. */
+    private static int parametersAt(String text) {
+        for (int at = text.indexOf('('); at >= 0; at = text.indexOf('(', at + 1)) {
+            int word = at;
+            while (word > 0 && (Character.isJavaIdentifierPart(text.charAt(word - 1)) || text.charAt(word - 1) == '.')) word--;
+            if (word > 0 && text.charAt(word - 1) == '@') {
+                for (int depth = 0; at < text.length(); at++) {
+                    if (text.charAt(at) == '(') depth++;
+                    if (text.charAt(at) == ')' && --depth == 0) break;
+                }
+                continue;
+            }
+            int next = at + 1;
+            while (next < text.length() && Character.isWhitespace(text.charAt(next))) next++;
+            return next < text.length() && text.charAt(next) != ')' ? at : -1;
+        }
+        return -1;
     }
 
     /**
@@ -860,7 +929,7 @@ public final class JavaSignatures {
     @Nullable
     private String docTextOf(@Nullable IBinding binding) {
         if (binding == null) return null;
-        String here = renderedDocOf(unit == null ? null : unit.findDeclaringNode(binding));
+        String here = renderedDocOf(unit == null ? null : unit.findDeclaringNode(binding), source);
         if (here != null) return here;
         if (attached == null) return null;
 
@@ -870,7 +939,7 @@ public final class JavaSignatures {
         if (source == null || source.unit() == null) return null;
         String key = declarationKeyOf(binding);
         if (key == null) return null;
-        return renderedDocOf(source.unit().findDeclaringNode(key));
+        return renderedDocOf(source.unit().findDeclaringNode(key), source.text());
     }
 
     /**
@@ -895,14 +964,14 @@ public final class JavaSignatures {
      * already built to draw: it hides a blank body rather than leaving a gap under the declaration.</p>
      */
     @Nullable
-    private static String renderedDocOf(@Nullable ASTNode declaration) {
+    private static String renderedDocOf(@Nullable ASTNode declaration, String source) {
         ASTNode carrier = declaration;
         if (carrier instanceof VariableDeclarationFragment
                 && carrier.getParent() instanceof FieldDeclaration) {
             carrier = carrier.getParent();
         }
         return carrier instanceof BodyDeclaration
-                ? JavaDocs.render(((BodyDeclaration) carrier).getJavadoc()) : null;
+                ? JavaDocs.render(((BodyDeclaration) carrier).getJavadoc(), source) : null;
     }
 
     /** Which of the two quoting shapes a declaring node is, or null if it is neither. */
@@ -1568,8 +1637,9 @@ public final class JavaSignatures {
              */
             private void markLiteral(ASTNode at) {
                 int start = at.getStartPosition() - from;
-                int end = start + at.getLength();
-                if (start < 0 || end > slice.length() || end <= start) return;
+                // One the slice cuts short is coloured as far as it goes
+                int end = Math.min(slice.length(), start + at.getLength());
+                if (start < 0 || end <= start) return;
                 int cursor = start;
                 while (cursor < end) {
                     int escape = slice.indexOf('\\', cursor);

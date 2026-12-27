@@ -16,6 +16,7 @@ import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Popover;
+import com.crystalgui.widget.text.MarkupView;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -37,8 +38,8 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
     private static final float VIEWPORT_W = 2400f;
     private static final float VIEWPORT_H = 1600f;
 
-    /** The sheet's own bounds, which are the ramp's endpoints. @see DocumentationPopup */
-    private static final float FLOOR = 500f;
+    /** The sheet's min-width and --doc-prose-width, the ramp's endpoints. @see DocumentationPopup */
+    private static final float FLOOR = 360f;
     private static final float CEILING = 700f;
 
     /** `padding: 9px` on the popup. */
@@ -212,5 +213,90 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
         assertTrue("a short popover sizes to its content: " + plain.box(),
                 plain.box().width() < 200f);
         assertEquals("...and lands where it was put", 300f, plain.box().x(), 1f);
+    }
+
+    /** A sample wider than the text's measure takes the box on to max-width, then scrolls alone. */
+    @Test
+    public void aLongLineOfCodeWidensTheBoxAndNeverStopsTheProseWrapping() {
+        show(prose(300) + "<pre>" + "x".repeat(400) + "</pre>");
+        assertEquals("the sheet's max-width", 1040f, popup.box().width(), 1f);
+        assertEquals(popup.box().width() - POPUP_PADDING * 2f, deepestBody().box().width(), SCROLLBAR_GUTTER + 2f);
+        UIElement sample = withClass(MarkupView.CODE_BLOCK_CLASS);
+        assertTrue("the sample scrolls by itself", sample.box().maxScrollLeft() > 0f);
+        assertEquals("and nothing round it does", 0f, withClass(DocumentationPopup.SCROLL_CLASS).box().maxScrollLeft(), 1f);
+
+        show(prose(40) + "<pre>short();</pre>");
+        assertEquals("and the next one is as small as it can be", FLOOR, popup.box().width(), 1f);
+    }
+
+    /** With room on neither side for all of it, it gets shorter and scrolls, and its line is still in view. */
+    @Test
+    public void withTooLittleRoomEitherSideItsLineIsStillUncovered() {
+        viewport(VIEWPORT_W, 700f);
+        float line = 330f, lineHeight = 28f;
+        popup.show(document, new SymbolInfo("System", SymbolKind.CLASS, null, "java.lang", prose(4000), Set.of(), null),
+                600f, line, lineHeight);
+        for (int i = 0; i < 6; i++) frame();
+        float top = popup.box().y(), bottom = top + popup.box().height();
+        assertTrue(top + " to " + bottom + " covers the line at " + line, top >= line + lineHeight - 1f || bottom <= line + 1f);
+        assertTrue("on the screen", top >= 0f && bottom <= 700.5f);
+        assertTrue("and all of it can be reached", withClass(DocumentationPopup.SCROLL_CLASS).box().maxScrollTop() > 0f);
+    }
+
+    /** The owner's whole name fits: it used to run out of a small popup, which then scrolled sideways. */
+    @Test
+    public void aLongOwnerWidensASmallPopup() {
+        popup.show(document, new SymbolInfo("define", SymbolKind.METHOD, null,
+                "com.crystalgui.application.with.a.rather.long.name.ApplicationKind", prose(60), Set.of(), null), 600f, 400f, 28f);
+        for (int i = 0; i < 5; i++) frame();
+        assertTrue("wider than the floor: " + popup.box().width(), popup.box().width() > FLOOR + 1f);
+        UIElement scroll = withClass(DocumentationPopup.SCROLL_CLASS);
+        UIElement owner = withClass("documentation-owner-text");
+        float right = owner.box().x() + owner.box().width();
+        assertTrue(right + " fits in " + scroll.box().width(), right <= scroll.box().width() + 0.5f);
+        assertEquals(0f, scroll.box().maxScrollLeft(), 0.5f);
+    }
+
+    /** Opening upwards, it ends above the line it is about. */
+    @Test
+    public void openedUpwardsItLeavesItsLineUncovered() {
+        float line = VIEWPORT_H - 60f, lineHeight = 28f;
+        popup.show(document, new SymbolInfo("System", SymbolKind.CLASS, null, "java.lang", prose(2000), Set.of(), null),
+                600f, line, lineHeight);
+        for (int i = 0; i < 5; i++) frame();
+        float bottom = popup.box().y() + popup.box().height();
+        assertTrue("ends at " + bottom + ", on the line at " + line, bottom <= line + 1f);
+    }
+
+    private void show(String docs) {
+        popup.show(document, new SymbolInfo("System", SymbolKind.CLASS, null, "java.lang", docs, Set.of(), null), 600f, 400f, 28f);
+        for (int i = 0; i < 5; i++) frame();
+    }
+
+    private UIElement withClass(String name) {
+        for (UIElement node : popup.composedSubtree()) if (node.hasClass(name)) return node;
+        throw new AssertionError("no ." + name);
+    }
+
+    /** Nothing is left empty under what it shows, whatever its comment is made of. */
+    @Test
+    public void theBoxEndsWhereItsContentDoes() {
+        String[] docs = {prose(4000), "<p>" + prose(300) + "<h3>Two trees</h3><p>" + prose(3000),
+                prose(300) + "<table><tr><th>One</th><th>Two</th></tr><tr><td>" + prose(300) + "</td><td>" + prose(300)
+                        + "</td></tr></table>" + prose(2000),
+                prose(300) + "<ul><li>" + prose(900) + "<li>" + prose(900) + "</ul>" + prose(900),
+                prose(300) + "<pre>" + "line();\n".repeat(60) + "</pre>",
+                prose(3000) + "<dl><dt>Params</dt><dd>" + prose(500) + "</dd></dl>"};
+        StringBuilder wrong = new StringBuilder();
+        for (int i = 0; i < docs.length; i++) {
+            show(docs[i]);
+            float bottom = 0f;
+            for (UIElement band : popup.children()) {
+                if (band.box() != null && band.isDisplayed() && !band.classes().isEmpty()) bottom = Math.max(bottom, band.box().y() + band.box().height());
+            }
+            float spare = popup.box().height() - bottom - POPUP_PADDING;
+            if (Math.abs(spare) > 1f) wrong.append(i).append(": ").append(spare).append(" of ").append(popup.box().height()).append("; ");
+        }
+        assertEquals("", wrong.toString());
     }
 }

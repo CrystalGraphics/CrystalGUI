@@ -1216,4 +1216,34 @@ public class JavaDocBodyTest {
         assertNotNull("a field lost the comment written directly above it", docs);
         assertTrue("<" + docs + ">", docs.contains("How many rows are loaded"));
     }
+
+    /** A sample's lines keep their indentation, and text beside an inline tag keeps the author's spacing. */
+    @Test
+    public void aSampleKeepsItsIndentAndALinkItsPunctuation() {
+        String source = ""
+                + "public class Script {\n"
+                + "    /**\n"
+                + "     * Some {@code Row}s; see {@link #use}.\n"
+                + "     * <pre>{@code\n"
+                + "     * Rows all = Rows.of(\"a\")\n"
+                + "     *         .title(\"b\")\n"
+                + "     *         .build();\n"
+                + "     * }</pre>\n"
+                + "     */\n"
+                + "    int rows() { return 1; }\n"
+                + "    int use() { return rows(); }\n"
+                + "}\n";
+        String docs = docAt(source, "rows();");
+        assertTrue("<" + docs + ">", docs.contains("Rows all = Rows.of(\"a\")\n        .title(\"b\")\n        .build();"));
+        assertTrue("<" + docs + ">", docs.contains("Some <code>Row</code>s; see "));
+        assertTrue("no line of it starts further in than the author's: <" + docs + ">", docs.contains("<pre><code>Rows"));
+    }
+
+    /** A library's comment is spaced from the library's own file, not from the file being hovered in. */
+    @Test
+    public void aLibraryCommentKeepsItsPunctuationToo() {
+        String docs = docAt("public class Script {\n    String name;\n}\n", "String");
+        Assume.assumeNotNull("no src.zip on this machine, so there is no attached source to read", docs);
+        assertTrue("<" + docs.substring(0, Math.min(400, docs.length())) + ">", docs.contains("\"abc\"</code>, are"));
+    }
 }

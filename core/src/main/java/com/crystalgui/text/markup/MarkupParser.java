@@ -941,7 +941,7 @@ public final class MarkupParser {
         return out.toString();
     }
 
-    /** Drops leading and trailing blank lines from a code sample without touching its indentation. */
+    /** Drops a code sample's leading and trailing blank lines, and the indentation every line of it shares. */
     private static String trimBlankEdges(String text) {
         String[] lines = text.split("\n", -1);
         int first = 0;
@@ -949,10 +949,17 @@ public final class MarkupParser {
         while (first <= last && lines[first].isBlank()) first++;
         while (last >= first && lines[last].isBlank()) last--;
         if (first > last) return "";
+        int shared = Integer.MAX_VALUE;
+        for (int at = first; at <= last; at++) {
+            if (lines[at].isBlank()) continue;
+            int indent = 0;
+            while (isSpace(lines[at].charAt(indent))) indent++;
+            shared = Math.min(shared, indent);
+        }
         StringBuilder out = new StringBuilder();
         for (int at = first; at <= last; at++) {
             if (out.length() > 0) out.append('\n');
-            out.append(stripTrailing(lines[at]));
+            if (!lines[at].isBlank()) out.append(stripTrailing(lines[at].substring(shared)));
         }
         return out.toString();
     }

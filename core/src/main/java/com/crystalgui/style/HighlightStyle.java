@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.StyleProperty;
@@ -198,15 +199,14 @@ public final class HighlightStyle {
     }
 
     /**
-     * The band's corner radii in pixels, in {@code CgCornerRadii}'s order — TL, TR, BR, BL, each an
-     * {@code (rx, ry)} pair — or {@code null} when every corner is square.
+     * The band's corner radii in pixels, or {@code null} when every corner is square.
      *
-     * <p>Null rather than an array of zeroes so the painter keeps the canvas's flat fill: a
+     * <p>Null rather than {@code NONE} so the painter keeps the canvas's flat fill: a
      * rounded band is a separate material and therefore a separate draw call, which is the right cost for
      * a few words of inline code and the wrong one for an editor's selection.</p>
      */
     @Nullable
-    public float[] cornerRadii(float width, float height) {
+    public CgCornerRadii cornerRadii(float width, float height) {
         float tlx = radius(BorderRadiusProperties.TOP_LEFT_X, width);
         float tly = radius(BorderRadiusProperties.TOP_LEFT_Y, height);
         float trx = radius(BorderRadiusProperties.TOP_RIGHT_X, width);
@@ -219,7 +219,7 @@ public final class HighlightStyle {
                 && brx <= 0f && bry <= 0f && blx <= 0f && bly <= 0f) {
             return null;
         }
-        return new float[] {tlx, tly, trx, trY, brx, bry, blx, bly};
+        return new CgCornerRadii(tlx, tly, trx, trY, brx, bry, blx, bly);
     }
 
     private float radius(StyleProperty<LengthPercent> corner, float axis) {

@@ -63,13 +63,13 @@ public class MarkupParserTest {
         assertEquals("if (x) {\n    y();\n}", out.get(1).text());
     }
 
-    /** Leading and trailing blank lines go; the indentation inside does not. */
+    /** Leading and trailing blank lines go, and the indentation every line shares; what is inside that stays. */
     @Test
-    public void aCodeBlockLosesItsBlankEdgesOnly() {
-        List<MarkupBlock> out = blocks("<pre>\n\n    indented\n\n</pre>");
+    public void aCodeBlockLosesItsBlankEdgesAndSharedIndent() {
+        List<MarkupBlock> out = blocks("<pre>\n\n    shared\n      .more()\n\n</pre>");
 
         assertEquals(1, out.size());
-        assertEquals("    indented", out.get(0).text());
+        assertEquals("shared\n  .more()", out.get(0).text());
     }
 
     @Test
@@ -244,8 +244,8 @@ public class MarkupParserTest {
         List<MarkupBlock> code = out.stream()
                 .filter(block -> block.kind() == MarkupBlock.Kind.CODE).toList();
         assertEquals("both samples are code blocks", 2, code.size());
-        assertEquals("     String str = \"abc\";", code.get(0).text());
-        assertEquals("     char data[] = {'a', 'b', 'c'};", code.get(1).text());
+        assertEquals("String str = \"abc\";", code.get(0).text());
+        assertEquals("char data[] = {'a', 'b', 'c'};", code.get(1).text());
 
         MarkupBlock first = out.get(0);
         assertEquals(MarkupBlock.Kind.PARAGRAPH, first.kind());
