@@ -1,2 +1,0 @@
-css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
-  computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
