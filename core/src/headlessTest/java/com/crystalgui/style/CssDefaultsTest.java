@@ -9,7 +9,6 @@ import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -188,14 +187,16 @@ public class CssDefaultsTest {
     }
 
     @Test
-    public void aButtonShrinksInAWebAppsRowAndNotInTodays() {
+    public void aWidgetShrinksInAWebAppsRowAndNotInTodays() {
         builtIns();
-        Button today = new Button(""), web = new Button("");
+        ScrollerView today = new ScrollerView(), web = new ScrollerView();
+        today.addClass("wide");
+        web.addClass("wide");
         UIElement first = add(document, "row"), second = add(document, "row");
         second.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         first.append(today);
         second.append(web);
-        styled(".row { display: flex; flex-direction: row; width: 100px; } button { width: 200px; }");
+        styled(".row { display: flex; flex-direction: row; width: 100px; } .wide { width: 200px; }");
         assertEquals(200f, today.box().width(), 0f);
         assertEquals(100f, web.box().width(), 0f);
     }
