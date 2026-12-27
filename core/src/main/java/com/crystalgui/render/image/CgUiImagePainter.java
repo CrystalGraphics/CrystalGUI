@@ -1240,8 +1240,8 @@ public final class CgUiImagePainter {
             }
         }
         float shown = Math.max(svg.width(), svg.height()) * Math.min(w / svg.width(), h / svg.height());
-        // Snapped where a hinted icon is, and a snapped icon's raster is cached
-        canvas.save().pixelSnap(snappable(canvas, shown));
+        // Snapped where its box is or a hinted icon is, and a snapped icon's raster is cached
+        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(canvas, shown));
         canvas.image(brush, x, y, w, h).restore();
     }
 

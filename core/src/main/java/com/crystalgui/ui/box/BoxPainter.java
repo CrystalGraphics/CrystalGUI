@@ -833,7 +833,7 @@ public final class BoxPainter {
         // Several layers, or several values for them: each is laid by its own, over the whole area
         maskPerLayer = source instanceof CgUiImage.Layers || source instanceof CgUiImage.Change
                 || source instanceof CgUiImage.CrossFade || listed(style);
-        layMask(box, style, written, 0);
+        layMask(box, style, written, 0, canvas);
         // Copied: what the box holds is laid through the same scratch
         System.arraycopy(laid, 0, maskTile, 0, 4);
         System.arraycopy(step, 0, maskStep, 0, 2);
@@ -841,6 +841,7 @@ public final class BoxPainter {
         // Tiled only where one copy leaves part of the area bare and repeat fills it
         maskTiled = repeat.across() && (laid[0] > maskArea[0] || laid[0] + laid[2] < maskArea[0] + maskArea[2])
                 || repeat.down() && (laid[1] > maskArea[1] || laid[1] + laid[3] < maskArea[1] + maskArea[3]);
+        if (!maskTiled && onWholePixels(box)) tileOnPixels(canvas, maskTile);
         float[] bounds = maskTiled || maskPerLayer ? maskArea : maskTile;
         float x = bounds[0], y = bounds[1], w = bounds[2], h = bounds[3];
         boolean bright = !maskPerLayer && style.get(StylePropertyRegistry.MASK_MODE).at(0) == MaskMode.LUMINANCE;
@@ -947,7 +948,7 @@ public final class BoxPainter {
         canvas.save();
         try {
             if (clips.values().size() > 1 && clips.at(index) != MaskClip.NO_CLIP) clipMask(box, style, clips.at(index), canvas);
-            layMask(box, style, written, index);
+            layMask(box, style, written, index, canvas);
             CgUiImage drawn = layer;
             float tx = laid[0], ty = laid[1], tw = laid[2], th = laid[3];
             alphaOf(canvas, style.get(StylePropertyRegistry.MASK_MODE).at(index), x, y, w, h,
@@ -1537,6 +1538,27 @@ public final class BoxPainter {
         out[2] = Math.max(0f, x1 - x0 - b.left - b.right);
         out[3] = Math.max(0f, y1 - y0 - b.top - b.bottom);
         return out;
+    }
+
+    /** Moves {@code rect}'s edges, {@code x, y, width, height}, to the nearest whole device pixels. */
+    private static void onPixels(CgCanvas canvas, float[] rect) {
+        float x = canvas.snapX(rect[0]), y = canvas.snapY(rect[1]);
+        rect[2] = canvas.snapX(rect[0] + rect[2]) - x;
+        rect[3] = canvas.snapY(rect[1] + rect[3]) - y;
+        rect[0] = x;
+        rect[1] = y;
+    }
+
+    /** Gives a picture fitted into an area on whole pixels a whole size, then a whole place: a half goes to the left and up. */
+    private static void tileOnPixels(CgCanvas canvas, float[] tile) {
+        if (!canvas.rectilinear()) return;
+        float nudge = 0.01f / Math.max(canvas.deviceScale(), 1e-4f);
+        float w = canvas.snapX(canvas.snapX(0f) + tile[2]) - canvas.snapX(0f);
+        float h = canvas.snapY(canvas.snapY(0f) + tile[3]) - canvas.snapY(0f);
+        tile[0] = canvas.snapX(tile[0] - nudge);
+        tile[1] = canvas.snapY(tile[1] - nudge);
+        tile[2] = w;
+        tile[3] = h;
     }
 
     private static float clipped(float radius, float inset, CornerShape shape) {
@@ -2401,23 +2423,33 @@ public final class BoxPainter {
                 Math.max(0f, originBox[3] + 2f * dy));
     }
 
-    private void layMask(Box box, ComputedStyle style, CgUiImage source, int index) {
+    private void layMask(Box box, ComputedStyle style, CgUiImage source, int index, CgCanvas canvas) {
         originBox(box, style.get(StylePropertyRegistry.MASK_ORIGIN).at(index), originBox);
         LengthPercent offset = style.get(StylePropertyRegistry.MASK_OFFSET);
         float offsetX = offset == null ? 0f : offset.resolve(originBox[2]);
         float offsetY = offset == null ? 0f : offset.resolve(originBox[3]);
         DrawableFit size = style.get(StylePropertyRegistry.MASK_SIZE).at(index);
         if (size == DrawableFit.NONE && !images.sizesItself(source)) size = DrawableFit.FILL;
-        images.fit(source, originBox[0] - offsetX, originBox[1] - offsetY,
-                Math.max(0f, originBox[2] + 2f * offsetX), Math.max(0f, originBox[3] + 2f * offsetY),
-                size, maskPosition(style, index), laid);
+        float[] into = maskInto;
+        into[0] = originBox[0] - offsetX;
+        into[1] = originBox[1] - offsetY;
+        into[2] = Math.max(0f, originBox[2] + 2f * offsetX);
+        into[3] = Math.max(0f, originBox[3] + 2f * offsetY);
+        // On the pixels the box is on, or the fraction of one between them is cut off the mask's edges. Before the fit,
+        // as Blink's BackgroundImageGeometry has it
+        boolean whole = onWholePixels(box);
+        if (whole) onPixels(canvas, into);
+        images.fit(source, into[0], into[1], into[2], into[3], size, maskPosition(style, index), laid);
         fitTiles(style.get(StylePropertyRegistry.MASK_REPEAT).at(index), laid, step, originBox);
         // What the mask can reveal: the border box, grown or shrunk by mask-offset
         maskArea[0] = -offsetX;
         maskArea[1] = -offsetY;
         maskArea[2] = Math.max(0f, box.width() + 2f * offsetX);
         maskArea[3] = Math.max(0f, box.height() + 2f * offsetY);
+        if (whole) onPixels(canvas, maskArea);
     }
+
+    private final float[] maskInto = new float[4];
 
     /** The mask's one tile, and the area it repeats over, from the last {@link #layMask}. */
     private final float[] maskTile = new float[4], maskArea = new float[4], maskStep = new float[2];
