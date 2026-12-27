@@ -62,15 +62,21 @@ texteditor.file-editor {
     height: 0;
     flex-grow: 1;
 
-    /* A line, with room beside it to take hold of */
+    /*
+     * A line against the text, with room past it to take hold of. The text ends part of the way over a pixel: moved by
+     * itself, the line is on a whole one, and half a pixel back it's the one the text ends in.
+     */
     > .split-divider {
         width: 7px;
-        background: linear-gradient(var(--border-base), var(--border-base)) center / 1px 100% no-repeat;
+        margin-left: -0.5px;
+        background: linear-gradient(var(--border-base), var(--border-base)) left top / 1px 100% no-repeat;
+        will-change: transform;
     }
 
     &:state(vertical) > .split-divider {
         width: auto;
         height: 7px;
+        margin: -0.5px 0 0;
         background-size: 100% 1px;
     }
 
