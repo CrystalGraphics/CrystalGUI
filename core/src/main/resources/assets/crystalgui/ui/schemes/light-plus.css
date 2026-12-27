@@ -58,6 +58,8 @@ theme {
     --syntax-value: #0451A5;
     --syntax-value-variable: #E50000;
     --syntax-value-color: #0451A5;
+    --syntax-value-string: var(--syntax-string);
+    --syntax-value-escape: var(--syntax-string-escape);
     --syntax-value-number: #098658;
     --syntax-value-unit: #098658;
     --syntax-value-function: #795E26;

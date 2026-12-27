@@ -257,6 +257,14 @@
     color: var(--syntax-value-color);
 }
 
+.syntax-text::highlight(string.value) {
+    color: var(--syntax-value-string);
+}
+
+.syntax-text::highlight(string.value.escape) {
+    color: var(--syntax-value-escape);
+}
+
 .syntax-text::highlight(value.unit) {
     color: var(--syntax-value-unit);
 }

@@ -105,7 +105,7 @@
 (pseudo_element_selector
   (arguments (tag_name) @selector.part))
 
-(attribute_name) @attribute
+(attribute_name) @tag.attribute
 
 ; Declarations
 
@@ -121,14 +121,14 @@
 (plain_value) @value
 
 (attribute_selector
-  (plain_value) @string)
+  (plain_value) @string.value)
 
 ((plain_value) @value.variable
   (#match? @value.variable "^--"))
 
-(string_value) @string
+(string_value) @string.value
 
-(escape_sequence) @string.escape
+(escape_sequence) @string.value.escape
 
 (color_value) @value.color
 

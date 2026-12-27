@@ -949,9 +949,11 @@ Islands Dark's own colours.
 | `--syntax-unresolved` | `var(--syntax-error)` | schemes/base.css |
 | `--syntax-value` | `var(--syntax-selector-mark)` | schemes/base.css |
 | `--syntax-value-color` | `light-dark(#0A3069, #A5D6FF)` | schemes/base.css |
+| `--syntax-value-escape` | `var(--syntax-value-string)` | schemes/base.css |
 | `--syntax-value-function` | `light-dark(#6639BA, #D2A8FF)` | schemes/base.css |
 | `--syntax-value-important` | `var(--syntax-at-rule)` | schemes/base.css |
 | `--syntax-value-number` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-value-string` | `var(--syntax-value-color)` | schemes/base.css |
 | `--syntax-value-unit` | `var(--syntax-value)` | schemes/base.css |
 | `--syntax-value-variable` | `var(--syntax-value)` | schemes/base.css |
 | `--syntax-variable` | `#BCBEC4` | islands-dark.css |
