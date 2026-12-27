@@ -102,14 +102,16 @@ public class MovementConformanceTest {
                 String expect = check.get("expect").getAsString();
                 for (int n = check.has("fail") ? check.getAsJsonObject("fail").size() : 0; n > 0; n--) score.leaveOut("Chrome fails it too");
                 double at = check.get("at").getAsDouble();
+                // A page that leaves the middle of an address out: what Chrome itself answered has all of it
+                String full = expect.contains("/.../") && check.has("is") ? check.get("is").getAsString() : expect;
                 for (JsonElement passed : check.getAsJsonArray("pass")) {
                     String way = passed.getAsString();
                     String what = way + " " + change.said() + " at " + at + " is [" + expect + "]"
                             + (read.equals(test.property()) ? "" : " for " + read);
                     score.check(page.path(), what, () -> {
                         String unread = unread(test.property(), change.from(), change.to(), change.underlying());
-                        if (unread == null) unread = unread(read, expect);
-                        String wrong = played(page, change, at, way, read, expect);
+                        if (unread == null) unread = unread(read, full);
+                        String wrong = played(page, change, at, way, read, full);
                         // Their helper fails a case whose values the browser does not read, whatever came out
                         return unread == null ? wrong : "does not read [" + unread + "]: " + wrong;
                     });
