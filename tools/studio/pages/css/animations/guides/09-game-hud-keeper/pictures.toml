@@ -51,10 +51,13 @@ scale = 2
 stage = { class = "board", children = [{ class = "cell", children = [{ class = "danger" }] }, { class = "cell", children = [{ class = "ammo", children = [{ class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }] }] }, { class = "cell", children = [{ class = "shield", children = [{ class = "part" }, { class = "part" }, { class = "part" }, { class = "part" }] }] }, { class = "cell", children = [{ class = "compass", children = [{ class = "strip", children = [{ kind = "text", class = "way", text = "N" }, { kind = "text", class = "way", text = "NE" }, { kind = "text", class = "way", text = "E" }, { kind = "text", class = "way", text = "SE" }] }, { class = "needle" }] }] }, { class = "cell", children = [{ class = "feed", children = [{ class = "lines", children = [{ kind = "text", class = "news", text = "Noah found a key" }, { kind = "text", class = "news", text = "Priya is here" }, { kind = "text", class = "news", text = "Leo fell in" }] }] }] }, { class = "cell", children = [{ class = "quest", children = [{ class = "tick-box", children = [{ class = "fill" }] }, { class = "aim", children = [{ kind = "text", class = "aim-words", text = "Light the lamp" }, { class = "through" }] }] }] }] }
 css = '''
 .board { width: 660px; height: 280px; background: #16233c; }
-.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-.cell { width: 217px; height: 138px; align-items: center; justify-content: center; background: #22365a; overflow: hidden; }
+.board { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cell {
+    position: relative; display: flex; flex-direction: column;
+    width: 217px; height: 138px; align-items: center; justify-content: center; background: #22365a; overflow: hidden; }
 .board text { font-size: 17px; color: #f2f6fc; }
 .danger {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;
@@ -75,6 +78,7 @@ css = '''
 }
 
 .ammo {
+    display: flex;
     flex-direction: row-reverse;
     gap: 6px;
 }
@@ -163,6 +167,8 @@ css = '''
 }
 
 .compass {
+    display: flex;
+    flex-direction: column;
     width: 160px;
     height: 34px;
     overflow: hidden;
@@ -170,6 +176,7 @@ css = '''
 }
 
 .strip {
+    display: flex;
     width: 320px;
     flex-direction: row;
     animation: swing 3.6s ease-in-out infinite;
@@ -245,12 +252,14 @@ css = '''
 }
 
 .quest {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 9px;
 }
 
 .tick-box {
+    box-sizing: border-box;
     width: 18px;
     height: 18px;
     border: 2px solid #ffd257;
@@ -274,6 +283,7 @@ css = '''
 }
 
 .through {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 50%;

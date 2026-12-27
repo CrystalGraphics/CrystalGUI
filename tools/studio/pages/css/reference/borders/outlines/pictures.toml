@@ -13,8 +13,10 @@ examples = []
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "card"
 on = ".card"
@@ -24,6 +26,8 @@ crop = ".scene"
 [setups]
 card = """
 .card {
+    display: flex;
+    flex-direction: column;
     width: 140px;
     height: 80px;
     align-items: center;
@@ -34,6 +38,8 @@ card = """
 """
 outlined = """
 .card {
+    display: flex;
+    flex-direction: column;
     width: 140px;
     height: 80px;
     align-items: center;
@@ -65,7 +71,8 @@ name = "frame-png"
 setup = ""
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "4", class = "tick across a1" }, { kind = "text", text = "12", class = "tick across a2" }, { kind = "text", text = "16", class = "tick across a3" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "4", class = "tick down d1" }, { kind = "text", text = "12", class = "tick down d2" }, { kind = "text", text = "16", class = "tick down d3" }, { class = "cut v1" }, { class = "cut v2" }, { class = "cut h1" }, { class = "cut h2" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
 .file { width: 128px; height: 128px; background-image: image("mymod:textures/gui/frame.png"); background-size: 100% 100%; }
@@ -90,8 +97,10 @@ css = """
 [[picture]]
 name = "outline-picture"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 270px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 270px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { css = "outline-image: sprite(\n  \"mymod:textures/gui/frame.png\",\n  \"0 0 16 16\", \"4 4 4 4\");\noutline-offset: 0;" },
@@ -103,9 +112,9 @@ columns = 2
 [[picture]]
 name = "outline-width"
 panel = [
-    { css = "outline-width: 1px;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
-    { css = "outline-width: 3px;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
-    { css = "outline-width: 8px;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
+    { css = "outline-width: 1px;\noutline-color: gold;", first = ".card { display: flex; flex-direction: column; outline-style: solid; }" },
+    { css = "outline-width: 3px;\noutline-color: gold;", first = ".card { display: flex; flex-direction: column; outline-style: solid; }" },
+    { css = "outline-width: 8px;\noutline-color: gold;", first = ".card { display: flex; flex-direction: column; outline-style: solid; }" },
 ]
 
 [[picture]]

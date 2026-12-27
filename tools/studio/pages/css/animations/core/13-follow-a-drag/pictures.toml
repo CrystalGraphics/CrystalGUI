@@ -30,9 +30,10 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use u1", children = [{ kind = "text", class = "n", text = "Low Tide", style = { left = "18px", top = "16px" } }, { kind = "text", class = "n", text = "The Lakesides", style = { left = "18px", top = "44px" } }, { class = "pl", children = [{ class = "cv" }, { class = "sg", children = [{ kind = "text", text = "Two cups" }] }] }, { class = "ab h1", children = [{ svg = "<svg class='hd' viewBox='0 0 13 20'><path d='M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z' fill='white' stroke='black' stroke-width='1' stroke-linejoin='round'/></svg>" }] }] }, { class = "use u2", children = [{ class = "ms", style = { top = "10px" }, children = [{ kind = "text", text = "Your ferry leaves at ten" }] }, { class = "ms", style = { top = "124px" }, children = [{ kind = "text", text = "Choir is cancelled" }] }, { class = "bin", children = [{ kind = "text", text = "Delete" }] }, { class = "ms sw", style = { top = "67px" }, children = [{ kind = "text", text = "Win a free boat!" }] }, { class = "ab h2", children = [{ svg = "<svg class='hd' viewBox='0 0 13 20'><path d='M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z' fill='white' stroke='black' stroke-width='1' stroke-linejoin='round'/></svg>" }] }] }, { class = "use u3", children = [{ class = "pic" }, { class = "pic grey" }, { class = "cl" }, { class = "ab h3", children = [{ svg = "<svg class='hd' viewBox='0 0 13 20'><path d='M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z' fill='white' stroke='black' stroke-width='1' stroke-linejoin='round'/></svg>" }] }] }, { class = "use u4", children = [{ kind = "text", class = "n", text = "Ada is calling", style = { left = "24px", top = "30px" } }, { class = "tk", children = [{ kind = "text", text = "Slide to answer" }] }, { class = "kb", children = [{ svg = "<svg class='ph' viewBox='0 0 24 24'><path d='M5 3 l4 0 l2 5 l-3 2 a12 12 0 0 0 6 6 l2 -3 l5 2 v4 a2 2 0 0 1 -2 2 A17 17 0 0 1 3 5 a2 2 0 0 1 2 -2 Z' fill='#2fae74'/></svg>" }] }, { class = "ab h4", children = [{ svg = "<svg class='hd' viewBox='0 0 13 20'><path d='M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z' fill='white' stroke='black' stroke-width='1' stroke-linejoin='round'/></svg>" }] }] }, { class = "use u5", children = [{ class = "cd c2", children = [{ kind = "text", text = "8" }] }, { class = "cd th", children = [{ kind = "text", text = "7" }] }, { class = "ab h5", children = [{ svg = "<svg class='hd' viewBox='0 0 13 20'><path d='M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z' fill='white' stroke='black' stroke-width='1' stroke-linejoin='round'/></svg>" }] }] }, { class = "use u6", children = [{ class = "dl", children = [{ class = "mk" }] }, { class = "ab h6", children = [{ svg = "<svg class='hd' viewBox='0 0 13 20'><path d='M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z' fill='white' stroke='black' stroke-width='1' stroke-linejoin='round'/></svg>" }] }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
-.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { display: flex; flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { display: flex; flex-direction: column; width: 280px; height: 190px; border-radius: 16px; overflow: hidden; }
 .use text { font-size: 15px; }
 .ab { position: absolute; left: 0; top: 0; }
 .hd { width: 16px; height: 24px; }
@@ -45,9 +46,11 @@ css = '''
 @keyframes cv { 0%, 8% { translate: 0px 0px; scale: 1; } 36%, 60% { translate: 80px 10px; scale: 2.8; } 90%, 100% { translate: 0px 0px; scale: 1; } }
 .sg { position: absolute; left: 60px; top: 16px; animation: sg 5s ease-in-out infinite; }
 @keyframes sg { 0%, 8% { translate: 0px 0px; } 36%, 60% { translate: 34px 122px; } 90%, 100% { translate: 0px 0px; } }
-.u2 { background: #e9edf6; color: #26304a; }
-.ms { position: absolute; left: 0; width: 280px; height: 56px; padding: 0 18px; justify-content: center; background: #ffffff; border-bottom: 1px solid #e1e5ee; }
-.bin { position: absolute; left: 0; top: 67px; width: 280px; height: 56px; padding-right: 20px; align-items: flex-end; justify-content: center; background: #d6334f; }
+.u2 { display: flex; flex-direction: column; background: #e9edf6; color: #26304a; }
+.ms { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 0; width: 280px; height: 56px; padding: 0 18px; justify-content: center; background: #ffffff; border-bottom: 1px solid #e1e5ee; }
+.bin { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 0; top: 67px; width: 280px; height: 56px; padding-right: 20px; align-items: flex-end; justify-content: center; background: #d6334f; }
 .bin text { color: #ffffff; font-weight: bold; }
 .sw { animation: sw 5s ease-in-out infinite; }
 @keyframes sw { 0%, 10% { translate: 0px 0px; } 40% { translate: -200px 0px; } 48%, 70% { translate: -280px 0px; } 71% { translate: 0px 0px; opacity: 0; } 80%, 100% { translate: 0px 0px; opacity: 1; } }
@@ -60,13 +63,16 @@ css = '''
 .h3 { left: 140px; top: 100px; animation: ln 5s ease-in-out infinite; }
 @keyframes ln { 0%, 5% { translate: 0px 0px; } 35% { translate: 98px 0px; } 70% { translate: -98px 0px; } 95%, 100% { translate: 0px 0px; } }
 .u4 { background: linear-gradient(160deg, #14361f, #1c5a34); color: #ffffff; }
-.tk { position: absolute; left: 24px; top: 108px; width: 232px; height: 52px; border-radius: 26px; align-items: center; justify-content: center; background: #ffffff30; }
-.kb { position: absolute; left: 28px; top: 112px; width: 44px; height: 44px; border-radius: 22px; background: #ffffff; align-items: center; justify-content: center; animation: sl 5s ease-in-out infinite; }
+.tk { display: flex; flex-direction: column;
+    position: absolute; left: 24px; top: 108px; width: 232px; height: 52px; border-radius: 26px; align-items: center; justify-content: center; background: #ffffff30; }
+.kb { display: flex; flex-direction: column;
+    position: absolute; left: 28px; top: 112px; width: 44px; height: 44px; border-radius: 22px; background: #ffffff; align-items: center; justify-content: center; animation: sl 5s ease-in-out infinite; }
 .ph { width: 24px; height: 24px; }
 .h4 { left: 52px; top: 136px; animation: sl 5s ease-in-out infinite; }
 @keyframes sl { 0%, 10% { translate: 0px 0px; } 45%, 65% { translate: 180px 0px; } 90%, 100% { translate: 0px 0px; } }
 .u5 { background: #3b2a5c; }
-.cd { position: absolute; left: 90px; top: 24px; width: 100px; height: 142px; border-radius: 12px; align-items: center; justify-content: center; background: #ffffff; }
+.cd { display: flex; flex-direction: column;
+    position: absolute; left: 90px; top: 24px; width: 100px; height: 142px; border-radius: 12px; align-items: center; justify-content: center; background: #ffffff; }
 .cd text { font-size: 40px; font-weight: bold; color: #3b2a5c; }
 .c2 { background: #ffd257; } .th { animation: th 5s ease-in-out infinite; }
 @keyframes th { 0%, 12% { translate: 0px 0px; rotate: 0deg; opacity: 1; } 30% { translate: 40px -4px; rotate: 6deg; opacity: 1; animation-timing-function: ease-in; } 46%, 70% { translate: 240px -20px; rotate: 32deg; opacity: 1; } 71% { translate: 0px 0px; rotate: 0deg; opacity: 0; } 82%, 100% { translate: 0px 0px; rotate: 0deg; opacity: 1; } }
@@ -147,11 +153,13 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "three", children = [{ class = "cell", children = [{ class = "top" }, { class = "lb", children = [{ kind = "text", text = "physics(1, 170, 26, 0)" }] }, { class = "dr q0", children = [{ class = "gp" }, { class = "br sh" }, { class = "br" }, { class = "br" }, { class = "br" }, { class = "br" }, { class = "br" }] }] }, { class = "cell", children = [{ class = "top" }, { class = "lb", children = [{ kind = "text", text = "physics(1, 170, 10, 0)" }] }, { class = "dr q1", children = [{ class = "gp" }, { class = "br sh" }, { class = "br" }, { class = "br" }, { class = "br" }, { class = "br" }, { class = "br" }] }] }, { class = "cell", children = [{ class = "top" }, { class = "lb", children = [{ kind = "text", text = "physics(1, 600, 40, 0)" }] }, { class = "dr q2", children = [{ class = "gp" }, { class = "br sh" }, { class = "br" }, { class = "br" }, { class = "br" }, { class = "br" }, { class = "br" }] }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.three { flex-direction: row; gap: 14px; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.three { display: flex; flex-direction: row; gap: 14px; }
 .cell { width: 279px; height: 270px; border-radius: 16px; overflow: hidden; background: #ece7da; }
 .top { position: absolute; left: 0; top: 0; width: 279px; height: 270px; background: linear-gradient(160deg, #a9d3e6 40%, #b9dba4 41%); }
-.dr { position: absolute; left: 0; top: 226px; width: 279px; height: 320px; padding: 24px 22px; gap: 14px; border-radius: 18px 18px 0 0; background: #ffffff; }
+.dr { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 0; top: 226px; width: 279px; height: 320px; padding: 24px 22px; gap: 14px; border-radius: 18px 18px 0 0; background: #ffffff; }
 .gp { position: absolute; left: 118px; top: 9px; width: 44px; height: 5px; border-radius: 3px; background: #c9d0de; }
 .br { height: 12px; border-radius: 6px; background: #dfe4ee; } .sh { width: 130px; }
 .lb { position: absolute; left: 16px; top: 14px; padding: 5px 12px; border-radius: 8px; background: #26304a; }

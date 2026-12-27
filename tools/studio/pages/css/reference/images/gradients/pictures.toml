@@ -10,8 +10,10 @@ images = "docs/images/css/reference/images/gradients"
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -63,9 +65,12 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Wolves", class = "word" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 346px; height: 170px; align-items: center; justify-content: center; background: #22262d; }
-.card { width: 346px; height: 170px; align-items: center; justify-content: center; border-radius: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 346px; height: 170px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    width: 346px; height: 170px; align-items: center; justify-content: center; border-radius: 10px; }
 .word { display: none; font-size: 80px; font-weight: bold; }
 """
 panel = [
@@ -85,8 +90,10 @@ setup = ""
 columns = 3
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { label = "Sunset", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(circle at 50% 76%, #fff6c2 0% 8%, #ffd24a 8% 11%, #ff8a3d80 20%, transparent 45%), linear-gradient(to bottom, #1b1f4a, #7a3b8f 45%, #ff7a59 76%, #ffd27f); }" },
@@ -108,8 +115,10 @@ setup = ""
 columns = 3
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { label = "Colour wheel", first = ".card { width: 118px; height: 118px; border-radius: 50%; background-image: radial-gradient(circle, white 0%, #ffffff00 70%), conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }" },
@@ -129,8 +138,10 @@ name = "pictures-cat"
 narrow = true
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
@@ -144,8 +155,10 @@ name = "pictures-star"
 narrow = true
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 clip = { seconds = 0.84, fps = 25, start = [] }
 panel = [
@@ -160,8 +173,10 @@ scale = 4
 narrow = true
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { setup = "mario", css = "picture-shadow: 0 0 4px 14px\n  distance-gradient(\n  white, #b8ff3d 25%,\n  #12b85a 60%,\n  #0a6a2a00);" },
@@ -179,8 +194,10 @@ narrow = true
 on = ".title"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Quest", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .title { font-size: 64px; font-weight: bold; }
 """
 panel = [
@@ -198,8 +215,10 @@ narrow = true
 on = ".title"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Quest", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .title { font-size: 64px; font-weight: bold; color: #14161b; stroke-width: 5px; stroke-align: outset; }
 """
 panel = [
@@ -217,8 +236,10 @@ narrow = true
 on = ".title"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Burn", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 160px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 160px; align-items: center; justify-content: center; background: #22262d; }
 .title { font-size: 80px; font-weight: bold; color: #ffffff; }
 """
 panel = [
@@ -243,8 +264,10 @@ panel = [
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "linear-gradient-direction"
 scale = 4
@@ -286,8 +309,10 @@ columns = 3
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "linear-gradient-angle"
 scale = 4
@@ -325,8 +350,10 @@ columns = 2
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "radial-gradient-shape"
 scale = 4
@@ -351,8 +378,10 @@ columns = 2
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "radial-gradient-size"
 scale = 4
@@ -406,8 +435,10 @@ columns = 3
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "radial-gradient-position"
 scale = 4
@@ -436,8 +467,10 @@ columns = 2
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "conic-gradient-start"
 scale = 4
@@ -467,8 +500,10 @@ columns = 2
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "conic-gradient-colours"
 scale = 4
@@ -526,8 +561,10 @@ setup = ""
 on = ".title"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Ag", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 .title { font-size: 100px; font-weight: bold; color: #ffffff; }
 """
 panel = [
@@ -543,8 +580,10 @@ narrow = true
 clip = { seconds = 0.84, fps = 25, start = [] }
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { setup = "star", css = "picture-shadow:\n  0 0 0 6px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
@@ -558,8 +597,10 @@ narrow = true
 clip = { seconds = 0.84, fps = 25, start = [] }
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 """
 panel = [
     { setup = "star", css = "picture-shadow:\n  0 0 0 24px\n  distance-gradient(\n  white 0% 25%,\n  #00c8ff 25% 50%,\n  white 50% 75%,\n  #00c8ff 75%);" },
@@ -575,8 +616,10 @@ setup = ""
 on = ".title"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Ag", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 .title { font-size: 100px; font-weight: bold; color: #ffffff; }
 """
 panel = [
@@ -593,8 +636,10 @@ setup = ""
 on = ".title"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Ag", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 .title { font-size: 100px; font-weight: bold; color: #ffffff; }
 """
 panel = [
@@ -609,9 +654,12 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Burn", class = "title" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { width: 200px; height: 110px; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    width: 200px; height: 110px; align-items: center; justify-content: center; }
 .title { display: none; }
 """
 clip = { seconds = 2.8, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 75, 45, 0.3]], [1.7, ["glide", ".stage", 4, 4, 0.3]]] }
@@ -627,8 +675,10 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 260px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 260px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
 .card { width: 220px; height: 140px; border-radius: 10px; background-image: linear-gradient(gold, tomato); transition: background-image 1s; }
 """
 clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 110, 70, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
@@ -644,9 +694,12 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Blaze", class = "title" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 260px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
-.card { width: 240px; height: 150px; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 260px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.card { display: flex; flex-direction: column;
+    width: 240px; height: 150px; align-items: center; justify-content: center; }
 .title { font-size: 80px; font-weight: bold; color: #ffffff; }
 """
 clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 110, 70, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
@@ -661,8 +714,10 @@ name = "repeating"
 scale = 3
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 .card { width: 216px; height: 126px; }
 """
 panel = [
@@ -683,8 +738,10 @@ name = "repeating-ending"
 scale = 3
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
 .card { width: 216px; height: 126px; }
 """
 panel = [
@@ -699,8 +756,10 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .card { width: 212px; height: 106px; }
 '''
 panel = [
@@ -717,8 +776,10 @@ setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = '''
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 300px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .card { height: 90px; background: linear-gradient(to right, gold calc(100% - 20px), #c0392b calc(100% - 20px)); }
 '''
 panel = [

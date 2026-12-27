@@ -25,6 +25,8 @@ css = """
 /* The icon buttons */
 
 .page {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -34,6 +36,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     gap: 14px;
 }
@@ -43,6 +46,7 @@ checkbox {
 }
 
 .tool {
+    box-sizing: border-box;
     width: 200px;
     height: 200px;
     border: 1px solid #434a57;
@@ -51,6 +55,7 @@ checkbox {
 }
 
 .tool svg {
+    box-sizing: border-box;
     width: 130px;
     height: 130px;
 }
@@ -168,32 +173,46 @@ clip = { seconds = 5.6, fps = 30, start = [["point", "window", 30, 250]], later 
 name = "uses"
 allows = "reaches past its window's content"
 css = """
-.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; color: white; font-size: 16px; }
-.cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; }
-.i { width: 24px; height: 24px; }
-.tools { flex-direction: row; background: image("studio:textures/bridge.png") center / cover; }
-.strip { width: 48px; margin: 10px; padding: 4px; gap: 4px; border-radius: 6px; background: #1d1d1de0; }
-.strip .t { width: 40px; height: 36px; align-items: center; justify-content: center; border-radius: 4px; color: #d0d0d0; }
-.strip .on { background: #4772b3; color: white; }
+.uses { display: flex; box-sizing: border-box;
+    width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; color: white; font-size: 16px; }
+.cell { box-sizing: border-box;
+    width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; }
+.i { box-sizing: border-box; width: 24px; height: 24px; }
+.tools { display: flex; flex-direction: row; background: image("studio:textures/bridge.png") center / cover; }
+.strip { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 48px; margin: 10px; padding: 4px; gap: 4px; border-radius: 6px; background: #1d1d1de0; }
+.strip .t { display: flex; flex-direction: column;
+    width: 40px; height: 36px; align-items: center; justify-content: center; border-radius: 4px; color: #d0d0d0; }
+.strip .on { flex-direction: column; display: flex; background: #4772b3; color: white; }
 .post { background: #f5f6f8; color: #1b1e25; }
 .photo { width: 100%; height: 138px; background: image("studio:textures/rotunda.png") center / cover; }
-.acts { flex-direction: row; align-items: center; gap: 8px; height: 52px; padding: 0 16px; }
+.acts { display: flex; box-sizing: border-box;
+    flex-direction: row; align-items: center; gap: 8px; height: 52px; padding: 0 16px; }
 .liked { color: #f0385b; } .acts .gap { width: 12px; }
-.skills { align-items: center; justify-content: flex-end; padding-bottom: 22px; background: image("studio:textures/moon-gate.png") center / cover; }
-.bar { flex-direction: row; gap: 6px; padding: 6px; background: #000000b0; border-radius: 4px; }
-.sk { width: 54px; height: 54px; background: #22262f; border: 1px solid #ffffff40; border-radius: 3px; align-items: center; justify-content: center; }
+.skills { display: flex; flex-direction: column; box-sizing: border-box;
+    align-items: center; justify-content: flex-end; padding-bottom: 22px; background: image("studio:textures/moon-gate.png") center / cover; }
+.bar { display: flex; flex-direction: row; gap: 6px; padding: 6px; background: #000000b0; border-radius: 4px; }
+.sk {
+    position: relative; display: flex; flex-direction: column; box-sizing: border-box;
+    width: 54px; height: 54px; background: #22262f; border: 1px solid #ffffff40; border-radius: 3px; align-items: center; justify-content: center; }
 .sk .p { width: 40px; height: 40px; } .cool .p { opacity: 0.25; filter: grayscale(1); } .ready { border: 2px solid white; }
 .num { position: absolute; font-size: 24px; font-weight: bold; }
-.menu { padding: 12px 0; justify-content: center; background: linear-gradient(120deg, #1d3357, #0c1220); font-size: 19px; }
-.line { flex-direction: row; align-items: center; gap: 14px; height: 42px; padding: 0 22px; color: #ffffffb0; }
-.line.on { background: white; color: #101828; font-weight: bold; }
-.player { align-items: center; justify-content: center; gap: 18px; background: linear-gradient(#5a2433, #1c1013); }
-.keys { flex-direction: row; align-items: center; gap: 26px; }
-.big { width: 64px; height: 64px; border-radius: 32px; background: white; color: #1c1013; align-items: center; justify-content: center; } .big .i { width: 30px; height: 30px; }
+.menu { display: flex; flex-direction: column; box-sizing: border-box;
+    padding: 12px 0; justify-content: center; background: linear-gradient(120deg, #1d3357, #0c1220); font-size: 19px; }
+.line { display: flex; box-sizing: border-box;
+    flex-direction: row; align-items: center; gap: 14px; height: 42px; padding: 0 22px; color: #ffffffb0; }
+.line.on { display: flex; background: white; color: #101828; font-weight: bold; }
+.player { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; background: linear-gradient(#5a2433, #1c1013); }
+.keys { display: flex; flex-direction: row; align-items: center; gap: 26px; }
+.big { display: flex; flex-direction: column;
+    width: 64px; height: 64px; border-radius: 32px; background: white; color: #1c1013; align-items: center; justify-content: center; } .big .i { box-sizing: border-box; width: 30px; height: 30px; }
 .track { width: 200px; height: 4px; border-radius: 2px; background: #ffffff40; } .done { width: 90px; height: 4px; border-radius: 2px; background: white; }
-.sw { align-items: center; justify-content: center; gap: 20px; background: #20242c; }
-.pill { width: 120px; height: 56px; border-radius: 28px; padding: 5px; } .day { background: #8fd0ff; } .night { background: #39306b; align-items: flex-end; }
-.knob { width: 46px; height: 46px; border-radius: 23px; background: white; align-items: center; justify-content: center; } .night .knob { background: #17132f; } .knob .p { width: 34px; height: 34px; }
+.sw { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 20px; background: #20242c; }
+.pill { box-sizing: border-box; width: 120px; height: 56px; border-radius: 28px; padding: 5px; } .day { background: #8fd0ff; } .night { display: flex; flex-direction: column; background: #39306b; align-items: flex-end; }
+.knob { display: flex; flex-direction: column;
+    width: 46px; height: 46px; border-radius: 23px; background: white; align-items: center; justify-content: center; } .night .knob { background: #17132f; } .knob .p { width: 34px; height: 34px; }
 """
 stage = { class = "uses", children = [{ class = "cell tools", children = [{ class = "strip", children = [{ class = "t", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3 L19 11 L12.5 12.8 L9.5 19 Z"/></g></svg>' }] }, { class = "t", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 V21 M3 12 H21"/><path d="M9.5 5.5 L12 3 L14.5 5.5 M9.5 18.5 L12 21 L14.5 18.5 M5.5 9.5 L3 12 L5.5 14.5 M18.5 9.5 L21 12 L18.5 14.5"/></g></svg>' }] }, { class = "t on", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 C15 6 11 10 9.5 13.5 L11.5 15.5 C15 14 19 9.5 20 4 Z"/><path d="M8.5 14.5 C5.5 14.5 6 18.5 3.5 20 C7.5 21 11.5 19.5 10.5 16.5"/></g></svg>' }] }, { class = "t", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13 V20 H11 M20 11 V4 H13"/><path d="M4 20 L20 4"/></g></svg>' }] }] }] }, { class = "cell post", children = [{ class = "photo" }, { class = "acts", children = [{ svg = '<svg class="i liked" viewBox="0 0 24 24"><g fill="currentcolor" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5 C4 15 2.5 11 2.5 8.2 A4.9 4.9 0 0 1 12 6.4 A4.9 4.9 0 0 1 21.5 8.2 C21.5 11 20 15 12 20.5 Z"/></g></svg>' }, { kind = "text", text = "128" }, { class = "gap" }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5 H20 V16 H12 L7.5 20 V16 H4 Z"/></g></svg>' }, { kind = "text", text = "14" }, { class = "gap" }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15 V3.5 M8 7 L12 3.5 L16 7"/><path d="M5 12 V20 H19 V12"/></g></svg>' }] }] }, { class = "cell skills", children = [{ class = "bar", children = [{ class = "sk ready", children = [{ svg = """
 <svg class="p" viewBox="0 0 120 120">
@@ -564,7 +583,7 @@ panel = [
   </g>
 </svg>
 """ }] }] } },
-    { label = "on .tool svg", rules = ".tool svg { background: blue; border: 6px solid lime; margin: 20px; }", stage = { class = "row", children = [{ kind = "button", class = "tool", children = [{ svg = """
+    { label = "on .tool svg", rules = ".tool svg { box-sizing: border-box; background: blue; border: 6px solid lime; margin: 20px; }", stage = { class = "row", children = [{ kind = "button", class = "tool", children = [{ svg = """
 <svg viewBox="0 0 120 120">
   <defs>
     <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
@@ -594,7 +613,8 @@ do = [["click", ".tool:nth-child(2)"], ["point", ".tool:nth-child(4)", 60, 70]]
 name = "other-way"
 allows = "reaches past its window's content"
 css = """
-.o { width: 866px; height: 230px; flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #14171d; }
+.o { display: flex;
+    width: 866px; height: 230px; flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #14171d; }
 .card { width: 250px; height: 190px; background: image("studio:textures/moon-gate.png") center / cover; }
 .hex { clip-path: url(#hex); } .fade { mask: url(#wave); } .torn { filter: url(#torn); }
 .defs { position: absolute; width: 0; height: 0; }
@@ -614,7 +634,7 @@ window = [20, 20, 900, 380]
 [[picture]]
 name = "answer"
 answer = true
-rules = ".tool { width: 200px; height: 200px; } .tool svg { width: 130px; height: 130px; }"
+rules = ".tool { width: 200px; height: 200px; } .tool svg { box-sizing: border-box; width: 130px; height: 130px; }"
 stage = { class = "row", children = [{ kind = "button", class = "tool", children = [{ svg = """
 <svg viewBox="0 0 120 120">
   <defs>

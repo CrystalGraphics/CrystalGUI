@@ -16,30 +16,37 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column; display: flex;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
     { label = "quest objectives", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "Find the cave" }] }, { class = "i", children = [{ kind = "text", text = "Light a torch" }] }, { class = "i", children = [{ kind = "text", text = "Get out alive" }] }] }] }] }, rules = """
-.l { width: 250px; gap: 12px; padding: 20px 18px 20px 52px; border-radius: 18px; background: #1d2431; }
+.l { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 250px; gap: 12px; padding: 20px 18px 20px 52px; border-radius: 18px; background: #1d2431; }
 .i { display: list-item; list-style-type: "✅ "; }
 .i text { font-size: 19px; }
 """ },
     { label = "a recipe", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "Find three wheat" }] }, { class = "i", children = [{ kind = "text", text = "Open a table" }] }, { class = "i", children = [{ kind = "text", text = "Make the bread" }] }] }] }] }, rules = """
-.l { width: 254px; gap: 12px; padding: 20px 14px 20px 44px; border-radius: 18px; background: #1d2431; }
+.l { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 254px; gap: 12px; padding: 20px 14px 20px 44px; border-radius: 18px; background: #1d2431; }
 .i { display: list-item; list-style-type: decimal; }
 .i text { font-size: 18px; }
 .i::marker { color: #f6c453; font-weight: bold; }
 """ },
     { label = "server rules", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "No griefing" }] }, { class = "i", children = [{ kind = "text", text = "Share the farm" }] }, { class = "i", children = [{ kind = "text", text = "Feed the dog" }] }] }] }] }, rules = """
-.l { width: 252px; gap: 12px; padding: 20px 14px 20px 58px; border-radius: 10px; background: #f0e2bf; }
+.l { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 252px; gap: 12px; padding: 20px 14px 20px 58px; border-radius: 10px; background: #f0e2bf; }
 .i { display: list-item; list-style-type: upper-roman; }
 .i text { color: #4a3a1c; font-size: 19px; }
 .i::marker { color: #9a3b2e; font-weight: bold; }
 """ },
     { label = "a leaderboard", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "Efe" }] }, { class = "i", children = [{ kind = "text", text = "Alex" }] }, { class = "i", children = [{ kind = "text", text = "Steve" }] }] }] }] }, rules = """
-.l { width: 232px; gap: 14px; padding: 20px 14px 20px 58px; border-radius: 18px; background: #1d2431; }
+.l { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 232px; gap: 14px; padding: 20px 14px 20px 58px; border-radius: 18px; background: #1d2431; }
 .i { display: list-item; }
 .i text { font-size: 23px; font-weight: bold; }
 .i:nth-child(1) { list-style-type: "🥇 "; }
@@ -53,12 +60,15 @@ name = "overview"
 window = [20, 20, 820, 620]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "list a", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }, { class = "card", children = [{ class = "list b", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }, { class = "card", children = [{ class = "list c", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }, { class = "card", children = [{ class = "list d", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
-.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
 
-.list { width: 270px; padding-left: 52px; gap: 12px; }
+.list { display: flex; flex-direction: column; box-sizing: border-box; width: 270px; padding-left: 52px; gap: 12px; }
 .item { display: list-item; }
 .a { list-style-type: disc; }
 .b { list-style-type: decimal; }
@@ -79,12 +89,15 @@ name = "list-style-position"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Bring five bones to the pack before dark" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
-.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; box-sizing: border-box;
+    flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
 
-.list { width: 300px; padding-left: 36px; }
+.list { box-sizing: border-box; width: 300px; padding-left: 36px; }
 .item { display: list-item; list-style-type: decimal; background: #2b2118; padding: 10px; }
 .item::marker { color: #ffd257; }
 """
@@ -109,10 +122,12 @@ cursor = false
 name = "list-item"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
-.steps { width: 270px; padding-left: 60px; gap: 8px; }
+.steps { display: flex; flex-direction: column; box-sizing: border-box; width: 270px; padding-left: 60px; gap: 8px; }
 """
 panel = [
     { label = "plain rows" },
@@ -124,10 +139,12 @@ panel = [
 name = "types"
 columns = 3
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
-.steps { width: 270px; padding-left: 70px; gap: 8px; }
+.steps { display: flex; flex-direction: column; box-sizing: border-box; width: 270px; padding-left: 70px; gap: 8px; }
 .steps > * { display: list-item; }
 """
 panel = [
@@ -146,10 +163,12 @@ panel = [
 name = "list-style"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
-.steps { width: 270px; padding-left: 50px; gap: 8px; }
+.steps { display: flex; flex-direction: column; box-sizing: border-box; width: 270px; padding-left: 50px; gap: 8px; }
 .steps > * { display: list-item; background: #2b2118; padding: 2px 8px; }
 """
 panel = [
@@ -162,10 +181,13 @@ panel = [
 name = "marker"
 columns = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
-.steps { width: 270px; padding-left: 60px; gap: 8px; list-style-type: decimal; }
+.steps { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 270px; padding-left: 60px; gap: 8px; list-style-type: decimal; }
 .steps > * { display: list-item; }
 """
 panel = [

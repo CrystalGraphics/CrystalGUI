@@ -21,32 +21,40 @@ window = [20, 20, 640, 400]
 cursor = false
 clip = { seconds = 4.2, fps = 30, start = [["point", ".sv", 100, 95]], later = [[0.5, ["scroll", ".sv", 1]], [1.6, ["scroll", ".sv", 1]], [2.9, ["scroll", ".sv", -2]]] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    flex-direction: column;
+    box-sizing: border-box; display: flex;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
     { label = "a skin picker", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv", children = [{ class = "i", children = [{ kind = "text", class = "e", text = "🐺" }, { kind = "text", text = "Wolf" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🦊" }, { kind = "text", text = "Fox" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🐻" }, { kind = "text", text = "Bear" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🐼" }, { kind = "text", text = "Panda" }] }] }] }] }, rules = """
 .sv { width: 210px; height: 190px; border-radius: 22px; background: #1d2431; scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; scrollbar-width: none; }
-.i { height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
+.i { display: flex; flex-direction: column;
+    height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
 .i text { font-size: 20px; }
 .i .e { font-size: 96px; }
 """ },
     { label = "level select", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv", children = [{ class = "i", children = [{ kind = "text", class = "e", text = "🌲" }, { kind = "text", text = "Forest" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🌋" }, { kind = "text", text = "Volcano" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🌊" }, { kind = "text", text = "Ocean" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🏜️" }, { kind = "text", text = "Desert" }] }] }] }] }, rules = """
 .sv { width: 210px; height: 190px; border-radius: 22px; background: #1d2431; scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; scrollbar-width: none; }
-.i { height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
+.i { display: flex; flex-direction: column;
+    height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
 .i text { font-size: 20px; }
 .i .e { font-size: 96px; }
 """ },
     { label = "screenshots", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv", children = [{ class = "i", children = [{ kind = "text", class = "e", text = "🏠" }, { kind = "text", text = "Home" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🌅" }, { kind = "text", text = "Sunset" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🏔️" }, { kind = "text", text = "Peak" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🏰" }, { kind = "text", text = "Castle" }] }] }] }] }, rules = """
 .sv { width: 210px; height: 190px; border-radius: 22px; background: #1d2431; scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; scrollbar-width: none; }
-.i { height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
+.i { display: flex; flex-direction: column;
+    height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
 .i text { font-size: 20px; }
 .i .e { font-size: 96px; }
 """ },
     { label = "a setting", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "sv", children = [{ class = "i", children = [{ kind = "text", class = "e", text = "☀️" }, { kind = "text", text = "Clear" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "🌧️" }, { kind = "text", text = "Rain" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "❄️" }, { kind = "text", text = "Snow" }] }, { class = "i", children = [{ kind = "text", class = "e", text = "⛈️" }, { kind = "text", text = "Storm" }] }] }] }] }, rules = """
 .sv { width: 210px; height: 190px; border-radius: 22px; background: #1d2431; scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; scrollbar-width: none; }
-.i { height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
+.i { display: flex; flex-direction: column;
+    height: 190px; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; scroll-snap-align: start; }
 .i text { font-size: 20px; }
 .i .e { font-size: 96px; }
 """ },
@@ -57,15 +65,20 @@ panel = [
 name = "scroll-snap"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }, { kind = "text", text = "no snapping", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Birch" }] }] }, { kind = "text", text = "scroll-snap-type: y mandatory", class = "cap" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 40px; padding: 24px 30px; justify-content: center; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
-.list { width: 220px; height: 120px; border: 2px solid #7f8da5; }
-.item { height: 100px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex;
+    flex-direction: row; gap: 40px; padding: 24px 30px; justify-content: center; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.list { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 220px; height: 120px; border: 2px solid #7f8da5; }
+.item { display: flex; flex-direction: column;
+    height: 100px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
 .item text { color: #1b140c; font-size: 30px; }
 .blue { background: #5b8fd6; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.b { scroll-snap-type: y mandatory; }
+.b { display: flex; flex-direction: column; scroll-snap-type: y mandatory; }
 .b .item { scroll-snap-align: center; }
 """
 on = ".scene"
@@ -78,16 +91,22 @@ clip = { seconds = 5.6, fps = 25, start = [["point", ".a", 110, 60]], later = [[
 name = "scroll-snap-stop"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-snap-stop: normal", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-snap-stop: always", class = "cap" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex;
+    flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
-.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.list { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { display: flex; flex-direction: column;
+    height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
 .item text { color: #1b140c; font-size: 20px; }
 .blue { background: #5b8fd6; }
 .item { height: 90px; }
-.list { scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; }
+.list { display: flex; flex-direction: column;
+    scroll-snap-type: y mandatory; scroll-behavior: smooth; scroll-duration: 0.35s; }
 .item { scroll-snap-align: start; }
 .b .item { scroll-snap-stop: always; }
 """
@@ -101,16 +120,21 @@ clip = { seconds = 4.4, fps = 25, start = [["point", ".a", 100, 90]], later = [[
 name = "scroll-padding"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "neither", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-padding-top: 30px", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list c", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-margin-top: 14px", class = "cap" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex;
+    flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
-.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.list { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { display: flex; flex-direction: column;
+    height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
 .item text { color: #1b140c; font-size: 20px; }
 .blue { background: #5b8fd6; }
 .n2 { scroll-initial-target: nearest; scroll-snap-align: start; border: 3px solid #d9728f; }
-.b { scroll-padding-top: 30px; }
+.b { display: flex; flex-direction: column; scroll-padding-top: 30px; }
 .c .n2 { scroll-margin-top: 14px; }
 """
 on = ".scene"
@@ -122,18 +146,23 @@ columns = 1
 name = "scroll-margin"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "scrollerview", class = "list a", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-margin-top: 14px", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list b", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "scroll-margin-top: -14px", class = "cap" }] }, { class = "col", children = [{ kind = "scrollerview", class = "list c", children = [{ class = "item n0", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue n1", children = [{ kind = "text", text = "Luna" }] }, { class = "item n2", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue n3", children = [{ kind = "text", text = "Moss" }] }, { class = "item n4", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue n5", children = [{ kind = "text", text = "Birch" }] }, { class = "item n6", children = [{ kind = "text", text = "Nova" }] }, { class = "item blue n7", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "padding 30px, margin 14px", class = "cap" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
-.col { align-items: center; gap: 10px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex;
+    flex-direction: row; gap: 36px; padding: 24px 30px; justify-content: center; align-items: flex-start; background: #2b303b; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.list { width: 200px; height: 190px; border: 2px solid #7f8da5; }
-.item { height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
+.list { display: flex; flex-direction: column;
+    box-sizing: border-box; width: 200px; height: 190px; border: 2px solid #7f8da5; }
+.item { display: flex; flex-direction: column;
+    height: 48px; flex-shrink: 0; align-items: center; justify-content: center; background: #d9a93f; }
 .item text { color: #1b140c; font-size: 20px; }
 .blue { background: #5b8fd6; }
 .n2 { scroll-initial-target: nearest; scroll-snap-align: start; border: 3px solid #d9728f; }
 .a .n2 { scroll-margin-top: 14px; }
 .b .n2 { scroll-margin-top: -14px; }
-.c { scroll-padding-top: 30px; }
+.c { display: flex; flex-direction: column; scroll-padding-top: 30px; }
 .c .n2 { scroll-margin-top: 14px; }
 """
 on = ".scene"

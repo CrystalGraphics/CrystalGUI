@@ -20,34 +20,44 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
     { label = "an inventory", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inv", children = [{ class = "s", children = [{ kind = "text", text = "⚔️" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }, { class = "s", children = [{ kind = "text", text = "⛏️" }] }, { class = "s", children = [{ kind = "text", text = "🏹" }] }, { class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "🍖" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "🪵" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "" }] }] }] }] }, rules = """
 .inv { width: 252px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 57px; gap: 8px; }
-.s { align-items: center; justify-content: center; border-radius: 11px; background: #1d2431; }
+.s { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; border-radius: 11px; background: #1d2431; }
 .s text { font-size: 31px; }
 """ },
     { label = "a shop", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "c", children = [{ kind = "text", class = "i", text = "🗡️" }, { kind = "text", text = "💎 12" }] }, { class = "c", children = [{ kind = "text", class = "i", text = "🏹" }, { kind = "text", text = "💎 8" }] }, { class = "c", children = [{ kind = "text", class = "i", text = "🧪" }, { kind = "text", text = "💎 3" }] }, { class = "c", children = [{ kind = "text", class = "i", text = "🛡️" }, { kind = "text", text = "💎 20" }] }] }] }] }, rules = """
 .shop { width: 248px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 96px; gap: 10px; }
-.c { align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: #1d2431; }
+.c { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: #1d2431; }
 .i { font-size: 42px; }
 """ },
     { label = "a crafting table", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "t", children = [{ class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "💎" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "s", children = [{ kind = "text", text = "🪵" }] }, { class = "s", children = [{ kind = "text", text = "" }] }, { class = "out", children = [{ kind = "text", text = "⚔️" }] }] }] }] }, rules = """
 .t { display: grid; grid-template-columns: 50px 50px 50px 80px; grid-template-rows: 50px 50px 50px; gap: 7px; }
-.s { align-items: center; justify-content: center; border-radius: 10px; background: #1d2431; }
+.s { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; border-radius: 10px; background: #1d2431; }
 .s text { font-size: 28px; }
-.out { grid-column: 4; grid-row: 1 / 4; align-items: center; justify-content: center; border: 3px solid #d9a93f; border-radius: 16px; background: #4a3f22; }
+.out { display: flex; flex-direction: column;
+    grid-column: 4; grid-row: 1 / 4; align-items: center; justify-content: center; border: 3px solid #d9a93f; border-radius: 16px; background: #4a3f22; }
 .out text { font-size: 46px; }
 """ },
     { label = "a whole screen", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "app", children = [{ class = "head", children = [{ kind = "text", text = "Overworld" }] }, { class = "side", children = [{ kind = "text", text = "🧭" }] }, { class = "main", children = [{ kind = "text", text = "🗺️" }] }] }] }] }, rules = """
 .app { width: 256px; height: 198px; display: grid; grid-template-columns: 62px 1fr; grid-template-rows: 42px 1fr; grid-template-areas: "head head" "side main"; gap: 8px; }
-.head { grid-column: head; grid-row: head; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
-.side { grid-column: side; grid-row: side; align-items: center; padding: 12px 0; border-radius: 12px; background: #1d2431; }
+.head { display: flex; flex-direction: column;
+    grid-column: head; grid-row: head; align-items: center; justify-content: center; border-radius: 12px; background: #3b475c; }
+.side { display: flex; flex-direction: column;
+    grid-column: side; grid-row: side; align-items: center; padding: 12px 0; border-radius: 12px; background: #1d2431; }
 .side text { font-size: 30px; }
-.main { grid-column: main; grid-row: main; align-items: center; justify-content: center; border-radius: 12px; background: #2f5a41; }
+.main { display: flex; flex-direction: column;
+    grid-column: main; grid-row: main; align-items: center; justify-content: center; border-radius: 12px; background: #2f5a41; }
 .main text { font-size: 84px; }
 """ },
 ]
@@ -57,26 +67,30 @@ panel = [
 name = "grid-or-flex"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold fx", children = [{ class = "item blue", children = [{ kind = "text", text = "Sword" }] }, { class = "item blue", children = [{ kind = "text", text = "Bow" }] }, { class = "item blue", children = [{ kind = "text", text = "Golden apple" }] }, { class = "item blue", children = [{ kind = "text", text = "Map" }] }, { class = "item blue", children = [{ kind = "text", text = "Enchanted book" }] }, { class = "item blue", children = [{ kind = "text", text = "Bone" }] }, { class = "item blue", children = [{ kind = "text", text = "Torch" }] }, { class = "item blue", children = [{ kind = "text", text = "Lead" }] }] }, { kind = "text", text = "flexbox, with flex-wrap: wrap", class = "cap" }] }, { class = "col", children = [{ class = "frame hold gd", children = [{ class = "item", children = [{ kind = "text", text = "Sword" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }, { class = "item", children = [{ kind = "text", text = "Golden apple" }] }, { class = "item", children = [{ kind = "text", text = "Map" }] }, { class = "item", children = [{ kind = "text", text = "Enchanted book" }] }, { class = "item", children = [{ kind = "text", text = "Bone" }] }, { class = "item", children = [{ kind = "text", text = "Torch" }] }, { class = "item", children = [{ kind = "text", text = "Lead" }] }] }, { kind = "text", text = "grid, with three columns", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
-.line { gap: 30px; align-items: flex-start; }
+.scene { box-sizing: border-box; width: 720px; }
+.line { display: flex; gap: 30px; align-items: flex-start; }
 .hold { width: 330px; gap: 6px; }
 .item { padding: 8px 8px; }
 .item text { font-size: 15px; white-space: nowrap; }
-.fx { flex-direction: row; flex-wrap: wrap; }
+.fx { display: flex; flex-direction: row; flex-wrap: wrap; }
 .gd { display: grid; grid-template-columns: repeat(3, 1fr); }
 """
 panel = [{ label = "", first = "" }]
@@ -87,33 +101,39 @@ on = ".scene"
 name = "parts"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "cellbox c1" }, { class = "cellbox c2" }, { class = "cellbox c3" }, { class = "cellbox c4" }, { class = "cellbox c5" }, { class = "cellbox c6" }, { class = "one", children = [{ kind = "text", text = "a cell" }] }, { class = "two", children = [{ kind = "text", text = "an area: two cells" }] }, { class = "ln l1", children = [{ kind = "text", text = "1" }] }, { class = "ln l2", children = [{ kind = "text", text = "2" }] }, { class = "ln l3", children = [{ kind = "text", text = "3" }] }, { class = "ln l4", children = [{ kind = "text", text = "4" }] }, { class = "name n1", children = [{ kind = "text", text = "column" }] }, { class = "name n2", children = [{ kind = "text", text = "column" }] }, { class = "name n3", children = [{ kind = "text", text = "column" }] }, { class = "name side r1", children = [{ kind = "text", text = "row" }] }, { class = "name side r2", children = [{ kind = "text", text = "row" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 620px; }
+.scene { box-sizing: border-box; width: 620px; }
 .board { width: 560px; height: 280px; }
 .cellbox, .one, .two, .ln, .name { position: absolute; }
-.cellbox { width: 140px; height: 90px; border: 2px dashed #7f8da5; }
+.cellbox { box-sizing: border-box; width: 140px; height: 90px; border: 2px dashed #7f8da5; }
 .c1, .c4 { left: 80px; } .c2, .c5 { left: 220px; } .c3, .c6 { left: 360px; }
 .c1, .c2, .c3 { top: 70px; } .c4, .c5, .c6 { top: 160px; }
-.one { left: 86px; top: 76px; width: 128px; height: 78px; background: #5b8fd6; align-items: center; justify-content: center; }
-.two { left: 226px; top: 166px; width: 268px; height: 78px; background: #d9a93f; align-items: center; justify-content: center; }
+.one { display: flex; flex-direction: column;
+    left: 86px; top: 76px; width: 128px; height: 78px; background: #5b8fd6; align-items: center; justify-content: center; }
+.two { display: flex; flex-direction: column;
+    left: 226px; top: 166px; width: 268px; height: 78px; background: #d9a93f; align-items: center; justify-content: center; }
 .one text, .two text { color: #1b140c; font-size: 18px; }
-.ln { top: 38px; width: 28px; align-items: center; }
+.ln { display: flex; flex-direction: column; top: 38px; width: 28px; align-items: center; }
 .ln text { color: #ef93ac; font-size: 18px; }
 .l1 { left: 66px; } .l2 { left: 206px; } .l3 { left: 346px; } .l4 { left: 486px; }
-.name { width: 80px; align-items: center; }
+.name { display: flex; flex-direction: column; width: 80px; align-items: center; }
 .name text { color: #cbd5e1; font-size: 16px; }
 .n1 { left: 110px; top: 14px; } .n2 { left: 250px; top: 14px; } .n3 { left: 390px; top: 14px; }
 .side { left: 0; } .r1 { top: 104px; } .r2 { top: 194px; }
@@ -126,22 +146,26 @@ on = ".scene"
 name = "intro"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame bag s0", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "no CSS of yours", class = "cap" }] }, { class = "col", children = [{ class = "frame bag s1", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "display: grid + 3 columns", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame bag s2", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "+ gap: 8px", class = "cap" }] }, { class = "col", children = [{ class = "frame bag s3", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item blue", children = [{ kind = "text", text = "Luna" }] }, { class = "item blue", children = [{ kind = "text", text = "Fang" }] }, { class = "item blue", children = [{ kind = "text", text = "Moss" }] }, { class = "item blue", children = [{ kind = "text", text = "Ash" }] }, { class = "item blue", children = [{ kind = "text", text = "Pip" }] }] }, { kind = "text", text = "+ Rex: grid-column: span 2", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
-.line { gap: 30px; align-items: flex-start; }
+.scene { box-sizing: border-box; width: 720px; }
+.line { display: flex; gap: 30px; align-items: flex-start; }
 .bag { width: 320px; }
 .item { padding: 6px 0; }
 .s1, .s2, .s3 { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -156,25 +180,29 @@ on = ".scene"
 name = "columns"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "none", class = "key" }, { class = "frame bar g c0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "120px 120px 120px", class = "key" }, { class = "frame bar g c1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "1fr 2fr 1fr", class = "key" }, { class = "frame bar g c2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "repeat(2, 80px) 1fr", class = "key" }, { class = "frame bar g c3", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "repeat(5, 1fr)", class = "key" }, { class = "frame bar g c4", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }] }] }, { class = "row", children = [{ kind = "text", text = "minmax(260px, 1fr) 1fr", class = "key" }, { class = "frame bar g c5", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }] }, { class = "row", children = [{ kind = "text", text = "repeat(auto-fill, 90px)", class = "key" }, { class = "frame bar g c6", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
-.frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.frame { box-sizing: border-box; border: 2px dashed #7f8da5; padding: 4px; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.bar { width: 420px; }
+.bar { box-sizing: border-box; width: 420px; }
 .key { width: 220px; }
 .c0 { grid-template-columns: none; }
 .c1 { grid-template-columns: 120px 120px 120px; }
@@ -192,27 +220,31 @@ on = ".scene"
 name = "auto-widths"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "auto auto", class = "key" }, { class = "frame bar g w0", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "auto 1fr", class = "key" }, { class = "frame bar g w1", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "auto auto + justify-content: start", class = "key" }, { class = "frame bar g w2", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "min-content min-content", class = "key" }, { class = "frame bar g w3", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }, { class = "row", children = [{ kind = "text", text = "max-content max-content", class = "key" }, { class = "frame bar g w4", children = [{ class = "item n1", children = [{ kind = "text", text = "Map" }] }, { class = "item blue n2", children = [{ kind = "text", text = "Golden apple" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
-.frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.frame { box-sizing: border-box; border: 2px dashed #7f8da5; padding: 4px; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.bar { width: 420px; }
+.bar { box-sizing: border-box; width: 420px; }
 .key { width: 270px; }
-.item { align-items: center; }
+.item { display: flex; flex-direction: column; align-items: center; }
 .w0 { grid-template-columns: auto auto; }
 .w1 { grid-template-columns: auto 1fr; }
 .w2 { justify-content: start; grid-template-columns: auto auto; }
@@ -227,26 +259,30 @@ on = ".scene"
 name = "rows"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g r0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "none", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g r1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "40px 40px 40px", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g r2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "1fr 2fr 1fr", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g r3", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "40px 1fr 30px", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
 .hold { width: 140px; height: 200px; grid-template-columns: 1fr; }
-.line { gap: 26px; }
+.line { display: flex; gap: 26px; }
 .r1 { grid-template-rows: 40px 40px 40px; } .r2 { grid-template-rows: 1fr 2fr 1fr; }
 .r3 { grid-template-rows: 40px 1fr 30px; }
 .item { padding: 0; }
@@ -259,21 +295,25 @@ on = ".scene"
 name = "areas"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "frame hold g", children = [{ class = "item hd", children = [{ kind = "text", text = "header" }] }, { class = "item blue sb", children = [{ kind = "text", text = "menu" }] }, { class = "item green mn", children = [{ kind = "text", text = "main" }] }, { class = "item pink ft", children = [{ kind = "text", text = "footer" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 580px; }
+.scene { box-sizing: border-box; width: 580px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
@@ -293,26 +333,31 @@ on = ".scene"
 name = "placing"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g p0", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 2 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p1", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: span 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p2", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-row: 1 / span 2", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame hold g p3", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 3 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p4", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "column 3, row 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g p5", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-column: 1 / -1", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.line { gap: 30px; align-items: flex-start; }
-.hold { width: 190px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 40px; gap: 4px; }
+.line { display: flex; gap: 30px; align-items: flex-start; }
+.hold {
+    width: 190px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 40px; gap: 4px; }
 .item { padding: 0; }
 .p0 .a { grid-column: 2 / 4; } .p1 .a { grid-column: span 2; } .p2 .a { grid-row: 1 / span 2; }
 .p3 .a { grid-column: 3 / 4; } .p4 .a { grid-column: 3; grid-row: 2; } .p5 .a { grid-column: 1 / -1; }
@@ -325,25 +370,29 @@ on = ".scene"
 name = "auto-rows"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g r0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }, { class = "item n6", children = [{ kind = "text", text = "6" }] }] }, { kind = "text", text = "grid-auto-rows: none", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g r1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }, { class = "item n6", children = [{ kind = "text", text = "6" }] }] }, { kind = "text", text = "grid-auto-rows: 30px", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g r2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }, { class = "item n6", children = [{ kind = "text", text = "6" }] }] }, { kind = "text", text = "grid-auto-rows: 60px", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g r3", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }, { class = "item violet n5", children = [{ kind = "text", text = "5" }] }, { class = "item n6", children = [{ kind = "text", text = "6" }] }] }, { kind = "text", text = "grid-auto-rows: 40px 20px", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.line { gap: 24px; align-items: flex-start; }
+.line { display: flex; gap: 24px; align-items: flex-start; }
 .hold { width: 146px; grid-template-columns: 1fr 1fr; gap: 4px; }
 .item { padding: 0; }
 .r1 { grid-auto-rows: 30px; } .r2 { grid-auto-rows: 60px; } .r3 { grid-auto-rows: 40px 20px; }
@@ -356,26 +405,31 @@ on = ".scene"
 name = "flow"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g f0", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue w", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }, { class = "item pink", children = [{ kind = "text", text = "4" }] }, { class = "item violet", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "row", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g f1", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue w", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }, { class = "item pink", children = [{ kind = "text", text = "4" }] }, { class = "item violet", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "column", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g f2", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue w", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }, { class = "item pink", children = [{ kind = "text", text = "4" }] }, { class = "item violet", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "row dense", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.line { gap: 36px; align-items: flex-start; }
-.hold { width: 180px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 36px; gap: 4px; }
+.line { display: flex; gap: 36px; align-items: flex-start; }
+.hold {
+    width: 180px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 36px; gap: 4px; }
 .item { padding: 0; }
 .w { grid-column: span 3; }
 .f1 { grid-auto-flow: column; grid-template-rows: 36px 36px; grid-auto-columns: 40px; }
@@ -390,25 +444,29 @@ on = ".scene"
 name = "in-cells"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g k0", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }] }, { kind = "text", text = "stretch", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k1", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }] }, { kind = "text", text = "justify-items: center", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k2", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }] }, { kind = "text", text = "align-items: center", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k3", children = [{ class = "item a", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }] }, { kind = "text", text = "justify-self: end", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.line { gap: 20px; align-items: flex-start; }
+.line { display: flex; gap: 20px; align-items: flex-start; }
 .hold { width: 150px; height: 110px; grid-template-columns: 1fr 1fr; gap: 4px; }
 .item { padding: 4px 8px; }
 .k1 { justify-items: center; } .k2 { align-items: center; } .k3 .a { justify-self: end; }
@@ -421,25 +479,30 @@ on = ".scene"
 name = "fr-sizes"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "1fr 1fr 1fr", class = "cap" }, { class = "frame bar g f0", children = [{ class = "item n1", children = [{ kind = "text", text = "200" }] }, { class = "item blue n2", children = [{ kind = "text", text = "200" }] }, { class = "item green n3", children = [{ kind = "text", text = "200" }] }] }, { kind = "text", text = "1fr 2fr 1fr", class = "cap" }, { class = "frame bar g f1", children = [{ class = "item n1", children = [{ kind = "text", text = "150" }] }, { class = "item blue n2", children = [{ kind = "text", text = "300" }] }, { class = "item green n3", children = [{ kind = "text", text = "150" }] }] }, { kind = "text", text = "200px 1fr 3fr", class = "cap" }, { class = "frame bar g f2", children = [{ class = "item n1", children = [{ kind = "text", text = "200px" }] }, { class = "item blue n2", children = [{ kind = "text", text = "100" }] }, { class = "item green n3", children = [{ kind = "text", text = "300" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
-.frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.frame { box-sizing: border-box; border: 2px dashed #7f8da5; padding: 4px; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 680px; }
-.scene { align-items: flex-start; gap: 8px; padding: 20px 34px; }
+.scene { box-sizing: border-box; width: 680px; }
+.scene { box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 34px; }
 .cap { margin-top: 8px; }
-.bar { width: 612px; display: grid; }
-.item { height: 42px; padding: 0; }
+.bar { box-sizing: border-box; width: 612px; display: grid; }
+.item { box-sizing: border-box; height: 42px; padding: 0; }
 .f0 { grid-template-columns: 1fr 1fr 1fr; }
 .f1 { grid-template-columns: 1fr 2fr 1fr; }
 .f2 { grid-template-columns: 200px 1fr 3fr; }
@@ -452,24 +515,28 @@ on = ".scene"
 name = "lines"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "under u0" }, { class = "under u1" }, { class = "under u2" }, { class = "under u3" }, { class = "under u4" }, { class = "under u5" }, { class = "under u6" }, { class = "under u7" }, { class = "under u8" }, { class = "under u9" }, { class = "under u10" }, { class = "under u11" }, { class = "g over", children = [{ class = "item a", children = [{ kind = "text", text = "grid-column: 2 / 4" }] }, { class = "item b blue", children = [{ kind = "text", text = "grid-row: 2 / 4" }] }] }, { kind = "text", text = "1", class = "ln col0" }, { kind = "text", text = "2", class = "ln col1" }, { kind = "text", text = "3", class = "ln col2" }, { kind = "text", text = "4", class = "ln col3" }, { kind = "text", text = "5", class = "ln col4" }, { kind = "text", text = "1", class = "ln row0" }, { kind = "text", text = "2", class = "ln row1" }, { kind = "text", text = "3", class = "ln row2" }, { kind = "text", text = "4", class = "ln row3" }, { kind = "text", text = "-5", class = "ln neg col0 low" }, { kind = "text", text = "-4", class = "ln neg col1 low" }, { kind = "text", text = "-3", class = "ln neg col2 low" }, { kind = "text", text = "-2", class = "ln neg col3 low" }, { kind = "text", text = "-1", class = "ln neg col4 low" }, { kind = "text", text = "-4", class = "ln neg row0 far" }, { kind = "text", text = "-3", class = "ln neg row1 far" }, { kind = "text", text = "-2", class = "ln neg row2 far" }, { kind = "text", text = "-1", class = "ln neg row3 far" }] }, { kind = "text", text = "pink: the lines between columns", class = "cap pink-t" }, { kind = "text", text = "gold: the lines between rows", class = "cap gold-t" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 620px; }
+.scene { box-sizing: border-box; width: 620px; }
 .board { width: 570px; height: 208px; }
 .under, .over, .ln { position: absolute; }
-.under { width: 120px; height: 50px; border: 1px dashed #7f8da5; }
+.under { box-sizing: border-box; width: 120px; height: 50px; border: 1px dashed #7f8da5; }
 .u0 { left: 48px; top: 28px; }
 .u1 { left: 168px; top: 28px; }
 .u2 { left: 288px; top: 28px; }
@@ -520,26 +587,31 @@ on = ".scene"
 name = "row-placing"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g q0", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "not placed", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q1", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-row: 2", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q2", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-row: 2 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q3", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }, { class = "item blue", children = [{ kind = "text", text = "5" }] }] }, { kind = "text", text = "grid-row: 1 / span 2", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.line { gap: 22px; align-items: flex-start; }
-.hold { width: 140px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 36px); gap: 4px; }
+.line { display: flex; gap: 22px; align-items: flex-start; }
+.hold {
+    width: 140px; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 36px); gap: 4px; }
 .item { padding: 0; }
 .q1 .a { grid-row: 2; } .q2 .a { grid-row: 2 / 4; } .q3 .a { grid-row: 1 / span 2; }
 """
@@ -551,17 +623,20 @@ on = ".scene"
 name = "one-end"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g q0", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "grid-column: 2 / 4", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q1", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "and grid-column-end: 5", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g q2", children = [{ class = "item a", children = [{ kind = "text", text = "A" }] }, { class = "item blue", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item blue", children = [{ kind = "text", text = "3" }] }, { class = "item blue", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "and grid-column-start: 1", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; padding: 20px; background: #2b303b; width: 720px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    align-items: center; justify-content: center; padding: 20px; background: #2b303b; width: 720px; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column; background: #d9a93f; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .g { display: grid; }
-.hold { width: 200px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 40px); gap: 4px; }
+.hold {
+    width: 200px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 40px); gap: 4px; }
 .a { grid-column: 2 / 4; }
 .q1 .a { grid-column-end: 5; }
 .q2 .a { grid-column-end: 5; grid-column-start: 1; }
@@ -574,27 +649,31 @@ on = ".scene"
 name = "auto-columns"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "grid-auto-columns: none", class = "key" }, { class = "frame hold g c0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }] }, { class = "row", children = [{ kind = "text", text = "grid-auto-columns: 40px", class = "key" }, { class = "frame hold g c1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }] }, { class = "row", children = [{ kind = "text", text = "grid-auto-columns: 40px 90px", class = "key" }, { class = "frame hold g c2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
 .key { width: 270px; }
 .hold { grid-auto-flow: column; gap: 4px; width: 292px; }
-.item { height: 36px; padding: 0; }
+.item { box-sizing: border-box; height: 36px; padding: 0; }
 .c1 { grid-auto-columns: 40px; } .c2 { grid-auto-columns: 40px 90px; }
 """
 panel = [{ label = "", first = "" }]
@@ -605,28 +684,33 @@ on = ".scene"
 name = "content"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold g k0", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "justify-content: start", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k1", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "justify-content: center", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k2", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "justify-content: end", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k3", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "justify-content: space-between", class = "cap" }] }] }, { class = "line", children = [{ class = "col", children = [{ class = "frame hold g k4", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "align-content: start", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k5", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "align-content: center", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k6", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "align-content: end", class = "cap" }] }, { class = "col", children = [{ class = "frame hold g k7", children = [{ class = "item n1", children = [{ kind = "text", text = "1" }] }, { class = "item blue n2", children = [{ kind = "text", text = "2" }] }, { class = "item green n3", children = [{ kind = "text", text = "3" }] }, { class = "item pink n4", children = [{ kind = "text", text = "4" }] }] }, { kind = "text", text = "align-content: space-between", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 720px; }
+.scene { box-sizing: border-box; width: 720px; }
 .g { display: grid; gap: 6px; }
 .item { padding: 8px 0; }
 
-.scene { gap: 22px; }
-.line { gap: 16px; align-items: flex-start; }
+.scene { display: flex; flex-direction: column; gap: 22px; }
+.line { display: flex; gap: 16px; align-items: flex-start; }
 .cap { font-size: 14px; }
-.hold { width: 152px; height: 130px; grid-template-columns: 40px 40px; grid-template-rows: 36px 36px; gap: 4px; }
+.hold {
+    width: 152px; height: 130px; grid-template-columns: 40px 40px; grid-template-rows: 36px 36px; gap: 4px; }
 .item { padding: 0; }
 .k0 { justify-content: start; }
 .k1 { justify-content: center; }
@@ -652,18 +736,22 @@ scale = 2
 window = [20, 20, 490, 330]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 430px; height: 250px; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    width: 430px; height: 250px; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 17px; }
 .name { font-size: 18px; font-weight: bold; }
 .price { color: #7fe3ea; }
-.buy { align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
+.buy { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
 .buy text { color: #1b140c; font-weight: bold; }
 """
 panel = [
     { label = "each offer lays itself out", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "offer", children = [{ kind = "text", class = "name", text = "Bow" }, { kind = "text", class = "price", text = "💎 8" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }, { class = "offer", children = [{ kind = "text", class = "name", text = "Enchanted golden apple" }, { kind = "text", class = "price", text = "💎 40" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }, { class = "offer", children = [{ kind = "text", class = "name", text = "Shield" }, { kind = "text", class = "price", text = "💎 20" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }] }] }] }, rules = """
 .shop { width: 390px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
-.offer { gap: 8px; padding: 12px; border-radius: 14px; background: #1d2431; }
+.offer { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: #1d2431; }
 """ },
     { label = "each offer uses the shop's rows", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "offer", children = [{ kind = "text", class = "name", text = "Bow" }, { kind = "text", class = "price", text = "💎 8" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }, { class = "offer", children = [{ kind = "text", class = "name", text = "Enchanted golden apple" }, { kind = "text", class = "price", text = "💎 40" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }, { class = "offer", children = [{ kind = "text", class = "name", text = "Shield" }, { kind = "text", class = "price", text = "💎 20" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }] }] }] }, rules = """
 .shop { width: 390px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
@@ -683,12 +771,16 @@ scale = 2
 window = [20, 20, 640, 400]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 520px; height: 250px; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    width: 520px; height: 250px; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 17px; }
 .name { font-size: 18px; font-weight: bold; }
 .price { color: #7fe3ea; }
-.buy { align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
+.buy { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
 .buy text { color: #1b140c; font-weight: bold; }
 """
 panel = [
@@ -718,12 +810,16 @@ scale = 2
 window = [20, 20, 490, 350]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 430px; height: 270px; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    width: 430px; height: 270px; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 17px; }
 .name { font-size: 18px; font-weight: bold; }
 .price { color: #7fe3ea; }
-.buy { align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
+.buy { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
 .buy text { color: #1b140c; font-weight: bold; }
 """
 panel = [
@@ -747,7 +843,8 @@ panel = [
     grid-template-columns: subgrid; grid-template-rows: subgrid;
     border: 3px solid #d9a93f; border-radius: 14px;
 }
-.s { align-items: center; justify-content: center; border-radius: 11px; background: #1d2431; }
+.s { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; border-radius: 11px; background: #1d2431; }
 .s text { font-size: 30px; }
 """ },
 ]
@@ -764,12 +861,16 @@ scale = 2
 window = [20, 20, 490, 330]
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 430px; height: 250px; align-items: center; justify-content: center; background: #2b3445; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    width: 430px; height: 250px; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 17px; }
 .name { font-size: 18px; font-weight: bold; }
 .price { color: #7fe3ea; }
-.buy { align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
+.buy { display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 7px 0; border-radius: 8px; background: #d9a93f; }
 .buy text { color: #1b140c; font-weight: bold; }
 """
 panel = [

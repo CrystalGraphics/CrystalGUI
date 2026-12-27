@@ -10,8 +10,10 @@ images = "docs/images/css/reference/images/blend-modes"
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "stripes"
 on = ".card"
@@ -43,8 +45,10 @@ name = "overview"
 columns = 2
 setup = "cat"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 346px; height: 242px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 346px; height: 242px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 panel = [
     { css = "mix-blend-mode: normal;" },
@@ -66,9 +70,12 @@ panel = [
 name = "whole-element"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "badge", children = [{ kind = "text", text = "Wolves", class = "word" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
-.badge { width: 140px; height: 56px; border-radius: 8px; align-items: center; justify-content: center; background: #2f8cff; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.badge { display: flex; flex-direction: column;
+    width: 140px; height: 56px; border-radius: 8px; align-items: center; justify-content: center; background: #2f8cff; }
 .word { font-size: 24px; font-weight: bold; color: white; }
 """
 setup = ""
@@ -146,8 +153,10 @@ panel = [
 name = "background-blend-mode"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 .card { width: 160px; height: 106px; border-radius: 8px; background-image: linear-gradient(to right, gold, #5b2a8e), image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = ""
@@ -164,8 +173,10 @@ panel = [
 name = "background-colour"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 .card { width: 160px; height: 106px; border-radius: 8px; background-color: #2f8cff; background-image: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = ""
@@ -182,8 +193,10 @@ panel = [
 name = "letters"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 .title { font-size: 44px; font-weight: bold; fill-color: transparent; fill-image: linear-gradient(#ffb000, #ffb000); }
 """
 setup = ""
@@ -200,8 +213,10 @@ panel = [
 name = "letters-darken"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: flex-start; padding-top: 4px; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 180px; height: 126px; align-items: center; justify-content: flex-start; padding-top: 4px; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 .title { font-size: 44px; font-weight: bold; fill-color: transparent; fill-image: linear-gradient(#ffb000, #ffb000); }
 """
 setup = ""
@@ -218,8 +233,10 @@ panel = [
 name = "letters-lighten"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 .title { font-size: 44px; font-weight: bold; fill-color: transparent; fill-image: linear-gradient(#ffb000, #ffb000); }
 """
 setup = ""
@@ -236,8 +253,10 @@ panel = [
 name = "letters-outline"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 .title { font-size: 44px; font-weight: bold; fill-color: transparent; stroke-color: #ffb000; stroke-width: 3px; stroke-align: outset; }
 """
 setup = ""
@@ -254,8 +273,10 @@ panel = [
 name = "letters-shadow"
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolves", class = "title" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: flex-start; padding-top: 4px; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 180px; height: 126px; align-items: center; justify-content: flex-start; padding-top: 4px; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 .title { font-size: 44px; font-weight: bold; color: white; }
 """
 setup = ""

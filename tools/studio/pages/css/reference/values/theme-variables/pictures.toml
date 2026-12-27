@@ -46,7 +46,7 @@ stage = { class = "page", style = { "padding-left" = "20px", "padding-top" = "18
 ] }
 css = '''
 .page { background: var(--surface-panel); color: var(--fg); }
-.line { flex-direction: row; align-items: center; gap: 10px; }
+.line { display: flex; flex-direction: row; align-items: center; gap: 10px; }
 textfield { border: var(--border-width) solid var(--border-base); }
 '''
 panel = [
@@ -129,7 +129,7 @@ stage = { class = "page", style = { "padding-left" = "70px", "padding-top" = "18
     { kind = "dropdown", class = "pet", style = { width = "200px" }, state = { options = [{ label = "Wolf" }, { label = "Cat" }, { label = "Parrot" }], selected = 0 } },
 ] }
 # The stage's own page is the element round .page, and only a window's page gives its whole window the glass
-css = ".page { color: var(--fg); } element:has(> .page) { width: 100%; height: 100%; backdrop-filter: var(--glass); }"
+css = ".page { color: var(--fg); } element:has(> .page) { box-sizing: border-box; width: 100%; height: 100%; backdrop-filter: var(--glass); }"
 do = [["click", ".pet"], ["away"]]
 panel = [
     { label = '''no changes''', also = { "theme/studio:glass" = { css = '''
@@ -184,9 +184,12 @@ setup = "drawer"
 on = ".shelf"
 stage = { class = "stage", children = [{ class = "shelf", children = [{ class = "drawer", children = [{ kind = "text", class = "name", text = "Wolf den" }, { kind = "text", class = "hint", text = "3 quests" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.shelf { width: 260px; height: 84px; justify-content: center; background: #22262d; border-radius: 10px; overflow: hidden; }
-.drawer { width: 140px; height: 60px; justify-content: center; padding-left: 14px; gap: 4px; border-radius: 8px; background: #d9a93f; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.shelf { display: flex; flex-direction: column;
+    width: 260px; height: 84px; justify-content: center; background: #22262d; border-radius: 10px; overflow: hidden; }
+.drawer { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 140px; height: 60px; justify-content: center; padding-left: 14px; gap: 4px; border-radius: 8px; background: #d9a93f; }
 .name { font-size: 18px; color: #2b2113; }
 .hint { font-size: 12px; color: #5c471c; }
 """

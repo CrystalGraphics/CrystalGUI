@@ -80,9 +80,11 @@ name = "more"
 app = ""
 allows = "reaches past its window's content"
 css = """
-.all { width: 768px; flex-direction: row; flex-wrap: wrap; gap: 12px; padding: 14px; background: #12141a; }
-.card { width: 238px; height: 164px; flex-direction: row; align-items: center; justify-content: center; gap: 14px; border-radius: 8px; background: #1b1e25; }
-.one { width: 96px; align-items: center; gap: 12px; }
+.all { display: flex; box-sizing: border-box;
+    width: 768px; flex-direction: row; flex-wrap: wrap; gap: 12px; padding: 14px; background: #12141a; }
+.card { display: flex;
+    width: 238px; height: 164px; flex-direction: row; align-items: center; justify-content: center; gap: 14px; border-radius: 8px; background: #1b1e25; }
+.one { display: flex; flex-direction: column; width: 96px; align-items: center; gap: 12px; }
 .ic { width: 92px; height: 92px; color: #eef1f7; }
 text { font-size: 14px; color: #aab3c5; }
 .lock .bow {

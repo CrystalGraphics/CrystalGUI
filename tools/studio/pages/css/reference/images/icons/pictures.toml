@@ -10,9 +10,11 @@ examples = []
 
 [defaults]
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.tiles { flex-direction: row; }
-.tile { width: 48px; height: 48px; padding: 8px; color: #dfe1e5; background: #2b2d30; overlay-origin: content-box; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.tiles { display: flex; flex-direction: row; }
+.tile { box-sizing: border-box;
+    width: 48px; height: 48px; padding: 8px; color: #dfe1e5; background: #2b2d30; overlay-origin: content-box; }
 .tile.light { background: #ebecf0; }
 """
 window = [120, 80, 480, 360]
@@ -22,8 +24,11 @@ crop = ".tiles"
 [[picture]]
 name = "in-use"
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene {
+    display: flex;
+    flex-direction: column;
     width: 220px;
     height: 120px;
     align-items: center;
@@ -33,6 +38,7 @@ css = """
 }
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -51,6 +57,7 @@ text {
 .controls .icon { width: 22px; height: 22px; }
 
 .controls .main {
+    box-sizing: border-box;
     width: 46px;
     height: 46px;
     padding: 11px;
@@ -70,12 +77,13 @@ text {
 .toolbar .danger { color: #ff7a6b; }
 
 /* Messages: the icon's colour says what kind each one is */
-.list { gap: 8px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
 .warning { color: #ffc84a; }
 .error { color: #ff6b5e; }
 
 /* A search box */
 .search {
+    box-sizing: border-box;
     width: 190px;
     padding: 7px 10px;
     border: 1px solid #56606f;
@@ -88,6 +96,7 @@ text {
 
 /* Tabs with a line under the open one */
 .tab {
+    box-sizing: border-box;
     width: 32px;
     height: 34px;
     padding: 4px;
@@ -118,8 +127,10 @@ panel = [
 name = "icon-colours"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column;
+    width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "card"
 on = ".card"

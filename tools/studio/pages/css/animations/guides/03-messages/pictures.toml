@@ -44,7 +44,7 @@ cursor = false
 stage = { class = "board page", children = [{ class = "bell", children = [{ class = "badge", children = [{ kind = "text", class = "count", text = "3" }] }] }] }
 rules = '''
 .page.board { width: 120px; height: 90px; background: #fbf4e8; }
-.page.board { align-items: center; justify-content: center; } .board .bell { scale: 1.6; }
+.page.board { display: flex; align-items: center; justify-content: center; } .board .bell { scale: 1.6; }
 '''
 columns = 5
 panel = [{ label = "0s", rules = ".badge { animation-play-state: paused; animation-delay: -0s; }" }, { label = "0.07s", rules = ".badge { animation-play-state: paused; animation-delay: -0.07s; }" }, { label = "0.15s", rules = ".badge { animation-play-state: paused; animation-delay: -0.15s; }" }, { label = "0.24s", rules = ".badge { animation-play-state: paused; animation-delay: -0.24s; }" }, { label = "0.4s", rules = ".badge { animation-play-state: paused; animation-delay: -0.4s; }" }]
@@ -59,7 +59,7 @@ cursor = false
 stage = { class = "board page", children = [{ class = "ask", children = [{ kind = "textfield", state = { text = "4812" } }] }] }
 rules = '''
 .page.board { width: 330px; height: 60px; background: #fbf4e8; }
-.page.board { align-items: center; justify-content: center; } .board .ask { width: 284px; margin: 0; animation: shake 0.2s ease-in-out; } .board textfield { border-color: #c8322b; }
+.page.board { display: flex; align-items: center; justify-content: center; } .board .ask { width: 284px; margin: 0; animation: shake 0.2s ease-in-out; } .board textfield { border-color: #c8322b; }
 '''
 columns = 1
 label_size = 11
@@ -101,15 +101,17 @@ cursor = false
 stage = { class = "board page", children = [{ class = "sheet over", children = [{ kind = "text", class = "cap", text = "covers" }, { class = "mini", children = [{ class = "banner2", children = [{ kind = "text", class = "b", text = "You're offline" }] }, { kind = "text", class = "week", text = "This week" }, { kind = "text", class = "", text = "Mon   Mia, Noah" }, { kind = "text", class = "", text = "Tue   Mia, Leo" }, { kind = "text", class = "", text = "Wed   Noah, Priya" }] }] }, { class = "sheet under", children = [{ kind = "text", class = "cap", text = "pushes" }, { class = "mini", children = [{ class = "banner2", children = [{ kind = "text", class = "b", text = "You're offline" }] }, { kind = "text", class = "week", text = "This week" }, { kind = "text", class = "", text = "Mon   Mia, Noah" }, { kind = "text", class = "", text = "Tue   Mia, Leo" }, { kind = "text", class = "", text = "Wed   Noah, Priya" }] }] }] }
 rules = '''
 .page.board { width: 760px; height: 240px; background: #fbf4e8; }
-.page.board { flex-direction: row; }
-.sheet { width: 380px; padding: 16px 26px; }
+.page.board { display: flex; flex-direction: row; }
+.sheet { box-sizing: border-box; width: 380px; padding: 16px 26px; }
 .cap { font-size: 16px; margin-bottom: 8px; }
-.mini { width: 328px; height: 172px; overflow: hidden; background: #ffffff; }
+.mini { position: relative;
+    display: flex; flex-direction: column; width: 328px; height: 172px; overflow: hidden; background: #ffffff; }
 .mini text { font-size: 17px; padding: 5px 16px; }
 .mini .week { padding-top: 10px; margin: 0; }
-.banner2 { height: 0; overflow: hidden; background: #3a2417; animation: open 4s ease-in-out infinite; }
+.banner2 { box-sizing: border-box;
+    height: 0; overflow: hidden; background: #3a2417; animation: open 4s ease-in-out infinite; }
 .page .b { color: #fbf4e8; padding: 10px 16px; }
-.over .banner2 { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; }
+.over .banner2 { box-sizing: border-box; position: absolute; left: 0; top: 0; width: 100%; z-index: 1; }
 @keyframes open { 0%, 20% { height: 0px; } 30%, 80% { height: 43px; } 90%, 100% { height: 0px; } }
 '''
 moving = true
@@ -124,8 +126,9 @@ crop = ".board"
 moving = true
 stage = { class = "board", children = [{ class = "cell", children = [{ class = "left", children = [{ kind = "text", class = "words", text = "9 left" }] }] }, { class = "cell", children = [{ class = "strength", children = [{ class = "piece" }, { class = "piece" }, { class = "piece" }, { class = "piece" }] }] }, { class = "cell", children = [{ class = "saved", children = [{ kind = "text", class = "words", text = "Saved" }] }] }, { class = "cell", children = [{ class = "caps", children = [{ class = "cap", children = [{ kind = "text", class = "words", text = "A" }] }, { kind = "text", class = "words", text = "Caps lock is on" }] }] }, { class = "cell", children = [{ class = "step", children = [{ class = "full" }, { kind = "text", class = "words", text = "2" }] }] }, { class = "cell", children = [{ class = "undo", children = [{ kind = "text", class = "words", text = "Deleted" }, { kind = "text", class = "again", text = "Undo" }] }] }] }
 css = '''
-.board { width: 600px; height: 220px; flex-direction: row; flex-wrap: wrap; background: #fbf4e8; }
-.cell { width: 200px; height: 110px; align-items: center; justify-content: center; }
+.board { display: flex; width: 600px; height: 220px; flex-direction: row; flex-wrap: wrap; background: #fbf4e8; }
+.cell { display: flex; flex-direction: column;
+    width: 200px; height: 110px; align-items: center; justify-content: center; }
 .board text { font-size: 18px; color: #3a2417; }
 .left .words {
     transition: color 0.2s;
@@ -143,6 +146,7 @@ css = '''
 }
 
 .strength {
+    display: flex;
     flex-direction: row;
     gap: 5px;
 }
@@ -180,6 +184,7 @@ css = '''
 }
 
 .caps {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -194,6 +199,9 @@ css = '''
 }
 
 .cap {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 26px;
     height: 26px;
     align-items: center;
@@ -203,6 +211,10 @@ css = '''
 }
 
 .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 44px;
     height: 44px;
     align-items: center;
@@ -216,6 +228,7 @@ css = '''
 }
 
 .full {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;
@@ -232,6 +245,7 @@ css = '''
 }
 
 .undo {
+    display: flex;
     padding: 9px 14px;
     flex-direction: row;
     gap: 16px;

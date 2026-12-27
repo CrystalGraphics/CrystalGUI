@@ -10,15 +10,17 @@ name = "numbering"
 window = [20, 20, 760, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card list", children = [{ kind = "text", text = "Feed the wolves", class = "quest" }, { kind = "text", text = "Clear the den", class = "quest" }, { kind = "text", text = "Find the amulet", class = "quest" }] }, { class = "card chapters", children = [{ class = "chapter", children = [{ kind = "text", text = "Forest", class = "head" }, { class = "list2", children = [{ kind = "text", text = "Wolves", class = "step" }, { kind = "text", text = "Bears", class = "step" }] }] }, { class = "chapter", children = [{ kind = "text", text = "Cave", class = "head" }, { class = "list2", children = [{ kind = "text", text = "Bats", class = "step" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
-.card { width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
 .card text { color: #f8fafc; font-size: 28px; white-space: nowrap; }
 .list { counter-reset: quest; }
 .quest::before { counter-increment: quest; content: counter(quest) ". "; color: gold; }
 .chapters { counter-reset: part; }
-.chapter { counter-increment: part; gap: 8px; }
-.list2 { counter-reset: part; gap: 8px; padding-left: 24px; }
+.chapter { display: flex; flex-direction: column; counter-increment: part; gap: 8px; }
+.list2 { display: flex; flex-direction: column; counter-reset: part; gap: 8px; padding-left: 24px; }
 .head::before { content: counter(part) ". "; color: gold; }
 .step::before { counter-increment: part; content: counters(part, ".") " "; color: #7cc4ff; }
 """
@@ -33,14 +35,17 @@ name = "counter-styles"
 window = [20, 20, 820, 620]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "row", children = [{ class = "cell s0", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "decimal", class = "cap" }] }, { class = "cell s1", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "decimal-leading-zero", class = "cap" }] }, { class = "cell s2", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "lower-roman", class = "cap" }] }] }, { class = "row", children = [{ class = "cell s3", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "upper-roman", class = "cap" }] }, { class = "cell s4", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "lower-alpha", class = "cap" }] }, { class = "cell s5", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "upper-alpha", class = "cap" }] }] }, { class = "row", children = [{ class = "cell s6", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "lower-greek", class = "cap" }] }, { class = "cell s7", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "disc", class = "cap" }] }, { class = "cell s8", children = [{ class = "nums", children = [{ kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }, { kind = "text", text = " ", class = "n" }] }, { kind = "text", text = "square", class = "cap" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
-.card { width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
 .card text { color: #f8fafc; font-size: 28px; white-space: nowrap; }
-.grid { gap: 12px; }
-.row { flex-direction: row; gap: 12px; }
-.nums { flex-direction: row; gap: 22px; }
-.cell { width: 232px; padding: 14px 0; align-items: center; gap: 6px; background: #475569; }
+.grid { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-direction: row; gap: 12px; }
+.nums { display: flex; flex-direction: row; gap: 22px; }
+.cell { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 232px; padding: 14px 0; align-items: center; gap: 6px; background: #475569; }
 .cell text { color: #f8fafc; font-size: 28px; }
 .cell .cap { color: #cbd5e1; font-size: 17px; }
 .s0 { counter-reset: c 6; }
@@ -74,11 +79,13 @@ name = "quotes"
 window = [20, 20, 760, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card auto", children = [{ class = "say", children = [{ kind = "text", text = "The den said " }, { class = "say inner", children = [{ kind = "text", text = "go away" }] }] }] }, { class = "card french", children = [{ class = "say", children = [{ kind = "text", text = "The den said " }, { class = "say inner", children = [{ kind = "text", text = "go away" }] }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
-.card { width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: row; align-items: flex-start; gap: 16px; padding: 24px; background: #1e2227; }
+.card { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 340px; padding: 18px 22px; gap: 10px; background: #475569; }
 .card text { color: #f8fafc; font-size: 28px; white-space: nowrap; }
-.say { flex-direction: row; }
+.say { display: flex; flex-direction: row; }
 .say::before { content: open-quote; color: gold; }
 .say::after { content: close-quote; color: gold; }
 .french { quotes: "«" "»" "‹" "›"; }
@@ -96,9 +103,11 @@ name = "counter-reset"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "list", children = [{ kind = "text", class = "quest q1", text = "Feed the wolves" }, { kind = "text", class = "quest q2", text = "Clear the den" }, { kind = "text", class = "quest q3", text = "Find the amulet" }, { kind = "text", class = "quest q4", text = "Guard the flock" }, { kind = "text", class = "quest q5", text = "Howl at the moon" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.list { width: 260px; gap: 4px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.list { display: flex; flex-direction: column; width: 260px; gap: 4px; }
 .quest { color: #f8fafc; font-size: 20px; }
 .quest::before { color: #ffd257; font-weight: bold; content: counter(quest) ". "; }
 .quest::before { counter-increment: quest; }
@@ -119,9 +128,11 @@ name = "counter-increment"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "list", children = [{ kind = "text", class = "quest q1", text = "Feed the wolves" }, { kind = "text", class = "quest q2", text = "Clear the den" }, { kind = "text", class = "quest q3", text = "Find the amulet" }, { kind = "text", class = "quest q4", text = "Guard the flock" }, { kind = "text", class = "quest q5", text = "Howl at the moon" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.list { width: 260px; gap: 4px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.list { display: flex; flex-direction: column; width: 260px; gap: 4px; }
 .quest { color: #f8fafc; font-size: 20px; }
 .quest::before { color: #ffd257; font-weight: bold; content: counter(quest) ". "; }
 .list { counter-reset: quest; }
@@ -144,9 +155,11 @@ name = "counter-set"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "card", children = [{ class = "list", children = [{ kind = "text", class = "quest q1", text = "Feed the wolves" }, { kind = "text", class = "quest q2", text = "Clear the den" }, { kind = "text", class = "quest q3", text = "Find the amulet" }, { kind = "text", class = "quest q4", text = "Guard the flock" }, { kind = "text", class = "quest q5", text = "Howl at the moon" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.list { width: 260px; gap: 4px; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.list { display: flex; flex-direction: column; width: 260px; gap: 4px; }
 .quest { color: #f8fafc; font-size: 20px; }
 .quest::before { color: #ffd257; font-weight: bold; content: counter(quest) ". "; }
 .list { counter-reset: quest; }

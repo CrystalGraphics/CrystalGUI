@@ -11,16 +11,20 @@ window = [20, 20, 640, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "banner", children = [{ kind = "text", text = "Shop" }] }, { kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Bread" }] }, { class = "item", children = [{ kind = "text", text = "Torch" }] }, { class = "item", children = [{ kind = "text", text = "Bone" }] }, { class = "item", children = [{ kind = "text", text = "Rope" }] }, { class = "item legend", children = [{ kind = "text", text = "Legendary" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Crown" }] }, { class = "item", children = [{ kind = "text", text = "Amulet" }] }, { class = "item", children = [{ kind = "text", text = "Pearl" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }, { class = "item", children = [{ kind = "text", text = "Compass" }] }] }] }] }
 css = """
 
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 46px; margin-bottom: 8px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
+.item { display: flex; flex-direction: column;
+    height: 46px; margin-bottom: 8px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
 .item text { color: #f4e9d8; font-size: 18px; }
 
 .scene { timeline-scope: --legendary; }
-.legend { view-timeline: --legendary; background: #7a3fb0; }
+.legend { display: flex; flex-direction: column; view-timeline: --legendary; background: #7a3fb0; }
 @keyframes darken { from { background: #d9a93f; } to { background: #2b1d0c; } }
-.banner { height: 54px; border-radius: 8px; align-items: center; justify-content: center; animation: darken linear both; animation-timeline: --legendary; }
+.banner { display: flex; flex-direction: column;
+    height: 54px; border-radius: 8px; align-items: center; justify-content: center; animation: darken linear both; animation-timeline: --legendary; }
 .banner text { color: #f4e9d8; font-size: 24px; font-weight: bold; }
 """
 on = ".scene"
@@ -36,14 +40,18 @@ window = [20, 20, 640, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Bread" }] }, { class = "item", children = [{ kind = "text", text = "Torch" }] }, { class = "item", children = [{ kind = "text", text = "Bone" }] }, { class = "item", children = [{ kind = "text", text = "Rope" }] }, { class = "item", children = [{ kind = "text", text = "Legendary" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Crown" }] }, { class = "item", children = [{ kind = "text", text = "Amulet" }] }, { class = "item", children = [{ kind = "text", text = "Pearl" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }, { class = "item", children = [{ kind = "text", text = "Compass" }] }] }] }] }
 css = """
 
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 46px; margin-bottom: 8px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
+.item { display: flex; flex-direction: column;
+    height: 46px; margin-bottom: 8px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
 .item text { color: #f4e9d8; font-size: 18px; }
 
 @keyframes appear { from { opacity: 0.05; } }
-.item { animation: appear linear both; animation-timeline: view(); animation-range-start: entry 0%; animation-range-end: entry 100%; }
+.item { display: flex; flex-direction: column;
+    animation: appear linear both; animation-timeline: view(); animation-range-start: entry 0%; animation-range-end: entry 100%; }
 """
 on = ".scene"
 crop = ".scene"
@@ -59,14 +67,17 @@ window = [20, 20, 640, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Bread" }] }, { class = "item", children = [{ kind = "text", text = "Torch" }] }, { class = "item", children = [{ kind = "text", text = "Bone" }] }, { class = "item", children = [{ kind = "text", text = "Rope" }] }, { class = "item", children = [{ kind = "text", text = "Legendary" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Crown" }] }, { class = "item", children = [{ kind = "text", text = "Amulet" }] }, { class = "item", children = [{ kind = "text", text = "Pearl" }] }, { class = "item", children = [{ kind = "text", text = "Shield" }] }, { class = "item", children = [{ kind = "text", text = "Bow" }] }, { class = "item", children = [{ kind = "text", text = "Compass" }] }] }] }] }
 css = """
 
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 46px; margin-bottom: 8px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
+.item { display: flex; flex-direction: column;
+    height: 46px; margin-bottom: 8px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
 .item text { color: #f4e9d8; font-size: 18px; }
 
 @keyframes arrive { entry 0% { opacity: 0.05; transform: translateX(120px); } entry 100% { opacity: 1; transform: translateX(0); } }
-.item { animation: arrive linear both; animation-timeline: view(); }
+.item { display: flex; flex-direction: column; animation: arrive linear both; animation-timeline: view(); }
 """
 on = ".scene"
 crop = ".scene"
@@ -82,10 +93,13 @@ name = "timeline-scope"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "track", children = [{ class = "bar" }] }, { kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Feed the wolves" }] }, { class = "item", children = [{ kind = "text", text = "Find the lost wolf" }] }, { class = "item", children = [{ kind = "text", text = "Clear the den" }] }, { class = "item", children = [{ kind = "text", text = "Guard the flock" }] }, { class = "item", children = [{ kind = "text", text = "Bring three bones" }] }, { class = "item", children = [{ kind = "text", text = "Howl at the moon" }] }, { class = "item", children = [{ kind = "text", text = "Track the bear" }] }, { class = "item last", children = [{ kind = "text", text = "Claim the crown" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 40px; flex-shrink: 0; margin-bottom: 6px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
+.item { display: flex; flex-direction: column;
+    height: 40px; flex-shrink: 0; margin-bottom: 6px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
 .item text { color: #f4e9d8; font-size: 17px; }
 .list { scroll-timeline: --read; }
 .track { height: 12px; flex-shrink: 0; border-radius: 6px; background: #3a404b; }
@@ -105,13 +119,17 @@ name = "trigger-scope"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Feed the wolves" }] }, { class = "item", children = [{ kind = "text", text = "Find the lost wolf" }] }, { class = "item", children = [{ kind = "text", text = "Clear the den" }] }, { class = "item", children = [{ kind = "text", text = "Guard the flock" }] }, { class = "item", children = [{ kind = "text", text = "Bring three bones" }] }, { class = "item", children = [{ kind = "text", text = "Howl at the moon" }] }, { class = "item", children = [{ kind = "text", text = "Track the bear" }] }, { class = "item last", children = [{ kind = "text", text = "Claim the crown" }] }] }, { class = "claim", children = [{ kind = "text", text = "Claim" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 300px; height: 260px; padding: 12px; gap: 10px; background: #22262d; }
 .list { width: 100%; height: 0; flex-grow: 1; }
-.item { height: 40px; flex-shrink: 0; margin-bottom: 6px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
+.item { display: flex; flex-direction: column;
+    height: 40px; flex-shrink: 0; margin-bottom: 6px; padding: 0 12px; justify-content: center; background: #5c4526; border-radius: 8px; }
 .item text { color: #f4e9d8; font-size: 17px; }
-.last { timeline-trigger: --done view() contain; }
-.claim { height: 40px; flex-shrink: 0; border-radius: 8px; align-items: center; justify-content: center; background: #3a404b; animation: glow 0.4s both; animation-trigger: --done play-forwards play-backwards; }
+.last { display: flex; flex-direction: column; timeline-trigger: --done view() contain; }
+.claim { display: flex; flex-direction: column;
+    height: 40px; flex-shrink: 0; border-radius: 8px; align-items: center; justify-content: center; background: #3a404b; animation: glow 0.4s both; animation-trigger: --done play-forwards play-backwards; }
 .claim text { color: #f4e9d8; font-size: 18px; font-weight: bold; }
 @keyframes glow { from { background: #3a404b; } to { background: #d9a93f; } }
 """

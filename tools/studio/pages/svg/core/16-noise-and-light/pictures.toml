@@ -27,7 +27,7 @@ step = 6
 name = "uses"
 allows = "reaches past its window's content"
 app = ""
-css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+css = ".uses { display: flex; box-sizing: border-box; width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
 stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-stone" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="5" result="n"/><feDiffuseLighting in="n" surfaceScale="5" diffuseConstant="1.25" lighting-color="white" result="lit"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feComposite in="lit" in2="SourceGraphic" operator="in" result="g"/><feBlend in="g" in2="SourceGraphic" mode="multiply"/></filter></defs><rect width="270" height="190" fill="#23262d"/><rect x="35" y="50" width="200" height="90" rx="14" fill="#9aa0a8" filter="url(#m-stone)"/><text x="135" y="110" font-size="40" font-weight="bold" fill="#f4f6f9" text-anchor="middle">FORGE</text><text x="135" y="107" font-size="40" font-weight="bold" fill="#16181d" text-anchor="middle">FORGE</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-wood" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.14" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 0.24  0 0 0 0 0.12  0 0 0 0 0.05  4 0 0 0 -1.7"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#8fc3dd"/><path d="M128 0 V60 M20 0" stroke="#5d3b1f" stroke-width="0"/><rect x="126" y="60" width="18" height="130" fill="#6b4423"/><path d="M24 40 H212 L246 78 L212 116 H24 Z" fill="#b27a43" filter="url(#m-wood)"/><text x="124" y="91" font-size="34" font-weight="bold" fill="#2a1508" text-anchor="middle">Harbour</text><text x="124" y="89" font-size="34" font-weight="bold" fill="#ffefcf" text-anchor="middle">Harbour</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-metal" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.8" numOctaves="2" result="n"/><feDiffuseLighting in="n" surfaceScale="1.4" diffuseConstant="1.15" lighting-color="white" result="lit"><feDistantLight azimuth="270" elevation="60"/></feDiffuseLighting><feComposite in="lit" in2="SourceGraphic" operator="in" result="g"/><feBlend in="g" in2="SourceGraphic" mode="multiply"/></filter></defs><rect width="270" height="190" fill="#15171c"/><rect x="25" y="30" width="220" height="130" rx="16" fill="#c3c9d1" filter="url(#m-metal)"/><circle cx="135" cy="95" r="40" fill="#1c2027"/><path d="M124 74 L158 95 L124 116 Z" fill="#7df9ff"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-cloud" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="5" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4.5 0 0 0 -2.1"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#1c2a3a"/><rect width="270" height="190" fill="#3f8fd8" filter="url(#m-cloud)"/><text x="24" y="150" font-size="54" font-weight="bold" fill="white" text-anchor="start">18°</text><text x="24" y="174" font-size="16" font-weight="normal" fill="white" text-anchor="start">Mostly sunny</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-lava" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency="0.016" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 0.42  0 0 0 0 0.08  -9 0 0 0 1.35" result="v"/><feGaussianBlur stdDeviation="5" result="b"/><feMerge result="all"><feMergeNode in="b"/><feMergeNode in="v"/></feMerge><feComposite in="all" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#120b0a"/><rect width="270" height="190" fill="#2a1512" filter="url(#m-lava)"/><rect x="50" y="68" width="170" height="54" rx="8" fill="#120b0ae0"/><text x="135" y="104" font-size="28" font-weight="bold" fill="#ffb067" text-anchor="middle">Too hot</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-marble" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency="0.007 0.012" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 0.42  0 0 0 0 0.44  0 0 0 0 0.5  -4 0 0 0 1.15"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#2b2f3a"/><rect x="25" y="28" width="220" height="134" rx="8" fill="#f3f3f5" filter="url(#m-marble)"/><text x="135" y="92" font-size="23" font-weight="bold" fill="#23262e" text-anchor="middle">The Quiet Room</text><text x="135" y="118" font-size="15" font-weight="normal" fill="#4b505c" text-anchor="middle">open until late</text></svg>' }] }] }
 crop = ".uses"
 window = [20, 20, 900, 480]
@@ -189,6 +189,7 @@ css = """
 /* Two notes on a table */
 
 .page {
+    display: flex;
     width: 100%;
     height: 100%;
     flex-direction: row;
@@ -209,21 +210,30 @@ css = """
 }
 
 .note {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 34px 32px;
     gap: 12px;
 }
 
 .large {
+    position: relative;
+    box-sizing: border-box;
     width: 340px;
     height: 290px;
 }
 
 .small {
+    position: relative;
+    box-sizing: border-box;
     width: 200px;
     height: 170px;
 }
 
 .paper {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;
@@ -241,7 +251,8 @@ css = """
 .title, .message {
     z-index: 1;
 }
-.two { width: 866px; height: 330px; flex-direction: row; justify-content: center; align-items: center; gap: 60px; background: radial-gradient(#4a3a2e, #1d1612); color: #4a3322; font-size: 19px; } .bent { filter: url(#paper); } .bent .paper { filter: none; }
+.two { display: flex;
+    width: 866px; height: 330px; flex-direction: row; justify-content: center; align-items: center; gap: 60px; background: radial-gradient(#4a3a2e, #1d1612); color: #4a3322; font-size: 19px; } .bent { filter: url(#paper); } .bent .paper { filter: none; }
 """
 stage = { class = "two", children = [{ svg = """
 <svg class="tools" viewBox="0 0 1 1">
@@ -270,6 +281,7 @@ css = """
 /* Two notes on a table */
 
 .page {
+    display: flex;
     width: 100%;
     height: 100%;
     flex-direction: row;
@@ -290,21 +302,30 @@ css = """
 }
 
 .note {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 34px 32px;
     gap: 12px;
 }
 
 .large {
+    position: relative;
+    box-sizing: border-box;
     width: 340px;
     height: 290px;
 }
 
 .small {
+    position: relative;
+    box-sizing: border-box;
     width: 200px;
     height: 170px;
 }
 
 .paper {
+    box-sizing: border-box;
     position: absolute;
     left: 0;
     top: 0;
@@ -322,7 +343,7 @@ css = """
 .title, .message {
     z-index: 1;
 }
-.note { color: #15161a; }
+.note { position: relative; color: #15161a; }
 """
 stage = { class = "page", children = [{ svg = """
 <svg class="tools" viewBox="0 0 1 1">

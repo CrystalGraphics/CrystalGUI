@@ -29,9 +29,11 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use s1", children = [{ svg = "<svg class='jk' viewBox='0 0 100 94' opacity='0.35'><path d='M30 12 L44 6 H56 L70 12 L92 24 L82 48 L72 42 V88 H28 V42 L18 48 L8 24 Z' fill='#4f7da6'/><path d='M44 6 L50 22 L56 6 M50 22 V88' stroke='#33557a' stroke-width='3' fill='none'/><path d='M34 58 h10 M56 58 h10' stroke='#33557a' stroke-width='3'/></svg>" }, { class = "p arc", children = [{ svg = "<svg class='jk jf' viewBox='0 0 100 94'><path d='M30 12 L44 6 H56 L70 12 L92 24 L82 48 L72 42 V88 H28 V42 L18 48 L8 24 Z' fill='#4f7da6'/><path d='M44 6 L50 22 L56 6 M50 22 V88' stroke='#33557a' stroke-width='3' fill='none'/><path d='M34 58 h10 M56 58 h10' stroke='#33557a' stroke-width='3'/></svg>" }] }, { svg = "<svg class='bk' viewBox='0 0 46 46'><path d='M4 16 H42 L37 42 H9 Z' fill='#33405e'/><path d='M12 16 L18 4 M34 16 L28 4' stroke='#33405e' stroke-width='4' stroke-linecap='round'/></svg>" }, { class = "dot", children = [{ kind = "text", text = "1" }] }, { kind = "text", class = "n", text = "Rain jacket", style = { left = "30px", top = "18px" } }] }, { class = "use s2", children = [{ svg = "<svg class='fd' viewBox='0 0 76 64'><path d='M2 8 A6 6 0 0 1 8 2 H28 L36 12 H68 A6 6 0 0 1 74 18 V56 A6 6 0 0 1 68 62 H8 A6 6 0 0 1 2 56 Z' fill='#f0b54a'/></svg>" }, { class = "p arc", children = [{ svg = "<svg class='fl' viewBox='0 0 58 74'><path d='M4 2 H38 L54 18 V72 H4 Z' fill='#ffffff' stroke='#9aa8c4' stroke-width='2'/><path d='M14 30 H44 M14 42 H44 M14 54 H34' stroke='#9aa8c4' stroke-width='4' stroke-linecap='round'/></svg>" }] }, { kind = "text", class = "n", text = "Letters", style = { left = "186px", top = "138px" } }] }, { class = "use s3", children = [{ class = "old", children = [{ kind = "text", text = "Are you coming?" }] }, { class = "fieldy" }, { class = "msg", children = [{ kind = "text", text = "Ten minutes!" }] }] }, { class = "use s4", children = [{ class = "cd" }, { class = "cd c3" }, { class = "cd c2" }, { class = "cd c1" }] }, { class = "use s5", children = [{ svg = "<svg class='sl' viewBox='0 0 100 90'><path d='M6 86 C0 40 24 14 50 14 S100 40 94 86 Z' fill='#7fd069'/><circle cx='36' cy='50' r='6' fill='#22361a'/><circle cx='64' cy='50' r='6' fill='#22361a'/><path d='M42 66 Q50 72 58 66' stroke='#22361a' stroke-width='4' fill='none' stroke-linecap='round'/></svg>" }, { kind = "text", class = "dm d1", text = "12" }, { kind = "text", class = "dm d2", text = "38!" }] }, { class = "use s6", children = [{ svg = "<svg class='ht h1' viewBox='0 0 32 32'><path d='M16 28 C-2 16 2 4 9 4 C13 4 16 8 16 10 C16 8 19 4 23 4 C30 4 34 16 16 28 Z' fill='#ff5b7a' stroke='#ffffff' stroke-width='2'/></svg>" }, { svg = "<svg class='ht h2' viewBox='0 0 32 32'><path d='M16 28 C-2 16 2 4 9 4 C13 4 16 8 16 10 C16 8 19 4 23 4 C30 4 34 16 16 28 Z' fill='#ff5b7a' stroke='#ffffff' stroke-width='2'/></svg>" }, { svg = "<svg class='ht h3' viewBox='0 0 32 32'><path d='M16 28 C-2 16 2 4 9 4 C13 4 16 8 16 10 C16 8 19 4 23 4 C30 4 34 16 16 28 Z' fill='#ff5b7a' stroke='#ffffff' stroke-width='2'/></svg>" }, { svg = "<svg class='ht' viewBox='0 0 32 32'><path d='M16 28 C-2 16 2 4 9 4 C13 4 16 8 16 10 C16 8 19 4 23 4 C30 4 34 16 16 28 Z' fill='#ff5b7a' stroke='#ffffff' stroke-width='2'/></svg>" }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
-.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { display: flex; flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { display: flex; flex-direction: column;
+    width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
 .p { position: absolute; left: 0; top: 0; width: 280px; height: 190px; }
 .ab { position: absolute; }
 .n { position: absolute; font-size: 15px; font-weight: bold; }
@@ -43,7 +45,8 @@ css = '''
 @keyframes jf { 0%, 15% { translate: 0px 0px; scale: 1; opacity: 1; } 33% { translate: 158px -44px; scale: 0.25; opacity: 1; } 34%, 100% { translate: 158px -44px; scale: 0.25; opacity: 0; } }
 .bk { position: absolute; left: 210px; top: 40px; width: 46px; height: 46px; animation: bump 4s infinite; }
 @keyframes bump { 0%, 33% { translate: 0px 0px; } 37% { translate: 0px 8px; } 42%, 100% { translate: 0px 0px; } }
-.dot { position: absolute; left: 240px; top: 34px; width: 22px; height: 22px; border-radius: 11px; align-items: center; justify-content: center; background: #e8663d; animation: pop 4s infinite; }
+.dot { display: flex; flex-direction: column;
+    position: absolute; left: 240px; top: 34px; width: 22px; height: 22px; border-radius: 11px; align-items: center; justify-content: center; background: #e8663d; animation: pop 4s infinite; }
 .dot text { color: #ffffff; font-size: 13px; font-weight: bold; }
 @keyframes pop { 0%, 33% { scale: 0; } 38% { scale: 1.4; } 43%, 92% { scale: 1; } 97%, 100% { scale: 0; } }
 .s2 { background: #e4eaf4; color: #33405e; }
@@ -53,11 +56,13 @@ css = '''
 .s3 { background: #eef1f8; color: #33405e; }
 .fieldy { position: absolute; left: 14px; top: 144px; width: 252px; height: 34px; border-radius: 17px; background: #ffffff; }
 .old { position: absolute; left: 14px; top: 18px; padding: 8px 14px; border-radius: 14px; background: #ffffff; }
-.msg { position: absolute; left: 14px; top: 144px; height: 34px; padding: 0 16px; border-radius: 17px; justify-content: center; background: #5b6cff; animation: msg 4s ease-out infinite; }
+.msg { display: flex; flex-direction: column; box-sizing: border-box;
+    position: absolute; left: 14px; top: 144px; height: 34px; padding: 0 16px; border-radius: 17px; justify-content: center; background: #5b6cff; animation: msg 4s ease-out infinite; }
 .msg text { color: #ffffff; }
 @keyframes msg { 0% { translate: 0px 0px; opacity: 0; } 8%, 15% { translate: 0px 0px; opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1); } 30%, 92% { translate: 88px -74px; opacity: 1; } 97%, 100% { translate: 88px -74px; opacity: 0; } }
-.s4 { background: radial-gradient(circle at 50% 40%, #2f7a56, #1c4c36); }
-.cd { position: absolute; left: 116px; top: 14px; width: 46px; height: 64px; border-radius: 6px; border: 2px solid #ffffff; background: #b8323f; }
+.s4 { display: flex; flex-direction: column; background: radial-gradient(circle at 50% 40%, #2f7a56, #1c4c36); }
+.cd { box-sizing: border-box;
+    position: absolute; left: 116px; top: 14px; width: 46px; height: 64px; border-radius: 6px; border: 2px solid #ffffff; background: #b8323f; }
 .c1 { animation: c1 4s ease-out infinite; } .c2 { animation: c2 4s ease-out infinite; } .c3 { animation: c3 4s ease-out infinite; }
 @keyframes c1 { 0%, 10% { translate: 0px 0px; rotate: 0deg; opacity: 1; } 24%, 92% { translate: -84px 92px; rotate: 350deg; opacity: 1; } 97% { translate: -84px 92px; rotate: 350deg; opacity: 0; } 98%, 100% { translate: 0px 0px; rotate: 0deg; opacity: 0; } }
 @keyframes c2 { 0%, 18% { translate: 0px 0px; rotate: 0deg; opacity: 1; } 32%, 92% { translate: 0px 98px; rotate: 360deg; opacity: 1; } 97% { translate: 0px 98px; rotate: 360deg; opacity: 0; } 98%, 100% { translate: 0px 0px; rotate: 0deg; opacity: 0; } }
@@ -86,11 +91,13 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "three", children = [{ class = "lang", children = [{ kind = "text", class = "who", text = "CSS" }, { children = [{ class = "ln", children = [{ kind = "text", class = "o", text = "@keyframes go { " }, { kind = "text", class = "f", text = "from { translate: 0 0; }" }, { kind = "text", class = "o", text = "  " }, { kind = "text", class = "g", text = "to { translate: 200px 0; }" }, { kind = "text", class = "o", text = " }" }] }, { class = "ln", children = [{ kind = "text", class = "e", text = ".ruby" }, { kind = "text", class = "o", text = " { animation: go " }, { kind = "text", class = "d", text = "0.4s" }, { kind = "text", class = "o", text = " linear; }" }] }] }] }, { class = "lang", children = [{ kind = "text", class = "who", text = "A browser" }, { children = [{ class = "ln", children = [{ kind = "text", class = "e", text = "ruby" }, { kind = "text", class = "o", text = ".animate([" }] }, { class = "ln", children = [{ kind = "text", class = "o", text = "  " }, { kind = "text", class = "f", text = "{ translate: \"0 0\" }" }, { kind = "text", class = "o", text = ", " }, { kind = "text", class = "g", text = "{ translate: \"200px 0\" }" }, { kind = "text", class = "o", text = "]," }] }, { class = "ln", children = [{ kind = "text", class = "o", text = "  " }, { kind = "text", class = "d", text = "400" }, { kind = "text", class = "o", text = ");" }] }] }] }, { class = "lang", children = [{ kind = "text", class = "who", text = "CrystalGUI" }, { children = [{ class = "ln", children = [{ kind = "text", class = "e", text = "ruby" }, { kind = "text", class = "o", text = ".animate(" }, { kind = "text", class = "d", text = "400" }, { kind = "text", class = "o", text = "," }] }, { class = "ln", children = [{ kind = "text", class = "o", text = "  " }, { kind = "text", class = "f", text = "Keyframe.at(0).set(\"translate\", \"0 0\")" }, { kind = "text", class = "o", text = "," }] }, { class = "ln", children = [{ kind = "text", class = "o", text = "  " }, { kind = "text", class = "g", text = "Keyframe.at(1).set(\"translate\", \"200px 0\")" }, { kind = "text", class = "o", text = ");" }] }] }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.three { width: 866px; gap: 12px; }
-.lang { flex-direction: row; align-items: center; gap: 20px; width: 866px; padding: 16px 22px; border-radius: 14px; background: #1a1f2b; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.three { display: flex; flex-direction: column; width: 866px; gap: 12px; }
+.lang { display: flex; box-sizing: border-box;
+    flex-direction: row; align-items: center; gap: 20px; width: 866px; padding: 16px 22px; border-radius: 14px; background: #1a1f2b; }
 .who { width: 104px; font-size: 16px; font-weight: bold; color: #ffffff; }
-.ln { flex-direction: row; height: 23px; }
+.ln { display: flex; flex-direction: row; height: 23px; }
 .ln text { font-family: monospace; font-size: 15px; white-space: nowrap; }
 .o { color: #7c869e; } .e { color: #ffffff; } .f { color: #7ec4ff; } .g { color: #ff9b8a; } .d { color: #ffd257; }
 '''

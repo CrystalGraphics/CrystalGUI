@@ -36,8 +36,9 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x0" }, { kind = "text", class = "cap", text = "it jumps" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y0" }, { kind = "text", class = "cap", text = "it glides" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x1" }, { kind = "text", class = "cap", text = "it blinks on" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y1" }, { kind = "text", class = "cap", text = "it fades in" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x2" }, { kind = "text", class = "cap", text = "it stutters" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y2" }, { kind = "text", class = "cap", text = "it runs" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x3" }, { kind = "text", class = "cap", text = "it stands still" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y3" }, { kind = "text", class = "cap", text = "it beats" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x4" }, { kind = "text", class = "cap", text = "it plays once" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y4" }, { kind = "text", class = "cap", text = "it goes on" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x5" }, { kind = "text", class = "cap", text = "it springs back" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y5" }, { kind = "text", class = "cap", text = "it stays" }] }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { display: flex; flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
 .use { width: 280px; height: 150px; border-radius: 16px; overflow: hidden; background: #1a1f2b; }
 .hf { position: absolute; top: 0; width: 140px; height: 150px; } .l { left: 0; } .r { left: 140px; background: #202737; }
 .k { position: absolute; left: 12px; top: 10px; width: 16px; height: 16px; }
@@ -78,9 +79,11 @@ app = ""
 window = [20, 10, 900, 620]
 stage = { class = "shot", children = [{ class = "three", children = [{ class = "card", children = [{ svg = "<svg class='art' viewBox='0 0 279 180'><path d='M20 146 H259' stroke='#cbb996' stroke-width='5' stroke-linecap='round'/><path d='M118 146 V128' stroke='#ffffff' stroke-width='6'/><g transform='translate(74 52)' fill='none' stroke='#d6713c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'><path d='M20 26 L12 54 L26 70 L20 92 M12 54 L0 72 L-16 74 M18 34 L36 44 L46 36 M18 34 L2 42 L-4 54'/><circle cx='26' cy='10' r='7' fill='#d6713c'/></g><path d='M206 146 V110' stroke='#4a3826' stroke-width='7' stroke-linecap='round'/><rect x='186' y='22' width='40' height='92' rx='10' fill='#4a3826'/><circle cx='206' cy='41' r='11' fill='#e23a4e'/><circle cx='206' cy='68' r='11' fill='#6d5a45'/><circle cx='206' cy='95' r='11' fill='#6d5a45'/></svg>" }, { kind = "text", class = "q", text = "Did it start?" }] }, { class = "card", children = [{ svg = "<svg class='art' viewBox='0 0 279 180'><path d='M20 146 H259' stroke='#cbb996' stroke-width='5' stroke-linecap='round'/><path d='M150 34 V146' stroke='#4a3826' stroke-width='5' stroke-linecap='round'/><rect x='150' y='34' width='11' height='11' fill='#ffffff'/><rect x='150' y='45' width='11' height='11' fill='#4a3826'/><rect x='150' y='56' width='11' height='11' fill='#ffffff'/><rect x='161' y='34' width='11' height='11' fill='#4a3826'/><rect x='161' y='45' width='11' height='11' fill='#ffffff'/><rect x='161' y='56' width='11' height='11' fill='#4a3826'/><rect x='172' y='34' width='11' height='11' fill='#ffffff'/><rect x='172' y='45' width='11' height='11' fill='#4a3826'/><rect x='172' y='56' width='11' height='11' fill='#ffffff'/><rect x='183' y='34' width='11' height='11' fill='#4a3826'/><rect x='183' y='45' width='11' height='11' fill='#ffffff'/><rect x='183' y='56' width='11' height='11' fill='#4a3826'/><g transform='translate(120 52)' fill='none' stroke='#d6713c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'><path d='M20 26 L12 54 L26 70 L20 92 M12 54 L0 72 L-16 74 M18 34 L36 44 L46 36 M18 34 L2 42 L-4 54'/><circle cx='26' cy='10' r='7' fill='#d6713c'/></g></svg>" }, { kind = "text", class = "q", text = "Does it have somewhere to go?" }] }, { class = "card", children = [{ svg = "<svg class='art' viewBox='0 0 279 180'><path d='M90 146 H190' stroke='#4a3826' stroke-width='12' stroke-linecap='round'/><path d='M140 142 V52' stroke='#8c7a64' stroke-width='9' stroke-linecap='round'/><circle cx='140' cy='44' r='15' fill='#d6334f'/><path d='M126 44 H50 m0 0 l16 -13 m-16 13 l16 13' fill='none' stroke='#d6713c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><path d='M154 44 H230 m0 0 l-16 -13 m16 13 l-16 13' fill='none' stroke='#2f8f5b' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { kind = "text", class = "q", text = "Is something else winning?" }] }] }] }
 css = '''
-.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
-.three { flex-direction: row; gap: 14px; }
-.card { width: 279px; height: 230px; border-radius: 16px; align-items: center; background: #fbf5ea; }
+.shot { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.three { display: flex; flex-direction: row; gap: 14px; }
+.card { display: flex; flex-direction: column;
+    width: 279px; height: 230px; border-radius: 16px; align-items: center; background: #fbf5ea; }
 .art { position: absolute; left: 0; top: 0; width: 279px; height: 180px; }
 .q { position: absolute; left: 0; top: 186px; width: 279px; text-align: center; font-size: 17px; font-weight: bold; color: #4a3826; }
 '''
@@ -100,6 +103,9 @@ css = '''
 /* Where your bread is. Six movements in here are broken, on purpose */
 
 .page {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
     padding: 24px 26px;
@@ -123,6 +129,8 @@ css = '''
 }
 
 .road {
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     justify-content: space-between;
     width: 408px;
@@ -141,6 +149,8 @@ css = '''
 }
 
 .stop {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 8px;
     width: 92px;
@@ -193,6 +203,8 @@ css = '''
 }
 
 .row, .line {
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
@@ -205,6 +217,7 @@ css = '''
 }
 
 .arrow {
+    box-sizing: border-box;
     width: 9px;
     height: 9px;
     border-right: 3px solid #8c7a64;
@@ -223,6 +236,7 @@ css = '''
 }
 
 .money {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 16px;
@@ -230,6 +244,7 @@ css = '''
 }
 
 .page button {
+    box-sizing: border-box;
     height: 40px;
     padding: 0 22px;
     border: none;
@@ -295,7 +310,7 @@ css = '''
         opacity: 1;
     }
 }
-.both { width: 100%; height: 100%; flex-direction: row; }
+.both { display: flex; width: 100%; height: 100%; flex-direction: row; }
 .beside { width: 260px; height: 100%; overflow: clip; }
 animationstab { width: 640px; height: 100%; }
 '''

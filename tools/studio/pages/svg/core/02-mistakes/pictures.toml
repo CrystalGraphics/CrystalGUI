@@ -28,9 +28,11 @@ panel = [
 name = "make"
 app = ""
 css = """
-.pairs { width: 880px; height: 156px; flex-direction: row; justify-content: center; align-items: center; gap: 24px; background: #0e1014; }
-.pair { gap: 10px; align-items: center; } .two { flex-direction: row; gap: 8px; }
-.card { width: 92px; height: 120px; align-items: center; justify-content: center; border-radius: 12px; background: #1d2431; }
+.pairs { display: flex;
+    width: 880px; height: 156px; flex-direction: row; justify-content: center; align-items: center; gap: 24px; background: #0e1014; }
+.pair { display: flex; flex-direction: column; gap: 10px; align-items: center; } .two { display: flex; flex-direction: row; gap: 8px; }
+.card { display: flex; flex-direction: column;
+    width: 92px; height: 120px; align-items: center; justify-content: center; border-radius: 12px; background: #1d2431; }
 .card svg { width: 68px; height: 68px; } .cap { color: #94a3b8; font-size: 14px; }
 """
 crop = ".pairs"
@@ -41,7 +43,7 @@ stage = { class = "pairs", children = [{ class = "pair", children = [{ class = "
 name = "questions"
 allows = "reaches past its window's content"
 app = ""
-css = ".qs { width: 880px; height: 270px; flex-direction: row; justify-content: center; align-items: center; gap: 16px; background: #0e1014; } .card { width: 276px; height: 238px; border-radius: 12px; background: #1d2431; align-items: center; padding: 14px 0; gap: 6px; } .q { width: 260px; height: 174px; } .h { color: white; font-size: 20px; }"
+css = ".qs { display: flex; width: 880px; height: 270px; flex-direction: row; justify-content: center; align-items: center; gap: 16px; background: #0e1014; } .card { display: flex; flex-direction: column; box-sizing: border-box; width: 276px; height: 238px; border-radius: 12px; background: #1d2431; align-items: center; padding: 14px 0; gap: 6px; } .q { width: 260px; height: 174px; } .h { color: white; font-size: 20px; }"
 crop = ".qs"
 window = [20, 20, 920, 400]
 stage = { class = "qs", children = [{ class = "card", children = [{ kind = "text", class = "h", text = "1. Can it be read?" }, { svg = '<svg class="q" viewBox="0 0 260 190"><rect x="70" y="24" width="120" height="120" fill="#f4e9d8"/><g stroke="#8a7a62" stroke-width="5" stroke-linecap="round"><path d="M84 46 H172 M84 66 H160 M84 106 H172 M84 126 H140"/></g><path d="M84 88 C92 78 98 98 106 86 C114 76 118 98 128 86 C136 78 142 96 150 86 C158 78 164 94 172 86" fill="none" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/></svg>' }] }, { class = "card", children = [{ kind = "text", class = "h", text = "2. Is it on the paper?" }, { svg = '<svg class="q" viewBox="0 0 260 190"><rect x="70" y="24" width="120" height="120" fill="#f4e9d8"/><g transform="translate(150 96) rotate(24) scale(0.8)"><path d="M60 20 C40 20 32 36 32 54 C32 74 27 82 19 90 H101 C93 82 88 74 88 54 C88 36 80 20 60 20 Z" fill="#ffd257" stroke="white" stroke-width="4"/><circle cx="60" cy="98" r="9" fill="#d98a1f"/></g></svg>' }] }, { class = "card", children = [{ kind = "text", class = "h", text = "3. Is it painted?" }, { svg = '<svg class="q" viewBox="0 0 260 190"><rect x="70" y="24" width="120" height="120" fill="#f4e9d8"/><g transform="translate(70 28)"><path d="M60 20 C40 20 32 36 32 54 C32 74 27 82 19 90 H101 C93 82 88 74 88 54 C88 36 80 20 60 20 Z" fill="none" stroke="#8a7a62" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/></g></svg>' }] }] }
@@ -76,7 +78,7 @@ drawings = { ".drawing" = "step-5.svg" }
 [[picture]]
 name = "in-use"
 app = ""
-css = '.top { width: 640px; height: 76px; padding: 0 22px; flex-direction: row; align-items: center; gap: 18px; background: #161a22; color: white; font-size: 20px; } .i { width: 26px; height: 26px; color: #c9d1dc; } .say { flex-grow: 1; } .bell { width: 44px; height: 44px; } .me { width: 44px; height: 44px; border-radius: 22px; background: image("studio:textures/cottage.png") center / cover; }'
+css = '.top { display: flex; box-sizing: border-box; width: 640px; height: 76px; padding: 0 22px; flex-direction: row; align-items: center; gap: 18px; background: #161a22; color: white; font-size: 20px; } .i { width: 26px; height: 26px; color: #c9d1dc; } .say { flex-grow: 1; } .bell { width: 44px; height: 44px; } .me { width: 44px; height: 44px; border-radius: 22px; background: image("studio:textures/cottage.png") center / cover; }'
 crop = ".top"
 window = [20, 20, 700, 140]
 stage = { class = "top", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 L12 4 L20.5 11 M6 9.5 V20 H18 V9.5"/></g></svg>' }, { kind = "text", class = "say", text = "Good evening, Robin" }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></g></svg>' }, { svg = """

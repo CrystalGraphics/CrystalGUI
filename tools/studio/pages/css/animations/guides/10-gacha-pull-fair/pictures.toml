@@ -33,7 +33,7 @@ scale = 2.4
 stage = { class = "page board", children = [{ class = "sticker crab rare shown", children = [{ class = "rays one" }, { class = "rays two" }, { class = "turner", children = [{ class = "side back" }, { class = "side front" }] }] }] }
 rules = '''
 .board.page { width: 330px; height: 300px; background: #e9b765; }
-.page.board { align-items: center; justify-content: center; overflow: hidden; }
+.page.board { display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .board .crab { z-index: 0; }
 .board .rays { animation-play-state: paused; }
 '''
@@ -50,7 +50,7 @@ crop = ".board"
 cursor = false
 stage = { class = "page board party", children = [{ class = "album", children = [{ class = "track", children = [{ class = "full" }] }, { class = "badge", children = [{ kind = "text", class = "level old", text = "4" }, { kind = "text", class = "level new", text = "5" }] }] }] }
 rules = '''
-.board.page { width: 620px; height: 84px; background: #f9d58e; }
+.board.page { display: flex; width: 620px; height: 84px; background: #f9d58e; }
 .board .album { left: 24px; right: 24px; bottom: 20px; } .board .level { transition: none; }
 '''
 label_size = 11
@@ -68,8 +68,9 @@ scale = 2
 stage = { class = "page board", children = [{ class = "one w0", children = [{ class = "turning", children = [{ class = "wheel", children = [{ class = "slice s0", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s1", children = [{ kind = "text", class = "prize", text = "Lemonade" }] }, { class = "slice s2", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s3", children = [{ kind = "text", class = "prize", text = "Balloon" }] }, { class = "slice s4", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s5", children = [{ kind = "text", class = "prize", text = "Pinwheel" }] }, { class = "slice s6", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s7", children = [{ kind = "text", class = "prize", text = "Popcorn" }] }, { class = "peg p0" }, { class = "peg p1" }, { class = "peg p2" }, { class = "peg p3" }, { class = "peg p4" }, { class = "peg p5" }, { class = "peg p6" }, { class = "peg p7" }] }, { class = "hand" }] }, { kind = "text", class = "cap", text = "even" }] }, { class = "one w1", children = [{ class = "turning", children = [{ class = "wheel", children = [{ class = "slice s0", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s1", children = [{ kind = "text", class = "prize", text = "Lemonade" }] }, { class = "slice s2", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s3", children = [{ kind = "text", class = "prize", text = "Balloon" }] }, { class = "slice s4", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s5", children = [{ kind = "text", class = "prize", text = "Pinwheel" }] }, { class = "slice s6", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s7", children = [{ kind = "text", class = "prize", text = "Popcorn" }] }, { class = "peg p0" }, { class = "peg p1" }, { class = "peg p2" }, { class = "peg p3" }, { class = "peg p4" }, { class = "peg p5" }, { class = "peg p6" }, { class = "peg p7" }] }, { class = "hand" }] }, { kind = "text", class = "cap", text = "slower and slower" }] }, { class = "one w2", children = [{ class = "turning", children = [{ class = "wheel", children = [{ class = "slice s0", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s1", children = [{ kind = "text", class = "prize", text = "Lemonade" }] }, { class = "slice s2", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s3", children = [{ kind = "text", class = "prize", text = "Balloon" }] }, { class = "slice s4", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s5", children = [{ kind = "text", class = "prize", text = "Pinwheel" }] }, { class = "slice s6", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s7", children = [{ kind = "text", class = "prize", text = "Popcorn" }] }, { class = "peg p0" }, { class = "peg p1" }, { class = "peg p2" }, { class = "peg p3" }, { class = "peg p4" }, { class = "peg p5" }, { class = "peg p6" }, { class = "peg p7" }] }, { class = "hand" }] }, { kind = "text", class = "cap", text = "fast, then a crawl" }] }] }
 rules = '''
 .board.page { width: 760px; height: 290px; background: #f9d58e; }
-.page.board { flex-direction: row; }
-.one { width: 253px; height: 290px; align-items: center; padding-top: 22px; }
+.page.board { display: flex; flex-direction: row; }
+.one { display: flex; flex-direction: column; box-sizing: border-box;
+    width: 253px; height: 290px; align-items: center; padding-top: 22px; }
 .one .turning { scale: 0.72; margin: -42px -42px; }
 .page .cap { margin-top: 8px; font-size: 18px; }
 .s0, .p0 { --i: 0; } .s1, .p1 { --i: 1; } .s2, .p2 { --i: 2; } .s3, .p3 { --i: 3; } .s4, .p4 { --i: 4; } .s5, .p5 { --i: 5; } .s6, .p6 { --i: 6; } .s7, .p7 { --i: 7; }
@@ -94,7 +95,8 @@ scale = 2
 stage = { class = "page board", children = [{ class = "pack", children = [{ class = "glow" }, { class = "lower" }, { class = "strip" }, { class = "flap" }] }] }
 rules = '''
 .board.page { width: 230px; height: 310px; background: #e9b765; }
-.page.board { align-items: center; justify-content: flex-end; padding-bottom: 10px; } .board .pack { opacity: 1; scale: 1; transition: none; }
+.page.board {
+    display: flex; align-items: center; justify-content: flex-end; padding-bottom: 10px; } .board .pack { opacity: 1; scale: 1; transition: none; }
 '''
 columns = 2
 panel = [{ label = "closed", rules = ".board .pack { --tear: 0; }" }, { label = "a third", rules = ".board .pack { --tear: 0.33; }" }, { label = "two thirds", rules = ".board .pack { --tear: 0.66; }" }, { label = "nearly open", rules = ".board .pack { --tear: 0.84; }" }]
@@ -103,7 +105,7 @@ panel = [{ label = "closed", rules = ".board .pack { --tear: 0; }" }, { label = 
 name = "path"
 app = ""
 allows = "reaches past its window's content"
-css = ".board { width: 640px; height: 330px; }"
+css = ".board { display: flex; flex-direction: column; width: 640px; height: 330px; }"
 cursor = false
 window = [20, 20, 680, 410]
 crop = ".board"
@@ -120,8 +122,9 @@ scale = 3
 stage = { class = "board", children = [{ class = "cell", children = [{ class = "crate", children = [{ class = "inner-light" }, { class = "crate-box" }, { class = "lid" }] }] }, { class = "cell", children = [{ class = "scratch", children = [{ class = "under" }, { class = "grey" }] }] }, { class = "cell", children = [{ class = "medal", children = [{ class = "band" }, { class = "gold" }] }] }, { class = "cell", children = [{ class = "curtain", children = [{ class = "show" }, { class = "cloth" }, { class = "cloth right-cloth" }] }] }, { class = "cell", children = [{ class = "cups", children = [{ class = "cup" }, { class = "cup" }, { class = "cup" }] }] }, { class = "cell", children = [{ class = "firework", children = [{ class = "rocket" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }] }] }] }
 css = '''
 .board { width: 660px; height: 300px; background: #fffaf0; }
-.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-.cell { width: 217px; height: 148px; align-items: center; justify-content: center; background: #f9d58e; overflow: hidden; }
+.board { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cell { display: flex; flex-direction: column;
+    width: 217px; height: 148px; align-items: center; justify-content: center; background: #f9d58e; overflow: hidden; }
 .cell:nth-child(6) { background: #1c2440; }
 .crate {
     width: 84px;
@@ -216,6 +219,8 @@ css = '''
 }
 
 .medal {
+    display: flex;
+    flex-direction: column;
     width: 50px;
     height: 104px;
     align-items: center;
@@ -230,6 +235,7 @@ css = '''
 }
 
 .gold {
+    box-sizing: border-box;
     width: 46px;
     height: 46px;
     margin-top: -4px;

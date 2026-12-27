@@ -21,6 +21,8 @@ mod = "docs/examples/css/introduction/05-make-room-around-elements"
 after = "docs/examples/css/introduction/04-choose-colours-and-sizes"
 answers = "docs/examples/css/introduction/try-it-yourself/05-make-room-around-elements"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Where the page puts new rules that don't go at the end
+place = { "*" = ".title", ".page" = ".panel" }
 
 [[picture]]
 name = "padding"

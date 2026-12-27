@@ -10,12 +10,15 @@ name = "margin"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "track", children = [{ class = "chip" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
 text { color: #f8fafc; font-size: 24px; }
 
-.track { width: 280px; height: 160px; align-items: flex-start; justify-content: flex-start; background: #2b3442; }
-.chip { width: 110px; height: 64px; border-radius: 10px; background: #ffd257; }
+.track { display: flex; flex-direction: column;
+    width: 280px; height: 160px; align-items: flex-start; justify-content: flex-start; background: #2b3442; }
+.chip { box-sizing: border-box; width: 110px; height: 64px; border-radius: 10px; background: #ffd257; }
 """
 on = ".chip"
 crop = ".mat"
@@ -31,10 +34,13 @@ name = "position"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "track", children = [{ class = "chip" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.track { width: 280px; height: 160px; background: #2b3442; }
-.chip { position: absolute; width: 110px; height: 64px; border-radius: 10px; background: #ffd257; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.track { position: relative; display: flex; flex-direction: column; width: 280px; height: 160px; background: #2b3442; }
+.chip { box-sizing: border-box;
+    position: absolute; width: 110px; height: 64px; border-radius: 10px; background: #ffd257; }
 """
 on = ".chip"
 crop = ".mat"
@@ -48,10 +54,13 @@ name = "sizes"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "track", children = [{ class = "chip" }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.track { width: 280px; height: 160px; align-items: flex-start; justify-content: flex-start; background: #2b3442; }
-.chip { width: 60px; height: 40px; border-radius: 10px; background: #ffd257; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.track { display: flex; flex-direction: column;
+    width: 280px; height: 160px; align-items: flex-start; justify-content: flex-start; background: #2b3442; }
+.chip { box-sizing: border-box; width: 60px; height: 40px; border-radius: 10px; background: #ffd257; }
 """
 on = ".chip"
 crop = ".mat"
@@ -65,9 +74,11 @@ name = "borders"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "chip" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.chip { width: 200px; height: 110px; background: #ffd257; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.chip { box-sizing: border-box; width: 200px; height: 110px; background: #ffd257; }
 """
 on = ".chip"
 crop = ".mat"
@@ -81,9 +92,11 @@ name = "corners"
 window = [20, 20, 820, 520]
 stage = { class = "stage", children = [{ class = "mat", children = [{ class = "chip" }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
-.chip { width: 200px; height: 120px; background: #ffd257; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { display: flex; flex-direction: column;
+    width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.chip { box-sizing: border-box; width: 200px; height: 120px; background: #ffd257; }
 """
 on = ".chip"
 crop = ".mat"
@@ -99,25 +112,29 @@ crop = ".scene"
 name = "direction"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame hold l", children = [{ kind = "text", text = "Wolf pack", class = "t" }, { class = "bar", children = [{ class = "item", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }] }, { class = "item violet join", children = [{ kind = "text", text = "Join" }] }] }, { kind = "text", text = "direction: ltr", class = "cap" }] }, { class = "col", children = [{ class = "frame hold r", children = [{ kind = "text", text = "Wolf pack", class = "t" }, { class = "bar", children = [{ class = "item", children = [{ kind = "text", text = "1" }] }, { class = "item blue", children = [{ kind = "text", text = "2" }] }, { class = "item green", children = [{ kind = "text", text = "3" }] }] }, { class = "item violet join", children = [{ kind = "text", text = "Join" }] }] }, { kind = "text", text = "direction: rtl", class = "cap" }] }] }] }] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    box-sizing: border-box; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
-.row { flex-direction: row; align-items: center; gap: 14px; }
-.line { flex-direction: row; align-items: flex-start; gap: 22px; }
-.col { align-items: center; gap: 10px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { border: 2px dashed #7f8da5; padding: 4px; }
-.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item { display: flex; flex-direction: column;
+    background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
 .green { background: #5fae7f; }
 .pink { background: #d9728f; }
 .violet { background: #9a7fd1; }
-.scene { width: 620px; }
-.line { gap: 50px; }
-.hold { width: 230px; padding: 8px; gap: 8px; }
+.scene { box-sizing: border-box; width: 620px; }
+.line { display: flex; gap: 50px; }
+.hold { display: flex; flex-direction: column; box-sizing: border-box; width: 230px; padding: 8px; gap: 8px; }
 .t { color: #f8fafc; font-size: 18px; }
-.bar { flex-direction: row; gap: 4px; }
+.bar { display: flex; flex-direction: row; gap: 4px; }
 .item { padding: 4px 14px; }
 .join { align-self: flex-start; }
 .r { direction: rtl; }

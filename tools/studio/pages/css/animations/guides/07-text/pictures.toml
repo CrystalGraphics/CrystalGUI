@@ -24,7 +24,7 @@ clip = { seconds = 19.6, fps = 30, start = [["point", ".page", 690, 440]], later
 name = "pieces"
 app = ""
 allows = "reaches past its window's content"
-css = ".board { width: 820px; height: 230px; }"
+css = ".board { display: flex; flex-direction: column; box-sizing: border-box; width: 820px; height: 230px; }"
 cursor = false
 window = [20, 20, 860, 310]
 crop = ".board"
@@ -34,7 +34,7 @@ stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 230"><rect 
 name = "box"
 app = ""
 allows = "reaches past its window's content"
-css = ".board { width: 780px; height: 230px; }"
+css = ".board { display: flex; flex-direction: column; box-sizing: border-box; width: 780px; height: 230px; }"
 cursor = false
 window = [20, 20, 820, 310]
 crop = ".board"
@@ -44,7 +44,7 @@ stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 780 230"><rect 
 name = "typing"
 app = ""
 allows = "reaches past its window's content"
-css = ".board { width: 820px; height: 190px; }"
+css = ".board { display: flex; flex-direction: column; box-sizing: border-box; width: 820px; height: 190px; }"
 cursor = false
 window = [20, 20, 860, 270]
 crop = ".board"
@@ -54,7 +54,7 @@ stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 190"><rect 
 name = "strip"
 app = ""
 allows = "reaches past its window's content"
-css = ".board { width: 620px; height: 500px; }"
+css = ".board { display: flex; flex-direction: column; box-sizing: border-box; width: 620px; height: 500px; }"
 cursor = false
 window = [20, 20, 660, 580]
 crop = ".board"
@@ -70,7 +70,7 @@ cursor = false
 stage = { class = "page board", children = [{ class = "title", children = [{ class = "window", children = [{ kind = "text", class = "title-word", text = "The" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "Lamp" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "That" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "Stayed" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "Lit" }] }] }] }
 rules = '''
 .board.page { width: 620px; height: 90px; background: #1b282b; }
-.board { align-items: center; justify-content: center; } .board .title { margin: 0; }
+.board { flex-direction: column; display: flex; align-items: center; justify-content: center; } .board .title { margin: 0; }
 '''
 columns = 2
 panel = [{ label = "0.55s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -0.150s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -0.020s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: 0.110s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: 0.240s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: 0.370s; }" }, { label = "0.75s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -0.350s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -0.220s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: -0.090s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: 0.040s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: 0.170s; }" }, { label = "0.95s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -0.550s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -0.420s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: -0.290s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: -0.160s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: -0.030s; }" }, { label = "1.7s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -1.300s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -1.170s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: -1.040s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: -0.910s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: -0.780s; }" }]
@@ -86,8 +86,9 @@ scale = 2
 stage = { class = "page board", children = [{ class = "third", children = [{ class = "speech all", children = [{ class = "word", children = [{ kind = "text", class = "letter hummed l0", text = "M" }, { kind = "text", class = "letter hummed l1", text = "m" }, { kind = "text", class = "letter hummed l2", text = "," }] }, { class = "word", children = [{ kind = "text", class = "letter hummed l3", text = "m" }, { kind = "text", class = "letter hummed l4", text = "m" }] }] }] }, { class = "third", children = [{ class = "speech all", children = [{ class = "word", children = [{ kind = "text", class = "letter afraid l0", text = "s" }, { kind = "text", class = "letter afraid l1", text = "o" }, { kind = "text", class = "letter afraid l2", text = "m" }, { kind = "text", class = "letter afraid l3", text = "e" }, { kind = "text", class = "letter afraid l4", text = "t" }, { kind = "text", class = "letter afraid l5", text = "h" }, { kind = "text", class = "letter afraid l6", text = "i" }, { kind = "text", class = "letter afraid l7", text = "n" }, { kind = "text", class = "letter afraid l8", text = "g" }] }] }] }, { class = "third", children = [{ class = "speech all", children = [{ class = "word", children = [{ kind = "text", class = "letter tired l0", text = "t" }, { kind = "text", class = "letter tired l1", text = "i" }, { kind = "text", class = "letter tired l2", text = "r" }, { kind = "text", class = "letter tired l3", text = "e" }, { kind = "text", class = "letter tired l4", text = "d" }] }] }] }] }
 rules = '''
 .board.page { width: 760px; height: 120px; background: #1b282b; }
-.board { flex-direction: row; }
-.third { width: 253px; height: 120px; align-items: center; justify-content: center; }
+.board { display: flex; flex-direction: row; }
+.third { display: flex; flex-direction: column;
+    width: 253px; height: 120px; align-items: center; justify-content: center; }
 .board .letter { font-size: 38px; }
 .board .speech { margin: 0; }
 .l0 { --n: 0; } .l1 { --n: 1; } .l2 { --n: 2; } .l3 { --n: 3; } .l4 { --n: 4; } .l5 { --n: 5; } .l6 { --n: 6; } .l7 { --n: 7; } .l8 { --n: 8; }
@@ -107,10 +108,11 @@ cursor = false
 scale = 2
 stage = { class = "board", children = [{ class = "day", children = [{ kind = "text", class = "piece", text = "D" }, { kind = "text", class = "piece", text = "A" }, { kind = "text", class = "piece", text = "Y" }, { class = "piece last", children = [{ kind = "text", class = "three", text = "3" }, { kind = "text", class = "four", text = "4" }] }] }] }
 css = '''
-.board { width: 620px; height: 250px; background: #1b282b; }
-.board { align-items: center; padding-top: 24px; }
+.board { box-sizing: border-box; width: 620px; height: 250px; background: #1b282b; }
+.board { flex-direction: column; box-sizing: border-box; display: flex; align-items: center; padding-top: 24px; }
 .board text { font-family: "Georgia", serif; color: #f4ecd8; }
 .day {
+    display: flex;
     flex-direction: row;
     gap: 5px;
 }
@@ -195,9 +197,11 @@ cursor = false
 scale = 2
 stage = { class = "board", children = [{ class = "cell", children = [{ kind = "text", class = "focus", text = "Prologue" }] }, { class = "cell", children = [{ kind = "text", class = "neon", text = "OPEN" }] }, { class = "cell", children = [{ class = "ticker", children = [{ class = "tape", children = [{ kind = "text", class = "news", text = "The ferry is late today  ·  " }, { kind = "text", class = "news", text = "The ferry is late today  ·  " }] }] }] }, { class = "cell", children = [{ class = "mend", children = [{ class = "wrong", children = [{ kind = "text", class = "words", text = "teh" }, { class = "stroke" }] }, { kind = "text", class = "right", text = "the" }] }] }, { class = "cell", children = [{ class = "count", children = [{ kind = "text", class = "beat", text = "3" }, { kind = "text", class = "beat", text = "2" }, { kind = "text", class = "beat", text = "1" }] }] }, { class = "cell", children = [{ class = "board6", children = [{ class = "flap", children = [{ kind = "text", class = "old", text = "L" }, { kind = "text", class = "new", text = "B" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "I" }, { kind = "text", class = "new", text = "E" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "S" }, { kind = "text", class = "new", text = "R" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "B" }, { kind = "text", class = "new", text = "G" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "O" }, { kind = "text", class = "new", text = "E" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "N" }, { kind = "text", class = "new", text = "N" }] }] }] }] }
 css = '''
-.board { width: 660px; height: 240px; background: #1b282b; }
-.board { flex-direction: row; flex-wrap: wrap; }
-.cell { width: 220px; height: 120px; align-items: center; justify-content: center; }
+.board { box-sizing: border-box; width: 660px; height: 240px; background: #1b282b; }
+.board { display: flex; flex-direction: row; flex-wrap: wrap; }
+.cell {
+    position: relative; display: flex; flex-direction: column;
+    width: 220px; height: 120px; align-items: center; justify-content: center; }
 .board text { font-family: "Georgia", serif; font-size: 26px; color: #f4ecd8; }
 .focus {
     animation: focus 3.6s ease-out infinite;
@@ -239,6 +243,7 @@ css = '''
 }
 
 .tape {
+    display: flex;
     width: max-content;
     flex-direction: row;
     animation: tape 5s linear infinite;
@@ -255,11 +260,13 @@ css = '''
 }
 
 .mend {
+    display: flex;
     flex-direction: row;
     gap: 9px;
 }
 
 .stroke {
+    box-sizing: border-box;
     position: absolute;
     left: -2px;
     right: -2px;
@@ -336,6 +343,7 @@ css = '''
 }
 
 .board6 {
+    display: flex;
     flex-direction: row;
     gap: 3px;
 }

@@ -12,7 +12,8 @@ window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 """
 
@@ -23,7 +24,8 @@ moving = true
 clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -125,7 +127,8 @@ moving = true
 clip = { seconds = 3.0, fps = 30, start = [] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 240px; height: 240px; background: #22262d; }
 .bubbles circle { animation: rise 1.5s ease-in infinite; }
 .bubbles circle:nth-child(2) { animation-delay: -0.5s; }
@@ -154,7 +157,8 @@ moving = true
 clip = { seconds = 3.0, fps = 30, start = [] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 180px; height: 180px; background: #22262d; }
 .star { animation: rock 1.5s ease-in-out infinite alternate; }
 @keyframes rock { from { rotate: -20deg; } to { rotate: 20deg; } }
@@ -182,7 +186,8 @@ moving = true
 clip = { seconds = 2.0, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 240px; height: 240px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -234,7 +239,8 @@ moving = true
 clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -312,7 +318,8 @@ moving = true
 clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
@@ -338,7 +345,8 @@ moving = true
 clip = { seconds = 3.6, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 400px; height: 200px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -357,7 +365,8 @@ moving = true
 clip = { seconds = 3.6, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 400px; height: 200px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -385,7 +394,8 @@ clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0], ["point", ".
 ] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 400px; height: 200px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -408,7 +418,8 @@ moving = true
 clip = { seconds = 3.0, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 440px; height: 220px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
@@ -438,7 +449,8 @@ scale = 3
 moving = true
 clip = { seconds = 2, fps = 30, start = [["svgtime", ".card", 0]] }
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 300px; height: 170px; background: #22262d; }
 """
 panel = [
@@ -475,7 +487,8 @@ moving = true
 clip = { seconds = 4.0, fps = 30, start = [["svgtime", ".card", 0]] }
 scale = 2
 css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.stage { display: flex; flex-direction: column;
+    width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
 """
 panel = [
