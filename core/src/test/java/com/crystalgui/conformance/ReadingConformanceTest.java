@@ -386,10 +386,12 @@ public class ReadingConformanceTest {
         Logger logger = (Logger) LogManager.getLogger(CrystalGuiCore.LOGGER.getName());
         Configurator.setLevel(logger.getName(), Level.WARN);
         logger.setAdditive(false);
+        // Only this thread's: style workers parse ahead and warn while another value is being read here
+        long reading = Thread.currentThread().getId();
         AbstractAppender counter = new AbstractAppender("conformance", null, null, false, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
-                if (event.getLevel() == Level.WARN) warned++;
+                if (event.getLevel() == Level.WARN && event.getThreadId() == reading) warned++;
             }
         };
         counter.start();
