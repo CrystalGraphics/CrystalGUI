@@ -1,5 +1,7 @@
 package com.crystalgui.fs.server;
 
+import com.crystalgui.fs.project.SourceRoots;
+import com.crystalgraphics.mc.CgHotReload;
 import com.crystalgraphics.util.io.CgIO;
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -213,6 +215,11 @@ public final class WorkspaceHost {
         }
         CgIO.mount(project.assetNamespace(), project.resources());
         mounted = project;
+        service.onWritten(path -> {
+            List<String> in = path.segments(), under = List.of(SourceRoots.RESOURCES.split("/"));
+            if (in.size() <= under.size() || !in.subList(0, under.size()).equals(under)) return;
+            CgHotReload.saved(project.assetNamespace() + ":" + String.join("/", in.subList(under.size(), in.size())));
+        });
         return service;
     }
 

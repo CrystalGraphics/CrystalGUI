@@ -16,6 +16,7 @@ import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.CgFileSystem;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
 
+import java.util.function.Consumer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -62,6 +63,13 @@ public final class WorkspaceService {
      * gain a trash without changing shape.</p>
      */
     private final WorkspaceTrash trash;
+    private volatile Consumer<CgPath> onWritten = path -> { };
+
+    /** Hears of every file this service writes, as it is written and on the thread that asked: sooner than any watch. */
+    WorkspaceService onWritten(Consumer<CgPath> then) {
+        onWritten = then;
+        return this;
+    }
 
     public WorkspaceService(ProjectRegistry projects, CgFileSystem files, WorkspacePermission permission) {
         this(projects, files, permission, new WorkspaceTrash.InMemory());
@@ -375,6 +383,7 @@ public final class WorkspaceService {
         authorise(actor, path, WorkspaceOperation.WRITE);
         requireUnchanged(path, expectedEtag);
         files.write(path, content, false, true);
+        onWritten.accept(path);
         return files.stat(path).etag();
     }
 
@@ -405,6 +414,7 @@ public final class WorkspaceService {
     public String create(WorkspaceActor actor, CgPath path, byte[] content) {
         authorise(actor, path, WorkspaceOperation.WRITE);
         files.write(path, content, true, false);
+        onWritten.accept(path);
         return files.stat(path).etag();
     }
 
@@ -550,6 +560,7 @@ public final class WorkspaceService {
                 throw CgFileSystemException.tooLarge(from, entry.size(), MAX_FILE_BYTES);
             }
             files.write(to, files.read(from), true, overwrite);
+            onWritten.accept(to);
             return;
         }
         files.mkdir(to);
