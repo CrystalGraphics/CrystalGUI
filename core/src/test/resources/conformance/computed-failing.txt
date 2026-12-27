@@ -6,7 +6,6 @@ css/css-anchor-position/anchor-ident-function.html
 css/css-color/parsing/color-computed-powerless.html
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / (50deg * (180 / pi)))) + 1) * 50))
   computes color: LCH(from var(--accent) l c calc(h + 180 * sibling-index()))
 css/css-content/parsing/content-computed.html
   computes content: radial-gradient(ellipse 50% 40% at calc(2em + 10px) 30%, red, blue)
