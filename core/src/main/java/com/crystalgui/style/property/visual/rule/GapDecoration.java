@@ -76,10 +76,16 @@ public final class GapDecoration {
 
     private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t,
                                                    boolean whole) {
+        // A lone column rule's width stays as blended, as CSS's multi-column one does; a list's is in whole pixels
+        boolean snapped = whole || listed(from) || listed(to);
         RuleList<CssLength> mixed = RuleList.blend(from, to, (a, b) -> a.unit() != b.unit() && a.value() != 0f
                 && b.value() != 0f ? null : lineWidth(a.value() + (b.value() - a.value()) * t,
-                a.value() == 0f ? b.unit() : a.unit(), whole), CssLength::toString);
+                a.value() == 0f ? b.unit() : a.unit(), snapped), CssLength::toString);
         return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
+
+    private static boolean listed(RuleList<?> list) {
+        return list.items().size() > 1 || list.items().get(0).values().size() > 1;
     }
 
     /** A blended width; {@code whole} in whole pixels, one for anything between none and one. */

@@ -1563,6 +1563,7 @@ public final class BoxTree {
         ComputedStyle style = host.node.computedStyle();
         float distance = style.get(StylePropertyRegistry.PERSPECTIVE);
         if (distance <= 0f) return;
+        distance = Math.max(1f, distance);
         DrawableAlign origin = style.get(StylePropertyRegistry.PERSPECTIVE_ORIGIN);
         float x = origin.xFactor() * host.width() + origin.xOffset();
         float y = origin.yFactor() * host.height() + origin.yOffset();

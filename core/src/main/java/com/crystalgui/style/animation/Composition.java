@@ -33,6 +33,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.ColorProperty;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -165,11 +166,11 @@ final class Composition {
             return sum != null ? sum : over;
         }
         if (property instanceof ColorProperty && over instanceof Integer c && under instanceof Integer u) {
-            int sum = 0;
-            for (int shift = 0; shift < 32; shift += 8) {
-                sum |= Math.min(255, ((u >>> shift) & 0xFF) + ((c >>> shift) & 0xFF)) << shift;
-            }
-            return sum;
+            return channels(u, c);
+        }
+        // A literal colour adds as `color` does; `currentcolor` has no channels yet
+        if (over instanceof StyleColor d && under instanceof StyleColor u && d.currentColor() == 0.0 && u.currentColor() == 0.0) {
+            return StyleColor.of(channels(u.literalArgb(), d.literalArgb()));
         }
         if (over instanceof Transform t && under instanceof Transform u) return accumulate ? accumulate(u, t) : add(u, t);
         if (over instanceof FilterList f && under instanceof FilterList u) {
@@ -188,6 +189,15 @@ final class Composition {
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
+    }
+
+    /** Two ARGB colours added channel by channel. */
+    private static int channels(int under, int over) {
+        int sum = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+            sum |= Math.min(255, ((under >>> shift) & 0xFF) + ((over >>> shift) & 0xFF)) << shift;
+        }
+        return sum;
     }
 
     /** A length added to a size that is a keyword, or a keyword to a length: {@code calc-size(auto, size + 100px)}. */
