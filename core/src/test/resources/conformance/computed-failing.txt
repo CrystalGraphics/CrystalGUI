@@ -33,8 +33,5 @@ css/css-text-decor/parsing/text-decoration-inset-computed.html
   computes text-decoration-inset: 1ch -1ch
   computes text-decoration-inset: calc(1em / 4) calc(-1ch)
   computes text-decoration-inset: calc(10% + 1ch) calc(-20%)
-css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html
-  computes text-emphasis-style: filled
-  computes text-emphasis-style: open
 css/css-values/calc-infinity-nan-computed.html
   computes width: calc(infinity * 1px - max(infinity * 1%, 0%))
