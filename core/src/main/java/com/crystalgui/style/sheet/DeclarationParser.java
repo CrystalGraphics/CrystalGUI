@@ -194,7 +194,8 @@ public final class DeclarationParser {
         }
         if (shorthand != null) {
             if (viewport) {
-                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f, 20f), important)) {
+                if (!shorthand.expand(new ArrayList<>(), inReferenceFont(ViewportValue.inPixels(value, 800f, 600f, 20f)),
+                        important)) {
                     CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                             place.of(name), value);
                     return;
@@ -207,8 +208,9 @@ public final class DeclarationParser {
                         place.of(name), value);
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
-            } else if (!shorthand.expand(out, value, important)
-                    && !expandClamped(shorthand, out, declared.value(), important)) {
+            } else if (!expands(shorthand, out, value, important)
+                    && !expandClamped(shorthand, out, declared.value(), important)
+                    && !expandInFont(shorthand, out, declared.value(), important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                         place.of(name), value);
             }
@@ -233,6 +235,10 @@ public final class DeclarationParser {
                 : declaration(property, value, text, important, place);
         if (!viewport && text == null && MATH.matcher(declared.value()).find() && read.value() instanceof FontRelative<?> em
                 && em.isFontRelative() && !value.contains("%") && FontRelative.mentionsEm(value)) {
+            read = heldInRange(property, value, important);
+        } else if (!viewport && text == null && waitsForTheFont(value) && read.value().compute() == null
+                && property.valueParser.parse(inReferenceFont(value)).compute() != null) {
+            // Math that mixes em and pixels, which only the element's font size can add up
             read = heldInRange(property, value, important);
         }
         out.add(read);
@@ -388,7 +394,7 @@ public final class DeclarationParser {
     /** Math in {@code em} comes out of range only once the font size is known, and is clamped there. */
     private static <T> StyleRule.Declaration heldInRange(StyleProperty<T> property, String value, boolean important) {
         return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
-            T computed = property.valueParser.parse(pixels).compute();
+            T computed = property.valueParser.parse(CssMath.fold(pixels)).compute();
             // The last first: a shadow's blur follows its offsets, which may be negative
             for (String held = pixels; computed == null; computed = property.valueParser.parse(held).compute()) {
                 Matcher negative = NEGATIVE.matcher(held);
@@ -401,6 +407,58 @@ public final class DeclarationParser {
                 held = held.substring(0, at) + "0" + held.substring(end);
             }
             return computed;
+        }), important);
+    }
+
+    private static boolean waitsForTheFont(String value) {
+        return value.indexOf('(') >= 0 && FontRelative.mentionsEm(value);
+    }
+
+    private static String inReferenceFont(String value) {
+        return waitsForTheFont(value) ? CssMath.fold(FontRelative.inPixels(value, FontRelative.REFERENCE_FONT_SIZE)) : value;
+    }
+
+    /** As {@link Shorthand#expand}, but false too where math left a longhand with nothing, so it is read another way. */
+    private static boolean expands(Shorthand shorthand, List<StyleRule.Declaration> out, String value, boolean important) {
+        List<StyleRule.Declaration> made = new ArrayList<>();
+        if (!shorthand.expand(made, value, important)) return false;
+        if (waitsForTheFont(value)) {
+            for (StyleRule.Declaration each : made) {
+                if (!(each.value() instanceof CssWideValue<?>) && each.value().compute() == null) return false;
+            }
+        }
+        out.addAll(made);
+        return true;
+    }
+
+    /** A shorthand whose math mixes em and pixels, expanded again against each element's font size. */
+    private static boolean expandInFont(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
+                                        boolean important) {
+        if (!waitsForTheFont(written) || !expandAt(shorthand, new ArrayList<>(), written, FontRelative.REFERENCE_FONT_SIZE,
+                important)) {
+            return false;
+        }
+        for (StyleProperty<?> longhand : shorthand.longhands()) out.add(atFont(longhand, shorthand, written, important));
+        return true;
+    }
+
+    private static boolean expandAt(Shorthand shorthand, List<StyleRule.Declaration> out, String written, float fontSize,
+                                    boolean important) {
+        String pixels = FontRelative.inPixels(written, fontSize);
+        return expands(shorthand, out, CssMath.fold(pixels), important) || expandClamped(shorthand, out, pixels, important);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> StyleRule.Declaration atFont(StyleProperty<T> property, Shorthand shorthand, String written,
+                                                    boolean important) {
+        return new StyleRule.Declaration(property, new FontRelativeValue<>(written, pixels -> {
+            List<StyleRule.Declaration> made = new ArrayList<>();
+            // Already in pixels, so the size given changes nothing
+            if (!expandAt(shorthand, made, pixels, FontRelative.REFERENCE_FONT_SIZE, important)) return null;
+            for (StyleRule.Declaration each : made) {
+                if (each.property() == property) return (T) each.value().compute();
+            }
+            return null;
         }), important);
     }
 

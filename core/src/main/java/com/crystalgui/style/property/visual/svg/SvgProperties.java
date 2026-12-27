@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.svg;
 
+import com.crystalgui.style.property.FontRelativeValue;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import java.util.Locale;
@@ -111,6 +113,10 @@ public final class SvgProperties {
     public static final StyleProperty<String> BASELINE_SHIFT = StylePropertyRegistry.create("baseline-shift", String.class,
             "0", raw -> {
                 String text = raw.trim().toLowerCase(Locale.ROOT);
+                if (FontRelative.mentionsEm(text)
+                        && LengthPercent.parse(FontRelative.inPixels(text, FontRelative.REFERENCE_FONT_SIZE)) != null) {
+                    return new FontRelativeValue<>(text, pixels -> pixels);
+                }
                 boolean ok = text.matches("sub|super|top|center|bottom") || LengthPercent.parse(text) != null;
                 return StyleValue.of(raw, ok ? text : null);
             }).setAllowTransition(true).setInterpolator(SvgProperties::blendShift);

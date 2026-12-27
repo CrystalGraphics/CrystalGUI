@@ -92,8 +92,6 @@ css/css-flexbox/inheritance.html
 css/css-flexbox/parsing/flex-valid.html
   takes flex: 1 1 calc(-10em)
   takes flex: calc(-1) calc(-1) 0
-css/css-fonts/font-variation-settings-calc.html
-  takes font-variation-settings: "wght" sign(1em - 1px)
 css/css-fonts/parsing/font-feature-settings-valid.html
   takes font-feature-settings: "\22\7d\2f\2a"
   takes font-feature-settings: "\22\22\22\22"
@@ -126,8 +124,6 @@ css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
   baseline-shift isn't inherited
-css/css-inline/parsing/baseline-shift-valid.html
-  takes baseline-shift: calc(2em + 3ex)
 css/css-lists/parsing/counter-increment-valid.html
   takes counter-increment: a\ 8 9
 css/css-lists/parsing/counter-reset-valid.html
@@ -141,10 +137,6 @@ css/css-logical/inheritance.html
   border-inline-end-width isn't inherited
   border-inline-start-width isn't inherited
   inline-size isn't inherited
-css/css-logical/parsing/border-block-valid.html
-  takes border-block-end: calc(10px - 0.5em) dotted red
-css/css-logical/parsing/border-inline-valid.html
-  takes border-inline-end: calc(10px - 0.5em) dotted red
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited
@@ -184,8 +176,6 @@ css/css-text/parsing/word-spacing-valid.html
 css/css-transforms/inheritance.html
   perspective-origin isn't inherited
   transform-origin isn't inherited
-css/css-transforms/parsing/transform-origin-valid.html
-  takes transform-origin: calc(2em + 3ex)
 css/css-transitions/inheritance.html
   transition-delay isn't inherited
   transition-duration isn't inherited

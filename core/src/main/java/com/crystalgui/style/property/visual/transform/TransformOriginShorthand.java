@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.transform;
 
+import com.crystalgui.style.property.FontRelativeValue;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
@@ -63,8 +65,8 @@ public final class TransformOriginShorthand implements Shorthand {
         LengthPercent x = resolve(rawX, false);
         LengthPercent y = resolve(rawY, true);
         if (x == null || y == null) return false;
-        out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_X, StyleValue.of(x.toString(), x), important));
-        out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_Y, StyleValue.of(y.toString(), y), important));
+        out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_X, axis(rawX, false, x), important));
+        out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_Y, axis(rawY, true, y), important));
         out.add(new StyleRule.Declaration(TRANSFORM_ORIGIN_Z, StyleValue.of(Float.toString(z), z), important));
         return true;
     }
@@ -79,6 +81,11 @@ public final class TransformOriginShorthand implements Shorthand {
         return t.equals("left") || t.equals("right");
     }
 
+    private static StyleValue<LengthPercent> axis(String token, boolean vertical, LengthPercent read) {
+        return FontRelative.mentionsEm(token) ? new FontRelativeValue<>(token, pixels -> resolve(pixels, vertical))
+                : StyleValue.of(read.toString(), read);
+    }
+
     private static @Nullable LengthPercent resolve(String token, boolean vertical) {
         return switch (token.toLowerCase(Locale.ROOT)) {
             case "center" -> CENTER;
@@ -86,7 +93,8 @@ public final class TransformOriginShorthand implements Shorthand {
             case "right" -> vertical ? null : LengthPercent.percent(1f);
             case "top" -> vertical ? LengthPercent.percent(0f) : null;
             case "bottom" -> vertical ? LengthPercent.percent(1f) : null;
-            default -> LengthPercent.parse(token);
+            default -> LengthPercent.parse(FontRelative.mentionsEm(token)
+                    ? FontRelative.inPixels(token, FontRelative.REFERENCE_FONT_SIZE) : token);
         };
     }
 
