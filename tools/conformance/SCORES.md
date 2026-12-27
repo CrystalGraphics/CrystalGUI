@@ -5,14 +5,14 @@ web-platform-tests `0a65532a3871`.
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
 | block | 309 | 327 | 94.4% |  |
-| computed | 14,358 | 14,492 | 99.0% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
-| css_flexbox | 1,120 | 1,321 | 84.7% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
+| computed | 14,492 | 14,492 | 100.0% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
+| css_flexbox | 1,132 | 1,321 | 85.6% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | css_tables | 172 | 338 | 50.8% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
 | flexbox | 711 | 711 | 100.0% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
-| grid | 704 | 713 | 98.7% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
+| grid | 713 | 713 | 100.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 48 | 119 | 40.3% |  |
-| movement | 52,405 | 53,980 | 97.0% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 52,421 | 53,980 | 97.1% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
 | pictures-smil | 68 | 74 | 91.8% | 6: holds more than SVG; 24: needs JavaScript |

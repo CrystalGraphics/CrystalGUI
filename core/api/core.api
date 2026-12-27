@@ -9569,8 +9569,11 @@ com/crystalgui/render/image/CgUiImage$Gradient$Length
   extends java/lang/Record
   field public,static,final CENTRE Lcom/crystalgui/render/image/CgUiImage$Gradient$Length;
   method public <init> (FZ)V
+  method public <init> (FZF)V
+  method public offset ()F
   method public percent ()Z
   method public resolve (F)F
+  method public scales ()Z
   method public value ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
@@ -9960,6 +9963,7 @@ com/crystalgui/render/text/ElementFont
   method public group (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
   method public hidesText (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public,static adjusted (Ljava/util/List;FLcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;)F
+  method public,static measure (Ljava/util/List;ILjava/lang/String;)F
   method public,static shapes (Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/render/text/FontFamilyCache
   access public,final
@@ -10313,6 +10317,10 @@ com/crystalgui/style/ElementStyle
   method public webDefaults ()Z
   method public webDefaultsInside ()Z
   method public wholePixels ()Z
+com/crystalgui/style/FontUnits
+  access public,final
+  extends java/lang/Object
+  method public,static measured (Ljava/lang/String;)Z
 com/crystalgui/style/GeneralGroup
   access public
   extends com/crystalgui/style/StyleGroup
@@ -10499,7 +10507,7 @@ com/crystalgui/style/HighlightStyle
   method public bandPadLeft (F)F
   method public bandPadRight (F)F
   method public color (I)I
-  method public cornerRadii (FF)[F
+  method public cornerRadii (FF)Lcom/crystalgraphics/api/vector/CgCornerRadii;
   method public decorationColor ()I
   method public decorations ()Ljava/util/Set;
   method public equals (Ljava/lang/Object;)Z
@@ -11010,6 +11018,7 @@ com/crystalgui/style/TaffyBridge
   method public setPaddingTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setPosition (Ldev/vfyjxf/taffy/style/TaffyPosition;)V
   method public setRight (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
+  method public setSizeContained (Z)V
   method public setTable (Ldev/vfyjxf/taffy/style/TableStyle;)V
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setWebLayout (Z)V
@@ -12526,6 +12535,7 @@ com/crystalgui/style/property/layout/dimension/DimensionProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;Ldev/vfyjxf/taffy/style/TaffyDimension;)V
+  method public write (Ldev/vfyjxf/taffy/style/TaffyDimension;)Ljava/lang/String;
 com/crystalgui/style/property/layout/dimension/DimensionValue
   access public
   extends com/crystalgui/style/property/StyleValue
@@ -15140,7 +15150,9 @@ com/crystalgui/style/property/visual/text/FontSizeValue
   implements com/crystalgui/style/property/FontRelative
   method public <init> (Ljava/lang/String;)V
   method public isFontRelative ()Z
+  method public keyword ()F
   method public resolveAgainst (F)Ljava/lang/Float;
+  method public,static monospace (F)F
 com/crystalgui/style/property/visual/text/FontStyle
   access public,final,record
   extends java/lang/Record
@@ -15689,6 +15701,8 @@ com/crystalgui/style/property/visual/text/font/FontSizeAdjust
   field public,static,final NONE Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
   method public <init> (Ljava/lang/String;Ljava/lang/String;F)V
   method public css ()Ljava/lang/String;
+  method public fromFont ()Z
+  method public measured (F)Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
   method public metric ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public value ()F
@@ -18194,10 +18208,14 @@ com/crystalgui/text/lang/DeclarationSite
   extends java/lang/Record
   method public <init> (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/text/TextPoint;Lcom/crystalgui/text/TextPoint;)V
   method public <init> (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/text/TextPoint;Lcom/crystalgui/text/TextPoint;Ljava/lang/String;)V
+  method public <init> (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/text/TextPoint;Lcom/crystalgui/text/TextPoint;Ljava/lang/String;Ljava/lang/String;)V
   method public end ()Lcom/crystalgui/text/TextPoint;
+  method public from (Ljava/lang/String;)Lcom/crystalgui/text/lang/DeclarationSite;
+  method public hasPosition ()Z
   method public isLibrary ()Z
   method public isSameDocument ()Z
   method public member ()Ljava/lang/String;
+  method public origin ()Ljava/lang/String;
   method public resource ()Lcom/crystalgui/fs/Resource;
   method public start ()Lcom/crystalgui/text/TextPoint;
   method public,final equals (Ljava/lang/Object;)Z
@@ -23615,6 +23633,7 @@ com/crystalgui/widget/overlay/Dropdown
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final GROUPS Lcom/crystalgui/ui/contract/State;
   field public,static,final HEADING_PART Ljava/lang/String;
+  field public,static,final LIST_STATE Ljava/lang/String;
   field public,static,final MENU_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPTIONS Lcom/crystalgui/ui/contract/State;
@@ -23777,6 +23796,7 @@ com/crystalgui/widget/overlay/Popover
   method public <init> ()V
   method public applyResizeOrigin (FF)V
   method public canMoveResizeOrigin ()Z
+  method public clears (F)Lcom/crystalgui/widget/overlay/Popover;
   method public fitsRoom (Z)Lcom/crystalgui/widget/overlay/Popover;
   method public getLastShownSeq ()I
   method public getMode ()Lcom/crystalgui/widget/overlay/Popover$Mode;
@@ -25590,13 +25610,15 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   field public,static,final DEFINITION_BOX_CLASS Ljava/lang/String;
   field public,static,final DEFINITION_CLASS Ljava/lang/String;
   field public,static,final FOOTER_CLASS Ljava/lang/String;
-  field public,static,final FOOTER_EDIT_CLASS Ljava/lang/String;
+  field public,static,final FOOTER_GO_CLASS Ljava/lang/String;
   field public,static,final FOOTER_ICON_CLASS Ljava/lang/String;
+  field public,static,final FOOTER_ORIGIN_CLASS Ljava/lang/String;
   field public,static,final FOOTER_TEXT_CLASS Ljava/lang/String;
   field public,static,final HL_MODIFIER Ljava/lang/String;
   field public,static,final HL_NAME Ljava/lang/String;
   field public,static,final HL_OWNER_NOTE Ljava/lang/String;
   field public,static,final HL_TYPE Ljava/lang/String;
+  field public,static,final MORE_BELOW_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NO_MESSAGE_STATE Ljava/lang/String;
   field public,static,final OWNER_CLASS Ljava/lang/String;
@@ -25625,6 +25647,7 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   method public navigateTo (Lcom/crystalgui/text/lang/SymbolInfo;)V
   method public offeredActions ()Ljava/util/List;
   method public primaryAction ()Lcom/crystalgui/text/lang/CodeAction;
+  method public reposition ()V
   method public setCodeLanguage (Lcom/crystalgui/text/syntax/Language;)Lcom/crystalgui/widget/texteditor/doc/DocumentationPopup;
   method public setProblem (Ljava/util/List;Ljava/util/List;)V
   method public show (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/text/lang/SymbolInfo;FFF)V
@@ -25645,6 +25668,7 @@ com/crystalgui/widget/texteditor/doc/HoverDocumentation
   method public isEnabled ()Z
   method public pointerForTest (I)V
   method public pointerMoved ()V
+  method public scrolledTo (FF)V
   method public setEnabled (Z)V
 com/crystalgui/widget/texteditor/find/EditorFind
   access public,final
@@ -25756,6 +25780,7 @@ com/crystalgui/widget/texteditor/lang/EditorLanguageFeatures
   method public setHoverEnabled (Z)V
   method public showCodeActionsAt (I)Z
   method public showDocumentationAt (I)Z
+  method public showDocumentationAt (ILjava/util/function/BooleanSupplier;)Z
   method public showProblemPopupAt (Lcom/crystalgui/text/diagnostic/Diagnostic;Lcom/crystalgui/ui/dom/UIElement;)V
   method public showQuickDocumentation ()Z
 com/crystalgui/widget/texteditor/part/CurrentLinePart
