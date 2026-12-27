@@ -27,7 +27,7 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
             return pairsUp(one, other) && from.box() == to.box() && one.shape() != null && other.shape() != null
                     ? ClipPath.shape(one.shape().mix(other.shape(), t)).in(from.box()) : nearer;
         }
-        if (!pairsUp(from, to) || from.box() != to.box()) return nearer;
+        if (!pairsUp(from, to) || from.box() != to.box() || from.autos() != to.autos()) return nearer;
         if (from.shape() != null) return ClipPath.shape(from.shape().mix(to.shape(), t)).in(from.box());
         ClipPath.Polygon p = from.polygon(), q = to.polygon();
         if (p != null) {

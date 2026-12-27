@@ -428,7 +428,9 @@ public final class WebCompat {
     public static final StyleProperty<String> LIST_STYLE_POSITION = keyword("list-style-position", "outside", true,
             "outside", "inside");
     public static final StyleProperty<String> LIST_STYLE_IMAGE = prop("list-style-image", "none", true,
-            v -> v.equals("none") || image(v));
+            v -> v.equals("none") || image(v))
+            // Chrome counts it a blend that swaps halfway, so a transition needs no `allow-discrete`
+            .setAllowTransition(true).setInterpolator((from, to, at) -> at < 0.5f ? from : to);
 
     // ── text and writing ──
 

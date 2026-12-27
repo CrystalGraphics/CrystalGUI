@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.general.floats.FloatProperty;
@@ -2605,6 +2606,8 @@ public final class AnimationEngine {
      */
     private static <T> boolean blends(StyleProperty<T> property, T from, T to) {
         if (property instanceof VariableProperty) return true;
+        // Chrome counts two pictures here as blending, though they only swap
+        if (property == WebCompat.LIST_STYLE_IMAGE) return !"none".equals(from) && !"none".equals(to);
         // Two track lists that pair up are blended even where no one track of them is
         if (from instanceof GridTemplate a && to instanceof GridTemplate b) return GridTemplate.pairsUp(a, b);
         if (from instanceof ClipPath a && to instanceof ClipPath b) return ClipPathProperty.pairsUp(a, b);

@@ -67,6 +67,9 @@ import dev.vfyjxf.taffy.style.TaffyDimension;
  */
 public class MovementConformanceTest {
 
+    /** What an address in a recorded answer starts with. */
+    private static final String ORIGIN = "http://127.0.0.1:63351";
+
     /** The two elements of a check, each in a container of the page's own template. */
     /** What Chrome starts a page with that differs here and reaches a value: its text is black. */
     private static final StyleSheet CHROMES = StyleSheet.parse("html { color: black; }");
@@ -207,7 +210,7 @@ public class MovementConformanceTest {
                     .append(frame("to", property, change.to(), change.toAs())).append("}\n");
             css.append(MOVED).append(" { animation-name: moved; animation").append(timing.formatted("animation")).append(" }\n");
         }
-        css.append(WANTED).append(" { ").append(declaration(read, expect)).append(" }\n");
+        css.append(WANTED).append(" { ").append(declaration(read, asWritten(page, expect))).append(" }\n");
 
         UIDocument document = new UIDocument();
         document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
@@ -245,6 +248,12 @@ public class MovementConformanceTest {
             if (wrong != null) return (shorthand == null ? "" : each.name + " ") + wrong;
         }
         return null;
+    }
+
+    /** Chrome answers an address in full; we keep it as written, which is beside the page or from its root. */
+    private static String asWritten(Recording.Page page, String value) {
+        if (!value.contains(ORIGIN)) return value;
+        return value.replace(ORIGIN + "/" + page.path().substring(0, page.path().lastIndexOf('/') + 1), "").replace(ORIGIN, "");
     }
 
     private static String declaration(String property, String value) {
