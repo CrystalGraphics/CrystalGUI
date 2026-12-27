@@ -229,7 +229,8 @@ public class LayoutProperties {
     private static StyleProperty<String> gridLine(String name) {
         return StylePropertyRegistry.create(name, String.class, "", raw -> StyleValue.of(raw,
                         raw.indexOf('/') >= 0 || GridValue.parse(raw) == null ? null : raw.trim()))
-                .setWriter(line -> line);
+                // As CSS writes it: `span 1 name` is `span name`
+                .setWriter(line -> line.isEmpty() ? line : GridValue.write(GridValue.parse(line).grid().start));
     }
 
     /**

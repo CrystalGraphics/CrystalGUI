@@ -241,7 +241,7 @@ public final class DeclarationParser {
                 && em.isFontRelative() && !value.contains("%") && FontRelative.mentionsEm(value)) {
             read = heldInRange(property, value, important);
         } else if (!viewport && text == null && waitsForTheFont(value) && read.value().compute() == null
-                && property.valueParser.parse(inReferenceFont(value)).compute() != null) {
+                && comesToSomething(property, declared.value())) {
             // Math that mixes em and pixels, which only the element's font size can add up
             read = heldInRange(property, value, important);
         }
@@ -395,6 +395,14 @@ public final class DeclarationParser {
         return new StyleRule.Declaration(property, new ViewportValue<>(property, shorthand, value), important);
     }
 
+    /** Whether math in {@code em} reads once it is in pixels, held to its range where that takes it. */
+    private static boolean comesToSomething(StyleProperty<?> property, String value) {
+        String pixels = FontRelative.inPixels(value, FontRelative.REFERENCE_FONT_SIZE);
+        return property.valueParser.parse(clamped(property, pixels, CssMath.fold(pixels))).compute() != null
+                // `steps()` that jumps at neither end takes at least 2
+                || property.valueParser.parse(atLeast(pixels, 2)).compute() != null;
+    }
+
     /** Math in {@code em} comes out of range only once the font size is known, and is clamped there. */
     private static <T> StyleRule.Declaration heldInRange(StyleProperty<T> property, String value, boolean important) {
         return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
@@ -402,6 +410,10 @@ public final class DeclarationParser {
             // The last first: a shadow's blur follows its offsets, which may be negative
             for (String held = atZero(pixels); computed == null && held != null; held = atZero(held)) {
                 computed = property.valueParser.parse(held).compute();
+            }
+            if (computed == null && MATH.matcher(pixels).find()) {
+                computed = property.valueParser.parse(clamped(property, pixels, CssMath.fold(pixels))).compute();
+                if (computed == null) computed = property.valueParser.parse(atLeast(pixels, 2)).compute();
             }
             return computed;
         }), important);

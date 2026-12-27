@@ -292,8 +292,12 @@ public final class CssMath {
                 else return null;
             } else if (take("/")) {
                 Term right = factor();
-                if (right == null || right.type != Type.NUMBER) return null;
-                left = scaled(left, 1d / right.value);
+                if (right == null) return null;
+                if (right.type == Type.NUMBER) left = scaled(left, 1d / right.value);
+                // One length, angle or time over another of its kind is a number: `calc(1em / 1px)`
+                else if (right.type == left.type && left.type != Type.PERCENT && left.type != Type.MIXED) {
+                    left = new Term(Type.NUMBER, left.value / right.value);
+                } else return null;
             } else {
                 // what follows may be a `+`, which needs the space before it
                 at = before;

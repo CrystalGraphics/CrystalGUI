@@ -41,6 +41,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
     private static final Pattern FRACTION = Pattern.compile("(?<![\\w.])-?\\d*\\.\\d+(?![\\w.%])");
     private static final Pattern NEGATIVE = Pattern.compile("(?<![\\w.-])-\\d*\\.?\\d+");
     private static final Pattern ZERO = Pattern.compile("(?<![\\w.-])-?0(?![\\w.%])");
+    private static final Pattern ONE = Pattern.compile("(?<![\\w.-])1(?![\\w.%])");
     private static final Pattern NUMBER_WITH_UNIT = Pattern.compile("(-?[\\d.]+)([a-zA-Z%]*)");
     /**
      * The place read with no element: Chromium parses a tree-counting function as an integer it does not know yet, so
@@ -278,7 +279,9 @@ public final class ViewportValue<T> extends StyleValue<T> {
                 boolean random = RANDOM.matcher(rawValue).find();
                 // A whole number is rounded to before it is read, which would otherwise warn
                 parsed = property.valueParser.parse(random && wholeNumbers() ? rounded(pixels) : pixels);
-                if (parsed.compute() == null && (random || MATH.matcher(rawValue).find())) parsed = inRange(pixels);
+                if (parsed.compute() == null && (random || MATH.matcher(rawValue).find() || SIBLING.matcher(rawValue).find())) {
+                    parsed = inRange(pixels);
+                }
             } else {
                 parsed = null;
                 // As any declaration is read, so math and `em` in a longhand are held as they would be
@@ -296,9 +299,12 @@ public final class ViewportValue<T> extends StyleValue<T> {
         if (rounded.compute() != null) return rounded;
         StyleValue<T> held = property.valueParser.parse(NEGATIVE.matcher(pixels).replaceAll("0"));
         if (held.compute() != null) return held;
-        // A grid line's `span` is at least 1
-        StyleValue<T> one = property.valueParser.parse(ZERO.matcher(CssMath.fold(pixels)).replaceAll("1"));
-        if (one.compute() != null || property != StylePropertyRegistry.FONT_WEIGHT) return one;
+        // A grid line's `span` is at least 1, and `steps()` that jumps at neither end at least 2
+        String raised = ZERO.matcher(CssMath.fold(NEGATIVE.matcher(pixels).replaceAll("0"))).replaceAll("1");
+        StyleValue<T> one = property.valueParser.parse(raised);
+        if (one.compute() != null) return one;
+        StyleValue<T> two = property.valueParser.parse(ONE.matcher(raised).replaceAll("2"));
+        if (two.compute() != null || property != StylePropertyRegistry.FONT_WEIGHT) return two;
         // A weight is 1 to 1000
         return property.valueParser.parse(pixels.startsWith("-") ? "1" : "1000");
     }

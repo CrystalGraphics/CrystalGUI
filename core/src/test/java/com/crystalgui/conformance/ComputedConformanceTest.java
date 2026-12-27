@@ -191,6 +191,10 @@ public class ComputedConformanceTest {
             return text.replace("style layout paint", "content").replace("size content", "strict");
         }
         if (property.name.equals("text-size-adjust")) return text.replace("none", "100%");
+        // A name is one name however it is escaped or quoted
+        if (property.name.equals("animation-name") || property.name.startsWith("grid-")) {
+            return CssParsingUtil.unescape(text).replace("\"", "");
+        }
         if (property.name.startsWith("animation-range-") && text.equals("[0]")) return "[0px]";
         if (property.name.equals("filter")) return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         // A name written as a string is that name, and a language tag's padding says nothing

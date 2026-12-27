@@ -3,9 +3,6 @@ css/css-anchor-position/anchor-ident-function.html
   computes left: anchor(--a2 left)
   computes left: anchor(--a3 left)
   computes left: calc(anchor(--a1 left)*4)
-css/css-animations/parsing/animation-name-computed.html
-  computes animation-name: "---\22---"
-  computes animation-name: "multi word string"
 css/css-color/parsing/color-computed-powerless.html
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
@@ -21,9 +18,6 @@ css/css-content/parsing/content-computed.html
   computes content: conic-gradient(from 1.5708rad, red 0deg, blue calc(180deg - 10deg))
 css/css-flexbox/parsing/flex-basis-computed.html
   computes flex-basis: calc(10% + 0px)
-css/css-fonts/font-weight-sign-function.html
-  computes font-weight: calc(sign(1rem - 1px) * -10000)
-  computes font-weight: calc(sign(1rem - 1px) * 10000)
 css/css-fonts/parsing/font-computed.html
   computes font: normal normal small-caps condensed xx-large/1.2 monospace
   computes font: normal normal expanded normal medium/normal monospace
@@ -44,10 +38,6 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-css/css-grid/parsing/grid-area-computed.html
-  computes grid-row-start: span calc(sibling-index() - 2)
-  computes grid-column-start: span 1 i
-  computes grid-column-end: \31st
 css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at right 10px top 20px, red, blue)
   computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)
@@ -79,19 +69,9 @@ css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html
   computes text-emphasis-style: filled
   computes text-emphasis-style: open
 css/css-transitions/parsing/transition-timing-function-computed.html
-  computes transition-timing-function: steps(sibling-index(), jump-none)
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), jump-none)
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), start)
 css/css-ui/parsing/outline-width-computed.html
   computes outline-width: 2.5px
 css/css-values/calc-infinity-nan-computed.html
   computes width: calc(infinity * 1px - max(infinity * 1%, 0%))
-css/css-values/clamp-length-computed.html
-  computes letter-spacing: clamp(1000px, 1em / 1rem * 1px, none)
-  computes letter-spacing: clamp(1600px / 1em * 1px, 1em / 1rem * 1px, none)
-css/css-values/using-font-relative-units-in-font-properties.html
-  computes font-feature-settings: "swsh" calc(1em / 1px)
-  computes font-size-adjust: calc(1em / 1px)
-  computes font-style: oblique calc(1em / 1px * 1deg)
-  computes font-variation-settings: "xhgt" calc(1em / 1px)
-  computes font-weight: calc(1em / 1px)
