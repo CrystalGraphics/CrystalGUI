@@ -1168,7 +1168,7 @@ public final class Box {
         // scroll perfectly happily. Here rather than in `UIElement.scrollTo`, because a thumb drag calls
         // the box directly and would otherwise slip past the check.
         if (!isScrollContainer()) return;
-        left = clamp(left, 0f, maxScrollLeft());
+        left = clamp(left, minScrollLeft(), maxScrollLeft());
         top = clamp(top, 0f, maxScrollTop());
         node.setScrollOffsets(left, top);
     }
@@ -1256,7 +1256,23 @@ public final class Box {
      * "there is nothing to scroll".</p>
      */
     public float maxScrollLeft() {
-        return scrollRange(scrollWidth() - clientWidth());
+        return startsAtRight() ? 0f : scrollRange(scrollWidth() - clientWidth());
+    }
+
+    /**
+     * The least {@code scrollLeft} can be: 0, or for a box whose lines stack leftwards ({@code vertical-rl}) minus what
+     * overflows, as the web counts it from the right edge.
+     *
+     * <pre>{@code
+     * boolean scrollsAcross = box.maxScrollLeft() > box.minScrollLeft();
+     * }</pre>
+     */
+    public float minScrollLeft() {
+        return startsAtRight() ? -scrollRange(scrollWidth() - clientWidth()) : 0f;
+    }
+
+    private boolean startsAtRight() {
+        return writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
     }
 
     /** How far a {@code position: sticky} box is held off its place, across and down, in device pixels. */
@@ -1295,7 +1311,7 @@ public final class Box {
     public void clampScroll() {
         float left = node.scrollLeft();
         float top = node.scrollTop();
-        if (left >= 0f && top >= 0f && left <= maxScrollLeft() && top <= maxScrollTop()) return;
+        if (left >= minScrollLeft() && top >= 0f && left <= maxScrollLeft() && top <= maxScrollTop()) return;
         setScroll(left, top);
     }
 

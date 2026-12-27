@@ -773,7 +773,16 @@ public class StylePropertyRegistry {
      * {@code @font-palette-values} rule. Inherited. @see com.crystalgui.style.sheet.FontPalettes
      */
     public static final StyleProperty<String> FONT_PALETTE =
-            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true);
+            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator(StylePropertyRegistry::blendPalettes);
+
+    /** As {@code palette-mix()}, held to its ends. In tenths of a percent, so an animation reads a bounded set. */
+    private static String blendPalettes(String from, String to, float t) {
+        int share = Math.round(t * 1000f);
+        if (share <= 0 || from.equals(to)) return from;
+        if (share >= 1000) return to;
+        return "palette-mix(in oklab, " + from + ", " + to + " " + plainNumber(share / 10f) + "%)";
+    }
 
     private static String paletteName(String raw) {
         String text = raw.trim();
@@ -1109,22 +1118,27 @@ public class StylePropertyRegistry {
     // band along one edge while hugging the other three.
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_TOP =
             create(new LengthPercentProperty("outline-offset-top", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_RIGHT =
             create(new LengthPercentProperty("outline-offset-right", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_BOTTOM =
             create(new LengthPercentProperty("outline-offset-bottom", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_LEFT =
             create(new LengthPercentProperty("outline-offset-left", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     // Stroke form of the outline, drawn as an SDF ring that follows border-radius. Used only when
     // outline-image-source is none — same precedence CSS gives border-image over border.
     // LengthPercent, not Taffy's LengthPercentageAuto: like border-radius, this is a paint-time
     // quantity Taffy must never see (an outline is layout-free by definition).
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
-            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)));
+            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)))
+                    .refusing(CssRefusals.PERCENT);
     static {
         OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
     }
@@ -1424,7 +1438,8 @@ public class StylePropertyRegistry {
                     .setInheritable(true);
     public static final StyleProperty<DecorationInset> TEXT_DECORATION_INSET =
             create("text-decoration-inset", DecorationInset.class, DecorationInset.NONE,
-                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString);
+                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString)
+                    .setAllowTransition(true).setInterpolator(DecorationInset::interpolate);
     /** {@code under} puts an underline below the descenders; {@code auto} and {@code from-font} where the font says. */
     public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
             create("text-underline-position", String.class, "auto", raw -> {

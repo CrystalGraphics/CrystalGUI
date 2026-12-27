@@ -100,7 +100,7 @@ public final class LengthPercent {
         @Override
         public String toString() {
             // A difference of two plain values reads as one
-            if (share == 1f && otherShare == -1f && a.mixed == null && b.mixed == null) return "calc(" + a + " - " + b + ")";
+            if (share == 1f && otherShare == -1f) return "calc(" + a + " - " + b + ")";
             return "calc((" + a + ") * " + share + " + (" + b + ") * " + otherShare + ")";
         }
     }

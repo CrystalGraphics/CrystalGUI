@@ -131,8 +131,8 @@ columns = 2
 name = "border-width"
 panel = [
     { css = "border-width: 1px;\nborder-color: gold;", first = ".card { border-style: solid; }" },
+    { css = "border-width: 8px;\nborder-color: gold;", first = ".card { border-style: solid; }" },
     { css = "border-width: 1em;\nborder-color: gold;", first = ".card { border-style: solid; }" },
-    { css = "border-width: 5%;\nborder-color: gold;", first = ".card { border-style: solid; }" },
     { css = "border-width: 1px 4px;\nborder-color: gold;", first = ".card { border-style: solid; }" },
     { css = "border-width: 2px 8px 16px;\nborder-color: gold;", first = ".card { border-style: solid; }" },
     { css = "border-width:\n  0 4px 8px 16px;\nborder-color: gold;", first = ".card { border-style: solid; }" },

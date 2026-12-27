@@ -74,9 +74,14 @@ final class TurnedLayout {
         return role == TableDisplay.TABLE || role == TableDisplay.INLINE_TABLE;
     }
 
+    /** The box whose Taffy node {@code box} is laid out under: its host, or for a held box what holds it. */
+    static Box holder(Box box) {
+        return box.fixedIn != null ? box.fixedIn : box.naturalHost;
+    }
+
     /** Whether {@code box}'s lines run the other way from what lays it out. */
     static boolean orthogonal(Box box) {
-        Box host = box.naturalHost;
+        Box host = holder(box);
         return host != null && (host.writing == null) != (box.writing == null);
     }
 
@@ -91,7 +96,7 @@ final class TurnedLayout {
                 box.proxy = taffy.newLeaf(new TaffyStyle());
                 taffy.setMeasureFunc(box.proxy, (known, available) -> {
                     // The stand-in is in its host's space, which may itself be turned
-                    boolean swapped = box.naturalHost.writing != null;
+                    boolean swapped = holder(box).writing != null;
                     return new FloatSize(
                             Float.isNaN(known.width) ? swapped ? box.turnedHeight : box.turnedWidth : known.width,
                             Float.isNaN(known.height) ? swapped ? box.turnedWidth : box.turnedHeight : known.height);
@@ -99,12 +104,15 @@ final class TurnedLayout {
                 roots.add(box);
             }
             TaffyStyle outer = box.bridge.style.copy();
-            if (box.naturalHost.writing != null) turn(outer, box.naturalHost.writing);
+            if (holder(box).writing != null) turn(outer, holder(box).writing);
             taffy.setStyle(box.proxy, outer);
         } else {
             remove(taffy, box);
         }
-        if (box.writing != null) turn(box.bridge.style, box.writing);
+        if (box.writing != null) {
+            turn(box.bridge.style, box.writing);
+            box.bridge.turned(box.writing);
+        }
         unpin(taffy, box);
     }
 
@@ -126,7 +134,7 @@ final class TurnedLayout {
             if (!taffy.isDirty(box.taffyId)) continue;
             unpin(taffy, box);
             // A line is as long as its containing block is that way, else the screen
-            Box host = box.naturalHost;
+            Box host = holder(box);
             float room = room(host, box.writing != null, viewportWidth, viewportHeight);
             // fit-content: Taffy would stretch a root to any definite width it is offered
             taffy.computeLayout(box.taffyId, TaffySize.of(AvailableSpace.maxContent(), AvailableSpace.maxContent()));
@@ -135,6 +143,12 @@ final class TurnedLayout {
                 taffy.computeLayout(box.taffyId, TaffySize.of(AvailableSpace.definite(room), AvailableSpace.maxContent()));
                 own = taffy.getLayout(box.taffyId);
             }
+            // A pass may have sized the box since its stand-in was styled; the two are always a quarter turn apart
+            TaffyStyle sized = taffy.getStyle(box.proxy).copy();
+            sized.size = swap(box.bridge.style.size);
+            sized.minSize = swap(box.bridge.style.minSize);
+            sized.maxSize = swap(box.bridge.style.maxSize);
+            taffy.setStyle(box.proxy, sized);
             // What the stand-in measures is its content box, as a leaf's measure is, in screen terms
             boolean swapped = box.writing != null;
             float width = swapped ? own.size().height : own.size().width;
@@ -215,14 +229,14 @@ final class TurnedLayout {
                 box.givenWidth = given.width;
                 box.givenHeight = given.height;
                 TaffyStyle pinned = box.bridge.style.copy();
-                boolean turnedHost = box.naturalHost.writing != null;
+                boolean turnedHost = holder(box).writing != null;
                 float width = turnedHost ? given.height : given.width;
                 float height = turnedHost ? given.width : given.height;
                 float along = box.writing != null ? height : width;
                 float stack = box.writing != null ? width : height;
                 pinned.size = TaffySize.of(TaffyDimension.length(along), TaffyDimension.length(stack));
                 // A percentage here is of the host's width, which this root's own layout can't see
-                FloatRect padding = physical(taffy.getLayout(box.proxy).padding(), box.naturalHost.writing);
+                FloatRect padding = physical(taffy.getLayout(box.proxy).padding(), holder(box).writing);
                 pinned.padding = new TaffyRect<>(LengthPercentage.length(padding.left), LengthPercentage.length(padding.right),
                         LengthPercentage.length(padding.top), LengthPercentage.length(padding.bottom));
                 if (box.writing != null) pinned.padding = logical(pinned.padding, box.writing);
@@ -246,10 +260,10 @@ final class TurnedLayout {
         return depth;
     }
 
-    /** {@code wanted}, with each root's stand-in where the root was. */
-    static NodeId[] withProxies(Box box, NodeId[] wanted) {
-        for (int i = 0; i < box.hosted.size(); i++) {
-            Box child = box.hosted.get(i);
+    /** {@code wanted}, with each root's stand-in where the root was, of the boxes laid out here. */
+    static NodeId[] withProxies(List<Box> under, NodeId[] wanted) {
+        for (int i = 0; i < under.size(); i++) {
+            Box child = under.get(i);
             if (child.proxy == null) continue;
             for (int j = 0; j < wanted.length; j++) {
                 if (wanted[j].equals(child.taffyId)) wanted[j] = child.proxy;
@@ -286,6 +300,20 @@ final class TurnedLayout {
         T end = mode == WritingMode.SIDEWAYS_LR ? p.top : p.bottom;
         return rightToLeft(mode) ? new TaffyRect<>(start, end, p.right, p.left)
                 : new TaffyRect<>(start, end, p.left, p.right);
+    }
+
+    /** A style's edges in the logical space of {@code mode}, back on the screen. */
+    private static <T> TaffyRect<T> physical(TaffyRect<T> l, WritingMode mode) {
+        T left = rightToLeft(mode) ? l.bottom : l.top, right = rightToLeft(mode) ? l.top : l.bottom;
+        T top = mode == WritingMode.SIDEWAYS_LR ? l.right : l.left;
+        T bottom = mode == WritingMode.SIDEWAYS_LR ? l.left : l.right;
+        return new TaffyRect<>(left, right, top, bottom);
+    }
+
+    /** A margin written for a box in {@code from}, for a node in the space of {@code to}. */
+    static <T> TaffyRect<T> returned(TaffyRect<T> margin, @Nullable WritingMode from, @Nullable WritingMode to) {
+        if (from != null) margin = physical(margin, from);
+        return to == null ? margin : logical(margin, to);
     }
 
     /** A rectangle's edges as Taffy said them, back on the screen. */

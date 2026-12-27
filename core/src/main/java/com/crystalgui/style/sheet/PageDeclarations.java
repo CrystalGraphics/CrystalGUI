@@ -1,9 +1,10 @@
 package com.crystalgui.style.sheet;
 
-import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.style.StyleEngine;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * Which stylesheets' names a lookup sees: {@code @font-face}, {@code @counter-style}, {@code @font-palette-values},
@@ -29,7 +30,15 @@ public final class PageDeclarations {
     // Threads: any
     private static final Set<Object> OF_PAGES = ConcurrentHashMap.newKeySet();
 
+    // The document whose frame runs on the asking thread. It names itself here: a server reads sheets with no tree
+    private static volatile Supplier<StyleEngine> asking = () -> null;
+
     private PageDeclarations() {
+    }
+
+    /** Says how to find the styles of the document a lookup is made for; it answers null outside any document. */
+    public static void askedBy(Supplier<StyleEngine> document) {
+        asking = document;
     }
 
     /** A sheet declaring under {@code key} was added to a document. */
@@ -40,7 +49,7 @@ public final class PageDeclarations {
     /** Whether a lookup made now sees what the sheet {@code key} declared. */
     public static boolean sees(Object key) {
         if (!OF_PAGES.contains(key)) return true;
-        UIDocument page = UIDocument.current();
-        return page == null || page.styles().declaresFrom(key);
+        StyleEngine page = asking.get();
+        return page == null || page.declaresFrom(key);
     }
 }

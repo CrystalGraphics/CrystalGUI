@@ -292,6 +292,11 @@ public class RadarChart extends UIElement {
     /** Kept from the last label pass, so the points can be re-placed without re-measuring them. */
     private float placedRadius;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public RadarChart() {
         super(NAME);
         // Its structure is its own and a caller has no content to put in it.

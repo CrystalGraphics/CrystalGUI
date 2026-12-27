@@ -96,7 +96,7 @@ public final class ScrollControls {
         Box box = owner.box();
         if (box == null) return true;
         collect();
-        boolean runs = box.maxScrollLeft() > box.maxScrollTop();
+        boolean runs = box.maxScrollLeft() - box.minScrollLeft() > box.maxScrollTop();
         if (runs != across) {
             across = runs;
             arrange();
@@ -176,7 +176,7 @@ public final class ScrollControls {
     private static @Nullable String buttonContent(UIElement owner, String direction) {
         // `prev` and `next` are the ways along the axis the content runs further
         Box box = owner.box();
-        boolean across = box != null && box.maxScrollLeft() > box.maxScrollTop();
+        boolean across = box != null && box.maxScrollLeft() - box.minScrollLeft() > box.maxScrollTop();
         boolean along = across == (direction.equals("left") || direction.equals("right"));
         return content(owner, "::scroll-button(" + direction + ")" + (along ? "+along" : ""));
     }
@@ -195,7 +195,7 @@ public final class ScrollControls {
     private boolean canScroll(Box box, String direction) {
         float left = owner.scrollState().aimLeft(), top = owner.scrollState().aimTop();
         return switch (direction) {
-            case "left" -> left > 0.5f;
+            case "left" -> left > box.minScrollLeft() + 0.5f;
             case "up" -> top > 0.5f;
             case "right" -> left < box.maxScrollLeft() - 0.5f;
             default -> top < box.maxScrollTop() - 0.5f;

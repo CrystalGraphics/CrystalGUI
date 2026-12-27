@@ -51,7 +51,7 @@ public final class ScrollSnap {
         ScrollSnapType type = scroller.node().computedStyle().get(StylePropertyRegistry.SCROLL_SNAP_TYPE);
         if (!type.x() && !type.y()) return;
         List<Area> areas = areas(scroller);
-        float[] aimed = {clamp(target[0], scroller.maxScrollLeft()), clamp(target[1], scroller.maxScrollTop())};
+        float[] aimed = {clamp(target[0], scroller.minScrollLeft(), scroller.maxScrollLeft()), clamp(target[1], 0f, scroller.maxScrollTop())};
         float viewX = viewWidth(scroller), viewY = viewHeight(scroller);
         Area across = null, down = null;
         if (type.pair()) {
@@ -71,7 +71,7 @@ public final class ScrollSnap {
                 if (down != null) target[1] = down.covers(false, aimed[1]) ? aimed[1] : down.y;
             }
         }
-        rest(scroller, across, down, clamp(target[0], scroller.maxScrollLeft()), clamp(target[1], scroller.maxScrollTop()));
+        rest(scroller, across, down, clamp(target[0], scroller.minScrollLeft(), scroller.maxScrollLeft()), clamp(target[1], 0f, scroller.maxScrollTop()));
     }
 
     /**
@@ -206,8 +206,8 @@ public final class ScrollSnap {
         float maxX = scroller.maxScrollLeft(), maxY = scroller.maxScrollTop();
         boolean wide = across[1] - across[0] > viewX, tall = down[1] - down[0] > viewY;
         return new Area(box.node(),
-                align.inline() == ScrollSnapAlign.Edge.NONE ? Float.NaN : clamp(at(align.inline(), across, viewX), maxX),
-                align.block() == ScrollSnapAlign.Edge.NONE ? Float.NaN : clamp(at(align.block(), down, viewY), maxY),
+                align.inline() == ScrollSnapAlign.Edge.NONE ? Float.NaN : clamp(at(align.inline(), across, viewX), scroller.minScrollLeft(), maxX),
+                align.block() == ScrollSnapAlign.Edge.NONE ? Float.NaN : clamp(at(align.block(), down, viewY), 0f, maxY),
                 wide ? across[0] : Float.NaN, wide ? across[1] - viewX : Float.NaN,
                 tall ? down[0] : Float.NaN, tall ? down[1] - viewY : Float.NaN,
                 box.node().computedStyle().get(StylePropertyRegistry.SCROLL_SNAP_STOP) == ScrollSnapStop.ALWAYS);
@@ -220,8 +220,8 @@ public final class ScrollSnap {
         ScrollSnapAlign.Edge across = align.inline() == ScrollSnapAlign.Edge.NONE ? ScrollSnapAlign.Edge.START : align.inline();
         ScrollSnapAlign.Edge down = align.block() == ScrollSnapAlign.Edge.NONE ? ScrollSnapAlign.Edge.START : align.block();
         return new float[] {
-                clamp(at(across, span(scroller, target, true), viewWidth(scroller)), scroller.maxScrollLeft()),
-                clamp(at(down, span(scroller, target, false), viewHeight(scroller)), scroller.maxScrollTop())};
+                clamp(at(across, span(scroller, target, true), viewWidth(scroller)), scroller.minScrollLeft(), scroller.maxScrollLeft()),
+                clamp(at(down, span(scroller, target, false), viewHeight(scroller)), 0f, scroller.maxScrollTop())};
     }
 
     private static float at(ScrollSnapAlign.Edge edge, float[] span, float view) {
@@ -277,7 +277,7 @@ public final class ScrollSnap {
                 .resolveOrZero(0f);
     }
 
-    private static float clamp(float value, float most) {
-        return Math.max(0f, Math.min(most, value));
+    private static float clamp(float value, float least, float most) {
+        return Math.max(least, Math.min(most, value));
     }
 }

@@ -65,6 +65,7 @@ import java.util.Set;
  */
 final class InlineLayout {
 
+    private static final float[] NO_FLOATS = {};
     private static final char OBJECT = '￼';
 
     /** One run: the siblings in it, and what they last shaped to. */
@@ -81,6 +82,8 @@ final class InlineLayout {
         private int[] starts;
         /** Whether lines break, and whether the block cuts them short: either makes the width matter. */
         private boolean wraps = true, cuts;
+        /** The floats of earlier blocks that reach into the run, as taffy gives them, in device pixels. */
+        private float[] around = NO_FLOATS;
         private String text = "";
         /** The text that draws the paragraph; null in a run of boxes alone, which has none to draw. */
         private InlineText lead;
@@ -116,7 +119,8 @@ final class InlineLayout {
     }
 
     /** A run laid out: its lines, where its floats went (x, y in CSS pixels, margin box), and the room both take. */
-    private record Flowed(CgTextLayout text, List<float[]> floats, float width, float height, @Nullable Columns columns) {
+    private record Flowed(CgTextLayout text, List<float[]> floats, CgLineShape shape, float width, float height,
+                          @Nullable Columns columns) {
     }
 
     /** Lines dealt out across columns: {@code each} to a column, {@code tall} the height of a column's worth. */
@@ -439,6 +443,18 @@ final class InlineLayout {
         run.leaf = taffy.newLeaf(new TaffyStyle());
         taffy.setMeasureFunc(run.leaf, new MeasureFunc() {
             @Override
+            public boolean flowsRoundFloats() {
+                return true;
+            }
+
+            @Override
+            public void floats(float[] bands) {
+                if (Arrays.equals(run.around, bands)) return;
+                run.around = bands;
+                run.container.node.repaint();
+            }
+
+            @Override
             public FloatSize measure(FloatSize known, TaffySize<AvailableSpace> available) {
                 float zoom = container.zoom;
                 float width = !Float.isNaN(known.width) ? known.width
@@ -521,11 +537,17 @@ final class InlineLayout {
             int lines = laid.lines().size(), each = (lines + geometry.count() - 1) / geometry.count();
             float tall = 0f;
             for (int i = 0; i < each && i < lines; i++) tall += laid.baked().lineHeight()[i];
-            return new Flowed(laid, List.of(), width, tall,
+            return new Flowed(laid, List.of(), new CgLineShape(List.of()), width, tall,
                     new Columns(geometry.count(), column, gap, Math.max(1, each), tall));
         }
         List<float[]> floats = new ArrayList<>();
         List<CgLineShape.Cut> cuts = new ArrayList<>();
+        float[] around = run.around;
+        for (int i = 0; i < around.length; i += 4) {
+            float zoom = run.container.zoom, top = around[i] / zoom, under = around[i + 1] / zoom;
+            if (around[i + 2] > 0f) cuts.add(new CgLineShape.Cut(top, under, around[i + 2] / zoom, false));
+            if (around[i + 3] > 0f) cuts.add(new CgLineShape.Cut(top, under, around[i + 3] / zoom, true));
+        }
         float bottom = 0f, across = 0f, floor = 0f;
         for (Part part : run.parts) {
             Box box = part.box();
@@ -562,9 +584,10 @@ final class InlineLayout {
             bottom = Math.max(bottom, y + h);
             across += w;
         }
-        CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, new CgLineShape(cuts));
+        CgLineShape shape = new CgLineShape(cuts);
+        CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, shape);
         float textWidth = laid == null ? 0f : laid.totalWidth();
-        return new Flowed(laid, floats, cuts.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
+        return new Flowed(laid, floats, shape, floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
                 : textWidth + (room > 0f ? 0f : across),
                 Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), bottom),
                 null);
@@ -886,7 +909,7 @@ final class InlineLayout {
         float zoom = run.container.zoom;
         Flowed flowed = flow(run, leaf.size().width / zoom);
         CgTextLayout laid = flowed.text();
-        CgLineShape shape = shapeOf(run, flowed, leaf.size().width / zoom);
+        CgLineShape shape = flowed.shape();
         // Where each part lies on each line it reaches: left, top, right, bottom in the leaf's CSS pixels
         List<TreeMap<Integer, float[]>> rects = new ArrayList<>();
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
@@ -985,15 +1008,6 @@ final class InlineLayout {
             placed.put(item, lines);
         }
         for (Box item : run.items) write(item, placed, 0f, 0f);
-    }
-
-    private static CgLineShape shapeOf(Run run, Flowed flowed, float width) {
-        List<CgLineShape.Cut> cuts = new ArrayList<>();
-        for (float[] at : flowed.floats()) {
-            boolean right = at[0] + at[2] >= width - 0.5f && at[0] > 0f;
-            cuts.add(new CgLineShape.Cut(at[1], at[1] + at[3], right ? width - at[0] : at[0] + at[2], right));
-        }
-        return new CgLineShape(cuts);
     }
 
     /** How wide the spaces at the end of {@code shaped} are: glyphs a browser leaves outside the line. */

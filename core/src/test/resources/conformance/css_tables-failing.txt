@@ -156,8 +156,6 @@ css/css-tables/table-cell-overflow-auto-scrolled.html
   every element is where Chrome puts it
 css/css-tables/table-cell-overflow-auto.html
   every element is where Chrome puts it
-css/css-tables/table-cell-overflow-explicit-height-002.html
-  every element is where Chrome puts it
 css/css-tables/table-cell-percent-height-row-groups-print.html
   every element is where Chrome puts it
 css/css-tables/table-cell-percent-height-rowspan-fragmented-print.html

@@ -32,7 +32,6 @@ css/css-animations/parsing/animation-duration-computed.html
   computes animation-duration: auto
   computes animation-duration: auto, auto
 css/css-animations/parsing/animation-name-computed.html
-  computes animation-name: NONE
   computes animation-name: "something"
   computes animation-name: "---\22---"
   computes animation-name: "multi word string"
@@ -45,7 +44,6 @@ css/css-animations/parsing/animation-range-end-computed.html
 css/css-animations/parsing/animation-range-shorthand.html
   computes animation-range: entry 10em exit 20em
   computes animation-range: 10em exit 20em
-  computes animation-range: 10% calc(70% + 10% * sign(100em - 1px))
 css/css-animations/parsing/animation-range-start-computed.html
   computes animation-range-start: COVER 0%
   computes animation-range-start: COVER 100%
@@ -72,19 +70,10 @@ css/css-borders/parsing/border-image-outset-computed.html
   computes border-image-outset: calc(10 + (sign(2cqw - 10px) * 5)) calc(20px + (sign(2cqw - 10px) * 5px)
 css/css-borders/parsing/border-image-width-computed.html
   computes border-image-width: calc(-0.5em + 10px)
-  computes border-image-width: calc(0.5em + 10px)
-css/css-borders/parsing/border-radius-computed.html
-  computes border-top-left-radius: calc(-0.5em + 10px)
-  computes border-bottom-right-radius: calc(0.5em + 10px) 40%
 css/css-borders/parsing/border-width-computed.html
   computes border-bottom-width: calc(-0.5em + 10px)
 css/css-borders/tentative/parsing/border-shape-computed.html
   computes border-shape: circle() border-box circle() padding-box
-  computes border-shape: circle() border-box polygon(10px 10px, 100px 10px, 10px 100px) border-box
-  computes border-shape: circle() padding-box polygon(10px 10px, 100px 10px, 10px 100px) padding-box
-  computes border-shape: circle() half-border-box
-  computes border-shape: circle() half-border-box circle() half-border-box
-  computes border-shape: circle() border-box circle() border-box
 css/css-box/parsing/margin-computed.html
   computes margin: 30%
 css/css-box/parsing/margin-trim-computed.html
@@ -113,7 +102,6 @@ css/css-color-hdr/computed.html
   computes dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(standard 10%, no-limit 30%) 20%, standard 80%)
   computes dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(standard 25%, no-limit 75%) 20%, dynamic-range-limit-mix(standard 25%, constrained 75%) 40%, dynamic-range-limit-mix(constrained 25%, no-limit 75%) 40%)
   computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 10%, dynamic-range-limit-mix(standard 25%, constrained 75%) 20%, dynamic-range-limit-mix(constrained 10%, no-limit 30%) 20%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(standard calc(50% * sign(10em - 1px)), constrained 50%)
 css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
   computes background-color: color-mix(in srgb, currentcolor, white)
 css/css-color/parsing/alpha-color-computed.html
@@ -126,7 +114,6 @@ css/css-color/parsing/color-computed-color-function.html
   computes color: color(srgb calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0 0 / 0.52)
 css/css-color/parsing/color-computed-color-mix-function.html
   computes color: color-mix(in oklch, white, blue)
-  computes color: color-mix(in oklch, teal calc(-10%), olive 0%)
   computes color: color-mix(white 10%, blue)
   computes color: color-mix(in oklab, white 10%, blue)
 css/css-color/parsing/color-computed-hwb.html
@@ -305,9 +292,7 @@ css/css-display/parsing/display-computed.html
 css/css-display/reading-flow/reading-order-computed.html
   computes reading-order: calc(34.1)
 css/css-easing/timing-functions-syntax-computed.html
-  computes animation-timing-function: steps(calc(-10), start)
   computes animation-timing-function: steps(calc(5 / 2), start)
-  computes animation-timing-function: steps(calc(2 + sign(100em - 1px)), end)
 css/css-env/indexed-env-fallback.tentative.html
   computes margin-left: calc(100px + env(safe-area-inset-top, 50px))
   computes margin-left: calc(100px + env(safe-area-inset-top 0, 50px))
@@ -344,10 +329,6 @@ css/css-fonts/parsing/font-computed.html
   computes font: 100 semi-expanded normal italic medium/normal monospace
   computes font: expanded 100 xx-large/1.2 monospace
   computes font: semi-expanded bold italic small-caps medium/normal monospace
-css/css-fonts/parsing/font-feature-settings-computed.html
-  computes font-feature-settings: "tnum", "hist"
-  computes font-feature-settings: "dlig", "smcp", "dlig" 0
-  computes font-feature-settings: "liga" calc(10 + (sign(2cqw - 10px) * 5)), "dlig" calc(20 + (sign(2cqw - 10px) * 5))
 css/css-fonts/parsing/font-language-override-computed.html
   computes font-language-override: "ENG "
   computes font-language-override: "en "
@@ -359,19 +340,11 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-  computes font-size-adjust: cap-height calc(-0.5)
 css/css-fonts/parsing/font-style-computed.html
   computes font-style: oblique calc(100deg)
   computes font-style: oblique calc(-100deg)
-css/css-fonts/parsing/font-variation-settings-computed.html
-  computes font-variation-settings: "wght" 100, "wdth" 200
-  computes font-variation-settings: "wght" 100, "wdth" 200, "wght" 300, "wdth" 400
 css/css-fonts/parsing/font-weight-computed.html
-  computes font-weight: calc(0)
-  computes font-weight: calc(-100)
   computes font-weight: calc(600 + 700)
-css/css-fonts/parsing/font-width-computed.html
-  computes font-stretch: calc(-100%)
 css/css-fonts/parsing/palette-mix-computed.html
   computes font-palette: palette-mix(in xyz, light 10%, dark)
   computes font-palette: palette-mix(in srgb, dark 50%, light 50%)
@@ -402,23 +375,10 @@ css/css-gaps/parsing/gap-decorations-color-computed.html
   computes rule-color: color-mix(in srgb, lime 25%, yellow 75%)
   computes rule-color: repeat(auto, rgb(from lime r g b))
   computes rule-color: rgb(from yellow calc(255 - r) calc(255 - g) calc(255 - b))
-css/css-gaps/parsing/gap-decorations-rule-shorthand-computed.html
-  computes column-rule: dotted
-  computes row-rule: dotted
-  computes rule: dotted
 css/css-gaps/parsing/gap-decorations-width-computed.html
-  computes column-rule-width: calc(10px + 0.5em)
   computes column-rule-width: calc(10px - 0.5em)
-  computes column-rule-width: repeat(5, 10px, calc(10px + 0.5em))
-  computes column-rule-width: repeat(auto, min(5px, 10px)), repeat(5, 10px), calc(10px + 0.5em)
-  computes row-rule-width: calc(10px + 0.5em)
   computes row-rule-width: calc(10px - 0.5em)
-  computes row-rule-width: repeat(5, 10px, calc(10px + 0.5em))
-  computes row-rule-width: repeat(auto, min(5px, 10px)), repeat(5, 10px), calc(10px + 0.5em)
-  computes rule-width: calc(10px + 0.5em)
   computes rule-width: calc(10px - 0.5em)
-  computes rule-width: repeat(5, 10px, calc(10px + 0.5em))
-  computes rule-width: repeat(auto, min(5px, 10px)), repeat(5, 10px), calc(10px + 0.5em)
 css/css-grid/grid-lanes/grid-lanes-grid-template-columns-computed-withcontent.html
   computes grid-template-columns: calc(-0.5em + 10px)
 css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lanes-column-subgrid-computed.html
@@ -439,7 +399,6 @@ css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lan
   computes grid-template-columns: subgrid [a] repeat(auto-fill, [b]) [c]
 css/css-grid/parsing/grid-area-computed.html
   computes grid-row-start: calc(1.1) -a-
-  computes grid-row-start: span calc(-1)
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
@@ -600,8 +559,6 @@ css/css-inline/initial-letter/initial-letter-computed.html
   computes initial-letter: raise 1.23
 css/css-inline/parsing/alignment-baseline-computed.html
   computes alignment-baseline: hanging
-css/css-inline/parsing/baseline-shift-computed.html
-  computes baseline-shift: calc(10px - 0.5em)
 css/css-logical/parsing/block-size-computed.html
   computes block-size: auto
   computes block-size: 20%
@@ -644,14 +601,6 @@ css/css-logical/parsing/padding-block-inline-computed.html
   computes padding-inline-end: calc(10px - 0.5em)
 css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
-  computes clip-path: xywh(0 1% 2px 0.5em)
-  computes clip-path: xywh(0px 1% 2px 0.5em round 0)
-  computes clip-path: xywh(0px 1% 2px 3% round 0 1px)
-  computes clip-path: xywh(0px 1% 2px 3% round 0px 1px 2em)
-  computes clip-path: xywh(0px 1% 2px 3% round 0px 1px 2% 3px)
-  computes clip-path: xywh(calc(0px) calc(1px + 1%) calc(2px + 2%) calc(3px + 3%))
-  computes clip-path: rect(0 1% 2px 0.5em)
-  computes clip-path: rect(calc(0px) calc(1px + 1%) calc(2px + 2%) calc(3px + 3%))
 css/css-masking/parsing/mask-computed.html
   computes mask: linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)
   computes mask: conic-gradient(black 1turn, white
@@ -662,12 +611,7 @@ css/css-masking/parsing/mask-image-computed.html
 css/css-masking/parsing/mask-size-computed.html
   computes mask-size: calc(10px + 0.5em) calc(10px - 0.5em)
   computes mask-size: calc(10px - 0.5em) calc(10px + 0.5em)
-css/css-multicol/parsing/column-rule-computed.html
-  computes column-rule: dotted
-  computes column-rule: medium hidden currentcolor
-  computes column-rule: medium solid currentcolor
 css/css-multicol/parsing/column-rule-width-computed.html
-  computes column-rule-width: calc(10px + 0.5em)
   computes column-rule-width: calc(10px - 0.5em)
 css/css-multicol/parsing/column-width-computed.html
   computes column-width: calc(10px - 0.5em)
@@ -697,52 +641,16 @@ css/css-scroll-snap/parsing/scroll-padding-computed.html
   computes scroll-padding-left: calc(10px - 0.5em)
   computes scroll-padding: calc(10px - 0.5em)
 css/css-shapes/parsing/shape-image-threshold-computed.html
-  computes shape-image-threshold: -7
-  computes shape-image-threshold: 12.5
-  computes shape-image-threshold: -100%
   computes shape-image-threshold: 50%
-  computes shape-image-threshold: 300%
-css/css-shapes/parsing/shape-margin-computed.html
-  computes shape-margin: calc(10px + 0.5em)
-  computes shape-margin: calc(10px - 0.5em)
 css/css-shapes/parsing/shape-outside-computed.html
-  computes shape-outside: rect(0px 3em 2% 1px)
   computes shape-outside: rect(0px calc(100% - 20px) 2% 3em)
-  computes shape-outside: rect(10px 20px 30px 25px round 20% / 0px 1px 2% 3em)
   computes shape-outside: circle(at calc(75% + 0px) calc(75% + 0px))
-  computes shape-outside: circle(calc(10px + 0.5em) at -50% 50%) border-box
   computes shape-outside: circle(calc(10px - 0.5em) at 50% -50%) border-box
-  computes shape-outside: circle(at top 0% right calc(10% * sign(1em - 1px)))
   computes shape-outside: ellipse(calc(10px + 0.5em) calc(10px - 0.5em) at -50% 50%) padding-box
   computes shape-outside: ellipse(calc(10px - 0.5em) calc(10px + 0.5em) at 50% -50%) border-box
-  computes shape-outside: polygon(calc(10px - 0.5em) 20%, 30% 40%, 50% calc(10px - 0.5em))
-  computes shape-outside: path('M 10 10 h 80 v 80 h -80 Z')
-  computes shape-outside: path('M10,10h80v80h-80z')
-  computes shape-outside: path(evenodd, 'M10,10h80v80h-80zM25,25h50v50h-50z')
-  computes shape-outside: path(nonzero, 'M10,10h80v80h-80z')
-css/css-shapes/shape-functions/inset-function-computed.html
-  computes shape-outside: inset(0px round 0px 1px 2% 3em)
-  computes shape-outside: inset(10px round 20% / 0px 1px 2% 3em)
-css/css-shapes/shape-functions/polygon-function-computed.html
-  computes shape-outside: polygon(nonzero, 1px 2px, 3em 4em)
-  computes shape-outside: polygon(evenodd, 1px 2px, 3em 4em, 6pt 6%)
-css/css-shapes/shape-functions/polygon-function-round-computed.html
-  computes shape-outside: polygon(evenodd round 6pt, 1px 2px, 3em 4em, 6pt 6%)
-  computes shape-outside: polygon(round calc(1em + 2px), 1px 2px, 3px 4px)
-css/css-shapes/shape-functions/rect-function-computed.html
-  computes clip-path: rect(10px auto 20px 30px)
-  computes clip-path: rect(10px 12% 20px 30px round 100%)
-  computes clip-path: rect(10px 12% 20px 30px round 0 1px)
-  computes clip-path: rect(10px 12% 20px 30px round 0px 1px 2%)
-  computes clip-path: rect(10px 12% 20px 30px round 0px 1px 2% 3em)
-  computes clip-path: rect(10px 12% 20px 30px round 20% / 0px 1px 2% 3em)
 css/css-shapes/shape-functions/xywh-function-computed.html
-  computes shape-outside: xywh(0px 1px 2% 3em)
   computes shape-outside: xywh(0px calc(100% - 20px) 2% 3em)
-  computes shape-outside: xywh(10px 20px 30px 25px round 0px 1px 2% 3em)
-  computes shape-outside: xywh(10px 20px 30px 25px round 20% / 0px 1px 2% 3em)
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
-  computes shape-outside: linear-gradient(45deg, red calc(25% + 10px), blue 80%)
   computes shape-outside: linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)
   computes shape-outside: radial-gradient(circle at calc(10px + 5%), red, blue)
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
@@ -787,7 +695,6 @@ css/css-text-decor/text-shadow/parsing/text-shadow-computed.html
 css/css-text/parsing/hyphenate-limit-chars-computed.html
   computes hyphenate-limit-chars: 5 2 calc(3.1)
 css/css-text/parsing/letter-spacing-computed.html
-  computes letter-spacing: calc(10px - 0.5em)
   computes letter-spacing: calc(10px - (5% + 10%)
 css/css-text/parsing/tab-size-computed.html
   computes tab-size: calc(10px - 0.5em)
@@ -804,13 +711,7 @@ css/css-text/parsing/white-space-shorthand.html
   computes white-space: collapse nowrap
   computes white-space: nowrap collapse
 css/css-text/parsing/word-spacing-computed.html
-  computes word-spacing: calc(10px - 0.5em)
   computes word-spacing: calc(10px - (5% + 10%)
-css/css-transforms/parsing/perspective-computed.html
-  computes perspective: calc(-10px)
-  computes perspective: calc(-10em)
-css/css-transforms/parsing/perspective-origin-computed.html
-  computes perspective-origin: right calc(10px - 0.5em) top calc(10px - 0.5em)
 css/css-transforms/parsing/scale-parsing-computed.html
   computes scale: 2 calc(300% * sign(1em - 1px)
 css/css-transforms/parsing/transform-computed.html
@@ -839,12 +740,8 @@ css/css-transitions/parsing/transition-timing-function-computed.html
 css/css-ui/accent-color-computed.html
   computes accent-color: inherit
   computes accent-color: currentcolor
-css/css-ui/parsing/outline-offset-computed.html
-  computes outline-offset: calc(10px + 0.5em)
-  computes outline-offset: calc(10px - 0.5em)
 css/css-ui/parsing/outline-width-computed.html
   computes outline-width: 2.5px
-  computes outline-width: calc(10px + 0.5em)
   computes outline-width: calc(10px - 0.5em)
 css/css-values/calc-infinity-nan-computed.html
   computes width: calc(NaN * 1%)
@@ -858,11 +755,6 @@ css/css-values/calc-infinity-nan-computed.html
   computes width: calc(min(50%, NaN * 1px) + 10px)
   computes width: calc(infinity * 1px - infinity * 1%)
   computes width: calc(infinity * 1px - max(infinity * 1%, 0%))
-css/css-values/clamp-color-computed.html
-  computes color: rgb(from red clamp(3, r, none) g b)
-  computes color: rgb(from red clamp(r, 30, none) g b)
-  computes color: rgb(from red clamp(none, r, 300) g b)
-  computes color: rgb(from red clamp(none, r, r + 30) g b)
 css/css-values/clamp-length-computed.html
   computes letter-spacing: clamp(1000px, 1em / 1rem * 1px, none)
   computes letter-spacing: clamp(1600px / 1em * 1px, 1em / 1rem * 1px, none)
@@ -876,9 +768,6 @@ css/css-view-transitions/parsing/view-transition-class-computed.html
   computes view-transition-class: revert-layer
 css/css-view-transitions/parsing/view-transition-name-computed.html
   computes view-transition-name: revert-layer
-css/css-viewport/zoom/parsing/zoom-computed-with-sign-expression.html
-  computes zoom: calc(100% + (sign(1em - 30px) * 50%))
-  computes zoom: calc(100% + (sign(2cqw - 1em) * 50%))
 css/css-viewport/zoom/svg-computed-style.html
   computes border-spacing: inherit
   computes border-spacing: inherit  #2
@@ -928,35 +817,5 @@ css/fill-stroke/webkit-text-stroke-computed.html
   computes -webkit-text-stroke: 3px
   computes -webkit-text-stroke: 1px red
 css/filter-effects/parsing/filter-computed.html
-  computes filter: brightness(calc(-10))
-  computes filter: brightness(calc(-10%))
-  computes filter: contrast(calc(-10))
-  computes filter: contrast(calc(-10%))
   computes filter: drop-shadow(1px 2px)
-  computes filter: grayscale(calc(-10))
-  computes filter: grayscale(calc(-10%))
-  computes filter: invert(calc(-10))
-  computes filter: invert(calc(-10%))
-  computes filter: opacity(calc(-10))
-  computes filter: opacity(calc(-10%))
-  computes filter: saturate(calc(-10))
-  computes filter: saturate(calc(-10%))
-  computes filter: sepia(calc(-10))
-  computes filter: sepia(calc(-10%))
   computes filter: blur(10px) url("https://www.example.com/picture.svg#f") contrast(20) brightness(30)
-css/motion/parsing/offset-distance-computed.html
-  computes offset-distance: calc(10px - 0.5em)
-  computes offset-distance: calc(10px + 0.5em)
-css/motion/parsing/offset-path-computed.html
-  computes offset-path: path("m 10 170 h 90 v 30 m 0 0 s 1 2 3 4 z c 9 8 7 6 5 4")
-  computes offset-path: xywh(0 1% 2px 3em)
-  computes offset-path: xywh(0px 1% 2px 3em round 0)
-  computes offset-path: xywh(0px 1% 2px 3em round 0 1px)
-  computes offset-path: xywh(0px 1% 2px 3% round 0px 1px 2em)
-  computes offset-path: xywh(0px 1% 2px 3% round 0px 1px 2% 3px)
-  computes offset-path: rect(auto auto auto auto)
-  computes offset-path: rect(0 1% 2px 3em)
-  computes offset-path: rect(0px 1% auto 3em round 0)
-  computes offset-path: rect(0px 1% auto 3% round 0 1px)
-  computes offset-path: rect(0px 1% auto 3% round 0px 1px 2em)
-  computes offset-path: rect(0px 1% auto 3% round 0px 1px 2% 3px)
