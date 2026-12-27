@@ -227,6 +227,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private FontStyle shapedFontStyle;
     private TextAlign shapedAlign;
     private float shapedLineHeight;
+    private float shapedPixels;
     private float shapedLetterSpacing, shapedWordSpacing;
     private CgWordBreak shapedWordBreak;
     private OverflowWrap shapedOverflowWrap;
@@ -481,7 +482,14 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private float halfLeading(CgFontMetrics metrics) {
-        return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
+        return metrics.halfLeading(lineBox(metrics), wholePixels());
+    }
+
+    /** Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: the web's set. 0 elsewhere. */
+    private float wholePixels() {
+        if (!computedStyle().webDefaults()) return 0f;
+        Box box = box();
+        return box == null ? 1f : box.zoom();
     }
 
     /** What {@code text-box-trim} cuts from above the first line: down to the edge {@code text-box-edge} names. */
@@ -867,6 +875,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || !fontStyle.equals(shapedFontStyle)
                 || alignment() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
+                || wholePixels() != shapedPixels
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_BREAK) != shapedWordBreak
@@ -893,6 +902,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedFontStyle = fontStyle;
             shapedAlign = alignment();
             shapedLineHeight = lineHeightPx();
+            shapedPixels = wholePixels();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
             shapedWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
             shapedWordBreak = computedStyle().get(StylePropertyRegistry.WORD_BREAK);
@@ -962,6 +972,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 })
                 .flow(flow())
                 .orientation(orientation())
+                .wholePixelLines(wholePixels())
                 .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
