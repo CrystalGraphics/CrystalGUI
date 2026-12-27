@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual.compat;
 
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
+import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -445,7 +446,9 @@ public final class WebCompat {
             "start end", true, v -> v.equals("none") || v.equals("all") || some("start", "end").test(v));
     public static final StyleProperty<String> INITIAL_LETTER = prop("initial-letter", "normal", false, v -> {
         if (v.equals("normal")) return true;
-        List<String> t = CssParsingUtil.splitTopLevelSpaces(v);
+        List<String> t = new ArrayList<>(CssParsingUtil.splitTopLevelSpaces(v));
+        // The keyword may come first
+        if (t.size() == 2 && (t.get(0).equals("drop") || t.get(0).equals("raise"))) Collections.reverse(t);
         if (t.isEmpty() || t.size() > 2 || !number(t.get(0)) || Float.parseFloat(t.get(0)) < 1f) return false;
         return t.size() == 1 || integer(t.get(1), 1) || t.get(1).equals("drop") || t.get(1).equals("raise");
     });
