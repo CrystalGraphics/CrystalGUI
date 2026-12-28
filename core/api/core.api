@@ -20104,12 +20104,14 @@ com/crystalgui/text/lang/ProjectSources
 com/crystalgui/text/lang/ProjectSourcesRegistry
   access public,final
   extends java/lang/Object
-  method public,static contribute (Lcom/crystalgui/text/lang/ProjectSources;)V
+  method public,static allDeclaredTypes ()Ljava/util/List;
+  method public,static contribute (Ljava/lang/String;Lcom/crystalgui/text/lang/ProjectSources;)V
   method public,static hasProvider ()Z
-  method public,static remove (Lcom/crystalgui/text/lang/ProjectSources;)Z
+  method public,static of (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/ProjectSources;
+  method public,static of (Ljava/lang/String;)Lcom/crystalgui/text/lang/ProjectSources;
+  method public,static remove (Lcom/crystalgui/text/lang/ProjectSources;)V
   method public,static resetForTesting ()V
   method public,static size ()I
-  method public,static view ()Lcom/crystalgui/text/lang/ProjectSources;
 com/crystalgui/text/lang/Resolver
   access public,abstract,interface
   extends java/lang/Object
@@ -28162,7 +28164,7 @@ com/crystalgui/workbench/Workbench
   method public panels ()Lcom/crystalgui/workbench/dock/panel/DockPanelRegistry;
   method public previews ()Lcom/crystalgui/workbench/preview/FilePreviews;
   method public projectListing ()Lcom/crystalgui/workbench/explorer/WorkspaceTreeSource;
-  method public projectSources ()Lcom/crystalgui/text/lang/ProjectSources;
+  method public projectSources (Ljava/lang/String;)Lcom/crystalgui/text/lang/ProjectSources;
   method public projects ()Lcom/crystalgui/fs/client/WorkspaceProjects;
   method public quickOpen ()Lcom/crystalgui/workbench/chrome/palette/QuickPick;
   method public recentFiles ()Lcom/crystalgui/document/RecentFiles;
@@ -29377,7 +29379,7 @@ com/crystalgui/workbench/editor/ProjectLinks
 com/crystalgui/workbench/editor/SheetVariables
   access public,final
   extends java/lang/Object
-  method public <init> (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/workbench/search/ProjectIndex;)V
+  method public <init> (Lcom/crystalgui/workbench/Workbench;Ljava/util/function/Function;)V
   method public dispose ()V
   method public fileChanged (Lcom/crystalgui/fs/CgPath;)V
   method public follow (Lcom/crystalgui/widget/texteditor/TextEditor;Lcom/crystalgui/fs/Resource;)V
@@ -29537,6 +29539,8 @@ com/crystalgui/workbench/explorer/ProjectSourcesIndex
   method public <init> (Lcom/crystalgui/workbench/Workbench;)V
   method public announceProjectSourcesMoved ()V
   method public attachLateServices ()V
+  method public dispose ()V
+  method public indexOf (Ljava/lang/String;)Lcom/crystalgui/workbench/search/ProjectIndex;
   method public onProjectIndexFilled ()V
   method public refreshProjectIndexInputs ()V
 com/crystalgui/workbench/explorer/TrashPicker

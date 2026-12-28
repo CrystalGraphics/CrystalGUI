@@ -1,5 +1,6 @@
 package com.crystalgui.language.engine.bridge;
 
+import com.crystalgui.text.lang.ProjectSources;
 import java.util.List;
 
 /**
@@ -50,6 +51,17 @@ public interface SourceAnalyzer {
      *
      * @return this, so a host can install it where it obtains the analyser
      */
+    /**
+     * This analyzer, resolving a project's own types from {@code project}. Without it none resolve.
+     *
+     * <pre>{@code
+     * engine.analyzer().inProject(ProjectSourcesRegistry.of(resource))
+     * }</pre>
+     */
+    default SourceAnalyzer inProject(ProjectSources project) {
+        return this;
+    }
+
     default SourceAnalyzer resolveAgainst(TypeBytes types) {
         return this;
     }

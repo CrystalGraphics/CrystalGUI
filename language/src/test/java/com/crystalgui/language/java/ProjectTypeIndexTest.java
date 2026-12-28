@@ -79,9 +79,9 @@ public class ProjectTypeIndexTest {
      */
     @Test
     public void aProjectTypeIsOfferedAlongsideTheClasspath() {
-        ProjectSourcesRegistry.contribute(new Declaring(FORMATTER));
+        ProjectSourcesRegistry.contribute("proj", new Declaring(FORMATTER));
 
-        List<String> names = namesIn(index().matching("Formatter"));
+        List<String> names = namesIn(index().matching("Formatter", ProjectSourcesRegistry.of("proj")));
         assertTrue("the workspace's own type was not offered: " + names, names.contains(FORMATTER));
         assertTrue("the classpath's went missing, so this replaced rather than added: " + names,
                 names.contains("java.util.Formatter"));
@@ -96,9 +96,9 @@ public class ProjectTypeIndexTest {
      */
     @Test
     public void aProjectTypeOutranksAClasspathTypeOfEqualQuality() {
-        ProjectSourcesRegistry.contribute(new Declaring(FORMATTER));
+        ProjectSourcesRegistry.contribute("proj", new Declaring(FORMATTER));
 
-        List<String> names = namesIn(index().matching("Formatter"));
+        List<String> names = namesIn(index().matching("Formatter", ProjectSourcesRegistry.of("proj")));
         // PRESENCE FIRST. `indexOf` answers -1 for a name that is not there, and -1 sorts before every
         // real position -- so an ordering assertion alone passes most convincingly when the row is
         // MISSING, which is the exact bug it was written for.
@@ -122,9 +122,9 @@ public class ProjectTypeIndexTest {
     public void aScatteredProjectMatchDoesNotBeatAPrefixedClasspathMatch() {
         // Contains "Formatter" and does not START with it, so it lands in the scattered tier while
         // java.util.Formatter lands in the prefixed one.
-        ProjectSourcesRegistry.contribute(new Declaring("com.example.util.MyFormatterHelper"));
+        ProjectSourcesRegistry.contribute("proj", new Declaring("com.example.util.MyFormatterHelper"));
 
-        List<String> names = namesIn(index().matching("Formatter"));
+        List<String> names = namesIn(index().matching("Formatter", ProjectSourcesRegistry.of("proj")));
         int project = names.indexOf("com.example.util.MyFormatterHelper");
         int exact = names.indexOf("java.util.Formatter");
         assertTrue("the scattered workspace match was not offered, so this asserts nothing: " + names,
@@ -142,7 +142,7 @@ public class ProjectTypeIndexTest {
      */
     @Test
     public void anEmptyRegistryLeavesTheClasspathIndexAlone() {
-        List<String> names = namesIn(index().matching("Formatter"));
+        List<String> names = namesIn(index().matching("Formatter", ProjectSourcesRegistry.of("proj")));
         assertTrue("the classpath index stopped answering: " + names,
                 names.contains("java.util.Formatter"));
         for (String name : names) {
@@ -166,9 +166,9 @@ public class ProjectTypeIndexTest {
      */
     @Test
     public void anImportLineOffersAProjectPackage() {
-        ProjectSourcesRegistry.contribute(new Declaring(FORMATTER));
+        ProjectSourcesRegistry.contribute("proj", new Declaring(FORMATTER));
 
-        TypeIndex.Children children = index().childrenOf("com", "");
+        TypeIndex.Children children = index().childrenOf("com", "", ProjectSourcesRegistry.of("proj"));
 
         assertTrue("the workspace's own package was not offered: " + children.packages(),
                 children.packages().contains("example"));
@@ -179,9 +179,9 @@ public class ProjectTypeIndexTest {
     /** <b>...and the type itself, once the package is complete.</b> */
     @Test
     public void anImportLineOffersAProjectTypeInItsOwnPackage() {
-        ProjectSourcesRegistry.contribute(new Declaring(FORMATTER));
+        ProjectSourcesRegistry.contribute("proj", new Declaring(FORMATTER));
 
-        TypeIndex.Children children = index().childrenOf("com.example.util", "");
+        TypeIndex.Children children = index().childrenOf("com.example.util", "", ProjectSourcesRegistry.of("proj"));
 
         List<String> names = children.types().stream().map(TypeIndex.Entry::simpleName).toList();
         assertTrue("the workspace's own type was not offered: " + names, names.contains("Formatter"));
@@ -196,9 +196,9 @@ public class ProjectTypeIndexTest {
      */
     @Test
     public void everythingUnderAPrefixIncludesTheWorkspace() {
-        ProjectSourcesRegistry.contribute(new Declaring(FORMATTER));
+        ProjectSourcesRegistry.contribute("proj", new Declaring(FORMATTER));
 
-        List<String> names = namesIn(index().allUnder("com."));
+        List<String> names = namesIn(index().allUnder("com.", ProjectSourcesRegistry.of("proj")));
 
         assertTrue("the workspace's own type was not under its own prefix: " + names.size(),
                 names.contains(FORMATTER));
@@ -212,9 +212,9 @@ public class ProjectTypeIndexTest {
      */
     @Test
     public void didYouMeanSuggestsAProjectTypeFirst() {
-        ProjectSourcesRegistry.contribute(new Declaring(FORMATTER));
+        ProjectSourcesRegistry.contribute("proj", new Declaring(FORMATTER));
 
-        List<String> similar = index().similar("Formater");
+        List<String> similar = index().similar("Formater", ProjectSourcesRegistry.of("proj"));
 
         assertTrue("the workspace's own type was not suggested: " + similar, similar.contains(FORMATTER));
         assertEquals("a jar's type outranked the author's own", FORMATTER, similar.get(0));

@@ -1,5 +1,6 @@
 package com.crystalgui.language.js.host;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.Analysis;
 import com.crystalgui.language.engine.bridge.LiveScopeSnapshot;
 import com.crystalgui.language.java.classpath.TypeIndex;
@@ -88,6 +89,7 @@ public final class JsCompletionProvider implements CompletionProvider {
      */
     private final Supplier<List<String>> globals;
     @Nullable private final TypeIndex types;
+    private final ProjectSources project;
 
     /** What a script may reach — so a refused type is never offered inside {@code Java.type("…")}. */
     private final Supplier<ScriptPolicy> policy;
@@ -114,13 +116,14 @@ public final class JsCompletionProvider implements CompletionProvider {
                          Supplier<LiveScopeSnapshot> liveScope, Supplier<List<String>> keywords,
                          Supplier<List<String>> globals,
                          @Nullable TypeIndex types, Supplier<ScriptPolicy> policy,
-                         @Nullable Function<String, Analysis> reanalyse) {
+                         @Nullable Function<String, Analysis> reanalyse, ProjectSources project) {
         this.buffer = buffer;
         this.analysis = analysis;
         this.liveScope = liveScope;
         this.keywords = keywords;
         this.globals = globals == null ? List::of : globals;
         this.types = types;
+        this.project = project;
         this.policy = policy == null ? ScriptPolicy::allowAll : policy;
         this.reanalyse = reanalyse;
     }
@@ -348,7 +351,7 @@ public final class JsCompletionProvider implements CompletionProvider {
         // same index. @see TypeIndex#childrenOf
         List<CompletionItem> items = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
-        TypeIndex.Filtered filtered = types.filtered(current::allowsClass);
+        TypeIndex.Filtered filtered = types.filtered(current::allowsClass, project);
         TypeIndex.Children children = filtered.childrenOf(chain, partial);
         for (TypeIndex.Entry entry : children.types()) {
             String simple = entry.simpleName();
@@ -529,7 +532,7 @@ public final class JsCompletionProvider implements CompletionProvider {
         // THE FILTERED VIEW, so a refused type is absent from the list rather than offered and then
         // refused when the script runs. The index itself stays shared and unfiltered -- the policy belongs
         // to the asker, not to the classpath.
-        TypeIndex.Match matched = types.filtered(policy.get()::allowsClass).matching(simple);
+        TypeIndex.Match matched = types.filtered(policy.get()::allowsClass, project).matching(simple);
         List<String> names = new ArrayList<>(matched.entries().size());
         for (TypeIndex.Entry entry : matched.entries()) names.add(entry.qualifiedName());
         // ANY index-backed list is a SAMPLE -- the cap is on the answer, not on the question -- so the

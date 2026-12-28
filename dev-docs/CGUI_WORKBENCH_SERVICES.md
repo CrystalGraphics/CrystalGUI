@@ -565,6 +565,16 @@ version held and the server answers "unchanged" without the bytes. Contents over
 Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a
 creation of the same bytes are one rename.
 
+### What a project declares
+
+```java
+ProjectSourcesRegistry.contribute("notes", index);                  // the workbench, one index per project
+engine.analyzer().inProject(ProjectSourcesRegistry.of(resource));   // whoever analyses a file
+```
+
+A name resolves only within its own project. `SourceAnalyzer` and `ScriptCompiler` without `inProject`, and
+`compileScript` without sources, see no project types.
+
 ### The document is the identity; the resource is a property of it
 
 `Document.resource()` is what it is called now; `onDidChangeResource` is the one event a store subscribes to, so a

@@ -1,5 +1,7 @@
 package com.crystalgui.text.lang;
 
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.async.Contributions;
@@ -10,69 +12,85 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Where {@link ProjectSources} providers register, and the one place an engine asks.
+ * Where {@link ProjectSources} providers register, each for one project, and where an engine asks.
  *
- * <p>Shaped like {@link TypeSearchRegistry}, and for the same reasons: a list rather than a slot, so a
- * second contributor cannot silently replace the first; and absent is a supported state rather than an
- * error, because a host with no workspace open has no project sources and must behave as it always did.</p>
+ * <pre>{@code
+ * ProjectSourcesRegistry.contribute("notes", index);                   // whoever holds the project's files
+ * ProjectSources sources = ProjectSourcesRegistry.of(resource);        // whoever analyses one of them
+ * sources.sourceOf("quests.Board");                                    // answered by "notes" alone
+ * }</pre>
  *
- * <h3>First answer wins, deliberately</h3>
+ * <p>A name resolves only within its project. A file in no project sees {@link ProjectSources#NONE}.</p>
  *
- * <p>Two workspaces can declare the same qualified name, exactly as two jars on a classpath can. A
- * classpath resolves that by order and so does this — the alternative is to refuse an ambiguous name,
- * which would make one project's file stop resolving because an unrelated one was opened.</p>
+ * <p>Two providers may answer for one project, as two windows on it do; the first answer wins.</p>
  */
 public final class ProjectSourcesRegistry {
 
-    private static final Contributions<ProjectSources> PROVIDERS =
-            Contributions.of("project-sources", provider -> provider, Contributions.Conflict.REJECT);
+    private record Provided(String project, ProjectSources sources) {
+    }
+
+    private static final Contributions<Provided> PROVIDERS =
+            Contributions.of("project-sources", provided -> provided, Contributions.Conflict.REJECT);
 
     private ProjectSourcesRegistry() {
     }
 
-    /** Adds a provider. Idempotent by identity — a workbench may re-register on reload. */
-    public static void contribute(ProjectSources provider) {
-        if (provider == null) return;
-        PROVIDERS.add(Owner.PROCESS, provider);
+    /** Adds a provider of one project's sources. Idempotent. */
+    public static void contribute(String project, ProjectSources provider) {
+        if (project == null || provider == null) return;
+        PROVIDERS.add(Owner.PROCESS, new Provided(project, provider));
     }
 
-    public static boolean remove(ProjectSources provider) {
-        return PROVIDERS.remove(provider);
+    public static void remove(ProjectSources provider) {
+        for (Provided provided : PROVIDERS.all()) {
+            if (provided.sources() == provider) PROVIDERS.remove(provided);
+        }
     }
 
     public static boolean hasProvider() {
         return !PROVIDERS.all().isEmpty();
     }
 
-    /**
-     * How many providers are registered.
-     *
-     * <p>{@link #hasProvider()} answers what production asks; this answers what a leak assertion asks,
-     * and they are different questions. A registry nothing is ever withdrawn from stays non-empty, so a
-     * boolean cannot separate one live workbench from four dead ones.</p>
-     */
+    /** How many providers are registered, which is what a leak assertion asks. */
     public static int size() {
         return PROVIDERS.all().size();
     }
 
-    /**
-     * A view over every registered provider, safe to hand across the engine bridge.
-     *
-     * <p>A live view rather than a snapshot: it is built once and held by an analysis that may outlive
-     * several edits, and a provider registered after that point must still be visible. Also the reason
-     * this returns a {@link ProjectSources} rather than the list — the band-side caller may not name a
-     * {@code List} of one of our types any more safely than it may name a {@code CgPath}.</p>
-     */
-    public static ProjectSources view() {
-        return VIEW;
+    /** The sources of the project {@code resource} is a file of. */
+    public static ProjectSources of(@Nullable Resource resource) {
+        CgPath path = resource == null || !resource.isProject() ? null : resource.asPath();
+        return path == null ? ProjectSources.NONE : of(path.project());
     }
 
-    private static final ProjectSources VIEW = new ProjectSources() {
+    /**
+     * A live view of one project's providers, safe to hold across edits and to hand across the engine
+     * bridge: a provider registered later is seen.
+     */
+    public static ProjectSources of(@Nullable String project) {
+        return project == null || project.isEmpty() ? ProjectSources.NONE : new View(project);
+    }
+
+    /** Every type every project declares, for a search that lists rather than resolves. */
+    public static List<String> allDeclaredTypes() {
+        Set<String> merged = new LinkedHashSet<>();
+        for (Provided provided : PROVIDERS.all()) merged.addAll(of(provided.project()).declaredTypes());
+        return new ArrayList<>(merged);
+    }
+
+    private static List<ProjectSources> providers(String project) {
+        List<ProjectSources> found = new ArrayList<>(1);
+        for (Provided provided : PROVIDERS.all()) {
+            if (provided.project().equals(project)) found.add(provided.sources());
+        }
+        return found;
+    }
+
+    private record View(String project) implements ProjectSources {
         @Override
         @Nullable
         public String sourceOf(String qualifiedName) {
             if (qualifiedName == null || qualifiedName.isEmpty()) return null;
-            for (ProjectSources provider : PROVIDERS.all()) {
+            for (ProjectSources provider : providers(project)) {
                 try {
                     String source = provider.sourceOf(qualifiedName);
                     if (source != null) return source;
@@ -91,7 +109,7 @@ public final class ProjectSourcesRegistry {
             if (qualifiedName == null || qualifiedName.isEmpty()) return null;
             // FIRST ANSWER WINS, exactly as sourceOf does -- the two must agree about which project owns
             // a name, or a hover would quote one file and Ctrl+B would open another.
-            for (ProjectSources provider : PROVIDERS.all()) {
+            for (ProjectSources provider : providers(project)) {
                 try {
                     String path = provider.pathOf(qualifiedName);
                     if (path != null) return path;
@@ -106,7 +124,7 @@ public final class ProjectSourcesRegistry {
         @Nullable
         public String awaitSourceOf(String qualifiedName) {
             if (qualifiedName == null || qualifiedName.isEmpty()) return null;
-            for (ProjectSources provider : PROVIDERS.all()) {
+            for (ProjectSources provider : providers(project)) {
                 try {
                     String source = provider.awaitSourceOf(qualifiedName);
                     if (source != null) return source;
@@ -121,7 +139,7 @@ public final class ProjectSourcesRegistry {
         @Nullable
         public String nameOf(String workspacePath) {
             if (workspacePath == null || workspacePath.isEmpty()) return null;
-            for (ProjectSources provider : PROVIDERS.all()) {
+            for (ProjectSources provider : providers(project)) {
                 try {
                     String name = provider.nameOf(workspacePath);
                     if (name != null) return name;
@@ -135,7 +153,7 @@ public final class ProjectSourcesRegistry {
         @Override
         public boolean declaresPackage(String packageName) {
             if (packageName == null) return false;
-            for (ProjectSources provider : PROVIDERS.all()) {
+            for (ProjectSources provider : providers(project)) {
                 try {
                     if (provider.declaresPackage(packageName)) return true;
                 } catch (RuntimeException failed) {
@@ -150,7 +168,7 @@ public final class ProjectSourcesRegistry {
             // MERGED and deduplicated, unlike sourceOf: "what exists" wants everything, and two projects
             // declaring different types is not the ambiguity one NAME resolving twice is.
             Set<String> merged = new LinkedHashSet<>();
-            for (ProjectSources provider : PROVIDERS.all()) {
+            for (ProjectSources provider : providers(project)) {
                 try {
                     merged.addAll(provider.declaredTypes());
                 } catch (RuntimeException failed) {
@@ -159,7 +177,7 @@ public final class ProjectSourcesRegistry {
             }
             return merged.isEmpty() ? List.of() : new ArrayList<>(merged);
         }
-    };
+    }
 
     /** Drops every provider. Tests only — this is a static and it outlives a test class. */
     public static void resetForTesting() {

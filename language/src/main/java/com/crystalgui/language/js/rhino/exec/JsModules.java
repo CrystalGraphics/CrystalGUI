@@ -1,8 +1,9 @@
 package com.crystalgui.language.js.rhino.exec;
 
+import java.util.function.BiFunction;
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.js.rhino.JsImports;
 import com.crystalgui.language.js.rhino.JsLoaders;
-import com.crystalgui.text.lang.ProjectSourcesRegistry;
 
 import javax.annotation.Nullable;
 
@@ -64,7 +65,10 @@ final class JsModules {
     /** The sandbox, or null when everything is allowed. @see com.crystalgui.language.run.ScriptPolicy */
     private final Predicate<String> allowsClass;
 
-    JsModules(Scriptable topScope, Predicate<String> allowsClass) {
+    private final ProjectSources project;
+
+    JsModules(Scriptable topScope, Predicate<String> allowsClass, ProjectSources project) {
+        this.project = project;
         this.topScope = topScope;
         this.allowsClass = allowsClass;
     }
@@ -179,8 +183,8 @@ final class JsModules {
     @Nullable
     private Class<?> projectClass(String qualifiedName) {
         if (javaTypes.containsKey(qualifiedName)) return javaTypes.get(qualifiedName);
-        Function<String, Class<?>> loader = RhinoExecutor.projectClasses();
-        Class<?> found = loader == null ? null : loader.apply(qualifiedName);
+        BiFunction<String, ProjectSources, Class<?>> loader = RhinoExecutor.projectClasses();
+        Class<?> found = loader == null ? null : loader.apply(qualifiedName, project);
         // A MISS IS REMEMBERED TOO. Asking again costs a compile that already failed, per import, per run.
         javaTypes.put(qualifiedName, found);
         return found;
@@ -211,7 +215,7 @@ final class JsModules {
         if (already != null) return already;
 
         // ONLY A `.js` FILE. One index holds both languages' names; see the note on this method.
-        String path = ProjectSourcesRegistry.view().pathOf(qualifiedName);
+        String path = project.pathOf(qualifiedName);
         if (path != null && !path.endsWith(".js")) return null;
 
         // THROUGH THE REGISTRY, so an open editor's buffer beats the file on disk -- no save required,
@@ -222,7 +226,7 @@ final class JsModules {
         // a failure -- the import is skipped and the script dies on a name declared two files away, then
         // works on the second run. Found by the harness fixture on its first execution, where App.js had
         // already caused `util.Greeter` to be read and nothing had ever asked for `util.Formatter`.
-        String source = ProjectSourcesRegistry.view().awaitSourceOf(qualifiedName);
+        String source = project.awaitSourceOf(qualifiedName);
         if (source == null) return null;
 
         // PROTOTYPE, NOT PARENT. Making the run's scope this scope's prototype is what leaves the

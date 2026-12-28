@@ -1,5 +1,7 @@
 package com.crystalgui.language.run.view;
 
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import com.crystalgui.workbench.WorkbenchContext;
@@ -626,7 +628,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         JobScheduler.shared()
                 .<ScriptRuntime.Compiled>job(compileKey, CgJobLane.LATENCY,
                         context -> snapshot.runtime.compileScript(
-                                snapshot.name, snapshot.source, snapshot.bindings))
+                                snapshot.name, snapshot.source, snapshot.bindings, snapshot.project))
                 .onDone(compiled -> onReady.accept(finish(snapshot, compiled, quietly)))
                 .submit();
     }
@@ -638,6 +640,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         private final String name;
         private final String source;
         private final Map<String, String> bindings;
+        private final ProjectSources project;
         @Nullable private final CgPath path;
 
         Snapshot(ScriptRuntime runtime, String name, String source,
@@ -647,6 +650,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
             this.source = source;
             this.bindings = bindings;
             this.path = path;
+            this.project = path == null ? ProjectSources.NONE : ProjectSourcesRegistry.of(path.project());
         }
     }
 
@@ -764,7 +768,8 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
             return null;
         }
         ScriptRuntime.Compiled compiled = runtime.compileScript(
-                name, editor.buffer().document().toString(), ScriptBindings.types());
+                name, editor.buffer().document().toString(), ScriptBindings.types(),
+                path == null ? ProjectSources.NONE : ProjectSourcesRegistry.of(path.project()));
         if (!compiled.successful()) {
             refuse(name, compiled);
             return null;

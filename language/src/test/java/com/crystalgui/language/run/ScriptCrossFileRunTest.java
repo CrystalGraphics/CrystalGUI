@@ -89,7 +89,7 @@ public class ScriptCrossFileRunTest {
 
         ProjectSourcesRegistry.resetForTesting();
         workspace = new TestWorkspace(".java").edit(GREETER, greeterSaying("hi"));
-        ProjectSourcesRegistry.contribute(workspace);
+        ProjectSourcesRegistry.contribute("proj", workspace);
         Heard.WORDS.clear();
     }
 
@@ -101,7 +101,7 @@ public class ScriptCrossFileRunTest {
     }
 
     private ScriptHost.Compiled compileMain() {
-        return host.compileSource("com.example.Main", MAIN, Map.of());
+        return host.compileSource("com.example.Main", MAIN, Map.of(), ProjectSourcesRegistry.of("proj"));
     }
 
     // ── The closure ─────────────────────────────────────────────────────────────────────────────
@@ -192,14 +192,14 @@ public class ScriptCrossFileRunTest {
     public void aScriptWithNoProjectDependenciesIsUnaffected() {
         String alone = "public class Alone { public static int answer() { return 42; } }";
 
-        assertTrue(host.compileSource("Alone", alone, Map.of()).successful());
+        assertTrue(host.compileSource("Alone", alone, Map.of(), ProjectSourcesRegistry.of("proj")).successful());
         assertTrue("a script depending on nothing should still hit",
-                host.compileSource("Alone", alone, Map.of()).fromCache());
+                host.compileSource("Alone", alone, Map.of(), ProjectSourcesRegistry.of("proj")).fromCache());
 
         // ...and an unrelated workspace edit must not disturb it.
         workspace.edit(GREETER, greeterSaying("something else entirely"));
         assertTrue("an edit to a file this script never mentions invalidated it",
-                host.compileSource("Alone", alone, Map.of()).fromCache());
+                host.compileSource("Alone", alone, Map.of(), ProjectSourcesRegistry.of("proj")).fromCache());
     }
 
     // ── The whole point, end to end ─────────────────────────────────────────────────────────────
@@ -263,7 +263,7 @@ public class ScriptCrossFileRunTest {
                 + "    public static void main(String[] args) {\n"
                 + "        " + Heard.class.getName().replace('$', '.') + ".say(Ping.go());\n"
                 + "    }\n"
-                + "}\n", Map.of());
+                + "}\n", Map.of(), ProjectSourcesRegistry.of("proj"));
 
         assertTrue("did not compile: " + compiled.messages(), compiled.successful());
         host.run(compiled, Map.of());
@@ -289,7 +289,7 @@ public class ScriptCrossFileRunTest {
         ScriptHost.Compiled compiled = host.compileSource("com.example.Mixed",
                 "package com.example;\n"
                 + "import util.Greeter;\n"
-                + "public class Mixed { }\n", Map.of());
+                + "public class Mixed { }\n", Map.of(), ProjectSourcesRegistry.of("proj"));
 
         assertTrue("a JavaScript file must not resolve as a Java type", !compiled.successful());
         // THE ORDINARY MESSAGE, not a pile of syntax errors from inside somebody else's file.
@@ -328,7 +328,7 @@ public class ScriptCrossFileRunTest {
         // reference: the sibling can only name the script if the workspace declares it.
         workspace.edit("com.example.Loop", loop);
 
-        ScriptHost.Compiled compiled = host.compileSource("com.example.Loop", loop, Map.of());
+        ScriptHost.Compiled compiled = host.compileSource("com.example.Loop", loop, Map.of(), ProjectSourcesRegistry.of("proj"));
 
         assertTrue("did not compile: " + compiled.messages(), compiled.successful());
         host.run(compiled, Map.of());

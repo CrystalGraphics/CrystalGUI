@@ -1,8 +1,8 @@
 package com.crystalgui.language.js.rhino.resolve;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.LiveScopeSnapshot;
 import com.crystalgui.language.js.rhino.exec.RhinoGlobals;
-import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.language.js.rhino.RhinoScopes;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.Signature;
@@ -78,6 +78,8 @@ public final class RhinoResolution {
     /** Simple names an {@code import} statement bound — a subset of {@link #hostBindings}'s keys. */
     private final Set<String> imported;
 
+    private final ProjectSources project;
+
     public RhinoResolution(@Nullable AstRoot root, RhinoScopes scopes, String source, LineIndex lines,
                     LiveScopeSnapshot live, @Nullable InteropResolver interop, String sourceName,
                     List<String> keywords, Map<String, String> hostBindings) {
@@ -93,6 +95,16 @@ public final class RhinoResolution {
     public RhinoResolution(@Nullable AstRoot root, RhinoScopes scopes, String source, LineIndex lines,
                     LiveScopeSnapshot live, @Nullable InteropResolver interop, String sourceName,
                     List<String> keywords, Map<String, String> hostBindings, Set<String> imported) {
+        this(root, scopes, source, lines, live, interop, ProjectSources.NONE, sourceName, keywords, hostBindings,
+                imported);
+    }
+
+    /** As above, for a file of the project {@code project} answers for. */
+    public RhinoResolution(@Nullable AstRoot root, RhinoScopes scopes, String source, LineIndex lines,
+                    LiveScopeSnapshot live, @Nullable InteropResolver interop, ProjectSources project,
+                    String sourceName, List<String> keywords, Map<String, String> hostBindings,
+                    Set<String> imported) {
+        this.project = project;
         this.imported = imported == null ? Set.of() : imported;
         this.keywords = keywords == null ? List.of() : keywords;
         this.hostBindings = hostBindings == null ? Map.of() : hostBindings;
@@ -560,13 +572,13 @@ public final class RhinoResolution {
     private SymbolInfo fromProjectScript(String identifier, String qualifiedName) {
         // ONLY A `.js` FILE, and the editor and the runtime must agree about that or a name would
         // complete as one thing and run as another. @see com.crystalgui.language.js.rhino.exec.JsModules
-        String path = ProjectSourcesRegistry.view().pathOf(qualifiedName);
+        String path = project.pathOf(qualifiedName);
         if (path != null && !path.endsWith(".js")) return null;
 
         // `sourceOf` AND NOT `awaitSourceOf`. This runs inside an analysis, on a keystroke; the run path
         // is the one that may wait. A file nobody has open resolves on the next analysis instead, which
         // is what the workbench's re-analysis announcement exists to make happen.
-        String source = ProjectSourcesRegistry.view().sourceOf(qualifiedName);
+        String source = project.sourceOf(qualifiedName);
         if (source == null) return null;
         TypeRef type = JsTypeRef.module(qualifiedName, JsExports.namesIn(source));
         SymbolInfo binding = new SymbolInfo(identifier, SymbolKind.MODULE, type, qualifiedName, null,
@@ -820,7 +832,7 @@ public final class RhinoResolution {
      * different colour scheme from the rest of the file.</p>
      */
     private List<SymbolInfo> exportsOf(String qualifiedName) {
-        String source = ProjectSourcesRegistry.view().sourceOf(qualifiedName);
+        String source = project.sourceOf(qualifiedName);
         if (source == null) return List.of();
         List<SymbolInfo> members = new ArrayList<>();
         for (JsExports.Export export : JsExports.exportsIn(source)) {
@@ -853,9 +865,9 @@ public final class RhinoResolution {
      */
     @Nullable
     private DeclarationSite siteIn(String qualifiedName, int offset) {
-        String path = ProjectSourcesRegistry.view().pathOf(qualifiedName);
+        String path = project.pathOf(qualifiedName);
         if (path == null) return null;
-        String source = ProjectSourcesRegistry.view().sourceOf(qualifiedName);
+        String source = project.sourceOf(qualifiedName);
         if (source == null) return null;
         com.crystalgui.text.TextPoint at = new LineIndex(source).pointAt(Math.max(0, offset));
         return DeclarationSite.inProject(path, at, at);

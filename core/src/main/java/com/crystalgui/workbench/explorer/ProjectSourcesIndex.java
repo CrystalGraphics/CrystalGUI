@@ -1,5 +1,10 @@
 package com.crystalgui.workbench.explorer;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.workbench.search.ProjectIndex;
 import com.crystalgui.document.Document;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.CgPath;
@@ -19,9 +24,8 @@ import java.util.Map;
  * a snapshot an analysis thread can read.
  *
  * <p>The workbench's own collaborator. It keeps a {@code ProjectIndex} pointed at the crawled file list,
- * each project's source roots and the text of every open buffer, contributes it to the process-wide
- * {@code ProjectSourcesRegistry} while this workbench is alive, and withdraws it when it is disposed -
- * so two workbenches are two projects rather than a fight over one slot.</p>
+ * each project's source roots and the text of every open buffer, one index per project, registered
+ * under its project while this workbench is alive.</p>
  *
  * <h3>Snapshots, because the reader is not the frame thread</h3>
  *
@@ -37,8 +41,35 @@ public final class ProjectSourcesIndex {
 
     private final Workbench workbench;
 
+    /** One per project, so a name resolves only among its own files. */
+    private final Map<String, ProjectIndex> indexes = new ConcurrentHashMap<>();
+    private volatile Map<String, List<CgPath>> filesByProject = Map.of();
+
     public ProjectSourcesIndex(Workbench workbench) {
         this.workbench = workbench;
+    }
+
+    /** The index of one project, registered for the engines from the first time it is asked for. */
+    public ProjectIndex indexOf(String project) {
+        return indexes.computeIfAbsent(project, id -> {
+            ProjectIndex made = new ProjectIndex(
+                    () -> filesByProject.getOrDefault(id, List.of()),
+                    each -> workbench.projectRoots.getOrDefault(each, SourceRoots.CONVENTION),
+                    // A lambda, never bufferSnapshot::get: the field is replaced on every snapshot
+                    path -> workbench.bufferSnapshot.get(path),
+                    (path, onText) -> workbench.workspace().files().readWhole(Resource.of(path))
+                            .then(read -> onText.accept(new String(read.bytes(), StandardCharsets.UTF_8)))
+                            .onError(error -> onText.accept(null)),
+                    this::onProjectIndexFilled);
+            ProjectSourcesRegistry.contribute(id, made);
+            return made;
+        });
+    }
+
+    /** Withdraws every project's index from the engines. */
+    public void dispose() {
+        indexes.values().forEach(ProjectSourcesRegistry::remove);
+        indexes.clear();
     }
 
     /**
@@ -89,6 +120,13 @@ public final class ProjectSourcesIndex {
                         id -> workbench.projects().sourceRootsOf(id));
             }
             workbench.projectRoots = roots;
+
+            Map<String, List<CgPath>> byProject = new HashMap<>();
+            for (CgPath file : files) {
+                if (file != null) byProject.computeIfAbsent(file.project(), id -> new ArrayList<>()).add(file);
+            }
+            filesByProject = byProject;
+            byProject.keySet().forEach(this::indexOf);
         }
 
         // A BIGGER WORKSPACE RESOLVES MORE NAMES, so a crawl that grew is a reason to ask again.

@@ -1,10 +1,10 @@
 package com.crystalgui.language.java.classpath;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.platform.ScriptService;
 
 import com.crystalgui.text.SimilarNames;
 
-import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.text.lang.SymbolKind;
 
 import java.io.File;
@@ -209,7 +209,12 @@ public final class TypeIndex {
      * — the same reason every crossing into an engine is a JDK type.</p>
      */
     public Filtered filtered(Predicate<String> allowsClass) {
-        return new Filtered(this, allowsClass);
+        return filtered(allowsClass, ProjectSources.NONE);
+    }
+
+    /** The classpath and one project's types, less what {@code allowsClass} refuses. */
+    public Filtered filtered(Predicate<String> allowsClass, ProjectSources project) {
+        return new Filtered(this, allowsClass, project);
     }
 
     /** @see #filtered */
@@ -218,7 +223,10 @@ public final class TypeIndex {
         private final TypeIndex index;
         private final Predicate<String> allowsClass;
 
-        private Filtered(TypeIndex index, Predicate<String> allowsClass) {
+        private final ProjectSources project;
+
+        private Filtered(TypeIndex index, Predicate<String> allowsClass, ProjectSources project) {
+            this.project = project;
             this.index = index;
             this.allowsClass = allowsClass;
         }
@@ -230,7 +238,7 @@ public final class TypeIndex {
          * still true after filtering and is what makes the consumer ask again as the query narrows.</p>
          */
         public Match matching(String prefix) {
-            Match all = index.matching(prefix);
+            Match all = index.matching(prefix, project);
             if (allowsClass == null) return all;
             List<Entry> kept = new ArrayList<>(all.entries().size());
             for (Entry entry : all.entries()) {
@@ -241,7 +249,7 @@ public final class TypeIndex {
 
         /** As {@link TypeIndex#allUnder}, minus what the policy refuses. */
         public Match allUnder(String qualifiedPrefix) {
-            Match all = index.allUnder(qualifiedPrefix);
+            Match all = index.allUnder(qualifiedPrefix, project);
             if (allowsClass == null) return all;
             List<Entry> kept = new ArrayList<>(all.entries().size());
             for (Entry entry : all.entries()) {
@@ -252,7 +260,7 @@ public final class TypeIndex {
 
         /** As {@link TypeIndex#childrenOf}, minus what the policy refuses. */
         public Children childrenOf(String parentPackage, String partialSegment) {
-            Children all = index.childrenOf(parentPackage, partialSegment);
+            Children all = index.childrenOf(parentPackage, partialSegment, project);
             if (allowsClass == null) return all;
             List<Entry> kept = new ArrayList<>(all.types().size());
             for (Entry entry : all.types()) {
@@ -298,7 +306,12 @@ public final class TypeIndex {
         return entries.size();
     }
 
+    /** Over the classpath alone. */
     public Match allUnder(String qualifiedPrefix) {
+        return allUnder(qualifiedPrefix, ProjectSources.NONE);
+    }
+
+    public Match allUnder(String qualifiedPrefix, ProjectSources project) {
         if (qualifiedPrefix == null || qualifiedPrefix.isEmpty()) return new Match(List.of(), false);
         ensureBuilt();
         List<Entry> under = new ArrayList<>();
@@ -307,7 +320,7 @@ public final class TypeIndex {
         // same name -- the ordering the whole stack uses -- and, more practically, it must never be the
         // thing the cap drops: `net.minecraft` alone holds ~4,300 classes, so a workspace type walked
         // second would be truncated away by a package it has nothing to do with. @see #projectEntries
-        for (Entry entry : projectEntries()) {
+        for (Entry entry : projectEntries(project)) {
             if (!startsUnder(entry.packageName(), qualifiedPrefix)) continue;
             under.add(entry);
         }
@@ -327,6 +340,11 @@ public final class TypeIndex {
 
     /** What sits directly under one package: its sub-package names, and the types in it. */
     public record Children(List<String> packages, List<Entry> types, boolean truncated) {
+    }
+
+    /** Over the classpath alone. */
+    public Children childrenOf(String parentPackage, String partialSegment) {
+        return childrenOf(parentPackage, partialSegment, ProjectSources.NONE);
     }
 
     /**
@@ -354,7 +372,7 @@ public final class TypeIndex {
      * @param parentPackage the completed part, {@code ""} for the top level
      * @param partialSegment what has been typed of the next segment, possibly empty
      */
-    public Children childrenOf(String parentPackage, String partialSegment) {
+    public Children childrenOf(String parentPackage, String partialSegment, ProjectSources project) {
         ensureBuilt();
         String parent = parentPackage == null ? "" : parentPackage;
         String partial = partialSegment == null ? "" : partialSegment;
@@ -368,7 +386,7 @@ public final class TypeIndex {
         List<Entry> types = new ArrayList<>();
 
         // THE WORKSPACE FIRST -- see the note in `allUnder` for why the order is load-bearing.
-        boolean truncated = collectChildren(projectEntries(), parent, partial, prefix, packages, types);
+        boolean truncated = collectChildren(projectEntries(project), parent, partial, prefix, packages, types);
         truncated |= collectChildren(entries, parent, partial, prefix, packages, types);
 
         List<String> named = new ArrayList<>(packages);
@@ -426,7 +444,12 @@ public final class TypeIndex {
         return packageName.length() == bare.length() || packageName.charAt(bare.length()) == '.';
     }
 
+    /** Over the classpath alone. */
     public Match matching(String prefix) {
+        return matching(prefix, ProjectSources.NONE);
+    }
+
+    public Match matching(String prefix, ProjectSources project) {
         if (prefix == null || prefix.isEmpty()) return new Match(List.of(), false);
         ensureBuilt();
         String needle = prefix.toLowerCase(Locale.ROOT);
@@ -435,7 +458,7 @@ public final class TypeIndex {
         // THE WORKSPACE'S OWN TYPES, walked first so they hold the head of each tier. @see #projectEntries
         List<Entry> projectPrefixed = new ArrayList<>();
         List<Entry> projectScattered = new ArrayList<>();
-        for (Entry entry : projectEntries()) {
+        for (Entry entry : projectEntries(project)) {
             String candidate = entry.simpleName().toLowerCase(Locale.ROOT);
             if (candidate.startsWith(needle)) projectPrefixed.add(entry);
             else if (isSubsequence(needle, candidate)) projectScattered.add(entry);
@@ -499,10 +522,10 @@ public final class TypeIndex {
      * project type has no class file to state otherwise, and the alternative is parsing source during a
      * keystroke to choose an icon.</p>
      */
-    private static List<Entry> projectEntries() {
+    private static List<Entry> projectEntries(ProjectSources project) {
         List<String> names;
         try {
-            names = ProjectSourcesRegistry.view().declaredTypes();
+            names = project.declaredTypes();
         } catch (RuntimeException unavailable) {
             return List.of();
         }
@@ -535,6 +558,11 @@ public final class TypeIndex {
         return at == needle.length();
     }
 
+    /** Over the classpath alone. */
+    public List<String> similar(String simpleName) {
+        return similar(simpleName, ProjectSources.NONE);
+    }
+
     /**
      * Qualified names of types a keystroke or two away from {@code simpleName} — "did you mean".
      *
@@ -548,13 +576,13 @@ public final class TypeIndex {
      * can offer each and say which is which; ranking is by simple name and the qualified names then follow
      * their simple name's rank.</p>
      */
-    public List<String> similar(String simpleName) {
+    public List<String> similar(String simpleName, ProjectSources project) {
         if (simpleName == null || simpleName.isEmpty()) return List.of();
         ensureBuilt();
         // HOISTED, because both passes below need it and it is derived per call. @see #projectEntries
-        List<Entry> project = projectEntries();
+        List<Entry> own = projectEntries(project);
         Set<String> simple = new LinkedHashSet<>();
-        for (Entry entry : project) simple.add(entry.simpleName());
+        for (Entry entry : own) simple.add(entry.simpleName());
         for (Entry entry : entries) simple.add(entry.simpleName());
         List<String> rankedSimple = SimilarNames.rank(simpleName, simple);
         if (rankedSimple.isEmpty()) return List.of();
@@ -563,7 +591,7 @@ public final class TypeIndex {
         for (String candidate : rankedSimple) {
             // THE WORKSPACE FIRST, so a misspelling of the author's own type suggests their file rather
             // than a jar that happens to share the name.
-            for (Entry entry : project) {
+            for (Entry entry : own) {
                 if (entry.simpleName().equals(candidate)) qualified.add(entry.qualifiedName());
             }
             for (Entry entry : entries) {

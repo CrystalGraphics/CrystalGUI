@@ -339,17 +339,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      */
     private ToolWindowManager toolWindowManager;
 
-    /**
-     * What this workspace declares, by qualified name — the project half of resolution.
-     *
-     * <p>Registered into {@link com.crystalgui.text.lang.ProjectSourcesRegistry} so an engine can reach
-     * it without {@code core/} ever naming an engine, the same inversion {@code TypeSearch} uses for the
-     * classpath. It pulls rather than being pushed to: the crawl, the project listing and the watcher all
-     * land on their own schedules, and an index that had to be told about each would be silently short of
-     * whichever one somebody forgot. @see ProjectIndex</p>
-     */
-    private final ProjectIndex projectIndex;
-
     /** What the open stylesheets' variables are. */
     public final SheetVariables sheetVariables;
 
@@ -431,9 +420,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
 
 
 
-    /** What the workspace declares. @see ProjectIndex */
-    public ProjectSources projectSources() {
-        return projectIndex;
+    /** What one project declares. @see ProjectIndex */
+    public ProjectSources projectSources(String project) {
+        return projectSources.indexOf(project);
     }
 
     /**
@@ -824,26 +813,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // a definite-assignment error, not a nullable read.
         // SNAPSHOTS, not live views. Everything below is read from the ANALYSIS thread, inside a compile,
         // while the UI thread is mutating the tree's listing maps and the open-document map. @see #refreshProjectIndexInputs
-        this.projectIndex = new ProjectIndex(
-                () -> crawledFiles,
-                id -> projectRoots.getOrDefault(id, SourceRoots.CONVENTION),
-                // A LAMBDA, NEVER `bufferSnapshot::get`. A bound method reference captures the object the
-                // field points at WHEN THE REFERENCE IS MADE -- here the empty map, in this constructor --
-                // so every snapshot taken afterwards is invisible to it. It compiles, it reads as an
-                // accessor, and the buffer tier silently never answers: an open document's unsaved text
-                // loses to whatever is on disk, with nothing to see. The two lines above are lambdas for
-                // exactly this reason.
-                path -> bufferSnapshot.get(path),
-                (path, onText) -> workspace.files().readWhole(Resource.of(path))
-                        .then(read -> onText.accept(new String(read.bytes(), StandardCharsets.UTF_8)))
-                        .onError(error -> onText.accept(null)),
-                projectSources::onProjectIndexFilled);
-        // REGISTERED HERE, where the field exists. Contributed rather than set, because two workbenches in
-        // one process are two projects rather than a fight over one slot -- which is also why this cannot
-        // live in registerCommands, which runs once per CLASS: the second workbench would never register
-        // its own index and the first would answer from a file tree nobody is looking at.
-        ProjectSourcesRegistry.contribute(projectIndex);
-        this.sheetVariables = new SheetVariables(this, projectIndex);
+        this.sheetVariables = new SheetVariables(this, projectSources::indexOf);
         this.projectListing = new WorkspaceTreeSource(workspace);
         // PROBLEMS AS A DECORATION. Everything for this already existed -- the weights, the
         // `.decoration-error` classes, the tree's own resolve-and-apply -- and nothing read Markers.
@@ -1287,7 +1257,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // WITHDRAWN, not left: this is a process-wide list, and an index kept in it after its workbench
         // is gone answers questions about a workspace nobody is looking at -- with the whole tree behind
         // it still reachable.
-        ProjectSourcesRegistry.remove(projectIndex);
+        projectSources.dispose();
         sheetVariables.dispose();
         // The tabs, and with them every DocumentReference they hold: a document is disposed by its LAST
         // holder, so a workbench that never closed its tabs kept every file it had ever opened.

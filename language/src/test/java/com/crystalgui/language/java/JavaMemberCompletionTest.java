@@ -72,7 +72,7 @@ public class JavaMemberCompletionTest {
     private List<CompletionItem> completeAfterTheDot(String source) {
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             int caret = source.indexOf("System.") + "System.".length();
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);
@@ -161,7 +161,7 @@ public class JavaMemberCompletionTest {
                 + "}\n";
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             int caret = source.indexOf("b.\n") + 2;
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);
@@ -194,7 +194,7 @@ public class JavaMemberCompletionTest {
                 + "}\n";
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             int caret = source.indexOf("s.\n") + 2;
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);
@@ -266,7 +266,7 @@ public class JavaMemberCompletionTest {
     private List<CompletionItem> completeAfterTyping(String before, String typed, int caret) {
         TextBuffer buffer = new TextBuffer(before);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             // THE ANALYSIS IS ALREADY OF `before`; the character lands with nothing re-analysing it.
             buffer.replace(caret, caret, typed);
@@ -283,7 +283,7 @@ public class JavaMemberCompletionTest {
     private List<CompletionItem> completeAt(String source, int caret, String prefix, boolean afterDot) {
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);
             CompletionProvider.Request request = afterDot
@@ -700,7 +700,7 @@ public class JavaMemberCompletionTest {
                 + "}\n";
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             int caret = source.indexOf("get(0).") + "get(0).".length();
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);
@@ -722,7 +722,7 @@ public class JavaMemberCompletionTest {
     private List<String> completeAt(String source, int caret) {
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Script", HostClasspath.detect());
+                buffer, engine, null, "Script", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);
             services.completion().complete(
@@ -783,7 +783,7 @@ public class JavaMemberCompletionTest {
      */
     @Test
     public void anImportLineOffersAProjectPackage() {
-        ProjectSourcesRegistry.contribute(new ProjectSources() {
+        ProjectSourcesRegistry.contribute("proj", new ProjectSources() {
             @Override
             public String sourceOf(String qualifiedName) {
                 return null;
@@ -911,7 +911,7 @@ public class JavaMemberCompletionTest {
     private List<CompletionItem> completeAtEndOf(String upTo, String source) {
         TextBuffer buffer = new TextBuffer(source);
         LanguageServices services = new JavaLanguageServices(
-                buffer, engine, null, "Demo", HostClasspath.detect());
+                buffer, engine, null, "Demo", HostClasspath.detect(), ProjectSourcesRegistry.of("proj"));
         try {
             int caret = source.indexOf(upTo) + upTo.length();
             AtomicReference<CompletionList> answered = new AtomicReference<>(CompletionList.EMPTY);

@@ -1,5 +1,6 @@
 package com.crystalgui.language.java;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.job.CgJobKey;
@@ -48,6 +49,8 @@ public final class JavaLanguageServices extends AnalysedLanguageServices {
     private final JavaEngine engine;
     private final String className;
     private final List<String> classpath;
+    /** What the document's project declares. */
+    private final ProjectSources project;
 
     /**
      * Built once per document, reading the current analysis through {@link #current()}.
@@ -82,7 +85,8 @@ public final class JavaLanguageServices extends AnalysedLanguageServices {
     public static JavaLanguageServices forLibrary(TextBuffer buffer, JavaEngine engine,
                                                   JobScheduler scheduler, String className,
                                                   List<String> classpath, boolean platform) {
-        return new JavaLanguageServices(buffer, engine, scheduler, className, classpath, true, platform);
+        return new JavaLanguageServices(buffer, engine, scheduler, className, classpath, true, platform,
+                ProjectSources.NONE);
     }
 
     /** True when this document is a borrowed one. @see #forLibrary */
@@ -109,24 +113,31 @@ public final class JavaLanguageServices extends AnalysedLanguageServices {
 
     public JavaLanguageServices(TextBuffer buffer, JavaEngine engine, JobScheduler scheduler,
                                 String className, List<String> classpath) {
-        this(buffer, engine, scheduler, className, classpath, false, false);
+        this(buffer, engine, scheduler, className, classpath, ProjectSources.NONE);
+    }
+
+    /** As above, for a file of the project {@code project} answers for. */
+    public JavaLanguageServices(TextBuffer buffer, JavaEngine engine, JobScheduler scheduler,
+                                String className, List<String> classpath, ProjectSources project) {
+        this(buffer, engine, scheduler, className, classpath, false, false, project);
     }
 
     private JavaLanguageServices(TextBuffer buffer, JavaEngine engine, JobScheduler scheduler,
                                  String className, List<String> classpath,
-                                 boolean library, boolean platform) {
+                                 boolean library, boolean platform, ProjectSources project) {
         super(ID, buffer, scheduler);
         this.engine = engine;
         this.library = library;
         this.platform = platform;
         this.className = className;
+        this.project = project == null ? ProjectSources.NONE : project;
         this.classpath = classpath == null ? Collections.emptyList() : new ArrayList<>(classpath);
         long timed = CgTrace.stamp(UiTrace.FLOW);
         this.completion = offThread(new JavaCompletionProvider(buffer, this::current,
-                typeIndexFor(this.classpath), this::analyseText));
+                typeIndexFor(this.classpath), this.project, this::analyseText));
         CgTrace.spanDone(UiTrace.FLOW, "new JavaCompletionProvider (+ typeIndexFor)", timed);
         timed = CgTrace.stamp(UiTrace.FLOW);
-        this.actions = new JavaCodeActions(this::current, typeIndexFor(this.classpath));
+        this.actions = new JavaCodeActions(this::current, typeIndexFor(this.classpath), this.project);
         CgTrace.spanDone(UiTrace.FLOW, "new JavaCodeActions", timed);
         timed = CgTrace.stamp(UiTrace.FLOW);
         start();
@@ -153,7 +164,7 @@ public final class JavaLanguageServices extends AnalysedLanguageServices {
         // it is somebody's compilation unit or a decompiler's rendering of one -- and running it through
         // the prelude would wrap a whole class inside a synthesized method.
         if (library || ScriptPrelude.declaresType(source)) {
-            return engine.analyzer().analyze(className, source, classpath, releaseLevel(), version);
+            return engine.analyzer().inProject(project).analyze(className, source, classpath, releaseLevel(), version);
         }
         // THE SIMPLE NAME, because the prelude writes a class DECLARATION with it and `class com.x.Main`
         // is not Java. A qualified name reaches here whenever the file sits under a source root (M15 S4
@@ -162,7 +173,7 @@ public final class JavaLanguageServices extends AnalysedLanguageServices {
         int lastDot = className.lastIndexOf('.');
         String simple = lastDot < 0 ? className : className.substring(lastDot + 1);
         ScriptPrelude.Wrapped wrapped = ScriptHost.preludeFor(simple, ScriptBindings.types()).wrap(source);
-        Analysis unit = engine.analyzer().analyze(wrapped.className(), wrapped.unitSource(), classpath,
+        Analysis unit = engine.analyzer().inProject(project).analyze(wrapped.className(), wrapped.unitSource(), classpath,
                 engine.releaseLevel(), version);
         // AND EVERY ANSWER TRANSLATED BACK, or the editor would be describing a document the author
         // cannot see. @see SnippetAnalysis
