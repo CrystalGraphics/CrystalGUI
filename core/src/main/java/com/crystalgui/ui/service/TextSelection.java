@@ -19,6 +19,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.TextLine;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.TextBlock;
+import com.crystalgui.ui.dom.PageHtml;
 import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIDocument;
@@ -683,7 +684,9 @@ public final class TextSelection {
         public void copy() {
             if (isEmpty()) return;
             UIElement first = (anchor.compareTo(focus) <= 0 ? anchor : focus).node();
-            UiClipboard.process().copy(first, text());
+            boolean forward = anchor.compareTo(focus) <= 0;
+            TextPlace from = forward ? anchor : focus, to = forward ? focus : anchor;
+            UiClipboard.process().copy(first, text(), () -> PageHtml.of(from, to));
         }
 
         @Override

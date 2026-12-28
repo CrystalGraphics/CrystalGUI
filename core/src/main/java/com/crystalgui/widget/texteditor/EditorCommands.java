@@ -330,7 +330,7 @@ public final class EditorCommands {
                 .icon(ActionIcons.COPY)
                 .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 20).shownWhen(HAS_SELECTION))
                 .run(on(editor -> {
-                    UiClipboard.process().copy(editor, editor.selectionOrTouchedLines());
+                    UiClipboard.process().copy(editor, editor.selectionOrTouchedLines(), editor::selectionAsHtml);
                 })));
         registry.register(Command.of(PREFIX + "cut", "Cut")
                 .icon(ActionIcons.CUT)

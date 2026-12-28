@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -164,6 +165,19 @@ public final class UiClipboard {
         CopyEvent event = new CopyEvent(source, text);
         send(source, event);
         if (!event.isDefaultPrevented() && !event.text().isEmpty()) setText(event.text());
+    }
+
+    /**
+     * As {@link #copy(UIElement, String)}, with the same words as HTML, for a program that keeps formatting. A
+     * {@link CopyEvent} that changes the text leaves the HTML out.
+     */
+    public void copy(UIElement source, String text, Supplier<String> html) {
+        CopyEvent event = new CopyEvent(source, text);
+        send(source, event);
+        if (event.isDefaultPrevented() || event.text().isEmpty()) return;
+        String formatted = event.text().equals(text) ? html.get() : "";
+        if (formatted.isEmpty()) setText(event.text());
+        else put(TransferData.of(new TransferHtml(formatted), text));
     }
 
     /** As {@link #copy} with a {@link CutEvent}, then {@code remove}; a listener that stops it keeps the text. */

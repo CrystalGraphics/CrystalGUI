@@ -4,6 +4,7 @@ import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.ui.dom.PageHtml;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
@@ -4300,6 +4301,46 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * of another one. It is also why this cannot be built from {@code getSelectedText} plus a range — the
      * newline belongs to the operation, not to the text.</p>
      */
+    /** The most that is copied with its colours, as VS Code limits it. */
+    private static final int MOST_COLOURED = 65536;
+
+    /**
+     * The selection as HTML with the colours it is shown in, for pasting into a word processor or a mail. Empty where
+     * there is no single selection, or the text has no language to colour it.
+     */
+    public String selectionAsHtml() {
+        if (!hasSelection() || selections.count() > 1 || tokenizer == SyntaxTokenizer.NONE || realisedLines.isEmpty()) return "";
+        int from = selections.primary().start(), to = selections.primary().end();
+        if (to - from > MOST_COLOURED) return "";
+        UIText row = textOf(realisedLines.values().iterator().next());
+        String[] names = new String[to - from];
+        for (SyntaxToken token : tokenizer.tokenize(buffer.document(), from, to)) {
+            String name = token.generalName() == null || !document().styles().highlightStyle(row, token.name()).isEmpty()
+                    ? token.name() : token.generalName();
+            for (int i = Math.max(from, token.start()); i < Math.min(to, token.end()); i++) names[i - from] = name;
+        }
+        StringBuilder out = new StringBuilder("<pre data-cg-code style=\"font-family:'JetBrains Mono',Consolas,monospace;color:")
+                .append(cssColour(row.computedStyle().get(StylePropertyRegistry.COLOR)));
+        int background = computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
+        if (background >>> 24 != 0) out.append(";background-color:").append(cssColour(background));
+        out.append("\">");
+        String text = buffer.document().slice(from, to).toString();
+        for (int start = 0, end; start < text.length(); start = end) {
+            end = start + 1;
+            while (end < text.length() && Objects.equals(names[end], names[start])) end++;
+            String run = PageHtml.escape(text.substring(start, end));
+            Integer colour = names[start] == null ? null
+                    : document().styles().highlightStyle(row, names[start]).get(StylePropertyRegistry.COLOR, null);
+            if (colour == null) out.append(run);
+            else out.append("<span style=\"color:").append(cssColour(colour)).append("\">").append(run).append("</span>");
+        }
+        return out.append("</pre>").toString();
+    }
+
+    private static String cssColour(int argb) {
+        return String.format("#%06x", argb & 0xFFFFFF);
+    }
+
     public String selectionOrTouchedLines() {
         if (hasSelection()) return getSelectedText();
         StringBuilder out = new StringBuilder();
