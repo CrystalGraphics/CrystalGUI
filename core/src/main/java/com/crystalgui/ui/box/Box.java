@@ -1199,6 +1199,9 @@ public final class Box {
         // Queued rather than a whole compose: a repaint moves no matrix, so a pass with nothing else dirty
         // refreshes only this box and folds the change up its hosts.
         tree.repaintRequested(this);
+        // An inline box's words are drawn by the block that holds its line
+        Box host = isInline() ? host() : null;
+        if (host != null) host.requestRepaint();
     }
 
     public Matrix4f worldToLocal() {

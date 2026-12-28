@@ -14,7 +14,7 @@ import com.crystalgraphics.platform.service.CgServers;
  * all from CrystalGraphics' {@link CgServers} and {@link CgPeer}, so no platform host answers for it.
  *
  * <pre>{@code
- * WorkspaceHost workspace = new WorkspaceHost(WorkspaceHost.DEFAULT_PROJECT_ID, "Workspace", ServerWorkspaceHost.INSTANCE);
+ * WorkspaceHost workspace = new WorkspaceHost(ServerWorkspaceHost.INSTANCE);
  * }</pre>
  *
  * <ul>
@@ -31,8 +31,6 @@ public final class ServerWorkspaceHost implements WorkspaceHost.Host {
     public static final ServerWorkspaceHost INSTANCE = new ServerWorkspaceHost();
 
     /** The one project a server serves; the leaf keeps the directory's old name. */
-    private static final String PROJECT_DIR = "workspace";
-
     /**
      * Changing the server's workspace: operators and the single-player world's owner (whose world may have cheats off),
      * unless a permission mod says otherwise. Everyone connected reads it, as a datapack.
@@ -51,7 +49,7 @@ public final class ServerWorkspaceHost implements WorkspaceHost.Host {
     @Nullable
     public Path root() {
         Path base = CgServers.directory();
-        return base == null ? null : CrystalGuiStorage.projectsIn(base).resolve(PROJECT_DIR);
+        return base == null ? null : CrystalGuiStorage.projectsIn(base);
     }
 
     @Override

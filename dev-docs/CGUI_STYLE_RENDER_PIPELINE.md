@@ -72,7 +72,7 @@ revert animates.
 
 **Inheritance** is pulled: `getComputed` walks to the parent when there is no local candidate and the property
 `isInheritable()`. An inherited change fires no listener on the child and starts no transition. Inheritable:
-`color`, `font-size`, `font-family`, `line-height`, `caret-width`, `selection-color`, `text-shadow`, `text-offset`,
+`color`, `font-size`, `font-family`, `line-height`, `caret-width`, `text-shadow`, `text-offset`,
 the stroke and fill colours.
 
 `moveInlineAsDefault()` moves every `INLINE` candidate to `DEFAULT` at once: a widget writes its baseline styling

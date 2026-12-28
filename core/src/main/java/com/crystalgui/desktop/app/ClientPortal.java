@@ -55,6 +55,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private final ClientRoot client;
     private final boolean caption;
     private float sentWidth = -1f, sentHeight = -1f;
+    private boolean sentBehind;
     /** The title bar's zoom when that was sent. */
     private float sentCaptionZoom;
     /** And its height at 100 %, in device pixels; 0 for one that doesn't zoom. */
@@ -376,6 +377,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         float s = box.zoom();
         float width = box.width() * s, height = box.height() * s;
         WindowFrame frame = frame();
+        // The page is a document of its own, which no rule on the window reaches
+        boolean behind = frame != null && !frame.isActive();
+        if (behind != sentBehind) {
+            sentBehind = behind;
+            appDocument.execute(() -> client.setWindowBehind(behind));
+        }
         float zoom = frame == null ? 0f : frame.captionZoom();
         if (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom) {
             sentWidth = width;

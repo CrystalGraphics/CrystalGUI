@@ -46,6 +46,10 @@ public interface Styleable extends StyleScope {
     default void highlightStylesChanged() {
     }
 
+    /** The custom properties it sees are others, which what reads them in paint has no computed value to learn by. */
+    default void variablesChanged() {
+    }
+
     /** Its {@code ::before} or {@code ::after} style is another one: whoever draws them lays itself out again. */
     default void generatedContentChanged() {
     }

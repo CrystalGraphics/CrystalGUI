@@ -1009,7 +1009,10 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             List<UIElement> pressedWithin = document.dismiss().pressedWithin(target);
             if (ordinal == 0) activate(target);
             document.focus().pressed(target, ordinal, false);
-            send(target, new MouseEvent.Down(target, pointer, ordinal, detail));
+            MouseEvent.Down down = new MouseEvent.Down(target, pointer, ordinal, detail);
+            send(target, down);
+            // A press's default action, as selecting is in a browser: whatever stopped it on the way, not what prevented it
+            document.selection().press(down);
             // AFTER the dispatch, which is the spec's order and browsers': dismissing first tears down
             // the tree under an undelivered event, so the press would never reach what it landed on.
             // On press rather than the spec's press/release pair -- that pairing exists for

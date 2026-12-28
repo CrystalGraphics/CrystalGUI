@@ -24,6 +24,21 @@ public record TextPlace(UIElement node, int offset) implements Comparable<TextPl
     public interface Text {
         /** Its characters as a reader takes them: transformed, its collapsible spaces one, those at its ends kept. */
         String readText();
+
+        /** From {@code from} to {@code to} of {@link #readText()}, as copied. */
+        default String textBetween(int from, int to) {
+            return readText().substring(from, to);
+        }
+
+        /** Whether it stands as a block of its own, its text taken as it is: a drawing with text in it. */
+        default boolean isBlock() {
+            return false;
+        }
+
+        /** The two ends of the word at {@code offset}, for a block whose words are not told by its characters alone. */
+        default int[] wordAt(int offset) {
+            return null;
+        }
     }
 
     public static TextPlace of(UIElement node, int offset) {

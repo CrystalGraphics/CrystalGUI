@@ -1,11 +1,13 @@
 package com.crystalgui.style.property.visual;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
- * CSS {@code user-select}: what a player's pointer may select. A label ({@code UIText}) is selectable only where it or
- * something around it says so; an {@code svg}'s text and a text box are unless it says {@code none}.
+ * CSS {@code user-select}: what a player's pointer may select. A page's words ({@code htmlview}) and an {@code svg}'s are
+ * selectable; an app's labels are not ({@code :root} says {@code none}) until it or something around them says
+ * {@code text}.
  *
  * <pre>{@code
  * .lore          { user-select: text; }   // dragged over across labels and svg text, and copied
@@ -25,6 +27,18 @@ public enum UserSelect {
             if (own == AUTO) continue;
             // What a container that only holds a selection in holds is ordinary text
             return at == node || own == ALL || own == NONE ? own : TEXT;
+        }
+        return TEXT;
+    }
+
+    /**
+     * As {@link #used}, but the document's own value does not reach it: what a text box asks, which the app root's
+     * {@code none} leaves selectable.
+     */
+    public static UserSelect editable(UIElement node) {
+        for (UIElement at = node; at != null && !(at instanceof UIDocument); at = at.composedParent()) {
+            UserSelect own = at.computedStyle().get(StylePropertyRegistry.USER_SELECT);
+            if (own != AUTO) return own == ALL || own == NONE ? own : TEXT;
         }
         return TEXT;
     }

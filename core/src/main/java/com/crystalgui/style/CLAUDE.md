@@ -63,7 +63,7 @@ StyleGroup.pipeline(origin, group, g -> ...);
 Two concrete groups:
 - **`GeneralGroup`** — visual: `background`, `overlay` (+`-fit`/`-origin`/`-position`), `outline`
   (+per-edge offsets), `opacity`, `color`, `backgroundColor`, `fontSize`, `fontFamily`, `lineHeight`,
-  `caretWidth`, `selectionColor`, `textOffsetX/Y`, `transform`, `transformOriginX/Y`, `zIndex`,
+  `caretWidth`, `textOffsetX/Y`, `transform`, `transformOriginX/Y`, `zIndex`,
   `overflow`, `scrollBehavior`, `scrollDuration`, `mask`.
 - **`LayoutGroup`** — ~150-method fluent CSS box-model/flex/grid API, feeding Taffy.
 
@@ -90,7 +90,7 @@ entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `bord
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-clip-margin`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `pixel-snap`, `quotes`, `resize`, `rotate`, `ruby-align`, `ruby-overhang`, `ruby-position`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `overflow-anchor`, `position-scheme`, `scroll-axis-lock`, `scroll-initial-target`, `scroll-margin-{top,right,bottom,left}`, `scroll-marker-group`, `scroll-padding-{top,right,bottom,left}`, `scroll-snap-align`, `scroll-snap-stop`, `scroll-snap-type`, `scroll-target-group`, `scrollbar-gutter`, `scrollbar-color`, `scrollbar-width`,
-`selection-color`, `size`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
+`size`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
 `hanging-punctuation`, `hyphenate-character`, `hyphenate-limit-chars`, `hyphens`, `line-break`, `max-lines`, `tab-size`, `text-align-last`, `text-autospace`, `text-decoration-inset`, `text-decoration-skip-ink`, `text-emphasis-{color,position,style}`, `text-indent`, `text-justify`, `text-spacing-trim`, `text-underline-position`, `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,
 `user-select`, `transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay,behavior}`, `interpolate-size`, `visibility`, `white-space`, `will-change`, `word-break`, `word-spacing`, `z-index`, `zoom` — plus the

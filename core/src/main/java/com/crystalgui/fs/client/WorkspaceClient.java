@@ -229,6 +229,17 @@ public final class WorkspaceClient implements Disposable {
     }
 
     /**
+     * Makes a project on the server and answers its entry. A name that is taken or unusable is an error.
+     *
+     * <pre>{@code
+     * workspace.createProject("Quest Board", true, false)   // src/main/java, and resources as always
+     * }</pre>
+     */
+    public CgReply<FsMessages.ProjectEntry> createProject(String name, boolean java, boolean js) {
+        return files.createProject(name, java, js);
+    }
+
+    /**
      * Watches a path — a file, or a directory with or without its descendants.
      *
      * <p>Repeating a watch on one resource answers the same object, so two consumers of one folder cost one

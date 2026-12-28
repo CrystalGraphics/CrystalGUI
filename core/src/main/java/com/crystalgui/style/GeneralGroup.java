@@ -465,16 +465,6 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
-    /** Fill behind selected text — CSS's {@code ::selection { background-color }}. */
-    public int selectionColor() {
-        return getValueSave(StylePropertyRegistry.SELECTION_COLOR);
-    }
-
-    public GeneralGroup selectionColor(int selectionColor) {
-        set(StylePropertyRegistry.SELECTION_COLOR, selectionColor);
-        return this;
-    }
-
     /** Paint-time nudge of the glyphs within their already-computed box. Never affects layout. */
     public LengthPercent textOffsetX() {
         return getValueSave(StylePropertyRegistry.TEXT_OFFSET_X);

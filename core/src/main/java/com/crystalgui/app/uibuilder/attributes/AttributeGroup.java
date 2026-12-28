@@ -68,7 +68,7 @@ public enum AttributeGroup {
         if (property.startsWith("transform")) return TRANSFORM;
         if (property.equals("color") || property.startsWith("font-") || property.startsWith("text-")
                 || property.equals("line-height") || property.equals("white-space")
-                || property.equals("selection-color") || property.startsWith("caret-")) {
+                || property.startsWith("caret-")) {
             return TEXT;
         }
         if (property.startsWith("background") || property.startsWith("backdrop-")

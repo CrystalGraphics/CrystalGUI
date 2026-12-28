@@ -490,6 +490,7 @@ public final class UIDocument extends UIElement {
 
     /** The text a player has selected in this document. */
     public TextSelection selection() {
+        // Made on first use, which is on this document's thread: a press asks for it
         if (selection == null) selection = new TextSelection(this);
         return selection;
     }

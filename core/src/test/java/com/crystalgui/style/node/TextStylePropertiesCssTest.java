@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 /**
- * The CSS-facing half of {@code line-height} / {@code caret-width} / {@code selection-color}.
+ * The CSS-facing half of {@code line-height} / {@code caret-width}.
  *
  * <p>Here rather than in {@code headlessTest} because {@link StyleSheet} cannot be class-loaded
  * without CrystalGraphics — its {@code DEFAULT} field reads the built-in stylesheet through {@code CgIO}
@@ -47,14 +47,11 @@ public class TextStylePropertiesCssTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void allThreeParseFromCss() {
-        GeneralGroup style = styled(
-                "textfield { line-height: 1.5; caret-width: 2; selection-color: #FF000080; }");
+    public void bothParseFromCss() {
+        GeneralGroup style = styled("textfield { line-height: 1.5; caret-width: 2; }");
 
         assertEquals(1.5f, style.lineHeight(), 0.0001f);
         assertEquals(2f, style.caretWidth(), 0.0001f);
-        // CSS hex is #RRGGBBAA — alpha last — repacked to ARGB by the parser.
-        assertEquals(0x80FF0000, style.selectionColor());
     }
 
     @Test
@@ -63,18 +60,6 @@ public class TextStylePropertiesCssTest extends UiDocumentTestBase {
 
         assertEquals(List.of("fontb"), style.fontFamily());
         assertEquals("styleset(AlTw)", FontAlternates.parse("styleset(\\41 lTw)").toString());
-    }
-
-    @Test
-    public void selectionColorAcceptsRgba() {
-        int argb = styled("textfield { selection-color: rgba(255, 0, 0, 0.5); }").selectionColor();
-        assertEquals("red channel", 0xFF, (argb >> 16) & 0xFF);
-        assertTrue("roughly half alpha", Math.abs(((argb >>> 24) & 0xFF) - 128) <= 1);
-    }
-
-    @Test
-    public void aThemeRuleBeatsTheRegistryDefault() {
-        assertEquals(0xFF112233, styled("textfield { selection-color: #112233FF; }").selectionColor());
     }
 
     @Test
@@ -87,13 +72,11 @@ public class TextStylePropertiesCssTest extends UiDocumentTestBase {
 
     /** A rule matching only the ancestor still reaches the field — these inherit like `font-size`. */
     @Test
-    public void allThreeInheritThroughTheCascade() {
-        GeneralGroup style = styled(
-                "#host { line-height: 2; caret-width: 3; selection-color: #00FF00FF; }");
+    public void bothInheritThroughTheCascade() {
+        GeneralGroup style = styled("#host { line-height: 2; caret-width: 3; }");
 
         assertEquals(2f, style.lineHeight(), 0.0001f);
         assertEquals(3f, style.caretWidth(), 0.0001f);
-        assertEquals(0xFF00FF00, style.selectionColor());
     }
 
     /** An unstyled field still resolves to exactly what the deleted constants were. */
@@ -103,7 +86,6 @@ public class TextStylePropertiesCssTest extends UiDocumentTestBase {
         assertTrue("line-height defaults to CSS's `normal`, not a 1.2 convention",
                 Float.isNaN(style.lineHeight()));
         assertEquals(1f, style.caretWidth(), 0.0001f);
-        assertEquals(0x803C8527, style.selectionColor());
         assertEquals("no nudge by default", 0f, style.textOffsetY().value, 0.0001f);
         assertEquals(0f, style.textOffsetX().value, 0.0001f);
     }

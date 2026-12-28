@@ -7,7 +7,6 @@ textfield {
     border-radius: 0;
     background: asset("crystalgui:ore", "textfield") border-box;
     color: #E0E0E0;
-    selection-color: #43912C80;
 
     &:blank {
         color: #7A7A7A;
@@ -22,4 +21,8 @@ textfield {
         background: asset("crystalgui:ore", "textfield") border-box;
         color: #888888;
     }
+}
+
+textfield::selection {
+    background-color: #43912C80;
 }

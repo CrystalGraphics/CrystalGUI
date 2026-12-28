@@ -525,13 +525,6 @@ public class StylePropertyRegistry {
                      .setInterpolator((from, to, t) -> from == CARET_AUTO || to == CARET_AUTO
                              ? t < 0.5f ? from : to : StyleColor.lerp(from, to, t));
 
-    // CSS spells this `::selection { background-color }`; there are no pseudo-elements here, so it is
-    // a plain inheritable property instead. Fill only — text inside a selection keeps its `color`.
-    //
-    // Must be `create(new ColorProperty(...))`: the create(String, int) overload would bind this int
-    // literal to IntProperty and silently give a non-interpolating, non-colour-parsing property.
-    public static final StyleProperty<Integer> SELECTION_COLOR =
-            create(new ColorProperty("selection-color", 0x803C8527)).setInheritable(true);
     // A paint-time nudge of the glyphs inside whatever box layout already gave them. Not CSS — CSS
     // has no equivalent, and deliberately so, because the web solves this by choosing webfonts with
     // sane vertical metrics.
@@ -936,9 +929,9 @@ public class StylePropertyRegistry {
     // CSS `scroll-behavior`. Purely a paint/animation concern, so no Taffy listener.
     public static final StyleProperty<ScrollBehavior> SCROLL_BEHAVIOR =
             create("scroll-behavior", ScrollBehavior.class, ScrollBehavior.AUTO);
-    /** CSS {@code user-select}. Inherited, so {@code auto} means what is around says. @see UserSelect */
+    /** CSS {@code user-select}. Not inherited: {@code auto} takes from what holds it. @see UserSelect#used */
     public static final StyleProperty<UserSelect> USER_SELECT =
-            create("user-select", UserSelect.class, UserSelect.AUTO).setInheritable(true);
+            create("user-select", UserSelect.class, UserSelect.AUTO);
     // CSS `overscroll-behavior`: whether a scroll view at its end chains the wheel outward. Read by ScrollerView.
     // `overscroll-behavior` sets the two. `chain` is CSS's newer word for `auto`.
     public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_X =

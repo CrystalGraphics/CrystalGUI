@@ -21,6 +21,14 @@ public interface InlineText {
      */
     String inlineContent(boolean afterSpace);
 
+    /**
+     * Where the first character of this element's own words falls in {@link #inlineContent}: after generated words,
+     * one before the start where the space they open with was dropped.
+     */
+    default int inlineOffset(boolean afterSpace) {
+        return 0;
+    }
+
     /** The spans styling {@code content}, shifted to start at {@code at} in the paragraph. Covers all of it. */
     List<CgStyleSpan> inlineSpans(int at, String content);
 
@@ -29,6 +37,9 @@ public interface InlineText {
      * run's first text is asked, so a shadow or stroke set on the block draws.
      */
     void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, List<Shadowed> shadows);
+
+    /** The same words at the same place in one colour and nothing else: the selected ones, under a clip. */
+    void inlineDrawSolid(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, int argb);
 
     /** What this element's own {@code text-shadow} casts; empty for none. */
     ShadowList inlineShadow();

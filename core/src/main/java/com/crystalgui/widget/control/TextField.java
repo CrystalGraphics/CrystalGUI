@@ -21,6 +21,7 @@ import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgui.style.sheet.FontPalettes;
+import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UIDocument;
@@ -357,7 +358,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // A PRESS BACK IN THE FIELD CLOSES ITS PICKER: light dismiss spares the widget it was opened for
             if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
             int index = indexAt(localX);
-            UserSelect select = computedStyle().get(StylePropertyRegistry.USER_SELECT);
+            UserSelect select = UserSelect.editable(this);
             if (select == UserSelect.ALL) {
                 selectAll();
                 return;
@@ -543,10 +544,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         return document().styles().highlightStyle(this, "placeholder").get(StylePropertyRegistry.COLOR, dim(own));
     }
 
-    /** {@code ::selection}'s {@code background-color}, or {@code selection-color} where no rule gives one. */
-    int selectionFill(int own) {
-        if (document() == null) return own;
-        return document().styles().highlightStyle(this, "selection").get(StylePropertyRegistry.BACKGROUND_COLOR, own);
+    int selectionFill() {
+        return SelectionPaint.background(this);
     }
 
     /** {@code ::selection}'s {@code color}, else {@code own}. */
@@ -1750,7 +1749,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         if (drawsFocused() && hasSelection()) {
             float from = originX + prefixWidths[getSelectionStart()];
             float to = originX + prefixWidths[getSelectionEnd()];
-            ctx.canvas().fill(from, originY, to - from, inkHeight, selectionFill(styleGen.selectionColor()));
+            ctx.canvas().fill(from, originY, to - from, inkHeight, selectionFill());
         }
 
         // A PLACEHOLDER IS A HINT, AND ONLY WHILE YOU ARE TYPING INTO IT.

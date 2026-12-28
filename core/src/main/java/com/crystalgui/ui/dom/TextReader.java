@@ -33,6 +33,8 @@ public final class TextReader {
 
     private final StringBuilder out = new StringBuilder();
     private final TextPlace from, to;
+    @Nullable
+    private Part parts;
     private boolean started, stopped;
     /** Whether a text has been met, taken or not: a block's end says nothing before the first. */
     private boolean sawText;
@@ -62,6 +64,63 @@ public final class TextReader {
         return false;
     }
 
+    /** The part of each text between {@code from} and {@code to}, in order. */
+    public static void texts(TextPlace from, TextPlace to, Part each) {
+        UIElement common = from.node();
+        while (common.composedParent() != null && !holds(common, to.node())) common = common.composedParent();
+        TextReader reader = new TextReader(from, to);
+        reader.parts = each;
+        reader.walk(common);
+    }
+
+    /** {@code from} to {@code to} of {@code node}'s {@link TextPlace.Text#readText()}. */
+    public interface Part {
+        void take(UIElement node, int from, int to);
+
+        /** A picture the range runs over. */
+        default void picture(UIElement node) {
+        }
+    }
+
+    /** Whether nothing of {@code node} is ever selected or copied. */
+    static boolean absent(UIElement node) {
+        if (node.computedStyle().get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE || node.generatedFor() != null) return true;
+        return atomicTag(node);
+    }
+
+    static boolean atomicTag(UIElement node) {
+        String tag = tag(node);
+        return "input".equals(tag) || "textarea".equals(tag) || "img".equals(tag);
+    }
+
+    static boolean outOfFlow(UIElement node) {
+        return kind(node) == Kind.OUT_OF_FLOW;
+    }
+
+    /** The next thing rendered after {@code node} beside it, or null. */
+    @Nullable
+    static UIElement next(UIElement node) {
+        UIElement parent = node.composedParent();
+        if (parent == null) return null;
+        List<UIElement> siblings = parent.composedChildren();
+        for (int i = siblings.indexOf(node) + 1; i > 0 && i < siblings.size(); i++) {
+            if (rendered(siblings.get(i))) return siblings.get(i);
+        }
+        return null;
+    }
+
+    /** Whether anything of it is seen: the line ends of a file's markup are not. */
+    private static boolean rendered(UIElement node) {
+        if (node.computedStyle().get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE) return false;
+        return !(node instanceof TextPlace.Text text) || !text.readText().trim().isEmpty();
+    }
+
+    /** Whether {@code node} is words of the block around it. */
+    static boolean inline(UIElement node) {
+        if (node instanceof TextPlace.Text text) return !text.isBlock() && kind(node) != Kind.BLOCK;
+        return kind(node) == Kind.INLINE;
+    }
+
     private void walk(UIElement node) {
         if (stopped) return;
         ComputedStyle style = node.computedStyle();
@@ -72,14 +131,24 @@ public final class TextReader {
             return;
         }
         if (node.generatedFor() != null) return;
-        String tag = tag(node);
         // A picture or a control is no words of the page, and the spaces on its two sides don't collapse into one
-        if ("input".equals(tag) || "textarea".equals(tag) || "img".equals(tag)) {
-            if (started) atomic();
+        if (atomicTag(node)) {
+            if (started) {
+                atomic();
+                if (parts != null && "img".equals(tag(node))) parts.picture(node);
+            }
             return;
         }
         if (node instanceof TextPlace.Text text) {
+            if (text.isBlock()) {
+                block(node, text);
+                return;
+            }
+            // An app's label in a column is a block of its own, as a flex item is
+            Kind own = kind(node);
+            if (started) enter(own);
             text(node, text.readText());
+            if (started && !stopped) exit(node, own);
             return;
         }
         Kind kind = kind(node);
@@ -106,6 +175,7 @@ public final class TextReader {
             stopped = true;
         }
         sawText = true;
+        if (parts != null) parts.take(node, start, end);
         boolean taken = UserSelect.used(node) != UserSelect.NONE
                 && node.computedStyle().get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
         String mode = node.computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
@@ -129,6 +199,25 @@ public final class TextReader {
         }
         // A space the range ends with is taken: the drag went over it
         if (stopped && space) out.append(' ');
+    }
+
+    /** A drawing's text: its own lines, between those around it. */
+    private void block(UIElement node, TextPlace.Text text) {
+        int start = 0, end = text.readText().length();
+        if (!started) {
+            if (node != from.node()) return;
+            started = true;
+            start = Math.min(end, from.offset());
+        }
+        if (node == to.node()) {
+            end = Math.max(start, Math.min(end, to.offset()));
+            stopped = true;
+        }
+        sawText = true;
+        if (parts != null) parts.take(node, start, end);
+        enter(Kind.BLOCK);
+        if (UserSelect.used(node) != UserSelect.NONE) out.append(text.textBetween(start, end));
+        if (!stopped) exit(node, Kind.BLOCK);
     }
 
     private void atomic() {
@@ -162,10 +251,7 @@ public final class TextReader {
     /** Whether anything rendered comes after {@code node}. */
     private static boolean followed(UIElement node) {
         for (UIElement at = node; at.composedParent() != null; at = at.composedParent()) {
-            List<UIElement> siblings = at.composedParent().composedChildren();
-            for (int i = siblings.indexOf(at) + 1; i > 0 && i < siblings.size(); i++) {
-                if (siblings.get(i).computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return true;
-            }
+            if (next(at) != null) return true;
         }
         return false;
     }
@@ -184,9 +270,21 @@ public final class TextReader {
         InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
         boolean item = parent != null && blockifies(parent);
         boolean inline = level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK || level == InlineDisplay.RUBY
-                || !style.isSet(LayoutProperties.DISPLAY) && level == InlineDisplay.NONE && node.isTextNode();
+                // Words of no display of their own share a line only where their container lays lines
+                || !style.isSet(LayoutProperties.DISPLAY) && level == InlineDisplay.NONE && node.isTextNode()
+                        && parent != null && laysLines(parent);
         if (inline && !item) return Kind.INLINE;
         return "p".equals(tag) ? Kind.PARAGRAPH : Kind.BLOCK;
+    }
+
+    private static boolean laysLines(UIElement parent) {
+        ComputedStyle style = parent.computedStyle();
+        InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
+        TableDisplay table = style.get(StylePropertyRegistry.TABLE_DISPLAY);
+        return level == InlineDisplay.INLINE || level == InlineDisplay.RUBY || table == TableDisplay.CELL
+                || table == TableDisplay.CAPTION
+                || (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
+                        && style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK;
     }
 
     /** A flex or grid container makes blocks of its items; a table's cell is one to the layout alone. */

@@ -1202,6 +1202,7 @@ public final class BoxPainter {
             // Over the children: an inline element's own background is under its words
             if (box.inlineRuns != null) paintInline(box, ctx);
             node.paintDecoration(ctx, box);
+            paintPictureTint(box, node, ctx);
             paintOverlay(box, style, ctx);
             paintOutline(box, style, ctx);
         }
@@ -1227,6 +1228,7 @@ public final class BoxPainter {
                     Math.max(0f, box.height() - edge.top - edge.bottom));
         }
         canvas.translate(-box.deviceScrollLeft() / box.zoom(), -box.deviceScrollTop() / box.zoom());
+        List<Ink> inks = paintSelected(box, ctx);
         for (InlineLayout.Run run : box.inlineRuns) {
             InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
             if (drawn == null) continue;
@@ -1234,6 +1236,7 @@ public final class BoxPainter {
             if (columns == null) {
                 if (box.writing() == null) {
                     drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+                    paintInk(ctx, box, inks, drawn, drawn.x(), drawn.y());
                 } else {
                     box.drawTurned(canvas, drawn.y(), drawn.layout(), () -> drawn.lead().inlineDraw(ctx,
                             drawn.layout(), drawn.x(), drawn.y(), drawn.shadows()));
@@ -1245,10 +1248,51 @@ public final class BoxPainter {
                 float across = i * (columns.width() + columns.gap());
                 canvas.save().clip(drawn.x() + across, drawn.y(), columns.width() + columns.gap() / 2f, columns.tall());
                 drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x() + across, drawn.y() - i * columns.tall(), drawn.shadows());
+                paintInk(ctx, box, inks, drawn, drawn.x() + across, drawn.y() - i * columns.tall());
                 canvas.restore();
             }
         }
         canvas.restore();
+    }
+
+    /** Over a selected picture, the selection's colour, seen through: a browser's tint. */
+    private static void paintPictureTint(Box box, UIElement node, CgUiPaintContext ctx) {
+        UIDocument document = node.document();
+        if (document == null || !document.selection().tints(node)) return;
+        // Its content box alone, not its padding or border
+        float left = box.border.left + box.padding.left, top = box.border.top + box.padding.top;
+        float width = box.width - left - box.border.right - box.padding.right;
+        float height = box.height - top - box.border.bottom - box.padding.bottom;
+        ctx.canvas().fill(left, top, Math.max(0f, width), Math.max(0f, height), SelectionPaint.wash(node));
+    }
+
+    /** A selected stretch of a line whose letters take a look of their own. */
+    private record Ink(float x, float y, float width, float height, SelectionPaint.Look look) {
+    }
+
+    /** Under the words of a paragraph, what each of its texts has selected; and where the letters change. */
+    private static List<Ink> paintSelected(Box box, CgUiPaintContext ctx) {
+        List<Ink> inks = new ArrayList<>(0);
+        box.tree.inline.lines(box, hit -> {
+            TextLine line = (TextLine) hit;
+            for (TextLine.Piece piece : line.pieces()) {
+                if (!(piece.node() instanceof UIText text) || text.selectionEnd() <= text.selectionStart()) continue;
+                int behind = SelectionPaint.background(text);
+                SelectionPaint.Look look = SelectionPaint.look(text);
+                line.spans(text, text.selectionStart(), text.selectionEnd(), (x0, x1) -> {
+                    ctx.canvas().fill(x0, line.y(), x1 - x0, line.height(), behind);
+                    if (look != null) inks.add(new Ink(x0, line.y(), x1 - x0, line.height(), look));
+                });
+            }
+        });
+        return inks;
+    }
+
+    private static void paintInk(CgUiPaintContext ctx, Box box, List<Ink> inks, InlineLayout.Drawn drawn, float x, float y) {
+        for (Ink ink : inks) {
+            ink.look().paint(ctx.canvas(), ink.x(), ink.y(), ink.width(), ink.height(), box.zoom(),
+                    (dx, dy, argb) -> drawn.lead().inlineDrawSolid(ctx, drawn.layout(), x + dx, y + dy, argb));
+        }
     }
 
     /**

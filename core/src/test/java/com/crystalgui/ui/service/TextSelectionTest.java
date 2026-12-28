@@ -10,8 +10,10 @@ import org.junit.Test;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.text.PageWords;
+import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
@@ -61,6 +63,26 @@ public class TextSelectionTest {
     }
 
     @Test
+    public void itsColourIsTheThemesAndGreyWhereTheWindowIsBehind() {
+        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+        document.setState("window-behind", true);
+        frame();
+        assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
+    }
+
+    @Test
+    public void aRuleGivingOnlyTheLettersAColourHasNoBackground() {
+        document.styles().addStylesheet(StyleSheet.parse(".pick::selection { color: #ff0000; }"));
+        frame();
+        assertEquals(0, SelectionPaint.background(first));
+        assertEquals(0xFFFF0000, SelectionPaint.color(first));
+    }
+
+    private int colour(String token) {
+        return ColorValue.parseCssColor(first.variable(token));
+    }
+
+    @Test
     public void aDragRunsFromALabelIntoAnSvg() {
         drag(at(first, 0.5f, first.box().height() / 2f), at(svg, 190f, 16f));
         assertEquals("alpha beta\ngamma\ndelta", document.selection().text());
@@ -88,7 +110,7 @@ public class TextSelectionTest {
     }
 
     @Test
-    public void aLabelThatDoesNotSayIsNotSelected() {
+    public void anAppsLabelThatDoesNotSayIsNotSelected() {
         panel.removeClass("pick");
         frame();
         drag(at(first, 0.5f, 4f), at(second, 40f, 4f));

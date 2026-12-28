@@ -133,7 +133,7 @@ public final class StyleFamilies {
             names.put(name, Family.SIZE);
         }
         for (String name : List.of("color", "font-family", "font-size", "font-style", "font-weight", "line-height",
-                "text-align", "text-overflow", "white-space", "caret-color", "caret-width", "selection-color",
+                "text-align", "text-overflow", "white-space", "caret-color", "caret-width",
                 // A SHADOW ON TEXT IS PART OF THE TYPE TREATMENT, judged with the weight and the stroke
                 // rather than with a blur on a panel.
                 "text-shadow", "paint-order", "stroke-align", "text-raster")) {
@@ -196,7 +196,7 @@ public final class StyleFamilies {
             "text-shadow", "paint-order",
             "stroke-width", "stroke-align", "text-raster", "text-align", "white-space", "text-overflow", "text-offset-x", "text-offset-y",
             "text-decoration-color",
-            "line-height", "caret-color", "caret-width", "selection-color",
+            "line-height", "caret-color", "caret-width",
             "background-image", "background-color", "background-tint", "opacity", "overlay", "mask",
             // THE SHAPE, THEN EVERY ROW DRAWN AS A SAMPLE, THEN THE COLORS: the corners first, the border and outline
             // chips in one run, and the colors that paint them after.

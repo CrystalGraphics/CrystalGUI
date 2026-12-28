@@ -1,46 +1,21 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgui.text.PageWords;
-import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.TextPlace;
 
 /**
- * An element whose text a player can drag over, as part of {@code document.selection()}. Offsets run from 0 to
- * {@link #textLength}: 0 is before the first character.
+ * Text a document's selection can cover: it says its characters ({@link TextPlace.Text}), where they are
+ * ({@code ui.box.TextLine.Lines}, or as part of its container's paragraph), and draws what is selected of them.
  *
  * <pre>{@code
- * final class Label extends UIElement implements SelectableText {
- *     public boolean selectsText() { return computedStyle().get(StylePropertyRegistry.USER_SELECT) != UserSelect.NONE; }
- *     public int textLength() { return text.length(); }
- *     public String textBetween(int from, int to) { return text.substring(from, to); }
- *     public int caretAt(float surfaceX, float surfaceY) { ... }   // nearest, never -1
- *     public void showSelection(int from, int to) { ... }          // to <= from shows none
+ * final class Label extends UIElement implements SelectableText, TextLine.Lines {
+ *     public String readText() { return text; }
+ *     public void showSelection(int from, int to) { ... }   // to <= from shows none
+ *     public void textLines(Box box, Consumer<TextHit> out) { ... }
  * }
- * // on a press of the left button
- * document.selection().press(this, event);
  * }</pre>
  */
-public interface SelectableText {
+public interface SelectableText extends TextPlace.Text {
 
-    /** Whether a player may select it now, by its {@code user-select}. */
-    boolean selectsText();
-
-    int textLength();
-
-    /** The caret nearest a point of the surface, wherever it is. */
-    int caretAt(float surfaceX, float surfaceY);
-
-    String textBetween(int from, int to);
-
-    /** Draws {@code from} to {@code to} as selected; nothing where {@code to} is not past {@code from}. */
+    /** Draws {@code from} to {@code to} of {@link #readText()} as selected; none where {@code to <= from}. */
     void showSelection(int from, int to);
-
-    /** {@code {from, to}} of the word round {@code offset}: what a double press takes ({@link PageWords#wordAt}). */
-    default int[] wordAt(int offset) {
-        return PageWords.wordAt(textBetween(0, textLength()), offset);
-    }
-
-    /** This, as the element it is. */
-    default UIElement element() {
-        return (UIElement) this;
-    }
 }

@@ -1643,6 +1643,7 @@ public final class StyleEngine {
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
         Map<String, HighlightStyle> painted = before == null ? null : before.resolved().highlights();
         if (painted != resolved.highlights() && !Objects.equals(painted, resolved.highlights())) element.highlightStylesChanged();
+        if (before != null && before.resolved().environment() != resolved.environment()) element.variablesChanged();
     }
 
     /** {@code slots} with a system font's family chosen for the element, see {@link FontShorthand#systemFamily}. */

@@ -329,6 +329,12 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      * Puts a title bar's client where it is from its page's corner, in device pixels: above it. What is placed by its
      * boxes (a tooltip, a menu) is then where the page would have it. The application's thread.
      */
+    /** Whether its window is behind another: {@code :state(window-behind)} on its document. */
+    void setWindowBehind(boolean behind) {
+        document().setState("window-behind", behind);
+        document().selection().coloursChanged();
+    }
+
     void setClientPlace(float deviceX, float deviceY) {
         this.deviceX = deviceX;
         this.deviceY = deviceY;

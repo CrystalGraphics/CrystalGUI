@@ -248,6 +248,8 @@ theme {
     /* Lists and trees */
     --list-hover-bg: var(--hover-bg);
     --list-selected-bg: var(--selection-bg);
+    /* Behind selected text */
+    --text-selection-bg: var(--selection-bg);
     --list-selected-inactive-bg: var(--selection-inactive-bg);
     --tree-dimmed-fg: var(--fg-hint);
     --tree-drop-border: var(--accent);

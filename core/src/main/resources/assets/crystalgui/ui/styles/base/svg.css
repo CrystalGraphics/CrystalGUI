@@ -36,3 +36,8 @@ svg|text, svg|tspan,
 svg :is(g, a, switch, use, symbol, marker, defs, svg) {
     font-size: inherit;
 }
+
+/* A drawing's words are read, as on the web */
+svg {
+    user-select: text;
+}

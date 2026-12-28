@@ -32,6 +32,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceHost;
+import com.crystalgui.fs.server.WorkspaceOperation;
+import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.server.WorkspacePermission;
 import com.crystalgui.fs.server.WorkspaceService;
 
@@ -54,7 +56,7 @@ public class WorkspaceHostTest {
     @Rule
     public final TemporaryFolder folder = new TemporaryFolder();
 
-    private static final String PROJECT = "test.workspace";
+    private static final String PROJECT = WorkspaceHost.DEFAULT_PROJECT_ID;
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd;
@@ -75,26 +77,30 @@ public class WorkspaceHostTest {
     /** What it serves is loaded by name in this process, for as long as it serves it. */
     @Test
     public void theProjectsResourcesAreLoadedByItsName() throws IOException {
-        Path root = folder.getRoot().toPath(), sheet = root.resolve("src/main/resources/ui/styles/orrery.css");
+        Path projects = folder.getRoot().toPath(), root = projects.resolve(PROJECT);
+        Path sheet = root.resolve("src/main/resources/ui/styles/orrery.css");
         Files.createDirectories(sheet.getParent());
         Files.write(sheet, "a {}".getBytes(StandardCharsets.UTF_8));
         Files.write(root.resolve("notes.txt"), "a draft".getBytes(StandardCharsets.UTF_8));
-        host = new WorkspaceHost(PROJECT, "Test", hostOver(root));
-        assertNull("not served yet", CgIO.loadSource("@test.workspace:ui/styles/orrery.css"));
+        host = new WorkspaceHost(hostOver(projects));
+        assertNull("not served yet", CgIO.loadSource("@workspace:ui/styles/orrery.css"));
         host.service();
-        assertEquals("a {}", CgIO.loadSource("@test.workspace:ui/styles/orrery.css"));
-        assertNull("only its resources", CgIO.loadSource("@test.workspace:../../../notes.txt"));
-        assertNull("a mod's name is not a project's", CgIO.loadSource("test.workspace:ui/styles/orrery.css"));
+        assertEquals("a {}", CgIO.loadSource("@workspace:ui/styles/orrery.css"));
+        assertNull("only its resources", CgIO.loadSource("@workspace:../../../notes.txt"));
+        assertNull("a mod's name is not a project's", CgIO.loadSource("workspace:ui/styles/orrery.css"));
 
         // Another host of the same id takes the name, and the first one going leaves it alone
         Path other = folder.newFolder("other").toPath();
-        WorkspaceHost second = new WorkspaceHost(PROJECT, "Test", hostOver(other));
+        Files.createDirectories(other.resolve(PROJECT));
+        WorkspaceHost second = new WorkspaceHost(hostOver(other));
         second.service();
         host.reset();
-        assertEquals(other.resolve("src/main/resources"), CgIO.mounts().get("@test.workspace"));
+        assertEquals(other.resolve(PROJECT).resolve("src/main/resources"), CgIO.mounts().get("@workspace"));
         second.reset();
-        assertNull(CgIO.mounts().get("@test.workspace"));
+        assertNull(CgIO.mounts().get("@workspace"));
     }
+
+    private WorkspacePermission permission = WorkspacePermission.ALLOW_ALL;
 
     /** What a host says about running this workspace's files. @see WorkspaceHost.Host#scripting */
     private WorkspaceService.ScriptingPolicy scripting = WorkspaceService.ScriptingPolicy.LIVE;
@@ -110,7 +116,7 @@ public class WorkspaceHostTest {
 
             @Override
             public WorkspacePermission permission() {
-                return WorkspacePermission.ALLOW_ALL;
+                return permission;
             }
 
             @Override
@@ -126,7 +132,7 @@ public class WorkspaceHostTest {
     }
 
     private void serve(Path root) {
-        host = new WorkspaceHost(PROJECT, "Test", hostOver(root));
+        host = new WorkspaceHost(hostOver(root));
         host.contribute();
 
         link = CgInMemoryTransport.pair();
@@ -160,13 +166,54 @@ public class WorkspaceHostTest {
 
         // THE SEEDED README, which is the whole reason there is one: an empty tree and a broken tree
         // look identical, so the first launch needs something in it that proves a listing crossed.
-        assertTrue("the workspace directory was created", Files.isDirectory(root));
+        assertTrue("a first project was made", Files.isDirectory(root.resolve(PROJECT)));
         CgReply<FsMessages.ListResponse> listing =
                 workspace.files().list(Resource.of(CgPath.of(PROJECT, "")));
         pump();
         assertNotNull("the directory listing failed: " + listing.error(), listing.result());
         assertTrue("the README is there and the client can see it",
                 listing.result().entries().stream().anyMatch(e -> e.name().equals("README.md")));
+    }
+
+    @Test
+    public void aClientMakesAProjectAndSeesIt() throws IOException {
+        Path projects = folder.getRoot().toPath();
+        Files.createDirectories(projects.resolve("older"));
+        serve(projects);
+        WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
+
+        CgReply<FsMessages.ProjectEntry> made = workspace.createProject("Quest Board", true, false);
+        pump();
+        assertNotNull("refused: " + made.error(), made.result());
+        assertEquals("quest-board", made.result().id());
+        assertEquals("Quest Board", made.result().displayName());
+        assertTrue(Files.isDirectory(projects.resolve("quest-board/src/main/java")));
+        assertTrue(Files.isDirectory(projects.resolve("quest-board/src/main/resources")));
+        assertFalse(Files.exists(projects.resolve("quest-board/src/main/js")));
+
+        CgReply<List<FsMessages.ProjectEntry>> listed = workspace.projects();
+        pump();
+        assertEquals("the folder that was there, and the new one", 2, listed.result().size());
+        assertFalse("nothing is seeded beside them", Files.exists(projects.resolve(PROJECT)));
+
+        CgReply<FsMessages.ProjectEntry> taken = workspace.createProject("quest board", false, false);
+        CgReply<FsMessages.ProjectEntry> nameless = workspace.createProject(" .. ", false, false);
+        pump();
+        assertEquals(FsError.ALREADY_EXISTS, taken.error().code());
+        assertEquals(FsError.INVALID_PATH, nameless.error().code());
+    }
+
+    @Test
+    public void someoneWhoMayNotWriteCannotMakeAProject() throws IOException {
+        permission = (actor, project, path, operation) -> operation == WorkspaceOperation.READ;
+        Path projects = folder.getRoot().toPath();
+        serve(projects);
+        WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
+
+        CgReply<FsMessages.ProjectEntry> refused = workspace.createProject("Quest Board", false, false);
+        pump();
+        assertEquals(FsError.NOT_PERMITTED, refused.error().code());
+        assertFalse(Files.exists(projects.resolve("quest-board")));
     }
 
     /**
@@ -180,7 +227,7 @@ public class WorkspaceHostTest {
      */
     @Test
     public void aConnectionBeforeThereIsAnywhereToServeIsSimplyNotBound() {
-        host = new WorkspaceHost(PROJECT, "Test", hostOver(null));
+        host = new WorkspaceHost(hostOver(null));
         host.contribute();
 
         link = CgInMemoryTransport.pair();
