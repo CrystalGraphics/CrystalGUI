@@ -45,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
  * <p><b>Made on the sequence that uses it</b>: replies, timeouts and events are handed back there, so its signals
  * are that sequence's. Made outside every sequence (a test), they run on the thread that delivers them.</p>
  */
-public final class WorkspaceClient implements Disposable {
+public final class WorkspaceClient implements ProjectSource, Disposable {
 
     private final Workspace service;
     private final String name;
@@ -245,11 +245,11 @@ public final class WorkspaceClient implements Disposable {
         return service.history();
     }
 
-    /** Every project this actor may see, as the server described them. */
     /** The list of projects changed on the server; {@link Workspace#projects()} holds it. */
     public final Signal.Action onDidChangeProjects = new Signal.Action();
 
     /** This project's tree, kept current from now on. @see Workspace#follow */
+    @Override
     public CgReply<ProjectCopy> follow(String project) {
         CgPendingReply<ProjectCopy> mine = new CgPendingReply<>(null);
         service.follow(project)
@@ -259,11 +259,24 @@ public final class WorkspaceClient implements Disposable {
     }
 
     /** The copy of a followed project, or null. */
+    @Override
     @Nullable
     public ProjectCopy copy(String project) {
         return service.copy(project);
     }
 
+    @Override
+    public String sourceId() {
+        return "server";
+    }
+
+    @Override
+    public Signal.Action onDidChangeProjects() {
+        return onDidChangeProjects;
+    }
+
+    /** Every project this actor may see, as the server describes them. */
+    @Override
     public CgReply<List<FsMessages.ProjectEntry>> projects() {
         return files.projects().map(FsMessages.ProjectsResponse::projects);
     }

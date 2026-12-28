@@ -1,5 +1,7 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.fs.ContentHash;
+import com.crystalgui.fs.CgFileError;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgPendingStream;
 import com.crystalgraphics.job.reply.CgReply;
@@ -346,6 +348,11 @@ public final class FileOperations {
         CgPendingReply<Content> done = new CgPendingReply<>(null);
         wholeReads.put(resource, done);
         done.always(() -> wholeReads.remove(resource, done));
+        fetch(resource, done, true);
+        return done;
+    }
+
+    private void fetch(Resource resource, CgPendingReply<Content> done, boolean mayRetry) {
         // Asked even when the bytes are held: the server answers "unchanged" and sends none
         Content known = local.cached(resource);
         readResponse(resource, known == null ? null : known.etag())
@@ -359,12 +366,18 @@ public final class FileOperations {
                     chunks.onError(done::fail)
                             .then(pieces -> {
                                 byte[] whole = join(pieces);
+                                // A save landing between two pieces leaves a mix of both
+                                if (!ContentHash.of(whole).equals(response.etag())) {
+                                    if (mayRetry) fetch(resource, done, false);
+                                    else done.fail(new CgReplyError(CgFileError.UNKNOWN.name(),
+                                            resource + " kept changing while it was being read"));
+                                    return;
+                                }
                                 local.arrived(response.etag(), whole);
                                 done.resolve(new Content(whole, response.etag()));
                             });
                     emitFrom(chunks, response);
                 });
-        return done;
     }
 
     /** What a file holds, and the etag it held it at. @see #readWhole */
@@ -413,22 +426,18 @@ public final class FileOperations {
      */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
         Runnable settled = local.writing(resource);
-        return mutate(resource, FsMethods.WRITE, op -> {
-            String upload = upload(op, content);
-            return new FsMessages.WriteRequest(resource.toString(), upload.isEmpty() ? content : new byte[0],
-                    etag == null ? "" : etag, false, true, op, upload);
-        }, FsMessages.ChangeKind.MODIFIED)
+        return mutate(resource, FsMethods.WRITE, op -> new FsMessages.WriteRequest(resource.toString(),
+                        inline(content), etag == null ? "" : etag, false, true, op, uploadName(op, content)),
+                FsMessages.ChangeKind.MODIFIED, content)
                 .then(written -> local.written(resource, written, content))
                 .always(settled);
     }
 
     /** Creates a file that must not already exist. */
     public CgReply<String> create(Resource resource, byte[] content) {
-        CgReply<String> created = mutate(resource, FsMethods.CREATE, op -> {
-            String upload = upload(op, content);
-            return new FsMessages.WriteRequest(resource.toString(), upload.isEmpty() ? content : new byte[0],
-                    "", true, false, op, upload);
-        }, FsMessages.ChangeKind.CREATED);
+        CgReply<String> created = mutate(resource, FsMethods.CREATE, op -> new FsMessages.WriteRequest(
+                        resource.toString(), inline(content), "", true, false, op, uploadName(op, content)),
+                FsMessages.ChangeKind.CREATED, content);
         record("create " + resource.name(),
                 () -> create(resource, content),
                 () -> delete(resource));
@@ -484,30 +493,78 @@ public final class FileOperations {
      * Runs a mutation: queued behind anything else about this resource, announced, and carrying an
      * operation id so a retry after a timeout is answered rather than performed again.
      */
-    /** Sends content too large for one message ahead of its write, and names it; "" if it fits. */
-    private String upload(String op, byte[] content) {
-        if (content.length <= LARGEST_MESSAGE) return "";
-        for (int at = 0; at < content.length; at += PIECE_BYTES) {
-            byte[] piece = Arrays.copyOfRange(content, at, Math.min(content.length, at + PIECE_BYTES));
-            // A piece that fails is reported by the write, which then has no upload to take
-            calls.send(FsMethods.UPLOAD, new FsMessages.UploadChunk(op, at, piece));
-        }
-        return op;
+    /** Content above this goes up in pieces ahead of its write. */
+    private static final int LARGEST_MESSAGE = 256 * 1024;
+
+    /** Pieces in flight at once, so each one's timeout covers only its own journey. */
+    private static final int UPLOAD_WINDOW = 8;
+
+    private static byte[] inline(byte[] content) {
+        return content.length <= LARGEST_MESSAGE ? content : new byte[0];
     }
 
-    private static final int LARGEST_MESSAGE = 256 * 1024;
+    private static String uploadName(String op, byte[] content) {
+        return content.length <= LARGEST_MESSAGE ? "" : op;
+    }
+
+    /** Sends the pieces of one large write, then runs it. */
+    private final class Upload {
+        private final String op;
+        private final byte[] content;
+        private final Runnable arrived;
+        private final Consumer<CgReplyError> failed;
+        private int next;
+        private int inFlight;
+        private boolean over;
+
+        Upload(String op, byte[] content, Runnable arrived, Consumer<CgReplyError> failed) {
+            this.op = op;
+            this.content = content;
+            this.arrived = arrived;
+            this.failed = failed;
+        }
+
+        void fill() {
+            while (!over && inFlight < UPLOAD_WINDOW && next < content.length) {
+                int at = next;
+                next = Math.min(content.length, at + PIECE_BYTES);
+                inFlight++;
+                calls.send(FsMethods.UPLOAD, new FsMessages.UploadChunk(op, at, Arrays.copyOfRange(content, at, next)))
+                        .then(answer -> {
+                            inFlight--;
+                            if (over) return;
+                            if (next == content.length && inFlight == 0) {
+                                over = true;
+                                arrived.run();
+                            } else {
+                                fill();
+                            }
+                        })
+                        .onError(error -> {
+                            if (over) return;
+                            over = true;
+                            failed.accept(error);
+                        });
+            }
+        }
+    }
 
     private <A> CgReply<String> mutate(Resource resource, FsMethod<A, FsMessages.EtagResponse> method,
                                      Function<String, A> args) {
-        return mutate(resource, method, args, null);
+        return mutate(resource, method, args, null, null);
     }
 
     private <A> CgReply<String> mutate(Resource resource, FsMethod<A, FsMessages.EtagResponse> method,
-                                     Function<String, A> args, @Nullable FsMessages.ChangeKind announce) {
+                                     Function<String, A> args, @Nullable FsMessages.ChangeKind announce,
+                                     @Nullable byte[] content) {
         String op = "op-" + operationIds.incrementAndGet();
         return after(resource, () -> {
             onWillRun.emit(resource);
-            return calls.send(method, args.apply(op))
+            CgPendingReply<FsMessages.EtagResponse> answer = new CgPendingReply<>(null);
+            Runnable send = () -> calls.send(method, args.apply(op)).then(answer::resolve).onError(answer::fail);
+            if (content == null || content.length <= LARGEST_MESSAGE) send.run();
+            else new Upload(op, content, send, answer::fail).fill();
+            return answer
                     .map(FsMessages.EtagResponse::etag)
                     .then(etag -> {
                         onDidRun.emit(resource);

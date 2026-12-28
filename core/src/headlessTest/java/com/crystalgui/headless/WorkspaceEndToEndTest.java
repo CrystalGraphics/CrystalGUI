@@ -1,5 +1,7 @@
 package com.crystalgui.headless;
 
+import com.crystalgui.fs.client.ProjectCatalog;
+import com.crystalgui.fs.client.Project;
 import com.crystalgui.fs.ContentHash;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
@@ -417,6 +419,19 @@ public class WorkspaceEndToEndTest {
         CgReply<FileOperations.Content> read = workspace.files().readWhole(file("src/Main.java"));
         for (int i = 0; i < 100 && !read.isDone(); i++) pump();
         assertArrayEquals(large, read.result().bytes());
+    }
+
+    @Test
+    public void aCatalogKeepsOneObjectPerProject() {
+        ProjectCatalog catalog = new ProjectCatalog();
+        catalog.add(workspace);
+        pump();
+        Project first = catalog.find("server", "proj");
+        assertNotNull(first);
+
+        workspace.onDidChangeProjects.emit();
+        pump();
+        assertSame(first, catalog.find("server", "proj"));
     }
 
     @Test

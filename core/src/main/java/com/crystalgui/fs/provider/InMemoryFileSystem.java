@@ -1,5 +1,6 @@
 package com.crystalgui.fs.provider;
 
+import java.util.Arrays;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
@@ -92,6 +93,17 @@ public final class InMemoryFileSystem implements CgFileSystem {
     @Override
     public synchronized byte[] read(CgPath path) {
         return lookupAsFile(path, false).content.clone();
+    }
+
+    @Override
+    public synchronized byte[] read(CgPath path, long offset, int length) {
+        if (offset < 0 || length < 0) {
+            throw new CgFileSystemException(CgFileError.INVALID_PATH,
+                    "offset and length must not be negative: " + offset + ", " + length);
+        }
+        byte[] content = lookupAsFile(path, false).content;
+        int from = (int) Math.min(offset, content.length);
+        return Arrays.copyOfRange(content, from, (int) Math.min((long) content.length, (long) from + length));
     }
 
     @Override

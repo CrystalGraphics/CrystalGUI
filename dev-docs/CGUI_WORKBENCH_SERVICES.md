@@ -552,6 +552,14 @@ workspace.follow("notes").then(copy -> show(copy.children("")));   // no request
 workspace.onDidChangeProjects.connect(() -> redraw(workspace.service().projects()));
 ```
 
+Every project of every source, as one object each for as long as it is listed:
+
+```java
+ProjectCatalog catalog = new ProjectCatalog();
+catalog.add(workspace);                        // a WorkspaceClient is a ProjectSource
+catalog.find("server", "notes").open();
+```
+
 A file's version (`etag`) is its `ContentHash`, so a save is refused only if the bytes moved. `read` sends the
 version held and the server answers "unchanged" without the bytes. Contents over 256 KB upload in pieces.
 Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a

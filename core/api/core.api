@@ -7984,6 +7984,23 @@ com/crystalgui/fs/client/LocalHistory$Entry
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/client/Project
+  access public,final
+  extends java/lang/Object
+  method public copy ()Lcom/crystalgui/fs/client/ProjectCopy;
+  method public id ()Ljava/lang/String;
+  method public info ()Lcom/crystalgui/fs/project/ProjectInfo;
+  method public open ()Lcom/crystalgraphics/job/reply/CgReply;
+  method public source ()Lcom/crystalgui/fs/client/ProjectSource;
+  method public toString ()Ljava/lang/String;
+com/crystalgui/fs/client/ProjectCatalog
+  access public,final
+  extends java/lang/Object
+  field public,final onDidChange Lcom/crystalgui/core/signal/Signal$Action;
+  method public <init> ()V
+  method public add (Lcom/crystalgui/fs/client/ProjectSource;)V
+  method public find (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/fs/client/Project;
+  method public projects ()Ljava/util/List;
 com/crystalgui/fs/client/ProjectCopy
   access public,final
   extends java/lang/Object
@@ -7992,6 +8009,14 @@ com/crystalgui/fs/client/ProjectCopy
   method public entry (Ljava/lang/String;)Lcom/crystalgui/fs/protocol/FsMessages$TreeEntry;
   method public isReady ()Z
   method public project ()Ljava/lang/String;
+com/crystalgui/fs/client/ProjectSource
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
+  method public,abstract follow (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public,abstract onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
+  method public,abstract projects ()Lcom/crystalgraphics/job/reply/CgReply;
+  method public,abstract sourceId ()Ljava/lang/String;
 com/crystalgui/fs/client/Workspace
   access public,final
   extends java/lang/Object
@@ -8019,6 +8044,7 @@ com/crystalgui/fs/client/WorkspaceClient
   field public,final onDidGreet Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidReconnect Lcom/crystalgui/core/signal/Signal$Action;
   implements com/crystalgui/core/dispose/Disposable
+  implements com/crystalgui/fs/client/ProjectSource
   method public backup ()Lcom/crystalgui/fs/client/Backup;
   method public capabilities ()Lcom/crystalgui/fs/client/WorkspaceClient$Capabilities;
   method public copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
@@ -8033,6 +8059,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public history ()Lcom/crystalgui/fs/client/LocalHistory;
   method public isReadOnly (Lcom/crystalgui/fs/Resource;)Z
   method public name ()Ljava/lang/String;
+  method public onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
   method public onHome (Ljava/lang/Runnable;)Z
   method public presence ()Lcom/crystalgui/fs/client/WorkspaceClient$Presence;
   method public projects ()Lcom/crystalgraphics/job/reply/CgReply;
@@ -8046,6 +8073,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public service ()Lcom/crystalgui/fs/client/Workspace;
   method public setEditing (Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgraphics/job/reply/CgReply;
   method public setStorage (Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/fs/client/WorkspaceClient;
+  method public sourceId ()Ljava/lang/String;
   method public symbolOf (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/SymbolInfo;
   method public useIdentity (Ljava/lang/String;)V
   method public watch (Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgui/fs/client/WorkspaceClient$Watch;
@@ -8738,6 +8766,7 @@ com/crystalgui/fs/provider/InMemoryFileSystem
   method public list (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/CgPath;)V
   method public read (Lcom/crystalgui/fs/CgPath;)[B
+  method public read (Lcom/crystalgui/fs/CgPath;JI)[B
   method public rename (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Z)V
   method public seed (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/fs/provider/InMemoryFileSystem;
   method public seed (Ljava/lang/String;[B)Lcom/crystalgui/fs/provider/InMemoryFileSystem;

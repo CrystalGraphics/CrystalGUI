@@ -132,6 +132,19 @@ public class WorkspaceReconnectTest {
      * re-asked, so the file it was watching stops reporting changes for the rest of the session.
      */
     @Test
+    public void aChangeMadeWhileDisconnectedArrivesOnReconnect() {
+        heard.clear();
+
+        Server next = reconnect(new InMemoryFileSystem().seed("p:a.txt", "changed while away"));
+        next.poll();
+        next.pump();
+
+        assertEquals("only the file that changed", 1, heard.size());
+        assertEquals(FILE.toString(), heard.get(0).path());
+        assertEquals(FsMessages.ChangeKind.MODIFIED, heard.get(0).kind());
+    }
+
+    @Test
     public void aReboundWorkspaceIsStillWatchingWhatItHadOpen() {
         Server next = reconnect(new InMemoryFileSystem().seed("p:a.txt", "one"));
         heard.clear();
