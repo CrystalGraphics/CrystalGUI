@@ -40,6 +40,39 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
         assertEquals(250f, floated.box().x(), 0.5f);
     }
 
+    @Test
+    public void linesFollowAFloatsShape() {
+        document.styles().addStylesheet(StyleSheet.parse(".block { display: block; width: 300px; line-height: 10px; } "
+                + ".float { float: left; width: 100px; height: 40px; shape-outside: polygon(0 0, 100% 100%, 0 100%); } "
+                + ".item { display: inline-block; width: 250px; height: 10px; vertical-align: top; }"));
+        UIElement block = new UIElement();
+        block.addClass("block");
+        UIElement floated = new UIElement();
+        floated.addClass("float");
+        block.append(floated);
+        UIElement[] items = new UIElement[3];
+        for (int i = 0; i < items.length; i++) {
+            items[i] = new UIElement();
+            items[i].addClass("item");
+            block.append(items[i]);
+        }
+        document.append(block);
+        document.update(W, H);
+        // A line starts where the slope is at its bottom edge
+        assertEquals(25f, items[0].box().x(), 1f);
+        assertEquals(50f, items[1].box().x(), 1f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".float { shape-outside: circle(20px at 20px 20px); "
+                + "shape-margin: 5px; }"));
+        document.update(W, H);
+        assertEquals("a circle grown by its margin", 44f, items[1].box().x(), 1f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".float { shape-margin: 0px; shape-image-threshold: 0.5; "
+                + "shape-outside: linear-gradient(to right, black 60px, transparent 60px); }"));
+        document.update(W, H);
+        assertEquals("where a gradient is opaque", 60f, items[1].box().x(), 1f);
+    }
+
     /** A float of an earlier block pushes later blocks' lines aside, until they are past it. */
     @Test
     public void linesFlowRoundAnEarlierBlocksFloat() {

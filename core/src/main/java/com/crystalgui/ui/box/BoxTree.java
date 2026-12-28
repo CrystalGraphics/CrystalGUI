@@ -349,16 +349,10 @@ public final class BoxTree {
             // one thing
             for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
                     && calcSizes.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
-                    && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
+                    && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy, () -> computeAgain(width, height))
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
                     | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
-                turned.measure(taffy, width, height);
-                taffy.computeLayout(root.taffyId,
-                        viewport(width, height));
-                layoutPasses++;
-                readAll();
-                if (!inline.isEmpty()) inline.place(taffy);
-                applyTurned();
+                computeAgain(width, height);
             }
             for (Box b : ruled) b.tracks = taffy.gridTracks(b.taffyId);
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
@@ -367,6 +361,16 @@ public final class BoxTree {
             scrolling.afterLayout();
         }
         composeIfDirty();
+    }
+
+    /** One more layout of what a pass wrote, read back. */
+    private void computeAgain(float width, float height) {
+        turned.measure(taffy, width, height);
+        taffy.computeLayout(root.taffyId, viewport(width, height));
+        layoutPasses++;
+        readAll();
+        if (!inline.isEmpty()) inline.place(taffy);
+        applyTurned();
     }
 
     private void applyTurned() {

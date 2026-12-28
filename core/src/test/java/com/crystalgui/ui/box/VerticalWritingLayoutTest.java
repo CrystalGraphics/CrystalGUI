@@ -1,6 +1,8 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.widget.control.TextField;
+import org.joml.Vector2f;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -29,6 +31,21 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
             + ".lr { writing-mode: vertical-lr; } "
             + ".line { display: block; width: 20px; height: 40px; } "
             + ".after { display: block; height: 10px; }";
+
+    @Test
+    public void aVerticalFieldIsMeasuredAndClickedAlongItsLine() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".field { writing-mode: vertical-rl; width: 20px; height: 200px; position: absolute; }"));
+        TextField field = new TextField().setText("abcdef");
+        field.addClass("field");
+        document.append(field);
+        document.update(W, H);
+        assertEquals("the line starts at the top", 0, field.indexAt(field.box().inLines(10f, 0f).x));
+        assertEquals("and runs down", 6, field.indexAt(field.box().inLines(10f, 199f).x));
+        Vector2f back = field.box().fromLines(field.box().inLines(3f, 40f).x, field.box().inLines(3f, 40f).y);
+        assertEquals(3f, back.x, 0.01f);
+        assertEquals(40f, back.y, 0.01f);
+    }
 
     @Test
     public void blocksStackAcrossAndTheBoxIsAsWideAsTheyAre() {
