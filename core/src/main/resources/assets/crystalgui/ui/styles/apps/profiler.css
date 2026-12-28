@@ -289,6 +289,7 @@ flamechart {
 
 .flame-row {
     width: 100%;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: flex-start;
@@ -419,6 +420,8 @@ animationstab {
 .call-row,
 .chain-row {
     width: 100%;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     align-items: center;
     gap: 16px;
@@ -496,6 +499,7 @@ countertrack {
 }
 
 .hint-head {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 20px;
@@ -523,6 +527,7 @@ countertrack {
 }
 
 .hint-links {
+    display: flex;
     flex-direction: row;
     gap: 12px;
 }
@@ -658,6 +663,7 @@ bufferstab .buffers-elements { flex-grow: 2; }
 }
 
 .animation-head {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 20px;
@@ -754,6 +760,8 @@ profilersettings {
 
 .profiler-settings-header {
     width: 100%;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;

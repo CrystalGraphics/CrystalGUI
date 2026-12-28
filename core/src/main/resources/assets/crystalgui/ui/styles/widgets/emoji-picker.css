@@ -443,6 +443,8 @@ popover.emoji-shortcodes {
 
     .emoji-shortcode {
         min-height: 50px;
+        display: flex;
+        box-sizing: border-box;
         flex-direction: row;
         align-items: center;
         gap: 12px;

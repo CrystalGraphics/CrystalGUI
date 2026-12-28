@@ -119,6 +119,7 @@ navigatorview > splitview > .split-divider {
 /* No padding on the left: TreeView writes the indent there */
 .nav-row {
     width: 100%;
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 4px;

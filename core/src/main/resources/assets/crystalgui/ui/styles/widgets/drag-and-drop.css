@@ -64,6 +64,8 @@ dragghost.row-ghost,
 dragghost.tab-ghost {
     width: auto;
     height: auto;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     border: var(--border-width) solid var(--accent);
     border-radius: var(--radius-control);
