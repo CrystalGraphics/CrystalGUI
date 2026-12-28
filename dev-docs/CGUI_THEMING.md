@@ -403,6 +403,7 @@ Islands Dark's own colours.
 | `--editor-zoom-fg` | `var(--editor-fold-active)` | schemes/base.css |
 | `--editor-zoom-link` | `#548AF7` | islands-dark.css |
 | `--editor-zoom-link-pressed` | `#3B6FD4` | islands-dark.css |
+| `--editor-zoom-shadow` | `0 2px 10px light-dark(#0000001A, #00000040)` | base.css |
 | `--empty-state-chord-fg` | `var(--fg-hint)` | base.css |
 | `--empty-state-fg` | `var(--fg-hint)` | base.css |
 | `--error` | `#F14C4C` | crystal-dark.css |

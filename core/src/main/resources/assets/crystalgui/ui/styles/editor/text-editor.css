@@ -234,9 +234,10 @@ texteditor {
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 12px;
+    gap: 24px;
     padding: 0 16px;
     border-radius: var(--radius-control);
+    box-shadow: var(--editor-zoom-shadow);
     background-color: var(--editor-zoom-bg);
     opacity: 0;
     transition: opacity var(--motion-fade-slow);

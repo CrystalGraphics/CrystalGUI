@@ -508,6 +508,7 @@ theme {
     --empty-state-fg: var(--fg-hint);
     --empty-state-chord-fg: var(--fg-hint);
     --editor-watermark-fg: var(--fg);
+    --editor-zoom-shadow: 0 2px 10px light-dark(#0000001A, #00000040);
 
     /* The activity bar */
     --activity-bar-badge-fg: var(--fg-on-accent);

@@ -146,14 +146,15 @@ workbench splitview {
 /* ── Controls ────────────────────────────────────────────────────────── */
 
 workbench {
-    button:state(labelled) {
+    /* Not the one that looks like a link. :where() leaves the rule as easy to beat as it was */
+    button:state(labelled):where(:not(.editor-zoom-reset)) {
         padding-left: 12px;
         padding-right: 12px;
         border: var(--border-width) solid var(--button-border);
     }
 
     /* A dropdown in a form keeps its field's colour, unless the form is a toolbar */
-    button:state(labelled),
+    button:state(labelled):where(:not(.editor-zoom-reset)),
     dropdown:not(:state(config-control) dropdown),
     .config-toolbar dropdown {
         background: transparent;

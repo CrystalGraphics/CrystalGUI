@@ -30,7 +30,8 @@ import java.util.List;
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
  * A shot that names a word shows its documentation. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
- * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble. A page is waited for, with the stylesheets and pictures of a big one.
+ * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble,
+ * and {@code .zoomText=true} the text, for its own. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
@@ -114,6 +115,10 @@ public final class FilePictureProbe {
     }
 
     private void settle() {
+        if (Boolean.getBoolean("crystalgui.harness.desktop.filePicture.zoomText")) {
+            TextEditor shown = workbench.editorFor(shots.get(at).file());
+            application.document().scheduler().after(shown, 1.5, () -> shown.zoomBy(1));
+        }
         if (Boolean.getBoolean("crystalgui.harness.desktop.filePicture.zoomIn")) {
             application.document().scheduler().after(workbench.regions().root(), 1.5,
                     () -> Commands.process().run(ZoomCommands.ZOOM_IN, CommandContext.of(workbench.regions().root())));
