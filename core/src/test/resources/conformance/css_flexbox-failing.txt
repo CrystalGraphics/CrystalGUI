@@ -268,8 +268,6 @@ css/css-flexbox/overflow-auto-001.html
   every element is where Chrome puts it
 css/css-flexbox/overflow-auto-002.html
   every element is where Chrome puts it
-css/css-flexbox/overflow-auto-006.html
-  every element is where Chrome puts it
 css/css-flexbox/overflow-top-left.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-heights-013.html

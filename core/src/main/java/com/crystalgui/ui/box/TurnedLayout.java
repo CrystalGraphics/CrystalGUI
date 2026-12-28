@@ -278,7 +278,14 @@ final class TurnedLayout {
     void apply(TaffyTree taffy, Consumer<Box> read) {
         for (int i = 0; i < roots.size(); i++) {
             Box box = roots.get(i);
-            FloatSize given = taffy.getLayout(box.proxy).size();
+            Layout stood = taffy.getLayout(box.proxy);
+            FloatSize given = stood.size();
+            // A root is placed where its stand-in is, so one that only moved is read again too
+            if (stood.location().x != box.givenX || stood.location().y != box.givenY) {
+                box.givenX = stood.location().x;
+                box.givenY = stood.location().y;
+                box.read = false;
+            }
             if (!box.pinnedTurn || given.width != box.givenWidth || given.height != box.givenHeight
                     || taffy.isDirty(box.taffyId)) {
                 box.pinnedTurn = true;
