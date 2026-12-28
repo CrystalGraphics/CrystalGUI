@@ -14,6 +14,7 @@ import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.widget.overlay.MenuBuilder;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.core.data.ReadOnlyVec2f;
@@ -27,6 +28,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -685,6 +687,45 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         frame();
 
         assertTrue("the reveal asked again", titleAt(2).isEnabled());
+    }
+
+    /** Going from one menu to the next swaps them within a frame; opening the first and closing the last still fade. */
+    @Test
+    public void switchingMenusDoesNotFade() {
+        String popover = CgIO.loadSource("crystalgui:ui/styles/widgets/popover.css");
+        document.styleEngine().addStylesheet(StyleSheet.parse(
+                ":root { --motion-fade: 250ms linear; --motion-fade-fast: 150ms linear; }" + popover));
+        rawPress(titleAt(0));
+        frame();
+        Menu file = shown();
+        assertTrue("the first fades in", opacityOf(file) < 1f);
+        for (int i = 0; i < 30; i++) frame();
+        assertEquals(1f, opacityOf(file), 0f);
+
+        hover(titleAt(1));
+        frame();
+        frame();
+        Menu edit = shown();
+        assertNotSame(file, edit);
+        assertEquals("the one it left is gone", 0f, opacityOf(file), 0f);
+        assertEquals("and the next is there", 1f, opacityOf(edit), 0f);
+
+        for (int i = 0; i < 30; i++) frame();
+        bar.close();
+        frame();
+        frame();
+        assertTrue("the last one fades out", opacityOf(edit) > 0f && opacityOf(edit) < 1f);
+    }
+
+    private static float opacityOf(Menu menu) {
+        return menu.getStyle().getGeneralGroup().opacity();
+    }
+
+    private Menu shown() {
+        for (UIElement each : document.composedSubtree()) {
+            if (each instanceof Menu menu && menu.isOpen()) return menu;
+        }
+        throw new AssertionError("no menu is open");
     }
 
     /** An optional menu's title is left out while nothing fills it, and is there once something does. */

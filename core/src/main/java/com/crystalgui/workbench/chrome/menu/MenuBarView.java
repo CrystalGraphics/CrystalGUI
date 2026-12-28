@@ -266,6 +266,10 @@ public class MenuBarView extends UIElement {
         if (menu.getItemCount() == 0) return;
 
         // THE NARROW ONE: this is a SWITCH, and a switch must not undo the reveal it is switching inside.
+        boolean switching = openTitle != null;
+        if (switching) {
+            for (Menu leaving : live) leaving.setState(Menu.INSTANT_STATE, true);
+        }
         closeMenu();
         openTitle = title;
         title.setState(OPEN_STATE, true);
@@ -291,7 +295,10 @@ public class MenuBarView extends UIElement {
         // reaches here when the bar is a burger -- the mnemonics do not collapse with the labels -- so
         // this anchored a popup to nothing, which AnchoredPlacement can only answer with the origin.
         // That is the top-left-corner bug, arriving through a path no hover test covers.
+        menu.setState(Menu.INSTANT_STATE, switching);
         menu.showFor(title, title);
+        // Only its coming is: dismissed, it fades as any menu does
+        if (switching) window.scheduler().after(menu, 0.1f, () -> menu.setState(Menu.INSTANT_STATE, false));
         onDidChangeOpenMenu.emit(title.id);
     }
 
