@@ -80,6 +80,9 @@ public final class TextSelection {
     /** What the press that began it took, which a drag never gives back: a word without its spaces. */
     private TextPlace[] pressed;
     private Unit unit = Unit.CHARACTER;
+    /** How each end stood when it was set, to follow it through a change of the page. */
+    private End anchorWas, focusWas;
+    private boolean changing;
     /** What currently draws a part of it. */
     private final List<SelectableText> shown = new ArrayList<>();
     private Set<UIElement> pictures = new HashSet<>();
@@ -91,6 +94,7 @@ public final class TextSelection {
         document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && anchor != null ? clipboard : null);
         document.addDataProvider(key -> key == UiDataKeys.LINK ? menuLink : null);
         ContextMenu.attach(document, Commands.process(), this::menuFor);
+        document.addStructureListener(where -> pageChanged());
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
         }, false, true);
@@ -299,8 +303,66 @@ public final class TextSelection {
     public void set(TextPlace from, TextPlace to) {
         anchor = from;
         focus = to;
+        anchorWas = End.of(from);
+        focusWas = End.of(to);
         column = Float.NaN;
         show();
+    }
+
+    /**
+     * The page was edited under it: once the edit is over, its ends move as a DOM range's do. Told by the document;
+     * nothing else needs to call it.
+     */
+    public void pageChanged() {
+        if (anchor == null || changing) return;
+        changing = true;
+        document.scheduler().nextFrame(document, () -> {
+            changing = false;
+            if (anchor == null) return;
+            TextPlace from = anchorWas.now(anchor), to = focusWas.now(focus);
+            // A drag in progress goes on from where the press now is
+            if (pressed != null && !(from.equals(anchor) && to.equals(focus))) pressed = new TextPlace[] {from, from};
+            set(from, to);
+        });
+    }
+
+    /** An end's text and its ancestors, each with its index in the one above. */
+    private record End(String text, List<UIElement> path, List<Integer> indices) {
+
+        static End of(TextPlace at) {
+            List<UIElement> path = new ArrayList<>();
+            List<Integer> indices = new ArrayList<>();
+            for (UIElement node = at.node(); node != null; node = node.composedParent()) {
+                UIElement above = node.composedParent();
+                path.add(node);
+                indices.add(above == null ? 0 : above.composedChildren().indexOf(node));
+            }
+            return new End(at.node() instanceof TextPlace.Text words ? words.readText() : null, path, indices);
+        }
+
+        TextPlace now(TextPlace at) {
+            // Taken out: it moves to where what was taken stood, in the first ancestor still here
+            for (int i = 0; i < path.size(); i++) {
+                if (!path.get(i).isConnected()) continue;
+                if (i == 0) break;
+                UIElement still = path.get(i);
+                return TextPlace.of(still, Math.min(indices.get(i - 1), still.composedChildren().size()));
+            }
+            if (!(at.node() instanceof TextPlace.Text words)) {
+                return TextPlace.of(at.node(), Math.min(at.offset(), at.node().composedChildren().size()));
+            }
+            return TextPlace.of(at.node(), moved(at.offset(), text, words.readText()));
+        }
+
+        /** Where an offset into {@code was} is in {@code now}, taking what changed to be one stretch of it. */
+        private static int moved(int offset, String was, String now) {
+            if (was == null || was.equals(now)) return Math.min(offset, now.length());
+            int most = Math.min(was.length(), now.length()), head = 0, tail = 0;
+            while (head < most && was.charAt(head) == now.charAt(head)) head++;
+            while (tail < most - head && was.charAt(was.length() - 1 - tail) == now.charAt(now.length() - 1 - tail)) tail++;
+            if (offset <= head) return offset;
+            return offset >= was.length() - tail ? offset + now.length() - was.length() : head;
+        }
     }
 
     /** Selects all {@code element} holds. */

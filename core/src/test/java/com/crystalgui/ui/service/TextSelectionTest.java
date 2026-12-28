@@ -26,6 +26,7 @@ import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
@@ -204,6 +205,55 @@ public class TextSelectionTest {
         mouse(on, CgMouseCodes.RIGHT_BUTTON, true);
         mouse(on, CgMouseCodes.RIGHT_BUTTON, false);
         assertEquals("https://example.com/", DataContext.from(view).get(UiDataKeys.LINK).address());
+    }
+
+    @Test
+    public void itStaysOnItsWordsWhileThePageIsTypedInto() {
+        HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p>one two three</p><p>four</p>"));
+        view.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; width: 200px; height: 200px; }"));
+        document.remove(panel);
+        document.append(view);
+        frame();
+        UIElement words = null;
+        for (UIElement each : view.composedSubtree()) {
+            if (each instanceof UIText text && text.readText().startsWith("one") && words == null) words = text;
+        }
+        document.selection().set(TextPlace.of(words, 4), TextPlace.of(words, 7));
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>and one two three</p><p>four</p>"));
+        frame();
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>and one two three</p><p>four</p>"));
+        frame();
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>and one tXwo three</p><p>four</p>"));
+        frame();
+        assertEquals("tXwo", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>four</p>"));
+        frame();
+        assertTrue(document.selection().text(), document.selection().isEmpty());
+    }
+
+    @Test
+    public void blocksLeftOutForBeingFarAwayAreStillCopied() {
+        document.styles().addStylesheet(StyleSheet.parse(".list { user-select: contain; flex-direction: column;"
+                + " width: 200px; height: 60px; overflow: auto; }"
+                + " .far { content-visibility: auto; contain-intrinsic-size: auto 20px; height: 20px; }"));
+        UIElement list = new UIElement();
+        list.addClass("list");
+        for (int i = 0; i < 30; i++) {
+            UIElement row = new UIElement();
+            row.addClass("far");
+            row.append(new UIText("line " + i));
+            list.append(row);
+        }
+        document.remove(panel);
+        document.append(list);
+        frame();
+        frame();
+        document.selection().selectAll(list);
+        assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
     }
 
     @Test
