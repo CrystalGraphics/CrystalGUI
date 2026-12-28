@@ -119,8 +119,9 @@ public final class BoxTree {
     private int hostedSequence;
     private int layoutPasses;
     private int syncPasses;
-    /** Whether the last full walk met a {@code display: contents} element. */
-    private boolean hasContents;
+    /** The {@code display: contents} elements met since the last full walk, and their composed parents. */
+    private final Set<UIElement> contentsNodes = Collections.newSetFromMap(new IdentityHashMap<>()),
+            contentsHosts = Collections.newSetFromMap(new IdentityHashMap<>());
     private float viewportWidth, viewportHeight;
     /** What the root composes from: world space is the surface's device pixels. */
     private static final Matrix4f SURFACE = new Matrix4f();
@@ -542,7 +543,8 @@ public final class BoxTree {
 
     private void sync() {
         syncPasses++;
-        hasContents = false;
+        contentsNodes.clear();
+        contentsHosts.clear();
         Set<Box> live = Collections.newSetFromMap(new IdentityHashMap<>());
         List<Box> inOrder = new ArrayList<>();
         root = syncNode(document, null, boxes, false, live, inOrder);
@@ -655,8 +657,10 @@ public final class BoxTree {
     /** Whether a change to {@code node}'s box stays inside its subtree: no promotion or mirror reaches across it. */
     private boolean localOnly(UIElement node) {
         if (node == document || node.document() != document) return node.document() != document;
-        // A box hosted past its own parent, which only the full walk rebuilds
-        if (hasContents || contents(node)) return false;
+        // What a `display: contents` element holds is hosted past it, which only the full walk rebuilds
+        UIElement parent = node.composedParent();
+        if (contents(node) || contentsNodes.contains(node) || contentsNodes.contains(parent)
+                || contentsHosts.contains(parent)) return false;
         for (UIElement promoted : document.promotedNodes()) {
             if (UIElement.isShadowIncludingInclusiveAncestor(node, promoted)) return false;
         }
@@ -1055,7 +1059,8 @@ public final class BoxTree {
         if (node != document && !node.isDisplayed()) return null;
         if (node.isFrozen() || !node.hasLayoutBox()) return null;
         if (node != document && contents(node)) {
-            hasContents = true;
+            contentsNodes.add(node);
+            contentsHosts.add(node.composedParent());
             syncChildren(node, naturalHost, realm, mirror, live, inOrder);
             return null;
         }
