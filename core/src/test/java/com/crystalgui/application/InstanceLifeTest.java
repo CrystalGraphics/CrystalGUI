@@ -173,6 +173,21 @@ public class InstanceLifeTest {
         assertSame("with nothing to replace, it opens behind", working, desktop.windowManager().activeWindow());
     }
 
+    /** Closing a window isn't minimising it, so it doesn't bring the tip about switching. */
+    @Test
+    public void onlyAMinimisedWindowBringsTheSwitchingTip() {
+        Desktop.resetSwitcherAnnouncementForTesting();
+        run(script("test:stays", "Stays"));
+        run(script("test:other", "Other"));
+        run(script("test:closed", "Closed"));
+        int before = desktop.runtime().notifications().size();
+        DesktopApplicationHost.windowOf(registry.running(script("test:closed", "")).get(0)).dismiss();
+        desktop.document().frame(1f, 1280f, 720f);
+        assertEquals(before, desktop.runtime().notifications().size());
+        DesktopApplicationHost.windowOf(registry.running(script("test:other", "")).get(0)).hide();
+        assertEquals(before + 1, desktop.runtime().notifications().size());
+    }
+
     private void runQuietly(ApplicationKind kind) {
         List<Application> before = registry.running(kind);
         desktop.runtime().host().quietly(kind, before.isEmpty() ? null : before.get(0), () -> run(kind));

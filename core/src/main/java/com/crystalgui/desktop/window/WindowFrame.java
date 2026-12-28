@@ -1905,6 +1905,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // something the user put away must not reach in and change what they are looking at.
         boolean wasActive = owner != null && owner.windowManager().activeWindow() == this;
 
+        disposing = true;
         hide();
         // ITS SIZE AND PLACE OUTLIVE IT: the next window under its key opens there, as an application
         // reopens where it was closed. Before the state changes, which the record refuses.
@@ -1962,6 +1963,13 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         record.state(WindowState.HIDDEN);
         if (!hidingWithOwner) onHidden.emit();
     }
+
+    /** Whether it is out of the tree because it closed, rather than put away. */
+    public boolean isDisposing() {
+        return disposing;
+    }
+
+    private boolean disposing;
 
     /** True for the duration of a cascade hide. @see #markHidden() */
     private boolean hidingWithOwner;

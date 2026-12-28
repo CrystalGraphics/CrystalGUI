@@ -1373,7 +1373,7 @@ public class Desktop extends UIElement implements DataProvider {
                 // drop the caret into a window the user did not ask for. Destroying the active window hands over from
                 // WindowFrame.dispose().
                 if (windowManager.activeWindow() == child) windowManager.deactivate();
-                announceTheSwitcherOnce();
+                if (!frame.isDisposing()) announceTheSwitcherOnce();
                 windowManager.registry().changed();
                 // LAST, and after the activation above rather than before it: eviction can destroy a
                 // window, and destroying one re-enters this method. Doing it while the active window is
