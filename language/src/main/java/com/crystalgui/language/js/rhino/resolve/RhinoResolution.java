@@ -257,6 +257,9 @@ public final class RhinoResolution {
             // EITHER SPELLING, exactly as resolveMember allows -- a script may write the runtime name of
             // a mapped member rather than the readable one. @see InteropResolver#isCalled
             if (!interop.isCalled(javaName, candidate, property.getIdentifier())) continue;
+            if (candidate.kind() == SymbolKind.METHOD) {
+                return candidate.is(SymbolModifier.STATIC) ? "function.static" : "function.call";
+            }
             return candidate.kind() == null ? null : candidate.kind().captureName();
         }
         return null;
@@ -293,15 +296,9 @@ public final class RhinoResolution {
         String javaName = receiver == null ? null : JsTypeRef.javaNameOf(receiver);
         if (javaName != null && interop != null) {
             boolean staticSide = receiver instanceof JsTypeRef && ((JsTypeRef) receiver).isStaticSide();
-            for (SymbolInfo candidate : interop.membersOf(javaName, staticSide)) {
-                // THE JAVA ENGINE'S OWN ANSWER, handed back unchanged. Rewriting it here would be a
-                // second opinion about a Java member, which is exactly what asking the Java engine was
-                // meant to avoid -- generic substitution and deprecation both travel with it.
-                // EITHER NAME. A script may spell a Minecraft member the way the runtime does
-                // (`func_71276_C`) rather than the way the mapping shows it (`getServer`) -- it runs
-                // perfectly either way, and until this asked, the editor could say nothing at all about
-                // the first kind. @see InteropResolver#isCalled
-                if (!interop.isCalled(javaName, candidate, identifier)) continue;
+            SymbolInfo candidate = memberCalled(javaName, staticSide, access);
+            if (candidate != null) {
+                // The Java engine's own answer, unchanged: generic substitution and deprecation both travel with it
                 // THE MEMBER LIST'S OWN ANSWER IS ENOUGH FOR A COLOUR. `membersOf` carries the kind and
                 // the type and deliberately carries no signature, so everything below this line exists to
                 // add detail a colour never reads -- and both of the calls that add it (the doc-comment
@@ -457,6 +454,64 @@ public final class RhinoResolution {
         return null;
     }
 
+    /**
+     * The Java member an access names: of several methods with that name, the one that takes what it is called with. Either
+     * of a mapped member's names finds it. @see InteropResolver#isCalled
+     */
+    @Nullable
+    private SymbolInfo memberCalled(String javaName, boolean staticSide, PropertyGet access) {
+        List<SymbolInfo> named = new ArrayList<>();
+        for (SymbolInfo each : interop.membersOf(javaName, staticSide)) {
+            if (interop.isCalled(javaName, each, access.getProperty().getIdentifier())) named.add(each);
+        }
+        AstNode parent = access.getParent();
+        if (named.size() < 2 || !(parent instanceof FunctionCall) || ((FunctionCall) parent).getTarget() != access) {
+            return named.isEmpty() ? null : named.get(0);
+        }
+        List<TypeRef> passed = new ArrayList<>();
+        for (AstNode argument : ((FunctionCall) parent).getArguments()) {
+            passed.add(argument instanceof FunctionNode ? JsTypeRef.js(JsTypeRef.FUNCTION)
+                    : typeOf(argument, argument.getAbsolutePosition(), false));
+        }
+        SymbolInfo best = null;
+        int bestFit = Integer.MIN_VALUE;
+        for (SymbolInfo each : named) {
+            int fit = JsOverloads.fit(each.parameters(), passed);
+            if (fit > bestFit) {
+                best = each;
+                bestFit = fit;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * What Java hands a function passed to one of its methods: {@code r} in {@code .routes(r => …)} is a {@code Routes}.
+     * Null for any other parameter, which JavaScript gives no type.
+     */
+    @Nullable
+    private TypeRef lambdaParameterType(RhinoScopes.Declaration declared, boolean detailed) {
+        FunctionNode function = declared.owner;
+        if (interop == null || function == null || !(function.getParent() instanceof FunctionCall)) return null;
+        FunctionCall call = (FunctionCall) function.getParent();
+        int argument = call.getArguments().indexOf(function), parameter = function.getParams().indexOf(declared.declaringNode);
+        if (argument < 0 || parameter < 0 || !(call.getTarget() instanceof PropertyGet)) return null;
+        PropertyGet method = (PropertyGet) call.getTarget();
+        // A parameter of an outer lambda may be the receiver, and that one's type a question about this
+        if (method.getProperty() == null || !typingDeclarations.add(declared.offset)) return null;
+        try {
+            TypeRef receiver = typeOf(method.getTarget(), method.getAbsolutePosition(), detailed);
+            String javaName = receiver == null ? null : JsTypeRef.javaNameOf(receiver);
+            if (javaName == null) return null;
+            boolean staticSide = receiver instanceof JsTypeRef && ((JsTypeRef) receiver).isStaticSide();
+            SymbolInfo called = memberCalled(javaName, staticSide, method);
+            return called == null ? null
+                    : interop.lambdaParameterType(javaName, staticSide, called, argument, function.getParams().size(), parameter);
+        } finally {
+            typingDeclarations.remove(declared.offset);
+        }
+    }
+
     /** A plain name: the tiers, in order. */
     @Nullable
     private SymbolInfo resolveName(Name name, int offset) {
@@ -562,6 +617,7 @@ public final class RhinoResolution {
         // value really is one.
         String declaredType = doc.declaredType();
         TypeRef stated = declaredType != null ? typeNamed(declaredType)
+                : declared.kind == SymbolKind.PARAMETER ? lambdaParameterType(declared, detailed)
                 : declared.kind == SymbolKind.FUNCTION ? null
                 : initializerType(declared, detailed);
 
@@ -569,7 +625,7 @@ public final class RhinoResolution {
         TypeRef type = live != null ? live : stated;
         String tier = live != null ? FROM_LAST_RUN : declaredType != null ? FROM_JSDOC : null;
 
-        SymbolInfo symbol = new SymbolInfo(identifier, kindOf(declared), type,
+        SymbolInfo symbol = new SymbolInfo(identifier, declared.role(), type,
                 tier == null ? container : suffixed(container, tier),
                 // RENDERED, not raw. This handed the description across as the author typed it, so a
                 // documented function hovered with its markdown intact -- asterisks around words meant
@@ -605,6 +661,7 @@ public final class RhinoResolution {
         RhinoJsDoc cached = docs.get(declared);
         if (cached != null) return cached;
         RhinoJsDoc read = RhinoJsDoc.forDeclaration(root, declared.declaringNode, declared.offset, source);
+        if (declared.kind == SymbolKind.PARAMETER) read = read.ofParameter(declared.name);
         docs.put(declared, read);
         return read;
     }
@@ -624,7 +681,7 @@ public final class RhinoResolution {
         // rather than inside it -- and without it every `let` in the file rendered as `var`, which is a
         // claim about scoping rather than a cosmetic slip.
         return symbol.withSignature(JsSignatures.of(symbol, parameterNamesOf(declared),
-                declared.isLet ? "let" : null));
+                declared.isLet ? "let" : declared.kind == SymbolKind.CONSTANT ? "const" : null));
     }
 
     /**
@@ -802,23 +859,6 @@ public final class RhinoResolution {
         if (source == null) return null;
         com.crystalgui.text.TextPoint at = new LineIndex(source).pointAt(Math.max(0, offset));
         return DeclarationSite.inProject(path, at, at);
-    }
-
-    /**
-     * What a declaration IS, once its position in the file is taken into account.
-     *
-     * <p>{@code RhinoScopes} calls every {@code var} a LOCAL_VARIABLE, which is what the language says
-     * and is not the whole story: a name at the top of a file is part of that file's surface, and since
-     * M15 S6 it is literally what the module <b>exports</b>. That is a FIELD.</p>
-     *
-     * <p>Decided HERE rather than in the renderers, and that is the point. The editor's colour and the
-     * documentation popup's signature are two different pieces of code reading one symbol, and the first
-     * attempt taught only the colour — so the same name was drawn as a field in the text and as a local
-     * in the popup hovering over it. A kind is one fact; anything derived from it then agrees for free.</p>
-     */
-    private static SymbolKind kindOf(RhinoScopes.Declaration declared) {
-        return declared.owner == null && declared.kind == SymbolKind.LOCAL_VARIABLE
-                ? SymbolKind.FIELD : declared.kind;
     }
 
     /** The names the last run left behind — what a "did you mean" must not offer to rename. */
@@ -1069,6 +1109,7 @@ public final class RhinoResolution {
     @Nullable
     private String containerOf(RhinoScopes.Declaration declared) {
         if (declared.owner == null) return sourceName;
+        if (declared.kind != SymbolKind.FUNCTION) return null;
         Name name = declared.owner.getFunctionName();
         return name == null || name.getIdentifier() == null ? sourceName : name.getIdentifier();
     }
@@ -1082,9 +1123,7 @@ public final class RhinoResolution {
      * out drawn with a class glyph — {@code Ⓒ useJava} beside a local, {@code Ⓒ Probe.js} beside a
      * top-level function, each asserting a class that does not exist.</p>
      *
-     * <p>The owner itself is kept rather than dropped to match Java, which reports none for a local. A
-     * JavaScript local really is owned by its function, and with the right glyph that reads correctly;
-     * the defect was the icon claiming a type, not the fact being offered.</p>
+     * <p>A local and a parameter have none, as in Java: the function is the one they are read in.</p>
      */
     @Nullable
     private SymbolKind containerKindOf(RhinoScopes.Declaration declared) {

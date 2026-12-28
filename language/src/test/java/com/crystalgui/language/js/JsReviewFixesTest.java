@@ -387,7 +387,7 @@ public class JsReviewFixesTest {
     /** A package chain is drawn as packages and a type — a distinction no grammar can make. */
     @Test
     public void aPackageChainIsColouredAsPackagesAndAType() {
-        String source = "var list = new java.util.ArrayList();\n";
+        String source = "var list = java.util.ArrayList;\n";
         boolean module = false;
         boolean type = false;
         for (SyntaxToken token : analyse(source).semanticTokens()) {

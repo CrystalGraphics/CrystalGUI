@@ -125,6 +125,15 @@ public final class RhinoScopes {
             this.isLet = isLet;
         }
 
+        /**
+         * What it reads as: a {@code var} or {@code let} at the top of a file is a field, being what the module
+         * exports, and a {@code const} inside a function is a local, as a {@code final} one is in Java.
+         */
+        public SymbolKind role() {
+            if (owner == null) return kind == SymbolKind.LOCAL_VARIABLE ? SymbolKind.FIELD : kind;
+            return kind == SymbolKind.CONSTANT ? SymbolKind.LOCAL_VARIABLE : kind;
+        }
+
         /** Declared and never mentioned again — what the unused-name warning is built from. */
         boolean isUnused() {
             return references.isEmpty();
@@ -227,7 +236,8 @@ public final class RhinoScopes {
     Declaration declarationOf(Name name) {
         String identifier = name.getIdentifier();
         if (identifier == null) return null;
-        Scope defining = name.getDefiningScope();
+        AstNode from = declaredFrom(name);
+        Scope defining = from == name ? name.getDefiningScope() : null;
         if (defining != null) {
             Declaration found = byKey.get(new Key(defining, identifier));
             if (found != null) return found;
@@ -236,12 +246,26 @@ public final class RhinoScopes {
         // function-scoped and hoisted, and a name used before its declaration in a block the parser
         // recovered through can arrive here with no defining scope while the declaration plainly
         // exists -- reporting that as a free name would mark a declared local unresolved.
-        for (AstNode at = name; at != null; at = at.getParent()) {
+        for (AstNode at = from; at != null; at = at.getParent()) {
             if (!(at instanceof Scope)) continue;
             Declaration found = byKey.get(new Key((Scope) at, identifier));
             if (found != null) return found;
         }
         return null;
+    }
+
+    /**
+     * Where a name's scope is looked for: the name itself, or outside the function it declares. The parser would find
+     * {@code sky} in {@code function sky() { const sky = 1; }} inside that function, where it is the {@code const}.
+     */
+    @Nullable
+    private static AstNode declaredFrom(Name name) {
+        AstNode parent = name.getParent();
+        if (!(parent instanceof FunctionNode)) return name;
+        FunctionNode function = (FunctionNode) parent;
+        // An expression's own name is only visible inside it
+        return function.getFunctionName() == name && function.getFunctionType() == FunctionNode.FUNCTION_STATEMENT
+                ? parent.getParent() : name;
     }
 
     // ── Pass one: the nodes that declare something ─────────────────────────────────────────────
@@ -329,8 +353,9 @@ public final class RhinoScopes {
         // THE DEFINING SCOPE AS THE PARSER SEES IT, falling back to the nearest enclosing one. A
         // declaration's own Name normally answers `getDefiningScope`, and a parameter of a function the
         // parser gave up on may not -- a declaration with no scope must still be coloured.
-        Scope defining = name.getDefiningScope();
-        if (defining == null) defining = enclosingScope(name);
+        AstNode from = declaredFrom(name);
+        Scope defining = from == name ? name.getDefiningScope() : null;
+        if (defining == null) defining = enclosingScope(from);
         // AND A `var` IS HOISTED TO ITS FUNCTION whatever block it was written in, which is the language's
         // rule rather than a convenience: `var` inside an `if` is visible after it. Only reached when the
         // parser did not scope the name itself, since it hoists too -- but the fallback above finds the

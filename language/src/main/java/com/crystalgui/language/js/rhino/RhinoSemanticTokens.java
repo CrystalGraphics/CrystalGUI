@@ -9,6 +9,7 @@ import org.mozilla.javascript.ast.AstNode;
 import org.mozilla.javascript.ast.AstRoot;
 import org.mozilla.javascript.ast.FunctionCall;
 import org.mozilla.javascript.ast.Name;
+import org.mozilla.javascript.ast.NewExpression;
 import org.mozilla.javascript.ast.PropertyGet;
 
 import javax.annotation.Nullable;
@@ -128,12 +129,6 @@ final class RhinoSemanticTokens {
         return all;
     }
 
-    /** Whether this access is the thing being called, rather than a value being read. */
-    private static boolean isCallee(PropertyGet access) {
-        AstNode parent = access.getParent();
-        return parent instanceof FunctionCall && ((FunctionCall) parent).getTarget() == access;
-    }
-
     /**
      * The package path and the type name of every {@code import} — {@code module} and {@code type}, the
      * captures the Java engine publishes for the identical line.
@@ -169,12 +164,6 @@ final class RhinoSemanticTokens {
             if (property == null) return true;
             String capture = members.apply(access);
             if (capture != null && !capture.isEmpty()) {
-                // A CALL IS NOT A DECLARATION. `SymbolKind.METHOD` names itself `function.method`,
-                // which is what a scheme draws a method's DECLARATION in -- so `list.add('one')` came
-                // out in the declaration colour beside `String.join(...)` in the call colour, on the
-                // same screen, because the grammar had marked one and this pass had marked the other.
-                // The kind says what the member IS; where it sits says how it is being used.
-                if ("function.method".equals(capture) && isCallee(access)) capture = "function.call";
                 add(tokens, property.getAbsolutePosition(), property.getLength(), capture);
             }
             return true;
@@ -272,10 +261,8 @@ final class RhinoSemanticTokens {
             add(tokens, free.getAbsolutePosition(), free.getLength(), capture);
         }
 
-        // AND THE CALLS. A grammar can see `foo(` and colour it; what it cannot see is whether `foo`
-        // resolved -- so this only marks a call whose callee is a plain name the scopes did NOT claim
-        // and that is not known, leaving the grammar's answer alone everywhere else.
-        markUnresolvedCalls(root, scopes, known, hostBindings, tokens);
+        // And the calls, where the grammar's answer is not enough
+        markCalls(root, scopes, known, hostBindings, tokens);
 
         // AND THE JAVA REACHED FROM HERE, which is the half of this file a grammar cannot begin to see:
         // `java.util` is a PACKAGE and `java.util.ArrayList` is a TYPE, and the difference is a lookup
@@ -300,7 +287,7 @@ final class RhinoSemanticTokens {
      */
     @Nullable
     private static String captureFor(RhinoScopes.Declaration declared, boolean atUse) {
-        String base = declared.kind.captureName();
+        String base = declared.role().captureName();
         // A FUNCTION'S DECLARATION TAKES THE DECLARATION NAME, which is what makes JavaScript agree with
         // Java: `function.method` is the declaration and `function.call` is the call, and every reference
         // scheme colours the two differently (Islands gives the declaration a blue and leaves the call at
@@ -315,31 +302,10 @@ final class RhinoSemanticTokens {
             if (declared.captured) return base + ".captured";
             return null;
         }
-        // A CONST IS NEVER REASSIGNED and never captured-in-the-interesting-sense: it cannot change, so
-        // neither refinement says anything a reader did not already know from the colour.
-        if (declared.kind == SymbolKind.CONSTANT) return base;
-
-        // A NAME AT THE TOP OF A FILE IS A FIELD, and it takes the capture every scheme already colours.
-        //
-        // Not a nicety: since M15 S6 a module's top-level declarations are what it EXPORTS, so this is
-        // the difference between "a scratch value in this function" and "part of this file's surface" --
-        // which is precisely what a FIELD is, and precisely the distinction Java draws by giving one its
-        // own colour. `owner` is null only at file scope, which is the whole test; a `var` inside a
-        // function is hoisted to that function and reports it, so nothing below the top level is caught.
-        //
-        // `variable.member` AND NOT A NEW NAME. The first attempt invented `variable.global`, which every
-        // scheme and the user-agent sheet were silent about -- so it fell back to `variable` and looked
-        // exactly like the local it was meant to be told apart from. The vocabulary already had the right
-        // word: Islands draws a field purple against a grey local, Eclipse Dark cyan against yellow, and
-        // Dark+ deliberately draws them alike. Adding a token would have been re-deciding, per scheme,
-        // something each of them had already decided.
-        if (declared.owner == null && declared.kind == SymbolKind.LOCAL_VARIABLE) {
-            String field = SymbolKind.FIELD.captureName();
-            // THE REFINEMENTS STILL APPLY, and the stem is kept so a scheme with nothing for
-            // `variable.member.reassigned` falls back to the field colour rather than to the local one.
-            if (declared.reassigned) return field + ".reassigned";
-            return atUse && declared.captured ? field + ".captured" : field;
-        }
+        // Never reassigned, and a capture of it says nothing new
+        if (declared.role() == SymbolKind.CONSTANT) return base;
+        // A name at the top of a file is a field (role()). Its stem is kept in the refinements, so a scheme with nothing
+        // for `variable.member.reassigned` falls back to the field's colour and not to the local's.
         if (declared.reassigned) return base + ".reassigned";
         // THE STEM IS KEPT. This was a literal `"variable.captured"`, which silently retyped whatever it
         // described: a captured FUNCTION came out as a variable, losing both its kind and its colour.
@@ -350,8 +316,12 @@ final class RhinoSemanticTokens {
         return base;
     }
 
-    /** A call to a name nothing declared and nothing knows — the JavaScript typo check. */
-    private static void markUnresolvedCalls(AstRoot root, RhinoScopes scopes, Set<String> known,
+    /**
+     * What a grammar cannot see of a call to a plain name: that nothing declares it, a typo, or that it is one of the
+     * file's own functions, which is drawn as Java draws a class's static methods. And {@code new Foo()} is a call, as in
+     * Java, where the grammar only sees a capital letter.
+     */
+    private static void markCalls(AstRoot root, RhinoScopes scopes, Set<String> known,
                                             Set<String> hostBindings, List<SyntaxToken> tokens) {
         root.visit(node -> {
             if (!(node instanceof FunctionCall)) return true;
@@ -363,8 +333,16 @@ final class RhinoSemanticTokens {
             Name callee = (Name) target;
             String name = callee.getIdentifier();
             if (name == null || name.isEmpty()) return true;
-            if (scopes.declarationOf(callee) != null) return true;
-            if (known.contains(name) || hostBindings.contains(name)) return true;
+            RhinoScopes.Declaration declared = scopes.declarationOf(callee);
+            boolean plain = declared == null || declared.kind == SymbolKind.FUNCTION && !declared.reassigned && !declared.captured;
+            if (declared != null || known.contains(name) || hostBindings.contains(name)) {
+                if (plain && node instanceof NewExpression) {
+                    add(tokens, callee.getAbsolutePosition(), callee.getLength(), "function.call");
+                } else if (plain && declared != null && declared.owner == null) {
+                    add(tokens, callee.getAbsolutePosition(), callee.getLength(), "function.static");
+                }
+                return true;
+            }
             add(tokens, callee.getAbsolutePosition(), callee.getLength(), "function.unresolved");
             return true;
         });
@@ -440,7 +418,9 @@ final class RhinoSemanticTokens {
 
             // THE LAST SEGMENT IS THE TYPE; everything before it is the package it lives in.
             Name type = chain.getProperty();
-            if (type != null) add(tokens, type.getAbsolutePosition(), type.getLength(), "type");
+            boolean made = chain == node && node.getParent() instanceof NewExpression
+                    && ((NewExpression) node.getParent()).getTarget() == node;
+            if (type != null) add(tokens, type.getAbsolutePosition(), type.getLength(), made ? "function.call" : "type");
             for (AstNode at = chain.getTarget(); at != null; ) {
                 if (at instanceof PropertyGet) {
                     Name segment = ((PropertyGet) at).getProperty();

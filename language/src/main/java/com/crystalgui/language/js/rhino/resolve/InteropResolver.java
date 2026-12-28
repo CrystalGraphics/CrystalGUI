@@ -368,6 +368,74 @@ public final class InteropResolver {
         }
     }
 
+    /**
+     * The type Java gives a parameter of a lambda passed to one of a class's methods, asked by writing that call in Java:
+     * {@code $x.routes($l0 -> { throw null; })}, whose body suits a lambda that answers something and one that doesn't.
+     *
+     * @param argument   which of the method's arguments the lambda is
+     * @param written    how many parameters the script gave it: it may leave the last ones out
+     * @param parameter  which of those is asked about
+     */
+    @Nullable
+    synchronized TypeRef lambdaParameterType(String binaryName, boolean staticSide, SymbolInfo method, int argument,
+                                             int written, int parameter) {
+        if (java == null || !method.isInvocable() || argument >= method.parameters().size()) return null;
+        String key = binaryName + (staticSide ? "#" : ".") + method.name() + signatureKeyOf(method)
+                + argument + "/" + written + "/" + parameter;
+        SymbolInfo known = members.get(key);
+        for (int count = written; known == null && count <= written + 2; count++) {
+            known = probeLambda(binaryName, staticSide, method, argument, count, parameter);
+        }
+        members.put(key, known == null ? ABSENT : known);
+        return known == null || known == ABSENT ? null : known.type();
+    }
+
+    @Nullable
+    private SymbolInfo probeLambda(String binaryName, boolean staticSide, SymbolInfo member, int argument, int count, int parameter) {
+        List<TypeRef> types = member.parameters();
+        StringBuilder unit = new StringBuilder("class ").append(PROBE_CLASS).append(" {\n");
+        if (!staticSide) unit.append("    ").append(binaryName).append(' ').append(PROBE_FIELD).append(";\n");
+        unit.append("    void $m(");
+        boolean first = true;
+        for (int i = 0; i < types.size(); i++) {
+            if (i == argument) continue;
+            String type = types.get(i).qualifiedName();
+            if (type == null || type.isEmpty() || type.indexOf('.') < 0 && !isPrimitive(type)) return null;
+            unit.append(first ? "" : ", ").append(type).append(" $p").append(i);
+            first = false;
+        }
+        unit.append(") {\n        ").append(staticSide ? binaryName : PROBE_FIELD).append('.').append(member.name()).append('(');
+        int asked = -1;
+        for (int i = 0; i < types.size(); i++) {
+            if (i > 0) unit.append(", ");
+            if (i != argument) {
+                unit.append("$p").append(i);
+                continue;
+            }
+            unit.append('(');
+            for (int l = 0; l < count; l++) {
+                if (l > 0) unit.append(", ");
+                if (l == parameter) asked = unit.length();
+                unit.append("$l").append(l);
+            }
+            unit.append(") -> { throw null; }");
+        }
+        unit.append(");\n    }\n}\n");
+        Analysis analysis;
+        try {
+            analysis = java.analyze(PROBE_CLASS, unit.toString(), classpath, releaseLevel, -1L);
+        } catch (RuntimeException unavailable) {
+            return null;
+        }
+        if (analysis == null) return null;
+        try {
+            SymbolInfo resolved = analysis.resolveAt(asked);
+            return resolved == null || resolved.type() == null || JsTypeRef.javaNameOf(resolved.type()) == null ? null : resolved;
+        } finally {
+            analysis.close();
+        }
+    }
+
     private static boolean isPrimitive(String type) {
         switch (type) {
             case "boolean": case "byte": case "char": case "short":
