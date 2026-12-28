@@ -37,7 +37,8 @@ public final class ColorSwatchesPart extends EditorViewPart {
         for (int viewLine = Math.max(0, firstViewLine); viewLine <= Math.min(lastViewLine, editor.viewLineCount() - 1); viewLine++) {
             ProjectedLines.ModelPosition model = editor.modelAt(viewLine);
             LineProjection projection = editor.projectionAt(viewLine);
-            int from = projection.viewLineStart(model.viewLineInRow()), to = projection.viewLineEnd(model.viewLineInRow());
+            int[] drawn = editor.drawnColumns(viewLine);
+            int from = drawn[0], to = drawn[1];
             for (ColorSwatches.Swatch each : editor.colorSwatches().on(model.row())) {
                 if (each.column() < from || each.column() >= to) continue;
                 float room = editor.roomBefore(model.row(), each.column());
