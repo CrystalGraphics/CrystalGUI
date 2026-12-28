@@ -79,6 +79,10 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
         for (JsonElement each : does) {
             JsonArray step = each.getAsJsonArray();
             String what = step.get(0).getAsString();
+            if (what.equals("key")) {
+                key(selection, step.get(1).getAsString(), step.get(2).getAsString());
+                continue;
+            }
             if (what.equals("release")) {
                 dragging = false;
                 continue;
@@ -91,6 +95,23 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
             else if (dragging) selection.extend(place);
         }
         return selection.text();
+    }
+
+    private void key(TextSelection selection, String key, String held) {
+        boolean ctrl = held.startsWith("ctrl");
+        if (key.equals("a")) {
+            selection.selectAll();
+            return;
+        }
+        boolean forward = key.equals("ArrowRight") || key.equals("ArrowDown") || key.equals("End");
+        TextSelection.Granularity by = switch (key) {
+            case "ArrowLeft", "ArrowRight" -> ctrl ? TextSelection.Granularity.WORD : TextSelection.Granularity.CHARACTER;
+            case "ArrowUp", "ArrowDown" -> ctrl ? TextSelection.Granularity.PARAGRAPH : TextSelection.Granularity.LINE;
+            default -> ctrl ? TextSelection.Granularity.DOCUMENT : TextSelection.Granularity.LINE_BOUNDARY;
+        };
+        // Each key lands before the next is pressed
+        document.update(800, 2000);
+        selection.modify(forward, by);
     }
 
     /** What {@code \s} is to the script, a no-break space among it. */

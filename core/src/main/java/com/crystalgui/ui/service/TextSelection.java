@@ -2,6 +2,7 @@ package com.crystalgui.ui.service;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.ClipboardCommands;
@@ -18,6 +19,7 @@ import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import org.joml.Vector2f;
 
@@ -53,14 +55,18 @@ public final class TextSelection {
 
     private enum Unit { CHARACTER, WORD, PARAGRAPH }
 
+    /** How far one {@link #modify} takes the far end, as CSSOM's {@code Selection.modify} names them. */
+    public enum Granularity { CHARACTER, WORD, LINE, LINE_BOUNDARY, PARAGRAPH, DOCUMENT }
+
+    /** The column a run of moves up and down keeps to, and NaN between runs. */
+    private float column = Float.NaN;
+
     private final UIDocument document;
     @Nullable
     private TextPlace anchor, focus;
     /** What the press that began it took, which a drag never gives back: a word without its spaces. */
     private TextPlace[] pressed;
     private Unit unit = Unit.CHARACTER;
-    @Nullable
-    private UIElement scope;
     /** What currently draws a part of it. */
     private final List<SelectableText> shown = new ArrayList<>();
     private Set<UIElement> pictures = new HashSet<>();
@@ -70,6 +76,78 @@ public final class TextSelection {
         ClipboardCommands.register();
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
         document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && !isEmpty() ? clipboard : null);
+        document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
+            if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
+        }, false, true);
+    }
+
+    /** Shift with the arrows, Home and End, and Ctrl+A, once nothing under the focus has taken them. */
+    private boolean key(int key, int held) {
+        // A selection is the keys' only while the focus is nowhere, or around or inside the text it is in
+        UIElement focused = document.focus().focused();
+        if (anchor == null || !anchor.node().isConnected() || focused != null && !holds(focused, anchor.node())
+                && !holds(scopeOf(anchor.node()), focused)) {
+            return false;
+        }
+        boolean ctrl = CgModifiers.hasCtrl(held);
+        if (ctrl && !CgModifiers.hasShift(held) && key == CgKeyCodes.KEY_A) {
+            selectAll();
+            return true;
+        }
+        if (!CgModifiers.hasShift(held) || CgModifiers.hasAlt(held)) return false;
+        switch (key) {
+            case CgKeyCodes.KEY_LEFT -> modify(false, ctrl ? Granularity.WORD : Granularity.CHARACTER);
+            case CgKeyCodes.KEY_RIGHT -> modify(true, ctrl ? Granularity.WORD : Granularity.CHARACTER);
+            case CgKeyCodes.KEY_UP -> modify(false, ctrl ? Granularity.PARAGRAPH : Granularity.LINE);
+            case CgKeyCodes.KEY_DOWN -> modify(true, ctrl ? Granularity.PARAGRAPH : Granularity.LINE);
+            case CgKeyCodes.KEY_HOME -> modify(false, ctrl ? Granularity.DOCUMENT : Granularity.LINE_BOUNDARY);
+            case CgKeyCodes.KEY_END -> modify(true, ctrl ? Granularity.DOCUMENT : Granularity.LINE_BOUNDARY);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean holds(UIElement outer, UIElement inner) {
+        for (UIElement at = inner; at != null; at = at.composedParent()) {
+            if (at == outer) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Moves the far end of the selection, as Shift with a key does; nothing with nothing selected.
+     *
+     * <pre>{@code
+     * document.selection().modify(true, TextSelection.Granularity.WORD);   // Ctrl+Shift+Right
+     * }</pre>
+     */
+    public void modify(boolean forward, Granularity by) {
+        // Shrunk to a caret, it stays one: Chrome moves a range alone where text can't be edited
+        if (text().isEmpty()) return;
+        SelectionMoves moves = new SelectionMoves(scopeOf(anchor.node()));
+        float kept = column;
+        boolean upDown = by == Granularity.LINE || by == Granularity.PARAGRAPH;
+        if (upDown && Float.isNaN(kept)) kept = moves.across(focus);
+        TextPlace to = switch (by) {
+            case CHARACTER -> moves.character(focus, forward);
+            case WORD -> moves.word(focus, forward);
+            case LINE -> moves.vertical(focus, forward, kept);
+            case LINE_BOUNDARY -> moves.lineEdge(focus, forward);
+            case PARAGRAPH -> moves.paragraph(focus, forward, kept);
+            case DOCUMENT -> moves.edge(forward);
+        };
+        if (to == null) return;
+        set(anchor, to);
+        if (upDown) column = kept;
+        Box box = to.node().box();
+        if (box != null) box.scrollIntoView();
+    }
+
+    /** Selects all of the page the selection is in: what keeps it, or the document. */
+    public void selectAll() {
+        if (anchor != null && anchor.node().isConnected()) selectAll(scopeOf(anchor.node()));
     }
 
     /** A press, once it is dispatched: what drags with it has said so by now. */
@@ -94,7 +172,6 @@ public final class TextSelection {
         }
         int held = document.input().modifiers();
         if (!begin(at, event.getDetail(), CgModifiers.hasShift(held), CgModifiers.hasAlt(held))) return;
-        scope = within;
         UIElement source = hit.node();
         boolean[] moved = {false};
         // Until it has moved a little it's a click, which whatever the text is in may be waiting for
@@ -158,6 +235,7 @@ public final class TextSelection {
     public void set(TextPlace from, TextPlace to) {
         anchor = from;
         focus = to;
+        column = Float.NaN;
         show();
     }
 

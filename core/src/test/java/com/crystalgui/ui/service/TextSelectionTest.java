@@ -7,11 +7,14 @@ import org.joml.Vector2f;
 import org.junit.Before;
 import org.junit.Test;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.dom.UIDocument;
@@ -107,6 +110,33 @@ public class TextSelectionTest {
         mouse(away, CgMouseCodes.LEFT_BUTTON, true);
         mouse(away, CgMouseCodes.LEFT_BUTTON, false);
         assertTrue(document.selection().isEmpty());
+    }
+
+    @Test
+    public void shiftWithArrowsMovesTheFarEndAndCtrlATakesThePage() {
+        panel.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; }"));
+        frame();
+        drag(at(first, 0.5f, first.box().height() / 2f), at(second, 0.5f, second.box().height() / 2f));
+        assertEquals("alpha beta\n", document.selection().text());
+        chord(CgKeyCodes.KEY_RIGHT, CgModifiers.SHIFT);
+        assertEquals("alpha beta\ng", document.selection().text());
+        assertEquals("alpha beta\ng", document.selection().text());
+        chord(CgKeyCodes.KEY_END, CgModifiers.SHIFT);
+        assertEquals("alpha beta\ngamma", document.selection().text());
+        chord(CgKeyCodes.KEY_HOME, CgModifiers.SHIFT | CgModifiers.CTRL);
+        assertEquals("a shrunk selection is a caret, which keys leave be", "", document.selection().text());
+        chord(CgKeyCodes.KEY_A, CgModifiers.CTRL);
+        assertEquals("alpha beta\ngamma\ndelta", document.selection().text());
+    }
+
+    private void chord(int key, int held) {
+        TestPlatformService.install();
+        TestPlatformService.holdModifiers(held);
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, true, false, 1L));
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, false, false, 1L));
+        TestPlatformService.holdModifiers(0);
+        frame();
     }
 
     @Test

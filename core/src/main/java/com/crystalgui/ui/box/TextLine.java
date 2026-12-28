@@ -70,6 +70,30 @@ public record TextLine(Box box, float x, float y, float height, CgTextHits hits,
         return last == null ? null : TextPlace.of(last.node, last.length);
     }
 
+    /** The place before its first letter. */
+    public TextPlace start() {
+        return place(hits.start());
+    }
+
+    /** The place after its last. */
+    public TextPlace end() {
+        return place(hits.end());
+    }
+
+    /** Where {@code at}'s caret is across the box, or NaN where it isn't on this line. */
+    public float caretX(TextPlace at) {
+        for (Piece piece : pieces) {
+            if (piece.node != at.node()) continue;
+            int offset = piece.at + at.offset();
+            if (offset < hits.start() || offset > hits.end()) continue;
+            float[] edges = hits.edges(offset);
+            if (edges != null) return x + edges[0];
+            edges = hits.edges(offset - 1);
+            return x + (edges != null ? edges[1] : 0f);
+        }
+        return Float.NaN;
+    }
+
     /** Where the letters {@code from} to {@code to} of {@code node}'s text are on this line. */
     public void spans(UIElement node, int from, int to, CgTextHits.Spans out) {
         for (Piece piece : pieces) {

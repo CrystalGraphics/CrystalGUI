@@ -67,15 +67,52 @@ def drags(counts, seed):
         yield [["press", *spot()], ["move", *spot()], ["release"], ["shift", *spot()]]
 
 
+KEYS = {"ArrowLeft": 37, "ArrowRight": 39, "ArrowUp": 38, "ArrowDown": 40, "Home": 36, "End": 35, "a": 65}
+# What is held down with a key, as CDP's bits
+HELD = {"shift": 8, "ctrl+shift": 10, "ctrl": 2}
+
+
+def keys(counts, seed):
+    """A selection, and then the keys that move its far end."""
+    dice = random.Random(seed + " keys")
+
+    def spot():
+        text = dice.randrange(len(counts))
+        return [text, dice.randrange(counts[text])]
+
+    def drag():
+        return [["press", *spot()], ["move", *spot()], ["release"]]
+
+    for held, names in [("shift", ["ArrowLeft", "ArrowRight"]), ("ctrl+shift", ["ArrowLeft", "ArrowRight"]),
+                        ("shift", ["ArrowUp", "ArrowDown"]), ("shift", ["Home", "End"]),
+                        ("ctrl+shift", ["Home", "End"]), ("ctrl+shift", ["ArrowUp", "ArrowDown"])]:
+        for name in names:
+            for _ in range(5):
+                yield drag() + [["key", name, held]] * dice.randrange(1, 4)
+    # A word taken and extended, back over itself
+    for _ in range(6):
+        yield [["press", *spot(), 2], ["release"]] + [["key", "ArrowLeft", "shift"]] * 12
+    yield [["press", *spot()], ["release"], ["key", "a", "ctrl"]]
+
+
 def play(tab, does):
     tab.value("reset()")
     at = (0, 0)
+    clicks = 1
     for what, *rest in does:
+        if what == "key":
+            name, held = rest
+            key = {"key": name, "code": name if len(name) > 1 else "KeyA", "windowsVirtualKeyCode": KEYS[name],
+                   "modifiers": HELD[held]}
+            tab.call("Input.dispatchKeyEvent", {**key, "type": "rawKeyDown"})
+            tab.call("Input.dispatchKeyEvent", {**key, "type": "keyUp"})
+            continue
         if what != "release":
             at = tab.value(f"point({rest[0]}, {rest[1]})")
         mouse = {"x": at[0], "y": at[1], "button": "left"}
         if what == "press":
-            for click in range(1, (rest[2] if len(rest) > 2 else 1) + 1):
+            clicks = rest[2] if len(rest) > 2 else 1
+            for click in range(1, clicks + 1):
                 if click > 1:
                     tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mouseReleased", "clickCount": click - 1})
                 tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mousePressed", "clickCount": click})
@@ -84,7 +121,8 @@ def play(tab, does):
         elif what == "shift":
             tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mousePressed", "clickCount": 1, "modifiers": 8})
         if what in ("release", "shift"):
-            tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mouseReleased", "clickCount": 1})
+            # A double press let go as a single click would put a caret where the word was
+            tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mouseReleased", "clickCount": 1 if what == "shift" else clicks})
     if does[-1][0] == "press":
         tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mouseReleased", "clickCount": 1})
     return tab.value("getSelection().toString()")
@@ -100,7 +138,8 @@ def main():
         tab.open((PAGES / f"{name}.html").as_uri())
         tab.value(SCRIPT + "; 1")
         texts = tab.value("texts().map(t => [t.data, letters(t).length])")
-        cases = [[does, play(tab, does)] for does in drags([count for _, count in texts], name)]
+        counts = [count for _, count in texts]
+        cases = [[does, play(tab, does)] for does in [*drags(counts, name), *keys(counts, name)]]
         pages[name] = {"html": (PAGES / f"{name}.html").read_text(encoding="utf-8"), "texts": [text for text, _ in texts], "cases": cases}
 
     names = [options.show] if options.show else sorted(each.stem for each in PAGES.glob("*.html"))
