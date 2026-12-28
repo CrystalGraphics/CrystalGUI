@@ -1053,8 +1053,11 @@ per wire. Stroke width is clamped against zoom so a wire never vanishes zoomed o
 
 `widget.config` · tags `configuratorpanel` / `configurator` / `configuratorgroup` and one per control
 (`numbercontrol`, `slidercontrol`, `booleancontrol`, `selectcontrol`, `textcontrol`, `colorcontrol`, `vectorcontrol`,
-`matrixcontrol`, `maskcontrol`, `assetcontrol`, `arraycontrol`, `anchorcontrol`, `infocontrol`, `notecontrol`,
+`matrixcontrol`, `maskcontrol`, `assetcontrol`, `picturecontrol`, `arraycontrol`, `anchorcontrol`, `infocontrol`, `notecontrol`,
 `headercontrol`) · `cgui-new-gallery` → config kit
+
+A pasted file sets an `assetcontrol`'s path (`takesFiles` to copy it in instead). A `picturecontrol` shows what it
+names, and takes a pasted picture once `keepsPictures` says where one is kept.
 
 Blender's `layout.prop`, drawn as Unity's inspector. A `ConfigDescriptor` says what a field is, a `Property` where its
 value lives, and a form builds the control and binds it: an inspector tab, a settings page, a tuning window and a
