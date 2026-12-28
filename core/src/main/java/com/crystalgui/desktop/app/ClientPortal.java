@@ -133,6 +133,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private volatile Room measured;
     /** Zooms the page has laid out and not shown yet, oldest first. */
     private final ArrayDeque<Room> coming = new ArrayDeque<>();
+    /** How long a caption still looks at its picture's size each frame, after a zoom. */
+    private float settling;
     /** How long the oldest has waited. */
     private float waited;
     /** Holes beat a frozen frame, as {@code CgPictureHold} has it. */
@@ -150,6 +152,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
      * together: a picture waits for its letters, a few frames at a size nothing was drawn at yet.
      */
     private void hear(Room room) {
+        settling = LONGEST_WAIT;
         WindowFrame frame = frame();
         if (coming.isEmpty() && (frame == null || frame.captionZoom() == 0f || frame.captionZoom() == room.zoom)) {
             takeRoom(room);
@@ -161,6 +164,10 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     }
 
     private void follow(float seconds) {
+        if (settling > 0f) {
+            settling -= seconds;
+            repaint();   // its picture may change size without a word
+        }
         if (coming.isEmpty()) return;
         ClientPortal page = windowContent();
         Room shown = null;
@@ -334,6 +341,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             float shownWidth = picture.pictureDeviceWidth() / s, shownHeight = picture.pictureDeviceHeight() / s;
             // A picture for a title bar that grows next frame is already where it will be: at the slot's bottom
             boolean ahead = !drawnToSize && sentBar != 0f && client.barZoom() != zoom && shows(client.barZoom());
+            // A bar's is ready before the page's or after it, so until both are it is fitted to the room the bar has
+            if (caption && !drawnToSize && Math.abs(shownWidth / box.width() - shownHeight / box.height()) < 0.05f) {
+                shownWidth = box.width();
+                shownHeight = box.height();
+            }
             picture.drawPicture(ctx, 0f, ahead ? box.height() - shownHeight : 0f, shownWidth, shownHeight);
             paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
         }
