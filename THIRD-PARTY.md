@@ -325,6 +325,12 @@ contributors. **Modified**: in Java, over this engine's own Markdown parser and 
 `SelectionPaint.wash` (`ui/box`) is Blink's `Color::BlendWithWhite` (`platform/graphics/color.cc`), the wash over a
 selected picture. Copyright The Chromium Authors, BSD-3-Clause.
 
+## Turndown — HTML to Markdown (MIT)
+
+`core/src/main/java/com/crystalgui/markdown/HtmlToMarkdown.java` follows the rules of Turndown's `commonmark-rules.js` and
+its GFM plugin — Copyright 2017 Dom Christie, MIT. **Modified**: in Java, over this engine's HTML parser, with the styled
+spans a word processor writes and cells that span columns.
+
 ## Chromium — a link's address (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/html/view/LinkBubble.java` and `ui/styles/widgets/link-bubble.css` follow
