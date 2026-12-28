@@ -327,8 +327,13 @@ public final class AppDocument implements ApplicationDocument {
         }
     }
 
-    /** Runs {@code work} on the document's thread: at once when already there, else without waiting. */
+    /**
+     * Runs {@code work} on the document's thread: at once when already there, else without waiting. Dropped once the
+     * document has ended, as it has no thread.
+     */
     public void execute(Runnable work) {
+        // ENDED, IT WOULD RUN HERE, on whichever thread asked, over a tree whose signals belong to the one that is gone
+        if (document.isReleased()) return;
         document.execute(work);
     }
 
