@@ -95,6 +95,7 @@ css = '''
 .c text { font-size: 32px; font-weight: bold; }
 .no { background: transparent; border: 2px dashed #3a4256; }
 .mid text { color: #9fd0ff; }
+.c { box-sizing: border-box; }
 '''
 crop = ".two"
 

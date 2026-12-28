@@ -45,6 +45,7 @@ import dev.vfyjxf.taffy.geometry.FloatSize;
 import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
 import dev.vfyjxf.taffy.style.LengthPercentage;
+import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
@@ -1326,7 +1327,15 @@ final class InlineLayout {
             }
         }
         float x = all[0] - hostX, y = all[1] - hostY, width = all[2] - all[0], height = all[3] - all[1];
-        if (x != box.x || y != box.y || width != box.width || height != box.height
+        // position: relative moves an atomic box off its place in the line, and no neighbour. An inline element's words
+        // are drawn with the paragraph, so it isn't moved.
+        Box host = box.host();
+        if (!element && host != null && atomic(box) && box.bridge.style.position == TaffyPosition.RELATIVE) {
+            TaffyRect<LengthPercentageAuto> inset = box.bridge.style.inset;
+            x += shift(inset.left, inset.right, host.width);
+            y += shift(inset.top, inset.bottom, host.height);
+        }
+        if (x != box.x|| y != box.y || width != box.width || height != box.height
                 || !Arrays.equals(fragments, box.fragments)) {
             box.x = x;
             box.y = y;
@@ -1341,7 +1350,14 @@ final class InlineLayout {
         }
     }
 
-    /** An inline element's padding and border about its words: above and below every line, not its margin at the ends. */
+    // The start inset wins; the end one pulls the other way
+    private static float shift(LengthPercentageAuto start, LengthPercentageAuto end, float against) {
+        if (!start.isAuto()) return start.isPercent() ? start.getValue() * against : start.resolveOrZero(against);
+        if (!end.isAuto()) return -(end.isPercent() ? end.getValue() * against : end.resolveOrZero(against));
+        return 0f;
+    }
+
+    /** An inline element's padding and border about its words:above and below every line, not its margin at the ends. */
     private static void edges(Box box, TreeMap<Integer, float[]> lines) {
         TaffyStyle style = box.bridge.style;
         float top = length(style.padding.top) + length(style.border.top);

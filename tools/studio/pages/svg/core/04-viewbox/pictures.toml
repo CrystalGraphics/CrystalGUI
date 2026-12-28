@@ -193,7 +193,7 @@ css = """
     display: flex; flex-direction: column; background: image("studio:textures/bridge.png") center / cover; } .mini { box-sizing: border-box;
     position: absolute; left: 14px; bottom: 14px; width: 104px; height: 104px; border-radius: 52px; border: 3px solid white; } .me { box-sizing: border-box;
     position: absolute; left: 62px; bottom: 60px; width: 12px; height: 12px; border-radius: 6px; background: #ff2e4d; border: 2px solid white; }
-.trip { display: flex; flex-direction: column; background: white; color: #1b1e25; } .strip { box-sizing: border-box; width: 412px; height: 104px; } .in { display: flex; flex-direction: column; padding: 14px 18px; gap: 4px; } .b { font-size: 22px; font-weight: bold; } .s { color: #5b6472; }
+.trip { display: flex; flex-direction: column; background: white; color: #1b1e25; } .strip { box-sizing: border-box; flex-shrink: 0; width: 412px; height: 104px; } .in { display: flex; flex-direction: column; padding: 14px 18px; gap: 4px; } .b { font-size: 22px; font-weight: bold; } .s { color: #5b6472; }
 .logos { display: flex;
     flex-direction: row; align-items: center; justify-content: center; gap: 28px; background: #f4efe4; }
 .list { display: flex; flex-direction: column; box-sizing: border-box;

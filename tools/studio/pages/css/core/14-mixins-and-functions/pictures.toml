@@ -39,6 +39,7 @@ css = '''
     width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
+.o { box-sizing: border-box; }
 '''
 panel = [
     { label = "keys", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "k w", children = [{ kind = "text", text = "W" }] }, { class = "k a", children = [{ kind = "text", text = "A" }] }, { class = "k s", children = [{ kind = "text", text = "S" }] }, { class = "k d", children = [{ kind = "text", text = "D" }] }] }] }] }, rules = '''
