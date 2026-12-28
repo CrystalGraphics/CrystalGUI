@@ -32,8 +32,6 @@ overscroll-container-type
 print-color-adjust
 scroll-axis-lock
 shape-image-threshold
-shape-margin
-shape-outside
 speak
 text-decoration-skip-spaces
 text-fit

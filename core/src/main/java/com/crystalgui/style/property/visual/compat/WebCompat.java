@@ -48,7 +48,7 @@ import java.util.function.UnaryOperator;
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
  *       {@code initial-letter}, {@code math-*} (no such text or math layout);
- *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
+ *       {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
  *   <li><b>Bidi on inline elements</b>: {@code unicode-bidi} reorders an inline element's words; on a block it does

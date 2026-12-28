@@ -688,6 +688,8 @@ final class InlineLayout {
             if (around[i + 3] > 0f) cuts.add(new CgLineShape.Cut(top, under, around[i + 3] / zoom, true));
         }
         float bottom = 0f, across = 0f, floor = 0f;
+        // What the lines go round: the cuts, but a float's own shape where it has one
+        List<CgLineShape.Cut> beside = new ArrayList<>(cuts);
         for (Part part : run.parts) {
             Box box = part.box();
             if (!floated(box)) continue;
@@ -719,11 +721,12 @@ final class InlineLayout {
             float x = right ? Math.max(0f, (width > 0f ? width : w) - taken - w) : taken;
             floats.add(new float[] { x, y, w, h });
             cuts.add(new CgLineShape.Cut(y, y + h, taken + w, right));
+            if (!FloatShape.cuts(box, y, w, h, taken, right, width, beside)) beside.add(cuts.get(cuts.size() - 1));
             floor = y;
             bottom = Math.max(bottom, y + h);
             across += w;
         }
-        CgLineShape shape = new CgLineShape(cuts);
+        CgLineShape shape = new CgLineShape(beside);
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, shape);
         float textWidth = laid == null ? 0f : laid.totalWidth();
         float wide = floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
