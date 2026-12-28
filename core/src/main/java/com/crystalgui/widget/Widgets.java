@@ -34,6 +34,7 @@ import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.control.AnchorControl;
 import com.crystalgui.widget.config.control.ArrayControl;
 import com.crystalgui.widget.config.control.AssetControl;
+import com.crystalgui.widget.config.control.PictureControl;
 import com.crystalgui.widget.config.control.BooleanControl;
 import com.crystalgui.widget.config.control.ClassChips;
 import com.crystalgui.widget.config.control.ColorControl;
@@ -437,6 +438,10 @@ public final class Widgets implements NodeKinds {
                 KindInfo.named("Asset Field").glyph(GlyphRole.CONTROL).inCategory(VALUE_FIELDS)
                         .synonyms("resource", "file").describedAs("Picks a resource.")
                         .preview(WidgetSamples.assetField()));
+        UIElementRegistry.register(PictureControl.NAME, PictureControl::new, NodeContract.INERT,
+                KindInfo.named("Picture Field").glyph(GlyphRole.CONTROL).inCategory(VALUE_FIELDS)
+                        .synonyms("image", "icon", "texture").describedAs("Picks a picture, and shows it.")
+                        .preview(WidgetSamples.pictureField()));
         UIElementRegistry.register(BooleanControl.NAME, BooleanControl::new, NodeContract.INERT,
                 KindInfo.named("Boolean Field").glyphOf(Checkbox.NAME).inCategory(CHOICE_FIELDS)
                         .synonyms("checkbox", "bool").describedAs("A labelled on/off field.")

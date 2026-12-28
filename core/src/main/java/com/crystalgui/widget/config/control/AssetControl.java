@@ -13,9 +13,21 @@ import com.crystalgui.widget.config.ValueControl;
 
 import javax.annotation.Nullable;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferProvider;
+
+import java.nio.file.Path;
+import java.util.function.Consumer;
 
 /**
- * A resource path, typed or browsed to.
+ * A resource path: typed, pasted or browsed to.
+ *
+ * <pre>{@code
+ * AssetControl sound = new AssetControl(ConfigDescriptor.asset("sound", "Sound"), "mymod:sounds/howl.ogg");
+ * sound.onBrowse.connect(() -> openPicker(sound::choose));
+ * // A pasted file sets its path; a project copies it in instead
+ * sound.takesFiles(file -> copyIn(file, sound::choose));
+ * }</pre>
  *
  * <p>Unity reference: the material/texture reference rows in
  * {@code docs/research/unity-inspector/04-inspector-custom-function.png}.</p>
@@ -57,8 +69,14 @@ public class AssetControl extends ValueControl<String> {
     private final TextField field = new TextField();
     private final Button browse = new Button("...");
 
+    private Consumer<Path> takes = file -> choose(file.toString());
+
     public AssetControl(ConfigDescriptor descriptor, @Nullable String defaultValue) {
-        super(NAME, descriptor, defaultValue == null ? "" : defaultValue);
+        this(NAME, descriptor, defaultValue);
+    }
+
+    AssetControl(Name name, ConfigDescriptor descriptor, @Nullable String defaultValue) {
+        super(name, descriptor, defaultValue == null ? "" : defaultValue);
         field.addClass(FIELD_CLASS);
         field.setText(defaultValue == null ? "" : defaultValue);
         if (descriptor.commitsWhileTyping()) field.setUpdateMode(TextField.UpdateMode.IMMEDIATE);
@@ -69,6 +87,22 @@ public class AssetControl extends ValueControl<String> {
 
         append(field);
         append(browse);
+
+        TransferProvider.of(TransferFiles.class, "Use this file", files -> {
+            if (!files.files().isEmpty()) takes.accept(files.files().get(0));
+        }).on(this);
+    }
+
+    /** Sets the value as though it had been typed and entered. */
+    public void choose(String path) {
+        field.setText(path);
+        commit(path);
+    }
+
+    /** What a pasted file does, in place of setting the value to its path. */
+    public AssetControl takesFiles(Consumer<Path> take) {
+        takes = take;
+        return this;
     }
 
     @Override
