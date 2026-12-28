@@ -76,6 +76,10 @@ public final class TextReader {
     /** {@code from} to {@code to} of {@code node}'s {@link TextPlace.Text#readText()}. */
     public interface Part {
         void take(UIElement node, int from, int to);
+
+        /** A picture the range runs over. */
+        default void picture(UIElement node) {
+        }
     }
 
     /** Whether nothing of {@code node} is ever selected or copied. */
@@ -129,7 +133,10 @@ public final class TextReader {
         if (node.generatedFor() != null) return;
         // A picture or a control is no words of the page, and the spaces on its two sides don't collapse into one
         if (atomicTag(node)) {
-            if (started) atomic();
+            if (started) {
+                atomic();
+                if (parts != null && "img".equals(tag(node))) parts.picture(node);
+            }
             return;
         }
         if (node instanceof TextPlace.Text text) {

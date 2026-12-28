@@ -1713,17 +1713,15 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         }
     }
 
-    /** The selected letters again in {@code ::selection}'s {@code color}, where it has one. */
+    /** The selected letters again, as {@code ::selection} has them look. */
     private void paintSelectedInk(CgUiPaintContext ctx, Box box, CgTextLayout layout, float linesX, float x, float linesY,
                                   float y, float width) {
         if (selectedTo <= selectedFrom) return;
-        int ink = SelectionPaint.color(this);
-        if (ink == 0) return;
-        lines(box, layout, linesX, linesY, width, line -> line.spans(this, selectedFrom, selectedTo, (x0, x1) -> {
-            ctx.canvas().save().clip(x0, line.y(), x1 - x0, line.height());
-            inlineDrawSolid(ctx, layout, x, y, ink);
-            ctx.canvas().restore();
-        }));
+        SelectionPaint.Look look = SelectionPaint.look(this);
+        if (look == null) return;
+        lines(box, layout, linesX, linesY, width, line -> line.spans(this, selectedFrom, selectedTo, (x0, x1) ->
+                look.paint(ctx.canvas(), x0, line.y(), x1 - x0, line.height(), box.zoom(),
+                        (dx, dy, argb) -> inlineDrawSolid(ctx, layout, x + dx, y + dy, argb))));
     }
 
     @Override

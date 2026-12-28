@@ -1,10 +1,20 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgui.style.HighlightStyle;
+import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.shadow.Shadow;
+import com.crystalgui.style.property.visual.shadow.ShadowList;
+import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+
+import javax.annotation.Nullable;
+
+import java.util.Set;
 
 /**
  * The colours an element's selected text is drawn in: its {@code ::selection} rule, or that of what holds it, as a
@@ -12,12 +22,16 @@ import com.crystalgui.ui.dom.UIElement;
  *
  * <pre>{@code
  * canvas.fill(x, y, width, height, SelectionPaint.background(element));
- * int ink = SelectionPaint.color(element);   // 0: the text keeps its own
+ * // then, over the words: the selected letters again, where the rule gives them a look of their own
+ * SelectionPaint.Look look = SelectionPaint.look(element);
+ * if (look != null) look.paint(canvas, x, y, width, height, zoom, (dx, dy, argb) -> drawWordsIn(argb, dx, dy));
  * }</pre>
  *
  * <pre>{@code
- * .lore::selection { background-color: gold; color: black; }
+ * .lore::selection { background-color: gold; color: black; text-decoration-line: underline; }
  * }</pre>
+ *
+ * <p>A {@code text-shadow} here is drawn sharp: its blur is left out.</p>
  */
 public final class SelectionPaint {
 
@@ -28,7 +42,7 @@ public final class SelectionPaint {
     }
 
     public static int background(UIElement node) {
-        Integer rule = find(node, true);
+        Integer rule = find(node, StylePropertyRegistry.BACKGROUND_COLOR);
         if (rule != null) return rule;
         UIDocument document = node.document();
         // A page whose window is behind another is grey: its document can't see the window that holds it
@@ -37,18 +51,61 @@ public final class SelectionPaint {
         return theme != null ? theme : FALLBACK;
     }
 
+    /** The words drawn once, {@code dx, dy} from where they are, all in {@code argb}. */
+    public interface Letters {
+        void draw(float dx, float dy, int argb);
+    }
+
+    /**
+     * What a {@code ::selection} rule does to the letters themselves.
+     *
+     * @param color     their colour, the element's own where the rule gives none
+     * @param line      the colour of {@code underline} and {@code through}
+     */
+    public record Look(int color, ShadowList shadow, boolean underline, boolean through, int line) {
+
+        /** Draws it over the stretch at {@code x, y}; {@code zoom} is the box's. */
+        public void paint(CgCanvas canvas, float x, float y, float width, float height, float zoom, Letters letters) {
+            canvas.save().clip(x, y, width, height);
+            for (int i = shadow.size() - 1; i >= 0; i--) {
+                Shadow each = shadow.get(i);
+                letters.draw(each.x() * zoom, each.y() * zoom, each.color().resolve(color));
+            }
+            letters.draw(0f, 0f, color);
+            canvas.restore();
+            float thick = Math.max(1f, Math.round(zoom));
+            if (underline) canvas.fill(x, y + height - 2 * thick, width, thick, line);
+            if (through) canvas.fill(x, y + Math.round(height / 2f), width, thick, line);
+        }
+    }
+
     /** {@code ::selection}'s {@code color}, or 0 for the text's own. */
     public static int color(UIElement node) {
-        Integer rule = find(node, false);
+        Integer rule = find(node, StylePropertyRegistry.COLOR);
         return rule == null ? 0 : rule;
     }
 
-    private static Integer find(UIElement node, boolean background) {
+    /** Null where the selected letters are drawn as they were. */
+    @Nullable
+    public static Look look(UIElement node) {
+        Integer color = find(node, StylePropertyRegistry.COLOR);
+        ShadowList shadow = find(node, StylePropertyRegistry.TEXT_SHADOW);
+        Set<TextDecorationLine> lines = find(node, StylePropertyRegistry.TEXT_DECORATION_LINE);
+        if (color == null && shadow == null && (lines == null || lines.isEmpty())) return null;
+        int ink = color != null ? color : node.computedStyle().get(StylePropertyRegistry.COLOR);
+        StyleColor decoration = find(node, StylePropertyRegistry.TEXT_DECORATION_COLOR);
+        return new Look(ink, shadow != null ? shadow : ShadowList.NONE,
+                lines != null && lines.contains(TextDecorationLine.UNDERLINE),
+                lines != null && lines.contains(TextDecorationLine.LINE_THROUGH),
+                decoration != null ? decoration.resolve(ink) : ink);
+    }
+
+    @Nullable
+    private static <T> T find(UIElement node, StyleProperty<T> property) {
         UIDocument document = node.document();
         if (document == null) return null;
         for (UIElement at = node; at != null; at = at.composedParent()) {
-            HighlightStyle style = document.styles().highlightStyle(at, "selection");
-            Integer found = style.get(background ? StylePropertyRegistry.BACKGROUND_COLOR : StylePropertyRegistry.COLOR, null);
+            T found = document.styles().highlightStyle(at, "selection").get(property, null);
             if (found != null) return found;
         }
         return null;

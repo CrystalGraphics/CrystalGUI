@@ -24,6 +24,8 @@ import org.joml.Vector2f;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 /**
  * The one text selection of a document, as a browser has it: from one {@link TextPlace} to another. A press puts a
@@ -61,6 +63,7 @@ public final class TextSelection {
     private UIElement scope;
     /** What currently draws a part of it. */
     private final List<SelectableText> shown = new ArrayList<>();
+    private Set<UIElement> pictures = new HashSet<>();
 
     public TextSelection(UIDocument document) {
         this.document = document;
@@ -198,32 +201,54 @@ public final class TextSelection {
 
     // ── Where it is drawn ────────────────────────────────────────────────────
 
+    /** Whether {@code element} is a picture the selection runs over, drawn under a tint. */
+    public boolean tints(UIElement element) {
+        return pictures.contains(element);
+    }
+
     private boolean recolouring;
 
     /** Some highlight rule changed: what shows any of the selection is drawn again, once the pass is over. */
     public void coloursChanged() {
-        if (shown.isEmpty() || recolouring) return;
+        if (shown.isEmpty() && pictures.isEmpty() || recolouring) return;
         recolouring = true;
         document.scheduler().nextFrame(document, () -> {
             recolouring = false;
             for (SelectableText each : shown) {
                 if (each instanceof UIElement element) element.repaint();
             }
+            for (UIElement each : pictures) each.repaint();
         });
     }
 
     private void show() {
         List<SelectableText> before = new ArrayList<>(shown);
         shown.clear();
+        Set<UIElement> tinted = new HashSet<>();
         if (!isEmpty()) {
             boolean forward = anchor.compareTo(focus) <= 0;
-            TextReader.texts(forward ? anchor : focus, forward ? focus : anchor, (node, from, to) -> {
-                if (node instanceof SelectableText text && UserSelect.used(node) != UserSelect.NONE) {
-                    text.showSelection(from, to);
-                    shown.add(text);
+            TextReader.texts(forward ? anchor : focus, forward ? focus : anchor, new TextReader.Part() {
+                @Override
+                public void take(UIElement node, int from, int to) {
+                    if (node instanceof SelectableText text && UserSelect.used(node) != UserSelect.NONE) {
+                        text.showSelection(from, to);
+                        shown.add(text);
+                    }
+                }
+
+                @Override
+                public void picture(UIElement node) {
+                    if (UserSelect.used(node) != UserSelect.NONE) tinted.add(node);
                 }
             });
         }
+        for (UIElement each : pictures) {
+            if (!tinted.contains(each)) each.repaint();
+        }
+        for (UIElement each : tinted) {
+            if (!pictures.contains(each)) each.repaint();
+        }
+        pictures = tinted;
         for (SelectableText each : before) {
             if (!shown.contains(each)) each.showSelection(0, 0);
         }
