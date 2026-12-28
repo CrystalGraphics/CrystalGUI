@@ -64,6 +64,18 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void aRelativeInlineBlockMovesAndItsNeighboursDoNot() {
+        UIElement row = new UIElement().addClass("row");
+        UIElement moved = new UIElement().addClass("btn").addClass("moved"), next = new UIElement().addClass("btn");
+        row.append(moved).append(next);
+        styled(".row { display: block; width: 300px; } .btn { display: inline-block; width: 40px; height: 20px; }"
+                + " .moved { position: relative; left: 10px; bottom: 5px; }", row);
+        assertEquals(10f, moved.box().x(), 0.5f);
+        assertEquals(40f, next.box().x(), 0.5f);
+        assertEquals(next.box().y() - 5f, moved.box().y(), 0.5f);
+    }
+
+    @Test
     public void anInlineElementsWordsWrapWithTheSentence() {
         UIElement p = new UIElement().addClass("p"), strong = new UIElement().addClass("s");
         UIText lead = new UIText("see "), bold = new UIText("this much longer emphasis"), tail = new UIText(" now");
