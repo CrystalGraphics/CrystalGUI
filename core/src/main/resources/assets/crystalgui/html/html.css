@@ -199,33 +199,59 @@ input, button, select, textarea {
     padding: 2px 3px;
     box-sizing: content-box;
     white-space: pre;
-    overflow: hidden;
+    overflow: clip;
     cursor: text;
 }
-input { width: 169px; min-height: 15px; }
-textarea { font-family: monospace; width: 160px; height: 30px; white-space: pre-wrap; }
+/* What is in it is this size, whatever box-sizing a page gives it, and however little is in it */
+input, textarea { contain: size; contain-intrinsic-size: 12.675em 1.125em; }
+textarea { font-family: monospace; contain-intrinsic-size: 162px 2.25em; white-space: pre-wrap; overflow: auto; resize: both; }
 input[type="hidden" i] { display: none; }
-button, select, input:is([type="button" i], [type="submit" i], [type="reset" i]) {
-    width: auto;
+input:is([type="button" i], [type="submit" i], [type="reset" i], [type="image" i]) { contain: none; }
+button, input:is([type="button" i], [type="submit" i], [type="reset" i]) {
     border-radius: 3px;
     background-color: #efefef;
     padding: 2px 7px;
     text-align: center;
+    box-sizing: border-box;
     cursor: default;
 }
+
+/* Closed, it shows one of its choices, and is as wide as the widest */
 select {
-    padding: 0 18px 0 4px;
+    display: inline-grid;
+    border-radius: 0;
+    padding: 1px 17px 1px 4px;
     background: white url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 3.2 5 6.8 8.5 3.2' fill='none' stroke='black' stroke-width='1.7'/></svg>") right 4px center / 10px 10px no-repeat;
+    box-sizing: border-box;
+    cursor: default;
 }
-/* Closed, it shows one of its choices */
-select > option:first-of-type, select > option[selected] { display: inline; }
-select:has(> option[selected]) > option:not([selected]) { display: none; }
+select > optgroup { display: contents; }
+select option { display: block; grid-area: 1 / 1; visibility: hidden; }
+select option.-html-chosen { visibility: visible; }
+/* Open: all of them, four rows high unless it says */
+select:is([multiple], [size]:not([size="0"], [size="1"])) {
+    display: inline-block;
+    border-radius: 2px;
+    padding: 0;
+    background: white;
+    vertical-align: text-bottom;
+    overflow-y: auto;
+    white-space: nowrap;
+}
+select[multiple]:not([size]) { height: 70px; }
+select:is([multiple], [size]:not([size="0"], [size="1"])) :is(option, optgroup) { display: block; visibility: visible; }
+select:is([multiple], [size]:not([size="0"], [size="1"])) option { padding: 0 2px 1px; min-height: 1.2em; }
+select > optgroup::before { content: none; }
+select:is([multiple], [size]:not([size="0"], [size="1"])) > optgroup::before { content: attr(label); display: block; font-weight: bolder; padding: 0 2px 1px; }
+select:is([multiple], [size]:not([size="0"], [size="1"])) > optgroup > option { padding-left: 20px; }
+select:is([multiple], [size]:not([size="0"], [size="1"])) option[selected] { background-color: #cecece; color: #101010; }
+option[disabled] { color: #6d6d6d; }
+
 /* Drawn by the element itself while its appearance is auto, so a page's own look replaces all of it */
-input:is([type="checkbox" i], [type="radio" i]) {
+input:is([type="checkbox" i], [type="radio" i], [type="range" i]) {
     appearance: auto;
     width: 13px;
     height: 13px;
-    min-height: 0;
     padding: 0;
     border: initial;
     border-radius: 0;
@@ -236,7 +262,31 @@ input:is([type="checkbox" i], [type="radio" i]) {
 /* Its bottom edge is on the baseline, and its margin below that */
 input[type="checkbox" i] { margin: 3px 3px 3px 4px; vertical-align: -3px; }
 input[type="radio" i] { margin: 3px 3px 0 5px; }
-:is(input, button, select, textarea)[disabled] { color: #545454; border-color: #c5c5c5; }
+input[type="range" i] { width: 129px; height: 16px; margin: 2px; }
+progress, meter { appearance: auto; display: inline-block; width: 10em; height: 1em; box-sizing: border-box; vertical-align: -0.2em; }
+meter { width: 5em; }
+input[type="color" i] { appearance: auto; vertical-align: -6px; width: 50px; height: 27px; box-sizing: border-box; border-radius: 0; background-color: #efefef; cursor: default; }
+input[type="image" i] { padding: 0; border: none; background: none; cursor: pointer; }
+input[type="file" i] { contain-intrinsic-size: 253px 21px; padding: 0; border: none; background: none; cursor: default; }
+input:is([type="date" i], [type="time" i], [type="datetime-local" i], [type="month" i], [type="week" i]) {
+    contain-intrinsic-size: 111.33px 17.33px;
+    padding: 1px 1px 1px 2px;
+    font-family: monospace;
+    background: white url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20 3h-1V1h-2v2H7V1H5v2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 18H4V8h16z'/></svg>") right 2px center / 14px 14px no-repeat;
+    cursor: default;
+}
+input[type="datetime-local" i] { contain-intrinsic-width: 183.33px; }
+input[type="month" i] { contain-intrinsic-width: 139.33px; }
+input[type="week" i] { contain-intrinsic-width: 131.33px; }
+input[type="time" i] {
+    contain-intrinsic-size: 93px 20px;
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z'/></svg>");
+}
+
+:is(input, textarea):is([disabled], fieldset[disabled] *) { color: #545454; background-color: rgb(239 239 239 / 30%); border-color: rgb(118 118 118 / 30%); cursor: default; }
+:is(button, input:is([type="button" i], [type="submit" i], [type="reset" i])):is([disabled], fieldset[disabled] *) { color: rgb(16 16 16 / 30%); }
+select:is([disabled], fieldset[disabled] *) { color: #6d6d6d; border-color: rgb(118 118 118 / 30%); opacity: 0.7; }
+input:is([type="checkbox" i], [type="radio" i], [type="range" i], [type="file" i]):is([disabled], fieldset[disabled] *) { background: none; }
 input[placeholder]:not([value]) { color: #757575; }
 
 /* ---- 15.3.11 and 15.3.12: hr, fieldset and legend */

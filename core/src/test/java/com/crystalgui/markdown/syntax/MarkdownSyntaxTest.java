@@ -130,4 +130,11 @@ public class MarkdownSyntaxTest {
         assertNull("what is read next says the same", MarkdownSyntax.read(after, moved).differsFrom(moved));
         assertNotNull(MarkdownSyntax.read("plain", null).differsFrom(moved));
     }
+
+    @Test
+    public void aTableOfContentsFolds() {
+        List<String> folds = new ArrayList<>();
+        for (int[] each : MarkdownSyntax.read("words\n\n<!-- TOC -->\n* [One](#one)\n<!-- TOC -->\n\nmore\n", null).folds()) folds.add(Arrays.toString(each));
+        assertTrue(folds.toString(), folds.contains("[2, 4]"));
+    }
 }

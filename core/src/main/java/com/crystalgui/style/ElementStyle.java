@@ -371,8 +371,22 @@ public final class ElementStyle {
         if (engine != null) engine.markDirty(host);
     }
 
+    /** What its other attributes say in {@code em}: under every rule, and worked out with them. */
+    @Nullable
+    private List<StyleRule.Declaration> hinted;
+
+    /** {@link com.crystalgui.style.sheet.ElementDeclarations#hint} for declarations that are of the element's own font size. */
+    public void setHinted(@Nullable List<StyleRule.Declaration> declarations) {
+        List<StyleRule.Declaration> now = declarations == null || declarations.isEmpty() ? null : declarations;
+        if (Objects.equals(hinted, now)) return;
+        hinted = now;
+        StyleEngine engine = host.styleEngine();
+        if (engine != null) engine.markDirty(host);
+    }
+
     StyleEngine.Match withDeclared(StyleEngine.Match match) {
-        return declared == null ? match : match.with(declared);
+        if (hinted != null) match = match.with(hinted, true);
+        return declared == null ? match : match.with(declared, false);
     }
 
     private void inlineChanged() {

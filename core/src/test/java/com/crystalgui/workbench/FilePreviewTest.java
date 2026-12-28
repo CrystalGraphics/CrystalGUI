@@ -1,5 +1,11 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.text.lang.CompletionItem;
+import com.crystalgui.text.lang.CompletionList;
+import com.crystalgui.text.lang.CompletionProvider;
+import com.crystalgui.text.lang.DeclarationSite;
+import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgui.text.lang.Versioned;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgui.widget.texteditor.part.FontSizePill;
@@ -7,6 +13,7 @@ import com.crystalgui.html.view.LinkBubble;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
@@ -16,6 +23,7 @@ import static org.junit.Assert.fail;
 import java.lang.ref.WeakReference;
 import java.nio.file.Paths;
 import java.util.LinkedHashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -780,5 +788,47 @@ public class FilePreviewTest extends UiDocumentTestBase {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < 60; i++) out.append("## Heading ").append(i).append("\n\nWords of *it*.\n\n");
         return out.toString();
+    }
+
+    /** What the text editor knows of a link: where it goes, and what else it could say. */
+    @Test
+    public void aLinkIsFollowedAndCompletedInTheText() throws InterruptedException {
+        CgPath start = CgPath.of(PROJECT, "notes/start.md");
+        workbench.openFile(start);
+        until(() -> workbench.editorFor(start) != null && workbench.crawledFiles.size() > 5);
+        TextEditor editor = workbench.editorFor(start);
+
+        DeclarationSite section = follows(editor, "thirty");
+        assertEquals(GUIDE, section.resource().asPath());
+        assertTrue("at the heading, not the top", section.start().row() > 0);
+        assertEquals("https", follows(editor, "the web").resource().scheme());
+        assertNull(follows(editor, "See"));
+
+        assertTrue(completes(editor, "[a](").contains("../"));
+        assertTrue(completes(editor, "[a](../").containsAll(List.of("guide.md", "notes/")));
+        assertTrue(completes(editor, "[a](../gui").contains("guide.md"));
+        assertTrue(completes(editor, "[a](../guide.md#heading-").contains("heading-30"));
+        assertTrue(completes(editor, "```ja").contains("java"));
+        assertEquals("prose completes nothing", List.of(), completes(editor, "a word"));
+        assertEquals("the end of a block names no language", List.of(), completes(editor, "```java\n```"));
+    }
+
+    private DeclarationSite follows(TextEditor editor, String words) throws InterruptedException {
+        List<Versioned<SymbolInfo>> answers = new ArrayList<>();
+        editor.languageServices().resolver().resolveAt(editor.getText().indexOf(words) + 1, answers::add);
+        until(() -> !answers.isEmpty());
+        return answers.get(0).value() == null ? null : answers.get(0).value().declaration();
+    }
+
+    private List<String> completes(TextEditor editor, String text) throws InterruptedException {
+        editor.setText(text);
+        int from = text.length();
+        while (from > 0 && Character.isLetterOrDigit(text.charAt(from - 1))) from--;
+        List<Versioned<CompletionList>> answers = new ArrayList<>();
+        editor.languageServices().completion().complete(CompletionProvider.Request.explicit(text.length(), text.substring(from)), answers::add);
+        until(() -> !answers.isEmpty());
+        List<String> labels = new ArrayList<>();
+        for (CompletionItem each : answers.get(0).value().items()) labels.add(each.label());
+        return labels;
     }
 }

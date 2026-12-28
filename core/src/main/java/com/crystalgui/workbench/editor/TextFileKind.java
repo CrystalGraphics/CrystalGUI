@@ -10,6 +10,7 @@ import com.crystalgui.text.TextEncoding;
 import com.crystalgui.text.cursor.IndentationProvider;
 import com.crystalgui.text.fold.FoldingRangeProvider;
 import com.crystalgui.text.syntax.DocComments;
+import com.crystalgui.text.syntax.Language;
 import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
@@ -64,7 +65,8 @@ public final class TextFileKind {
                     // result about THIS text. Null unless a language module registered an engine, which
                     // is the whole feature flag -- see LanguageServices. Released by the model.
                     model.setLanguage(entry.language(), DocComments.refining(entry.newTokenizer()),
-                            entry.newServices(model.buffer(), resource));
+                            entry.language() == Language.MARKDOWN ? new MarkdownServices(workbench, model.buffer(), resource)
+                                    : entry.newServices(model.buffer(), resource));
                     return model;
                 })
                 .editor(document -> {

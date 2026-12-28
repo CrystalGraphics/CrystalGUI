@@ -11,6 +11,10 @@ import com.crystalgui.markdown.extension.footnotes.FootnoteBlockParser;
 import com.crystalgui.markdown.extension.footnotes.FootnoteDefinition;
 import com.crystalgui.markdown.extension.footnotes.FootnoteLinkProcessor;
 import com.crystalgui.markdown.extension.footnotes.FootnoteReference;
+import com.crystalgui.markdown.extension.definitions.DefinitionList;
+import com.crystalgui.markdown.extension.definitions.DefinitionListParser;
+import com.crystalgui.markdown.extension.highlight.Highlight;
+import com.crystalgui.markdown.extension.highlight.HighlightDelimiterProcessor;
 import com.crystalgui.markdown.extension.strikethrough.Strikethrough;
 import com.crystalgui.markdown.extension.strikethrough.StrikethroughDelimiterProcessor;
 import com.crystalgui.markdown.extension.tables.TableBlock;
@@ -96,9 +100,10 @@ public final class MarkdownHtml {
         return new Parser(
             List.of(new TableBlockParser.Factory(null),
                     new AlertBlockParser.Factory(Set.of("NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"), false, false),
-                    new FootnoteBlockParser.Factory()),
+                    new FootnoteBlockParser.Factory(),
+                    new DefinitionListParser.Factory()),
             inlines,
-            List.of(new StrikethroughDelimiterProcessor()),
+            List.of(new StrikethroughDelimiterProcessor(), new HighlightDelimiterProcessor()),
             List.of(new FootnoteLinkProcessor()),
             List.of(new TaskListItemPostProcessor(), new Autolinks()),
             IncludeSourceSpans.BLOCKS_AND_INLINES);
@@ -359,6 +364,17 @@ public final class MarkdownHtml {
         public void visit(CustomBlock block) {
             if (block instanceof TableBlock) {
                 container("table", block);
+            } else if (block instanceof DefinitionList) {
+                container("dl", block);
+            } else if (block instanceof DefinitionList.Term || block instanceof DefinitionList.Definition) {
+                String tag = block instanceof DefinitionList.Term ? "dt" : "dd";
+                page.line();
+                at(block);
+                page.start(tag);
+                // Words alone are not a paragraph, as in a tight list
+                if (block.getFirstChild() instanceof Paragraph only && only.getNext() == null) visitChildren(only);
+                else visitChildren(block);
+                page.end(tag).line();
             } else if (block instanceof Alert alert) {
                 String kind = alert.getType().toLowerCase(Locale.ROOT);
                 page.line();
@@ -437,6 +453,8 @@ public final class MarkdownHtml {
         public void visit(CustomNode node) {
             if (node instanceof Strikethrough) {
                 inside("del", node);
+            } else if (node instanceof Highlight) {
+                inside("mark", node);
             } else if (node instanceof TableHead) {
                 block("thead", node);
             } else if (node instanceof TableBody) {

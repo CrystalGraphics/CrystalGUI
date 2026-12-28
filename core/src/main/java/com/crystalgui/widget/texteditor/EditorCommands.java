@@ -9,6 +9,7 @@ import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
+import com.crystalgui.markdown.edit.MarkdownCommands;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.InputDialog;
@@ -151,6 +152,7 @@ public final class EditorCommands {
         // menu row means files in the tree and text here. @see com.crystalgui.core.command.ClipboardCommands
         ClipboardCommands.register();
         Commands.process().contribute(EditorCommands.class, EditorCommands::declare);
+        Commands.process().contribute(MarkdownCommands.class, MarkdownCommands::declare);
     }
 
     /** {@code Navigate ▸ Line/Column} — IntelliJ's own wording, binding and placeholder. */
@@ -441,6 +443,7 @@ public final class EditorCommands {
      * <p>Chords are VS Code's, and {@code Mod} resolves to Ctrl or Cmd per platform.</p>
      */
     public static void bindDefaults(Keymap keymap) {
+        MarkdownCommands.bindDefaults(keymap);
         keymap.bind("Mod+Space", PREFIX + "triggerSuggest");
         // Mod+D IS DUPLICATE, WHICH IS IntelliJ's MEANING AND NOT VS CODE's.
         //

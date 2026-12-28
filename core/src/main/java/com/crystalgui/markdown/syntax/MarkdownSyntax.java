@@ -146,6 +146,7 @@ record MarkdownSyntax(List<SyntaxToken> tokens, List<Area> areas, List<int[]> fo
 
         final List<Area> areas = new ArrayList<>();
         final List<int[]> folds = new ArrayList<>();
+        private int contents = -1;
         final Map<Embedded, List<SyntaxToken>> embedded = new HashMap<>();
 
         private final String text;
@@ -428,6 +429,11 @@ record MarkdownSyntax(List<SyntaxToken> tokens, List<Area> areas, List<int[]> fo
         @Override
         public void visit(HtmlBlock html) {
             embed(html(), from(html), to(html));
+            // A table of contents is between two of the same comment
+            if (html.getLiteral().trim().equals("<!-- TOC -->")) {
+                if (contents >= 0) fold(contents, to(html));
+                contents = contents < 0 ? from(html) : -1;
+            }
         }
 
         @Nullable

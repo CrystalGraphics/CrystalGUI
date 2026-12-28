@@ -130,4 +130,21 @@ public class MarkdownSpecTest {
         assertEquals("em", page.first("summary").children().get(0).name());
         assertEquals("body", page.first("body").children().get(page.first("body").children().size() - 2).parent().name());
     }
+
+    /** What IntelliJ's page has beyond GitHub's: definition lists, and marked words. */
+    @Test
+    public void definitionListsAndMarkedWords() {
+        same("Wolf\n: An *animal* that\nhowls.\n: It eats first.\n\nAfter",
+                "<dl><dt>Wolf</dt><dd>An <em>animal</em> that howls.</dd><dd>It eats first.</dd></dl><p>After</p>");
+        same("One\nTwo\n: Both", "<dl><dt>One</dt><dt>Two</dt><dd>Both</dd></dl>");
+        same("Wolf\n\n: Howls\n\n  - twice\n\n: Eats", "<dl><dt>Wolf</dt><dd><p>Howls</p><ul><li>twice</li></ul></dd><dd>Eats</dd></dl>");
+        same(": alone", "<p>: alone</p>");
+        same("a\n:b", "<p>a :b</p>");
+        same("==so== a==b =c=", "<p><mark>so</mark> a==b =c=</p>");
+        same("Title\n==", "<h1>Title</h1>");
+    }
+
+    private static void same(String markdown, String html) {
+        assertEquals(markdown, shown(HtmlParser.document("<!doctype html>" + html)), shown(MarkdownHtml.of(markdown)));
+    }
 }

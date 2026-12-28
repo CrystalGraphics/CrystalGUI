@@ -6,6 +6,8 @@ import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.Rope;
+import com.crystalgui.markdown.edit.MarkdownTyping;
+import com.crystalgui.text.cursor.TypingRules;
 import com.crystalgui.text.fold.FoldingRangeProvider;
 import com.crystalgui.text.fold.FoldingRegions;
 import com.crystalgui.text.syntax.CodeAreas;
@@ -104,6 +106,11 @@ public final class MarkdownTokenizer implements SyntaxTokenizer, CodeAreas, Fold
     @Override
     public void setInvalidationListener(InvalidationListener listener) {
         this.listener = listener;
+    }
+
+    @Override
+    public <T> T as(Class<T> ability) {
+        return ability == TypingRules.class ? ability.cast(MarkdownTyping.RULES) : SyntaxTokenizer.super.as(ability);
     }
 
     @Override

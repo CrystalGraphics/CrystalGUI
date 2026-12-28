@@ -290,6 +290,22 @@ name = "actions-soft-wrap"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/soft-wrap\")" } }] }] }
 
 [[picture]]
+name = "actions-back"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/back\")" } }] }] }
+
+[[picture]]
+name = "actions-forward"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/forward\")" } }] }] }
+
+[[picture]]
+name = "actions-fold"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/fold\")" } }] }] }
+
+[[picture]]
+name = "actions-unfold"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/unfold\")" } }] }] }
+
+[[picture]]
 name = "actions-up"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/up\")" } }] }] }
 
@@ -570,6 +586,10 @@ name = "symbols-final-mark"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/final-mark\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/final-mark\")" } }] }] }
 
 [[picture]]
+name = "symbols-runnable-mark"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/runnable-mark\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/runnable-mark\")" } }] }] }
+
+[[picture]]
 name = "elements-column"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/column\")" } }] }] }
 
@@ -646,8 +666,8 @@ name = "elements-symbolicon"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/symbolicon\")" } }] }] }
 
 [[picture]]
-name = "elements-markupview"
-stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/markupview\")" } }] }] }
+name = "elements-htmlview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/htmlview\")" } }] }] }
 
 [[picture]]
 name = "elements-radarchart"
@@ -782,6 +802,10 @@ name = "meshes-custom"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/custom\")" } }] }] }
 
 [[picture]]
+name = "panels-project"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/project\")" } }] }] }
+
+[[picture]]
 name = "panels-hierarchy"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/hierarchy\")" } }] }] }
 
@@ -892,3 +916,55 @@ stage = { class = "stage", children = [{ class = "tiles", children = [{ class = 
 [[picture]]
 name = "emoji-chevron-right"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/chevron-right\")" } }] }] }
+
+[[picture]]
+name = "actions-fit"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/fit\")" } }] }] }
+
+[[picture]]
+name = "actions-actual-size"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/actual-size\")" } }] }] }
+
+[[picture]]
+name = "actions-zoom-in"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/zoom-in\")" } }] }] }
+
+[[picture]]
+name = "actions-zoom-out"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/zoom-out\")" } }] }] }
+
+[[picture]]
+name = "actions-transparency"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/transparency\")" } }] }] }
+
+[[picture]]
+name = "actions-pixel-grid"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/pixel-grid\")" } }] }] }
+
+[[picture]]
+name = "actions-text-only"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/text-only\")" } }] }] }
+
+[[picture]]
+name = "actions-text-and-preview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/text-and-preview\")" } }] }] }
+
+[[picture]]
+name = "actions-preview-only"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/preview-only\")" } }] }] }
+
+[[picture]]
+name = "actions-from-start"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/from-start\")" } }] }] }
+
+[[picture]]
+name = "actions-previous-frame"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/previous-frame\")" } }] }] }
+
+[[picture]]
+name = "actions-next-frame"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/next-frame\")" } }] }] }
+
+[[picture]]
+name = "actions-preview-below"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/preview-below\")" } }] }] }

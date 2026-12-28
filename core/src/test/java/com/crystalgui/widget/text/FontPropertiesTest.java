@@ -130,8 +130,8 @@ public class FontPropertiesTest extends UiDocumentTestBase {
         on(text);
         List<CgShapedRun> runs = runs(layout(text, 0f));
         assertEquals(2, runs.size());
-        assertEquals(20, runs.get(0).fontKey().getTargetPx());
-        assertEquals(14, runs.get(1).fontKey().getTargetPx());
+        assertEquals(20f, runs.get(0).fontKey().getTargetPx(), 0.01f);
+        assertEquals(14f, runs.get(1).fontKey().getTargetPx(), 0.01f);
     }
 
     @Test
@@ -140,7 +140,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
         on(text);
         List<CgShapedRun> runs = runs(layout(text, 0f));
         assertEquals(1, runs.size());
-        assertEquals(13, runs.get(0).fontKey().getTargetPx());
+        assertEquals(13.2f, runs.get(0).fontKey().getTargetPx(), 0.01f);
         assertTrue(runs.get(0).baselineShift() < 0f);
         assertTrue(runs.get(0).fontFeatures().isEmpty());
     }
@@ -177,7 +177,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
     public void sizeAdjustSizesByTheXHeight() {
         UIText text = show("x", "font-size-adjust: 1;");
         on(text);
-        int px = runs(layout(text, 0f)).get(0).fontKey().getTargetPx();
+        float px = runs(layout(text, 0f)).get(0).fontKey().getTargetPx();
         assertTrue(String.valueOf(px), px > 30 && px < 45);
     }
 

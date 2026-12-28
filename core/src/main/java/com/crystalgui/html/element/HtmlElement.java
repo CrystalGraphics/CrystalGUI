@@ -82,10 +82,25 @@ public class HtmlElement extends UIElement implements HtmlTag {
         background = moved;
     }
 
+    private boolean taken;
+
+    /** Whether the view paints this one's background, over all of the page. */
+    public final void takeBackground(boolean taken) {
+        if (this.taken == taken) return;
+        this.taken = taken;
+        repaint();
+    }
+
+    @Override
+    public boolean backgroundTaken() {
+        return taken;
+    }
+
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
         super.computedChanged(property, oldValue, newValue);
-        if (background != null && (property == StylePropertyRegistry.BACKGROUND_COLOR || property == WebCompat.COLOR_SCHEME)) background.run();
+        if (background != null && (property == StylePropertyRegistry.BACKGROUND_COLOR
+                || property == StylePropertyRegistry.BACKGROUND_IMAGE || property == WebCompat.COLOR_SCHEME)) background.run();
     }
 
     @Override

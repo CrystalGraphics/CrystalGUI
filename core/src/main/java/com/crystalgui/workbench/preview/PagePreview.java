@@ -25,6 +25,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.part.FontSizePill;
+import com.crystalgui.workbench.editor.ProjectLinks;
 import com.crystalgui.workbench.WorkbenchContext;
 
 import java.nio.charset.StandardCharsets;
@@ -277,15 +278,7 @@ public abstract class PagePreview implements DocumentEditor {
     /** The project file {@code address} means, by way of nothing outside the project; null where it is none. */
     @Nullable
     private CgPath file(String address) {
-        CgPath here = document.resource().asPath();
-        String name = address.replaceFirst("[?#].*$", "").replace("%20", " ");
-        if (here == null || name.isEmpty() || name.indexOf(':') >= 0) return null;
-        CgPath folder = name.startsWith("/") ? CgPath.of(here.project(), "") : here.parent();
-        try {
-            return folder == null ? null : folder.resolve(name.startsWith("/") ? name.substring(1) : name);
-        } catch (IllegalArgumentException outside) {
-            return null;
-        }
+        return ProjectLinks.file(document.resource().asPath(), address);
     }
 
     /** Where the file is on this computer, or null for a project on another. */

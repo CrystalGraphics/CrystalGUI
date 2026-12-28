@@ -1138,6 +1138,10 @@ document.diagnostics().changeOne(services.id(), compiled.problems());       // u
   callback that may never fire (`Resolver`, `CompletionProvider`).
 - Semantic tokens speak the grammars' capture names (`SymbolKind.captureName()`, pinned by `StyleGovernanceTest`).
 - An engine's colouring replaces the grammar's where they overlap (`TextEditor.ensureRowSyntax`).
+- **A key a language answers itself** is `text.cursor.TypingRules`, which its tokenizer gives by `as(TypingRules.class)`: Enter, Tab,
+  Backspace, a typed character and a paste, each an edit or null for what the editor does anywhere. Asked with one caret only.
+  Markdown's is `markdown.edit.MarkdownTyping`, and its commands (`markdown.bold` and the rest) are off in any other language,
+  so their keys fall through. `workbench.editor.MarkdownServices` follows its links and completes them.
 
 ## Contributing to a view's header
 

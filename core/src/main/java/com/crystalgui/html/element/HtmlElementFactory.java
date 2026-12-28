@@ -1,5 +1,6 @@
 package com.crystalgui.html.element;
 
+import com.crystalgui.html.element.form.HtmlBar;
 import com.crystalgui.html.element.form.HtmlInput;
 import com.crystalgui.html.element.media.HtmlImage;
 import com.crystalgui.html.tree.HtmlNode;
@@ -10,6 +11,7 @@ import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -93,7 +95,15 @@ public final class HtmlElementFactory {
                 if (HtmlImage.shows(node)) return styled(new HtmlImage(node, host));
             }
             case "input" -> {
-                return styled(new HtmlInput(node));
+                HtmlInput input = styled(new HtmlInput(node));
+                if ("file".equalsIgnoreCase(node.attribute("type"))) {
+                    input.append(create(HtmlNode.element("button").append(HtmlNode.text("Choose File"))));
+                    input.append(UIText.node(" No file chosen"));
+                }
+                return input;
+            }
+            case "progress", "meter" -> {
+                return styled(new HtmlBar(node));
             }
             case "details" -> {
                 return details(node);
@@ -116,8 +126,44 @@ public final class HtmlElementFactory {
         HtmlElement made = new HtmlElement(node);
         made.html().style();
         if (node.is("a")) link(made);
+        if (node.is("label")) label(made, node);
         fill(made, node.children());
+        if (node.is("select")) choose(node);
         return made;
+    }
+
+    /** Marks the choice a closed {@code <select>} shows: the last that is selected, or the first that can be. */
+    private void choose(HtmlNode select) {
+        List<HtmlNode> options = new ArrayList<>();
+        every(select, "option", options);
+        HtmlNode chosen = null;
+        for (HtmlNode each : options) if (each.attribute("selected") != null) chosen = each;
+        for (int i = 0; chosen == null && i < options.size(); i++) if (options.get(i).attribute("disabled") == null) chosen = options.get(i);
+        if (chosen != null && made.get(chosen) instanceof HtmlElement shown) shown.addClass("-html-chosen");
+    }
+
+    private static void every(HtmlNode in, String tag, List<HtmlNode> out) {
+        for (HtmlNode each : in.children()) {
+            if (each.is(tag)) out.add(each);
+            every(each, tag, out);
+        }
+    }
+
+    /** A click on a label is one on its control: the one it names, or the first in it. */
+    private void label(HtmlElement label, HtmlNode node) {
+        label.events.getGroup(MouseEvent.Up.class).connect(event -> {
+            if (event.getButtonId() != 0 || !event.isWasPressTarget() || event.getTarget() instanceof HtmlInput) return;
+            HtmlNode top = node;
+            while (top.parent() != null) top = top.parent();
+            String id = node.attribute("for");
+            List<HtmlNode> inputs = new ArrayList<>();
+            every(id == null ? node : top, "input", inputs);
+            for (HtmlNode each : inputs) {
+                if (id != null && !id.equals(each.attribute("id"))) continue;
+                if (made.get(each) instanceof HtmlInput input) input.press();
+                return;
+            }
+        });
     }
 
     private static <T extends UIElement & HtmlTag> T styled(T made) {

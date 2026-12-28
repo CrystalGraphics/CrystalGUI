@@ -54,12 +54,14 @@ public final class HtmlFrame extends UIElement implements CursorSource {
     private UIDocument.Ownership owned;
     private float zoom = 1f, width, height;
     private long shown = -1L;
+    private float scrolled;
+    /** What a browser's window has behind a page, and behind one that says it can be dark. */
+    private static final int CANVAS = 0xFFFFFFFF, DARK_CANVAS = 0xFF121212;
 
     public HtmlFrame(HtmlHost host) {
         super(NAME);
         page = new HtmlView(host);
-        page.setCanvas(HtmlView.CANVAS);
-        page.onBackground(scroller::repaint);
+        page.paintedBy(scroller);
         scroller.addClass("html-frame");
         scroller.append(page);
         inner.append(scroller);
@@ -152,6 +154,9 @@ public final class HtmlFrame extends UIElement implements CursorSource {
         Runnable readings = owned == null ? null : owned.readExtracts();
         if (readings != null) readings.run();
         inner.frame(seconds, width, height);
+        // Its background is placed by the page, which has moved
+        if (scrolled != scroller.scrollTop()) scroller.repaint();
+        scrolled = scroller.scrollTop();
         Box root = inner.box();
         long now = root == null ? -1L : root.innerRevision();
         if (now == shown) return;
@@ -177,6 +182,7 @@ public final class HtmlFrame extends UIElement implements CursorSource {
         if (inner.box() == null) return;
         CgCanvas canvas = ctx.canvas();
         canvas.save().clip(0f, 0f, box.width(), box.height());
+        canvas.fill(0f, 0f, box.width(), box.height(), page.isDark() ? DARK_CANVAS : CANVAS);
         canvas.scale(1f / box.zoom(), 1f / box.zoom());
         // Its boxes are this one's picture, and not each a picture of its own
         ctx.withoutRetention(() -> inner.paint(ctx));
@@ -213,7 +219,12 @@ public final class HtmlFrame extends UIElement implements CursorSource {
 
         @Override
         public UIElement backgroundFrom() {
-            return page;
+            return page.background();
+        }
+
+        @Override
+        public UIElement backgroundArea() {
+            return page.backgroundArea();
         }
     }
 }
