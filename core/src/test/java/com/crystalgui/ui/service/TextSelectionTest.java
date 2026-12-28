@@ -28,6 +28,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -254,6 +255,22 @@ public class TextSelectionTest {
         frame();
         document.selection().selectAll(list);
         assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void aPageHearsTheCopyAndCanChangeIt() {
+        int[] changes = {0};
+        document.selection().onChanged.connect(() -> changes[0]++);
+        document.selection().selectAll(panel);
+        document.selection().selectAll(panel);
+        assertEquals(1, changes[0]);
+        String[] heard = {null};
+        panel.events.getGroup(CopyEvent.class).connect(event -> {
+            heard[0] = event.text();
+            event.preventDefault();
+        });
+        DataContext.from(first).get(UiDataKeys.CLIPBOARD).copy();
+        assertEquals(document.selection().text(), heard[0]);
     }
 
     @Test

@@ -13,6 +13,7 @@ import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.data.PageLink;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.core.signal.Signal;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.UserSelect;
@@ -24,6 +25,7 @@ import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.overlay.ContextMenu;
@@ -47,6 +49,9 @@ import java.util.HashSet;
  * document.selection().selectAll(panel);     // an element and what it holds
  * document.selection().set(from, to);
  * document.selection().clear();
+ * document.selection().onChanged.connect(this::showQuoteButton);
+ * // What is copied can be changed, or refused, by a listener on the page
+ * page.events.getGroup(CopyEvent.class).connect(event -> event.setText(event.text() + "\n\nFrom the wiki"));
  * }</pre>
  *
  * <ul>
@@ -56,6 +61,9 @@ import java.util.HashSet;
  * </ul>
  */
 public final class TextSelection {
+
+    /** Either end moved, or there is no selection any more. */
+    public final Signal.Action onChanged = new Signal.Action();
 
     private static final ContextMenu MENU = ContextMenu.builder()
             .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
@@ -302,12 +310,14 @@ public final class TextSelection {
 
     /** Selects from {@code from}, where it began, to {@code to}, either before the other. */
     public void set(TextPlace from, TextPlace to) {
+        boolean moved = !from.equals(anchor) || !to.equals(focus);
         anchor = from;
         focus = to;
         anchorWas = End.of(from);
         focusWas = End.of(to);
         column = Float.NaN;
         show();
+        if (moved) onChanged.emit();
     }
 
     /**
@@ -372,9 +382,11 @@ public final class TextSelection {
     }
 
     public void clear() {
+        boolean had = anchor != null;
         anchor = focus = null;
         pressed = null;
         show();
+        if (had) onChanged.emit();
     }
 
     public boolean isEmpty() {
@@ -577,8 +589,12 @@ public final class TextSelection {
 
         @Override
         public void copy() {
-            String copied = text();
-            if (!copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            if (isEmpty()) return;
+            UIElement first = (anchor.compareTo(focus) <= 0 ? anchor : focus).node();
+            CopyEvent event = new CopyEvent(first, text());
+            document.input().send(first, event);
+            String copied = event.text();
+            if (!event.isDefaultPrevented() && !copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
         }
 
         @Override
