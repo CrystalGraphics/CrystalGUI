@@ -114,6 +114,8 @@ public final class FilePictureProbe {
         }
         if (split == null) return;
         split.choose(LAYOUT);
+        String stacked = System.getProperty("crystalgui.harness.desktop.filePicture.stacked");
+        if (stacked != null) split.setStacked(Boolean.parseBoolean(stacked));
         // Alone, a preview has no text to follow: its row is how many pixels down it is
         if ((shots.get(at).row() == 0 || LAYOUT == PreviewLayout.PREVIEW) && split.preview() instanceof PagePreview page) page.scroller().scrollTo(0f, shots.get(at).row());
         if (!(split.preview() instanceof MarkdownPreview preview)) return;
