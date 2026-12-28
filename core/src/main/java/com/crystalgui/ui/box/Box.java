@@ -344,6 +344,14 @@ public final class Box {
 
     /** This box's matrix inputs changed: the next compose recomputes it and everything it hosts. */
     boolean composeDirty;
+    /** What it hosts has still to be moved as it was: its own place and ink are right, theirs is not. @see BoxTree#settle */
+    boolean owes;
+    /** The pass {@link BoxTree#settle} last found nothing owed above it in. */
+    long settledIn = -1;
+    /** Whether all it hosts, at any depth, moves exactly as it does. Folded up as {@link #retainable} is. */
+    boolean carriesAll;
+    /** {@link #carriesAll} for this box alone: nothing of its own decides its place but its host. */
+    boolean plain;
 
     /** From its style: what {@link BoxTree} asks of every child as it folds a parent. */
     boolean blends, isolates;
@@ -1084,15 +1092,18 @@ public final class Box {
 
     /** Where this box's origin lands in world space, transforms and scrolls applied. */
     public float worldX() {
+        tree.settle(this);
         return localToWorld.m30();
     }
 
     public float worldY() {
+        tree.settle(this);
         return localToWorld.m31();
     }
 
     /** The one matrix both painting and hit-testing use. Read-only. */
     public Matrix4f localToWorld() {
+        tree.settle(this);
         return localToWorld;
     }
 
@@ -1106,6 +1117,7 @@ public final class Box {
      * the transform going into the composite. The same matrix as {@code localToWorld} while it has none.
      */
     public Matrix4f restToWorld() {
+        tree.settle(this);
         return transformed ? restToWorld : localToWorld;
     }
 
@@ -1116,26 +1128,31 @@ public final class Box {
 
     /** @see #inkX0 */
     public float inkX0() {
+        tree.settle(this);
         return inkX0;
     }
 
     /** @see #inkX0 */
     public float inkY0() {
+        tree.settle(this);
         return inkY0;
     }
 
     /** @see #inkX0 */
     public float inkX1() {
+        tree.settle(this);
         return inkX1;
     }
 
     /** @see #inkX0 */
     public float inkY1() {
+        tree.settle(this);
         return inkY1;
     }
 
     /** Whether the world point falls inside what this box's subtree paints. @see #inkX0 */
     boolean inkContains(float worldX, float worldY) {
+        tree.settle(this);
         return worldX >= inkX0 && worldX < inkX1 && worldY >= inkY0 && worldY < inkY1;
     }
 
@@ -1183,6 +1200,7 @@ public final class Box {
     }
 
     public Matrix4f worldToLocal() {
+        tree.settle(this);
         return worldToLocal;
     }
 
@@ -1196,14 +1214,17 @@ public final class Box {
         return node.scrollTop();
     }
 
-    /** The scroll offset in device pixels, as composing moves what this box hosts. */
+    /**
+     * The scroll offset in device pixels, as composing moves what this box hosts: whole ones, as Chromium snaps it, so a
+     * smooth scroll moves what is drawn and never has it drawn again a fraction of a pixel over.
+     */
     float deviceScrollLeft() {
-        return node.scrollLeft() * zoom;
+        return Math.round(node.scrollLeft() * zoom);
     }
 
     /** @see #deviceScrollLeft */
     float deviceScrollTop() {
-        return node.scrollTop() * zoom;
+        return Math.round(node.scrollTop() * zoom);
     }
 
     /** Scrolls what this box hosts. Clamped to the content on the next layout read. */

@@ -198,7 +198,7 @@ public final class EditorCommands {
             return;
         }
         row = Math.max(0, Math.min(row, editor.buffer().lineCount() - 1));
-        column = Math.max(0, Math.min(column, editor.buffer().line(row).length()));
+        column = Math.max(0, Math.min(column, editor.buffer().document().lineLength(row)));
         editor.setCaret(editor.buffer().pointToOffset(new TextPoint(row, column)));
         // CENTRED, not merely visible. setCaret does not scroll at all, and scrolling the minimum would
         // put the line you asked for hard against the top or bottom edge with all its context on one

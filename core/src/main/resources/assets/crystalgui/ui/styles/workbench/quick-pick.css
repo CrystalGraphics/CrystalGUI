@@ -45,6 +45,8 @@ quickpick {
 
 .quick-pick-header {
     min-height: var(--panel-header-height);
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -144,6 +146,7 @@ quickpick {
 }
 
 .quick-pick-keys {
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -153,6 +156,8 @@ quickpick {
 .quick-pick-key {
     min-width: 32px;
     height: 32px;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     justify-content: center;

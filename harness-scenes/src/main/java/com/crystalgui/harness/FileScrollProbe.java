@@ -12,7 +12,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
-import com.crystalgui.workbench.preview.MarkdownPreview;
+import com.crystalgui.workbench.preview.PagePreview;
 import com.crystalgui.workbench.preview.PreviewLayout;
 import com.crystalgui.workbench.preview.PreviewSplit;
 import org.joml.Vector2f;
@@ -42,7 +42,7 @@ public final class FileScrollProbe {
     private static final long SCROLL_NANOS = 2_500_000_000L, SETTLE_NANOS = 1_500_000_000L, OPEN_LIMIT_NANOS = 25_000_000_000L;
 
     private enum Turn {
-        TEXT(PreviewLayout.TEXT, true), PREVIEW(PreviewLayout.PREVIEW, false),
+        TEXT(PreviewLayout.TEXT, true), PREVIEW(PreviewLayout.PREVIEW, false), PREVIEW_AGAIN(PreviewLayout.PREVIEW, false),
         BOTH_TEXT(PreviewLayout.BOTH, true), BOTH_PREVIEW(PreviewLayout.BOTH, false);
 
         final PreviewLayout layout;
@@ -52,6 +52,16 @@ public final class FileScrollProbe {
             this.layout = layout;
             this.overText = overText;
         }
+    }
+
+    /** {@code -Dcrystalgui.harness.desktop.fileScroll.turns=PREVIEW,PREVIEW_AGAIN}: these alone. */
+    private static final List<Turn> TURNS = turns(System.getProperty("crystalgui.harness.desktop.fileScroll.turns", ""));
+
+    private static List<Turn> turns(String names) {
+        if (names.isEmpty()) return List.of(Turn.values());
+        List<Turn> chosen = new ArrayList<>();
+        for (String each : names.split(",")) chosen.add(Turn.valueOf(each.trim()));
+        return chosen;
     }
 
     private final int startFrame;
@@ -78,14 +88,14 @@ public final class FileScrollProbe {
     public boolean frame() {
         if (frame++ < startFrame) return false;
         long now = System.nanoTime();
-        if (file < 0 || turn == Turn.values().length) {
+        if (file < 0 || turn == TURNS.size()) {
             if (++file == files.size()) return true;
             turn = 0;
             CgPath path = files.get(file);
             application.execute(() -> workbench.openFile(path));
             begin(System.nanoTime());
         }
-        Turn at = Turn.values()[turn];
+        Turn at = TURNS.get(turn);
         long presented = application.presentedFrames();
         if (scrolling) {
             if (presented != lastPresented) {
@@ -101,7 +111,7 @@ public final class FileScrollProbe {
                 report(at, now);
                 scrolling = false;
                 turn++;
-                if (turn < Turn.values().length) begin(System.nanoTime());
+                if (turn < TURNS.size()) begin(System.nanoTime());
             }
             return false;
         }
@@ -110,12 +120,14 @@ public final class FileScrollProbe {
             if (!shown && now - since < OPEN_LIMIT_NANOS) return false;
             line("%s %s: %s after %.0f ms", files.get(file).name(), at, shown ? "shown" : "NOT SHOWN", (now - since) / 1e6);
             CgTraceSnapshot snapshot = CgTrace.snapshot();
-            for (CgFrameRecord record : snapshot.frames()) for (CgTraceSnapshot.ZoneView zone : snapshot.zonesIn(record)) {
+            // Only the frames that were long: looking through the rest took a second a file
+            for (CgFrameRecord record : snapshot.frames()) if (record.endNanos() >= since && record.wallNanos() >= 25_000_000L) for (CgTraceSnapshot.ZoneView zone : snapshot.zonesIn(record)) {
                 if (zone.startNanos() < since || zone.millis() < 25) continue;
                 line("    opening: %6.0f ms after %5.0f  %s on %s", zone.millis(), (zone.startNanos() - since) / 1e6, zone.name(), zone.thread());
             }
             waiting = false;
-            since = now;
+            since = System.nanoTime();
+            return false;
         }
         if (now - since < SETTLE_NANOS) return false;
         scrolling = true;
@@ -144,18 +156,20 @@ public final class FileScrollProbe {
 
     private void look(Turn at) {
         PreviewSplit split = split();
-        if (split == null) return;
-        if (split.layout() != at.layout) split.choose(at.layout);
-        UIElement over = at.overText ? text() : ((MarkdownPreview) split.preview()).scroller();
+        // A file with no preview is its text
+        if (split == null && (at != Turn.TEXT || text() == null)) return;
+        if (split != null && split.layout() != at.layout) split.choose(at.layout);
+        UIElement over = at.overText ? text() : ((PagePreview) split.preview()).scroller();
         Box box = over.box();
         if (box == null || box.height() < 1f) return;
+        if (at == Turn.PREVIEW_AGAIN) box.setScroll(0f, 0f);
         shown = at.overText || box.maxScrollTop() > 0f;
     }
 
     private void wheel(Turn at) {
         PreviewSplit split = split();
-        if (split == null) return;
-        UIElement over = at.overText ? text() : ((MarkdownPreview) split.preview()).scroller();
+        if (split == null && at != Turn.TEXT) return;
+        UIElement over = at.overText ? text() : ((PagePreview) split.preview()).scroller();
         Box box = over.box();
         if (box == null) return;
         Vector2f p = Transform2D.apply(box.localToWorld(), box.width() * 0.4f, box.height() * 0.5f);
@@ -173,12 +187,14 @@ public final class FileScrollProbe {
         line("  from %s to %s", ended.minusNanos(now - since), ended);
         CgTraceSnapshot snapshot = CgTrace.snapshot();
         Map<String, long[]> zones = new TreeMap<>();
+        Map<String, Long> counts = new TreeMap<>();
         List<Long> turns = new ArrayList<>();
         List<CgTraceSnapshot.ZoneView> all = new ArrayList<>();
         CgTraceSnapshot.ZoneView slowest = null;
         long to = CgTrace.currentFrameIndex() - 1;
         for (CgFrameRecord record : snapshot.frames()) {
             if (record.index() < fromFrame || record.index() > to) continue;
+            for (CgTraceSnapshot.CounterView each : snapshot.countersIn(record)) counts.merge(each.name(), each.value(), Long::sum);
             for (CgTraceSnapshot.ZoneView zone : snapshot.zonesIn(record)) {
                 long[] sum = zones.computeIfAbsent(zone.name(), key -> new long[2]);
                 sum[0]++;
@@ -204,12 +220,18 @@ public final class FileScrollProbe {
                 frame = null;
             }
         }
+        // In the order they came: a page that loads as it is reached is slow first, and then isn't
+        StringBuilder order = new StringBuilder("  in order:");
+        for (long each : turns) order.append(' ').append(Math.round(each / 1e6));
+        line("%s", order);
         long[] own = turns.stream().mapToLong(Long::longValue).sorted().toArray();
         line("  the editor's own frames: %d, %.0f a second; each median %.1f / p95 %.1f / max %.1f ms", own.length, own.length / seconds,
                 at(own, 0.5), at(own, 0.95), at(own, 1));
         int pictures = Math.max(1, own.length);
         zones.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue()[1], a.getValue()[1])).limit(26).forEach(e ->
                 line("    %-40s %7.2f ms a frame, n=%d", e.getKey(), e.getValue()[1] / 1e6 / pictures, e.getValue()[0]));
+        counts.entrySet().stream().sorted((a, b) -> Long.compare(b.getValue(), a.getValue())).filter(e -> e.getValue() >= pictures / 2).forEach(e ->
+                line("    count %-44s %.1f a frame", e.getKey(), e.getValue() / (double) pictures));
         if (slowest != null) {
             CgTraceSnapshot.ZoneView in = slowest;
             line("  the slowest, in order:");

@@ -32,6 +32,7 @@ final class BoxReplay {
      * whether edges are on whole pixels (one each).
      */
     static final int KEY_FLOATS = 13;
+    private static final float HAIR = 1f / 128f;
 
     private final float[] keys = new float[2 * KEY_FLOATS];
     private final long[] revisions = new long[2];
@@ -52,13 +53,18 @@ final class BoxReplay {
     boolean sameAs(int segment, float[] key, long revision, long epoch) {
         int o = segment * KEY_FLOATS;
         boolean same = recorded[segment] && revisions[segment] == revision && epochs[segment] == epoch;
-        for (int i = 0; same && i < KEY_FLOATS; i++) same = keys[o + i] == key[i];
+        // A place far down a page comes out of its sums a hair apart as the page scrolls. What it was drawn at stays the
+        // key, so that hairs don't add up
+        for (int i = 0; same && i < KEY_FLOATS; i++) {
+            same = keys[o + i] == key[i] || i >= 4 && i < 10 && Math.abs(keys[o + i] - key[i]) < HAIR;
+        }
+        if (same) return true;
         System.arraycopy(key, 0, keys, o, KEY_FLOATS);
         revisions[segment] = revision;
         epochs[segment] = epoch;
         recorded[segment] = true;
-        if (!same) kept[segment] = false;
-        return same;
+        kept[segment] = false;
+        return false;
     }
 
     /** Forgets {@code segment}: painted where no key speaks for it, so what it kept no longer stands. */

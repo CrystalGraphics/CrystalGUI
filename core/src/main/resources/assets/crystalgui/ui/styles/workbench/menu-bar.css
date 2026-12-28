@@ -25,6 +25,8 @@ menubarview {
 
 .menu-bar-title {
     height: var(--menu-bar-height);
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;

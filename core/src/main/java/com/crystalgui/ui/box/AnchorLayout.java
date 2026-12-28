@@ -188,9 +188,9 @@ final class AnchorLayout {
     private static float from(Box box, Box host, Box anchor, boolean horizontal) {
         return horizontal
                 ? absoluteX(anchor) - absoluteX(host) - host.border.left
-                + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom())
+                + (box.screenFixed ? 0f : host.deviceScrollLeft())
                 : absoluteY(anchor) - absoluteY(host) - host.border.top
-                + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
+                + (box.screenFixed ? 0f : host.deviceScrollTop());
     }
 
     /** The side as a fraction from the anchor's start, or NaN for one of the other axis. */
@@ -316,9 +316,9 @@ final class AnchorLayout {
         if (own.isNone()) {
             // Only `anchor-center`: one way on the anchor, the other where layout put it
             float centreX = ax + (anchor.width - box.width + box.margin.left - box.margin.right) / 2f - hostX
-                    + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom());
+                    + (box.screenFixed ? 0f : host.deviceScrollLeft());
             float centreY = ay + (anchor.height - box.height + box.margin.top - box.margin.bottom) / 2f - hostY
-                    + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
+                    + (box.screenFixed ? 0f : host.deviceScrollTop());
             move(tree, box, centredAcross(style) ? centreX : box.x, centredDown(style) ? centreY : box.y);
             return;
         }
@@ -345,8 +345,8 @@ final class AnchorLayout {
                 fits = true;
             }
         }
-        float x = atX - hostX + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom());
-        float y = atY - hostY + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
+        float x = atX - hostX + (box.screenFixed ? 0f : host.deviceScrollLeft());
+        float y = atY - hostY + (box.screenFixed ? 0f : host.deviceScrollTop());
         move(tree, box, x, y);
         PositionVisibility visibility = style.get(StylePropertyRegistry.POSITION_VISIBILITY);
         boolean hidden = visibility.noOverflow() && !fits
@@ -441,7 +441,7 @@ final class AnchorLayout {
         for (Box at = box; at != null; at = at.placedIn()) {
             Box host = at.placedIn();
             // A fixed box does not move with what scrolls what it is fixed to
-            x += at.x - (host == null || at.screenFixed ? 0f : host.scrollLeft() * host.zoom());
+            x += at.x - (host == null || at.screenFixed ? 0f : host.deviceScrollLeft());
         }
         return x;
     }
@@ -451,7 +451,7 @@ final class AnchorLayout {
         for (Box at = box; at != null; at = at.placedIn()) {
             Box host = at.placedIn();
             // A fixed box does not move with what scrolls what it is fixed to
-            y += at.y - (host == null || at.screenFixed ? 0f : host.scrollTop() * host.zoom());
+            y += at.y - (host == null || at.screenFixed ? 0f : host.deviceScrollTop());
         }
         return y;
     }

@@ -9,8 +9,10 @@ import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.widget.overlay.Tooltip;
 import org.jetbrains.annotations.Nullable;
 
 
@@ -30,6 +32,12 @@ public class MarkdownView extends HtmlView {
     /** IntelliJ's, unedited: where it looks wrong here, the engine is what to fix. */
     private static final String LAYOUT = "crystalgui:html/intellij/default.css";
     private static final String COLOURS = "crystalgui:html/markdown.css", SYNTAX = "crystalgui:editor/syntax";
+
+    private static final String COPY = "Copy to clipboard", COPIED = "Copied!";
+    private static final float COPIED_SECONDS = 1.5f;
+
+    /** One for every block's button, as a page is made again at each edit. */
+    private final Tooltip tip = new Tooltip(COPY).setSide(AnchoredPlacement.Side.RIGHT);
 
     public MarkdownView(HtmlHost host) {
         super(host);
@@ -53,12 +61,23 @@ public class MarkdownView extends HtmlView {
         if (language != null && !source.isEmpty()) code(made.children().get(0), source, language);
         UIElement copy = new UIElement().addClass("copy");
         copy.events.getGroup(MouseEvent.Up.class).connect(event -> {
-            if (event.getButtonId() == 0 && event.isWasPressTarget()) UiClipboard.process().put(TransferData.of(source));
+            if (event.getButtonId() != 0 || !event.isWasPressTarget()) return;
+            UiClipboard.process().put(TransferData.of(source));
+            tip.setText(COPIED).showFor(copy);
+            document().scheduler().after(tip, COPIED_SECONDS, () -> tip.setText(COPY));
         });
+        copy.onMouseEnter.connect(event -> tip.showAfterDelay(copy));
+        copy.onMouseLeave.connect(event -> tip.hide());
         UIElement around = new UIElement().addClass("code");
         around.append(made);
         around.append(copy);
         return around;
+    }
+
+    @Override
+    protected void disconnected() {
+        tip.detach();
+        super.disconnected();
     }
 
     /** The language a fence names, as {@code language-java}, or null for one nothing here colours. */

@@ -102,7 +102,7 @@ public final class LineOperations {
             replacement.append(lines.get(i));
             if (i < lines.size() - 1 || end < document.length()) replacement.append('\n');
         }
-        int shift = (document.line(swapWith).length() + 1) * (direction < 0 ? -1 : 1);
+        int shift = (document.lineLength(swapWith) + 1) * (direction < 0 ? -1 : 1);
         return new Move(new Change(start, end, replacement.toString()), shift);
     }
 

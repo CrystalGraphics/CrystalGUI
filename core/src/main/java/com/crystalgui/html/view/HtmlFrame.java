@@ -42,7 +42,7 @@ public final class HtmlFrame extends UIElement implements CursorSource {
     public static final Name NAME = Name.of("htmlframe");
 
     private static final StyleSheet LOOK = StyleSheet.parse("""
-            .html-frame { width: 100%; height: 100%; position: relative; }
+            .html-frame { width: 100%; height: 100%; position: relative; isolation: isolate; }
             .html-frame > htmlview { display: block; width: 100%; height: 100%; }
             """, "html-frame");
 
@@ -179,12 +179,21 @@ public final class HtmlFrame extends UIElement implements CursorSource {
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
+        if (inner.box() != null) ctx.canvas().fill(0f, 0f, box.width(), box.height(), page.isDark() ? DARK_CANVAS : CANVAS);
+    }
+
+    @Override
+    public UIDocument shownDocument() {
+        return inner;
+    }
+
+    @Override
+    public void paintDocument(CgUiPaintContext ctx, Box box) {
         if (inner.box() == null) return;
         CgCanvas canvas = ctx.canvas();
         canvas.save().clip(0f, 0f, box.width(), box.height());
-        canvas.fill(0f, 0f, box.width(), box.height(), page.isDark() ? DARK_CANVAS : CANVAS);
         canvas.scale(1f / box.zoom(), 1f / box.zoom());
-        // Its boxes are this one's picture, and not each a picture of its own
+        // Its boxes keep what they draw, in the picture this one is in and not in ones of their own
         ctx.withoutRetention(() -> inner.paint(ctx));
         canvas.restore();
     }

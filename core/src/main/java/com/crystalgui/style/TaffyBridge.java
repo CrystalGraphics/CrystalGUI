@@ -546,6 +546,11 @@ public class TaffyBridge {
         return true;
     }
 
+    /** The insets of a box whose place was worked out without a layout, which this doesn't ask for. */
+    public void moved(TaffyRect<LengthPercentageAuto> inset) {
+        style.inset = inset;
+    }
+
     public void setLeft(LengthPercentageAuto left) {
         TaffyRect<LengthPercentageAuto> next = with(style.inset, Side.LEFT, left);
         if (next == style.inset) return;

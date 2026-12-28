@@ -4,6 +4,7 @@ import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.util.io.CgIO;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
@@ -20,6 +21,7 @@ import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.html.view.LinkBubble;
 import com.crystalgui.html.view.WebLink;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.text.Rope;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -59,7 +61,10 @@ public abstract class PagePreview implements DocumentEditor {
     private final Map<String, String> fetched = new HashMap<>();
     /** The stylesheets the page links to, by path. */
     private final Map<CgPath, Linked> linked = new HashMap<>();
-    private boolean stale = true, refetched;
+    private boolean stale = true, refetched, restyled;
+    /** The newest page read, until its stylesheets are here: a page isn't shown without them, as in a browser. */
+    @Nullable
+    private HtmlNode coming;
     /** Where the page was scrolled to when it was last open; NaN once it is there. */
     private float kept = Float.NaN;
     /** The part of the page to go to once there is one, as a link names it. */
@@ -109,7 +114,17 @@ public abstract class PagePreview implements DocumentEditor {
 
     private void tick() {
         if (root.box() == null) return;
-        for (Linked each : linked.values()) refetched |= each.moved();
+        for (Linked each : linked.values()) each.follow();
+        if (coming != null && linked.values().stream().noneMatch(Linked::isLoading)) {
+            HtmlNode next = coming;
+            coming = null;
+            restyled = false;
+            page().update(next);
+        }
+        if (restyled && page().page() != null) {
+            restyled = false;
+            page().restyle();
+        }
         if (refetched && page().page() != null) {
             refetched = false;
             page().show(page().page());
@@ -122,7 +137,9 @@ public abstract class PagePreview implements DocumentEditor {
         stale = false;
         Rope text = ((TextDocumentModel) document.model()).buffer().document();
         JobScheduler.shared().job(CgJobKey.of(this, "read"), CgJobLane.LATENCY, ctx -> read(text.toString())).onDone(read -> {
-            if (read != null) page().update(read);
+            if (read == null) return;
+            coming = read;
+            for (String each : HtmlView.stylesheets(read)) host.parsedStylesheet(each);
         }).submit();
     }
 
@@ -144,7 +161,7 @@ public abstract class PagePreview implements DocumentEditor {
 
     @Override
     public void disposeView() {
-        for (Linked each : linked.values()) each.watch.dispose();
+        for (Linked each : linked.values()) each.close();
         linked.clear();
         if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
     }
@@ -169,15 +186,24 @@ public abstract class PagePreview implements DocumentEditor {
         }
     }
 
-    /** A stylesheet of the project that the page links to: as it is in an editor, or as it was last saved. */
+    /**
+     * A stylesheet of the project that the page links to: as it is in an editor, or as it was last saved. Read once for
+     * each change, on a worker: a site's own can be megabytes.
+     */
     private final class Linked {
 
         private final CgPath path;
         private final WorkspaceClient.Watch watch;
         @Nullable
         private String saved;
+        /** Whether what was saved has been asked for and hasn't come. */
+        private boolean fetching;
+        /** What {@link #sheet} was read from, or is being: a {@link Rope} in an editor, else the text. */
         @Nullable
-        private Rope shown;
+        private Object source;
+        private boolean parsing;
+        @Nullable
+        private StyleSheet sheet;
 
         Linked(CgPath path) {
             this.path = path;
@@ -187,10 +213,12 @@ public abstract class PagePreview implements DocumentEditor {
         }
 
         private void fetch() {
+            fetching = true;
             workbench.workspace().read(Resource.of(path)).then(found -> {
-                saved = new String(found.bytes(), StandardCharsets.UTF_8);
-                if (edited() == null) refetched = true;
-            });
+                fetching = false;
+                String now = new String(found.bytes(), StandardCharsets.UTF_8);
+                if (!now.equals(saved)) saved = now;
+            }).onError(missing -> fetching = false);
         }
 
         @Nullable
@@ -199,15 +227,41 @@ public abstract class PagePreview implements DocumentEditor {
             return open != null && open.model() instanceof TextDocumentModel text ? text.buffer().document() : null;
         }
 
-        /** Whether it reads otherwise in its editor than when the page last asked. */
-        boolean moved() {
-            return edited() != shown;
+        boolean isLoading() {
+            return parsing || fetching && sheet == null && edited() == null;
         }
 
+        /** Reads it again where its text is not what it was read from. */
+        void follow() {
+            Rope edited = edited();
+            Object now = edited != null ? edited : saved;
+            if (now == null || now == source) return;
+            source = now;
+            parsing = true;
+            JobScheduler.shared().job(CgJobKey.of(this, "sheet"), CgJobLane.LATENCY, ctx -> parsed(now.toString()))
+                    .onDone(read -> {
+                        if (now != source) return;
+                        parsing = false;
+                        if (read == null) return;
+                        sheet = read;
+                        restyled = true;
+                    }).submit();
+        }
+
+        /** Null for one that can't be read at all, which mustn't hold the page up. */
         @Nullable
-        String text() {
-            shown = edited();
-            return shown != null ? shown.toString() : saved;
+        private StyleSheet parsed(String css) {
+            try {
+                return HtmlView.sheet(css, path.toString());
+            } catch (RuntimeException wrong) {
+                CrystalGuiCore.LOGGER.warn("A page's stylesheet can't be read: {}", path, wrong);
+                return null;
+            }
+        }
+
+        void close() {
+            watch.dispose();
+            if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
         }
     }
 
@@ -234,9 +288,9 @@ public abstract class PagePreview implements DocumentEditor {
 
         @Override
         @Nullable
-        public String stylesheet(String address) {
+        public StyleSheet parsedStylesheet(String address) {
             CgPath path = file(address);
-            return path == null ? null : linked.computeIfAbsent(path, Linked::new).text();
+            return path == null ? null : linked.computeIfAbsent(path, Linked::new).sheet;
         }
 
         @Override

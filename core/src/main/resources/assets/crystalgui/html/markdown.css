@@ -5,6 +5,7 @@
  *
  *   --markdown-font-size          the size of a paragraph. To make a page bigger, zoom it: its spacing is in pixels, as IntelliJ's
  *   .code > pre, .copy            a block of code, and the button on it while it is pointed at
+ *   .swatch                       a square of the colour written after it, in code
  *   .markdown-alert-note          and tip, important, warning, caution: their colour and icon
  *
  * Copyright (c) JetBrains, Apache-2.0 (THIRD-PARTY.md). The alerts' icons are GitHub's Octicons, MIT, caution's in note's circle.
@@ -65,19 +66,33 @@ body > * { content-visibility: auto; contain-intrinsic-size: auto 40px; }
 
 /* ---- a block of code, and its button */
 
-.code { display: block; position: relative; }
+/* The block's own margins, which its box would keep in: it is laid out apart from what is around it */
+.code { display: block; position: relative; margin: 16px 0; }
+.code > pre { margin: 0; }
+/* About a letter's size, in the padding's corner, as IntelliJ's: over none of the code */
 .copy {
     display: block;
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background: url("crystalgui:ui/icons/actions/copy.svg") center / 16px 16px no-repeat var(--surface-raised);
+    top: 4px;
+    left: 4px;
+    width: calc(1em + 2px);
+    height: calc(1em + 2px);
+    font-size: 0.85em;
+    background: color-mix(in srgb, var(--editor-fg) 75%, transparent);
+    mask: url("crystalgui:ui/icons/actions/copy.svg") center / contain no-repeat;
     opacity: 0;
     cursor: pointer;
 }
 .code:hover > .copy { opacity: 1; }
-.copy:hover { background-color: var(--hover-bg); }
-.copy:active { background-color: var(--pressed-bg); }
+.copy:hover { background: var(--editor-fg); }
+
+/* Before each colour in code, as in the text editor */
+.swatch {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.8em;
+    height: 0.8em;
+    margin: 0 0.3em 0 0.1em;
+    border: 1px solid var(--editor-fg);
+    vertical-align: -0.05em;
+}

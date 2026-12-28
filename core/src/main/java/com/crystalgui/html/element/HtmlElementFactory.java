@@ -184,8 +184,21 @@ public final class HtmlElementFactory {
     }
 
     private UIElement image(HtmlNode node) {
-        if (HtmlImage.address(node, host) != null) return styled(new HtmlImage(node, host));
-        // Nothing to load: the words that stand for it
+        if (HtmlImage.address(node, host) == null) return words(node);
+        HtmlImage picture = styled(new HtmlImage(node, host));
+        picture.onFailed(() -> {
+            UINode in = picture.parent();
+            if (in == null || made.get(node) != picture) return;
+            UIElement words = finish.apply(node, words(node));
+            in.insertAt(in.children().indexOf(picture), words);
+            in.remove(picture);
+            made.put(node, words);
+        });
+        return picture;
+    }
+
+    /** What stands for a picture that has nothing to load or can't be read: its {@code alt}. */
+    private static UIElement words(HtmlNode node) {
         HtmlElement words = new HtmlElement(node);
         words.html().style();
         String alt = node.attribute("alt");

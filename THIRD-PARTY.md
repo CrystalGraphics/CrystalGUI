@@ -304,6 +304,7 @@ GitHub's, by John MacFarlane, CC BY-SA 4.0; they aren't in any jar.
 JetBrains, itself from github-markdown-css, Copyright (c) Sindre Sorhus, MIT. `html/markdown.css` beside it makes the rules of the
 plugin's `PreviewLAFThemeStyles.kt` (Apache-2.0) with this theme's variables. The five alert icons in it are GitHub's Octicons —
 Copyright (c) GitHub Inc., MIT.
+A code block's copy button and its tooltip follow its `copy-button.css` and `copy-button.js`.
 
 ## IntelliJ's Markdown colouring — Apache-2.0
 

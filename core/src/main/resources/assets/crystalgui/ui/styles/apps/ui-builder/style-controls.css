@@ -143,6 +143,7 @@ angledial {
 
 .angle-presets {
     width: 76px;
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     flex-shrink: 0;
@@ -333,6 +334,8 @@ offsetpad {
 
 .corner-stage {
     width: 100%;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     justify-content: center;
@@ -418,6 +421,8 @@ layerstack {
 
 .layer-header {
     height: 36px;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -463,6 +468,8 @@ layerstack {
 
 .layer-row {
     height: 48px;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;

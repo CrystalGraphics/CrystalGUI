@@ -24,6 +24,8 @@
 searchreplacebar {
     width: 100%;
     height: 40px;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;

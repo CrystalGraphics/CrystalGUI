@@ -65,8 +65,13 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > **What a compositor moves is recorded under a node.** A scrolling box's content and a `will-change: transform` box
 > (every desktop window) draw under the canvas's `movable(...)` node, a translation by whole device pixels; a box
 > fading under the compositor under a `fader`. A frame's values move them, so a scroll or a window drag redraws the
-> last frame with nothing recorded. Scroll-exempt children re-enter their parent's node (`enter(node)`).
+> last frame with nothing recorded. Scroll-exempt children re-enter their parent's node (`enter(node)`), and
+> a fixed box is recorded outside it (`BoxPainter.scrollsWith`). **A scroll is snapped to whole device pixels**
+> (`Box.deviceScrollTop`): a fraction would change every box's key.
 > `-Dcrystalgui.paint.nodes=false` records everything in the target's pixels.
+
+> **An element that shows a document answers `shownDocument()` and draws it in `paintDocument`**, as `HtmlFrame` does,
+> never in `paintContent`: that is a segment, segments do not nest, and nothing of the document would be kept.
 
 > **A box's own paint is a segment, kept as a `CgPaintChunk`.** `BoxPainter` brackets what a box draws under its
 > children and over them with `beginSegment`/`endSegment`. **A segment whose key holds is replayed, not painted**: the

@@ -5,6 +5,8 @@ import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.project.Excludes;
 import com.crystalgui.core.CrystalGuiCore;
 
+import com.sun.nio.file.ExtendedWatchEventModifier;
+
 import java.io.IOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
@@ -33,10 +35,11 @@ import java.util.Map;
  * <h3>What it cannot do, which is the part that shapes every caller</h3>
  *
  * <ul>
- *   <li><b>It is not recursive.</b> {@code WatchService} watches one directory. A tree means registering
- *       every directory in it and registering new ones as they appear — which is what
+ *   <li><b>It is not recursive, except on Windows.</b> {@code WatchService} watches one directory. A tree means
+ *       registering every directory in it and registering new ones as they appear — which is what
  *       {@link #registerTree} does, and why a created directory is followed immediately rather than at
- *       the next re-scan.</li>
+ *       the next re-scan. On Windows the root is watched with all that is in it, by {@link #watchWhole}: a
+ *       watch is an open handle there, and a directory with one open inside it can't be moved or renamed.</li>
  *   <li><b>It drops events under load.</b> {@code OVERFLOW} once a key's queue fills — 512 by default on
  *       Linux. Surfaced as {@link CgFileEvent#overflow()} rather than swallowed, because the only correct
  *       recovery is a re-scan by somebody who knows what they are watching.</li>
@@ -70,6 +73,9 @@ public final class NioFileEventSource implements CgFileEvent.Source {
 
     private boolean closed;
 
+    /** Whether the root's watch is of everything under it. @see #watchWhole */
+    private boolean whole;
+
     private NioFileEventSource(String project, Path root, Excludes excludes, WatchService service) {
         this.project = project;
         this.root = root;
@@ -93,9 +99,10 @@ public final class NioFileEventSource implements CgFileEvent.Source {
             NioFileEventSource source =
                     new NioFileEventSource(project, root.toAbsolutePath().normalize(),
                             Excludes.of(excludes), service);
-            source.registerTree(source.root);
-            CrystalGuiCore.LOGGER.info("[cgui-fs] watching {} ({} director{})",
-                    root, source.registered.size(), source.registered.size() == 1 ? "y" : "ies");
+            source.whole = source.watchWhole();
+            if (!source.whole) source.registerTree(source.root);
+            CrystalGuiCore.LOGGER.info("[cgui-fs] watching {} ({})", root,
+                    source.whole ? "one watch" : source.registered.size() + " watches");
             return source;
         } catch (IOException | RuntimeException refused) {
             // SAID OUT LOUD. "Watching" and "not watching" are indistinguishable from the outside until
@@ -137,7 +144,7 @@ public final class NioFileEventSource implements CgFileEvent.Source {
                     // A NEW DIRECTORY IS FOLLOWED NOW, not at the next re-scan. WatchService is not
                     // recursive, so a directory created and filled between two drains would otherwise
                     // have every file in it appear from nowhere -- or never, since nothing watches it.
-                    if (Files.isDirectory(child)) registerTree(child);
+                    if (!whole && Files.isDirectory(child)) registerTree(child);
                 } else if (raw.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
                     events.add(CgFileEvent.of(CgFileEvent.Kind.DELETED, path));
                 } else if (raw.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {
@@ -163,12 +170,25 @@ public final class NioFileEventSource implements CgFileEvent.Source {
         }
     }
 
-    /** How many directories are registered. Diagnostics, and what an exhausted watch limit shows up in. */
+    /** How many watches there are: one for each directory, or one for them all. Diagnostics, and what an exhausted watch limit shows up in. */
     public int watchedDirectories() {
         return registered.size();
     }
 
     // ── Registration ────────────────────────────────────────────────────────────────────────────
+
+    /** Watches the root and all that is in it with one handle, where the platform can. Whether it does. */
+    private boolean watchWhole() {
+        try {
+            registered.put(root.register(service, new WatchEvent.Kind<?>[] {StandardWatchEventKinds.ENTRY_CREATE,
+                    StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY},
+                    ExtendedWatchEventModifier.FILE_TREE), root);
+            return true;
+        } catch (IOException | RuntimeException | LinkageError notHere) {
+            // Only Windows has it, and jdk.unsupported, which it is in, may be left out of a runtime
+            return false;
+        }
+    }
 
     /**
      * Registers {@code start} and every directory beneath it.
@@ -247,7 +267,10 @@ public final class NioFileEventSource implements CgFileEvent.Source {
      */
     private boolean isExcluded(Path file) {
         if (excludes.isEmpty()) return false;
-        Path name = file.getFileName();
-        return name != null && excludes.excludes(name.toString());
+        // Every name under the root: one watch of it all reports what is inside an excluded directory too
+        for (Path name : root.relativize(file.toAbsolutePath().normalize())) {
+            if (excludes.excludes(name.toString())) return true;
+        }
+        return false;
     }
 }
