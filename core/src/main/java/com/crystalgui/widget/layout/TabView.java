@@ -207,6 +207,8 @@ public class TabView extends UIElement {
      */
     @Nullable
     private Tab pendingReveal;
+    /** The rail's length and the tab's, added up, at the last reveal. */
+    private float revealedIn;
 
     /** Guards the two-way sync between {@link #bar} and {@link #rail} from feeding back on itself. */
     private boolean syncingBar = false;
@@ -591,7 +593,7 @@ public class TabView extends UIElement {
         float length = vertical ? wantedBox.height() : wantedBox.width();
 
         // Clear of the fade over each end, except at the rail's own ends, where scrollTo stops and there is none
-        float room = length + FADE_ROOM * 2f <= viewLength ? FADE_ROOM : 0f;
+        float room = Math.max(0f, Math.min(FADE_ROOM, (viewLength - length) / 2f));
         viewStart += room;
         viewLength -= room * 2f;
 
@@ -769,6 +771,15 @@ public class TabView extends UIElement {
     protected void connected() {
         document().scheduler().afterLayout(this, delta -> {
             refreshStripBar();
+            // Another width, as when a panel beside it opens, or a longer name: the open tab stays in view
+            Box strip = rail.box();
+            Box open = selectedTab == null ? null : selectedTab.box();
+            float room = strip == null || open == null ? 0f : tabSide.isVertical()
+                    ? strip.clientHeight() + open.height() : strip.clientWidth() + open.width();
+            if (room != revealedIn) {
+                revealedIn = room;
+                revealSelected();
+            }
             revealPendingTab();
         });
     }
