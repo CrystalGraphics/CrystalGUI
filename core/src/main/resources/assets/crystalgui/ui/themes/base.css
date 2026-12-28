@@ -173,18 +173,20 @@ theme {
 
     --menu-accelerator: var(--fg-secondary);
     --menu-arrow: var(--fg-secondary);
-    /* Menus, dropdown lists and popovers are glass: what is behind them, blurred, under enough colour to read words on */
-    --menu-bg: rgb(from var(--surface-base) r g b / 60%);
+    /* Menus, dropdown lists and popovers are glass, which has their colour in it: see --menu-glass */
+    --menu-bg: transparent;
     --menu-border: var(--border-base);
     --menu-fg: var(--fg);
-    --menu-item-disabled-fg: var(--fg-disabled);
+    --menu-item-disabled-fg: rgb(from var(--fg) r g b / 45%);
     --menu-item-focus-bg: rgb(from var(--fg) r g b / 10%);
     --menu-mark: var(--fg);
     --menu-separator: var(--menu-border);
     --menu-radius: var(--radius-control);
     --menu-shadow: var(--shadow-popup);
-    /* A backdrop-filter, or none with a solid --menu-bg. The same for the two below. fallback() is where glass can't be drawn */
-    --menu-glass: blur(15px) saturate(1.8) fallback(var(--surface-base));
+    /* A backdrop-filter, or none with a solid --menu-bg. The same for the two below. The tint is enough colour to read words
+       on, and in the glass, not in --menu-bg: painted over it, the blur shows as stripes. fallback() is where glass can't be drawn */
+    --menu-glass: blur(15px) saturate(1.8) tint(var(--menu-glass-tint)) fallback(var(--surface-base));
+    --menu-glass-tint: rgb(from var(--surface-base) r g b / 60%);
 
     /* Tooltips */
     --tooltip-fg: var(--fg);

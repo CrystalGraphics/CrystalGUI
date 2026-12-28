@@ -653,11 +653,12 @@ Islands Dark's own colours.
 | `--menu-bar-height` | `44px` | base.css |
 | `--menu-bar-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
 | `--menu-bar-open-fg` | `var(--fg)` | base.css |
-| `--menu-bg` | `rgb(from var(--surface-base) r g b / 60%)` | base.css |
+| `--menu-bg` | `transparent` | base.css |
 | `--menu-border` | `var(--border-base)` | base.css |
 | `--menu-fg` | `var(--fg)` | base.css |
-| `--menu-glass` | `blur(15px) saturate(1.8) fallback(var(--surface-base))` | base.css |
-| `--menu-item-disabled-fg` | `var(--fg-disabled)` | base.css |
+| `--menu-glass` | `blur(15px) saturate(1.8) tint(var(--menu-glass-tint)) fallback(var(--surface-base))` | base.css |
+| `--menu-glass-tint` | `rgb(from var(--surface-base) r g b / 60%)` | base.css |
+| `--menu-item-disabled-fg` | `rgb(from var(--fg) r g b / 45%)` | base.css |
 | `--menu-item-focus-bg` | `rgb(from var(--fg) r g b / 10%)` | base.css |
 | `--menu-mark` | `var(--fg)` | base.css |
 | `--menu-radius` | `var(--radius-control)` | base.css |
