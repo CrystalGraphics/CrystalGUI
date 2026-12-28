@@ -17,7 +17,6 @@ progressbar {
 
     &::part(fill) {
         height: 100%;
-        flex-shrink: 0;
         border-radius: var(--radius-small);
         background-color: var(--progress-fill-bg);
     }

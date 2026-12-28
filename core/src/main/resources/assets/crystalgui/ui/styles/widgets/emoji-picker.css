@@ -47,9 +47,6 @@ popover:state(emoji-picker) {
     /* ── The search and the skin tone ────────────────────────────────── */
 
     .emoji-picker-header {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -95,23 +92,17 @@ popover:state(emoji-picker) {
     }
 
     .emoji-picker-tone {
-        position: relative;
         width: 50px;
         height: 50px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         border-radius: var(--radius-control);
         font-size: 30px;
     }
 
     .emoji-picker-body {
-        position: relative;
         height: 469px;
         min-width: 0;
         min-height: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: row;
         flex-shrink: 1;
@@ -120,11 +111,9 @@ popover:state(emoji-picker) {
     /* ── The rail ────────────────────────────────────────────────────── */
 
     .emoji-picker-rail {
-        position: relative;
         width: 60px;
         min-height: 0;
         flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -138,24 +127,18 @@ popover:state(emoji-picker) {
 
     /* Between the packs and the categories */
     .emoji-picker-separator {
-        position: relative;
         width: 32px;
         height: 2px;
         min-height: 2px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         margin: 6px 0;
         background: var(--menu-separator);
     }
 
     .emoji-picker-tab {
-        position: relative;
         width: 40px;
         height: 40px;
         flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -172,11 +155,13 @@ popover:state(emoji-picker) {
         .emoji-picker-icon {
             width: 36px;
             height: 36px;
+            flex-shrink: 0;
         }
 
         .emoji-picker-pack-frame {
             width: 32px;
             height: 32px;
+            flex-shrink: 0;
             border-radius: var(--radius-control);
         }
 
@@ -192,7 +177,6 @@ popover:state(emoji-picker) {
         width: 5px;
         height: 40px;
         flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -217,25 +201,15 @@ popover:state(emoji-picker) {
     /* ── The grid and its headings ───────────────────────────────────── */
 
     .emoji-picker-main {
-        position: relative;
         min-width: 0;
         min-height: 0;
         flex-grow: 1;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
     }
 
     .emoji-picker-scroll {
-        position: relative;
         height: 0;
         min-height: 0;
         flex-grow: 1;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         overflow: hidden;
     }
 
@@ -250,9 +224,6 @@ popover:state(emoji-picker) {
     }
 
     .emoji-picker-row {
-        position-scheme: none;
-        flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -270,22 +241,16 @@ popover:state(emoji-picker) {
     }
 
     .emoji-picker-cell {
-        position: relative;
         width: 60px;
         height: 60px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         border-radius: var(--radius-control);
         font-size: 50px;
     }
 
     .emoji-picker-heading-bar {
-        position: relative;
         height: 40px;
         flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -295,27 +260,19 @@ popover:state(emoji-picker) {
         .emoji-picker-icon {
             width: 20px;
             height: 20px;
+            flex-shrink: 0;
         }
     }
 
     .emoji-picker-heading {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         font-size: var(--font-size-body);
         font-weight: 600;
     }
 
     .emoji-picker-chevron {
-        position: relative;
         width: 15px;
         height: 15px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         margin-left: 3px;
         overlay: icon("crystalgui:emoji/chevron-down");
     }
@@ -329,10 +286,6 @@ popover:state(emoji-picker) {
         left: 0;
         top: 0;
         right: 10px;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         padding-left: 10px;
         background: var(--menu-bg);
     }
@@ -340,10 +293,8 @@ popover:state(emoji-picker) {
     /* ── The emoji under the mouse ───────────────────────────────────── */
 
     .emoji-picker-preview {
-        position: relative;
         height: 60px;
         flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -356,6 +307,7 @@ popover:state(emoji-picker) {
         .emoji-picker-pack-frame {
             width: 40px;
             height: 40px;
+            flex-shrink: 0;
             margin-right: 14px;
             border-radius: var(--radius-card);
         }
@@ -366,20 +318,12 @@ popover:state(emoji-picker) {
     }
 
     .emoji-picker-preview-emoji {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         font-size: 35px;
         text-raster: var(--emoji-picker-raster);
     }
 
     .emoji-picker-preview-text {
-        position: relative;
         min-width: 0;
-        flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         flex-grow: 1;
@@ -387,19 +331,11 @@ popover:state(emoji-picker) {
     }
 
     .emoji-picker-preview-name {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         font-size: var(--font-size-body);
         font-weight: 600;
     }
 
     .emoji-picker-preview-from {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: row;
         gap: 4px;
@@ -411,20 +347,12 @@ popover:state(emoji-picker) {
     }
 
     .emoji-picker-preview-pack {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         font-weight: 600;
     }
 
     /* ── Icons ───────────────────────────────────────────────────────── */
 
     .emoji-picker-icon {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -433,21 +361,11 @@ popover:state(emoji-picker) {
 
     /* Its corners clip a pack's icon, which is an emoji of its own */
     .emoji-picker-pack-frame {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         border-radius: var(--radius-small);
         overflow: hidden;
     }
 
     .emoji-picker-pack-icon {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         font-size: 20px;
         text-raster: var(--emoji-picker-raster);
     }
@@ -462,14 +380,6 @@ popover:state(emoji-picker) {
     .emoji-category-objects .emoji-picker-icon    { overlay: icon("crystalgui:emoji/objects"); }
     .emoji-category-symbols .emoji-picker-icon    { overlay: icon("crystalgui:emoji/symbols"); }
     .emoji-category-flags .emoji-picker-icon      { overlay: icon("crystalgui:emoji/flags"); }
-
-    .emoji-picker-heading-row {
-        position-scheme: none;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
 }
 
 /* ── Emoji to press ──────────────────────────────────────────────────── */
@@ -493,13 +403,9 @@ popover.emoji-picker-tones {
     border-radius: var(--radius-control);
 
     .emoji-picker-tone-choice {
-        position: relative;
         width: 48px;
         height: 48px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         border-radius: var(--radius-small);
         font-size: 30px;
     }

@@ -12,32 +12,28 @@
 radarchart {
     width: 320px;
     height: 320px;
-    display: flex;
-    flex-direction: column;
     border-color: var(--radar-web);
 
     &::part(web) {
-        position-scheme: none;
         width: 0;
         height: 2px;
+        flex-shrink: 0;
     }
 
     &::part(fill) {
-        position-scheme: none;
         width: 0;
         height: 0;
         background-color: var(--radar-fill);
     }
 
     &::part(point) {
-        position-scheme: none;
         width: 10px;
         height: 10px;
+        flex-shrink: 0;
         border-radius: 50%;
     }
 
     &::part(axis-label) {
-        position-scheme: none;
         padding: 8px;
         font-weight: bold;
     }

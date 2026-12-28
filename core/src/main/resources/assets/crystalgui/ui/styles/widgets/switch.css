@@ -23,7 +23,6 @@ switch {
 
     &::part(spacer) {
         flex-grow: 0;
-        flex-shrink: 0;
         transition: flex-grow var(--motion-move-fast);
     }
 

@@ -14,6 +14,7 @@
 .window-icon,
 .taskbar-entry::part(pre-icon) {
     flex-shrink: 0;
+    display: flex;
     justify-content: center;
     align-items: center;
     overlay-size: contain;

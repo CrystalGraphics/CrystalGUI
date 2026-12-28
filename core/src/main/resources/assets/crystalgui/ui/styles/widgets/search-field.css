@@ -33,8 +33,6 @@ searchfield {
         width: 24px;
         height: 24px;
         flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
         margin-left: 6px;
         overlay: icon("crystalgui:actions/search");
         overlay-size: contain;
@@ -48,8 +46,6 @@ searchfield {
         min-height: 0;
         flex-grow: 1;
         flex-shrink: 1;
-        display: flex;
-        flex-direction: column;
         outline-width: 0;
         background: none;
         color: var(--search-field-fg);
@@ -65,8 +61,6 @@ searchfield {
         width: 12px;
         height: 12px;
         flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
         margin-right: 6px;
         overlay: icon("crystalgui:actions/close");
         overlay-size: contain;
@@ -88,7 +82,9 @@ searchfield {
         margin-left: 4px;
     }
 
-    &::part(option-slot) { flex-shrink: 0; display: flex; }
+    &::part(option-slot) {
+        display: flex;
+    }
 }
 
 .search-option {

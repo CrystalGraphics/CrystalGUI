@@ -43,36 +43,15 @@ splitview {
     }
 
     > .split-pane {
-        flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
     }
 
-    .editor-line-number > text { flex-shrink: 0; }
-
-    .inspection-number { flex-shrink: 0; }
-
-    .markdown-preview > htmlview {
-        flex-shrink: 0;
-        box-sizing: border-box;
+    .inspection {
         display: flex;
-        flex-direction: column;
     }
 
-    .syntax-text { flex-shrink: 0; }
-
-    .inspection { display: flex; }
-
-    .inspection-count { flex-shrink: 0; display: flex; }
-
-    .file-preview-text { flex-shrink: 0; }
-
-    .html-preview { flex-shrink: 0; }
-
-    .markdown-preview { flex-shrink: 0; }
-
-    .inspection-next { flex-shrink: 0; }
-
-    .inspection-previous { flex-shrink: 0; }
+    .inspection-count {
+        display: flex;
+    }
 }

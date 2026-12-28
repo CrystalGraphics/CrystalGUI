@@ -66,8 +66,6 @@ colorselector {
         width: 146px;
         height: 146px;
         flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
     }
 
     /* Inside the ring */
@@ -77,8 +75,6 @@ colorselector {
         top: 28%;
         width: 44%;
         height: 44%;
-        display: flex;
-        flex-direction: column;
         border-radius: var(--radius-small);
     }
 
@@ -92,6 +88,7 @@ colorselector {
     .color-ring-handle {
         width: 18px;
         height: 18px;
+        flex-shrink: 0;
         box-sizing: border-box;
         margin-left: -8px;
         margin-top: -8px;
@@ -100,6 +97,7 @@ colorselector {
     .color-square-handle {
         width: 10px;
         height: 10px;
+        flex-shrink: 0;
         box-sizing: border-box;
         margin-left: -4px;
         margin-top: -4px;
@@ -109,7 +107,6 @@ colorselector {
 
     .color-channel-column {
         width: 0;
-        flex-shrink: 0;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
@@ -159,17 +156,16 @@ colorselector {
         width: 0;
         height: 20px;
         flex-grow: 1;
+        flex-shrink: 0;
     }
 
     /* Over the original's edge, so no line shows between them */
     .color-swatch-new {
-        flex-shrink: 0;
         margin-left: -2px;
     }
 
     .color-channels {
         width: 100%;
-        flex-shrink: 0;
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -195,7 +191,6 @@ colorselector {
 
     .color-hex-row {
         width: 100%;
-        flex-shrink: 0;
         display: flex;
         flex-direction: row;
         justify-content: space-between;
@@ -244,6 +239,4 @@ colorselector {
             background: var(--color-picker-thumb);
         }
     }
-
-    .color-swatch-original { flex-shrink: 0; }
 }

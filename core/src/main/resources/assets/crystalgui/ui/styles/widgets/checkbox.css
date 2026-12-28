@@ -38,6 +38,4 @@ checkbox {
     &:disabled::part(mark) {
         background: var(--checkbox-disabled-bg);
     }
-
-    &::part(label) { flex-shrink: 0; box-sizing: border-box; }
 }

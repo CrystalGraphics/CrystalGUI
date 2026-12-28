@@ -24,16 +24,12 @@ slider {
     }
 
     &::part(fill) {
-        position: relative;
         flex-shrink: 0;
-        box-sizing: border-box;
         background: var(--slider-fill);
     }
 
     &::part(spacer) {
-        position: relative;
         flex-shrink: 0;
-        box-sizing: border-box;
         background: var(--slider-track);
     }
 

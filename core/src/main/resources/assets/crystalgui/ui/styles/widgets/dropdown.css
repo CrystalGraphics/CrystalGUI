@@ -12,9 +12,6 @@
  */
 
 dropdown {
-    position-scheme: none;
-    box-sizing: border-box;
-    display: flex;
     /* Its list's narrowest width: Java sets it to the dropdown's own as the list opens */
     --dropdown-width: 120px;
     /* A small dropdown sets this too, since a rule can't reach its options */
@@ -40,11 +37,9 @@ dropdown {
     }
 
     &::part(post-icon) {
-        position: relative;
         width: 16px;
         height: 16px;
         flex-shrink: 0;
-        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -52,54 +47,12 @@ dropdown {
         overlay: shape("chevron-down");
         color: var(--dropdown-arrow);
     }
-
-    &::part(pre-icon) {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
-
-    &::part(label) {
-        position: relative;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
-
-    &::part(underlay) {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
-
-    &::part(dropdown-gutter) {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
-
-    &::part(button-content) {
-        position: relative;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-    }
 }
 
 /* ── The list ────────────────────────────────────────────────────────── */
 
 dropdown::part(menu) {
-    position: relative;
     min-width: var(--dropdown-width);
-    flex-shrink: 0;
-    box-sizing: border-box;
     display: flex;
     padding: 4px 0;
     border: var(--border-width) solid var(--menu-border);
@@ -113,10 +66,7 @@ menu:state(options)::part(scroller) {
 }
 
 dropdown::part(option) {
-    position: relative;
     min-height: 26px;
-    flex-shrink: 0;
-    box-sizing: border-box;
     display: flex;
     justify-content: flex-start;
     align-items: center;
