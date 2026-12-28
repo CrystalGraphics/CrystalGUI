@@ -215,7 +215,6 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 min-height: 0;
                 width: 100%;
                 flex-grow: 1;
-                flex-shrink: 0;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;

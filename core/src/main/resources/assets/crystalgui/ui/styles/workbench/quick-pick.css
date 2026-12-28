@@ -73,7 +73,6 @@
 }
 
 quickpick {
-    box-sizing: border-box;
     padding: 8px;
     outline: var(--border-width) solid var(--palette-border);
     border-radius: var(--palette-radius);
@@ -213,12 +212,10 @@ quickpick {
 
 .quick-pick-category {
     margin-right: 12px;
-    flex-shrink: 0;
     color: var(--palette-category-fg);
 }
 
 .quick-pick-label {
-    flex-shrink: 0;
     color: var(--palette-label-fg);
 }
 

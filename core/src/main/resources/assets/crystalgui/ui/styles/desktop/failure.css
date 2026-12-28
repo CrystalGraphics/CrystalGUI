@@ -34,6 +34,8 @@
 
 .failure-body {
     width: 100%;
+    min-width: 0;
+    min-height: 0;
     flex-shrink: 0;
     box-sizing: border-box;
     display: flex;
@@ -71,6 +73,12 @@
 .failure-message,
 .failure-detail {
     width: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     color: var(--glass-mark-fg);
 }
 
@@ -79,6 +87,8 @@
 
 .failure-footer {
     width: 100%;
+    min-width: 0;
+    min-height: 0;
     flex-shrink: 0;
     box-sizing: border-box;
     display: flex;
