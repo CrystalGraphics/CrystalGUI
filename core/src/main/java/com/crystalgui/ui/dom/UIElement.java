@@ -1974,6 +1974,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return paintsItsOwnContent();
     }
 
+    /**
+     * Whether this element's widget draws scrollbars of its own, so it gets none of the engine's and keeps no room for
+     * one. @see com.crystalgui.ui.box.Scrollbars
+     */
+    public boolean drawsOwnScrollbars() {
+        return false;
+    }
+
     /** A layout-affecting value changed: the box under it must be laid out again. */
     @Override
     public void markTreeDirty() {
@@ -2902,6 +2910,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (top != scrollTop) scrolledY = Math.signum(top - scrollTop);
         this.scrollLeft = left;
         this.scrollTop = top;
+        if (box != null && box.hasScrollbars()) repaint();
         // What the box hosts moves, which only a recompose of this box shows. Widgets write offsets
         // directly during a thumb drag, so the box's own setter is not the only way in.
         Box box = box();

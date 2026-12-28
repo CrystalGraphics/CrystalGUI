@@ -125,6 +125,15 @@ public class TaffyBridge {
         }
     }
 
+    /** {@code atTop}: the horizontal gutter is taken at the top of the style as laid out. */
+    public void setScrollbarWidth(float width, boolean atTop) {
+        if (style.scrollbarWidth != width || style.scrollbarAtTop != atTop) {
+            style.scrollbarWidth = width;
+            style.scrollbarAtTop = atTop;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
     public void setDirection(TaffyDirection direction) {
         if (style.direction != direction) {
             style.direction = direction;

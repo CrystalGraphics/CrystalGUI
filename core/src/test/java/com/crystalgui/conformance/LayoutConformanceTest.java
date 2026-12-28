@@ -44,7 +44,6 @@ public class LayoutConformanceTest {
             Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS));
 
     private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
-    private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");
 
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
@@ -152,6 +151,8 @@ public class LayoutConformanceTest {
             String name = each.getKey();
             List<String> without = new ArrayList<>();
             for (JsonElement reason : page.getAsJsonArray("skip")) without.add(reason.getAsString());
+            // The recorder notes pages with scrollbars, which an app on the web's values has and keeps room for
+            without.removeIf(why -> why.equals("scrollbar") || why.equals("overflow auto"));
             String reason = String.join(", ", without);
             if (name.equals("subgrid-item-aspect-ratio-001")) {
                 score.leaveOut("Chrome fails it too");
@@ -167,11 +168,6 @@ public class LayoutConformanceTest {
             }
             if (without.stream().anyMatch(FORMS::contains)) {
                 score.leaveOut("form controls, which only a web page has");
-                continue;
-            }
-            // The sets scored before scrollbars had to count; a new one counts them as anything else we lack
-            if (reason.contains("scrollbar") && SCROLLBARS_LEFT_OUT.contains(score.name())) {
-                score.leaveOut("scrollbars that take up room, as a browser's own do");
                 continue;
             }
             if (reason.contains("error") || reason.contains("hangs")) {

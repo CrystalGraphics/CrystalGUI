@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
@@ -1308,13 +1309,23 @@ public final class Box {
         return Math.max(0f, height - border.top - border.bottom - padding.top - padding.bottom) / zoom;
     }
 
-    /** The visible width — the padding box, which is what content scrolls within. */
+    /** The room {@link Scrollbars} keep for the vertical bar and the horizontal one, in device pixels. */
+    float barWidth, barHeight;
+    /** Which bars an {@code auto} box's content asked for at the last layout. */
+    boolean autoBarX, autoBarY;
+
+    /** Whether it has a scrollbar of the engine's, which moves with its scroll. @see Scrollbars */
+    public boolean hasScrollbars() {
+        return barWidth > 0f || barHeight > 0f;
+    }
+
+    /** The visible width — the padding box less any scrollbar, which is what content scrolls within. */
     public float clientWidth() {
-        return Math.max(0f, width - border.left - border.right) / zoom;
+        return Math.max(0f, width - border.left - border.right - barWidth) / zoom;
     }
 
     public float clientHeight() {
-        return Math.max(0f, height - border.top - border.bottom) / zoom;
+        return Math.max(0f, height - border.top - border.bottom - barHeight) / zoom;
     }
 
     /**
@@ -1539,7 +1550,11 @@ public final class Box {
         Overflow x = style.get(StylePropertyRegistry.OVERFLOW_X), y = style.get(StylePropertyRegistry.OVERFLOW_Y);
         if (margin.equals(OverflowClipMargin.NONE) || x != Overflow.CLIP && x != Overflow.VISIBLE
                 || y != Overflow.CLIP && y != Overflow.VISIBLE) {
-            return border();
+            if (!hasScrollbars()) return border();
+            FloatRect b = border();
+            float wide = barWidth / zoom;
+            boolean left = style.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL;
+            return new FloatRect(b.left + (left ? wide : 0f), b.right + (left ? 0f : wide), b.top, b.bottom + barHeight / zoom);
         }
         float left = 0f, right = 0f, top = 0f, bottom = 0f;
         if (margin.box() != BoxOrigin.BORDER_BOX) {

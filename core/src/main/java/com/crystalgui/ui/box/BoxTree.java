@@ -347,9 +347,9 @@ public final class BoxTree {
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
             for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
-                    && calcSizes.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
+                    && calcSizes.isEmpty() && scrollbars.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
                     && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
-                    | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
+                    | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy) | scrollbars.apply(taffy, pass)
                     | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
                 turned.measure(taffy, width, height);
                 taffy.computeLayout(root.taffyId,
@@ -467,6 +467,7 @@ public final class BoxTree {
     private final LanesLayout lanes = new LanesLayout();
     /** The boxes that shrink to the widest line of their text. */
     private final ShrinkToFit shrinking = new ShrinkToFit();
+    private final Scrollbars scrollbars = new Scrollbars();
     /** The boxes sized by a {@code calc-size()}, measured by their keyword and pinned. */
     private final CalcSizes calcSizes = new CalcSizes();
     /** Grids drawing gap rules, whose tracks are read after each layout. */
@@ -1126,6 +1127,7 @@ public final class BoxTree {
         columns.removed(box);
         lanes.removed(box);
         shrinking.removed(box);
+        scrollbars.removed(box);
         calcSizes.removed(box);
         ruled.remove(box);
         floored.remove(box);
@@ -1461,6 +1463,7 @@ public final class BoxTree {
             columns.styled(box, computed);
             lanes.styled(box, computed);
             shrinking.styled(box, computed);
+            scrollbars.styled(box, computed);
             calcSizes.styled(box, computed);
             if (GapRules.watch(taffy, box, computed)) {
                 ruled.add(box);

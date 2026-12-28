@@ -102,11 +102,7 @@ css/css-tables/height-distribution/computing-row-measure-1.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html
   every element is where Chrome puts it
-css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-002.html
-  every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html
-  every element is where Chrome puts it
-css/css-tables/height-distribution/percentage-sizing-of-table-cell-replaced-children-001.html
   every element is where Chrome puts it
 css/css-tables/html-to-css-mapping-1.html
   every element is where Chrome puts it
@@ -151,8 +147,6 @@ css/css-tables/rules-groups.html
 css/css-tables/table-caption-after-crash.html
   every element is where Chrome puts it
 css/css-tables/table-cell-child-overflow-measure.html
-  every element is where Chrome puts it
-css/css-tables/table-cell-overflow-auto-scrolled.html
   every element is where Chrome puts it
 css/css-tables/table-cell-overflow-auto.html
   every element is where Chrome puts it
@@ -217,8 +211,6 @@ css/css-tables/tentative/paint/background-image-row-collapsed.html
 css/css-tables/tentative/paint/background-image-row.html
   every element is where Chrome puts it
 css/css-tables/tentative/paint/collapsed-border-large-cell.html
-  every element is where Chrome puts it
-css/css-tables/tentative/position-sticky-container.html
   every element is where Chrome puts it
 css/css-tables/tentative/rowspan-height-redistribution.html
   every element is where Chrome puts it
