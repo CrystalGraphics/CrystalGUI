@@ -12,10 +12,10 @@
     <g mask="url(#fade)"><rect width="64" height="64" fill="url(#bottom)"/></g>
     <path d="M38 0V15a3 3 0 0 0 3 3H56V0Z" fill="#fff" fill-opacity=".78"/>
   </g>
-  <!-- In the exact middle: .cgui's sits lower, in its frame, which this page has none of -->
-  <path transform="translate(-5.40 -1.75) scale(1.378)" d="M29.91 18.25A6.9 6.9 0 1 0 28.44 29.39" fill="none" stroke="#fff" stroke-width="4.2"/>
+  <!-- Right of the middle: the solid C outweighs the clear gem, so this is where the two look centred -->
+  <path transform="translate(-2.84 3.25) scale(1.378)" d="M29.91 18.25A6.9 6.9 0 1 0 28.44 29.39" fill="none" stroke="#fff" stroke-width="4.2"/>
   <!-- Glass: the page's colours come through its facets -->
-  <g transform="translate(-5.40 -1.75) scale(1.378) translate(27.6 23.4) scale(.62) translate(-37.18 -31.22)" fill="#fff">
+  <g transform="translate(-2.84 3.25) scale(1.378) translate(27.6 23.4) scale(.62) translate(-37.18 -31.22)" fill="#fff">
     <path d="M40.56 31.22L43.27 35.9H37.18Z"/>
     <path d="M40.56 31.22H50.7L48 35.9H43.27Z" fill-opacity=".84"/>
     <path d="M50.7 31.22L54.08 35.9H48Z" fill-opacity=".66"/>
