@@ -5,6 +5,7 @@ import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.ClipboardActions;
@@ -111,7 +112,7 @@ public final class TextSelection {
         ReadOnlyVec2f pointer = document.input().pointer();
         Box hit = pointer == null || document.box() == null ? null : document.box().hitTest(pointer.x(), pointer.y());
         UIElement under = hit == null ? target : hit.node();
-        if (UserSelect.used(under) == UserSelect.NONE) return null;
+        if (UserSelects.used(under) == UserSelect.NONE) return null;
         menuLink = null;
         for (UIElement at = under; at != null; at = at.composedParent()) {
             if (at.consumesTextInput()) return null;
@@ -205,9 +206,9 @@ public final class TextSelection {
         float x = event.getPosition().x(), y = event.getPosition().y();
         Box hit = document.box() == null ? null : document.box().hitTest(x, y);
         if (hit == null || control(hit.node())) return;
-        if (UserSelect.used(hit.node()) == UserSelect.NONE) {
+        if (UserSelects.used(hit.node()) == UserSelect.NONE) {
             // An app's empty space drops the selection. A `none` of an element's own keeps it, and so does a menu
-            if (UserSelect.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
+            if (UserSelects.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
             return;
         }
         UIElement within = scopeOf(hit.node());
@@ -260,7 +261,7 @@ public final class TextSelection {
      * where a browser starts nothing there, and a drag from it selects nothing.
      */
     public boolean begin(TextPlace at, int clicks, boolean shift, boolean alt) {
-        UserSelect used = UserSelect.used(at.node());
+        UserSelect used = UserSelects.used(at.node());
         // A press on a link is the link's, to follow or to drag; Alt selects its words
         if (used == UserSelect.NONE || !alt && link(at.node()) != null) return false;
         if (shift && anchor != null) {
@@ -434,7 +435,7 @@ public final class TextSelection {
             TextReader.texts(forward ? anchor : focus, forward ? focus : anchor, new TextReader.Part() {
                 @Override
                 public void take(UIElement node, int from, int to) {
-                    if (node instanceof SelectableText text && UserSelect.used(node) != UserSelect.NONE) {
+                    if (node instanceof SelectableText text && UserSelects.used(node) != UserSelect.NONE) {
                         text.showSelection(from, to);
                         shown.add(text);
                     }
@@ -442,7 +443,7 @@ public final class TextSelection {
 
                 @Override
                 public void picture(UIElement node) {
-                    if (UserSelect.used(node) != UserSelect.NONE) tinted.add(node);
+                    if (UserSelects.used(node) != UserSelect.NONE) tinted.add(node);
                 }
             });
         }
@@ -483,7 +484,7 @@ public final class TextSelection {
 
         void search(Box box) {
             UIElement node = box.node();
-            if (node.generatedFor() == null && distance(box) < best && UserSelect.used(node) != UserSelect.NONE) {
+            if (node.generatedFor() == null && distance(box) < best && UserSelects.used(node) != UserSelect.NONE) {
                 lines(box);
             }
             for (Box child : box.children()) search(child);
@@ -497,7 +498,7 @@ public final class TextSelection {
                 float away = line.distance(in.x(), in.y());
                 if (away >= best) return;
                 TextPlace found = line.placeAt(in.x(), in.y());
-                if (found == null || UserSelect.used(found.node()) == UserSelect.NONE) return;
+                if (found == null || UserSelects.used(found.node()) == UserSelect.NONE) return;
                 best = away;
                 place = found;
             });
@@ -531,7 +532,7 @@ public final class TextSelection {
     @Nullable
     private static UIElement all(UIElement node) {
         UIElement found = null;
-        for (UIElement at = node; at != null && UserSelect.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
+        for (UIElement at = node; at != null && UserSelects.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
         return found;
     }
 

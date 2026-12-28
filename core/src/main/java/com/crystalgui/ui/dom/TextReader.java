@@ -181,7 +181,7 @@ public final class TextReader {
         }
         sawText = true;
         if (parts != null) parts.take(node, start, end);
-        boolean taken = UserSelect.used(node) != UserSelect.NONE
+        boolean taken = UserSelects.used(node) != UserSelect.NONE
                 && node.computedStyle().get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
         String mode = node.computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
         boolean kept = mode.equals("preserve") || mode.equals("break-spaces");
@@ -221,7 +221,7 @@ public final class TextReader {
         sawText = true;
         if (parts != null) parts.take(node, start, end);
         enter(Kind.BLOCK);
-        if (UserSelect.used(node) != UserSelect.NONE) out.append(text.textBetween(start, end));
+        if (UserSelects.used(node) != UserSelect.NONE) out.append(text.textBetween(start, end));
         if (!stopped) exit(node, Kind.BLOCK);
     }
 

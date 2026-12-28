@@ -14,6 +14,7 @@ import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -97,7 +98,7 @@ public class SelectionOffInTheAppTest extends UiDocumentTestBase {
         for (UIElement each : document.composedSubtree()) {
             if (!(each instanceof UIText) || ownsText(each)) continue;
             texts++;
-            assertEquals(((UIText) each).readText(), UserSelect.NONE, UserSelect.used(each));
+            assertEquals(((UIText) each).readText(), UserSelect.NONE, UserSelects.used(each));
         }
         assertTrue("only " + texts, texts > 10);
     }

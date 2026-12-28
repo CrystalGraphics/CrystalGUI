@@ -1,6 +1,7 @@
 package com.crystalgui.ui.service;
 
 import com.crystalgraphics.text.unicode.CgGraphemes;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.text.PageWords;
@@ -190,7 +191,7 @@ final class SelectionMoves {
         Map<UIElement, TextBlock> blocks = new HashMap<>();
         TextReader.texts(TextPlace.of(within, 0), TextPlace.of(within, within.composedChildren().size()),
                 (node, from, to) -> {
-                    if (from >= to || UserSelect.used(node) == UserSelect.NONE) return;
+                    if (from >= to || UserSelects.used(node) == UserSelect.NONE) return;
                     UIElement element = TextBlock.blockOf(node);
                     TextBlock block = blocks.computeIfAbsent(element, key -> TextBlock.of(TextPlace.of(node, from)));
                     String all = block.text();
@@ -221,7 +222,7 @@ final class SelectionMoves {
 
     private static void gather(Box box, List<Line> out) {
         UIElement node = box.node();
-        if (node.generatedFor() == null && UserSelect.used(node) != UserSelect.NONE) {
+        if (node.generatedFor() == null && UserSelects.used(node) != UserSelect.NONE) {
             float scrolledX = TextLine.scrolls(box) ? box.scrollLeft() : 0f;
             float scrolledY = TextLine.scrolls(box) ? box.scrollTop() : 0f;
             TextLine.of(box, hit -> {
