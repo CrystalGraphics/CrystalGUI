@@ -1,5 +1,6 @@
 package com.crystalgui.fs.provider;
 
+import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
@@ -48,6 +49,11 @@ public interface CgFileSystem {
      * <p>Called once, by {@code WorkspaceService}, which owns the returned source and closes it.</p>
      */
     default CgFileEvent.Source eventSource() {
+        return CgFileEvent.Source.NONE;
+    }
+
+    /** Changes to one project, for as long as the source is open; {@link CgFileEvent.Source#NONE} if it can't tell. */
+    default CgFileEvent.Source watch(WorkspaceProject project) {
         return CgFileEvent.Source.NONE;
     }
 

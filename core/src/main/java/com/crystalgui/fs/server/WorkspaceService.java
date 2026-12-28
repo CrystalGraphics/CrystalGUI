@@ -191,6 +191,41 @@ public final class WorkspaceService {
         return events.drain();
     }
 
+    /** Changes to one project from outside this workspace; the caller closes it. */
+    CgFileEvent.Source watch(String project) {
+        return files.watch(projects.require(CgPath.ofProject(project)));
+    }
+
+    /** Every project there is, whoever may see it. */
+    List<ProjectInfo> projectInfos() {
+        return projects.infos();
+    }
+
+    /** The project {@code actor} may read. */
+    WorkspaceProject readable(WorkspaceActor actor, String project) {
+        CgPath root = CgPath.ofProject(project);
+        authorise(actor, root, WorkspaceOperation.READ);
+        return projects.require(root);
+    }
+
+    public ProjectInfo renameProject(WorkspaceActor actor, String id, String name) {
+        authoriseChange(actor, id);
+        return folders.rename(id, name).info();
+    }
+
+    /** Moves the project aside, where it can be got back by hand. */
+    public void deleteProject(WorkspaceActor actor, String id) {
+        authoriseChange(actor, id);
+        folders.delete(id);
+    }
+
+    /** Throws unless {@code actor} may rename or delete {@code id}: only a project this server made. */
+    void authoriseChange(WorkspaceActor actor, String id) {
+        CgPath root = CgPath.ofProject(id);
+        authorise(actor, root, WorkspaceOperation.WRITE);
+        if (folders == null || !folders.holds(id)) throw CgFileSystemException.denied(root);
+    }
+
     private CgFileEvent.Source events = CgFileEvent.Source.NONE;
 
     /**

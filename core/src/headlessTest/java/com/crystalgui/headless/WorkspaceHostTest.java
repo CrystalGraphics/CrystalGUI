@@ -1,5 +1,10 @@
 package com.crystalgui.headless;
 
+import java.util.stream.Collectors;
+import java.util.ArrayList;
+import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.fs.protocol.FsMethods;
+import com.crystalgui.fs.protocol.FsMessages.ProjectDelta;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -207,6 +212,58 @@ public class WorkspaceHostTest {
         pump();
         assertEquals(FsError.ALREADY_EXISTS, taken.error().code());
         assertEquals(FsError.INVALID_PATH, nameless.error().code());
+    }
+
+    @Test
+    public void aSubscriberGetsTheTreeOnceAndThenOnlyWhatChanges() throws Exception {
+        Path projects = folder.getRoot().toPath();
+        Path notes = projects.resolve("notes");
+        Files.createDirectories(notes.resolve("docs"));
+        Files.write(notes.resolve("docs/a.txt"), "one".getBytes(StandardCharsets.UTF_8));
+        serve(projects);
+        List<ProjectDelta> pushed = new ArrayList<>();
+        clientEnd.onNotify(FsMethods.PROJECT_CHANGED,
+                args -> pushed.add(FsMessages.PROJECT_DELTA.decode(CgPlainOps.INSTANCE, args.encode())));
+
+        ProjectDelta first = subscribe("notes", "", 0);
+        assertTrue(first.full());
+        assertEquals(List.of("docs", "docs/a.txt"), paths(first));
+        ProjectDelta again = subscribe("notes", first.epoch(), first.revision());
+        assertTrue("nothing to send", !again.full() && again.entries().isEmpty() && again.removed().isEmpty());
+
+        // Written by something else: no request says so
+        Files.write(notes.resolve("docs/b.txt"), "two".getBytes(StandardCharsets.UTF_8));
+        Files.delete(notes.resolve("docs/a.txt"));
+        for (int i = 0; i < 200 && (pushed.isEmpty() || !gone(pushed, "docs/a.txt")); i++) {
+            Thread.sleep(20);
+            host.tick(0.3f);
+            pump();
+        }
+        assertTrue("never told: " + pushed, gone(pushed, "docs/a.txt"));
+        assertTrue(pushed.stream().noneMatch(ProjectDelta::full));
+        assertTrue(pushed.stream().flatMap(delta -> delta.entries().stream())
+                .anyMatch(entry -> entry.path().equals("docs/b.txt") && !entry.hash().isEmpty()));
+        assertTrue("revisions only rise", pushed.get(0).revision() > first.revision());
+    }
+
+    private ProjectDelta subscribe(String project, String epoch, long since) {
+        ProjectDelta[] reply = new ProjectDelta[1];
+        clientEnd.call(FsMethods.SUBSCRIBE.name(), new CgStateMap<>(CgPlainOps.INSTANCE,
+                        FsMessages.SUBSCRIBE_REQUEST.encode(CgPlainOps.INSTANCE,
+                                new FsMessages.SubscribeRequest(project, epoch, since))),
+                ok -> reply[0] = FsMessages.PROJECT_DELTA.decode(CgPlainOps.INSTANCE, ok.encode()),
+                error -> { throw new AssertionError(error); });
+        pump();
+        assertNotNull("no tree", reply[0]);
+        return reply[0];
+    }
+
+    private static boolean gone(List<ProjectDelta> pushed, String path) {
+        return pushed.stream().flatMap(delta -> delta.removed().stream()).anyMatch(r -> r.path().equals(path));
+    }
+
+    private static List<String> paths(ProjectDelta delta) {
+        return delta.entries().stream().map(FsMessages.TreeEntry::path).collect(Collectors.toList());
     }
 
     @Test

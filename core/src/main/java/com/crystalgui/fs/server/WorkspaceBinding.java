@@ -85,6 +85,19 @@ public final class WorkspaceBinding<T> {
     @Nullable
     private FsRefusal mismatch;
 
+    @Nullable
+    private ProjectManager manager;
+
+    /** Serves subscriptions from {@code manager}, and tells it of every change made here. */
+    public WorkspaceBinding<T> projectsFrom(ProjectManager manager) {
+        this.manager = Objects.requireNonNull(manager, "manager");
+        return this;
+    }
+
+    private void touched(CgPath path) {
+        if (manager != null) manager.touched(path, actor.displayName());
+    }
+
     /** Runs disk work on {@code lane} instead of where a request is handled. */
     public WorkspaceBinding<T> runFilesOn(FileLane lane) {
         this.lane = Objects.requireNonNull(lane, "lane");
@@ -135,9 +148,8 @@ public final class WorkspaceBinding<T> {
         });
         router.answer(FsMethods.CAPABILITIES, request -> capabilities());
         router.answer(FsMethods.PROJECTS, request -> {
-            List<FsMessages.ProjectEntry> out = new ArrayList<>();
-            for (ProjectInfo info : service.projects(actor)) out.add(entry(info));
-            return new FsMessages.ProjectsResponse(out);
+            if (manager != null) manager.listen(peer);
+            return projects();
         });
         router.file(FsMethods.CREATE_PROJECT, request -> {
             service.authoriseCreate(actor, request.name());
@@ -146,10 +158,45 @@ public final class WorkspaceBinding<T> {
                     .map(WorkspaceBinding::entry);
         });
 
+        installProjects(router, trusted);
         installReading(router, trusted);
         installChanging(router, trusted);
         installTrash(router, trusted);
         installWatching(router, trusted);
+    }
+
+    /** The projects this actor may see. */
+    public FsMessages.ProjectsResponse projects() {
+        List<FsMessages.ProjectEntry> out = new ArrayList<>();
+        for (ProjectInfo info : service.projects(actor)) out.add(entry(info));
+        return new FsMessages.ProjectsResponse(out);
+    }
+
+    private void installProjects(FsRouter<T> router, WorkspaceService trusted) {
+        router.file(FsMethods.SUBSCRIBE, request -> {
+            if (manager == null) throw new CgFileSystemException(CgFileError.UNKNOWN, "this server has no projects");
+            return manager.subscribe(peer, service.readable(actor, request.project()), request.epoch(),
+                    request.since());
+        });
+        router.answer(FsMethods.UNSUBSCRIBE, request -> {
+            if (manager != null) manager.unsubscribe(peer, request.path());
+            return new FsMessages.EtagResponse("");
+        });
+        router.file(FsMethods.RENAME_PROJECT, request -> {
+            service.authoriseChange(actor, request.from());
+            return FileTask.of(() -> trusted.renameProject(actor, request.from(), request.to()))
+                    .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
+                    .map(WorkspaceBinding::entry);
+        });
+        router.file(FsMethods.DELETE_PROJECT, request -> {
+            service.authoriseChange(actor, request.path());
+            return FileTask.of(() -> {
+                        trusted.deleteProject(actor, request.path());
+                        return "";
+                    })
+                    .then(done -> audit.record(actor, WorkspaceOperation.WRITE, CgPath.ofProject(request.path())))
+                    .map(FsMessages.EtagResponse::new);
+        });
     }
 
     private void installReading(FsRouter<T> router, WorkspaceService trusted) {
@@ -232,6 +279,7 @@ public final class WorkspaceBinding<T> {
                                 ? FsMessages.ChangeKind.CREATED : FsMessages.ChangeKind.MODIFIED,
                                 etag, actor.displayName(), peer);
                         service.presence().setEditing(actor, path, false);
+                        touched(path);
                         audit.record(actor, WorkspaceOperation.WRITE, path);
                     }));
         });
@@ -242,6 +290,7 @@ public final class WorkspaceBinding<T> {
                 return FileTask.of(() -> trusted.create(actor, path, request.content()))
                         .then(etag -> {
                             hub.noteChanged(path, FsMessages.ChangeKind.CREATED, etag, actor.displayName(), peer);
+                            touched(path);
                             audit.record(actor, WorkspaceOperation.WRITE, path);
                         });
             });
@@ -254,7 +303,10 @@ public final class WorkspaceBinding<T> {
                             trusted.mkdir(actor, path);
                             return "";
                         })
-                        .then(done -> audit.record(actor, WorkspaceOperation.WRITE, path));
+                        .then(done -> {
+                            touched(path);
+                            audit.record(actor, WorkspaceOperation.WRITE, path);
+                        });
             });
         });
         router.file(FsMethods.DELETE, request -> {
@@ -265,6 +317,7 @@ public final class WorkspaceBinding<T> {
                 return FileTask.of(() -> trusted.deleteToTrash(actor, path, true, null))
                         .then(trashId -> {
                             service.presence().closed(actor, path);
+                            touched(path);
                             audit.record(actor, WorkspaceOperation.WRITE, path);
                         });
             });
@@ -280,6 +333,8 @@ public final class WorkspaceBinding<T> {
                         })
                         .then(etag -> {
                             hub.noteRenamed(from, to, etag, actor.displayName(), peer);
+                            touched(from);
+                            touched(to);
                             audit.record(actor, WorkspaceOperation.WRITE, to);
                         });
             });
@@ -295,6 +350,7 @@ public final class WorkspaceBinding<T> {
                         })
                         .then(etag -> {
                             hub.noteChanged(to, FsMessages.ChangeKind.CREATED, etag, actor.displayName(), peer);
+                            touched(to);
                             audit.record(actor, WorkspaceOperation.WRITE, to);
                         });
             });
@@ -324,6 +380,7 @@ public final class WorkspaceBinding<T> {
                         .then(restored -> {
                             hub.noteChanged(restored, FsMessages.ChangeKind.CREATED, null,
                                     actor.displayName(), peer);
+                            touched(restored);
                             audit.record(actor, WorkspaceOperation.WRITE, restored);
                         })
                         .map(CgPath::toString)));

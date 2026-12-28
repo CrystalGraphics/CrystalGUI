@@ -334,6 +334,64 @@ public final class FsMessages {
             CgCodecs.optionalField("changes", CgCodecs.listOf(FILE_CHANGE), ChangedNotification::changes, List.of()),
             ChangedNotification::new);
 
+    /**
+     * @param epoch the epoch of the client's copy, empty for none
+     * @param since the revision of the client's copy
+     */
+    public record SubscribeRequest(String project, String epoch, long since) {
+    }
+
+    public static final CgCodec<SubscribeRequest> SUBSCRIBE_REQUEST = CgCodecs.record(
+            CgCodecs.field("project", CgCodecs.STRING, SubscribeRequest::project),
+            CgCodecs.optionalField("epoch", CgCodecs.STRING, SubscribeRequest::epoch, ""),
+            CgCodecs.optionalField("since", CgCodecs.LONG, SubscribeRequest::since, 0L),
+            SubscribeRequest::new);
+
+    /**
+     * One file or folder of a project.
+     *
+     * @param path   within the project
+     * @param hash   of a file's content; empty for a folder, or a file that could not be read
+     * @param author who last changed it through the workspace, or empty
+     */
+    public record TreeEntry(String path, boolean directory, long size, long mtime, String hash, String author) {
+    }
+
+    public static final CgCodec<TreeEntry> TREE_ENTRY = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, TreeEntry::path),
+            CgCodecs.optionalField("directory", CgCodecs.BOOL, TreeEntry::directory, false),
+            CgCodecs.optionalField("size", CgCodecs.LONG, TreeEntry::size, 0L),
+            CgCodecs.optionalField("mtime", CgCodecs.LONG, TreeEntry::mtime, 0L),
+            CgCodecs.optionalField("hash", CgCodecs.STRING, TreeEntry::hash, ""),
+            CgCodecs.optionalField("author", CgCodecs.STRING, TreeEntry::author, ""),
+            TreeEntry::new);
+
+    public record Removed(String path, String author) {
+    }
+
+    public static final CgCodec<Removed> REMOVED = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, Removed::path),
+            CgCodecs.optionalField("author", CgCodecs.STRING, Removed::author, ""),
+            Removed::new);
+
+    /**
+     * What changed in a project.
+     *
+     * @param full whether {@code entries} is the whole tree, replacing the copy
+     */
+    public record ProjectDelta(String project, String epoch, long revision, boolean full, List<TreeEntry> entries,
+                               List<Removed> removed) {
+    }
+
+    public static final CgCodec<ProjectDelta> PROJECT_DELTA = CgCodecs.record(
+            CgCodecs.field("project", CgCodecs.STRING, ProjectDelta::project),
+            CgCodecs.field("epoch", CgCodecs.STRING, ProjectDelta::epoch),
+            CgCodecs.field("revision", CgCodecs.LONG, ProjectDelta::revision),
+            CgCodecs.optionalField("full", CgCodecs.BOOL, ProjectDelta::full, false),
+            CgCodecs.optionalField("entries", CgCodecs.listOf(TREE_ENTRY), ProjectDelta::entries, List.of()),
+            CgCodecs.optionalField("removed", CgCodecs.listOf(REMOVED), ProjectDelta::removed, List.of()),
+            ProjectDelta::new);
+
     /** @param editing whether that peer has unsaved changes, not merely the file open */
     public record PresenceEntry(String path, String who, boolean editing) {
     }

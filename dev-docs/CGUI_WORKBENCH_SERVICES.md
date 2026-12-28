@@ -469,6 +469,12 @@ in `WorkspaceBinding`. Permission is checked on the server thread and disk work 
 (`FileLane`), so a `WorkspacePermission` may ask the game and nothing on the tick waits for a disk. A client of
 another `FsHello.VERSION` is refused everything (`VERSION_MISMATCH`): bump it when a message changes.
 
+**Following a project.** `FsMethods.SUBSCRIBE` answers a `ProjectDelta`: the whole tree, or only what changed since
+the epoch and revision of the copy the client holds. Each file carries its content hash, and `fs/projectChanged`
+pushes further deltas until `UNSUBSCRIBE`. On the server `ProjectManager` keeps one tree per project that somebody
+follows, and watches no other. `RENAME_PROJECT` changes a project's name, not its id; `DELETE_PROJECT` moves its
+folder to `.deleted`.
+
 A tab's input need not be a file: it is a `Resource` with a scheme (VS Code's `URI`, IntelliJ's `VirtualFile`).
 
 ```java

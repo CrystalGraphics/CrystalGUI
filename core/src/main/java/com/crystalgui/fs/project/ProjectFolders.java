@@ -115,6 +115,45 @@ public final class ProjectFolders implements ProjectProvider {
         return read(folder);
     }
 
+    /** Whether {@code id} is one of the folders here. */
+    public boolean holds(String id) {
+        return !id.isEmpty() && id.equals(idFor(id)) && Files.isDirectory(base.resolve(id));
+    }
+
+    /** Gives the project another name. Its id and folder stay, so no path into it changes. */
+    public synchronized WorkspaceProject rename(String id, String name) {
+        if (name.trim().isEmpty()) throw new CgFileSystemException(CgFileError.INVALID_PATH, "a project needs a name");
+        Path folder = require(id);
+        JsonObject manifest = new JsonObject();
+        manifest.addProperty("name", name.trim());
+        manifest.addProperty("color", read(folder).info().color());
+        try {
+            Files.write(folder.resolve(MANIFEST), manifest.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException failed) {
+            throw new CgFileSystemException(CgFileError.UNKNOWN, "could not rename " + id + ": " + failed.getMessage());
+        }
+        created++;
+        return read(folder);
+    }
+
+    /** Moves the folder to {@code .deleted}, which lists no projects. */
+    public synchronized void delete(String id) {
+        Path folder = require(id);
+        Path aside = base.resolve(".deleted");
+        try {
+            Files.createDirectories(aside);
+            Files.move(folder, aside.resolve(id + "-" + System.currentTimeMillis()));
+        } catch (IOException failed) {
+            throw new CgFileSystemException(CgFileError.UNKNOWN, "could not delete " + id + ": " + failed.getMessage());
+        }
+        created++;
+    }
+
+    private Path require(String id) {
+        if (!holds(id)) throw new CgFileSystemException(CgFileError.FILE_NOT_FOUND, "no such project: " + id);
+        return base.resolve(id);
+    }
+
     private List<Path> folders() {
         List<Path> out = new ArrayList<>();
         if (!Files.isDirectory(base)) return out;

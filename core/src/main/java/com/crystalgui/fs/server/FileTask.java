@@ -31,6 +31,12 @@ interface FileTask<R> {
         });
     }
 
+    /** Work on a lane of its own, whichever lane the request runs on. */
+    static <R> FileTask<R> on(FileLane own, Supplier<R> work) {
+        FileTask<R> task = of(work);
+        return (lane, done, failed) -> task.start(own, done, failed);
+    }
+
     /** Already known: nothing to read. */
     static <R> FileTask<R> done(R result) {
         return (lane, done, failed) -> done.accept(result);

@@ -148,6 +148,11 @@ public final class LocalFileSystem implements CgFileSystem {
         return new ProjectWatchers(projects);
     }
 
+    @Override
+    public CgFileEvent.Source watch(WorkspaceProject project) {
+        return NioFileEventSource.open(project.id(), project.root(), project.excludes());
+    }
+
     // ── Reading ─────────────────────────────────────────────────────────────────────────────────
 
     @Override

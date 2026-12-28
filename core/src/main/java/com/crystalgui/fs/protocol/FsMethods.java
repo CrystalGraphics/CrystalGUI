@@ -1,5 +1,10 @@
 package com.crystalgui.fs.protocol;
 
+import static com.crystalgui.fs.protocol.FsMessages.PROJECT;
+import static com.crystalgui.fs.protocol.FsMessages.PROJECT_DELTA;
+import static com.crystalgui.fs.protocol.FsMessages.SUBSCRIBE_REQUEST;
+import com.crystalgui.fs.protocol.FsMessages.SubscribeRequest;
+import com.crystalgui.fs.protocol.FsMessages.ProjectDelta;
 import com.crystalgui.fs.protocol.FsMessages.CapabilitiesNotification;
 import com.crystalgui.fs.protocol.FsMessages.ChunkRequest;
 import com.crystalgui.fs.protocol.FsMessages.ChunkResponse;
@@ -28,7 +33,6 @@ import static com.crystalgui.fs.protocol.FsMessages.LIST_REQUEST;
 import static com.crystalgui.fs.protocol.FsMessages.LIST_RESPONSE;
 import static com.crystalgui.fs.protocol.FsMessages.MOVE_REQUEST;
 import static com.crystalgui.fs.protocol.FsMessages.PATH_REQUEST;
-import static com.crystalgui.fs.protocol.FsMessages.PROJECT;
 import static com.crystalgui.fs.protocol.FsMessages.PROJECTS_RESPONSE;
 import static com.crystalgui.fs.protocol.FsMessages.READ_REQUEST;
 import static com.crystalgui.fs.protocol.FsMessages.READ_RESPONSE;
@@ -179,6 +183,26 @@ public final class FsMethods {
             new FsMethod<>("fs/editing", PATH_REQUEST, ETAG_RESPONSE);
 
     // ── What the server says without being asked ────────────────────────────────────────────────
+
+    /** A project's tree, and every change to it until {@link #UNSUBSCRIBE}. */
+    public static final FsMethod<SubscribeRequest, ProjectDelta> SUBSCRIBE =
+            new FsMethod<>("fs/subscribe", SUBSCRIBE_REQUEST, PROJECT_DELTA);
+
+    public static final FsMethod<PathRequest, EtagResponse> UNSUBSCRIBE =
+            new FsMethod<>("fs/unsubscribe", PATH_REQUEST, ETAG_RESPONSE);
+
+    /** {@code from} is the project's id and {@code to} its new name. */
+    public static final FsMethod<MoveRequest, ProjectEntry> RENAME_PROJECT =
+            new FsMethod<>("fs/renameProject", MOVE_REQUEST, PROJECT);
+
+    public static final FsMethod<PathRequest, EtagResponse> DELETE_PROJECT =
+            new FsMethod<>("fs/deleteProject", PATH_REQUEST, ETAG_RESPONSE);
+
+    /** Pushed to a subscriber: a {@code ProjectDelta}. */
+    public static final String PROJECT_CHANGED = "fs/projectChanged";
+
+    /** Pushed to whoever has asked for the projects: a {@code ProjectsResponse}. */
+    public static final String PROJECTS_CHANGED = "fs/projectsChanged";
 
     /** <b>Notification.</b> Files changed. Coalesced per tick, and carries {@code renamed} as one event. */
     public static final String CHANGED = "fs/changed";

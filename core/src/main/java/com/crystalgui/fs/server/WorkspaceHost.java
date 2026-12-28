@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
+import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.CrystalGuiCore;
@@ -153,6 +154,9 @@ public final class WorkspaceHost {
 
     private final FileLane files;
 
+    @Nullable
+    private ProjectManager manager;
+
     /**
      * Offers the workspace to every connection this process opens as a server.
      *
@@ -172,7 +176,7 @@ public final class WorkspaceHost {
 
         WorkspaceBinding<Object> binding = new WorkspaceBinding<>(
                 live, hub, host.actorFor(peer), peer, CgPlainOps.INSTANCE);
-        binding.runFilesOn(files).installOn(connection);
+        binding.runFilesOn(files).projectsFrom(manager).installOn(connection);
         boundPeers.put(peer, binding);
         connections.put(peer, connection);
         CrystalGuiCore.LOGGER.info("[cgui-fs] workspace bound for {}", host.actorFor(peer).id());
@@ -201,6 +205,14 @@ public final class WorkspaceHost {
         // It was assembled here, which meant anything building a service without this class got none.
         // @see CgFileSystem#eventSource
         hub = new WatchHub(service);
+        manager = new ProjectManager(service, host.files())
+                .onDelta((peer, delta) -> push(peer, FsMethods.PROJECT_CHANGED, FsMessages.PROJECT_DELTA, delta))
+                .onListChanged(peer -> {
+                    WorkspaceBinding<Object> binding = boundPeers.get(peer);
+                    if (binding != null) {
+                        push(peer, FsMethods.PROJECTS_CHANGED, FsMessages.PROJECTS_RESPONSE, binding.projects());
+                    }
+                });
 
         mountAll();
         service.onWritten(path -> files.onServer(() -> {
@@ -241,6 +253,7 @@ public final class WorkspaceHost {
      */
     public void tick(float deltaSeconds) {
         files.deliver();
+        if (manager != null) manager.update(deltaSeconds);
         WatchHub live = hub;
         if (live != null) {
             try {
@@ -261,6 +274,16 @@ public final class WorkspaceHost {
         mountAll();
         for (Object key : new ArrayList<>(boundPeers.keySet())) {
             if (connections.get(key) == null) boundPeers.remove(key);
+        }
+    }
+
+    private <V> void push(Object peer, String method, CgCodec<V> codec, V value) {
+        CgProtocolConnection<Object> connection = connections.get(peer);
+        if (connection == null) return;
+        try {
+            connection.notify(method, new CgStateMap<>(CgPlainOps.INSTANCE, codec.encode(CgPlainOps.INSTANCE, value)));
+        } catch (RuntimeException failed) {
+            CrystalGuiCore.LOGGER.error("[cgui-fs] could not send {}: {}", method, failed.getMessage());
         }
     }
 
@@ -329,6 +352,7 @@ public final class WorkspaceHost {
         if (live != null) live.presence().left(host.actorFor(peer));
         // AND ITS SUBSCRIPTIONS, or the hub goes on stat-ing files for a player who has gone.
         if (hub != null) hub.forget(peer);
+        if (manager != null) manager.forget(peer);
 
         boundPeers.remove(peer);
         connections.remove(peer);
@@ -401,6 +425,8 @@ public final class WorkspaceHost {
         connections.clear();
         // THE HANDLES FIRST. A watch is an OS handle; dropping the reference leaks one tree's worth
         // per stop, and a reload-in-place does exactly this repeatedly.
+        if (manager != null) manager.close();
+        manager = null;
         if (service != null) service.close();
         service = null;
         // Only what is still ours: another host may have taken a name since
