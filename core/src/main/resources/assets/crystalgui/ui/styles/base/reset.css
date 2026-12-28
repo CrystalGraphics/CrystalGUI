@@ -7,6 +7,8 @@
 /* Inherited, so an app or an element that chooses a font gives it to everything inside */
 :root {
     font-family: var(--font-ui);
+    /* Over the game, as Minecraft's own text is. A window sets its theme's */
+    color: white;
     /* Unlike a browser: long words break, and Java's spaces and newlines are kept */
     overflow-wrap: break-word;
     white-space-collapse: preserve;

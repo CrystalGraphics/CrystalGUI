@@ -17,6 +17,7 @@ desktop {
     left: 0;
     width: 0;
     height: 0;
+    display: flex;
 
     &:state(live) {
         width: 100%;
@@ -31,6 +32,7 @@ desktop {
 }
 
 .desktop-windows {
+    position: relative;
     width: 100%;
     height: 0;
     flex-grow: 1;
@@ -39,6 +41,10 @@ desktop {
     isolation: isolate;
     /* A window that is resized moves as a picture of itself: window-motion.css */
     view-transition-scope: all;
+}
+
+.desktop-overlays > notificationballoons {
+    display: flex;
 }
 
 .desktop-overlays {

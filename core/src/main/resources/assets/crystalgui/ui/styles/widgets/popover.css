@@ -31,6 +31,13 @@ menu {
     min-width: 120px;
 }
 
+/* What an app puts in one stacks as it would in the popover itself */
+popover::part(popover-content),
+menu::part(popover-content) {
+    display: flex;
+    flex-direction: column;
+}
+
 popover:open,
 menu:open,
 dropdown::part(menu):open {

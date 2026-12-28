@@ -34,6 +34,7 @@
 
 .failure-body {
     width: 100%;
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 24px;
@@ -57,6 +58,8 @@
 .failure-text {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
 }
 
@@ -71,6 +74,7 @@
 
 .failure-footer {
     width: 100%;
+    display: flex;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;

@@ -102,7 +102,10 @@ tabview {
         display: flex;
     }
 
+    .tab-strip-header,
+    .tab-strip-footer,
     .tab-pane {
+        display: flex;
         flex-direction: column;
     }
 }
@@ -225,6 +228,12 @@ tab,
         flex-shrink: 0;
         margin-right: 6px;
         overlay-size: contain;
+    }
+
+    /* What is appended to a tab shows in here */
+    &::part(button-content) {
+        display: flex;
+        flex-direction: column;
     }
 
     &::part(close) {
