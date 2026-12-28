@@ -774,7 +774,7 @@ ContentProviders.contribute("mymod-generated", new MyProvider()); // the process
 ```
 
 `contribute` when you register at mod init with no workspace. A provider answers `read`, and optionally `symbolOf`
-(what it is: a tab's glyph) and `locate`, each a `CgReply`. `openResource` then opens it as it opens a file.
+(what it is: a tab's glyph) and `locate`, each a `CgReply`. `open(resource)` then opens it as it opens a file.
 
 ### When it does not work
 

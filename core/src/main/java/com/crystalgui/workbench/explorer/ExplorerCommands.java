@@ -417,7 +417,7 @@ public final class ExplorerCommands {
         NewDocumentKind.Target target =
                 new NewDocumentKind.Target(parent, name, packageOf(workbench, file));
         byte[] body = kind.contentFor(target, variant).getBytes(StandardCharsets.UTF_8);
-        workbench.files().create(Resource.of(file), body).then(etag -> workbench.openFile(file));
+        workbench.files().create(Resource.of(file), body).then(etag -> workbench.open(Resource.of(file)));
     }
 
     /** The inline row edit where there is a tree, and a dialog where there is not. */
@@ -635,7 +635,7 @@ public final class ExplorerCommands {
                 // A FOLDER is deliberately not opened: there is nothing to edit, and revealing it would
                 // fight the selection the user is about to make inside it.
                 workbench.files().create(Resource.of(path), new byte[0])
-                        .then(etag -> workbench.openFile(path));
+                        .then(etag -> workbench.open(Resource.of(path)));
             }
         }
     }

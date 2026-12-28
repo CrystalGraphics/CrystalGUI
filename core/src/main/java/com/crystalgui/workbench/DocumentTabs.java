@@ -155,7 +155,7 @@ public final class DocumentTabs {
      * it. That one keeps its banner. The code is the discriminator rather than the message, which is
      * what {@code FsError} carries a code FOR.</p>
      *
-     * <p>Silent, deliberately. {@code openResource} notifies on a failed open because somebody just
+     * <p>Silent, deliberately. {@code open} notifies on a failed open because somebody just
      * asked for that file; this fires for a tab nobody asked for today, and a notification per deleted
      * file on every launch is noise about something that was already true.</p>
      *

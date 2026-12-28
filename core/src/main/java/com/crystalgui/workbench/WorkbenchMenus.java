@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.fs.Resource;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -105,7 +106,7 @@ public final class WorkbenchMenus {
         for (CgPath path : workbench.recentFiles().paths()) {
             rows.add(MenuEntry.Item.of(
                     Command.of("workbench.recent." + path, path.name())
-                            .run(() -> workbench.openFile(path)),
+                            .run(() -> workbench.open(Resource.of(path))),
                     "1_recent", order += 10));
         }
         return rows;

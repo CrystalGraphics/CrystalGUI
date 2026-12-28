@@ -1,5 +1,6 @@
 package com.crystalgui.language.run.view;
 
+import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.ClipboardCommands;
@@ -93,16 +94,16 @@ public final class RunPanels {
         // through a workbench helper, which `Workbench` deliberately does not have. Its own note says
         // why: a method there taking a TextPoint would give the shell a navigation API in terms of a
         // text position, "which is knowledge a workbench has no business holding". The shared primitive
-        // is openFile(path, continuation) and the rest is the caller's business.
+        // is open with a callback and the rest is the caller's business.
         panel.onLinkActivated.connect((entry, link) -> {
             Resource file = resolve(entry, link, sessions);
             if (file == null || !file.isProject()) return;
             TextPoint at = new TextPoint(link.line() - 1, 0);
-            // AS THE CONTINUATION, not as the next statement. openFile is asynchronous for a file that is
+            // AS THE CONTINUATION, not as the next statement. open is asynchronous for a file that is
             // not already on screen, so revealing straight after it acts on the editor from before the
             // click -- correct for a file you are already looking at and wrong for every other, which is
             // why that class of bug reads as intermittent rather than as broken.
-            workbench.openFile(file.asPath(), () -> {
+            workbench.open(Resource.of(file.asPath()), EditorOpenOptions.DEFAULT.then(() -> {
                 TextEditor editor = workbench.activeEditor();
                 if (editor == null) return;
                 editor.revealAt(at);
@@ -116,7 +117,7 @@ public final class RunPanels {
                 // viewport every time a link was followed. It also scrolls, which would fight the
                 // revealAt above rather than agree with it.
                 editor.document().focus().requestPointerFocus(editor);
-            });
+            }));
         });
 
         // A SCRIPT THAT NO LONGER EXISTS IS NOT A SCRIPT THIS WORKSPACE HAS RUN. `RunSessions.forget`

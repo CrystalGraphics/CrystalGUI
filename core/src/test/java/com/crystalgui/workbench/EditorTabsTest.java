@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.fs.Resource;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
@@ -109,9 +110,9 @@ public class EditorTabsTest extends UiDocumentTestBase {
     }
 
     private void openThree() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
-        workbench.openFile(NEXT);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
+        workbench.open(Resource.of(NEXT));
         frames(12);
     }
 

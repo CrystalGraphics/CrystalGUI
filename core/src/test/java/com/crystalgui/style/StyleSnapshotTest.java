@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.fs.Resource;
 import static org.junit.Assume.assumeTrue;
 
 import com.crystalgraphics.easing.CgEasing;
@@ -229,7 +230,7 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         Application launched = desktop.applications().launch(kind, workspace, new CgInMemoryConfigStorage());
         if (launched instanceof WorkbenchApplication editor) {
             for (String file : List.of("Main.java", "notes.md", "panel.css")) {
-                editor.workbench().openFile(CgPath.of(PROJECT, file));
+                editor.workbench().open(Resource.of(CgPath.of(PROJECT, file)));
             }
         }
     }
@@ -245,7 +246,7 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
     private void editor(Desktop desktop) throws IOException {
         Workbench workbench = ((WorkbenchApplication) desktop.applications().running().get(0)).workbench();
         for (String file : List.of("card.cgui", "test.shadergraph")) {
-            workbench.openFile(CgPath.of(PROJECT, file));
+            workbench.open(Resource.of(CgPath.of(PROJECT, file)));
             settle();
             darkTheme("editor-" + file.replace('.', '-'));
         }

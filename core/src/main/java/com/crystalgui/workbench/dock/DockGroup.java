@@ -179,7 +179,7 @@ public class DockGroup extends UIElement {
             if (panel != null) {
                 leaf.activate(panel);
                 // AND BRING THE VIEW WITH IT. Every OTHER route to a selection change -- the file tree,
-                // Ctrl+Tab, activatePanel, openFile -- calls syncGroups itself; a tab click was the one
+                // Ctrl+Tab, activatePanel, open -- calls syncGroups itself; a tab click was the one
                 // that changed the model and left the view to TabView, which only knows how to swap
                 // which content box is visible. That was survivable while every box was already filled.
                 // It is not now: content is built on activation, and a click is an activation.

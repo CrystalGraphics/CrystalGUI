@@ -88,7 +88,7 @@ public class SelectionOffInTheAppTest extends UiDocumentTestBase {
     }
 
     private void open(String name) {
-        workbench.openResource(Resource.of(CgPath.parse(PROJECT + ":" + name)));
+        workbench.open(Resource.of(CgPath.parse(PROJECT + ":" + name)));
         settle();
     }
 

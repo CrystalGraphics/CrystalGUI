@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.fs.Resource;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -119,7 +120,7 @@ public class SheetVariablesTest extends UiDocumentTestBase {
     }
 
     private TextEditor open(CgPath file) {
-        workbench.openFile(file);
+        workbench.open(Resource.of(file));
         for (int i = 0; i < 12; i++) frameAndPump();
         TextEditor editor = workbench.editorFor(file);
         assertNotNull(editor);

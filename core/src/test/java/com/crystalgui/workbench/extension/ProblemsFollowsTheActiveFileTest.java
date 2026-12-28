@@ -150,9 +150,9 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
      * file they are about arrives.</p>
      */
     private void openBothWithProblems() {
-        workbench.openFile(ONE);
+        workbench.open(Resource.of(ONE));
         for (int i = 0; i < 16; i++) frameAndPump();
-        workbench.openFile(TWO);
+        workbench.open(Resource.of(TWO));
         for (int i = 0; i < 16; i++) frameAndPump();
         give(ONE, "wrong in One");
         give(TWO, "wrong in Two");
@@ -162,7 +162,7 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
     @Test
     public void openingAFileNarrowsTheProblemsPanelToIt() {
         openBothWithProblems();
-        workbench.openFile(ONE);
+        workbench.open(Resource.of(ONE));
         for (int i = 0; i < 16; i++) frameAndPump();
 
         ProblemsPanel panel = problems();
@@ -184,7 +184,7 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
         assertEquals("opening the second file did not move the panel", List.of(Resource.of(TWO)),
                 shownFiles());
 
-        workbench.openFile(ONE);
+        workbench.open(Resource.of(ONE));
         for (int i = 0; i < 16; i++) frameAndPump();
         assertEquals("clicking back to a file that was already open left the panel on the other one",
                 List.of(Resource.of(ONE)), shownFiles());

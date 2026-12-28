@@ -120,7 +120,7 @@ public class DirtyTabMarkerTest extends UiDocumentTestBase {
 
     @Test
     public void editingAFileMarksItsTab() {
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 12; i++) frameAndPump();
 
         DockPanelRef tab = openTab();
@@ -149,7 +149,7 @@ public class DirtyTabMarkerTest extends UiDocumentTestBase {
     /** A script's icon has a dot on its tab and in the breadcrumbs for as long as it runs, whatever its file is. */
     @Test
     public void aRunningFilesIconsHaveADot() {
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 12; i++) frameAndPump();
         boolean[] running = {true};
         workbench.decorations().addProvider(new FileDecorationProvider() {
@@ -194,7 +194,7 @@ public class DirtyTabMarkerTest extends UiDocumentTestBase {
      */
     @Test
     public void undoingBackToTheSavedTextClearsTheMark() {
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 12; i++) frameAndPump();
         DockPanelRef tab = openTab();
         assertNotNull("the file never opened, so this test is measuring nothing", tab);
@@ -229,7 +229,7 @@ public class DirtyTabMarkerTest extends UiDocumentTestBase {
      */
     @Test
     public void aDifferentEditFromTheSameDepthIsStillModified() {
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 12; i++) frameAndPump();
         TextEditor editor = workbench.editorFor(FILE);
         Document document = workbench.documents().get(Resource.of(FILE));

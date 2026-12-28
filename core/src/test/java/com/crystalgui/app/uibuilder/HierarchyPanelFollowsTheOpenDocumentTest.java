@@ -155,7 +155,7 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         workbench.toolWindowManager().hidePanel(InspectorExtension.TYPE);
         frameAndPump();
 
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 16; i++) frameAndPump();
 
         assertTrue(workbench.isPanelOpen(UiBuilderContribution.HIERARCHY_PANEL));
@@ -165,9 +165,9 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         workbench.toolWindowManager().hidePanel(UiBuilderContribution.HIERARCHY_PANEL);
         workbench.toolWindowManager().hidePanel(InspectorExtension.TYPE);
         frameAndPump();
-        workbench.openFile(OTHER);
+        workbench.open(Resource.of(OTHER));
         for (int i = 0; i < 16; i++) frameAndPump();
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 16; i++) frameAndPump();
         assertFalse(workbench.isPanelOpen(UiBuilderContribution.HIERARCHY_PANEL));
         assertFalse(workbench.isPanelOpen(InspectorExtension.TYPE));

@@ -310,7 +310,7 @@ public class WorkbenchApplication extends UIElement
     @Override
     public boolean open(Resource resource) {
         if (resource == null) return false;
-        workbench.openResource(resource, null);
+        workbench.open(resource);
         context.runtime().host().activate(this);
         return true;
     }

@@ -201,7 +201,7 @@ final class RunBar extends UIElement {
             workbench.showPanel(RunPanels.RUN_TYPE);
             return;
         }
-        workbench.openFile(script.asPath());
+        workbench.open(Resource.of(script.asPath()));
         workbench.showPanel(ProblemsExtension.TYPE);
     }
 }

@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -301,7 +302,7 @@ public abstract class PagePreview implements DocumentEditor {
             int hash = address.indexOf('#');
             String part = hash < 0 ? "" : address.substring(hash + 1);
             if (path.equals(document.resource().asPath())) page().scrollTo(part);
-            else workbench.openFile(path, part.isEmpty() ? null : () -> showSection(path, part));
+            else workbench.open(Resource.of(path), EditorOpenOptions.DEFAULT.then(part.isEmpty() ? null : () -> showSection(path, part)));
         }
 
         @Override

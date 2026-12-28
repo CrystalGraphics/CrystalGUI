@@ -155,7 +155,7 @@ public final class ShaderGraphContribution implements WorkbenchExtension {
                     "Generated from the shader graph. Edit the graph, not this file.");
             if (graph == null || graph.resource() == null || !graph.resource().isProject()) return banner;
             return banner.withAction("Open Graph",
-                    () -> workbench.openFile(graph.resource().asPath()));
+                    () -> workbench.open(Resource.of(graph.resource().asPath())));
         });
 
         // THE INSPECTOR SECTIONS ARE NOT REGISTERED HERE. They were, and their lifetime was this

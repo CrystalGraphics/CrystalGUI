@@ -282,7 +282,7 @@ public final class SaveActions {
                 ? null : workbench.workspace.history().mergeBase(Resource.of(target));
         ConflictDialog.ask(workbench, target, othersEditing(target),
                 () -> overwrite(target, written),
-                () -> workbench.opener.openFile(target),
+                () -> workbench.open(Resource.of(target)),
                 // No base, no merge. A file that was never read has no common ancestor, and offering the
                 // option and then failing is worse than not offering it.
                 base == null ? null : () -> openMerge(target, written, base));

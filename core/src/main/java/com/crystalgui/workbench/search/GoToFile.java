@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.search;
 
+import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgui.core.search.SearchMatch;
 import com.crystalgui.core.search.SearchMatcher;
 import com.crystalgui.core.search.SearchQuery;
@@ -135,8 +136,8 @@ public final class GoToFile {
             // than stashed when the query ran: the two cannot then disagree.
             TextPoint at = QueryLocation.parse(pick.searchField().getText()).point();
             Resource resource = Resource.parse(id);
-            if (resource.isProject()) workbench.openFileAt(resource.asPath(), at);
-            else workbench.openResourceAt(resource, at, member);
+            if (resource.isProject()) workbench.open(Resource.of(resource.asPath()), EditorOpenOptions.DEFAULT.at(at).focusing());
+            else workbench.open(resource, EditorOpenOptions.DEFAULT.at(at).focusing().member(member));
             } finally {
                 CgTrace.spanEnd(accepted);
             }

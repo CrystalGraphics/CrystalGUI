@@ -1,5 +1,7 @@
 package com.crystalgui.workbench.extension;
 
+import com.crystalgui.workbench.EditorOpenOptions;
+import com.crystalgui.fs.Resource;
 import javax.annotation.Nullable;
 
 import com.crystalgui.widget.texteditor.TextEditor;
@@ -34,7 +36,7 @@ import com.crystalgui.workbench.toolwindow.ToolWindowKind;
  * <h3>What it does when you click a row</h3>
  *
  * <p>Opens the file and puts the caret on the problem, or opens it and shows the quick fixes. Both go
- * through {@code openFile}'s continuation rather than the statement after it: opening a file that is not
+ * through {@code open}'s continuation rather than the statement after it: opening a file that is not
  * already on screen is asynchronous, so positioning on the next line would act on the editor from
  * <em>before</em> the click - correct for a problem in the file you are already looking at, and wrong
  * for every other, which is what makes that failure read as intermittent.</p>
@@ -131,18 +133,18 @@ public final class ProblemsExtension implements WorkbenchExtension {
             lifetime.add(panel.onProblemChosen.connect(node -> {
                 if (node.diagnostic() == null || node.resource() == null || !node.resource().isProject()) return;
                 TextPoint at = node.diagnostic().start();
-                // AS THE CONTINUATION OF THE OPEN, not as the statement after it. openFile is asynchronous for
+                // AS THE CONTINUATION OF THE OPEN, not as the statement after it. open is asynchronous for
                 // a file that is not already on screen -- it returns before the read has come back -- so
                 // positioning on the next line acted on the editor from BEFORE the click. That is correct for
                 // a problem in the file you are already looking at and wrong for every other, which is why it
                 // read as intermittent rather than as broken.
-                workbench.openFile(node.resource().asPath(), () -> {
+                workbench.open(Resource.of(node.resource().asPath()), EditorOpenOptions.DEFAULT.then(() -> {
                     TextEditor editor = workbench.activeEditor();
                     if (editor == null) return;
                     editor.revealAt(at);
                     UIDocument window = workbench.document();
                     if (window != null) window.focus().requestFocus(editor);
-                });
+                }));
             }));
 
             // SHOW QUICK-FIXES IS NAVIGATE PLUS ONE STEP, and it is spelled out here for the same reason the
@@ -155,14 +157,14 @@ public final class ProblemsExtension implements WorkbenchExtension {
             lifetime.add(panel.onQuickFixesRequested.connect(node -> {
                 if (node.diagnostic() == null || node.resource() == null || !node.resource().isProject()) return;
                 TextPoint at = node.diagnostic().start();
-                workbench.openFile(node.resource().asPath(), () -> {
+                workbench.open(Resource.of(node.resource().asPath()), EditorOpenOptions.DEFAULT.then(() -> {
                     TextEditor editor = workbench.activeEditor();
                     if (editor == null) return;
                     editor.revealAt(at);
                     UIDocument window = workbench.document();
                     if (window != null) window.focus().requestFocus(editor);
                     editor.showCodeActionsAt(editor.getCaret());
-                });
+                }));
             }));
         }
 

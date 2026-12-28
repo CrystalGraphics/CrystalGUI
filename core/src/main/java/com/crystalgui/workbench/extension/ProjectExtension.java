@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.extension;
 
+import com.crystalgui.fs.Resource;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -113,7 +114,7 @@ public final class ProjectExtension implements WorkbenchExtension {
         }
 
         void bind() {
-            lifetime.add(tree.onFileChosen.connect(workbench::openFile));
+            lifetime.add(tree.onFileChosen.connect(path -> workbench.open(Resource.of(path))));
             // THE LISTING ANNOUNCES AND THE VIEW REDRAWS. The watcher used to call refresh() on this
             // widget directly, which is a model reaching for a view and is what kept the explorer inside
             // the engine. @see WorkspaceTreeSource#onDidInvalidate

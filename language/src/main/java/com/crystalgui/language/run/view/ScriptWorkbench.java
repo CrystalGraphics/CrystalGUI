@@ -1,5 +1,6 @@
 package com.crystalgui.language.run.view;
 
+import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.application.ApplicationKind;
@@ -338,7 +339,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
                 .enabledWhen(context -> target.chosen() != null)
                 .run(() -> {
                     Resource script = target.chosen();
-                    if (script != null) workbench.openFile(script.asPath());
+                    if (script != null) workbench.open(Resource.of(script.asPath()));
                 }));
         lifetime.add(() -> registry.unregister(SHOW_TARGET));
         registry.register(Command.of(CHOOSE_TARGET, "Choose a Script...")
@@ -508,7 +509,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
      * <p>The rail lists scripts that ran <em>this session</em>, which is not the same as scripts that are
      * still open. Compiling needs source, and the source that matters is the buffer rather than the file
      * on disk (Run executes what is on screen, unsaved edits included) — so a closed script has to be
-     * opened before it can be re-run, and {@code openFile} is asynchronous for a file that is not already
+     * opened before it can be re-run, and {@code open} is asynchronous for a file that is not already
      * there. Hence the continuation: running straight after the call would compile whatever was in front
      * a moment ago, which is the exact bug this method exists to close.</p>
      */
@@ -522,8 +523,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
             registry.run(ScriptCommands.RUN, new CommandContext(null, script));
             return;
         }
-        workbench.openFile(path,
-                () -> registry.run(ScriptCommands.RUN, new CommandContext(null, script)));
+        workbench.open(Resource.of(path), EditorOpenOptions.DEFAULT.then(() -> registry.run(ScriptCommands.RUN, new CommandContext(null, script))));
     }
 
     /**

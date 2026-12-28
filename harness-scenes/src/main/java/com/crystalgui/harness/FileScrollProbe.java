@@ -1,5 +1,6 @@
 package com.crystalgui.harness;
 
+import com.crystalgui.fs.Resource;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.trace.CgFrameRecord;
@@ -92,7 +93,7 @@ public final class FileScrollProbe {
             if (++file == files.size()) return true;
             turn = 0;
             CgPath path = files.get(file);
-            application.execute(() -> workbench.openFile(path));
+            application.execute(() -> workbench.open(Resource.of(path)));
             begin(System.nanoTime());
         }
         Turn at = TURNS.get(turn);

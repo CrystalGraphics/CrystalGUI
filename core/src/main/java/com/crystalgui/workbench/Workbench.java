@@ -279,7 +279,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /**
      * The ONE open lane's shell half — extracted at W5.
      *
-     * <p>{@code open}, {@code openFile}, {@code openResource} and their {@code At} variants, the
+     * <p>Opening a resource, the
      * extension bindings, the ref a path maps to, and which dock a placement lands in. Editor-service
      * work that had grown onto the shell because the shell is what owns the dock.</p>
      */
@@ -386,7 +386,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /**
      * Files opened most recently — what {@code File ▸ Open Recent} lists.
      *
-     * <p>Recorded at {@link #openFile}, which is the ONE place a file becomes a tab, so nothing else has
+     * <p>Recorded at {@link #open}, which is the ONE place a file becomes a tab, so nothing else has
      * to remember to call it. Recording at the call sites instead is how a recent list ends up missing
      * the paths opened by the palette, by a problem row, or by a session restore.</p>
      */
@@ -623,41 +623,15 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     }
 
     @Override
-    public void openFile(CgPath path) {
-        opener.openFile(path);
+    public void open(Resource resource) {
+        opener.open(resource, EditorOpenOptions.DEFAULT);
     }
 
     @Override
-    public void openFile(CgPath path, @Nullable Runnable onOpened) {
-        opener.openFile(path, onOpened);
+    public void open(Resource resource, EditorOpenOptions options) {
+        opener.open(resource, options);
     }
 
-    @Override
-    public void openResource(Resource resource) {
-        opener.openResource(resource);
-    }
-
-    @Override
-    public void openResource(Resource resource, @Nullable Runnable onOpened) {
-        opener.openResource(resource, onOpened);
-    }
-
-    /** Opens {@code path} and puts the caret at {@code at}. */
-    public void openFileAt(CgPath path, @Nullable TextPoint at) {
-        opener.openFileAt(path, at);
-    }
-
-    /** Opens {@code resource} and puts the caret at {@code at}. */
-    public void openResourceAt(Resource resource, @Nullable TextPoint at) {
-        opener.openResourceAt(resource, at);
-    }
-
-    /** ...and reveals {@code member} once the document is there, for a declaration with no position. */
-    public void openResourceAt(Resource resource, @Nullable TextPoint at, @Nullable String member) {
-        opener.openResourceAt(resource, at, member);
-    }
-
-    /** Who else is EDITING it, phrased for a human. @see SaveActions#phrase */
     @Override
     @Nullable
     public String othersEditing(@Nullable CgPath target) {
@@ -700,14 +674,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** As {@link #revealPanel}, leaving the keyboard where it is — a tool window shown beside what was just opened. */
     public boolean revealPanelQuietly(String typeId) {
         return toolWindowManager != null && toolWindowManager.showPanel(typeId, false);
-    }
-
-    /**
-     * Opens the file a restored session had in front. The same open as {@link #openFile}, except that it reveals none of
-     * the kind's tool windows: a restore brings those back as they were left. @see DocumentKind#revealsToolWindows
-     */
-    void openRestoredFile(CgPath path) {
-        opener.openFile(path, null, false);
     }
 
     /** Reveals the Problems panel. What a failing status readout points at. */
@@ -866,7 +832,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
          * that frame -- and DockGroup MEMOISES what it built, which is right for every other reason and
          * fatal here. Nothing rebuilt it, so the file was blank for ever.
          *
-         * `openResource` cannot reach this, because it adds the ref inside the read's own `then`. A
+         * `open` cannot reach this, because it adds the ref inside the read's own `then`. A
          * SESSION RESTORE can and does: the record names files nothing has read, the dock builds first,
          * and the factory is what starts the read. Every tab from the previous session came back empty.
          *

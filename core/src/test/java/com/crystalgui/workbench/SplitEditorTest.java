@@ -73,7 +73,7 @@ public class SplitEditorTest extends UiDocumentTestBase {
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
 
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         frames(12);
         DockPanelRef ref = workbench.refFor(FILE);
         // WHAT "Split Right" DOES: the same panel in a new group beside.

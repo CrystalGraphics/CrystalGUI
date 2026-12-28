@@ -170,7 +170,7 @@ public final class LanguageProbe {
     }
 
     /**
-     * Frames after the write at which Run is tried, until the file is open. {@code openFile} calls back once
+     * Frames after the write at which Run is tried, until the file is open. {@code open} calls back once
      * the tab exists and before its editor is built, so even the first try waits; and with four clients
      * sharing a machine the write and the open can take longer still.
      */
@@ -224,7 +224,7 @@ public final class LanguageProbe {
         Resource file = Resource.of(path);
         byte[] source = SCRIPT_SOURCE.getBytes(StandardCharsets.UTF_8);
         FileOperations files = workbench.workspace().files();
-        Runnable open = () -> workbench.openFile(path);
+        Runnable open = () -> workbench.open(Resource.of(path));
         // OVERWRITE what an earlier run left, or CREATE it: asked first, because a create that finds the
         // file posts a "File operation failed" balloon into the very capture being taken.
         Consumer<Object> failed = why ->

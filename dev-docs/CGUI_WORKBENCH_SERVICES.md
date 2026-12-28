@@ -418,7 +418,7 @@ deactivation. Tests: `NotifyTest` (headless), `StatusBarViewTest`.
 ```java
 Notifications.show(Notification.error("Open failed")
         .withDetail(path.name() + " — " + failure.code())
-        .withAction("Retry", () -> openFile(path)));
+        .withAction("Retry", () -> workbench.open(Resource.of(path))));
 service.clear();             // "Clear all"
 service.markAllRead();        // the bell, keeping the history
 ```
@@ -1113,7 +1113,7 @@ if (fields != null && fields.owns(node)) {
 ```java
 DockBanners.register(panel -> SOURCE_TYPE.equals(panel.typeId())
         ? Notification.info("Generated from the shader graph. Edit the graph, not this file.")
-                .withAction("Open Graph", () -> workbench.openFile(origin))
+                .withAction("Open Graph", () -> workbench.open(Resource.of(origin)))
         : null);
 ```
 

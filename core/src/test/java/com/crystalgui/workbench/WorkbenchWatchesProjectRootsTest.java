@@ -165,7 +165,7 @@ public class WorkbenchWatchesProjectRootsTest extends UiDocumentTestBase {
     public void aDeletedFileLeavesTheDockWhileItsDocumentIsStillHeld() {
         for (int i = 0; i < 8; i++) frameAndPump();
         Resource main = Resource.of(CgPath.of(PROJECT, "Main.java"));
-        workbench.openFile(main.asPath());
+        workbench.open(Resource.of(main.asPath()));
         for (int i = 0; i < 8; i++) frameAndPump();
         DocumentReference held = workbench.documents.reference(main);
         assertNotNull("a second holder, as the Problems panel is", held);

@@ -162,7 +162,7 @@ public class ClosingKeepsViewStateTest extends UiDocumentTestBase {
 
     @Test
     public void reopeningAFileRestoresWhatItsEditorWasShowing() {
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         pump();
 
         ProbeEditor first = editor();
@@ -174,7 +174,7 @@ public class ClosingKeepsViewStateTest extends UiDocumentTestBase {
         workbench.dock().closePanel(panel);
         pump();
 
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         pump();
 
         ProbeEditor reopened = editor();
@@ -198,7 +198,7 @@ public class ClosingKeepsViewStateTest extends UiDocumentTestBase {
      */
     @Test
     public void aRestoredSessionPutsTheEditorBack() {
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         pump();
         ProbeEditor first = editor();
         assertNotNull("the probe editor opened", first);
@@ -215,7 +215,7 @@ public class ClosingKeepsViewStateTest extends UiDocumentTestBase {
         pump();
 
         assertTrue("the record was refused", session.fromJson(record));
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         pump();
 
         ProbeEditor restored = editor();

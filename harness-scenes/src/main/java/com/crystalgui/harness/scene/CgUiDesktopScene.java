@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.workbench.EditorOpenOptions;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.desktop.app.AppWindow;
@@ -1070,7 +1072,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             @Override
             public void openLargeFile(Runnable onOpened) {
                 if (editor == null) return;
-                onEditor(() -> editor.workbench().openFile(CgPath.of(HarnessServer.PROJECT_ID, BASELINE_FILE), onOpened));
+                onEditor(() -> editor.workbench().open(Resource.of(CgPath.of(HarnessServer.PROJECT_ID, BASELINE_FILE)), EditorOpenOptions.DEFAULT.then(onOpened)));
             }
 
             @Override
@@ -1269,7 +1271,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
             @Override
             public void open() {
-                if (editor != null) onEditor(() -> editor.workbench().openFile(GRAPH_COST_FILE));
+                if (editor != null) onEditor(() -> editor.workbench().open(Resource.of(GRAPH_COST_FILE)));
             }
 
             /**
