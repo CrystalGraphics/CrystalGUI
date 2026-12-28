@@ -162,10 +162,10 @@ final class PopupPortal extends UIElement {
         placeNow();
     };
 
-    /** Puts the portal over the popups: at their place relative to the active window. */
+    /** Puts the portal over the popups: at their place relative to the active window's page. */
     private void placeNow() {
         float[] occupied = layer.occupied();
-        ClientPortal window = appDocument.active();
+        ClientPortal window = appDocument.activePage();
         Box windowBox = window == null ? null : window.box();
         UIDocument shell = document();
         // Only the shell the window is in can say where it is

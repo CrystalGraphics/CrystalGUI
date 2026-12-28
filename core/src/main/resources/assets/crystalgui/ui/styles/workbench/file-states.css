@@ -3,7 +3,7 @@
  *   .project-tree-row, tab       one .decoration-*, the class of the file's FileDecoration
  *
  * A mod's FileDecorationProvider can use these, or a .decoration-* of its own.
- * A theme sets --decoration-* and --run-live-fg.
+ * A theme sets --decoration-*.
  */
 
 .decoration-modified   { color: var(--decoration-modified); }
@@ -22,9 +22,6 @@
 
 .decoration-dirty      { color: var(--decoration-dirty); }
 .decoration-readonly   { color: var(--decoration-readonly); }
-
-/* The colour of the dot on the activity bar */
-.decoration-running    { color: var(--run-live-fg); }
 
 /* ── Lines ───────────────────────────────────────────────────────────── */
 

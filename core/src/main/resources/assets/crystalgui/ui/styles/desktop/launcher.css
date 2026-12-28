@@ -7,17 +7,22 @@
  *         .launcher-heading
  *         .launcher-board             the pinned tiles
  *         .launcher-hint              what it says with none
- *       .launcher-heading
+ *       .launcher-all-head
+ *         .launcher-heading
+ *         .launcher-view              the dropdown that picks one of the next two
  *       .launcher-folders             every app, in folders
- *         .launcher-folder
+ *         .launcher-folder          :state(joining) while an app is held over it
  *           .launcher-folder-box      up to four .launcher-app
  *           .launcher-folder-name
+ *       .launcher-letters             every app from A to Z
+ *         .launcher-letter            over a .launcher-board of tiles, or a column of rows
  *       .launcher-apps                what a search finds
  *       .launcher-empty               what it says when that's nothing
  *     .launcher-group                 an open group, over its tile. :state(leaving) while its app is dragged out
  *       .launcher-group-title         or .launcher-group-folder-title, for a folder of All apps
  *       .launcher-group-page
  *         .launcher-board
+ *         .launcher-group-empty     what it says with none
  *     .launcher-ghost                 what is being dragged
  *
  *   .launcher-tile, .launcher-row     an app or a group: a big icon over its name, or a small one beside it
@@ -89,8 +94,10 @@ launcher {
     padding: 0 12px 24px;
     transition: opacity var(--motion-fade-fast);
 
+    /* A press beside the open folder closes it, and is not for what it lands on */
     launcher:state(group-open) & {
         opacity: 0.3;
+        pointer-events: none;
     }
 }
 
@@ -103,6 +110,70 @@ launcher {
 
     launcher:state(searching) & {
         display: none;
+    }
+}
+
+/* The view is chosen beside the heading of what it changes, as Windows has it */
+.launcher-all-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block: 20px 8px;
+
+    > .launcher-heading {
+        margin-block: 0;
+    }
+
+    launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-view {
+    --dropdown-option-size: var(--font-size-small);
+    --dropdown-tick: flex;
+    height: 28px;
+    gap: 4px;
+    padding: 0 6px 0 10px;
+    border: none;
+    border-radius: var(--launcher-tile-radius);
+    background: none;
+    color: var(--launcher-fg);
+    font-size: var(--font-size-small);
+
+    &::part(label)::before {
+        content: "View: ";
+    }
+
+    /* While its list is open too, since the focus is on a row of it */
+    &:hover,
+    &:focus-within {
+        background: var(--launcher-tile-hover-bg);
+    }
+
+    &:active {
+        background: var(--launcher-tile-pressed-bg);
+    }
+
+    /* It has no border to colour */
+    &:focus-visible {
+        outline: var(--border-width) solid var(--accent);
+    }
+
+    /* As the launcher's menus */
+    &::part(menu) {
+        padding: 4px;
+        border-radius: var(--menu-radius);
+    }
+
+    &::part(option) {
+        min-height: 32px;
+        padding: 2px 20px 2px 6px;
+        border-radius: var(--radius-small);
+    }
+
+    &::part(option):focus {
+        background: var(--menu-item-focus-bg);
     }
 }
 
@@ -159,11 +230,47 @@ launcher {
     padding-block: 10px;
     border-radius: var(--launcher-radius);
     background: var(--launcher-folder-bg);
+    transition: background-color var(--motion-fade-fast), scale var(--motion-move-fast);
+
+    /* The whole of it opens, but for the icons */
+    .launcher-folder:hover:not(:has(.launcher-app:hover)) & {
+        background: var(--launcher-folder-hover-bg);
+    }
+
+    /* An app is held over it */
+    .launcher-folder:state(joining) & {
+        background: var(--launcher-group-joining-bg);
+        scale: 1.04;
+    }
+
+    launcher:state(dragging) .launcher-folder:not(:state(joining)) & {
+        background: var(--launcher-folder-bg);
+    }
 }
 
 .launcher-folder-name {
     max-width: 100%;
     font-size: var(--font-size-small);
+}
+
+/* Every app from A to Z */
+.launcher-letters {
+    padding-bottom: 8px;
+
+    launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-letter {
+    padding: 12px 12px 4px;
+    color: var(--launcher-hint-fg);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+
+    &:first-child {
+        padding-top: 0;
+    }
 }
 
 /* What a search finds */
@@ -381,7 +488,23 @@ launcher {
         box-sizing: border-box;
         padding: 4px;
         border-radius: var(--window-icon-radius);
-        font-size: 12px;
+    }
+
+    /* A tray as big as an app beside it, with more room round its icons than between them, filled from the top left */
+    .launcher-tile & {
+        inset: 6px;
+        grid-template: 18px 18px / 18px 18px;
+        gap: 4px;
+    }
+
+    .launcher-tile & > .window-icon {
+        width: 18px;
+        height: 18px;
+        padding: 3px;
+
+        &::part(monogram) {
+            font-size: 12px;
+        }
     }
 
     .launcher-tile:state(group) & {
@@ -439,6 +562,13 @@ launcher {
 .launcher-group-page {
     min-height: 0;
     flex-shrink: 1;
+}
+
+.launcher-group-empty {
+    padding: 20px 8px 24px;
+    color: var(--launcher-hint-fg);
+    font-size: var(--font-size-label);
+    text-align: center;
 }
 
 .launcher-group-folder-title {

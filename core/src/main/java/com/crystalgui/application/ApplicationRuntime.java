@@ -1,7 +1,7 @@
 package com.crystalgui.application;
 
 import com.crystalgui.core.command.Commands;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import java.util.function.LongSupplier;
 import java.nio.file.Path;
 import java.util.Map;
@@ -15,7 +15,7 @@ import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.storage.config.CgLocalConfigStorage;
 import com.crystalgui.core.notify.NotificationService;
-import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -146,9 +146,9 @@ public final class ApplicationRuntime {
         this.clock = nanos;
     }
 
-    /** How long a screen may stay hidden before it opens at its start, from the player's preference; 0 for never. */
+    /** How long a screen may stay hidden before it opens at its start, from the player's setting; 0 for never. */
     public long idleResetNanos() {
-        int minutes = Preferences.current().idleResetMinutes();
+        int minutes = UserSettings.current().idleResetMinutes();
         return minutes <= 0 ? 0L : minutes * 60_000_000_000L;
     }
 
@@ -169,7 +169,7 @@ public final class ApplicationRuntime {
      */
     public ApplicationRuntime useStorage(Path installation) {
         CgConfigStorage storage = new CgLocalConfigStorage(CrystalGuiStorage.configIn(installation));
-        PreferencesStore.attach(storage);
+        UserSettingsStore.attach(storage);
         // A PATH, NOT A STORAGE: CgLocalConfigStorage creates its directory eagerly, and a cache/ that exists before
         // anything derived does is a directory nobody can explain.
         this.cacheRoot = CrystalGuiStorage.LAYOUT.cacheIn(installation);

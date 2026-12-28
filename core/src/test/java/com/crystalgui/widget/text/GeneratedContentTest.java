@@ -3,9 +3,12 @@ package com.crystalgui.widget.text;
 import static org.junit.Assert.assertEquals;
 
 import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.Test;
 
+import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -37,6 +40,31 @@ public class GeneratedContentTest extends UiDocumentTestBase {
         frame();
         assertEquals("40", drawn(text));
         assertEquals(bare, width(text), 0.5f);
+    }
+
+    /** One with no colour of its own takes the text's as it is drawn: kept from when it was shaped, a new theme's missed it. */
+    @Test
+    public void itsColourIsTheTextsUnlessItHasOne() {
+        document.styles().addStylesheet(StyleSheet.parse("text::before { content: \"View: \"; } .own::before { color: #ffd700; }"));
+        UIText text = new UIText("Grid");
+        document.append(text);
+        frame();
+        assertEquals(0, firstSpan(text).argbColor());
+        text.addClass("own");
+        frame();
+        assertEquals(0xFFFFD700, firstSpan(text).argbColor());
+    }
+
+    private static CgStyleSpan firstSpan(UIText text) {
+        try {
+            Method styles = UIText.class.getDeclaredMethod("resolveHighlightStyles");
+            styles.setAccessible(true);
+            Method spans = UIText.class.getDeclaredMethod("toCgSpans", Map.class, int.class);
+            spans.setAccessible(true);
+            return (CgStyleSpan) ((List<?>) spans.invoke(text, styles.invoke(text), drawn(text).length())).get(0);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     /** A point on generated content is on no character; one on the text counts from the text's own start. */

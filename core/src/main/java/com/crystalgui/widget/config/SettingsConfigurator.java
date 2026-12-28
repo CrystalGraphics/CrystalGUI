@@ -72,7 +72,7 @@ public final class SettingsConfigurator {
      *
      * <p>Reads the resolved value, in the shape its control expects — an integer setting as a
      * {@code Double}, since a number field is typed on one. Writes a {@link SetSettingEdit} at
-     * {@code layer}, recorded in {@code undo} only when that layer is undoable: a preference change is not
+     * {@code layer}, recorded in {@code undo} only when that layer is undoable: a setting change is not
      * an edit to anything the user is working on, and Ctrl+Z changing your font size instead of undoing
      * your work is the failure {@link SettingsLayer#isUndoable} exists to prevent.</p>
      */

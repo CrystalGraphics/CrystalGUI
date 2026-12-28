@@ -107,10 +107,9 @@ public final class CommandPalette {
         pick.setTitle(TITLE);
         pick.setSource(QuickPickSource.of(items));
         pick.onAccepted.connect(id -> registry.run(id, CommandContext.of(source)));
-        pick.onClosed.connect(() -> {
-            pick.resultList().dispose();
-            pick.removeSelf();
-        });
+        pick.onClosed.connect(() -> pick.resultList().dispose());
+        // Not at once: the sheet's way out needs it in the tree
+        pick.removeWhenHidden();
         return pick.open(window);
     }
 
@@ -152,8 +151,9 @@ public final class CommandPalette {
         for (Command command : registry.all()) {
             KeyChord chord = accelerators.get(command.getId());
             boolean enabled = command.isEnabled(here);
-            QuickPickItem item = new QuickPickItem(command.getId(), command.getLabel(),
-                    categoryOf(command.getId()), chord == null ? null : chord.toString(), enabled);
+            QuickPickItem item = new QuickPickItem(command.getId(), command.labelFor(here),
+                    categoryOf(command.getId()), chord == null ? null : chord.toString(), enabled)
+                    .withIconName(command.iconFor(here));
             // ENABLED HERE AND NOT THERE -- the narrowest true statement, and it is only ever read among
             // rows that are enabled, since availability outranks it. Short-circuited, so a command that
             // is unavailable anyway costs one predicate rather than two.

@@ -15,6 +15,7 @@ import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -26,7 +27,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
 
 /**
  * An application shown as a game screen, or pinned over the game on the HUD: the {@link Presentation#SCREEN} and
@@ -69,7 +70,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     private ClientRoot client;
     /** Where its content shows in the shell: what its menu's panel is, as a container application. */
     @Nullable
-    private UIElement portal;
+    private ClientPortal portal;
     @Nullable
     private ClientRoot actionsClient;
 
@@ -226,7 +227,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             Tooltip.attach(mark, "From the server: " + kind.fromServer()).addClass(Tooltip.WAIT_CLASS);
             bar.append(mark);
         }
-        if (actionsClient != null) bar.append(document.portalTo(actionsClient));
+        if (actionsClient != null) bar.append(document.portalTo(actionsClient).beside(portal));
         else if (actions != null) bar.append(actions);
         Button toWindow = new Button("");
         toWindow.addClass(WindowChrome.CAPTION_ACTION_CLASS);
@@ -323,17 +324,24 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         CgUiScreen.execute(() -> {
             if (loading == (loadingCover != null)) return;
             if (loading) {
-                loadingCover = LoadingMark.cover(kind);
+                loadingCover = LoadingView.cover(kind, this::close);
                 layer.append(loadingCover);
             } else {
-                if (loadingCover.parent() != null) loadingCover.parent().remove(loadingCover);
+                loadingCover.leave();
                 loadingCover = null;
             }
         });
     }
 
+    @Override
+    public void loading(String doing, float progress) {
+        CgUiScreen.execute(() -> {
+            if (loadingCover != null) loadingCover.says(doing, progress);
+        });
+    }
+
     @Nullable
-    private UIElement loadingCover;
+    private LoadingView loadingCover;
 
     /** The fault view, in place of the content: the player closes it and the application with it. */
     @Override

@@ -86,7 +86,7 @@
 @import "workbench/prompt.css" layer(workbench);
 @import "workbench/merge.css" layer(workbench);
 @import "workbench/breadcrumbs.css" layer(workbench);
-@import "workbench/preferences.css" layer(workbench);
+@import "workbench/settings.css" layer(workbench);
 @import "workbench/status-bar.css" layer(workbench);
 @import "workbench/notifications.css" layer(workbench);
 @import "workbench/run.css" layer(workbench);

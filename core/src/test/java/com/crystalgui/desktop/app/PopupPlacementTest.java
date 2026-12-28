@@ -15,6 +15,7 @@ import org.junit.Test;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
@@ -131,6 +132,61 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         float onScreenY = shown.worldY() + centre[1] - occupied[1] * scale;
         assertEquals("across", window.worldX() + centre[0], onScreenX, 2f);
         assertEquals("down", window.worldY() + centre[1], onScreenY, 2f);
+    }
+
+    /** An application with something at the end of its title bar, as an editor's Run. */
+    private static final class Barred extends UIElement implements WindowChrome {
+
+        final UIElement actions = new UIElement().layout(l -> l.width(100f).height(20f).marginRight(60f));
+
+        @Override
+        public UIElement captionChrome() {
+            return null;
+        }
+
+        @Override
+        public UIElement captionActions() {
+            return actions;
+        }
+    }
+
+    /** What is placed by a title bar's boxes lands by them, and what is centred stays in the page, whichever was pressed. */
+    @Test
+    public void popupsArePlacedFromThePageWhicheverPartOfTheWindowWasPressed() {
+        openMenu();
+        Barred page = new Barred();
+        AppWindow window = AppWindows.open(Desktop.of(document), KIND, application, WindowSpec.titled("Barred"));
+        window.setContent(page);
+        for (int i = 0; i < 12; i++) {
+            own.frame(0.016f, 400, 300);
+            application.committed();
+            frame();
+        }
+        ClientPortal content = ClientPortal.of(window.frame());
+        ClientPortal bar = null;
+        for (UIElement each : window.frame().composedSubtree()) {
+            if (each instanceof ClientPortal found && found.caption()) bar = found;
+        }
+        float right = bar.box().worldX() - content.box().worldX(), down = bar.box().worldY() - content.box().worldY();
+        assertTrue("it is above the page, and along it", right > 20f && down < 0f);
+        assertEquals("its margin is the window's own", 60f, bar.box().margin().right, 0.5f);
+        assertEquals("and no part of it", 100f, bar.box().width(), 0.5f);
+        assertEquals("across", right, page.actions.box().worldX(), 1f);
+        assertEquals("down", down, page.actions.box().worldY(), 1f);
+
+        for (ClientPortal pressed : new ClientPortal[] {bar, content}) {
+            application.activate(pressed);
+            for (int i = 0; i < 6; i++) frame();
+            float[] occupied = layer.occupied();
+            assertEquals("the menu is by the page", content.box().worldX() + occupied[0] * application.scale(), portal.box().worldX(), 2f);
+            assertEquals(content.box().worldY() + occupied[1] * application.scale(), portal.box().worldY(), 2f);
+        }
+        backend.mouse.clear();
+        move(bar.box().worldX() + 6f, bar.box().worldY() + 8f);
+        frame();
+        CgSystemInput.Mouse.Event last = backend.mouse.get(backend.mouse.size() - 1);
+        assertEquals("the pointer is where its button is", page.actions.box().worldX() + 6f, last.x(), 2f);
+        assertEquals(page.actions.box().worldY() + 8f, last.y(), 2f);
     }
 
     @Test

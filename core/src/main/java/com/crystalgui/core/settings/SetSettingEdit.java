@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * Changes one setting at one layer, undoably.
  *
- * <p><b>Ours, not VS Code's</b> — its configuration service has no undo, because a preference change is
+ * <p><b>Ours, not VS Code's</b> — its configuration service has no undo, because a setting change is
  * not an edit to anything a user is working on. That is true of four of our five layers and false of the
  * fifth: {@link SettingsLayer#DOCUMENT} is document state by the project's own test — a reload must give
  * it back — so a write there goes on the stack exactly the way a node field's does.</p>
@@ -16,7 +16,7 @@ import java.util.Objects;
  * <h3>The same shape as {@code SetNodeFieldEdit}</h3>
  * <p>Data rather than closures, a "before" read out of the store rather than assumed, and a
  * {@link #mergeWith} that coalesces consecutive writes to the same key so dragging a slider in a
- * preferences panel is one undo step and not one per frame.</p>
+ * settings panel is one undo step and not one per frame.</p>
  *
  * <h3>Undo must restore ABSENT, not empty</h3>
  * <p>An absent key means "whatever the declaration's default is"; {@code ""} means "explicitly this".

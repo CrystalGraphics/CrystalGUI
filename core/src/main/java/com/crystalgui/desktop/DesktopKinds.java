@@ -7,7 +7,7 @@ import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.desktop.taskbar.WindowThumbnail;
 import com.crystalgui.desktop.taskbar.WindowPreview;
 import com.crystalgui.desktop.taskbar.WindowPreviewRow;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
 import com.crystalgui.desktop.switcher.WindowSwitcher;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.taskbar.Taskbar;
@@ -38,7 +38,7 @@ public final class DesktopKinds implements NodeKinds {
     public static final Name WINDOW_PREVIEW = Name.of("windowpreview");
     public static final Name WINDOW_THUMBNAIL = Name.of("windowthumbnail");
     public static final Name WINDOW_PREVIEW_ROW = Name.of("windowpreviewrow");
-    public static final Name LOADING_MARK = Name.of("loadingmark");
+    public static final Name LOADING_VIEW = Name.of("loadingview");
     public static final Name CLIENT_ROOT = Name.of("clientroot");
     public static final Name CLIENT_PORTAL = Name.of("clientportal");
 
@@ -73,7 +73,7 @@ public final class DesktopKinds implements NodeKinds {
         UIElementRegistry.register(WINDOW_PREVIEW, WindowPreview::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(WINDOW_THUMBNAIL, WindowThumbnail::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(WINDOW_PREVIEW_ROW, WindowPreviewRow::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(LOADING_MARK, () -> new LoadingMark(null, null), NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(LOADING_VIEW, LoadingView::new, NodeContract.INERT, KindInfo.hidden());
         // An application's own document and the window's view of it: built by AppWindows, never decoded
         UIElementRegistry.register(CLIENT_ROOT, ClientRoot::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.registerTag(CLIENT_PORTAL, NodeContract.INERT);

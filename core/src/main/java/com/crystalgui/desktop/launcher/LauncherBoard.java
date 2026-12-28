@@ -78,7 +78,8 @@ final class LauncherBoard extends UIElement {
             if (item instanceof LauncherPins.Group group) {
                 for (String id : group.apps()) if (applications.byId(id) != null) apps.add(applications.byId(id));
             } else if (applications.byId(item.key()) != null) apps.add(applications.byId(item.key()));
-            if (apps.isEmpty()) continue;
+            // Not installed. An empty group is the player's, waiting to be filled
+            if (apps.isEmpty() && !(item instanceof LauncherPins.Group group && group.apps().isEmpty())) continue;
             LauncherTile tile = before.remove(item.key());
             if (tile == null) {
                 tile = new LauncherTile(LauncherTile.TILE_CLASS);
@@ -99,7 +100,7 @@ final class LauncherBoard extends UIElement {
     }
 
     /** Pinned or grouped while the launcher is open: it grows into its place. */
-    private static void arrive(LauncherTile tile) {
+    static void arrive(UIElement tile) {
         tile.animate(Arrays.asList(Keyframe.at(0).set("scale", "0.6").set("opacity", "0"),
                 Keyframe.at(1).set("scale", "1").set("opacity", "1")), EffectTiming.of(tile, "--motion-move", "300ms ease-out"));
     }

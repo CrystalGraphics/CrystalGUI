@@ -1,7 +1,6 @@
 /* Where a link goes, in a page's corner while the pointer is on it.
  *
- *   .link-bubble              :state(shown), and :state(aside) at the right while the pointer is where it would be,
- *                             and :state(top) at the top
+ *   .link-bubble              :state(shown), and :state(aside) at the right while the pointer is where it would be
  *     .link-bubble-address
  *
  * What it's in has position: relative. A theme sets --tooltip-* and --radius-control.
@@ -19,6 +18,7 @@
     border-width: var(--border-width) var(--border-width) 0 0;
     border-top-right-radius: var(--radius-control);
     background: var(--tooltip-bg);
+    backdrop-filter: var(--tooltip-glass);
     opacity: 0;
     /* It goes a moment after the pointer does, so it doesn't flicker from one link to the next */
     transition: opacity 200ms linear 250ms;
@@ -37,19 +37,6 @@
         border-width: var(--border-width) 0 0 var(--border-width);
         border-top-left-radius: var(--radius-control);
         border-top-right-radius: 0;
-    }
-
-    &:state(top) {
-        z-index: 8;
-        top: 0;
-        bottom: auto;
-        border-width: 0 var(--border-width) var(--border-width) 0;
-        border-radius: 0 0 var(--radius-control) 0;
-
-        &:state(aside) {
-            border-width: 0 0 var(--border-width) var(--border-width);
-            border-radius: 0 0 0 var(--radius-control);
-        }
     }
 }
 

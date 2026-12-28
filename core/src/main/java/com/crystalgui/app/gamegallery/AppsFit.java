@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import javax.annotation.Nullable;
 
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.application.Application;
@@ -162,7 +162,7 @@ final class AppsFit implements GalleryChecks.Run {
     }
 
     private static void setZoom(ApplicationKind k, float zoom) {
-        Preferences.update(p -> p.withZoom(k.id(), zoom));
+        UserSettings.update(p -> p.withZoom(k.id(), zoom));
     }
 
     private GalleryChecks.Result judge() {

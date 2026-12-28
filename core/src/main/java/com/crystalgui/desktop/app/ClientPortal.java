@@ -4,8 +4,10 @@ import java.util.ArrayDeque;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
@@ -58,6 +60,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** And its height at 100 %, in device pixels; 0 for one that doesn't zoom. */
     private float sentBar;
     private boolean drawnToSize;
+    /** Its window is closing, and how it looked is kept. */
+    private boolean lookTaken;
 
     ClientPortal(AppDocument appDocument, ClientRoot client) {
         this(appDocument, client, false);
@@ -73,8 +77,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         this.caption = caption;
         if (caption) {
             layout(l -> l.width(0f).height(0f));
-            client.captionOf((width, height, zoom) -> {
-                Room room = new Room(width, height, zoom);
+            client.captionOf((width, height, gap, zoom) -> {
+                Room room = new Room(width, height, gap, zoom);
                 measured = room;
                 UIDocument shell = document();
                 if (shell != null) shell.execute(() -> hear(room));
@@ -97,6 +101,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         });
         if (!caption) onConnected(this::showGlass);
+        onConnected(() -> document().scheduler().every(this, seconds -> placeClient()));
         onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
         onMouseDown.connect(event -> {
@@ -124,8 +129,50 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         onKeyUp.connect(event -> key(event, false));
     }
 
-    /** The room a caption's content needs, at {@code zoom}. */
-    private record Room(float width, float height, float zoom) {
+    /** The page this is beside, for one that shows part of a title bar. */
+    @Nullable
+    private ClientPortal page;
+    /** Where its client was put from that page's corner, in device pixels. */
+    private float clientX, clientY;
+    private final Vector2f place = new Vector2f();
+
+    /**
+     * Says which page this is in the bar of, where no window's caption says so.
+     *
+     * <pre>{@code
+     * bar.append(document.portalTo(actions).beside(page));
+     * }</pre>
+     */
+    public ClientPortal beside(ClientPortal page) {
+        this.page = page;
+        return this;
+    }
+
+    // Every client has the document's corner, but a bar isn't at its page's: put where it is seen, what the application
+    // places by its boxes is in the page's pixels too
+    private void placeClient() {
+        if (page != null && page.document() != document()) page = null;
+        if (page == null) page = windowContent();
+        if (page == null || page == this) return;
+        Box mine = box(), its = page.box();
+        if (mine == null || its == null) return;
+        Transform2D.apply(its.worldToLocal(), mine.worldX(), mine.worldY(), place);
+        // Whole pixels, as its picture is drawn at
+        float x = Math.round(place.x * its.zoom()), y = Math.round(place.y * its.zoom());
+        if (x == clientX && y == clientY) return;
+        clientX = x;
+        clientY = y;
+        appDocument.execute(() -> client.setClientPlace(x, y));
+    }
+
+    /** A point of the shell's document, in the device pixels of the application's, where the client is. */
+    Vector2f toApplication(float x, float y) {
+        float scale = AppDocument.zoomOf(this);
+        return toLocal(x, y).mul(scale).add(clientX, clientY);
+    }
+
+    /** The room a caption's content needs, at {@code zoom}. Its margin is this one's, so the window is dragged by it. */
+    private record Room(float width, float height, float gap, float zoom) {
     }
 
     /** What the client said last, for a caption that wasn't on the desktop to hear it. */
@@ -142,7 +189,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
 
     private void takeRoom(@Nullable Room room) {
         if (room == null) return;
-        layout(l -> l.width(room.width).height(room.height));
+        layout(l -> l.width(room.width).height(room.height).marginRight(room.gap));
         WindowFrame frame = frame();
         if (frame != null) frame.setCaptionZoom(room.zoom);
     }
@@ -211,7 +258,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     public float[] textInputArea() {
         float[] area = appDocument.caret();
         if (area == null) return null;
-        ClientPortal window = appDocument.active();
+        ClientPortal window = appDocument.activePage();
         Box origin = window != null && window.box() != null ? window.box() : box();
         if (origin == null) return null;
         return new float[] {origin.worldX() + area[0], origin.worldY() + area[1], area[2], area[3]};
@@ -243,6 +290,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return null;
     }
 
+    /** What it draws: the client's picture as it last painted, or null before the first. */
+    @Nullable
+    public Surface picture() {
+        return client.picture();
+    }
+
     /** Whether this shows a window's caption rather than its content. */
     boolean caption() {
         return caption;
@@ -254,6 +307,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
      */
     @Nullable
     ClientPortal windowContent() {
+        if (page != null) return page;
         if (!caption) return this;
         WindowFrame frame = frame();
         return frame == null ? null : contentIn(frame.content());
@@ -346,8 +400,21 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
                 shownWidth = box.width();
                 shownHeight = box.height();
             }
-            picture.drawPicture(ctx, 0f, ahead ? box.height() - shownHeight : 0f, shownWidth, shownHeight);
+            float left = 0f, top = ahead ? box.height() - shownHeight : 0f;
+            // On whole pixels, or all of the page is a little blurred: a title bar zoomed by 1.1 ends partway down one.
+            // Not in a window that opens or closes, whose scale would make it step
+            CgCanvas canvas = ctx.canvas();
+            if (canvas.rectilinear() && Math.abs(canvas.deviceScale() - s) < 0.001f) {
+                left = canvas.snapX(left);
+                top = canvas.snapY(top);
+            }
+            picture.drawPicture(ctx, left, top, shownWidth, shownHeight);
             paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
+            if (!caption && !lookTaken && frame != null && frame.isClosing() && frame.isApplicationMain()
+                    && frame.desktop() != null) {
+                lookTaken = true;
+                frame.desktop().keepLook(ctx, frame, picture, box.width(), box.height());
+            }
         }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, box.width(), box.height());
@@ -420,10 +487,9 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             ClientPortal under = appDocument.portalAt(shell, at.x(), at.y());
             if (under != null) target = under;
         }
-        Vector2f local = target.toLocal(at.x(), at.y());
-        float scale = AppDocument.zoomOf(target);
+        Vector2f there = target.toApplication(at.x(), at.y());
         appDocument.aim(target.client);
-        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(local.x * scale), Math.round(local.y * scale), 0, 0,
+        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0,
                 button, pressed, wheel, System.currentTimeMillis()));
     }
 

@@ -2,7 +2,7 @@ package com.crystalgui.core.notify;
 
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.Broadcast;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -34,7 +34,7 @@ import javax.annotation.Nullable;
  * <p>A notification is an <b>event</b> that may deserve an action and belongs in a history; a status item is
  * ambient and replaces itself ({@link StatusBar}). The group decides how loudly this is said
  * ({@link NotificationGroups}); a kind the user silenced ("never show again") is a desktop-wide
- * {@link Preferences} value, persisted with them.</p>
+ * {@link UserSettings} value, persisted with them.</p>
  *
  * <p>Every notification has a <b>source application</b> ({@link Notification#getSourceId}): the toast activates it on
  * a click, an application's sticky ones close with it ({@link #closeFrom}), and a list may filter by it.</p>
@@ -228,20 +228,20 @@ public final class NotificationService {
     /** Silences every notification carrying this id ({@link Notification#getNeverShowAgainId}). */
     public void suppress(String neverShowAgainId) {
         if (neverShowAgainId == null || neverShowAgainId.isEmpty()) return;
-        Preferences.update(p -> p.with(SILENCED_PREFIX + neverShowAgainId, "true"));
+        UserSettings.update(p -> p.with(SILENCED_PREFIX + neverShowAgainId, "true"));
     }
 
     public void unsuppress(String neverShowAgainId) {
-        Preferences.update(p -> p.with(SILENCED_PREFIX + neverShowAgainId, null));
+        UserSettings.update(p -> p.with(SILENCED_PREFIX + neverShowAgainId, null));
     }
 
     public boolean isSuppressed(String neverShowAgainId) {
-        return Preferences.current().raw(SILENCED_PREFIX + neverShowAgainId) != null;
+        return UserSettings.current().raw(SILENCED_PREFIX + neverShowAgainId) != null;
     }
 
     public List<String> suppressed() {
         List<String> out = new ArrayList<>();
-        for (String key : Preferences.current().asMap().keySet()) {
+        for (String key : UserSettings.current().asMap().keySet()) {
             if (key.startsWith(SILENCED_PREFIX)) out.add(key.substring(SILENCED_PREFIX.length()));
         }
         return out;

@@ -133,6 +133,7 @@ public final class FileDecorations {
         String tooltip = null;
         boolean strikethrough = false;
         boolean bubble = false;
+        boolean running = false;
         int weight = Integer.MIN_VALUE;
         for (FileDecoration decoration : found) {
             if (styleClass == null) styleClass = decoration.styleClass();
@@ -140,10 +141,11 @@ public final class FileDecorations {
             if (tooltip == null) tooltip = decoration.tooltip();
             strikethrough |= decoration.strikethrough();
             bubble |= decoration.bubble();
+            running |= decoration.running();
             weight = Math.max(weight, decoration.weight());
         }
         FileDecoration merged =
-                new FileDecoration(weight, styleClass, letter, tooltip, strikethrough, bubble);
+                new FileDecoration(weight, styleClass, letter, tooltip, strikethrough, bubble, running);
         return merged.isEmpty() ? null : merged;
     }
 }

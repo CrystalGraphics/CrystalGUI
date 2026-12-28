@@ -200,7 +200,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
      * <b>Filtering reveals, because in Filter mode the tree IS the result set.</b>
      *
      * <p>Everything left is there because it matched or because it contains something that did, so a match
-     * inside a collapsed branch is not hidden — it is missing. Preferences showed exactly that for
+     * inside a collapsed branch is not hidden — it is missing. Settings showed exactly that for
      * {@code gene}: it kept {@code Editor}, because {@code Editor ▸ General} matched, and drew one
      * collapsed row and "no matches here". The count agreed, because a count can only see visible rows.</p>
      */
@@ -289,7 +289,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
      * <p>Filtering <em>removes</em> what does not belong; saying it again in grey about what is left is a
      * second, weaker statement that mostly reads as "disabled". It is not even reliably true:
      * {@link FilteredTreeSource} keeps a matching node's whole subtree unfiltered, so a filtered
-     * Preferences tree greyed out {@code Code Style} purely for sitting under a category that matched.
+     * Settings tree greyed out {@code Code Style} purely for sitting under a category that matched.
      * That reads as the font colour changing at random rather than as an answer.</p>
      */
     @Test
@@ -326,7 +326,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
      *
      * <p>Highlight mode paints a three-state answer over a complete tree: match white, ordinary grey,
      * irrelevant dimmed. Filter mode has already said it by narrowing, so colouring what survived is
-     * redundant — and it did not read as redundancy. The Preferences sidebar was {@code #CCCCCC} with no
+     * redundant — and it did not read as redundancy. The Settings sidebar was {@code #CCCCCC} with no
      * query and white with one, so typing appeared to restyle the whole panel; the navigator's matcher
      * answers "does anything at or under this path match", which makes nearly every surviving row a
      * match.</p>

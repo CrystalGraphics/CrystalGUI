@@ -344,6 +344,8 @@ public final class EditorLanguageFeatures {
 
         long asking = CgTrace.stamp(UiTrace.FLOW);
         boolean asked = resolveAt(LANE_DOC, offset, symbol -> {
+            // A STRING, A NUMBER OR A CALL'S RESULT has a type for completion to read, and nothing to say here
+            if (symbol.name().isEmpty()) return;
             UIDocument live = editor.document();
             if (live == null || !wanted.getAsBoolean()) return;
             ensureDocPopup();
@@ -450,8 +452,9 @@ public final class EditorLanguageFeatures {
             // ONCE, at construction, because it is the popup's own lifetime and not a per-show fact --
             // unlike the code language beside it, which follows the editor and is refreshed every time.
             docPopup.onLinkActivated.connect(this::followDocumentationLink);
-            LinkBubble goes = new LinkBubble().atTop();
-            editor.textViewport().append(goes);   // which stays put as the text scrolls
+            LinkBubble goes = new LinkBubble().overPopups();
+            goes.setScrollExempt(true);
+            editor.append(goes);
             docPopup.onLinkHovered.connect(target -> goes.show(target == null ? null : nameOf(target)));
             docPopup.onClosed.connect(() -> goes.show(null));
         }

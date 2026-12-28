@@ -1,6 +1,6 @@
 package com.crystalgui.screen;
 
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.After;
@@ -17,8 +17,8 @@ public class UiScaleTest extends UiDocumentTestBase {
     private static final String APP = "crystalgui:editor";
 
     @After
-    public void clearPreferences() {
-        Preferences.update(p -> p.withAll(Map.of()));
+    public void clearSettings() {
+        UserSettings.update(p -> p.withAll(Map.of()));
     }
 
     @Test
@@ -43,19 +43,19 @@ public class UiScaleTest extends UiDocumentTestBase {
         assertEquals(APP, UiScale.appOf(document));
 
         UiScale.zoomIn(APP);
-        assertEquals("the zoom is stored", 1.1f, Preferences.current().zoom(APP), 1e-6f);
+        assertEquals("the zoom is stored", 1.1f, UserSettings.current().zoom(APP), 1e-6f);
         assertEquals("and multiplied in", 1.1f, UiScale.of(APP), 1e-6f);
         frame();
         assertEquals("and heard by the document", 1.1f, document.styles().layoutZoom(), 1e-6f);
 
-        Preferences.update(p -> p.withDesktopScale(2f));
+        UserSettings.update(p -> p.withDesktopScale(2f));
         frame();
         assertEquals("the two multiply", 2.2f, document.styles().layoutZoom(), 1e-5f);
 
         UiScale.resetZoom(APP);
         frame();
         assertEquals(2f, document.styles().layoutZoom(), 0f);
-        assertNull("a reset zoom is no entry at all", Preferences.current().asMap().get("appearance.zoom." + APP));
+        assertNull("a reset zoom is no entry at all", UserSettings.current().asMap().get("appearance.zoom." + APP));
         follow.disconnect();
     }
 }

@@ -306,7 +306,7 @@ public final class RunPanel extends UIElement {
      * than hide.</p>
      */
     private final EmptyState emptyNote = EmptyState.of(this, "To run a script, do one of the following:",
-            "", "— Find “Run Script” in the command palette");
+            "", "— Find “Run” in the command palette, or in the Run menu");
 
     /** What the empty state says can run — {@code java}, {@code java, javascript}. @see RunPanels */
     private String runnableLanguages = "";
@@ -459,7 +459,7 @@ public final class RunPanel extends UIElement {
         stopTip = Tooltip.attach(stop, "Stop");
         Tooltip.attach(wrap, "Soft-Wrap");
         Tooltip.attach(toEnd, "Scroll to End");
-        Tooltip.attach(clear, "Clear All");
+        Tooltip.attach(clear, "Clear Output");
     }
 
     /**
@@ -723,7 +723,7 @@ public final class RunPanel extends UIElement {
 
         // THE BUFFER SIZE, PULLED. Settings resolve outward through the tree, so this cannot be applied
         // at install time -- the panel is not attached yet and would resolve nothing but the default.
-        // Reading it per frame also means a change in the Preferences window lands without this panel
+        // Reading it per frame also means a change in the Settings window lands without this panel
         // subscribing to a Settings instance it would have to be handed. Guarded, because setBudgetKb on
         // an unchanged value is still a write. @see ConsoleSettings
         RunConsole target = console;

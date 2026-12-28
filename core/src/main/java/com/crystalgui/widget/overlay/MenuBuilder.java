@@ -109,7 +109,7 @@ public final class MenuBuilder {
             return () -> menu.addSubmenu(nested.title(), built);
         }
         MenuEntry.Item item = (MenuEntry.Item) entry;
-        return () -> row(menu, registry, source, item.command().getId(), null, item.enabled(),
+        return () -> row(menu, registry, source, item.command().getId(), item.title(), item.enabled(),
                 item.checkable(), item.checked(), item.command());
     }
 
@@ -201,18 +201,15 @@ public final class MenuBuilder {
         // A command that is not registered still gets a row, disabled. Silently dropping it would make a
         // menu that is missing an item look exactly like a menu that never listed one -- and the reason it
         // is absent is always the same bug, an install that never happened. GraphCommands twice.
-        String label = labelOverride != null ? labelOverride
-                : resolved != null ? resolved.getLabel() : commandId;
-
         // A TOGGLE THAT NAMES ITS ACTION IS AN ORDINARY ROW: the mark and the tick are one column, and
         // declaring a second presentation is what chooses the mark. @see Command#whenToggled
         boolean marksState = resolved != null && resolved.hasToggledPresentation();
         boolean ticks = checkable && !marksState;
 
-        // The context the row's presentation is read against -- built here rather than below, since the
-        // LABEL depends on it too once a command has two of them.
+        // What the row's label and mark are read against
         CommandContext presentation = CommandContext.of(source);
-        if (marksState && labelOverride == null) label = resolved.labelFor(presentation);
+        String label = labelOverride != null ? labelOverride
+                : resolved != null ? resolved.labelFor(presentation) : commandId;
 
         MenuItem item = ticks ? menu.addCheckableItem(label) : menu.addItem(label);
         item.setEnabled(enabled);

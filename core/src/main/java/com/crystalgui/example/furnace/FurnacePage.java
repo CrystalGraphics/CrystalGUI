@@ -40,7 +40,7 @@ final class FurnacePage extends UIElement {
         stats.onPressed.connect(() -> app.nav().push("stats"));                                     // a page
 
         append(summary, lit, burn, name, rename, purge, stats, status, hint);
-        // a preference is read where the page is, walking out to whoever holds it
+        // a setting is read where the page is, walking out to whoever holds it
         whileConnected(() -> {
             hint.setDisplayed(resolve(FurnaceApp.HINTS));
             return () -> { };

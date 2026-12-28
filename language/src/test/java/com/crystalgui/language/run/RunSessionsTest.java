@@ -4,6 +4,7 @@ import com.crystalgui.fs.Resource;
 import org.junit.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.*;
@@ -34,6 +35,57 @@ public class RunSessionsTest {
         for (int i = 0; i < 100; i++) sessions.set(script("tick.js"), RunState.LIVE, 3);
 
         assertEquals("only the transition is a change", 1, changes.get());
+    }
+
+    /** A script whose code has returned is still running while a window it opened is, and finishes with the last. */
+    @Test
+    public void anOpenWindowKeepsAScriptRunning() {
+        AtomicLong clock = new AtomicLong();
+        RunSessions sessions = new RunSessions(clock::get);
+        Resource app = script("app.js");
+        sessions.set(app, RunState.RUNNING);
+        sessions.opened(app);
+        sessions.opened(app);
+        sessions.set(app, RunState.FINISHED);
+        assertEquals(RunState.LIVE, sessions.stateOf(app));
+
+        clock.set(50);
+        sessions.closed(app);
+        assertTrue("one is still open", sessions.isActive(app));
+        sessions.closed(app);
+        assertEquals(RunState.FINISHED, sessions.stateOf(app));
+        assertEquals(50, sessions.sessionOf(app).elapsedNanos(80));
+        assertTrue(sessions.closedItsWindows(app));
+
+        sessions.set(app, RunState.RUNNING);
+        assertFalse("run again, it isn't done with", sessions.closedItsWindows(app));
+        sessions.opened(app);
+        sessions.set(app, RunState.STOPPED);
+        sessions.closed(app);
+        assertEquals("a stopped one stays stopped", RunState.STOPPED, sessions.stateOf(app));
+    }
+
+    /** Run again over its open window, it is a new run: its time starts again, and the old window's going ends nothing. */
+    @Test
+    public void runningAgainReplacesALiveOne() {
+        AtomicLong clock = new AtomicLong();
+        RunSessions sessions = new RunSessions(clock::get);
+        Resource app = script("app.js");
+        sessions.set(app, RunState.RUNNING);
+        sessions.opened(app);
+        sessions.set(app, RunState.FINISHED);
+        clock.set(100);
+        sessions.set(app, RunState.RUNNING);
+        sessions.opened(app);
+        sessions.closed(app);
+        sessions.set(app, RunState.FINISHED);
+        assertEquals(RunState.LIVE, sessions.stateOf(app));
+        assertEquals(5, sessions.sessionOf(app).elapsedNanos(105));
+
+        Resource renamed = script("renamed.js");
+        sessions.retarget(app, renamed);
+        sessions.closed(renamed);
+        assertEquals("its windows go with its name", RunState.FINISHED, sessions.stateOf(renamed));
     }
 
     /**

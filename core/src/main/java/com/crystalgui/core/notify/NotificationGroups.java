@@ -1,7 +1,7 @@
 package com.crystalgui.core.notify;
 
 import com.crystalgui.core.async.Broadcast;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 /**
  * Which producers a service knows and how loudly each is heard — IntelliJ's {@code NotificationGroup} and its
  * per-group display type. Owned by a {@link NotificationService}; the user's override of a group is a desktop-wide
- * {@link Preferences} value, so it holds in every application and survives a restart.
+ * {@link UserSettings} value, so it holds in every application and survives a restart.
  *
  * <pre>{@code
  * service.groups().register("compiler", "Shader compilation", NotificationDisplay.LOG_ONLY);
@@ -68,7 +68,7 @@ public final class NotificationGroups {
     public void setDisplay(String groupId, @Nullable NotificationDisplay display) {
         if (groupId == null || groupId.isEmpty()) return;
         NotificationDisplay previous = displayOf(groupId);
-        Preferences.update(p -> p.with(DISPLAY_PREFIX + groupId, display == null ? null : display.name()));
+        UserSettings.update(p -> p.with(DISPLAY_PREFIX + groupId, display == null ? null : display.name()));
         if (displayOf(groupId) != previous) onDidChangeDisplay.post(groupId);
     }
 
@@ -78,7 +78,7 @@ public final class NotificationGroups {
 
     @Nullable
     private static NotificationDisplay override(String groupId) {
-        String held = Preferences.current().raw(DISPLAY_PREFIX + groupId);
+        String held = UserSettings.current().raw(DISPLAY_PREFIX + groupId);
         if (held == null) return null;
         try {
             return NotificationDisplay.valueOf(held);

@@ -49,6 +49,7 @@ import com.crystalgraphics.gpu.resource.CgTextureSettings;
 import com.crystalgraphics.image.CgImage;
 import com.crystalgraphics.image.CgImages;
 import com.crystalgraphics.storage.web.CgDataUrl;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgraphics.api.paint.CgColor;
@@ -1241,18 +1242,21 @@ public final class CgUiImagePainter {
         }
         float shown = Math.max(svg.width(), svg.height()) * Math.min(w / svg.width(), h / svg.height());
         // Snapped where its box is or a hinted icon is, and a snapped icon's raster is cached
-        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(canvas, shown));
+        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(ctx, shown));
         canvas.image(brush, x, y, w, h).restore();
     }
 
     /**
-     * Whether a draw is a UI icon at rest: small, axis-aligned, at a scale a UI settles at (1, 1.5, 2). An icon mid-zoom
-     * must not snap, or it judders between quantised positions.
+     * Whether a draw is a UI icon at rest: small, axis-aligned, at its page's own zoom or a scale a UI settles at
+     * (1, 1.5, 2). An icon a transform is zooming must not snap, or it judders between quantised positions.
      */
-    private static boolean snappable(CgCanvas canvas, float logicalSize) {
+    private static boolean snappable(CgUiPaintContext ctx, float logicalSize) {
+        CgCanvas canvas = ctx.canvas();
         float device = canvas.deviceScale();
         if (logicalSize * device > SNAP_MAX_DEVICE_PX) return false;
         if (!canvas.rectilinear()) return false;
+        UIElement drawn = ctx.paintingElement();
+        if (drawn != null && Math.abs(device - drawn.computedStyle().effectiveZoom()) < 0.001f) return true;
         return Math.abs(device * 2f - Math.round(device * 2f)) < 0.01f;
     }
 

@@ -16,11 +16,13 @@ import org.junit.Before;
 import org.junit.Test;
 
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
@@ -115,6 +117,45 @@ public class ClientPortalTest {
         assertFalse(frame.hasState(WindowFrame.PAGE_GLASS_STATE));
         assertFalse("the sheet's decides again", frame.getStyle().containsCandidate(StylePropertyRegistry.BACKDROP_FILTER,
                 slot -> slot.origin() == StyleOrigin.INLINE));
+    }
+
+    /** A game screen closes a turn after its application has ended: what it then asks of the document is too late to run. */
+    @Test
+    public void workForAnApplicationThatHasEndedIsDropped() {
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET
+                + "@keyframes turn { to { opacity: 0; } } .planet { animation: turn 5s infinite; }"));
+        UiSequence sequence = UiSequence.create("app:test:own");
+        UIDocument.Ownership owned = applicationDocument.own(new UIDocument.Owner() {
+            @Override
+            public boolean isCurrent() {
+                return sequence.isCurrent();
+            }
+
+            @Override
+            public void execute(Runnable work) {
+                sequence.execute(work);
+            }
+
+            @Override
+            public String name() {
+                return sequence.name();
+            }
+        });
+        ClientRoot[] client = new ClientRoot[1];
+        List<AnimationPhase> phases = new ArrayList<>();
+        sequence.runNow(() -> {
+            UIElement planet = new UIElement();
+            planet.addClass("planet");
+            planet.onAnimation.connect(event -> phases.add(event.phase()));
+            client[0] = document.openClient(planet);
+            for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 400, 300);
+        });
+        assertEquals("it moves", List.of(AnimationPhase.START), phases);
+
+        sequence.close();
+        owned.release();
+        document.execute(() -> document.removeClient(client[0]));
+        assertEquals(List.of(AnimationPhase.START), phases);
     }
 
     /** An app with a bar of its own in the title bar, as an editor's menu, which zooms with it. */

@@ -8,13 +8,13 @@ import com.crystalgui.core.CrystalGuiCore;
 import javax.annotation.Nullable;
 
 /**
- * One {@link SettingsModel} as a flat string map — what a document or a preferences file stores.
+ * One {@link SettingsModel} as a flat string map — what a document or a settings file stores.
  *
  * <h3>A layer at a time, never the whole stack</h3>
  * <p>Encoding a {@link Settings} wholesale would be wrong in a way that is easy to miss: the layers come
  * from <em>different files</em>. A document carries only its own {@link SettingsLayer#DOCUMENT} values,
- * and writing the user's preferences into it as well would mean opening that document on another machine
- * silently re-applied someone else's preferences as if the document had asked for them.</p>
+ * and writing the user's settings into it as well would mean opening that document on another machine
+ * silently re-applied someone else's settings as if the document had asked for them.</p>
  *
  * <h3>Omitted when empty, never written as an empty map</h3>
  * <p>A document is content-addressed, so "absent" and "present but empty" must not be two encodings of
@@ -42,7 +42,7 @@ public final class SettingsCodec {
     // ── As a file ───────────────────────────────────────────────────────────
 
     /**
-     * One layer as pretty-printed JSON — a preferences file somebody is expected to open.
+     * One layer as pretty-printed JSON — a settings file somebody is expected to open.
      *
      * <p>Values are quoted, because a {@link SettingsModel} is text throughout and this codec does not
      * know a boolean from a string. That is the cost of the trade the class note above describes, and it
@@ -53,7 +53,7 @@ public final class SettingsCodec {
     }
 
     /**
-     * Reads a preferences file. Unparseable text yields an <b>empty</b> model, never an exception.
+     * Reads a settings file. Unparseable text yields an <b>empty</b> model, never an exception.
      *
      * <p>Empty rather than a throw for the same reason {@link Setting#read} degrades: a settings file is
      * hand-edited, and refusing to start because one is malformed is a support burden with no upside. The
@@ -66,7 +66,7 @@ public final class SettingsCodec {
             return CgFiles.JSON.fromText(MODEL, json);
         } catch (RuntimeException malformed) {
             CrystalGuiCore.LOGGER.warn(
-                    "Preferences file could not be read; continuing with the defaults", malformed);
+                    "Settings file could not be read; continuing with the defaults", malformed);
             return new SettingsModel();
         }
     }

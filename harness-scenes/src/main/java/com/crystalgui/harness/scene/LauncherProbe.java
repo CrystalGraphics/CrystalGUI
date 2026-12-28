@@ -10,18 +10,21 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherPins;
+import com.crystalgui.desktop.launcher.LauncherView;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * {@code -Dcrystalgui.harness.desktop.launcher=true}: the launcher in each of its states, driven by real pointer and key
  * events and captured: {@code launcher-home}, {@code -hover}, {@code -keyboard}, {@code -search}, {@code -no-match},
  * {@code -reorder}, {@code -joining}, {@code -group}, {@code -menu}, {@code -empty}, {@code -many} and a light and a plain
- * theme's. Then the run ends.
+ * theme's, and the desktop's menus: {@code -desktop-menu}, {@code -taskbar-menu} and
+ * {@code -taskbar-button-menu}. Then the run ends.
  *
  * <p>With {@code .launcher.clip=true} it is every frame of opening it, dragging an application onto another and opening the
  * group they make, as {@code launcher-<nnn>}. Nothing is saved: the desktop's record is in memory for the run.</p>
@@ -63,9 +66,55 @@ final class LauncherProbe {
 
     private void states() {
         String editor = "crystalgui:editor", lab = "crystalgui:vfx-lab";
+        shot("start", () -> move(desktop.taskbar(), 0.1f, 0.5f));
+        shot("start-pointed", () -> move(desktop.taskbar().start(), 0.5f, 0.5f));
+        shot("start-pressed", () -> press(desktop.taskbar().start(), 0.5f, 0.5f));
+        shot(null, () -> {
+            move(desktop.taskbar(), 0.1f, 0.5f);
+            release();
+        });
+        desktopMenus("");
         shot("home", () -> desktop.taskbar().start().toggle());
         shot("folder", () -> click(launcher.folder("Examples"), CgMouseCodes.LEFT_BUTTON));
         shot(null, () -> launcher.refill());
+        for (LauncherView view : new LauncherView[] {LauncherView.GRID, LauncherView.LIST}) {
+            shot("view-" + view.id(), () -> desktop.launcherFolders().show(view));
+        }
+        shot("view-menu", () -> click(launcher.querySelector("." + Launcher.VIEW_CLASS), CgMouseCodes.LEFT_BUTTON));
+        shot(null, () -> {
+            click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON);
+            desktop.launcherFolders().show(LauncherView.CATEGORY);
+        });
+        shot("app-menu", () -> click(launcher.rowOf(desktop.applications().byId(lab)), CgMouseCodes.RIGHT_BUTTON));
+        shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+        shot("own-folder", () -> {
+            for (String id : new String[] {lab, "crystalgui:cue-selector"}) {
+                desktop.launcherFolders().move(desktop.applications().byId(id), "Effects");
+            }
+            launcher.openFolder("Effects", true);
+        });
+        shot(null, () -> launcher.refill());
+        shot("empty-folder", () -> {
+            desktop.launcherFolders().make("Later");
+            launcher.openFolder("Later", true);
+        });
+        shot(null, () -> launcher.refill());
+        shot("pinned-menu", () -> {
+            move(launcher.tileOf("crystalgui:editor"), 4f, 0.5f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+        shot("folder-menu", () -> {
+            // Its empty lower half: the middle is on an icon
+            move(launcher.rowOf(desktop.applications().byId(lab)).parentElement(), 0.4f, 0.75f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        shot(null, () -> {
+            click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON);
+            desktop.launcherFolders().restore(Map.of(), List.of(), LauncherView.CATEGORY);
+        });
         shot(null, () -> desktop.launcherPins().restore(ARRANGED));
         shot("hover", () -> move(launcher.tileOf(lab), 0.5f, 0.5f));
         shot("keyboard", () -> {
@@ -92,6 +141,9 @@ final class LauncherProbe {
         shot("menu", () -> click(launcher.tileOf(lab) == null ? launcher.tileOf("crystalgui:game-gallery") : launcher.tileOf(lab),
                 CgMouseCodes.RIGHT_BUTTON));
         shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+        shot("pinned-folders", () -> desktop.launcherPins().restore(List.of(new LauncherPins.App(editor), folder("Two", "Cues", "VFX Lab"),
+                folder("Three", "Game Gallery", "Machine Example", "Application Inspector"),
+                folder("Four", "Crystal Editor", "Inventory", "Frame Profiler", "VFX Lab"), new LauncherPins.App(lab))));
         shot("empty", () -> desktop.launcherPins().restore(List.of()));
         shot("many", () -> {
             desktop.launcherPins().restore(ARRANGED);
@@ -119,7 +171,41 @@ final class LauncherProbe {
                 launcher.refill();
                 launcher.openGroup(desktop.launcherPins().groups().get(0).key(), false);
             });
+            shot(null, () -> launcher.refill());
+            shot(name + "-menu", () -> click(launcher.tileOf(editor), CgMouseCodes.RIGHT_BUTTON));
+            shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+            shot(name + "-view-menu", () -> click(launcher.querySelector("." + Launcher.VIEW_CLASS), CgMouseCodes.LEFT_BUTTON));
+            shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+            shot(null, () -> desktop.taskbar().start().toggle());
+            desktopMenus(name + "-");
+            shot(null, () -> desktop.taskbar().start().toggle());
         }
+    }
+
+    /** The desktop's own menu, and a taskbar button's, with the launcher closed. */
+    private void desktopMenus(String prefix) {
+        shot(prefix + "desktop-menu", () -> {
+            move(desktop, 0.02f, 0.3f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        ApplicationKind editor = desktop.applications().byId("crystalgui:editor");
+        shot(null, () -> {
+            key(CgKeyCodes.KEY_ESCAPE);
+            desktop.pins().pin(editor);
+        });
+        shot(prefix + "taskbar-menu", () -> {
+            move(desktop.taskbar(), 0.1f, 0.5f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        shot(null, () -> key(CgKeyCodes.KEY_ESCAPE));
+        // By now the button has slid in, and takes presses again
+        shot(prefix + "taskbar-button-menu", () -> click(desktop.taskbar().pinEntryFor(editor), CgMouseCodes.RIGHT_BUTTON));
+        shot(null, () -> {
+            key(CgKeyCodes.KEY_ESCAPE);
+            desktop.pins().unpin(editor);
+        });
     }
 
     private void clip() {
@@ -186,6 +272,15 @@ final class LauncherProbe {
         x = box.worldX() + box.width() * box.zoom() * fx;
         y = box.worldY() + box.height() * box.zoom() * fy;
         return true;
+    }
+
+    /** A pinned folder of the applications with these names. */
+    private LauncherPins.Group folder(String name, String... apps) {
+        List<String> ids = new ArrayList<>();
+        for (String app : apps) {
+            for (ApplicationKind kind : desktop.applications().listed()) if (kind.displayName().equals(app)) ids.add(kind.id());
+        }
+        return new LauncherPins.Group("", name, ids);
     }
 
     private void move(@Nullable UIElement element, float fx, float fy) {

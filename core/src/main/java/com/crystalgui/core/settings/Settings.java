@@ -63,8 +63,8 @@ public final class Settings {
      */
     @Nullable
     public String raw(String key) {
-        // A desktop-wide key has one value for every document: the preference, never a layer of this scope.
-        if (Preferences.isDesktopWide(key)) return Preferences.current().raw(key);
+        // A desktop-wide key has one value for every document: the user's, never a layer of this scope.
+        if (UserSettings.isDesktopWide(key)) return UserSettings.current().raw(key);
         SettingsLayer[] all = SettingsLayer.values();
         for (int i = all.length - 1; i >= 0; i--) {
             SettingsModel model = layers.get(all[i]);
@@ -82,8 +82,8 @@ public final class Settings {
 
     /** Which layer supplies {@code setting}'s current value — {@link SettingsLayer#DEFAULT} if none. */
     public SettingsLayer sourceOf(Setting<?> setting) {
-        if (Preferences.isDesktopWide(setting.getId())) {
-            return Preferences.current().raw(setting.getId()) == null ? SettingsLayer.DEFAULT : SettingsLayer.USER;
+        if (UserSettings.isDesktopWide(setting.getId())) {
+            return UserSettings.current().raw(setting.getId()) == null ? SettingsLayer.DEFAULT : SettingsLayer.USER;
         }
         SettingsLayer[] all = SettingsLayer.values();
         for (int i = all.length - 1; i >= 0; i--) {
@@ -158,10 +158,10 @@ public final class Settings {
 
     /** As {@link #set}, by key and text — what a codec and {@link SetSettingEdit} use. */
     public boolean setRaw(SettingsLayer layer, String key, @Nullable String value) {
-        if (Preferences.isDesktopWide(key)) {
+        if (UserSettings.isDesktopWide(key)) {
             // Written once for every document; this scope's own listeners hear it like any other write.
-            Preferences before = Preferences.current();
-            if (Preferences.update(p -> p.with(key, value)) == before) return false;
+            UserSettings before = UserSettings.current();
+            if (UserSettings.update(p -> p.with(key, value)) == before) return false;
             onChanged.emit(new SettingsChange(key, layer));
             return true;
         }
@@ -177,7 +177,7 @@ public final class Settings {
     }
 
     /**
-     * Replaces one whole layer — for a codec loading a document or a preferences file.
+     * Replaces one whole layer — for a codec loading a document or a settings file.
      *
      * <p>Emits once per key that differs rather than once for the load, so a listener filtering by
      * {@link SettingsChange#affects} still hears about exactly what it cares about. A single "everything

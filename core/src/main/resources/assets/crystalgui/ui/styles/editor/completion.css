@@ -38,7 +38,13 @@ completionpopup {
         padding-right: 24px;
         overflow: hidden;
 
-        &:state(selected) {
+        &:hover {
+            background-color: var(--completion-hover-bg);
+        }
+
+        /* Under the mouse too: it's still the one Enter inserts */
+        &:state(selected),
+        &:state(selected):hover {
             background-color: var(--completion-selected-bg);
         }
     }

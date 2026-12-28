@@ -1,6 +1,6 @@
 /* Quick picks: a search box over a list, such as the command palette or Search Everywhere.
  *
- *   quickpick
+ *   quickpick                        :open
  *     .quick-pick-content
  *       .quick-pick-header
  *         .quick-pick-title
@@ -18,8 +18,59 @@
  *             .quick-pick-key, .quick-pick-key-separator
  *     ::highlight(quickpick-match)     the letters that match the search
  *
- * A theme sets --palette-*.
+ * A theme sets --palette-*, how it comes and goes among them.
  */
+
+/* The light that runs round the border: where it is, and its two colours, which start and end as the border's */
+@property --quick-pick-light {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --quick-pick-lit {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+}
+
+@property --quick-pick-lit-end {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+}
+
+/* Folded, it is only its title and search box. Its outline follows what the clip leaves */
+@keyframes quick-pick-unfold {
+    from { clip-path: inset(0 0 calc(100% - 92px) 0 round var(--palette-radius)); }
+    to { clip-path: inset(0 0 0% 0 round var(--palette-radius)); }
+}
+
+@keyframes quick-pick-fold {
+    from { clip-path: inset(0 0 0% 0 round var(--palette-radius)); }
+    to { clip-path: inset(0 0 calc(100% - 92px) 0 round var(--palette-radius)); }
+}
+
+@keyframes quick-pick-results {
+    from { opacity: 0; translate: 0 48px; }
+}
+
+@keyframes quick-pick-light {
+    0% {
+        --quick-pick-light: 200deg;
+        --quick-pick-lit: var(--palette-border);
+        --quick-pick-lit-end: var(--palette-border);
+    }
+    20%, 70% {
+        --quick-pick-lit: var(--palette-light);
+        --quick-pick-lit-end: var(--palette-light-end);
+    }
+    100% {
+        --quick-pick-light: 560deg;
+        --quick-pick-lit: var(--palette-border);
+        --quick-pick-lit-end: var(--palette-border);
+    }
+}
 
 quickpick {
     padding: 8px;
@@ -27,9 +78,30 @@ quickpick {
     border-radius: var(--palette-radius);
     background: var(--palette-bg);
     backdrop-filter: var(--palette-glass);
-    box-shadow: var(--palette-shadow);
+    box-shadow: none;
     overflow: hidden;
     resize: both;
+    opacity: 0;
+    translate: 0 -48px;
+    animation: quick-pick-fold var(--palette-close-motion) both;
+    transition: opacity var(--palette-close-motion), translate var(--palette-close-motion), display var(--palette-close-motion) allow-discrete;
+
+    /* It springs down as it unfolds. The clip would cut its shadow off, so that comes once it is over */
+    &:open {
+        opacity: 1;
+        translate: 0 0;
+        box-shadow: var(--palette-shadow);
+        --quick-pick-lit: var(--palette-border);
+        --quick-pick-lit-end: var(--palette-border);
+        outline-image: conic-gradient(from var(--quick-pick-light), var(--palette-border) 0deg, var(--quick-pick-lit) 80deg, var(--quick-pick-lit-end) 120deg, var(--palette-border) 126deg) 2;
+        animation: quick-pick-unfold var(--palette-unfold-motion), quick-pick-light var(--palette-light-motion);
+        transition: opacity var(--motion-fade-fast), translate var(--palette-open-motion), box-shadow var(--motion-fade),
+                    display var(--motion-fade-fast) allow-discrete;
+    }
+
+    &:open .quick-pick-results {
+        animation: quick-pick-results var(--palette-open-motion) both;
+    }
 
     ::highlight(quickpick-match) {
         color: var(--palette-match-fg);
@@ -126,6 +198,16 @@ quickpick {
     height: 24px;
     flex-shrink: 0;
     margin-right: 0;
+}
+
+/* A command's: right after its name, so names line up with or without one, and quieter than it */
+.command-palette :is(.quick-pick-category, .quick-pick-label) {
+    order: -1;
+}
+
+.command-palette .quick-pick-file-icon {
+    margin-left: 10px;
+    color: var(--palette-icon-fg);
 }
 
 .quick-pick-category {

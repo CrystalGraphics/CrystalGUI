@@ -42,7 +42,7 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import com.crystalgui.application.page.ScriptedPage;
 import com.crystalgui.application.page.script.PageScripts;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 
 /**
  * The applications a server opened on this client, over one connection: each opened in its runtime, its states bound as
@@ -329,7 +329,7 @@ public final class ClientSessions {
     private static boolean scriptsRun(ApplicationKind kind) {
         if (PageScripts.installed().isEmpty()) return false;
         String server = kind.fromServer();
-        return server == null || !"deny".equals(Preferences.current()
+        return server == null || !"deny".equals(UserSettings.current()
                 .raw(ScriptedPage.CONSENT_PREFIX + server));
     }
 

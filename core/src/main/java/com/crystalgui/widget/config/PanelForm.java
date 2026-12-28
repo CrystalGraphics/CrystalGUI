@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 
 /**
  * A {@link ConfigForm} that writes rows into a {@link ConfiguratorPanel} — an inspector tab, a
- * preferences page, a tuning window.
+ * settings page, a tuning window.
  *
  * <pre>{@code
  * ConfiguratorPanel panel = new ConfiguratorPanel();

@@ -9,7 +9,10 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
+import java.util.List;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -21,6 +24,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -116,23 +120,71 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         assertTrue("the record put back the window it had before the maximise", main.isMaximized());
     }
 
-    /**
-     * The build waits for the loading window's 350 ms open, not its mark: the loading window then fades out over the
-     * application and goes after.
-     */
+    /** The build does not wait for the window's open, which it would only add to; the window then fades off it. */
     @Test
-    public void theLoadingWindowFadesOutOverTheApplicationAndGoesAfter() throws InterruptedException {
+    public void theApplicationBuildsWhileItsWindowOpensAndIsFadedTo() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
         desktop.applicationHost().launchBehindLoading(kind, null);
         frames(3);
-        assertEquals("it built during its open", 0, built);
-        frames(22);
-        assertEquals("its mark held the build", 1, built);
-        WindowFrame main = applicationWindow();
-        assertNotNull(main);
-        slowFrames(55);
-        assertFalse("a second mark left over the first", hasChild(main, LoadingMark.COVER_CLASS));
+        assertEquals("the window's open held the build", 1, built);
+        assertTrue("it was shown before the open had landed", applicationWindow().hasState(WindowFrame.HANDOVER_STATE));
+        seconds(0.8f);
+        assertTrue("its icon was only a flicker", applicationWindow().hasState(WindowFrame.HANDOVER_STATE));
+        seconds(0.4f);
+        slowFrames(30);
+        assertFalse("still unseen", applicationWindow().hasState(WindowFrame.HANDOVER_STATE));
         assertEquals("the loading window outlived the fade", 1, desktop.windowManager().registry().windows().size());
+    }
+
+    @Test
+    public void whatItIsDoingIsSaidOnlyOnceItIsSlow() {
+        LoadingView view = open(kind);
+        view.says("Finding your music", 0.25f);
+        assertTrue("it knows how far it is", view.hasState(LoadingView.PROGRESS_STATE));
+        assertFalse(view.hasState(LoadingView.SLOW_STATE));
+        seconds(2.1f);
+        assertTrue(view.hasState(LoadingView.SLOW_STATE));
+        assertEquals("Finding your music", text(view, LoadingView.MESSAGE_CLASS));
+        assertTrue("Cancel before it was late", view.querySelectorAll("button").isEmpty());
+    }
+
+    /** A late one offers Cancel, which closes its window and so ends the launch. */
+    @Test
+    public void aLateOneCanBeCancelled() {
+        LoadingView view = open(kind);
+        seconds(10.1f);
+        assertTrue(view.hasState(LoadingView.LATE_STATE));
+        List<UIElement> buttons = view.querySelectorAll("button");
+        assertEquals(1, buttons.size());
+        ((Button) buttons.get(0)).onPressed.emit();
+        frames(2);
+        assertTrue(desktop.windowManager().registry().windows().isEmpty());
+    }
+
+    /** It says so in the window it was opening, and Try again builds it there. */
+    @Test
+    public void aFailedLaunchIsTriedAgainInItsOwnWindow() {
+        boolean[] broken = {true};
+        ApplicationKind flaky = ApplicationKind.define("test:flaky").title("Flaky").multiInstance()
+                .content(app -> {
+                    if (broken[0]) throw new IllegalStateException("the music folder is missing");
+                    return new UIElement();
+                }).build();
+        desktop.applications().install(flaky);
+        desktop.applicationHost().launchBehindLoading(flaky, null);
+        frames(4);
+        assertEquals("a box beside its window", 1, desktop.windowManager().registry().windows().size());
+        LoadingView view = desktop.loadingView(flaky);
+        assertNotNull("its window went with the failure", view);
+        assertTrue(view.hasState(LoadingView.FAILED_STATE));
+        assertTrue(text(view, LoadingView.DETAIL_CLASS).contains("the music folder is missing"));
+
+        broken[0] = false;
+        ((Button) view.querySelectorAll("button").get(0)).onPressed.emit();
+        frames(4);
+        assertNull("it still says it failed", desktop.loadingView(flaky));
+        assertEquals(1, desktop.applications().running(flaky).size());
+        assertEquals(1, desktop.windowManager().registry().windows().size());
     }
 
     @Test
@@ -144,18 +196,18 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         assertTrue("its application kept running", desktop.applications().running(kind).isEmpty());
     }
 
-    /** The application is built behind the mark, which is still on screen: closing the mark closes the application. */
+    /** The application is built behind the view, which is still on screen: closing it closes the application. */
     @Test
     public void closingTheLoadingWindowAfterTheBuildClosesTheApplication() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
         desktop.applicationHost().launchBehindLoading(kind, null);
-        frames(25);
+        frames(3);
         assertEquals(1, built);
         WindowFrame loading = null;
         for (WindowFrame window : desktop.windowManager().registry().windows()) {
             if (window.content().hasState(Desktop.LOADING_STATE)) loading = window;
         }
-        assertTrue("the mark was gone before it could be closed", loading != null && !loading.isClosing());
+        assertTrue("the view was gone before it could be closed", loading != null && !loading.isClosing());
 
         loading.requestClose();
         slowFrames(10);
@@ -217,7 +269,7 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         desktop.applications().install(own);
         desktop.applicationHost().launchBehindLoading(own, null);
         WindowFrame loading = desktop.windowManager().registry().windows().get(0);
-        assertSame("the host's view, not its own", loading.content(), mine.parent());
+        assertTrue("the host's view, not its own", mine.parent() instanceof LoadingView view && view.parent() == loading.content());
     }
 
     @Test
@@ -229,9 +281,24 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         Application app = desktop.applications().openHere(waiting, null, Presentation.WINDOW);
         frames(2);
         WindowFrame window = desktop.windowManager().registry().windows().get(0);
-        assertTrue("no loading view while its state has not arrived", hasChild(window, LoadingMark.VIEW_CLASS));
+        assertTrue("no loading view while its state has not arrived", hasChild(window, LoadingView.COVER_CLASS));
         DesktopApplicationHost.frameOf(app).showLoading(false);
-        assertFalse(hasChild(window, LoadingMark.VIEW_CLASS));
+        assertFalse(hasChild(window, LoadingView.COVER_CLASS));
+    }
+
+    /** Launches {@code kind}, whose build never lands, and answers what its window shows. */
+    private LoadingView open(ApplicationKind kind) {
+        desktop.openLoadingWindow(kind);
+        frame();
+        return desktop.loadingView(kind);
+    }
+
+    private void seconds(float seconds) {
+        for (float at = 0f; at < seconds; at += 0.1f) frame(0.1f);
+    }
+
+    private static String text(UIElement in, String cssClass) {
+        return ((UIText) in.querySelector("." + cssClass)).getText();
     }
 
     private WindowFrame applicationWindow() {

@@ -123,7 +123,22 @@ public class MenuBarView extends UIElement {
      *              {@code "&Edit"}. A literal ampersand is {@code "&&"}, as on Windows.
      */
     public MenuBarView addMenu(MenuId id, String label) {
-        Title title = new Title(id, label);
+        return add(new Title(id, label, false));
+    }
+
+    /**
+     * As {@link #addMenu}, for a menu that some module fills: its title is left out of the bar while nothing does, where
+     * another empty menu's is dimmed.
+     *
+     * <pre>{@code
+     * bar.addOptionalMenu(MenuId.MAIN_RUN, "&Run");      // there once a language that can run is
+     * }</pre>
+     */
+    public MenuBarView addOptionalMenu(MenuId id, String label) {
+        return add(new Title(id, label, true));
+    }
+
+    private MenuBarView add(Title title) {
         titles.add(title);
         insertAt(indexOf(project), title);
         // THE NEW TITLE TAKES THE BAR'S CURRENT PRESENTATION. The burger is built in the constructor and
@@ -251,7 +266,10 @@ public class MenuBarView extends UIElement {
         if (menu.getItemCount() == 0) return;
 
         // THE NARROW ONE: this is a SWITCH, and a switch must not undo the reveal it is switching inside.
+        boolean switching = openTitle != null;
+        List<Menu> leaving = switching ? new ArrayList<>(live) : List.of();
         closeMenu();
+        for (Menu old : leaving) old.setState(Menu.SWITCHING_STATE, true);
         openTitle = title;
         title.setState(OPEN_STATE, true);
         live.addAll(MenuBuilder.present(menu, this, window));
@@ -276,6 +294,9 @@ public class MenuBarView extends UIElement {
         // reaches here when the bar is a burger -- the mnemonics do not collapse with the labels -- so
         // this anchored a popup to nothing, which AnchoredPlacement can only answer with the origin.
         // That is the top-left-corner bug, arriving through a path no hover test covers.
+        menu.setState(Menu.SWITCHING_STATE, switching);
+        // Only its coming is at once: dismissed, it fades as any menu does
+        menu.onClosed.connect(() -> menu.setState(Menu.SWITCHING_STATE, false));
         menu.showFor(title, title);
         onDidChangeOpenMenu.emit(title.id);
     }
@@ -409,7 +430,7 @@ public class MenuBarView extends UIElement {
                 l -> l.display(showTitles ? TaffyDisplay.NONE : TaffyDisplay.FLEX));
         for (Title title : titles) {
             StyleGroup.inlinePipeline(title.getStyle().getLayoutGroup(),
-                    l -> l.display(showTitles ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
+                    l -> l.display(showTitles && !title.isLeftOut() ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         }
         // Out of the way of the menus the burger showed, rather than pushed along by them
         project.setDisplayed(!revealed && !projectName.getText().isEmpty());
@@ -742,7 +763,9 @@ public class MenuBarView extends UIElement {
         char typed = Character.toUpperCase(character);
         if (typed == 0) return null;
         for (Title title : titles) {
-            if (title.mnemonic == typed) return title;
+            if (title.mnemonic != typed) continue;
+            if (title.optional) refreshOpenable(title);
+            return title.isLeftOut() ? null : title;
         }
         return null;
     }
@@ -780,8 +803,13 @@ public class MenuBarView extends UIElement {
         private final char mnemonic;
         private final int mnemonicIndex;
 
-        Title(MenuId id, String label) {
+        /** @see #addOptionalMenu */
+        private final boolean optional;
+
+        Title(MenuId id, String label, boolean optional) {
             this.id = id;
+            this.optional = optional;
+            this.openable = !optional;
             addClass(TITLE_CLASS);
             // NOT FOCUSABLE. The bar is reached with Alt, never with Tab -- a menu bar in the tab order
             // puts six stops between the window and its first real control, which is the roving-tabindex
@@ -813,7 +841,7 @@ public class MenuBarView extends UIElement {
         }
 
         /** Whether the registry had any rows for this title, as of the last {@link #refreshOpenable}. */
-        private boolean openable = true;
+        private boolean openable;
 
         /**
          * Drives {@code menutitle:disabled} — the engine's own idiom, so no class and no CSS bookkeeping.
@@ -834,6 +862,11 @@ public class MenuBarView extends UIElement {
             // Descendants too, so `menutitle:disabled text` restyles the label and not just the box --
             // the pair Tab.setSelected and Checkbox.setChecked both use.
             invalidateStyleMatch();
+            if (optional) applyVisibility();
+        }
+
+        boolean isLeftOut() {
+            return optional && !openable;
         }
 
         /**

@@ -1,5 +1,7 @@
 package com.crystalgui.language.run;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.language.run.console.ConsoleFilter;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.text.syntax.LanguageRegistry;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 /**
  * The runtimes a workbench can run scripts through — and the one place a language says it has one.
@@ -142,17 +145,57 @@ public final class ScriptRuntimes implements Closeable {
         return names.toString();
     }
 
-    /** Whether any runtime has a live run. The Stop command's {@code enabledWhen}. */
+    /** What the scripts run through here have open. */
+    private final ScriptApps apps = new ScriptApps();
+    @Nullable private RunSessions sessions;
+
+    /**
+     * Runs {@code compiled} on its own runtime, as {@link ScriptRuntime#runAsync}. The applications it opens are then
+     * part of it: it counts as running until they are closed, and {@link #stop} closes them.
+     */
+    public Thread start(ScriptRuntime.Compiled compiled, Map<String, Object> bindings,
+                        @Nullable BiConsumer<ScriptRef, Throwable> onFailure) throws Throwable {
+        ScriptRef ref = compiled.ref();
+        if (ref == null) return compiled.runtime().runAsync(compiled, bindings, onFailure);
+        Thread[] started = new Thread[1];
+        Throwable[] failed = new Throwable[1];
+        ApplicationKind.watching(opening -> apps.opening(ref.file(), opening), () -> {
+            try {
+                started[0] = compiled.runtime().runAsync(compiled, bindings, onFailure);
+            } catch (Throwable thrown) {
+                failed[0] = thrown;
+            }
+        });
+        if (failed[0] != null) throw failed[0];
+        return started[0];
+    }
+
+    /** Whether a script is running, or has an application open. The Stop command's {@code enabledWhen}. */
     public boolean isAnyRunning() {
+        if (apps.any()) return true;
         for (ScriptRuntime runtime : byLanguage.values()) {
             if (runtime.isRunning()) return true;
         }
         return false;
     }
 
-    /** Stops every live run. Returns whether there was anything to stop. */
+    /**
+     * Stops {@code script} and closes the applications it opened; every run for null. Whether there was one. A script
+     * whose code is still running is stopped through its language, which runs one at a time.
+     */
+    public boolean stop(@Nullable Resource script) {
+        ScriptRuntime runtime = script == null ? null : forFile(script.name());
+        if (runtime == null) return stopAll();
+        // ONLY ITS WINDOWS ARE LEFT: its language may be running another script by now
+        boolean returned = sessions != null && apps.any(script) && sessions.stateOf(script) != RunState.RUNNING;
+        boolean closed = apps.close(script);
+        return returned || runtime.stop() || closed;
+    }
+
+    /** Stops every live run and closes what they opened. Returns whether there was anything to stop. */
     public boolean stopAll() {
         boolean stopped = false;
+        for (Resource script : apps.scripts()) stopped |= apps.close(script);
         for (ScriptRuntime runtime : byLanguage.values()) stopped |= runtime.stop();
         return stopped;
     }
@@ -179,6 +222,8 @@ public final class ScriptRuntimes implements Closeable {
 
     /** Points every runtime at the same sessions. */
     public ScriptRuntimes reportTo(@Nullable RunSessions sessions) {
+        this.sessions = sessions;
+        apps.reportTo(sessions);
         for (ScriptRuntime runtime : byLanguage.values()) runtime.reportTo(sessions);
         return this;
     }

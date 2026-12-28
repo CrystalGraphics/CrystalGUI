@@ -27,7 +27,7 @@ import java.util.Map;
  *
  * <p>Despite the name, all of this is true whether or not anybody is looking at a file tree - which is
  * why it stayed with the engine when the tree became {@code ProjectExtension}. What went with the panel
- * is what only means something with a view on screen: reveal-on-tab-change, the auto-reveal preference,
+ * is what only means something with a view on screen: reveal-on-tab-change, the auto-reveal setting,
  * and drag-and-drop between folders.</p>
  */
 public final class ExplorerBinding {

@@ -56,6 +56,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
 
         /** Set to model an unresolved name — the shape a "did you mean" fix is offered for. */
         private boolean answerNothing;
+        private String name = "beta";
         private DeclarationSite site;
         private String docs;
 
@@ -69,7 +70,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
             asks++;
             lastOffset = offset;
             answer.accept(answerNothing ? Versioned.of(version, null)
-                    : Versioned.of(version, new SymbolInfo("beta", SymbolKind.FIELD,
+                    : Versioned.of(version, new SymbolInfo(name, SymbolKind.FIELD,
                             TypeRef.of("int"), "com.example.Host", docs, Set.of(), site)));
         }
 
@@ -141,6 +142,12 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         document.frame(0.016f, 800, 600);
         assertTrue(goes.isShown());
         assertEquals("java.util.List", goes.text());
+        document.frame(0.016f, 800, 600);
+        List<UIElement> raised = new ArrayList<>(document.promotedNodes());
+        assertTrue("drawn above the popup", raised.indexOf(goes) > raised.indexOf(popup));
+        Box at = goes.box(), home = editor.box();
+        assertEquals("in the editor's corner", home.worldX(), at.worldX(), 0.5f);
+        assertEquals(home.worldY() + home.height(), at.worldY() + at.height(), 0.5f);
 
         press(x, y);
         document.frame(0.016f, 800, 600);
@@ -161,6 +168,15 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         hoverOver(6, PAST_THE_DELAY);
         assertTrue("resting on a word should open the box", popupOpen());
         assertEquals("beta", editor.documentationPopup().shownSymbol().name());
+    }
+
+    /** A string or a number has a type and no name: the engine answers it for completion, and there is nothing to read. */
+    @Test
+    public void aLiteralOpensNothing() {
+        resolver.name = "";
+        hoverOver(6, PAST_THE_DELAY);
+        assertEquals("it was asked", 1, resolver.asks);
+        assertFalse(popupOpen());
     }
 
     /**

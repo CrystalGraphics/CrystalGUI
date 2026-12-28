@@ -56,10 +56,10 @@ public class CommandEnablementIsTotalTest extends UiDocumentTestBase {
 
     /** The desktop is asked for a key before the app in its window: a command it can't run must not take the key. */
     @Test
-    public void preferencesIsDisabledWhereThereIsNoEditor() {
+    public void settingsIsDisabledWhereThereIsNoEditor() {
         Commands.process().resetForTesting();
         ExplorerCommands.register();
 
-        assertFalse(Commands.process().get(ExplorerCommands.PREFERENCES).isEnabled(CommandContext.of(document)));
+        assertFalse(Commands.process().get(ExplorerCommands.SETTINGS).isEnabled(CommandContext.of(document)));
     }
 }

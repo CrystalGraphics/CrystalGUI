@@ -488,7 +488,7 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
                 source.setTextFilter(filtering ? query : null);
                 // REVEALING IS THE COMPONENT'S, not this panel's. There used to be a loop here expanding
                 // every file heading, written because filtering alone left a heading standing over a match
-                // nobody could see. It is a property of Filter mode rather than of problems -- Preferences
+                // nobody could see. It is a property of Filter mode rather than of problems -- Settings
                 // needed the identical loop the moment it migrated -- so TreeSearch does it, and puts the
                 // expansion back when the query clears, which this never did.
             }

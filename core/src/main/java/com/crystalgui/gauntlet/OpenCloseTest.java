@@ -7,9 +7,8 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 
 /**
@@ -103,35 +102,33 @@ public final class OpenCloseTest extends DesktopRun {
             if (phase == 'h') {
                 frames.append('/').append(desktop.runtime().workspace() == null ? -1 : desktop.runtime().workspace().health().inFlight());
             }
-            if ((phase == 'l' || phase == 'x') && gap > worst[0]) {
+            if (phase == 'x' && gap > worst[0]) {
                 worst[0] = gap;
                 worst[1] = at;
             }
             if (phase != '.' || !seen[0] && at < 20_000L) return;
             if (seen[0]) {
-                info("open-close.handover", worst[0] + " ms longest frame while the mark left, " + worst[1]
+                info("open-close.handover", worst[0] + " ms longest frame while the loading view left, " + worst[1]
                         + " ms after the press");
-                CrystalGuiCore.LOGGER.info("{} handover frames (s starting, h waiting with file requests out, l leaving,"
-                        + " x crossfade; ms since the press, phase, frame ms):{}", ID, frames);
+                CrystalGuiCore.LOGGER.info("{} handover frames (s starting, h waiting until it can be shown,"
+                        + " x fading; ms since the press, phase, frame ms):{}", ID, frames);
             }
             { self.disconnect(); return; }
         });
     }
 
-    /** {@code s} a starter showing its mark, {@code h} its successor waiting, {@code l} the mark leaving, {@code x} the crossfade. */
+    /** {@code s} a starter showing its loading view, {@code h} its successor waiting, {@code x} the starter fading off it. */
     private static char handoverPhase(Desktop desktop) {
-        boolean starter = false, cover = false, handover = false;
+        boolean starter = false, handover = false, fading = false;
         for (WindowFrame frame : desktop.windowManager().windows()) {
             if (frame.hasState(WindowFrame.HANDOVER_STATE)) handover = true;
             if (!frame.content().hasState(Desktop.LOADING_STATE)) continue;
             starter = true;
-            for (UIElement child : frame.content().children()) {
-                if (child.hasClass(LoadingMark.COVER_CLASS)) cover = true;
-            }
+            if (frame.hasState(WindowAnimator.FADING_OUT)) fading = true;
         }
         if (!starter) return '.';
-        if (cover) return handover ? 'l' : 'x';
-        return handover ? 'h' : 's';
+        if (handover) return 'h';
+        return fading ? 'x' : 's';
     }
 
     @Nullable

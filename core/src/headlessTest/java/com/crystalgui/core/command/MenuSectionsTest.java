@@ -84,6 +84,22 @@ public class MenuSectionsTest {
     }
 
     @Test
+    public void aPlacementCanLeaveItsRowOutAndNameIt() {
+        boolean[] applies = {false};
+        MenuId other = MenuId.of("test/sections/" + counter++);
+        Commands.process().register(Command.of("s.declaration", "Go To Declaration")
+                .menu(menu.at("g", 10).titled("Declaration").shownWhen(context -> applies[0]))
+                .menu(other, "g", 10));
+
+        assertTrue("out of this menu", sections().isEmpty());
+        MenuEntry.Item there = (MenuEntry.Item) Commands.process().sections(other, CommandContext.of(null)).get(0).entries().get(0);
+        assertEquals("and in the other, under its own name", null, there.title());
+
+        applies[0] = true;
+        assertEquals("Declaration", ((MenuEntry.Item) sections().get(0).entries().get(0)).title());
+    }
+
+    @Test
     public void aToggleReportsThatItIsCheckableAndWhichWayItPoints() {
         boolean[] state = {false};
         Commands.process().register(Command.of("s.wrap", "Wrap").menu(menu, "g", 10)

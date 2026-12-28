@@ -285,6 +285,13 @@ ContextMenu.of(MenuId.EXPLORER_CONTEXT)      // the whole menu
   group boundaries.
 - A submenu is its own `MenuId`, nested with `nestedIn(parent, title, group, order)`, so anyone can add to it.
 - `ContextMenu` dims disabled items rather than dropping them; a submenu with nothing contributed is dropped.
+- One menu can word a row its own way or leave it out, while the command's other menus keep it (VS Code's `when` on a menu item):
+  `.menu(MenuId.EDITOR_GO_TO.at("1_symbol", 10).titled("Declaration").shownWhen(context -> ...))`. `Command.shownWhen` is for
+  every menu at once.
+- **A text editor's right-click menu is `MenuId.EDITOR_CONTEXT`**, with `EDITOR_COPY_SPECIAL`, `EDITOR_GO_TO`, `EDITOR_FOLDING` and
+  `EDITOR_OPEN_IN` nested in it. It opens on every `TextEditor`, so a row about a file is `shownWhen(EditorTabCommands::hasFile)`, and
+  `EditorTabCommands.fileOf(context)` is the file. An editor used as something else, such as a console, has its own:
+  `editor.setContextMenu(ContextMenu.builder()...)`.
 - A picker is not a menu: a fixed data set its owner defines (a mesh list) stays hand-built.
 
 ## Service events
@@ -360,6 +367,24 @@ compile.dispose();   // withdrawing is disposing the handle
 - Status items are keyed per writer; re-stating an unchanged item is silent; a changed tooltip is a change.
 - Severity is on the notification, not in the text. The history is bounded.
 - Nothing is displayed by default: the application mounts the views.
+
+### The title bar — `WorkbenchContext.addToTitleBar`
+
+What an extension puts at the end of the title bar, before the window's own buttons, as the language mod's run section:
+
+```java
+Disposable run = workbench.addToTitleBar(runBar);       // the first added is leftmost
+```
+
+- The row is drawn in the window's caption, so it zooms with the application, and a menu it opens is over the page.
+- A window can be narrow: hide what isn't needed with a `@media (max-width: ...)` rule. `.run-bar` in `run.css` hides its
+  name first.
+- Another module adds a row to the run section's own menu with `Command.menu(ScriptCommands.TITLE_BAR, group, order)`.
+
+### What a script opened — `ApplicationKind.watching`
+
+`ApplicationKind.watching(opening, work)` tells `opening` of each application that `work` opens, on the threads it starts
+too. `ScriptRuntimes.start` uses it, so a script is `LIVE` until its windows are closed, and stopping it closes them.
 
 ### Alignment — which end of the bar an item sits at
 
@@ -881,8 +906,8 @@ is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 | Installing is not launching | a launcher, `handlerFor(resource)` and search all answer with nothing running |
 | Closing is not quitting | under `HIDE_ON_CLOSE` the application keeps running; `Application.dispose()` quits. `WindowRegistry.evictIfNeeded` never evicts a main window |
 | Each application has its own storage | `CgConfigStorage.scoped(applicationId)`, applied before the factory runs |
-| Preferences are yours, workspace state the workspace's | `AppContext.storage()` is `workspace-config/apps/<id>/`; sessions, backups and history go under `workspace-config/projects/<identity>/` through `app.runtime().workspaceStore(identity)`, once the greeting gives an identity (`restoreWhenReady`) |
-| A player's preference is a `Setting`, not storage | the kind declares it (`.settings(HINTS)`) and Preferences lists it under the application; a page reads it with `resolve(HINTS)`. What the server remembers of a player is a `perHolder()`, `persisted()` networked object (`CGUI_BUILDING_UIS.md` §4.5) |
+| Settings are yours, workspace state the workspace's | `AppContext.storage()` is `workspace-config/apps/<id>/`; sessions, backups and history go under `workspace-config/projects/<identity>/` through `app.runtime().workspaceStore(identity)`, once the greeting gives an identity (`restoreWhenReady`) |
+| A player's preference is a `Setting`, not storage | the kind declares it (`.settings(HINTS)`) and Settings lists it under the application; a page reads it with `resolve(HINTS)`. What the server remembers of a player is a `perHolder()`, `persisted()` networked object (`CGUI_BUILDING_UIS.md` §4.5) |
 | Server state and server commands are the runtime's, not the workbench's | an application's replicas, sessions and `.commands(c -> c.server(...))` live in `application` and reach a workbench through `ApplicationRuntime` (`commands()`) and `ServerPanels` (§ Tabs over a server's state); a workbench never opens a session of its own |
 | `cache/` is disposable | `AppContext.cache()` is `crystalgui/cache/apps/<id>/`; deleting it loses nothing. Only `CrystalGuiStorage` spells the tree |
 | A session is keyed by (application id, workspace identity) | the identity is the server's `workspaceId`, or a hash of the sorted project ids |
@@ -961,6 +986,24 @@ lifetime.add(workbench.eachTextEditor((editor, file) -> editor.setGutterMarks(so
 - The function is asked again whenever the text changes, **off the frame thread**: it may only read the text it gets.
 - A sheet draws a mark by its state: `.editor-gutter-mark:state(run)`.
 - A language says where its files start in `ScriptRuntime.starts()`, and gets its arrows from that.
+
+### The Run menu, and running quietly
+
+`MenuId.MAIN_RUN` is the menu bar's Run menu, filled by the language mod's `RunMenu`. It's an *optional* menu
+(`MenuBarView.addOptionalMenu`): left out of the bar while nothing contributes to it. A row names what it's about with
+`Command.labelFrom`, asked each time a menu or the palette opens.
+
+```java
+registry.register(Command.of("mymod.deploy", "Deploy")
+        .labelFrom(context -> file == null ? null : "Deploy '" + file.name() + "'")      // null: the plain label
+        .menu(MenuId.MAIN_RUN, "5_deploy", 10).run(this::deploy));
+
+ApplicationKind.quietly(() -> runtime.runAsync(script, bindings, onFailure));             // what Rerun on Save does
+```
+
+An application `run()` from inside `quietly`, or from a thread it starts, takes the place, depth and taskbar button of the
+window it replaces, and the focus only if that one had it. A kind with server state is asked of its server first, and still
+opens that way when the answer comes.
 
 ### `Inspector` — one inspector, any subject
 

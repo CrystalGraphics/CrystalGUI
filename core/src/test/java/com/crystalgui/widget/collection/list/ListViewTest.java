@@ -829,6 +829,7 @@ public class ListViewTest extends UiDocumentTestBase {
      */
     @Test
     public void horizontalScrollingMeasuresTheWidestRealisedRow() {
+        document.styles().addStylesheet(StyleSheet.parse("listview::part(h-scroller) { height: 8px; }"));
         ObservableList<String> items = new ObservableList<>();
         for (int i = 0; i < 1000; i++) items.add("item " + i);
 
@@ -866,6 +867,14 @@ public class ListViewTest extends UiDocumentTestBase {
 
         assertTrue("the range survives the long row leaving the realised document: " + wide.box().scrollWidth(),
                 wide.box().scrollWidth() >= 400f);
+
+        float bar = wide.horizontalScroller().box().height();
+        assertTrue("the bar is showing", bar > 0f);
+        assertEquals("at the end, the last row is clear of the bar", 1000 * 10f - (100f - bar), wide.box().maxScrollTop(), 0.5f);
+        wide.box().setScroll(0f, 0f);
+        wide.scrollToIndex(500);
+        for (int i = 0; i < 60; i++) frame();
+        assertEquals("and so is a row that is scrolled to", 501 * 10f - (100f - bar), wide.box().scrollTop(), 0.5f);
     }
 
     /** Off by default — and off means the range is the viewport, whatever a row contains. */

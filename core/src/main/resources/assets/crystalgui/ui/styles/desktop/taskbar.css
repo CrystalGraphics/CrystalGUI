@@ -11,7 +11,6 @@
  *         .taskbar-entry-badge
  *         .taskbar-entry-progress
  *     .taskbar-show-desktop         the strip in the corner
- *   .taskbar-tooltip                the name of a button
  *
  * A theme sets --taskbar-* (themes/base.css, Taskbar). What opens from a button: taskbar-previews.css.
  */
@@ -107,7 +106,8 @@ desktop:state(screen-over-game) > taskbar {
         overlay-tint: var(--taskbar-start-hover-tint);
     }
 
-    &:active::part(pre-icon) {
+    &:active::part(pre-icon),
+    &:state(menu-open)::part(pre-icon) {
         overlay-tint: var(--taskbar-start-pressed-tint);
     }
 }
@@ -264,16 +264,6 @@ desktop:state(screen-over-game) > taskbar {
         width: 2px;
         height: 30%;
         background-color: var(--taskbar-edge-mid);
-    }
-}
-
-/* Light in every theme, as Windows' are */
-.taskbar-tooltip {
-    outline: var(--border-width) solid var(--taskbar-tooltip-border);
-    background: var(--taskbar-tooltip-bg);
-
-    &::part(label) {
-        color: var(--taskbar-tooltip-fg);
     }
 }
 

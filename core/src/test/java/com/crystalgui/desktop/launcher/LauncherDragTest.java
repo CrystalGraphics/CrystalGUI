@@ -7,6 +7,8 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.taskbar.Taskbar;
+import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
@@ -187,6 +189,48 @@ public class LauncherDragTest extends UiDocumentTestBase {
         assertTrue("nothing says it would join", tile("gamma").hasState(LauncherTile.JOINING_STATE));
         drop(tile("gamma"), 0.5f, 0.35f);
         assertEquals("beta (gamma alpha)", board());
+    }
+
+    /**
+     * What was dragged shrinks into the group, or flies home, and stays there until it is hidden: the compositor finishes
+     * the flight before the document hears of it, and would draw it whole again where it was let go.
+     */
+    @Test
+    public void theGhostStaysWhereItFlewTo() {
+        boolean[] presented = {false};
+        document.styleEngine().animations().compositor(() -> presented[0], () -> 1);
+        for (boolean joins : new boolean[] {true, false}) {
+            UIElement to = joins ? tile("gamma") : launcher.searchField();
+            drag(tile(joins ? "alpha" : "beta"), to, 0.5f, 0.35f);
+            UIElement carried = null;
+            for (UIElement child : launcher.children()) if (child.hasClass(LauncherDrag.GHOST_CLASS)) carried = child.children().get(0);
+            assertNotNull("nothing is under the pointer", carried);
+            int[] at = on(to, 0.5f, 0.35f);
+            presented[0] = true;
+            release(at[0], at[1]);
+            CompositorAnimation flight = null;
+            for (int i = 0; i < 5 && flight == null; i++) {
+                frame(0.016f);
+                flight = document.styleEngine().animations().promoted(carried);
+            }
+            assertNotNull("it does not fly", flight);
+            // Taken back, it starts now
+            presented[0] = false;
+            frame(0.016f);
+            long over = flight.startNanos() + 10_000_000_000L;
+            assertTrue(flight.isFinished(over));
+            assertEquals("drawn again where it was let go", joins ? 0f : 0.5f, flight.opacityAt(over), 0.001f);
+            settle();
+            assertFalse("it is still there", carried.isDisplayed() && carried.box() != null);
+        }
+        assertEquals("beta (gamma alpha)", board());
+        // The next one starts whole
+        drag(tile("beta"), launcher.searchField(), 0.5f, 0.35f);
+        for (UIElement child : launcher.children()) {
+            if (child.hasClass(LauncherDrag.GHOST_CLASS)) {
+                assertEquals(1f, child.children().get(0).computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
+            }
+        }
     }
 
     /** Letting go after Escape is no click on what was dragged, nor is a right click in the middle a menu. */

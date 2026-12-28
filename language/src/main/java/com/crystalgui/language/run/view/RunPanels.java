@@ -22,7 +22,6 @@ import com.crystalgui.widget.texteditor.EditorCommands;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.collection.list.ListView;
 import com.crystalgui.workbench.WorkbenchContext;
-import com.crystalgui.workbench.decoration.FileDecorations;
 
 import javax.annotation.Nullable;
 
@@ -44,7 +43,7 @@ import javax.annotation.Nullable;
  *
  * <p>Which is the argument for this class existing at all rather than four lines in a host: a panel with
  * no output routed to it looks like a console that does not work, and a host that registers the panel
- * but not the decorations gets an indicator that never appears.</p>
+ * but not the indicator has no dot on its button.</p>
  */
 public final class RunPanels {
 
@@ -55,7 +54,7 @@ public final class RunPanels {
     }
 
     /**
-     * Registers the panel, routes output into it, and marks running files.
+     * Registers the panel, routes output into it, and puts a dot on its button while a script runs.
      *
      * @param runtimes the runtimes this workspace runs through, so "is anything running" is answered by
      *                 the things that would be stopped. Null for a workbench that shows a console somebody
@@ -158,19 +157,11 @@ public final class RunPanels {
             console.forget(script.name());
         });
 
-        // THE CONSOLE'S OWN PREFERENCES. Declared here rather than from ScriptWorkbench because a host
+        // THE CONSOLE'S OWN SETTINGS. Declared here rather than from ScriptWorkbench because a host
         // that shows a console somebody else fills still wants to size its buffer.
         ConsoleSettings.declare();
 
-        // THE INDICATOR, which is free once the provider exists: the tree already merges independent
-        // contributors and bubbles them to folders.
-        FileDecorations decorations = workbench.decorations();
-        decorations.addProvider(new RunDecorations(sessions));
-        // AND THE THING THAT MAKES IT VISIBLE. A provider is PULLED during bind, so registering one is
-        // only half: without this the row's colour appeared whenever the tree happened to rebind for some
-        // unrelated reason, which reads as the mark being intermittent rather than as nothing asking.
-        // The same call drives the stripe button's dot, because both are the same question.
-        RunIndicators.install(workbench, sessions, decorations);
+        RunIndicators.install(workbench, sessions);
 
         if (runtimes != null) runtimes.reportTo(sessions);
 
@@ -202,7 +193,7 @@ public final class RunPanels {
      * {@code MenuId} design exists to buy.</p>
      */
     static void attachContextMenu(Commands registry, RunPanel panel) {
-        ContextMenu.attach(panel.view().element(), registry, element -> ContextMenu.builder()
+        panel.view().element().setContextMenu(ContextMenu.builder()
                 .item(EditorCommands.PREFIX + "copy")
                 .item(EditorCommands.PREFIX + "selectAll")
                 .contributions(ConsoleCommands.CONTEXT));

@@ -230,7 +230,7 @@ public final class ApplicationKind {
     }
 
     /**
-     * The launcher's group it starts in, empty for the board itself, null when it doesn't ask to be pinned there.
+     * The pinned folder it starts in, empty for the board itself, null when it doesn't ask to be pinned in the launcher.
      * @see Builder#pinnedToStart
      */
     @Nullable
@@ -566,7 +566,62 @@ public final class ApplicationKind {
     public CgReply<ApplicationView> run() {
         Opening opening = new Opening(this);
         opening.lists = true;
+        opening.quiet = QUIET.get() != null;
         return opening.show();
+    }
+
+    /** Set on a thread {@link #quietly} runs work on, and on those it starts. */
+    private static final InheritableThreadLocal<Boolean> QUIET = new InheritableThreadLocal<>();
+
+    /**
+     * Runs {@code work} so that an application it {@link #run}s stays out of the way: its window takes the place of the
+     * one it replaces, or opens behind the others, and never takes the keyboard from the window being typed in.
+     *
+     * <pre>{@code
+     * ApplicationKind.quietly(() -> runtime.runAsync(script, bindings, onFailure));      // a script run again on a save
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Holds for the threads {@code work} starts too, so a script run on its own thread keeps it.</li>
+     *   <li>{@link #open()} isn't changed: it was asked for.</li>
+     * </ul>
+     */
+    public static void quietly(Runnable work) {
+        Boolean before = QUIET.get();
+        QUIET.set(Boolean.TRUE);
+        try {
+            work.run();
+        } finally {
+            if (before == null) QUIET.remove();
+        }
+    }
+
+    /** Set on a thread {@link #watching} runs work on, and on those it starts. */
+    private static final InheritableThreadLocal<Consumer<CgReply<ApplicationView>>> WATCHER = new InheritableThreadLocal<>();
+
+    /**
+     * Runs {@code work}, telling {@code opening} of each application it opens, as it asks for it: for knowing what a
+     * script has open, to close it with the script.
+     *
+     * <pre>{@code
+     * ApplicationKind.watching(opening -> opening.then(view -> opened.add(view.application())),
+     *         () -> runtime.runAsync(script, bindings, onFailure));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Holds for the threads {@code work} starts too, as {@link #quietly} does, and is told on the one that opens.</li>
+     *   <li>The reply fails when the application couldn't open.</li>
+     * </ul>
+     */
+    public static void watching(Consumer<CgReply<ApplicationView>> opening, Runnable work) {
+        Consumer<CgReply<ApplicationView>> before = WATCHER.get();
+        WATCHER.set(opening);
+        try {
+            work.run();
+        } finally {
+            if (before == null) WATCHER.remove();
+            else WATCHER.set(before);
+        }
     }
 
     /** An open of a kind, until {@link #show()}. */
@@ -577,6 +632,8 @@ public final class ApplicationKind {
         private Object at;
         /** Whether it is listed first, {@link ApplicationKind#run}. */
         private boolean lists;
+        /** @see ApplicationKind#quietly */
+        private boolean quiet;
 
         Opening(ApplicationKind kind) {
             this.kind = kind;
@@ -602,6 +659,8 @@ public final class ApplicationKind {
         public CgReply<ApplicationView> show() {
             Presentation where = as;
             CgPendingReply<ApplicationView> reply = new CgPendingReply<>(null);
+            Consumer<CgReply<ApplicationView>> watcher = WATCHER.get();
+            if (watcher != null) watcher.accept(reply);
             ApplicationRuntime here = ApplicationRuntime.current();
             if (here != null) {
                 here.host().execute(() -> openOn(here, where, reply));
@@ -620,6 +679,15 @@ public final class ApplicationKind {
 
         /** The host's thread: opens it, and the reply hears of any failure, so a caller is never left waiting. */
         private void openOn(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
+            if (!quiet) {
+                openNow(runtime, where, reply);
+                return;
+            }
+            List<Application> before = runtime.applications().running(kind);
+            runtime.host().quietly(kind, before.isEmpty() ? null : before.get(0), () -> openNow(runtime, where, reply));
+        }
+
+        private void openNow(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
             if (lists) {
                 try {
                     runtime.applications().installRun(kind);
@@ -1026,16 +1094,16 @@ public final class ApplicationKind {
          *
          * <pre>{@code
          * ApplicationKind.define("mymod:atlas").title("Atlas").pinnedToStart()...build();
-         * ApplicationKind.define("mymod:probe").title("Probe").pinnedToStart("Tools")...build();   // in the group Tools
+         * ApplicationKind.define("mymod:probe").title("Probe").pinnedToStart("Tools")...build();   // in a pinned folder, Tools
          * }</pre>
          */
         public Builder pinnedToStart() {
             return pinnedToStart("");
         }
 
-        /** {@link #pinnedToStart()}, in the group of this name, which it shares with every application that names it. */
-        public Builder pinnedToStart(String group) {
-            this.startGroup = group;
+        /** {@link #pinnedToStart()}, in the pinned folder of this name, which it shares with every application that names it. */
+        public Builder pinnedToStart(String folder) {
+            this.startGroup = folder;
             return this;
         }
 

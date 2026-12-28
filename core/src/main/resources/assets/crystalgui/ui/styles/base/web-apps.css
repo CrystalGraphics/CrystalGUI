@@ -69,7 +69,7 @@ window .taskbar-designer-form {
     min-width: 0;
 }
 
-navigatorview .preferences-panel > configurator,
+navigatorview .settings-panel > configurator,
 window .taskbar-designer-actions > button,
 window .taskbar-designer-form > configurator,
 window .taskbar-designer-readout,

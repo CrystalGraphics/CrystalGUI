@@ -58,7 +58,7 @@ import com.crystalgui.workbench.editor.EditorService;
 
 /**
  * <b>The runtime every workbench-shaped application shares</b> - a {@link Workbench}, the window it
- * lives in, its preferences, its session, and the extensions its manifest named.
+ * lives in, its settings, its session, and the extensions its manifest named.
  *
  * <p>Build one from a manifest's launch factory. What is left in a product after this is a name, an
  * icon, a list of extension ids and a window title, which is the point: <b>a second application is a
@@ -244,7 +244,7 @@ public class WorkbenchApplication extends UIElement
         append(content);
         content.append(workbench);
 
-        // THE STORE, BEFORE THE PREFERENCES ARE READ. Scoped to this application by the registry, so two
+        // THE STORE, BEFORE THE SETTINGS ARE READ. Scoped to this application by the registry, so two
         // products on one desktop do not write each other's settings.json (D20).
         workbench.useConfig(storage);
         // AND WHAT A USER MAKES WITH AN EXTENSION, which is neither this application's nor one workspace's.
@@ -257,7 +257,7 @@ public class WorkbenchApplication extends UIElement
         // WORKSPACE, and which workspace this is arrives with the server's greeting -- see
         // restoreWhenReady, which is where all three are given their store.
         this.session = new WorkbenchSession(workbench);
-        loadPreferences();
+        loadSettings();
 
         String iconName = kind.icon();
         if (iconName != null) {
@@ -332,7 +332,7 @@ public class WorkbenchApplication extends UIElement
     @Override
     public Object getData(DataKey<?> key) {
         if (key == APPLICATION) return this;
-        // THE STORE PREFERENCES ARE WRITTEN TO, which is this element's and not the window root's.
+        // THE STORE SETTINGS ARE WRITTEN TO, which is this element's and not the window root's.
         if (key == UiDataKeys.SETTINGS_HOST) return settingsHost();
         return null;
     }
@@ -348,7 +348,7 @@ public class WorkbenchApplication extends UIElement
         document.addDataProvider(this);
         // AND THE APPEARANCE AXES, REPLAYED NOW THAT THERE IS A DOCUMENT TO INSTALL THEM ON.
         // `WorkbenchSettings.apply` reaches the style engine through `workbench.document()`, and it is
-        // called from `loadPreferences` while this application is still being built -- long before it is
+        // called from `loadSettings` while this application is still being built -- long before it is
         // added to anything. Asked once too early, replayed on arrival; idempotent by contract.
         WorkbenchSettings.apply(workbench);
         // FOCUS ONCE THERE IS SOMETHING TO GIVE IT TO. An application decides where focus starts, and
@@ -405,6 +405,13 @@ public class WorkbenchApplication extends UIElement
         return workbench.menuBar();
     }
 
+    /** What its extensions put beside the window's buttons. @see com.crystalgui.workbench.WorkbenchContext#addToTitleBar */
+    @Override
+    @Nullable
+    public UIElement captionActions() {
+        return workbench.titleActions();
+    }
+
     // ── Focus ───────────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -435,25 +442,25 @@ public class WorkbenchApplication extends UIElement
     // ── Persistence ─────────────────────────────────────────────────────────────────────────────
 
     /** The user layer, read into the ROOT scope so it applies to every panel. @see WorkbenchSettings */
-    public void loadPreferences() {
+    public void loadSettings() {
         SettingsModel loaded = SettingsCodec.fromJson(storage.read(USER_SETTINGS_FILE));
         settingsHost().replaceLayer(SettingsLayer.USER, loaded.asMap());
         WorkbenchSettings.install(workbench, settingsHost());
-        // Written on change rather than only at shutdown. A preferences window that applies immediately
+        // Written on change rather than only at shutdown. A settings window that applies immediately
         // and saves only on a clean exit loses everything to a crash, and the file is a few hundred
         // bytes. VS Code writes settings.json the same way.
         lifetime.add(settingsHost().onChanged.connect(change -> {
-            if (change.layer() == SettingsLayer.USER) savePreferences();
+            if (change.layer() == SettingsLayer.USER) saveSettings();
         }));
     }
 
-    public void savePreferences() {
+    public void saveSettings() {
         if (!storage.isWritable()) return;
         storage.write(USER_SETTINGS_FILE, SettingsCodec.toJson(settingsHost().layer(SettingsLayer.USER)));
     }
 
     /**
-     * The scope preferences live in: this element, which is the outermost thing every panel resolves
+     * The scope settings live in: this element, which is the outermost thing every panel resolves
      * through.
      *
      * <p>Not the workbench's own store. Settings resolve <em>outward</em>, so a value written on the
@@ -463,7 +470,7 @@ public class WorkbenchApplication extends UIElement
         return settings();
     }
 
-    /** Writes everything this application is responsible for keeping — its session and its preferences. */
+    /** Writes everything this application is responsible for keeping — its session and its settings. */
     public void saveState() {
         saveState(document());
     }
@@ -488,7 +495,7 @@ public class WorkbenchApplication extends UIElement
             // NOT RETHROWN: this runs on the way out, and a throw here skipped the rest of quitting.
             CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind.id(), failed);
         }
-        savePreferences();
+        saveSettings();
     }
 
     private void askForProjects() {
@@ -530,7 +537,7 @@ public class WorkbenchApplication extends UIElement
             session.restore(legacyKeyFor(roots));
         }
         // UNSAVED WORK IS NOT PART OF "the last arrangement", and is not gated on wanting it back.
-        // "Do not reopen my tabs" is a preference about a layout; "throw away what I never saved" is
+        // "Do not reopen my tabs" is a setting about a layout; "throw away what I never saved" is
         // not the same sentence, and reading one as the other loses somebody's work silently.
         // SUBSCRIBED BEFORE THE RESTORE, or the first document is put back before anything is
         // listening -- the restore is asynchronous per file but the subscription is not.

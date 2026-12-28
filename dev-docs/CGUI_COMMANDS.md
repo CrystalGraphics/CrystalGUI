@@ -22,7 +22,11 @@ called. Wiring it up was a data pass, not a feature.
 | `edit.paste` — Paste | `crystalgui:actions/paste` |
 | `edit.redo` — Redo | `crystalgui:actions/redo` |
 | `edit.undo` — Undo | `crystalgui:actions/undo` |
+| `editor.copy` — Copy | `crystalgui:actions/copy` |
+| `editor.cut` — Cut | `crystalgui:actions/cut` |
 | `editor.deleteLines` — Delete Line | `crystalgui:actions/delete` |
+| `editor.paste` — Paste | `crystalgui:actions/paste` |
+| `editor.showCodeActions` — Show Context Actions | `crystalgui:actions/quick-fix` |
 | `editor.zoomReset` — Reset Zoom | `crystalgui:actions/reset` |
 | `explorer.newFile` — New File… | `crystalgui:actions/add-file` |
 | `explorer.newFolder` — New Folder… | `crystalgui:actions/add-folder` |
@@ -43,7 +47,7 @@ called. Wiring it up was a data pass, not a feature.
 | `uibuilder.library.deleteGroup` — Delete Group | `crystalgui:actions/delete` |
 | `uibuilder.library.removeFromGroup` — Remove from Group | `crystalgui:actions/delete` |
 | `uibuilder.pasteAttributes` — Paste Attributes | `crystalgui:actions/paste` |
-| `workbench.preferences` — Preferences… | `crystalgui:actions/settings` |
+| `workbench.settings` — Settings… | `crystalgui:actions/settings` |
 | `workbench.saveFile` — Save File | `crystalgui:actions/save` |
 
 ```java
@@ -123,10 +127,9 @@ in the table at the top of this file; this is the same set by menu, with what it
 | Menu | Rows with a mark | Of |
 |---|---|---:|
 | Edit | Undo, Redo, Cut, Copy, Paste | 15 |
-| File | Save File | 3 |
+| File | Save File, Settings… | 4 |
 | View | Reset Zoom | 11 |
 | Explorer context | Reload from Disk | 4 |
-| — (palette only) | Preferences… | |
 
 Edit at 5 marks over 15 rows, against IntelliJ's 5 over ~29: denser, because our Edit menu is
 half the length and carries the same five head rows. Every other row in every other menu stays
@@ -164,8 +167,8 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `editor.addCaretAbove` | Add Caret Above | — | `Mod+Alt+Up` |
 | `editor.addCaretAtNextOccurrence` | Add Caret At Next Occurrence | — | `Alt+J` |
 | `editor.addCaretBelow` | Add Caret Below | — | `Mod+Alt+Down` |
-| `editor.copy` | Copy | — | `Mod+C` |
-| `editor.cut` | Cut | — | `Mod+X` |
+| `editor.copy` | Copy | EDITOR_CONTEXT | `Mod+C` |
+| `editor.cut` | Cut | EDITOR_CONTEXT | `Mod+X` |
 | `editor.deleteLines` | Delete Line | — | `Mod+Shift+K` |
 | `editor.duplicateLineDown` | Duplicate Line Down | — | `Mod+D`, `Shift+Alt+Down` |
 | `editor.duplicateLineUp` | Duplicate Line Up | — | `Shift+Alt+Up` |
@@ -175,27 +178,27 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `editor.findNext` | Find Next | MAIN_EDIT | `F3` |
 | `editor.findPrevious` | Find Previous | MAIN_EDIT | `Shift+F3` |
 | `editor.findWordUnderCaret` | Find Word Under Caret | — | `Mod+F3` |
-| `editor.fold` | Fold | — | `Mod+Shift+LBracket` |
-| `editor.foldAll` | Fold All | MAIN_VIEW |  |
-| `editor.foldRecursively` | Fold Recursively | — | `Mod+Shift+Multiply` |
-| `editor.goToDefinition` | Go To Declaration | MAIN_VIEW | `Mod+B` |
-| `editor.goToLine` | Go To Line… | MAIN_VIEW | `Mod+G` |
+| `editor.fold` | Fold | EDITOR_FOLDING | `Mod+Shift+LBracket` |
+| `editor.foldAll` | Fold All | MAIN_VIEW, EDITOR_FOLDING |  |
+| `editor.foldRecursively` | Fold Recursively | EDITOR_FOLDING | `Mod+Shift+Multiply` |
+| `editor.goToDefinition` | Go To Declaration | MAIN_VIEW, EDITOR_GO_TO | `Mod+B` |
+| `editor.goToLine` | Go To Line… | MAIN_VIEW, EDITOR_GO_TO | `Mod+G` |
 | `editor.insertLineAbove` | Insert Line Above | — | `Mod+Shift+Return` |
 | `editor.insertLineBelow` | Insert Line Below | — | `Mod+Return` |
 | `editor.joinLines` | Join Lines | — | `Mod+J` |
 | `editor.moveLineDown` | Move Line Down | — | `Alt+Down` |
 | `editor.moveLineUp` | Move Line Up | — | `Alt+Up` |
-| `editor.nextProblem` | Next Problem | — | `F2`, `F8` |
-| `editor.paste` | Paste | — | `Mod+V` |
-| `editor.previousProblem` | Previous Problem | — | `Shift+F2`, `Shift+F8` |
-| `editor.quickDocumentation` | Quick Documentation | MAIN_VIEW | `Mod+Q` |
+| `editor.nextProblem` | Next Problem | EDITOR_GO_TO | `F2`, `F8` |
+| `editor.paste` | Paste | EDITOR_CONTEXT | `Mod+V` |
+| `editor.previousProblem` | Previous Problem | EDITOR_GO_TO | `Shift+F2`, `Shift+F8` |
+| `editor.quickDocumentation` | Quick Documentation | MAIN_VIEW, EDITOR_CONTEXT | `Mod+Q` |
 | `editor.replace` | Replace… | MAIN_EDIT | `Mod+R` |
 | `editor.replaceAll` | Replace All | MAIN_EDIT |  |
 | `editor.replaceCurrent` | Replace | MAIN_EDIT |  |
 | `editor.selectAll` | Select All | MAIN_EDIT | `Mod+A` |
 | `editor.selectAllOccurrences` | Select All Occurrences | — | `Mod+Shift+L` |
 | `editor.selectLine` | Select Line | — | `Mod+L` |
-| `editor.showCodeActions` | Show Context Actions | MAIN_VIEW | `Alt+Enter` |
+| `editor.showCodeActions` | Show Context Actions | MAIN_VIEW, EDITOR_CONTEXT | `Alt+Enter` |
 | `editor.toggleBlockComment` | Toggle Block Comment | MAIN_EDIT | `Shift+Alt+A` |
 | `editor.toggleLineComment` | Toggle Line Comment | MAIN_EDIT | `Mod+Slash` |
 | `editor.toggleMatchCase` | Match Case | — | `Alt+C` |
@@ -204,8 +207,8 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `editor.toggleSoftWrap` | Toggle Soft Wrap ⃰ | MAIN_VIEW | `Alt+Z` |
 | `editor.toggleWholeWords` | Words | — | `Alt+W` |
 | `editor.triggerSuggest` | Trigger Suggest | — | `Mod+Space` |
-| `editor.unfold` | Unfold | — | `Mod+Shift+RBracket` |
-| `editor.unfoldAll` | Unfold All | MAIN_VIEW |  |
+| `editor.unfold` | Unfold | EDITOR_FOLDING | `Mod+Shift+RBracket` |
+| `editor.unfoldAll` | Unfold All | MAIN_VIEW, EDITOR_FOLDING |  |
 | `editor.zoomIn` | Zoom In | MAIN_VIEW |  |
 | `editor.zoomOut` | Zoom Out | MAIN_VIEW |  |
 | `editor.zoomReset` | Reset Zoom | MAIN_VIEW |  |
@@ -250,13 +253,13 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `dock.focusPreviousGroup` | Focus Previous Group | MAIN_WINDOW | `Mod+Shift+K` |
 | `dock.moveToOppositeGroup` | Move to Opposite Group | EDITOR_TAB_CONTEXT |  |
 | `dock.nextTab` | Next Tab | MAIN_WINDOW | `Mod+PageDown` |
-| `dock.openInNewWindow` | Open Tab in New Window | EDITOR_TAB_CONTEXT | `Shift+F4` |
-| `dock.openInOppositeGroup` | Open in Opposite Group | EDITOR_TAB_CONTEXT |  |
+| `dock.openInNewWindow` | Open Tab in New Window | EDITOR_TAB_CONTEXT, EDITOR_OPEN_IN | `Shift+F4` |
+| `dock.openInOppositeGroup` | Open in Opposite Group | EDITOR_TAB_CONTEXT, EDITOR_OPEN_IN |  |
 | `dock.previousTab` | Previous Tab | MAIN_WINDOW | `Mod+PageUp` |
 | `dock.splitAndMoveDown` | Split and Move Down | EDITOR_TAB_CONTEXT |  |
 | `dock.splitAndMoveRight` | Split and Move Right | EDITOR_TAB_CONTEXT |  |
-| `dock.splitDown` | Split Down | MAIN_WINDOW, EDITOR_TAB_CONTEXT | `Mod+Shift+Backslash` |
-| `dock.splitRight` | Split Right | MAIN_WINDOW, EDITOR_TAB_CONTEXT | `Mod+Backslash` |
+| `dock.splitDown` | Split Down | MAIN_WINDOW, EDITOR_TAB_CONTEXT, EDITOR_OPEN_IN | `Mod+Shift+Backslash` |
+| `dock.splitRight` | Split Right | MAIN_WINDOW, EDITOR_TAB_CONTEXT, EDITOR_OPEN_IN | `Mod+Backslash` |
 | `dock.toggleMaximize` | Toggle Maximize Group | MAIN_WINDOW | `Mod+M` |
 | `dock.unsplit` | Unsplit | EDITOR_TAB_CONTEXT |  |
 
@@ -269,14 +272,14 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `explorer.copyPath` | Copy Path | EXPLORER_CONTEXT |  |
 | `explorer.copyRelativePath` | Copy Relative Path | EXPLORER_CONTEXT |  |
 | `explorer.find` | Find in Project View | — |  |
-| `explorer.goToFile` | Go to File… | MAIN_FILE | `Mod+P` |
+| `explorer.goToFile` | Go to File… | MAIN_FILE, EDITOR_GO_TO | `Mod+P` |
 | `explorer.newFile` | New File… | — | `Mod+N` |
 | `explorer.newFolder` | New Folder… | — |  |
 | `explorer.refresh` | Reload from Disk | EXPLORER_CONTEXT | `F5` |
 | `explorer.restoreDeleted` | Restore Deleted File… | EXPLORER_CONTEXT |  |
-| `explorer.selectOpenedFile` | Select Opened File | — |  |
+| `explorer.selectOpenedFile` | Select Opened File | EDITOR_OPEN_IN |  |
 | `workbench.configureEditorTabs` | Configure Editor Tabs… | EDITOR_GROUP_OPTIONS, EDITOR_TAB_CONTEXT |  |
-| `workbench.preferences` | Preferences… | — | `Alt+Shift+S` |
+| `workbench.settings` | Settings… | MAIN_FILE | `Alt+Shift+S` |
 
 ### Node graph
 
@@ -389,7 +392,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 
 | Id | Label | Menus | Keys |
 |---|---|---|---|
-| `console.clear` | Clear All | CONTEXT |  |
+| `console.clear` | Clear Output | CONTEXT, MAIN_RUN |  |
 | `console.removeScript` | Remove | RAIL_CONTEXT |  |
 | `console.scrollToEnd` | Scroll to End | CONTEXT |  |
 | `console.toggleSoftWrap` | Soft-Wrap ⃰ | CONTEXT |  |
@@ -401,8 +404,8 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | Id | Label | Menus | Keys |
 |---|---|---|---|
 | `editor.tab.closeUnmodified` | Close Unmodified Tabs in Group | EDITOR_TAB_CONTEXT |  |
-| `editor.tab.copyPath` | Copy Path | EDITOR_TAB_CONTEXT |  |
-| `editor.tab.copyRelativePath` | Copy Relative Path | EDITOR_TAB_CONTEXT |  |
+| `editor.tab.copyPath` | Copy Path | EDITOR_TAB_CONTEXT, EDITOR_COPY_SPECIAL |  |
+| `editor.tab.copyRelativePath` | Copy Relative Path | EDITOR_TAB_CONTEXT, EDITOR_COPY_SPECIAL |  |
 | `editor.tab.renameFile` | Rename File… | EDITOR_TAB_CONTEXT |  |
 
 ### Menu bar and chrome
@@ -476,12 +479,20 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 
 ### Scripts — run and stop
 
-<sub>`language/run` · 2</sub>
+<sub>`language/run` · 6</sub>
 
 | Id | Label | Menus | Keys |
 |---|---|---|---|
-| `script.run` | Run Script | — | `Shift+F10` |
-| `script.stop` | Stop Script | — | `Mod+F2` |
+| `script.chooseTarget` | Choose a Script... | MAIN_RUN, editor/context/run | `Alt+Shift+F10` |
+| `script.rerun` | Rerun | MAIN_RUN |  |
+| `script.rerunOnSave` | Rerun on Save ⃰ | MAIN_RUN, editor/context/run |  |
+| `script.run` | Run | MAIN_RUN | `Shift+F10` |
+| `script.runFile` | Run File in Editor ⃰ | EDITOR_CONTEXT | `Mod+Shift+F10` |
+| `script.showPanel` | Show Run Panel | MAIN_RUN, editor/context/run |  |
+| `script.showTarget` | Show in Editor | run/title-bar |  |
+| `script.stop` | Stop | MAIN_RUN | `Mod+F2` |
+| `script.stopAll` | Stop All | MAIN_RUN |  |
+| `script.stopFile` | Stop File in Editor | EDITOR_CONTEXT |  |
 
 ### Problems
 
@@ -523,7 +534,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 
 | Id | Label | Menus | Keys |
 |---|---|---|---|
-| `script.remapToReadable` | Remap to Readable Names | MAIN_EDIT |  |
+| `script.remapToReadable` | Remap to Readable Names | MAIN_EDIT, EDITOR_CONTEXT |  |
 
 <sub>⃰ a toggle — reports its own checked state, so its row draws a checkmark. Whether a
 checkmark and an icon can share one row is an open question for the icon pass.</sub>

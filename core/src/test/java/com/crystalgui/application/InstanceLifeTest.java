@@ -16,6 +16,7 @@ import com.crystalgui.application.nav.Route;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -138,6 +139,58 @@ public class InstanceLifeTest {
         ApplicationKind listed = kind("test:listed", b -> { });
         assertThrows(IllegalStateException.class, () -> run(script("test:listed", "Another")));
         assertTrue(registry.isInstalled(listed));
+    }
+
+    /** Run again quietly: where the old window was, behind the one being worked in, which keeps the focus. */
+    @Test
+    public void anApplicationRunAgainQuietlyTakesTheOldWindowsPlace() {
+        run(script("test:script", "First"));
+        WindowFrame old = DesktopApplicationHost.windowOf(registry.running().get(0));
+        old.resizeTo(420f, 260f);
+        old.moveTo(37f, 53f);
+        desktop.document().frame(0.016f, 1280f, 720f);
+        ApplicationKind editor = script("test:editor", "Editor");
+        run(editor);
+        WindowFrame working = DesktopApplicationHost.windowOf(registry.running(editor).get(0));
+
+        runQuietly(script("test:script", "Second"));
+        WindowFrame now = DesktopApplicationHost.windowOf(registry.running(script("test:script", "")).get(0));
+        desktop.document().frame(0.016f, 1280f, 720f);
+        assertNotSame(old, now);
+        assertEquals(37f, now.getWantedLeft(), 0f);
+        assertEquals(53f, now.getWantedTop(), 0f);
+        assertEquals(420f, now.recordedWidth(), 0f);
+        assertSame("the keyboard stays", working, desktop.windowManager().activeWindow());
+        assertTrue("and it stays behind", now.stackOrder() < working.stackOrder());
+
+        desktop.windowManager().activate(now);
+        runQuietly(script("test:script", "Third"));
+        assertSame("focused, it's focused again", desktop.windowManager().activeWindow(),
+                DesktopApplicationHost.windowOf(registry.running(script("test:script", "")).get(0)));
+
+        desktop.windowManager().activate(working);
+        runQuietly(script("test:new", "New"));
+        assertSame("with nothing to replace, it opens behind", working, desktop.windowManager().activeWindow());
+    }
+
+    /** Closing a window isn't minimising it, so it doesn't bring the tip about switching. */
+    @Test
+    public void onlyAMinimisedWindowBringsTheSwitchingTip() {
+        Desktop.resetSwitcherAnnouncementForTesting();
+        run(script("test:stays", "Stays"));
+        run(script("test:other", "Other"));
+        run(script("test:closed", "Closed"));
+        int before = desktop.runtime().notifications().size();
+        DesktopApplicationHost.windowOf(registry.running(script("test:closed", "")).get(0)).dismiss();
+        desktop.document().frame(1f, 1280f, 720f);
+        assertEquals(before, desktop.runtime().notifications().size());
+        DesktopApplicationHost.windowOf(registry.running(script("test:other", "")).get(0)).hide();
+        assertEquals(before + 1, desktop.runtime().notifications().size());
+    }
+
+    private void runQuietly(ApplicationKind kind) {
+        List<Application> before = registry.running(kind);
+        desktop.runtime().host().quietly(kind, before.isEmpty() ? null : before.get(0), () -> run(kind));
     }
 
     /** What {@link ApplicationKind#run} does on the host's thread. */

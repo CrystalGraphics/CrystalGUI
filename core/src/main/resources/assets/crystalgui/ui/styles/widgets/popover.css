@@ -1,7 +1,7 @@
 /* Popovers: panels that open over the page. A menu is one, and so is the list a dropdown opens, which dropdown.css
  * then makes its own.
  *
- *   popover, menu, dropdown::part(menu)      :open
+ *   popover, menu, dropdown::part(menu)      :open, and a menu's :state(switching) as one takes another's place
  *
  * A theme sets --menu-bg, --menu-border, --menu-fg, --menu-glass, --menu-radius and --menu-shadow, and how they come and
  * go with --motion-fade and --motion-fade-fast.
@@ -43,4 +43,14 @@ menu:open,
 dropdown::part(menu):open {
     opacity: 1;
     transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
+}
+
+/* One menu of a bar for another: at once, since a fade here feels slow */
+menu:state(switching) {
+    transition: none;
+}
+
+/* Only display's, which is read as it closes, so the last one still fades out */
+menu:state(switching):open {
+    transition: display var(--motion-fade) allow-discrete;
 }

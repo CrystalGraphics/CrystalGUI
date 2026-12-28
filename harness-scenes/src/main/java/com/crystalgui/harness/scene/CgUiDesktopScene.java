@@ -1,7 +1,7 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgui.app.bank.BankExample;
-import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.api.texture.CgTextures;
@@ -117,7 +117,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.page.ScriptedPage;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import org.joml.Vector2f;
 
 
@@ -270,12 +270,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public void init(HarnessContext ctx) {
-        // In Preferences beside the shipped themes: what one made of variables alone can change
+        // In Settings beside the shipped themes: what one made of variables alone can change
         if (ThemeRegistry.get("harness:phosphor") == null) ThemeRegistry.registerTheme("harness:phosphor");
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
         ui.afterFrames(frame -> afterDesktop(ctx, frame));
-        if (!PICTURE.isEmpty()) world = CgRenderStage.HUD.register(1000, this::drawPicture);
+        if (!PICTURE.equals("none")) world = CgRenderStage.HUD.register(1000, this::drawPicture);
         ui.openAtStart(() -> build(ctx));
         document = CgUiScreen.document();
         viewport = CgUiScreen.viewport();
@@ -286,9 +286,9 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Here as well as in init: inline, this runs inside openAtStart, before init has read them
         document = CgUiScreen.document();
         desktop = Desktop.of(document);
-        if (LAUNCHER) return;       // the bare desktop, and what its launcher opens
-        if (!PICTURE.isEmpty()) {
-            openEditorWindow();
+        if (LAUNCHER || LAUNCH) return;       // the bare desktop, and what its launcher opens
+        if (!windows()) {
+            if (EDITOR_AT <= 0) openEditorWindow();
             return;
         }
 
@@ -405,18 +405,21 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // The bank, an application from a server's files, on its fixture: no server behind it
         if (Boolean.getBoolean("crystalgui.harness.desktop.bank") || BANK_CANVAS) {
             // THE PROBE'S RUN IS ITS OWN: the server's scripts allowed for it, as a player who said yes
-            if (BANK_CANVAS) Preferences.update(p -> p.with(ScriptedPage.CONSENT_PREFIX + BankExample.NAMESPACE, "allow"));
+            if (BANK_CANVAS) UserSettings.update(p -> p.with(ScriptedPage.CONSENT_PREFIX + BankExample.NAMESPACE, "allow"));
             Application bank = BankExample.openFixture(desktop.applications(), CgUiScreen.workspace());
             if (BANK_CANVAS && bank != null) bankCanvas = new BankCanvasProbe(desktop.applications(), bank);
         }
         // A SIZE THIS SCENE CHOOSES, over whatever the arrangement record says: the whole exercise here
         // is watching the editor share a desktop, so it starts small enough to see the other windows.
-        // Over a picture it is alone, and stays where it was left.
-        if (PICTURE.isEmpty()) DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
+        // Alone, it stays where it was left.
+        if (windows()) DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
     }
 
-    /** {@code -Dcrystalgui.harness.desktop.picture=<image>}: this picture for a world, and only the editor open. */
-    private static final String PICTURE = System.getProperty("crystalgui.harness.desktop.picture", "");
+    /** {@code -Dcrystalgui.harness.desktop.windows=true}: the Welcome and Geometry windows too, as the runs that drive them have. */
+    private static boolean windows() {
+        return Boolean.getBoolean("crystalgui.harness.desktop.windows")
+                || BASELINE || FOLLOW_SHOT || MINIMISE_SHOT || MOTION_CLIPS || NODES_SHOT || PRESENT_AGAIN || PROFILER_SHOT;
+    }
 
     private CgRenderStage.Registration world;
 
@@ -530,6 +533,18 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             String shot = motionClips.frame();
             if (shot != null && MOTION_CLIPS_CAPTURE) ctx.getArtifactService().requestClipFrame(shot);
             motionClipsDone = motionClips.done();
+        }
+        if (LAUNCH && viewport.presentedFrames() > 60) {
+            if (launch == null) launch = new LaunchProbe(desktop);
+            long at = System.nanoTime(), presented = viewport.presentedFrames();
+            // Timing, it never waits for the document: what a frame took is the render thread's alone
+            if (LaunchProbe.CLIP || LaunchProbe.STATES) {
+                String shot = viewport.ask(() -> launch.frame(at, presented));
+                if (shot != null) ctx.getArtifactService().requestClipFrame(shot);
+            } else {
+                viewport.execute(() -> launch.frame(at, presented));
+            }
+            launchDone = launch.done();
         }
         if (baseline != null && baseline.frame()) baselineDone = true;
         // Late enough that the first window's placement, the entry animations and the editor's own
@@ -697,6 +712,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private LauncherProbe launcher;
     private volatile boolean launcherDone;
+
+    /** {@code -Dcrystalgui.harness.desktop.launch=true}. @see LaunchProbe */
+    private static final boolean LAUNCH = Boolean.getBoolean("crystalgui.harness.desktop.launch");
+
+    private LaunchProbe launch;
+    private volatile boolean launchDone;
 
     /** {@code -Dcrystalgui.harness.desktop.themed=true}. @see ThemedAppProbe */
     private static final boolean THEMED = Boolean.getBoolean("crystalgui.harness.desktop.themed");
@@ -934,6 +955,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
      * opened. Prints {@code [baseline]} lines, writes {@code baseline.txt} and exits. @see DesktopBaselineProbe
      */
     private static final boolean BASELINE = Boolean.getBoolean("crystalgui.harness.desktop.baseline");
+
+    /** {@code -Dcrystalgui.harness.desktop.picture=<image>}: what is behind the desktop, a garden in Minecraft unless named; {@code none} is an empty world. */
+    private static final String PICTURE = System.getProperty("crystalgui.harness.desktop.picture",
+            BASELINE ? "none" : "harness:textures/moon-gate.webp");
     /** The large file the baseline opens, generated in the scratch project on first use. */
     private static final String BASELINE_FILE = "src/BaselineLarge.java";
     private static final int BASELINE_FILE_METHODS = 2000;
@@ -1038,8 +1063,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
                 for (int i = 0; i < all.size(); i++) if (all.get(i).id().equals(themes.activeThemeId())) at = i;
                 String next = all.get((at + 1) % all.size()).id();
                 // As the player chooses it, and written to no file: a measurement changes nobody's desktop.
-                PreferencesStore.detachForTesting();
-                Preferences.update(p -> p.with(Preferences.THEME, next));
+                UserSettingsStore.detachForTesting();
+                UserSettings.update(p -> p.with(UserSettings.THEME, next));
             }
 
             @Override
@@ -2521,7 +2546,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone && !launcherDone
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone && !launcherDone && !launchDone
                 && !motionClipsDone && !animationsDone;
     }
 

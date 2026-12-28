@@ -6,9 +6,12 @@ import java.util.List;
 
 import org.junit.Test;
 
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.text.Rope;
 import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.text.syntax.SyntaxTokenizer;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.text.TextRange;
 
@@ -327,6 +330,37 @@ public class EditorTypingHighlightTest extends EditorTestBase {
 
         assertEquals("`int other;` moved down a row and kept its colours",
                 otherBefore, highlightedOn(3));
+    }
+
+    /** A wheel is heard after the frame's layout: the lines it put away were drawn once more, without their colours. */
+    @Test
+    public void zoomingNeverDrawsALinePlain() {
+        build(SOURCE.repeat(30));
+        document.styleEngine().addStylesheet(StyleSheet.parse("text::highlight(keyword) { color: #FF0000; }"));
+        editor.setTokenizer(new CountingTokenizer());
+        showEditor();
+        editor.setFontSize(12f);
+        editor.scrollTo(0f, 200f);
+        showEditor();
+        for (int step : new int[] {1, 1, 1, -1, -1, -1, -1, -1}) {
+            float size = editor.getFontSize();
+            modifiers = CgModifiers.CTRL;
+            input.consumeMouseEvent(new CgSystemInput.Mouse.Event(100, 60, 0, 0, 0, false, -step, wheelClock += 20L));
+            for (int frames = 0; frames < 3; frames++) {
+                frame(0f);
+                int seen = 0;
+                for (UIElement line : allWithClass(TextEditor.LINE_CLASS)) {
+                    UIText text = (UIText) line.children().get(0);
+                    // Drawn while it has a box, though it may be put away by now
+                    if (line.box() == null || !text.getText().contains("class")) continue;
+                    seen++;
+                    assertTrue("plain, frame " + frames + " after a step of " + step, text.styleSpanCount() > 0);
+                }
+                assertTrue("a line to look at", seen > 0);
+            }
+            modifiers = 0;
+            assertEquals("the wheel zoomed it", size + step, editor.getFontSize(), 0f);
+        }
     }
 
     // ── Starting from nothing ───────────────────────────────────────────────────────────────────

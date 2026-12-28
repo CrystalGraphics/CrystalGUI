@@ -573,7 +573,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
     /**
      * A studio run's game folder is its own, so no picture shows this machine's emoji packs, emoji history or
-     * preferences. Provided before the engine reads any of them.
+     * settings. Provided before the engine reads any of them.
      */
     private static void studioGameFolder() {
         String studio = System.getProperty("crystalgui.studio.folder");

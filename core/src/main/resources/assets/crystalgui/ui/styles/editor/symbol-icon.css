@@ -1,9 +1,11 @@
 /* Symbol icon: what kind of name something is in code, such as a class or a method. Lists, tabs and trees share it.
  *
- *   symbolicon              :state(method), :state(enum-member)... one for each kind, and :state(abstract)
+ *   symbolicon              :state(method), :state(enum-member)... one for each kind, and :state(abstract).
+ *                           :state(picture) for a file's own icon
  *     ::part(static-mark)   drawn over the picture
  *     ::part(final-mark)
  *     ::part(runnable-mark)
+ *     ::part(running-mark)  a dot, with :state(running)
  *
  * A tab and a button hold theirs in their shadow tree, as their part pre-icon, where no rule can name its type:
  * :state(symbol) says that the part is one.
@@ -16,6 +18,19 @@ symbolicon,
     width: 24px;
     height: 24px;
     margin-right: 8px;
+}
+
+/* A menu's is as large as its other icons, so that words line up */
+menu:state(has-icons) menuitem::part(pre-icon):state(symbol) {
+    width: 20px;
+    height: 20px;
+}
+
+/* A file's own icon in a tab stays the size it is there while it isn't running */
+tab::part(pre-icon):state(picture) {
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
 }
 
 /* Not nested above: `&` can't stand for a part, so a tab's icon would get none of these */
@@ -69,4 +84,20 @@ symbolicon {
         display: flex;
         flex-direction: column;
     }
+}
+
+/* In the corner, with a thin gap round it cut out of the icon: 100% is the dot's edge */
+::part(running-mark) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 37.5%;
+    height: 37.5%;
+    border-radius: 50%;
+    background: var(--run-live-fg);
+}
+
+symbolicon:state(running),
+::part(pre-icon):state(running) {
+    mask-image: radial-gradient(circle closest-side at 81.25% 18.75%, black 104%, transparent 112%, transparent 135%, black 146%);
 }

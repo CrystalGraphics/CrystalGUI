@@ -97,10 +97,10 @@ public class JsResolutionTest {
     }
 
     @Test
-    public void aParameterIsAParameterAndItsOwnerIsTheFunction() {
+    public void aParameterIsAParameterAndHasNoOwnerAsInJava() {
         SymbolInfo symbol = resolveLast("function add(a, b) { return a + b; }\n", "a");
         assertEquals(SymbolKind.PARAMETER, symbol.kind());
-        assertEquals("add", symbol.container());
+        assertNull(symbol.container());
     }
 
     @Test

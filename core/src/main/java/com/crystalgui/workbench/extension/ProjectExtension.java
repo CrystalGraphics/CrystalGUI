@@ -42,7 +42,7 @@ import com.crystalgui.workbench.toolwindow.ToolWindowKind;
  * <h3>It listens rather than being pushed</h3>
  *
  * <p>The listing announces when it changes and the tree redraws itself; nothing outside this class names
- * the widget. The same goes for preferences - {@code explorer.autoReveal} is resolved at the moment a
+ * the widget. The same goes for settings - {@code explorer.autoReveal} is resolved at the moment a
  * reveal happens rather than written onto the engine, so it cannot go stale and the engine holds no
  * field for a panel that may not exist.</p>
  */
@@ -135,7 +135,7 @@ public final class ProjectExtension implements WorkbenchExtension {
         private void revealActiveFile() {
             // READ AT THE MOMENT IT MATTERS, not cached and not pushed in. The engine used to hold an
             // `autoReveal` field that WorkbenchSettings wrote through a setter -- one more thing it had
-            // to know about a panel -- and a preference resolved on a tab change costs nothing.
+            // to know about a panel -- and a setting resolved on a tab change costs nothing.
             if (!Boolean.TRUE.equals(workbench.resolve(WorkbenchSettings.AUTO_REVEAL))) return;
             CgPath active = workbench.activeFilePath();
             if (active == null || active.equals(revealed)) return;

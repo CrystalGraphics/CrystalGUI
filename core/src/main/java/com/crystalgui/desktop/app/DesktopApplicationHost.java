@@ -31,14 +31,13 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.dialog.FailureWindow;
 import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.desktop.window.LoadingView;
 import com.crystalgui.document.DraggedResources;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferData;
-import com.crystalgui.style.animation.Animation;
-import com.crystalgui.desktop.motion.WindowAnimator;
 
 /**
  * How a desktop shows its runtime's applications: their documents, their windows, the Not responding and Stopped
@@ -334,6 +333,17 @@ public final class DesktopApplicationHost implements ApplicationHost {
     }
 
     @Override
+    public void quietly(ApplicationKind kind, @Nullable Application before, Runnable open) {
+        desktop.openNextQuietly(kind.id(), before == null ? null : windowOf(before));
+        try {
+            open.run();
+        } finally {
+            // Its window is up by now, unless its server is still being asked for its state
+            if (kind.states().isEmpty()) desktop.openNextAsUsual(kind.id());
+        }
+    }
+
+    @Override
     public void close(Application application) {
         ApplicationFrame frame = frameOf(application);
         if (frame != null) frame.close();
@@ -361,11 +371,38 @@ public final class DesktopApplicationHost implements ApplicationHost {
             return;
         }
         execute(() -> {
-            List<FailureWindow.Action> actions = new ArrayList<>();
-            actions.add(details(kind, report));
-            actions.add(new FailureWindow.Action("Close", () -> { }));
-            FailureWindow.open(desktop, kind, kind.displayName(), report.title(), report.reason(), actions);
+            FailureWindow.Action details = details(kind, report);
+            // Said where it was opening, which can try again; in a box where nothing waits
+            LoadingView opening = desktop.loadingView(kind);
+            if (opening != null) {
+                opening.failed(report, List.of(new LoadingView.Choice("Try again", () -> launchAgain(kind)),
+                        new LoadingView.Choice(details.label(), details.run()),
+                        new LoadingView.Choice("Close", () -> desktop.endLoadingWindow(kind, null))));
+                return;
+            }
+            FailureWindow.open(desktop, kind, kind.displayName(), report.title(), report.reason(),
+                    List.of(details, new FailureWindow.Action("Close", () -> { })));
         });
+    }
+
+    private void launchAgain(ApplicationKind kind) {
+        LoadingView opening = desktop.loadingView(kind);
+        if (opening == null) return;
+        opening.restart();
+        build(kind, runtime.workspace(), desktop.openLoadingWindow(kind));
+    }
+
+    /** What {@code app} says it is doing: on its opening window, or over its page while that waits. */
+    @Override
+    public void loading(AppContext app, String doing, float progress) {
+        LoadingView opening = desktop.loadingView(app.kind());
+        if (opening != null) {
+            opening.says(doing, progress);
+            return;
+        }
+        Application application = runtime.applications().applicationOf(app);
+        ApplicationFrame frame = application == null ? null : frameOf(application);
+        if (frame != null) frame.loading(doing, progress);
     }
 
     /** One box an application: a second failure brings the open one forward. A desktop with no document reports nothing. */
@@ -399,15 +436,15 @@ public final class DesktopApplicationHost implements ApplicationHost {
     // ── The launch gestures ─────────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Launches {@code kind} as a click on Start, a pin or a key does: its window opens on this frame showing the loading
-     * view, and the application builds on its own thread and takes the window's place once built. A build that lands
-     * before the view has come in shows the application with nothing seen of it.
+     * Launches {@code kind} as a click on Start, a pin or a key does: its window opens on this frame showing its
+     * {@link LoadingView}, and the application builds on its own thread and takes the window's place once it has drawn.
      *
      * <ul>
      *   <li>A single-instance kind already running is brought forward, with no window.</li>
      *   <li>A kind that cannot start here (no factory, no server it needs), or that shows elsewhere than a window, is
      *       launched as it is, with no loading window.</li>
      *   <li>Closing the loading window before the build lands cancels the launch: the application quits unseen.</li>
+     *   <li>One that fails says so in that window, and can be tried again there.</li>
      * </ul>
      */
     public void launchBehindLoading(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
@@ -435,28 +472,20 @@ public final class DesktopApplicationHost implements ApplicationHost {
             if (sent[0] || at == null) return Connection.DISCONNECTED;
             boolean[] stopped = {false};
             at.scheduler().afterLayout(desktop, (delta, self) -> {
-                if (stopped[0] || sent[0]) { self.disconnect(); return; }
-                // AFTER ITS OPEN: a build beside it held the frame rate under ten, and the open played in two frames
-                if (opening(loading)) return;
-                sent[0] = true;
-                waiting[0].disconnect();
-                applications.launchLater(kind, workspace).then(application -> handOver(kind, loading, application));
-                { self.disconnect(); return; }
+                if (!stopped[0] && !sent[0]) {
+                    sent[0] = true;
+                    waiting[0].disconnect();
+                    build(kind, workspace, loading);
+                }
+                self.disconnect();
             });
             return () -> stopped[0] = true;
         });
     }
 
-    /**
-     * Whether the window still plays its open: its own animations, not its loading view's, which settles long after
-     * and would hold the build. A minimise or close started meanwhile does not hold it.
-     */
-    private static boolean opening(WindowFrame window) {
-        if (!window.hasState(WindowAnimator.OPENING)) return false;
-        for (Animation each : window.getAnimations()) {
-            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
-        }
-        return false;
+    /** Builds {@code kind} behind its opening window: on its own thread, so the window's open is not held by it. */
+    private void build(ApplicationKind kind, @Nullable WorkspaceClient workspace, WindowFrame loading) {
+        runtime.applications().launchLater(kind, workspace).then(application -> handOver(kind, loading, application));
     }
 
     /**
@@ -471,6 +500,9 @@ public final class DesktopApplicationHost implements ApplicationHost {
             else if (application != null) close(application);
             return;
         }
+        // It failed, and the opening window says so: it stays for its answer
+        LoadingView view = desktop.loadingView(kind);
+        if (application == null && view != null && view.hasState(LoadingView.FAILED_STATE)) return;
         boolean away = loading.state() == WindowState.HIDDEN || loading.isMinimizing();
         if (desktop.isLoading(kind)) desktop.endLoadingWindow(kind, main == null ? null : main.frame());
         if (application != null && !away) activate(application);

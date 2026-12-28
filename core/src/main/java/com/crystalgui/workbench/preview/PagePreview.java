@@ -99,13 +99,10 @@ public abstract class PagePreview implements DocumentEditor {
     /** The page {@code text} makes. On a worker. */
     protected abstract HtmlNode read(String text);
 
-    /** Makes the page {@code steps} sizes bigger, and says so. */
+    /** Makes the page {@code steps} sizes bigger, up to its largest or down to its smallest, and says so. */
     public abstract void zoomBy(int steps);
 
     public abstract void resetZoom();
-
-    /** Whether {@link #zoomBy} would change anything. */
-    public abstract boolean canZoom(int steps);
 
     /** Puts the part of the page that a link to {@code #name} means at the top, now or once the page is made. */
     public void showSection(String name) {

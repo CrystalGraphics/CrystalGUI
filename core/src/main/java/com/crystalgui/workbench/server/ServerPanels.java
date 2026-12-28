@@ -17,7 +17,7 @@ import com.crystalgui.application.session.ClientSessions;
 import com.crystalgui.application.session.CloseReason;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.application.state.StateKey;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.Workbench;
@@ -103,7 +103,7 @@ public final class ServerPanels {
         Tab tab = tabs.computeIfAbsent(tabKey(ref), k -> new Tab(panel, ref));
         if (tab.content != null) return tab.content;
         tab.ask();
-        return LoadingMark.cover(panel.kind());
+        return LoadingView.cover(panel.kind(), null);
     }
 
     private ApplicationRuntime runtime() {

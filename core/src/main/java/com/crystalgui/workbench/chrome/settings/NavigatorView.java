@@ -1,4 +1,4 @@
-package com.crystalgui.workbench.chrome.preferences;
+package com.crystalgui.workbench.chrome.settings;
 
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
@@ -35,7 +35,7 @@ import java.util.function.Predicate;
  * Search and a tree on the left, a breadcrumb and a page on the right — the master/detail window.
  *
  * <p>IntelliJ uses this same shell for Settings, Keymap and Inspections; VS Code for its settings editor.
- * It is a shape, not a feature, which is why it is a widget rather than something Preferences owns: a
+ * It is a shape, not a feature, which is why it is a widget rather than something Settings owns: a
  * node library, an inspection browser and a keymap editor all want it, and none of them should have to
  * reimplement the tree-filtering or the history to get it.</p>
  *
@@ -43,7 +43,7 @@ import java.util.function.Predicate;
  *
  * <p>A widget's cascade identity is its <b>tag</b>, so subclassing {@code SplitView} would report
  * {@code navigatorview} and silently lose every {@code splitview} rule in the sheet. That has cost this
- * codebase real time twice already ({@code Preferences extends Dialog},
+ * codebase real time twice already ({@code SettingsWindow extends Dialog},
  * {@code ConfiguratorPanel extends ScrollerView}), so composition here is a rule rather than a
  * preference.</p>
  *

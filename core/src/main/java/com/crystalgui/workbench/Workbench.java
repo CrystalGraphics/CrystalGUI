@@ -56,7 +56,7 @@ import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
-import com.crystalgui.workbench.chrome.preferences.Preferences;
+import com.crystalgui.workbench.chrome.settings.SettingsWindow;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
 import com.crystalgui.workbench.chrome.status.StatusBarView;
 import com.crystalgui.workbench.decoration.FileDecoration;
@@ -171,6 +171,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** @deprecated the panel is {@code ProblemsExtension} now. @see ProblemsExtension#TYPE */
     @Deprecated
     public static final String PROBLEMS_TYPE = ProblemsExtension.TYPE;
+
+    /** On {@link #titleActions()}. */
+    public static final String TITLE_ACTIONS_CLASS = "workbench-title-actions";
     /** The notification history — IntelliJ's own tool window, on the auxiliary rail beside the bell. */
     /** @deprecated the panel is {@code NotificationsExtension} now; this names its id for callers
      * that have not moved. @see NotificationsExtension#TYPE */
@@ -849,13 +852,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // a provider can fire from inside a click handler on a row, and a widget must never rebuild the
         // elements it is being clicked on.
         fileDecorations.addProvider(new DiagnosticDecorations(markers));
-        // ONE SIGNAL, BOTH SURFACES. The tree redraws from the decorations' own announcement; the tabs
-        // have to be told, because a tab is not a decoration consumer -- it pulls a class when it is
-        // built and has no reason to look again on its own.
-        lifetime.add(markers.onDidChange.connect(resource -> {
-            fileDecorations.invalidate();
-            documentTabs.refreshTabTitles();
-        }));
+        lifetime.add(markers.onDidChange.connect(resource -> fileDecorations.invalidate()));
         // RENDERED FROM THE RESULT, never from the call site. One update path serves this client's own
         // operations and another client's alike -- see Q11 in the chrome plan, and why two paths into
         // one model always end up disagreeing.
@@ -1035,6 +1032,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // because a badge is a fact about a CONTAINER and both rails already listen for it -- so a tool
 
         // BEFORE content, which is the whole of what puts it at the top -- see the field.
+        titleActions.addClass(TITLE_ACTIONS_CLASS);
         append(menuBar);
         MainMenuCommands.install(menuBar);
         // The two menu sections that cannot be registered ahead of time. Wired here because this is where
@@ -1088,6 +1086,14 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // remembered what: the Notes kind was registered by two harness scenes and by no loader, so a
         // file type shipped in this repository opened in the harness and not in the game.
         activeExtensions.addAll(WorkbenchExtensions.activate(this, extensionIds));
+
+        // ONE SIGNAL, EVERY SURFACE. The tree redraws from the decorations' own announcement; the tabs and the
+        // breadcrumbs have to be told, because a tab is not a decoration consumer -- it pulls a class when it is
+        // built and has no reason to look again on its own.
+        lifetime.add(fileDecorations.onChanged.connect(() -> {
+            documentTabs.refreshTabTitles();
+            refreshBreadcrumbs();
+        }));
     }
 
     /**
@@ -1114,6 +1120,20 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** The main menu bar. @see MenuBarView */
     public MenuBarView menuBar() {
         return menuBar;
+    }
+
+    /** What extensions put at the end of the title bar. @see #addToTitleBar */
+    private final UIElement titleActions = new UIElement();
+
+    /** The row a window hosts in its caption. @see WindowChrome#captionActions */
+    public UIElement titleActions() {
+        return titleActions;
+    }
+
+    @Override
+    public Disposable addToTitleBar(UIElement actions) {
+        titleActions.append(actions);
+        return actions::removeSelf;
     }
 
     /** The recently-opened files. @see RecentFiles */
@@ -1210,13 +1230,13 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     }
 
     @Nullable
-    private Preferences preferences;
+    private SettingsWindow settingsWindow;
 
-    /** Opens its Preferences window over {@code settings}, or brings it forward, on {@code page} when there is one. */
-    public Preferences showPreferences(Settings settings, @Nullable String page) {
-        if (preferences == null || preferences.settings() != settings) preferences = new Preferences(settings);
-        preferences.show(toolWindowManager().floats(document(), this), page);
-        return preferences;
+    /** Opens its Settings window over {@code settings}, or brings it forward, on {@code page} when there is one. */
+    public SettingsWindow showSettings(Settings settings, @Nullable String page) {
+        if (settingsWindow == null || settingsWindow.settings() != settings) settingsWindow = new SettingsWindow(settings);
+        settingsWindow.show(toolWindowManager().floats(document(), this), page);
+        return settingsWindow;
     }
 
     /**

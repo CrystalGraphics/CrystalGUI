@@ -13,6 +13,7 @@ import com.crystalgui.language.map.ReadableSource;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.TextBuffer;
 import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.workbench.EditorTabCommands;
 import com.crystalgui.workbench.WorkbenchContext;
 
 import javax.annotation.Nullable;
@@ -100,6 +101,7 @@ public final class MappingCommands {
                 // text operations -- it is a transformation of the whole file, and the menu should not
                 // read as though it were the next thing along from "Replace".
                 .menu(MenuId.MAIN_EDIT, "6_remap", 10)
+                .menu(MenuId.EDITOR_CONTEXT.at("4_code", 30).shownWhen(context -> EditorTabCommands.hasFile(context) && commands.canRemap()))
                 // NO DEFAULT BINDING. Neither reference has a chord for this, and inventing one risks
                 // losing silently to an existing binding -- the hazard ScriptCommands already names in
                 // its own choice of accelerators. A keymap can add one; the command cannot take one back.

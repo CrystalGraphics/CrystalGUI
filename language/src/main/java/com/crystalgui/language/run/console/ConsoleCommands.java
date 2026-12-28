@@ -4,6 +4,7 @@ import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
+import com.crystalgui.language.run.ScriptCommands;
 import com.crystalgui.language.run.view.RunPanel;
 import com.crystalgui.language.run.ScriptCommands;
 
@@ -36,7 +37,7 @@ public final class ConsoleCommands {
      * Where the console's right-click rows are contributed.
      *
      * <p>Its own id rather than {@code MenuId.EDITOR_CONTEXT}, which the transcript would otherwise
-     * qualify for by being a {@code TextEditor}: contributing Clear All there would put it in the
+     * qualify for by being a {@code TextEditor}: contributing Clear Output there would put it in the
      * right-click menu of every source file in the application. The menu the console actually shows
      * splices the editor's own verbs in above these — see {@code RunPanels}.</p>
      */
@@ -49,7 +50,7 @@ public final class ConsoleCommands {
      * Where a rail ROW's right-click rows are contributed — a different menu from the transcript's.
      *
      * <p>They are about different subjects: the transcript's verbs act on the console as a whole, and
-     * these act on the one script the pointer named. Sharing an id would put Clear All on a row and
+     * these act on the one script the pointer named. Sharing an id would put Clear Output on a row and
      * Remove on the transcript, each offering to do something to a thing the user did not point at.</p>
      */
     public static final MenuId RAIL_CONTEXT = MenuId.of("run/rail/context");
@@ -66,8 +67,11 @@ public final class ConsoleCommands {
      * either reference, and a binding nobody expects is a binding that collides with one somebody does.</p>
      */
     public static void register(Commands registry, RunPanel panel) {
-        registry.register(Command.of(CLEAR, "Clear All")
+        registry.register(Command.of(CLEAR, "Clear Output")
+                .icon(ActionIcons.DELETE)
                 .menu(CONTEXT, "2_transcript", 10)
+                .menu(MenuId.MAIN_RUN, "4_output", 20)
+                .menu(ScriptCommands.TITLE_BAR, "3_output", 10)
                 // THE SAME QUESTION THE BUTTON ASKS, from the same method -- a menu row that greys on a
                 // different rule from the button beside it is two answers to one question.
                 .enabledWhen(context -> panel.hasOutput())

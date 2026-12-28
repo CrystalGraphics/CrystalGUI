@@ -13,9 +13,10 @@
  * A theme sets --menu-* and --kind-glyph-*.
  */
 
+/* VS Code's measures: a row is two lines of its text high, with the next right under it, and its words are as far in */
 menu {
-    padding-top: 6px;
-    padding-bottom: 6px;
+    min-width: 180px;
+    padding: 4px 0;
 
     &:focus-visible {
         outline: var(--border-width) solid var(--menu-border);
@@ -34,7 +35,6 @@ menu {
     &::part(items) {
         display: flex;
         flex-direction: column;
-        gap: 4px;
     }
 
     &::part(item-slot) {
@@ -43,24 +43,24 @@ menu {
 }
 
 .menu-separator {
-    height: 2px;
-    min-height: 2px;
+    height: 1px;
+    min-height: 1px;
     flex-shrink: 0;
-    margin: 6px 4px;
+    margin: 5px 0;
     background: var(--menu-separator);
 }
 
 /* ── Rows ────────────────────────────────────────────────────────────── */
 
 menuitem {
-    min-height: 22px;
+    min-height: 28px;
     box-sizing: border-box;
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    margin-left: 4px;
-    margin-right: 8px;
-    padding: 2px 8px 2px 12px;
+    margin: 0 4px;
+    /* Its left is the column for a tick or an icon, there or not, so words start in one place in every menu */
+    padding: 0 28px 0 36px;
     border-radius: var(--radius-small);
     background: transparent;
     cursor: pointer;
@@ -101,6 +101,14 @@ menuitem {
         white-space: pre;
     }
 
+    &:disabled::part(post-icon) {
+        color: var(--menu-item-disabled-fg);
+    }
+
+    &:state(has-submenu) {
+        padding-right: 10px;
+    }
+
     &:state(has-submenu)::part(label) {
         margin-right: 48px;
     }
@@ -117,7 +125,6 @@ menuitem {
 
 /* ── The column for ticks and icons ──────────────────────────────────── */
 
-/* No room at all until a row of the menu has something to put there */
 menuitem::part(pre-icon) {
     width: 0;
     flex-shrink: 0;
@@ -129,7 +136,7 @@ menu:state(has-checks) menuitem::part(pre-icon) {
     width: 24px;
     height: 24px;
     align-self: center;
-    margin-right: 2px;
+    margin-right: 6px;
     color: var(--menu-mark);
 }
 
@@ -138,7 +145,7 @@ menuitem:state(checkable):checked::part(pre-icon) {
 }
 
 menu:state(has-checks) menuitem {
-    padding-left: 0;
+    padding-left: 6px;
 }
 
 menu:state(has-icons) menuitem {
@@ -148,9 +155,13 @@ menu:state(has-icons) menuitem {
         width: 20px;
         height: 20px;
         align-self: center;
-        margin-right: 10px;
+        margin-right: 8px;
         overlay-size: contain;
     }
+}
+
+menu menuitem:disabled::part(pre-icon) {
+    color: var(--menu-item-disabled-fg);
 }
 
 /* An icon that stands for a kind of element takes the kind's colour: GlyphRole */

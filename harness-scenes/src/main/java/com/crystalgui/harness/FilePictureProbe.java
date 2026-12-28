@@ -7,7 +7,15 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuId;
+import com.crystalgui.screen.ZoomCommands;
 import com.crystalgui.widget.composite.ActionButton;
+import com.crystalgui.workbench.chrome.palette.QuickPick;
+import com.crystalgui.widget.overlay.MenuItem;
+import com.crystalgui.workbench.chrome.menu.MenuBarView;
+import com.crystalgui.workbench.chrome.palette.CommandPalette;
 import com.crystalgui.workbench.region.DockRegion;
 import com.crystalgui.workbench.view.ViewContainer;
 import com.crystalgui.widget.texteditor.TextEditor;
@@ -25,9 +33,14 @@ import java.util.List;
 /**
  * Opens files in the editor, one after another, and has each photographed: its text and its preview side by side. A Markdown
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
- * A shot that names a word shows its documentation. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
+ * A shot that names a word shows its documentation, with {@code .link=java:java.util.List} as if the pointer were on
+ * that link in it. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
- * it that share of the window and puts the pointer on it. A page is waited for, with the stylesheets and pictures of a big one.
+ * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble,
+ * {@code .zoomText=true} the text, for its own, and {@code .fold=16} folds the block at that row.
+ * {@code .menu=main/view} opens that menu of the menu bar, with the pointer on its second row.
+ * {@code .palette=true} photographs the command palette coming and going, a tenth as fast, and prints its first run at full speed.
+ * {@code .run=true} runs the file, a script, and waits for what it opens. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
@@ -37,6 +50,16 @@ public final class FilePictureProbe {
     private static final String OPTIONS = System.getProperty("crystalgui.harness.desktop.filePicture.options");
 
     private static final float SIDE = Float.parseFloat(System.getProperty("crystalgui.harness.desktop.filePicture.side", "0"));
+
+    private static final boolean RUN = Boolean.getBoolean("crystalgui.harness.desktop.filePicture.run");
+
+    private static final boolean PALETTE = Boolean.getBoolean("crystalgui.harness.desktop.filePicture.palette");
+    /** The palette's pictures, and the one it is told to close at. */
+    private static final int PALETTE_SHOTS = 28, PALETTE_CLOSE = 20;
+    private int paletteShot = -1;
+    @Nullable
+    private volatile QuickPick palette;
+    private volatile long paletteOpened;
 
     /** A file, the row of its text to put at the top, and the word whose documentation shows, or null. */
     public record Shot(CgPath file, int row, @Nullable String word) {
@@ -63,7 +86,9 @@ public final class FilePictureProbe {
     public String frame() {
         if (frame++ < startFrame || done()) return null;
         long now = System.nanoTime();
-        if (at >= 0 && now - since < (stage > 0 && shots.get(at).word() != null ? ENGINE_NANOS : WAIT_NANOS)) return null;
+        long fast = paletteOpened == 0 ? -1 : (now - paletteOpened) / 1_000_000L;
+        if (fast >= 0 && fast < 1300) return String.format("palette-fast-%04d", fast);
+        if (at >= 0 && now - since < (stage > 0 && (RUN || shots.get(at).word() != null) ? ENGINE_NANOS : WAIT_NANOS)) return null;
         // A big page is only made some seconds after its file opens: shown, then given its wait again for its pictures
         if (!ran || at >= 0 && stage == 1 && !made() && now - since < ENGINE_NANOS) {
             if (!ran) since = now;
@@ -80,6 +105,13 @@ public final class FilePictureProbe {
             });
         } else if (stage == 1) {
             run(this::settle);
+        } else if (PALETTE && paletteShot < PALETTE_SHOTS) {
+            if (paletteShot == -1) run(() -> palette(false));
+            if (paletteShot == 0) run(() -> palette(true));
+            if (paletteShot == PALETTE_CLOSE) run(() -> palette.hide());
+            // The first run has its usual wait, then a picture every quarter second
+            since = paletteShot++ < 0 ? now : now - WAIT_NANOS + 250_000_000L;
+            return paletteShot > 1 ? "palette-" + (paletteShot < 11 ? "0" : "") + (paletteShot - 1) : null;
         } else {
             stage++;
             String name = shots.get(at).file().name().replace('.', '-') + "-" + shots.get(at).row();
@@ -87,6 +119,20 @@ public final class FilePictureProbe {
         }
         stage++;
         return null;
+    }
+
+    private void palette(boolean slowly) {
+        application.document().timeline().playbackRate(slowly ? 0.1 : 1);
+        QuickPick opened = palette = CommandPalette.open(application.document());
+        if (slowly) return;
+        long began = paletteOpened = System.nanoTime();
+        application.document().scheduler().afterLayout(application.document(), (delta, self) -> {
+            long at = (System.nanoTime() - began) / 1_000_000L;
+            var look = opened.getStyle().getGeneralGroup();
+            System.out.println("[palette] " + at + "ms opacity " + look.opacity() + (opened.box() == null ? " gone" : " " + opened.box().localToWorld()).replaceAll("\\s+", " "));
+            if (at > 900 && opened.isOpen()) opened.hide();
+            if (at > 1500) self.disconnect();
+        });
     }
 
     public boolean done() {
@@ -111,6 +157,14 @@ public final class FilePictureProbe {
     }
 
     private void settle() {
+        if (Boolean.getBoolean("crystalgui.harness.desktop.filePicture.zoomText")) {
+            TextEditor shown = workbench.editorFor(shots.get(at).file());
+            application.document().scheduler().after(shown, 1.5, () -> shown.zoomBy(1));
+        }
+        if (Boolean.getBoolean("crystalgui.harness.desktop.filePicture.zoomIn")) {
+            application.document().scheduler().after(workbench.regions().root(), 1.5,
+                    () -> Commands.process().run(ZoomCommands.ZOOM_IN, CommandContext.of(workbench.regions().root())));
+        }
         if (OPTIONS != null) {
             for (UIElement each : application.document().composedSubtree()) {
                 if (!(each instanceof ViewContainer panel) || !panel.containerId().equals(OPTIONS)) continue;
@@ -128,9 +182,29 @@ public final class FilePictureProbe {
                 }
             }
         }
+        String menu = System.getProperty("crystalgui.harness.desktop.filePicture.menu");
+        if (menu != null) {
+            for (UIElement each : application.document().composedSubtree()) {
+                if (each instanceof MenuBarView bar) application.document().scheduler().after(bar, 1f, () -> {
+                    bar.open(MenuId.of(menu));
+                    bar.document().scheduler().after(bar, 0.5f, () -> {
+                        for (UIElement row : application.document().composedSubtree()) {
+                            if (!(row instanceof MenuItem) || row.box() == null) continue;
+                            Vector2f p = Transform2D.apply(row.box().localToWorld(), 60f, row.box().height() * 1.5f);
+                            application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) p.x, (int) p.y, 0, 0,
+                                    CgMouseCodes.NONE, false, 0f, System.currentTimeMillis()));
+                            return;
+                        }
+                    });
+                });
+            }
+        }
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());
+        if (text != null && RUN) application.document().scheduler().after(text, 5f, () -> Commands.process().run("script.run", CommandContext.of(text)));
+        int fold = Integer.getInteger("crystalgui.harness.desktop.filePicture.fold", -1);
+        if (text != null && fold >= 0) text.toggleFoldAt(fold);
         String word = shots.get(at).word();
         if (text != null && word != null) {
             text.setCaret(Math.max(0, text.getText().indexOf(word)));
@@ -140,6 +214,10 @@ public final class FilePictureProbe {
                     if (text.documentationPopup() == null || !text.documentationPopup().isOpen()) text.showQuickDocumentation();
                 });
             }
+            String link = System.getProperty("crystalgui.harness.desktop.filePicture.link");
+            if (link != null) application.document().scheduler().after(text, 14f, () -> {
+                if (text.documentationPopup() != null) text.documentationPopup().onLinkHovered.emit(link);
+            });
         }
         if (split == null) return;
         split.choose(LAYOUT);

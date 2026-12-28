@@ -510,6 +510,10 @@ name = "files-shader"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/shader\")" } }] }] }
 
 [[picture]]
+name = "files-shadergraph"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/shadergraph\")" } }] }] }
+
+[[picture]]
 name = "files-cgui"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/cgui\")" } }] }] }
 

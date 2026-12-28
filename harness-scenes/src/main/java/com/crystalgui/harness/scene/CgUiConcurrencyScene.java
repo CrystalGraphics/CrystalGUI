@@ -5,7 +5,7 @@ import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.HarnessThemes;
 import com.crystalgraphics.render.stage.CgRenderStage;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -90,7 +90,7 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
         context = ctx;
         List<UiTheme> themes = ThemeRegistry.themes();
         firstTheme = themes.isEmpty() ? null : themes.get(0).id();
-        UiThemeManager.getInstance().followPreferences();
+        UiThemeManager.getInstance().followUserSettings();
         for (int i = 0; i < DOCUMENTS; i++) {
             Cell cell = new Cell(i);
             cell.viewport = CgUiViewport.open(cell.document, CgUiViewport.Threading.fromFlags(), "concurrency-" + i);
@@ -195,7 +195,7 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
     }
 
     private static void choose(String theme) {
-        Preferences.update(p -> p.with(Preferences.THEME, theme));
+        UserSettings.update(p -> p.with(UserSettings.THEME, theme));
     }
 
     private void report() {

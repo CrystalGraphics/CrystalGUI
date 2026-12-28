@@ -1,0 +1,26 @@
+<!-- CrystalGUI shader graph (.shadergraph): a page blending four corner colours, as a first shader does, with CrystalGraphics' C and gem in white. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <clipPath id="page"><path d="M15 4H38L52 18V57a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/></clipPath>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="12" y1="4" x2="52" y2="4"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#FFF200"/></linearGradient>
+    <linearGradient id="bottom" gradientUnits="userSpaceOnUse" x1="12" y1="4" x2="52" y2="4"><stop offset="0" stop-color="#2B2BFF"/><stop offset="1" stop-color="#FF00B7"/></linearGradient>
+    <linearGradient id="down" gradientUnits="userSpaceOnUse" x1="12" y1="4" x2="12" y2="60"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="url(#down)"/></mask>
+  </defs>
+  <g clip-path="url(#page)">
+    <rect width="64" height="64" fill="url(#top)"/>
+    <g mask="url(#fade)"><rect width="64" height="64" fill="url(#bottom)"/></g>
+    <path d="M38 0V15a3 3 0 0 0 3 3H56V0Z" fill="#fff" fill-opacity=".78"/>
+  </g>
+  <!-- Right of the middle: the solid C outweighs the clear gem, so this is where the two look centred -->
+  <path transform="translate(-2.84 3.25) scale(1.378)" d="M29.91 18.25A6.9 6.9 0 1 0 28.44 29.39" fill="none" stroke="#fff" stroke-width="4.2"/>
+  <!-- Glass: the page's colours come through its facets -->
+  <g transform="translate(-2.84 3.25) scale(1.378) translate(27.6 23.4) scale(.62) translate(-37.18 -31.22)" fill="#fff">
+    <path d="M40.56 31.22L43.27 35.9H37.18Z"/>
+    <path d="M40.56 31.22H50.7L48 35.9H43.27Z" fill-opacity=".84"/>
+    <path d="M50.7 31.22L54.08 35.9H48Z" fill-opacity=".66"/>
+    <path d="M37.18 35.9H43.27L45.63 49.42Z" fill-opacity=".84"/>
+    <path d="M43.27 35.9H48L45.63 49.42Z" fill-opacity=".66"/>
+    <path d="M48 35.9H54.08L45.63 49.42Z" fill-opacity=".46"/>
+  </g>
+</svg>

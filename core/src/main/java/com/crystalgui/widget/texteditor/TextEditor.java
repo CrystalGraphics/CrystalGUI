@@ -7,7 +7,7 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.widget.overlay.ContextMenu;
-import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgui.core.command.MenuId;
 import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
@@ -175,11 +175,20 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         EmojiCommands.register();
     }
 
-    /** Right-click: the clipboard, then the emoji picker. */
-    private static final ContextMenu MENU = ContextMenu.builder()
-            .item(ClipboardCommands.CUT).item(ClipboardCommands.COPY).item(ClipboardCommands.PASTE)
-            .separator()
-            .item(EmojiCommands.EMOJI);
+    private ContextMenu contextMenu = ContextMenu.of(MenuId.EDITOR_CONTEXT);
+
+    /**
+     * What a right-click opens instead of {@link MenuId#EDITOR_CONTEXT}, for an editor that isn't one to its user, such as
+     * a console.
+     *
+     * <pre>{@code
+     * editor.setContextMenu(ContextMenu.builder().item("editor.copy").contributions(MY_CONSOLE_MENU));
+     * }</pre>
+     */
+    public TextEditor setContextMenu(ContextMenu menu) {
+        this.contextMenu = menu;
+        return this;
+    }
 
     /**
      * The editor's chords, on the editor.
@@ -846,7 +855,6 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // (the lines, the caret, the selection bands below), never to the widget itself. ListView made
         // exactly this mistake once already.
         setFocusPolicy(FocusPolicy.CLICK);
-        ContextMenu.attach(this, Commands.process(), pressed -> MENU);
 
         currentLine.addClass(CURRENT_LINE_CLASS);
         currentLine.setHitTest(false);
@@ -879,6 +887,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         projections.rebuild(buffer.document());
 
         installInput();
+        // AFTER the presses above: the menu is about the caret they put under the pointer
+        ContextMenu.attach(this, Commands.process(), pressed -> contextMenu);
     }
 
     // ── Document ────────────────────────────────────────────────────────────────────────────────
@@ -1570,6 +1580,16 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // and for the same reason.
             if (event.getTarget() != this && !(event.getTarget() instanceof UISlot)) return;
             int offset = offsetAt(event.getPosition().x(), event.getPosition().y());
+            // A RIGHT PRESS KEEPS A SELECTION IT LANDS ON, for its menu to cut or copy, and moves the caret anywhere else.
+            // IntelliJ's and VS Code's rule
+            if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) {
+                langFeatures.hover().cancel();
+                if (selections.all().stream().noneMatch(at -> !at.isEmpty() && offset >= at.start() && offset <= at.end())) {
+                    setCaret(offset);
+                }
+                requestFocusHere();
+                return;
+            }
             // Click count drives GRANULARITY, and the granularity is remembered for the whole drag --
             // see dragGranularity. 1 = character, 2 = word, 3 = line, as in VS Code's mouse handler.
             int clicks = Math.min(3, Math.max(1, event.getDetail()));
@@ -2263,6 +2283,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return gutterOnRight
                 ? Math.max(0f, clientWidthOrZero() - gutterWidth)
                 : paddingLeftOrZero();
+    }
+
+    /** Where the line between the gutter and the code is: just outside the gutter, which would cover it. */
+    public float gutterEdgeLeft() {
+        return gutterOnRight ? Math.max(0f, gutterLeft() - 1f) : textOriginX() - codeLeftPad();
     }
 
     /**
@@ -4992,8 +5017,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     private List<String> pushedFontFamily;
 
+    /** Between the gutter's line and the horizontal scrollbar, which would look joined to it. */
+    private static final float BAR_GAP = 2f;
+
     /**
-     * Starts the horizontal scrollbar after the gutter rather than under it.
+     * Keeps the horizontal scrollbar beside the gutter and its line rather than under them.
      *
      * <p>The gutter is pinned and does not scroll horizontally, so a bar running beneath it offers to
      * scroll something that will not move.</p>
@@ -5010,8 +5038,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (!gutterVisible) return;
         UIElement bar = horizontalScrollerElement();
         if (bar == null) return;
-        final float left = paddingLeft() + gutterWidth();
-        final float width = Math.max(0f, clientWidthOrZero() - left - verticalBarThickness());
+        // The gutter's line is a child, placed from inside the padding; the bar is placed from outside it
+        final float line = paddingLeft() + gutterEdgeLeft();
+        final float left = gutterOnRight ? verticalBarThickness() : line + GutterEdgePart.WIDTH + BAR_GAP;
+        final float right = gutterOnRight ? line - BAR_GAP : clientWidthOrZero() - verticalBarThickness();
+        final float width = Math.max(0f, right - left);
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(), l -> l.left(left).width(width));
     }
 
@@ -5381,10 +5412,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     // ── Zoom ────────────────────────────────────────────────────────────────────────────────────
 
-    /** Smallest and largest the editor will zoom to. Below 4 the glyphs are unreadable; above 96 one
+    /** Smallest and largest the editor will zoom to. Below 4 the glyphs are unreadable; above 64 one
      * screenful is a handful of words and every cached row measurement is being thrown away. */
     public static final float MIN_FONT_SIZE = 8f;
-    public static final float MAX_FONT_SIZE = 192f;
+    public static final float MAX_FONT_SIZE = 64f;
 
     /**
      * Sets the editor's font size.
@@ -6587,6 +6618,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // drift, and the first divergence reads as a scheme bug rather than a selector one.
             line.append(new UIText("").addClass(SYNTAX_CLASS));
         }
+        // The ranges are offsets into the text it showed before
+        textOf(line).highlights().clear();
         textOf(line).setEmojiPictures(emojiPictures);
         layOutLine(viewLine, line);
         if (line.parent() == null) linesLayer().append(line);
@@ -6733,12 +6766,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     private void recycleLine(UIElement line) {
-        // IT IS ABOUT TO SHOW SOMETHING ELSE. The highlights are cleared just below, so the record of what
-        // they were must go with them or the next row to land on this element is skipped as up to date.
+        // It keeps its text and highlights until it is reused (realiseLine): put away by a wheel or a click, which a
+        // frame hears after its layout, it is drawn once more, and without them that was a flash of plain text.
         bandsShownFor.remove(line);
-        // A pooled line reused for a different row would otherwise keep the old row's highlights, which
-        // is worse than none: the ranges are offsets into a string that has been replaced.
-        textOf(line).highlights().clear();
         // HIDDEN, NOT DETACHED -- the pool/hide idiom `DecorationPool` already uses one layer up.
         //
         // Pooling the Java objects and throwing away their tree membership is the expensive half:

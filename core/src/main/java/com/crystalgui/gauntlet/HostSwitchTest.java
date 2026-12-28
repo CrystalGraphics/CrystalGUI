@@ -27,7 +27,7 @@ import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.taskbar.Taskbar;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
@@ -170,7 +170,7 @@ public final class HostSwitchTest extends CgGauntletController {
                 say("machine");
                 Application app = running(MachineExample.KIND);
                 WindowFrame window = windowOf(MachineExample.KIND);
-                boolean covered = window != null && find(window.content(), LoadingMark.COVER_CLASS) != null;
+                boolean covered = window != null && find(window.content(), LoadingView.COVER_CLASS) != null;
                 check("host-switch.machine-loaded", app != null && !covered, "the machine is open and its loading view gone: "
                         + (app == null ? "not running" : states(app) + ", cover " + covered));
                 close(MachineExample.KIND);

@@ -15,17 +15,17 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-/** The desktop-wide preferences: one value under every document's settings, kept across a restart. */
-public class PreferencesTest {
+/** The desktop-wide settings: one value under every document's settings, kept across a restart. */
+public class UserSettingsTest {
 
-    private static final Setting<String> THEME = Setting.string(Preferences.THEME, "Theme", "Crystal Dark");
+    private static final Setting<String> THEME = Setting.string(UserSettings.THEME, "Theme", "Crystal Dark");
     private static final Setting<String> LOCAL = Setting.string("test.local", "Local", "none");
 
     @Before
     @After
     public void clean() {
-        PreferencesStore.detachForTesting();
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettingsStore.detachForTesting();
+        UserSettings.update(p -> p.withAll(Map.of()));
     }
 
     @Test
@@ -38,7 +38,7 @@ public class PreferencesTest {
 
         assertEquals("Crystal Light", second.get(THEME));
         assertEquals(SettingsLayer.USER, second.sourceOf(THEME));
-        assertEquals("Crystal Light", Preferences.current().theme());
+        assertEquals("Crystal Light", UserSettings.current().theme());
     }
 
     @Test
@@ -65,15 +65,15 @@ public class PreferencesTest {
         Settings settings = new Settings();
         settings.set(SettingsLayer.USER, THEME, "Crystal Light");
         settings.reset(SettingsLayer.USER, THEME);
-        assertNull(Preferences.current().theme());
+        assertNull(UserSettings.current().theme());
         assertEquals("Crystal Dark", new Settings().get(THEME));
     }
 
     @Test
     public void theTypedViewsReadWhatWasWritten() {
-        Preferences.update(p -> p.withDesktopScale(1.5f).withZoom("crystalgui:editor", 1.25f).withLocale(Locale.JAPAN).withTokenOverride("accent", "#FF00AA")
+        UserSettings.update(p -> p.withDesktopScale(1.5f).withZoom("crystalgui:editor", 1.25f).withLocale(Locale.JAPAN).withTokenOverride("accent", "#FF00AA")
                 .withKeys("edit.save", List.of("Mod+S", "Mod+Shift+S")));
-        Preferences now = Preferences.current();
+        UserSettings now = UserSettings.current();
         assertEquals(1.5f, now.desktopScale(), 0f);
         assertEquals(1.25f, now.zoom("crystalgui:editor"), 0f);
         assertEquals("an app never zoomed is at 1", 1f, now.zoom("crystalgui:vfx-lab"), 0f);
@@ -83,25 +83,25 @@ public class PreferencesTest {
     }
 
     @Test
-    public void preferencesSurviveARestart() throws Exception {
+    public void settingsSurviveARestart() throws Exception {
         Path dir = Files.createTempDirectory("cgui-prefs");
-        PreferencesStore.attach(new CgLocalConfigStorage(dir));
-        Preferences.update(p -> p.withDesktopScale(1.5f).with(Preferences.THEME, "Crystal Light"));
+        UserSettingsStore.attach(new CgLocalConfigStorage(dir));
+        UserSettings.update(p -> p.withDesktopScale(1.5f).with(UserSettings.THEME, "Crystal Light"));
 
         // A new process: nothing set, the same directory
-        PreferencesStore.detachForTesting();
-        Preferences.update(p -> p.withAll(Map.of()));
-        assertEquals(1f, Preferences.current().desktopScale(), 0f);
-        PreferencesStore.attach(new CgLocalConfigStorage(dir));
+        UserSettingsStore.detachForTesting();
+        UserSettings.update(p -> p.withAll(Map.of()));
+        assertEquals(1f, UserSettings.current().desktopScale(), 0f);
+        UserSettingsStore.attach(new CgLocalConfigStorage(dir));
 
-        assertEquals(1.5f, Preferences.current().desktopScale(), 0f);
-        assertEquals("Crystal Light", Preferences.current().theme());
+        assertEquals(1.5f, UserSettings.current().desktopScale(), 0f);
+        assertEquals("Crystal Light", UserSettings.current().theme());
     }
 
     @Test
     public void aSavedUiScaleBecomesTheDesktopScaleAtHalf() {
-        Map<String, String> migrated = Preferences.migrated(Map.of("appearance.uiScale", "3"));
-        assertEquals("150%", migrated.get(Preferences.DESKTOP_SCALE));
+        Map<String, String> migrated = UserSettings.migrated(Map.of("appearance.uiScale", "3"));
+        assertEquals("150%", migrated.get(UserSettings.DESKTOP_SCALE));
         assertNull("and the old key is gone", migrated.get("appearance.uiScale"));
     }
 }

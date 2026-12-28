@@ -706,7 +706,7 @@ An instance is shown, hidden or destroyed, the same in every host, and hears `sh
 
 - Hidden, it runs no frame and lays nothing out; work of its own outside its document (a world tick) follows
   `hidden()` and `shown()`, and a clock it keeps is never handed the hidden time.
-- A screen hidden longer than the player's idle time (15 minutes, `Preferences.IDLE_RESET`) opens at its start again,
+- A screen hidden longer than the player's idle time (15 minutes, `UserSettings.IDLE_RESET`) opens at its start again,
   unless `screen(s -> s.neverTimesOut())`; nothing else resets it, not a change of world, server or dimension.
   `app.reset()` is the author's own, and `Application.reset()` is told either way.
 - Hidden instances share the desktop's one cap (8): past it, the least recently used is evicted and rebuilt from its
@@ -747,12 +747,37 @@ The manifest is **data**: "open with" and a launcher read `opens` without launch
 ### The loading view
 
 Every application opened from the desktop answers the click at once. Its window opens on that frame, where the
-application last had it and at its last size, showing the loading view: its icon, growing in. The application
-builds on its own thread behind it, then takes the window's place while the icon and its backdrop fade out over it.
-A build that lands within 200 ms shows the application with no icon seen.
+application last had it and at its last size, showing the loading view, while the application builds on its own thread.
+Once the application has drawn, the view fades off it, after a second at least, so that its icon is seen.
+**It says more the longer it takes**:
+
+| After | It shows |
+|---|---|
+| nothing | how the application looked when its window last closed, too small a picture to read; the theme's surface the first time |
+| 0.1 s (0.3 s over a page that waits for its state) | its icon, with a light running round it |
+| 2 s | what it is doing |
+| 10 s | *This is taking longer than usual*, and **Cancel** |
+
+The picture is kept in memory and never written anywhere, so each start of the game begins without one.
+
+**Say what yours is doing**, from any thread. With a number, the light round the icon fills as it goes:
+
+```java
+Album(AppContext app) {
+    app.loading("Finding your music");
+    List<Path> files = find();
+    for (int i = 0; i < files.size(); i++) {
+        app.loading("Reading " + files.size() + " albums", i / (float) files.size());
+        read(files.get(i));
+    }
+}
+```
+
+**A launch that throws** says why in that same window, with **Try again**, **Details** and **Close**. The message is your
+exception's, so write it for the player: `throw new IllegalStateException("The music folder is missing")`.
 
 The same view covers an application whose state has not arrived (`.state(KEY)`, read as `app.state(KEY)`), in a
-window and on a screen. A HUD shows none. A kind may name its own view:
+window and on a screen. A HUD shows none. A kind may show its own in place of the icon and the words:
 
 ```java
 public static final ApplicationKind KIND = ApplicationKind.define("mymod:shop")

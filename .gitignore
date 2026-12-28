@@ -56,6 +56,10 @@ __pycache__/
 # Machine-local settings -- paths true of one checkout only. The .example beside it IS committed and
 # is the template. @see gradle/local-settings.gradle.kts
 local.properties
+
+# Anything of your own, such as a project to open in the harness. Only the folder is committed.
+/local/*
+!/local/.gitkeep
 # Trace reports a module's tests write into their working directory.
 /*/crystalgraphics/
 /*/crystalgui/

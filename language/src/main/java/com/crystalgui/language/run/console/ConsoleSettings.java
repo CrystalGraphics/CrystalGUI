@@ -15,7 +15,7 @@ import java.util.List;
  * <p>{@code WorkbenchSettings} is {@code core}'s and cannot name a console it has never heard of. The
  * registry takes declarations from anywhere, so a module contributes its own rows the same way
  * {@code JavaLanguage} contributes services and {@code RunPanels} contributes a panel — and an
- * application without this module gets a Preferences window with no Run page rather than a page with
+ * application without this module gets a Settings window with no Run page rather than a page with
  * nothing behind it.</p>
  *
  * <h3>The buffer is a setting; soft wrap deliberately is not</h3>

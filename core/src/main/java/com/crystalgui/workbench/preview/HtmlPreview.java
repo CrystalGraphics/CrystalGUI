@@ -70,11 +70,6 @@ public final class HtmlPreview extends PagePreview {
         zoomTo(100);
     }
 
-    @Override
-    public boolean canZoom(int steps) {
-        return steps > 0 ? zoom < ZOOMS[ZOOMS.length - 1] : zoom > ZOOMS[0];
-    }
-
     private void zoomTo(int percent) {
         zoom = percent;
         frame.setZoom(percent / 100f);

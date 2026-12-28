@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * id → {@link Setting}. What a generated preferences panel enumerates.
+ * id → {@link Setting}. What a generated settings panel enumerates.
  *
  * <p>Ported from VS Code's {@code IConfigurationRegistry}
  * ({@code src/vs/platform/configuration/common/configurationRegistry.ts}), MIT.</p>
@@ -68,7 +68,7 @@ public final class SettingsRegistry {
      * Every declaration under {@code section} — {@code "editor"} yields {@code "editor.fontSize"} and
      * friends, in declaration order.
      *
-     * <p>What a preferences page for one area is built from. The dot is required, so {@code "editor"}
+     * <p>What a settings page for one area is built from. The dot is required, so {@code "editor"}
      * does not also claim {@code "editorial.mode"} — same rule {@link SettingsChange#affects} follows.</p>
      */
     public List<Setting<?>> section(String section) {

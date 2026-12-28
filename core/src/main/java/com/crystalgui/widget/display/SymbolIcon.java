@@ -1,6 +1,10 @@
 package com.crystalgui.widget.display;
 
 import com.crystalgui.fs.project.SourceRoots;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.ui.dom.Attribute;
@@ -163,6 +167,13 @@ public class SymbolIcon extends UIElement {
     /** The run arrow of a type a program can start from, in the top right. See {@link #STATIC_MARK_PART}. */
     public static final String RUNNABLE_MARK_PART = "runnable-mark";
 
+    /** The dot of a program that is running, where its run arrow was. See {@link #setRunning}. */
+    public static final String RUNNING_MARK_PART = "running-mark";
+    /** Set while it shows a picture that is no kind's, such as a file type's. */
+    public static final String PICTURE_STATE = "picture";
+    /** Set while it shows that dot. */
+    public static final String RUNNING_STATE = "running";
+
     /**
      * What a DIRECTORY is, as a class: {@code noderole-source-root}.
      *
@@ -189,6 +200,8 @@ public class SymbolIcon extends UIElement {
     private final UIElement staticMark = new UIElement();
     private final UIElement finalMark = new UIElement();
     private final UIElement runnableMark = new UIElement();
+    private final UIElement runningMark = new UIElement();
+    private boolean runnable, running;
     @Nullable
     private String kindState;
 
@@ -222,17 +235,40 @@ public class SymbolIcon extends UIElement {
         runnableMark.setHitTest(false);
         shadow.append(runnableMark);
 
+        runningMark.set(Attribute.PART, RUNNING_MARK_PART);
+        runningMark.setHitTest(false);
+        runningMark.setDisplayed(false);
+        shadow.append(runningMark);
+
         show(null, Collections.emptySet());
     }
 
     /** Draws {@code kind}, refined by {@code modifiers}, in place of what it drew. Null kind draws the unknown glyph. */
     public SymbolIcon show(@Nullable SymbolKind kind, @Nullable Set<SymbolModifier> modifiers) {
+        picture(CgUiImage.NONE);
         Set<SymbolModifier> marks = modifiers == null ? Collections.emptySet() : modifiers;
         showKind(stateFor(kind));
         setState(ABSTRACT_STATE, marks.contains(SymbolModifier.ABSTRACT));
         staticMark.setDisplayed(marks.contains(SymbolModifier.STATIC));
         finalMark.setDisplayed(marks.contains(SymbolModifier.FINAL));
-        runnableMark.setDisplayed(marks.contains(SymbolModifier.RUNNABLE));
+        runnable = marks.contains(SymbolModifier.RUNNABLE);
+        runnableMark.setDisplayed(runnable && !running);
+        return this;
+    }
+
+    /**
+     * Whether what it stands for is running now, such as a script with its window open: a dot in the top right, in
+     * place of the run arrow.
+     *
+     * <pre>{@code
+     * button.setPreIcon(new SymbolIcon().showFile(script.name(), symbol).setRunning(sessions.isActive(script)));
+     * }</pre>
+     */
+    public SymbolIcon setRunning(boolean running) {
+        this.running = running;
+        setState(RUNNING_STATE, running);
+        runningMark.setDisplayed(running);
+        runnableMark.setDisplayed(runnable && !running);
         return this;
     }
 
@@ -247,13 +283,60 @@ public class SymbolIcon extends UIElement {
      * row grows a second picture behind the first.</p>
      */
     public SymbolIcon showNothing() {
+        return showPicture(null);
+    }
+
+    /**
+     * Draws {@code picture} in place of a kind, such as a file type's icon, with the marks over it. Null draws nothing.
+     * As a background, where a sheet's {@code overlay} would cover the marks.
+     */
+    public SymbolIcon showPicture(@Nullable CgUiImage picture) {
+        picture(picture == null ? CgUiImage.NONE : picture);
         showKind(null);
         setState(ABSTRACT_STATE, false);
         staticMark.setDisplayed(false);
         finalMark.setDisplayed(false);
+        runnable = false;
         runnableMark.setDisplayed(false);
         return this;
     }
+
+    /**
+     * Draws a file as the file tree, the tabs and the breadcrumbs do: what it declares, such as a class with its run
+     * mark, or its type's icon while nobody knows.
+     *
+     * <pre>{@code
+     * menu.addItem(file.name()).setPreIcon(new SymbolIcon().showFile(file.name(), workspace.symbolOf(file)));
+     * }</pre>
+     */
+    public SymbolIcon showFile(String fileName, @Nullable SymbolInfo declared) {
+        FileIconTheme theme = FileIconTheme.getDefault();
+        String type = null;
+        if (declared != null && declared.kind() != null) {
+            show(declared.kind(), declared.modifiers());
+        } else {
+            showPicture(theme.imageFor(fileName, false, false));
+            type = theme.classFor(fileName, false);
+        }
+        if (fileType != null) removeClass(fileType);
+        fileType = type;
+        if (type != null) addClass(type);
+        return this;
+    }
+
+    private void picture(CgUiImage now) {
+        if (now == picture) return;
+        picture = now;
+        setState(PICTURE_STATE, now != CgUiImage.NONE);
+        // DEFAULT, so a theme's rule for the type's class wins
+        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.background(now));
+    }
+
+    private CgUiImage picture = CgUiImage.NONE;
+
+    /** The class {@link #showFile} gave it. */
+    @Nullable
+    private String fileType;
 
     private void showKind(@Nullable String state) {
         if (Objects.equals(state, kindState)) return;

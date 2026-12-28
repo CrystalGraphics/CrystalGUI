@@ -1552,8 +1552,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private CgStyleSpan toCgSpan(HighlightStyle style, int start, int end, FontWeight weight, FontStyle fontStyle) {
-        int inherited = getStyle().getGeneralGroup().color();
-        int color = style.color(inherited);
+        // 0 is the colour the text is drawn in, which can change with nothing shaped again
+        int color = style.color(0);
         return new CgStyleSpan(start, end,
                 style.weight(weight).value(), style.fontStyle(fontStyle).italic(), style.fontStyle(fontStyle).angle(),
                 toCgDecorations(style.decorations()),

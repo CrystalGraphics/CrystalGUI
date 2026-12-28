@@ -85,12 +85,12 @@ public final class UiDataKeys {
 
 
     /**
-     * The store a <b>preference</b> is written to — the outermost scope this application resolves
+     * The store a <b>setting</b> is written to — the outermost scope this application resolves
      * through, which is not always the window's root element.
      *
      * <h3>Asked rather than derived, because "outermost" has two answers</h3>
      *
-     * <p>Settings resolve outward, so a preference has to be written at the top or it reaches only one
+     * <p>Settings resolve outward, so a setting has to be written at the top or it reaches only one
      * subtree. The obvious way to find the top is {@code window.ui.rootElement.settings()}, and it was
      * right for exactly as long as the application WAS the root element.</p>
      *
@@ -100,7 +100,7 @@ public final class UiDataKeys {
      * whatever listens for the change then compute "the top" separately and get different objects — the
      * value is stored, resolves correctly on the way out, and <b>nothing is ever told it changed</b>.</p>
      *
-     * <p>Which reads as the preference not working at all, and is invisible to any host that still puts
+     * <p>Which reads as the setting not working at all, and is invisible to any host that still puts
      * its application at the root — a test, or a harness scene, has one store and cannot tell the two
      * apart. Whoever owns persistence answers this; the window root is the fallback for a host that has
      * nobody to ask.</p>

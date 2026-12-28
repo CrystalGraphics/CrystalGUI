@@ -98,7 +98,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     private volatile Runnable changed;
     @Nullable
     private volatile Measure measure;
-    private float seenWidth = -1f, seenHeight = -1f, seenZoom = -1f;
+    private float seenWidth = -1f, seenHeight = -1f, seenGap, seenZoom = -1f;
 
     /** Its slot's size in device pixels, and what that came to in the document's units when last laid out. */
     private float deviceWidth, deviceHeight, laidWidth = -1f, laidHeight = -1f;
@@ -116,9 +116,12 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         });
     }
 
-    /** Hears the size of what a caption client shows, in CSS pixels at {@code zoom} times the desktop's. */
+    /**
+     * Hears the size of what a caption client shows, and its right margin, in CSS pixels at {@code zoom} times the
+     * desktop's.
+     */
     interface Measure {
-        void size(float width, float height, float zoom);
+        void size(float width, float height, float gap, float zoom);
     }
 
     /**
@@ -128,7 +131,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      * <pre>{@code
      * ClientRoot bar = new ClientRoot();
      * bar.setContent(menuBar);
-     * bar.captionOf((w, h, zoom) -> portal.setSize(w * zoom, h * zoom));
+     * bar.captionOf((w, h, gap, zoom) -> portal.setSize(w * zoom, h * zoom));
      * }</pre>
      *
      * <p>It zooms with its page, but never below 100 %, as VS Code's title bar ({@code titlebarPart.ts},
@@ -322,6 +325,17 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         fit();
     }
 
+    /**
+     * Puts a title bar's client where it is from its page's corner, in device pixels: above it. What is placed by its
+     * boxes (a tooltip, a menu) is then where the page would have it. The application's thread.
+     */
+    void setClientPlace(float deviceX, float deviceY) {
+        this.deviceX = deviceX;
+        this.deviceY = deviceY;
+        fit();
+    }
+
+    private float deviceX, deviceY, laidX, laidY;
     private float barAt1, barZoom;
     private volatile float laidBarZoom;
 
@@ -344,8 +358,14 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
             getStyle().replaceOrPutCandidate(StylePropertyRegistry.ZOOM,
                     StyleSlot.of(StylePropertyRegistry.ZOOM, StyleOrigin.INLINE, 0, -1L, held));
         }
-        if (deviceWidth <= 0f) return;
         float scale = document.styles().layoutZoom() * held, now = barZoom(document);
+        float x = deviceX / scale, y = deviceY / scale;
+        if (x != laidX || y != laidY) {
+            laidX = x;
+            laidY = y;
+            layout(l -> l.left(x).top(y));
+        }
+        if (deviceWidth <= 0f) return;
         laidBarZoom = now;
         // A caption's slot grows with what is in it; the page's gives the bar what it grows by
         float by = hasState(CAPTION_STATE) && barZoom > 0f ? now / barZoom : 1f;
@@ -419,12 +439,14 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         if (sized != null && content != null) {
             Box bar = content.box();
             float w = bar == null ? 0f : bar.width(), h = bar == null ? 0f : bar.height();
+            float gap = bar == null ? 0f : bar.margin().right;
             float zoom = barZoom(document());
-            if (w != seenWidth || h != seenHeight || zoom != seenZoom) {
+            if (w != seenWidth || h != seenHeight || gap != seenGap || zoom != seenZoom) {
                 seenWidth = w;
                 seenHeight = h;
+                seenGap = gap;
                 seenZoom = zoom;
-                sized.size(w, h, zoom);
+                sized.size(w, h, gap, zoom);
             }
         }
         Box box = box();

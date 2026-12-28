@@ -186,16 +186,16 @@ public class JsAnalysisTest {
     // ── M10.4: the colours that need resolved scopes ────────────────────────────────────────────
 
     @Test
-    public void aParameterIsNotALocalAndAConstIsNotEither() {
+    public void aParameterIsNotALocalAndAFilesConstIsNotEither() {
         assertEquals(List.of("variable.parameter", "variable.parameter"),
                 capturesOf("function f(p) { return p; }", "p"));
         assertEquals(List.of("variable"),
                 capturesOf("function f() { var a = 1; return 2; }", "a"));
-        // `const` IS THE ONE DISTINCTION WITH NO SHAPE TO GIVE IT AWAY, which is why it is worth an
-        // engine: `const K = 2` and `var K = 2` are the same characters bar the keyword, and only one
-        // of them can change.
-        assertEquals(List.of("constant", "constant"),
+        // Inside a function a `const` is a local, as Java's `final` one is; at the top of a file it is a constant
+        assertEquals(List.of("variable", "variable"),
                 capturesOf("function f() { const K = 2; return K; }", "K"));
+        assertEquals(List.of("constant", "constant"),
+                capturesOf("const K = 2; print(K);", "K"));
         // A DECLARATION, AND SAID SO — `function.method` rather than bare `function`, which is what the
         // Java engine emits for a method declaration and what every reference scheme colours differently
         // from a call (Islands gives the declaration a blue and leaves the call at the default

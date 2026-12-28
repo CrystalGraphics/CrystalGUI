@@ -1,5 +1,6 @@
 package com.crystalgui.widget.overlay;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -55,6 +56,28 @@ public class MenuOneHighlightTest extends UiDocumentTestBase {
         assertFalse("the submenu closed behind the pointer", child.isOpen());
         assertTrue("the hovered row is the focused one", plain.isFocused());
         assertFalse("and the row that opened the submenu is not", parent.isFocused());
+    }
+
+    /** A submenu starts where its parent menu ends, and its first row is level with the row that opened it. */
+    @Test
+    public void aSubmenuIsInLineWithItsRow() {
+        withDefaultStyles();
+        UIElement root = sized("root", 600, 300);
+        document.append(root);
+
+        Menu menu = new Menu();
+        Menu child = new Menu();
+        MenuItem first = child.addItem("Shader Graph");
+        menu.addItem("Go to File...");
+        MenuItem parent = menu.addSubmenu("New", child);
+        document.addOverlay(menu, root);
+        menu.showAt(10f, 40f, null);
+        for (int i = 0; i < 4; i++) frame();
+        child.showFor(parent, parent);
+        for (int i = 0; i < 4; i++) frame();
+
+        assertEquals("at the menu's edge", menu.box().worldX() + menu.box().width(), child.box().worldX(), 1f);
+        assertEquals("level with its row", parent.box().worldY(), first.box().worldY(), 1f);
     }
 
     /** <b>Moving from an enabled row onto a disabled one leaves no row lit.</b> A disabled row refuses focus. */

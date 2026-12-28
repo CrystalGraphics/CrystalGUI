@@ -1,11 +1,15 @@
 package com.crystalgui.core.command;
 
+import javax.annotation.Nullable;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * A place a menu is drawn — VS Code's {@code MenuId}, IntelliJ's action-group id.
@@ -67,8 +71,37 @@ public final class MenuId {
     /** An editor group's ⋮, at the end of its tab row: Configure Editor Tabs. Its tabs' own verbs are on their menu. */
     public static final MenuId EDITOR_GROUP_OPTIONS = of("editor/group/options");
 
-    /** Right-click inside a text editor. */
+    /**
+     * Right-click inside a text editor, any of them: a file's, a read-only listing's. A row that only makes sense for some
+     * says so with {@link Placement#shownWhen}, so the others don't carry it dimmed.
+     *
+     * <p>Its groups, in IntelliJ's order: {@code 1_actions}, {@code 2_clipboard}, {@code 3_navigate}, {@code 4_code},
+     * {@code 5_run}, {@code 6_open}.</p>
+     *
+     * <pre>{@code
+     * Command.of("mymod.format", "Format File")
+     *         .menu(MenuId.EDITOR_CONTEXT.at("4_code", 30).shownWhen(context -> isMine(context)))
+     *         .run(...);
+     * }</pre>
+     */
     public static final MenuId EDITOR_CONTEXT = of("editor/context");
+
+    /** {@code Copy / Paste Special}, in the text editor's right-click menu. */
+    public static final MenuId EDITOR_COPY_SPECIAL =
+            of("editor/context/copy").nestedIn(EDITOR_CONTEXT, "Copy / Paste Special", "2_clipboard", 40);
+
+    /** {@code Go To}, in the text editor's right-click menu. */
+    public static final MenuId EDITOR_GO_TO = of("editor/context/goto").nestedIn(EDITOR_CONTEXT, "Go To", "3_navigate", 10);
+
+    /** {@code Folding}, in the text editor's right-click menu. */
+    public static final MenuId EDITOR_FOLDING = of("editor/context/folding").nestedIn(EDITOR_CONTEXT, "Folding", "4_code", 20);
+
+    /** {@code Folding ▸ Fold to Level}. */
+    public static final MenuId EDITOR_FOLDING_LEVEL =
+            of("editor/context/folding/level").nestedIn(EDITOR_FOLDING, "Fold to Level", "3_level", 0);
+
+    /** {@code Open In}, in the text editor's right-click menu: where else its file can be shown. */
+    public static final MenuId EDITOR_OPEN_IN = of("editor/context/open").nestedIn(EDITOR_CONTEXT, "Open In", "6_open", 10);
 
     /**
      * A window's system menu — {@code Alt+Space}, a right-click on its title bar, a right-click on its
@@ -111,8 +144,20 @@ public final class MenuId {
      */
     public static final MenuId APPLICATION = of("application");
 
-    /** The menu of a group of applications in the launcher. */
+    /** The menu of a folder pinned in the launcher. */
     public static final MenuId LAUNCHER_GROUP = of("launcher/group");
+
+    /** The menu of a folder of the launcher's All apps. */
+    public static final MenuId LAUNCHER_FOLDER = of("launcher/folder");
+
+    /** The menu of the launcher's Pinned, from anywhere in it that is neither an application nor a folder. */
+    public static final MenuId LAUNCHER_PINNED = of("launcher/pinned");
+
+    /** The menu of the launcher's All apps, from anywhere in it that is neither an application nor a folder. */
+    public static final MenuId LAUNCHER_APPS = of("launcher/apps");
+
+    /** The ways the launcher's All apps can be shown, one ticked. */
+    public static final MenuId LAUNCHER_VIEW = of("launcher/view");
 
     /**
      * A right-click on <b>bare desktop</b> — the surface itself, not a window on it.
@@ -160,6 +205,13 @@ public final class MenuId {
     public static final MenuId MAIN_VIEW_TOOLWINDOWS =
             of("main/view/toolwindows").nestedIn(MAIN_VIEW, "Tool Windows", "2_toolwindows", 0);
 
+
+    /** Run — the scripts, from whoever can run one. Left out of the bar while nobody contributes to it. */
+    public static final MenuId MAIN_RUN = of("main/run");
+
+    /** {@code Run ▸ Recent} — the scripts run since the workbench opened, newest first. */
+    public static final MenuId MAIN_RUN_RECENT =
+            of("main/run/recent").nestedIn(MAIN_RUN, "Recent", "1_run", 30);
 
     /** Window — panes, and the computed list of open editors. */
     public static final MenuId MAIN_WINDOW = of("main/window");
@@ -238,7 +290,49 @@ public final class MenuId {
      * by whoever registered first — VS Code spells the pair {@code "navigation@1"}. Two actions in one
      * group from two different features still come out in a stable order, which is the property that
      * makes contribution safe.</p>
+     *
+     * <p>One menu can also word the row its own way, or leave it out where it means nothing:</p>
+     *
+     * <pre>{@code
+     * .menu(MenuId.EDITOR_GO_TO.at("1_symbol", 10).titled("Declaration"))          // under "Go To", so not "Go To Declaration"
+     * .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 10).shownWhen(hasSelection))   // no Cut with nothing selected
+     * }</pre>
+     *
+     * @param title the row's label in this menu, null for the command's own
+     * @param shown whether this menu lists the row, null for always. {@link Command#shownWhen} is for every menu at once
      */
-    public record Placement(MenuId menu, String group, int order) {
+    public record Placement(MenuId menu, String group, int order, @Nullable Function<CommandContext, String> title,
+                            @Nullable Predicate<CommandContext> shown) {
+
+        public Placement(MenuId menu, String group, int order) {
+            this(menu, group, order, null, null);
+        }
+
+        public Placement titled(String title) {
+            return titled(context -> title);
+        }
+
+        /** A label asked for each time the menu opens. Null from {@code title} shows the command's own. */
+        public Placement titled(Function<CommandContext, String> title) {
+            return new Placement(menu, group, order, title, shown);
+        }
+
+        public Placement shownWhen(Predicate<CommandContext> shown) {
+            return new Placement(menu, group, order, title, shown);
+        }
+
+        boolean isShown(CommandContext context) {
+            return shown == null || shown.test(context);
+        }
+
+        @Nullable
+        String titleFor(CommandContext context) {
+            return title == null ? null : title.apply(context);
+        }
+    }
+
+    /** A place in this menu, for {@link Command#menu(Placement)}. */
+    public Placement at(String group, int order) {
+        return new Placement(this, group, order);
     }
 }

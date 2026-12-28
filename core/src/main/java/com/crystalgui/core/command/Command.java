@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -135,9 +136,28 @@ public final class Command {
         return labelWhenToggled != null;
     }
 
-    /** The label for this command's current state — {@link #getLabel} unless {@link #whenToggled} applies. */
+    /**
+     * A label that names what the command is about right now, in a menu and in the palette.
+     *
+     * <pre>{@code
+     * Command.of(RUN, "Run").labelFrom(context -> file == null ? null : "Run '" + file.name() + "'");
+     * }</pre>
+     *
+     * <p>Asked each time a menu or the palette opens. Null shows the plain label, which is also what everything else reads.</p>
+     */
+    public Command labelFrom(Function<CommandContext, String> naming) {
+        this.naming = naming;
+        return this;
+    }
+
+    @Nullable
+    private Function<CommandContext, String> naming;
+
+    /** The label for this command's current state: {@link #whenToggled}'s, {@link #labelFrom}'s, else {@link #getLabel}. */
     public String labelFor(CommandContext context) {
-        return labelWhenToggled != null && isToggled(context) ? labelWhenToggled : label;
+        if (labelWhenToggled != null && isToggled(context)) return labelWhenToggled;
+        String named = naming == null ? null : naming.apply(context);
+        return named == null ? label : named;
     }
 
     /**
@@ -253,7 +273,12 @@ public final class Command {
      * widget contribute to a menu it does not own, instead of reaching the method that builds it.</p>
      */
     public Command menu(MenuId menu, String group, int order) {
-        menus.add(new MenuId.Placement(menu, group, order));
+        return menu(menu.at(group, order));
+    }
+
+    /** As {@link #menu(MenuId, String, int)}, with a label or a condition of that menu's own. @see MenuId.Placement */
+    public Command menu(MenuId.Placement placement) {
+        menus.add(placement);
         return this;
     }
 

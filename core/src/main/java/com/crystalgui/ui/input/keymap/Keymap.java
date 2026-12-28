@@ -9,6 +9,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.crystalgui.core.command.Command;
+import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 
 /**
@@ -204,13 +206,29 @@ public final class Keymap {
             Keymap keymap = scope.keymapOrNull();
             if (keymap == null) continue;
             KeyChord chord = keymap.chordFor(commandId);
-            if (chord != null) return chord;
+            if (chord != null) return isTaken(commandId, chord, from) ? null : chord;
         }
         // Then the command's own declared default -- the resolver's outermost scope, and therefore part
         // of "what would actually fire it here". Omitting this is the failure the note above describes,
         // arrived at from the other side: undo and every dock command work on their declared chord while
         // every menu and palette entry for them renders blank.
-        return declaredChordFor(commandId);
+        KeyChord declared = declaredChordFor(commandId);
+        return declared == null || isTaken(commandId, declared, from) ? null : declared;
+    }
+
+    /** Whether an enabled command bound nearer {@code from} takes {@code chord} before {@code commandId}: Ctrl+B is Bold in Markdown. */
+    private static boolean isTaken(String commandId, KeyChord chord, @Nullable KeymapScope from) {
+        for (KeymapScope scope = from; scope != null; scope = scope.commandParent()) {
+            Keymap keymap = scope.keymapOrNull();
+            if (keymap == null) continue;
+            for (KeyBinding binding : keymap.bindings) {
+                if (binding.getEventType() != KeyEventType.PRESS || !binding.getChord().equals(chord)) continue;
+                if (binding.getCommandId().equals(commandId)) return false;
+                Command nearer = Commands.process().get(binding.getCommandId());
+                if (nearer != null && nearer.isEnabled(CommandContext.of(from))) return true;
+            }
+        }
+        return false;
     }
 
     @Nullable

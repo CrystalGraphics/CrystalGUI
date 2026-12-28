@@ -43,7 +43,7 @@ import java.util.function.Consumer;
  * }</pre>
  *
  * <ul>
- *   <li>Storage is scoped by the kind's id, so two applications keep separate sessions and preferences. It is not
+ *   <li>Storage is scoped by the kind's id, so two applications keep separate sessions and settings. It is not
  *       scoped to a workspace: ask {@code app.runtime().workspaceStore(identity)} once the server has greeted.</li>
  *   <li>What to open is not handed in: the registry calls {@link Application#open} once the application is built.</li>
  *   <li>Keep nothing in {@link #cache()} you cannot regenerate.</li>
@@ -203,6 +203,35 @@ public final class AppContext {
     /** Where this application's notices go. */
     public NotificationService notifications() {
         return runtime.notifications();
+    }
+
+    /**
+     * Says what this application is doing while it opens, for a player who has waited long enough to wonder: shown on its
+     * loading view after two seconds. Any thread.
+     *
+     * <pre>{@code
+     * Album(AppContext app) {
+     *     app.loading("Finding your music");
+     *     List<Path> files = find();
+     *     for (int i = 0; i < files.size(); i++) {
+     *         app.loading("Reading " + files.size() + " albums", i / (float) files.size());
+     *         read(files.get(i));
+     *     }
+     * }
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A quick launch never shows it: say it anyway.</li>
+     *   <li>Nothing once the application is on show, unless its page waits for its state.</li>
+     * </ul>
+     */
+    public void loading(String doing) {
+        loading(doing, Float.NaN);
+    }
+
+    /** As {@link #loading(String)}, {@code progress} of the way through, 0 to 1: the light round its icon fills with it. */
+    public void loading(String doing, float progress) {
+        runtime.host().execute(() -> runtime.host().loading(this, doing, progress));
     }
 
     /**

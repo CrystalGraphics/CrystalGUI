@@ -4,6 +4,7 @@ import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.diagnostic.Diagnostic;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -18,6 +19,8 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.text.lang.Signature;
 import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgui.text.syntax.Language;
+import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Popover;
@@ -101,6 +104,25 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
         assertEquals("over the upper one, at its ceiling", CEILING, longDoc, 1f);
         assertTrue("and between them it ramps: " + shortDoc + " < " + middling + " < " + longDoc,
                 middling > shortDoc + 1f && middling < longDoc - 1f);
+    }
+
+    /** A Java method's example is Java, read from a script too: in the declaring file's language, else the editor's. */
+    @Test
+    public void anExampleIsInTheLanguageOfTheFileItIsFrom() {
+        assertTrue(colours(DeclarationSite.inProject("app:settings.json", new TextPoint(1, 0), new TextPoint(1, 1)), Language.PLAIN));
+        assertTrue("the editor's, for its own file", colours(DeclarationSite.here(new TextPoint(1, 0), new TextPoint(1, 1)), Language.JSON));
+        assertFalse(colours(DeclarationSite.here(new TextPoint(1, 0), new TextPoint(1, 1)), Language.PLAIN));
+    }
+
+    private boolean colours(DeclarationSite from, Language editors) {
+        popup.setCodeLanguage(editors);
+        popup.show(document, new SymbolInfo("System", SymbolKind.CLASS, null, "java.lang",
+                "<pre><code>{\"a\": true}</code></pre>", Set.of(), from), 600f, 400f, 28f);
+        for (int i = 0; i < 2; i++) frame();
+        for (UIElement each : popup.composedSubtree()) {
+            if (each instanceof UIText text && text.getText().startsWith("{")) return !text.highlights().isEmpty();
+        }
+        throw new AssertionError("no example");
     }
 
     /** A warning over a name with nothing to say of itself: on one line where there's room, and no wider than its cap. */

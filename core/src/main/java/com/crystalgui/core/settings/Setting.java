@@ -12,7 +12,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * One declared, named value — what a preferences panel renders, a codec stores and a consumer reads.
+ * One declared, named value — what a settings panel renders, a codec stores and a consumer reads.
  *
  * <p>Ported from VS Code's {@code IConfigurationPropertySchema}
  * ({@code src/vs/platform/configuration/common/configurationRegistry.ts}), MIT.</p>
@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  * <h3>A declaration, exactly like a {@code Command}</h3>
  * <p>A consumer names a stable {@code String} id and gets a value; the <em>declaration</em> says what
  * that id means, what type it is, what it defaults to and what it is called. That indirection is what
- * makes settings <b>data</b>: a preferences file can be parsed, shipped as a preset and edited by a user
+ * makes settings <b>data</b>: a settings file can be parsed, shipped as a preset and edited by a user
  * without any of it touching Java — the identical argument {@code Command} makes for key bindings, and
  * for the identical reason.</p>
  *
@@ -36,7 +36,7 @@ import java.util.function.Supplier;
  * reason: it keeps the storage layer from needing to know any value types.</p>
  *
  * <p>A {@link #parse} that throws yields the default rather than propagating, so one malformed line in a
- * user's preferences file cannot take out every setting around it. Same call the stylesheet parser makes
+ * user's settings file cannot take out every setting around it. Same call the stylesheet parser makes
  * for a malformed declaration.</p>
  *
  * @param <T> the value type
@@ -50,7 +50,7 @@ public final class Setting<T> {
     /**
      * Dotted and stable — {@code "editor.fontSize"}, {@code "shader.queue"}.
      *
-     * <p>This is what a preferences file, a preset and a user's override all name, so renaming one
+     * <p>This is what a settings file, a preset and a user's override all name, so renaming one
      * silently orphans every stored value that used it. Same contract a {@code Command} id has.</p>
      */
     @Getter private final String id;
@@ -168,7 +168,7 @@ public final class Setting<T> {
      * Restricts which layers may hold this setting — VS Code's {@code ConfigurationScope}.
      *
      * <p>The case it exists for: a setting that is meaningless outside a document (a shader's render
-     * queue) must not be settable as a global preference, or a user sets it once and every graph they
+     * queue) must not be settable globally, or a user sets it once and every graph they
      * open silently inherits it.</p>
      */
     public Setting<T> writableAt(SettingsLayer... layers) {

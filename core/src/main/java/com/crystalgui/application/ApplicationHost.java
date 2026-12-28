@@ -79,6 +79,18 @@ public interface ApplicationHost {
         execute(work);
     }
 
+    /**
+     * Runs {@code open}, which opens {@code kind} without bringing it forward: in the place of {@code before}, which it
+     * replaces, or behind what is open where there was none. A host with one place for an application opens it as ever.
+     */
+    default void quietly(ApplicationKind kind, @Nullable Application before, Runnable open) {
+        open.run();
+    }
+
+    /** On the host's thread: {@code app} says what it is doing and how far it is, NaN for unknown. @see AppContext#loading */
+    default void loading(AppContext app, String doing, float progress) {
+    }
+
     /** On the host's thread: {@code application}'s frame shows its loading view, or stops. Nothing with no frame. */
     default void loading(Application application, boolean loading) {
     }

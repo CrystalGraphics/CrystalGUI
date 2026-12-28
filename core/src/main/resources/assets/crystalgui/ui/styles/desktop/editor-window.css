@@ -3,7 +3,7 @@
  *   window.dock-window              tabs dragged out of the editor
  *   window.tool-window              a tool window, floating or windowed
  *     .window-dock                  puts it back
- *   window.preferences-window       Preferences
+ *   window.settings-window          Settings
  *   window.app-crystalgui-editor    the Crystal Editor
  *
  * After window.css, whose rules these change.
@@ -39,7 +39,7 @@
     }
 }
 
-.preferences-window {
+.settings-window {
     min-width: 640px;
     min-height: 440px;
     /* The editor behind it is the same colour */

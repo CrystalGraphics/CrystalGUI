@@ -3,10 +3,16 @@ package com.crystalgui.desktop;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
+import com.crystalgui.render.Surface;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.desktop.app.ClientPortal;
+import com.crystalgui.desktop.window.LastLook;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
@@ -14,6 +20,7 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.switcher.WindowSwitcher;
 import com.crystalgui.desktop.taskbar.Taskbar;
+import com.crystalgui.desktop.launcher.LauncherFolders;
 import com.crystalgui.desktop.launcher.LauncherPins;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
 import com.crystalgui.desktop.window.WindowCommands;
@@ -428,9 +435,59 @@ public class Desktop extends UIElement implements DataProvider {
         }
     }
 
+    /** How an application's next main window opens when it isn't to come forward. @see #openNextQuietly */
+    private record QuietOpen(@Nullable WindowFrame before, boolean active, boolean hidden, int stackOrder) {
+    }
+
+    private final Map<String, QuietOpen> quietOpens = new HashMap<>();
+
+    /**
+     * The next main window of the application {@code applicationId} opens without coming forward. Where it replaces
+     * {@code before}, it takes that window's size, its place, its depth in the stack and its taskbar button, and the focus
+     * only if that one has it; with none before it, it opens behind the others and asks for attention.
+     *
+     * <pre>{@code
+     * desktop.openNextQuietly(kind.id(), old);
+     * applications.open(kind, workspace, Presentation.WINDOW);      // old closed, the new one where it was
+     * desktop.openNextAsUsual(kind.id());                           // in case none opened
+     * }</pre>
+     *
+     * <p>Call it while {@code before} is still open.</p>
+     */
+    public void openNextQuietly(String applicationId, @Nullable WindowFrame before) {
+        boolean open = before != null && before.desktop() == this;
+        quietOpens.put(applicationId, !open ? new QuietOpen(null, false, false, 0)
+                : new QuietOpen(before, windowManager.activeWindow() == before,
+                        before.state() == WindowState.HIDDEN || before.isMinimizing(), before.stackOrder()));
+    }
+
+    /** @see #openNextQuietly */
+    public void openNextAsUsual(String applicationId) {
+        quietOpens.remove(applicationId);
+    }
+
+    /** {@code frame}, attached, where the window it replaces was. */
+    private void takePlace(WindowFrame frame, QuietOpen quiet) {
+        WindowFrame before = quiet.before();
+        if (frame.key() != null) pendingPlacements.remove(frame.key());
+        takeGeometry(frame, before);
+        Taskbar bar = taskbar();
+        if (bar != null) bar.takePlace(frame, before);
+        if (quiet.hidden()) frame.hide();
+        else if (quiet.active()) windowManager.activate(frame, true);
+        else frame.setStackOrder(quiet.stackOrder());
+    }
+
     private <T extends WindowFrame> T attach(T frame, boolean activate) {
         windowManager.registry().opened(frame);
         windows.append(frame);
+        QuietOpen quiet = frame.isApplicationMain() && frame.application() != null
+                ? quietOpens.remove(frame.application().id()) : null;
+        if (quiet != null && quiet.before() != null) {
+            takePlace(frame, quiet);
+            return frame;
+        }
+        if (quiet != null) activate = false;
         // BEFORE the animation and the activation below: a window restored from a record should open AT
         // the size and place it is meant to be, not fly in at a default and jump. @see #persistTo
         // AN APPLICATION'S STARTING WINDOW GIVES WAY to its main window: the same place, already open, no second flight
@@ -568,6 +625,8 @@ public class Desktop extends UIElement implements DataProvider {
         try {
             pins.restore(persistence.readPins(id));
             launcherPins.restore(persistence.readStart(id));
+            launcherFolders.restore(persistence.readFolders(id), persistence.readMadeFolders(id),
+                    persistence.readLauncherView(id));
         } finally {
             restoringPins = false;
         }
@@ -639,7 +698,7 @@ public class Desktop extends UIElement implements DataProvider {
             List<SessionRecord.App> apps = new ArrayList<>();
             for (ApplicationRegistry.SessionApp app : applications().sessionApps()) apps.add(new SessionRecord.App(app.id(), app.state()));
             persistence.save(persistenceId, pendingPlacements.values(), pins.ids(),
-                    launcherPins.isArranged() ? launcherPins.items() : null, apps);
+                    launcherPins.isArranged() ? launcherPins.items() : null, launcherFolders, apps);
         }
     }
 
@@ -702,8 +761,8 @@ public class Desktop extends UIElement implements DataProvider {
 
     /**
      * Opens {@code kind}'s window at once, before the application has built it: its title and icon, where its main
-     * window was last closed or at its kind's size, and its loading view: the kind's own, else its icon
-     * ({@link LoadingMark}). The application's main window takes its place when it is added. Android's starting window
+     * window was last closed or at its kind's size, and its {@link LoadingView}, on how it looked then.
+     * The application's main window takes its place when it is added. Android's starting window
      * and Windows' splash: the click is answered on this frame,
      * however long the application takes.
      *
@@ -713,7 +772,7 @@ public class Desktop extends UIElement implements DataProvider {
      * }</pre>
      *
      * <p>Closing it before the application has built cancels the launch: the launcher asks {@link #isLoading}.
-     * Closing it once the application has built, while its mark is still leaving, closes the application.
+     * Closing it once the application has built, while it is still leaving, closes the application.
      * {@link #endLoadingWindow} takes it down when the launch fails.</p>
      */
     public WindowFrame openLoadingWindow(ApplicationKind kind) {
@@ -726,8 +785,7 @@ public class Desktop extends UIElement implements DataProvider {
         frame.setApplication(kind).markApplicationMain();
         frame.setTheme(kind.theme());
         frame.content().setState(LOADING_STATE, true);
-        UIElement own = kind.makeLoadingView();
-        frame.content().append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));
+        frame.content().append(new LoadingView(kind).look(looks.of(kind.id(), themeOver(kind))).onCancel(frame::requestClose));
         SessionRecord.Placement remembered = placementOfApplication(kind.id());
         if (remembered != null && remembered.isUsable()) {
             frame.resizeTo(remembered.width(), remembered.height());
@@ -756,7 +814,7 @@ public class Desktop extends UIElement implements DataProvider {
     /** Whether {@code kind}'s loading window is still waiting for its application: not closed, not replaced. */
     public boolean isLoading(ApplicationKind kind) {
         WindowFrame frame = loading.get(kind.id());
-        // CLOSING COUNTS AS CLOSED: its mark may settle during the close's flight, and the build would reopen it
+        // CLOSING COUNTS AS CLOSED: a build landing during the close's flight would reopen it
         return frame != null && frame.state() != WindowState.DESTROYED && !frame.isClosing();
     }
 
@@ -773,9 +831,61 @@ public class Desktop extends UIElement implements DataProvider {
         else frame.destroy();
     }
 
-    /** A frame this short is steady; this many in a row, the application has stopped holding the thread. */
-    private static final float STEADY_FRAME_SECONDS = 0.04f;
-    private static final int STEADY_FRAMES = 6, MAX_STEADY_WAIT_FRAMES = 300;
+    private final LastLook.Looks looks = new LastLook.Looks();
+
+    /** Keeps {@code picture} as how {@code frame}'s application last looked: within the paint that shows it. */
+    public void keepLook(CgUiPaintContext ctx, WindowFrame frame, Surface picture, float width, float height) {
+        ApplicationKind kind = frame.application();
+        String theme = frame.themeId() != null ? frame.themeId() : themeNow();
+        if (kind != null) looks.take(ctx, kind.id(), theme, picture, width, height);
+    }
+
+    /** The theme {@code kind} opens in: its own, else the desktop's. */
+    @Nullable
+    private String themeOver(ApplicationKind kind) {
+        return kind.theme() != null ? kind.theme() : themeNow();
+    }
+
+    /** The desktop's own theme, else the player's. */
+    private String themeNow() {
+        UIDocument at = document();
+        return at != null && at.themeId() != null ? at.themeId() : UiThemeManager.getInstance().activeThemeId();
+    }
+
+    /** The loading view of {@code kind}'s opening window, or null when none waits. */
+    @Nullable
+    public LoadingView loadingView(ApplicationKind kind) {
+        if (!isLoading(kind)) return null;
+        for (UIElement each : loading.get(kind.id()).content().children()) {
+            if (each instanceof LoadingView view) return view;
+        }
+        return null;
+    }
+
+    /** The longest an opening window waits, once its application is built, for it to be worth showing. */
+    private static final float MAX_WAIT_SECONDS = 5f;
+    /** How far through its open a window is as good as still: its easing has 1% left to go. */
+    private static final double OPEN_ENOUGH = 0.7;
+
+    /**
+     * Whether {@code starter} may show what is under it: its loading view has been seen, its open has as good as landed,
+     * the application has drawn, and no file it restores is still on its way.
+     */
+    private boolean readyToShow(WindowFrame starter, WindowFrame successor) {
+        for (UIElement each : starter.content().children()) {
+            if (each instanceof LoadingView view && !view.seen()) return false;
+        }
+        for (UIElement each : successor.content().children()) {
+            if (each instanceof ClientPortal portal && (portal.picture() == null || !portal.picture().hasPicture())) return false;
+        }
+        if (starter.hasState(WindowAnimator.OPENING)) {
+            for (Animation each : starter.getAnimations()) {
+                Double through = each.overallProgress();
+                if (each.playState() == Animation.PlayState.RUNNING && through != null && through < OPEN_ENOUGH) return false;
+            }
+        }
+        return !filesInFlight();
+    }
 
     /** {@code successor} where {@code starter} was on the taskbar, then the starter gone. */
     private void replaceLoading(WindowFrame starter, WindowFrame successor) {
@@ -799,17 +909,13 @@ public class Desktop extends UIElement implements DataProvider {
         windowManager.registry().takePlace(successor, starter);
         Taskbar bar = taskbar();
         if (bar != null) bar.takePlace(successor, starter);
-        // NO CUT TO THE APPLICATION. Minimised, it waits minimised (the build finished in the background, and a
-        // restore shows it ready) and its mark leaves over it on that restore. Shown, the starter stays on top and
-        // fades out, its mark growing as it goes, over the application drawn whole beneath it.
+        // Minimised, it waits minimised: the build finished in the background, and a restore shows it ready
         if (minimised) {
-            LoadingMark.leaveOver(starter, successor);
             successor.hide();
             starter.destroy();
             return;
         }
-        // BEGUN ONCE FRAMES RUN SMOOTHLY: the application's build and restore hold the frame thread for hundreds of ms,
-        // and a fade begun inside them is spent before one frame shows it
+        // NO CUT TO THE APPLICATION: the starter stays on top until the application is worth showing, then fades off it
         UIDocument document = starter.document();
         if (document == null || !WindowAnimator.isEnabled()) {
             starter.destroy();
@@ -818,10 +924,9 @@ public class Desktop extends UIElement implements DataProvider {
         // ABOVE EVERY ORDINARY WINDOW, NOW: the application's activation raises it over the starter a frame later, and
         // a raise-after hid the starter for those frames. Raises hand out values below the pinned band.
         starter.setStackOrder(WindowManager.PINNED_BAND - 1);
-        // THE APPLICATION IS NOT SEEN UNTIL THE VIEW COMES UP: beneath the glass it showed through as a dark ghost from the
-        // swap, a crossfade begun long before the mark had moved.
+        // THE APPLICATION IS NOT SEEN UNTIL THEN: beneath a starter of glass it showed through as a dark ghost
         successor.setState(WindowFrame.HANDOVER_STATE, true);
-        int[] state = { 0, 0 };   // smooth frames in a row, frames waited
+        float[] waited = { 0f };
         boolean[] over = { false }, fading = { false };
         // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
         starter.onDestroyed.connect(() -> {
@@ -851,14 +956,8 @@ public class Desktop extends UIElement implements DataProvider {
                     starter.destroy();
                     { self.disconnect(); return; }
                 }
-                // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
-                // landing after the mark began to leave stopped it mid-growth
-                state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
-                if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return;
-                LoadingMark.leaveInPlace(starter);
-                // The cross-fade comes up 100 ms into the mark's growth, the sheet's delay; the application stays barely
-                // drawn until then
-                successor.playFadeIn(() -> successor.setState(WindowFrame.HANDOVER_STATE, false));
+                if (!readyToShow(starter, successor) && (waited[0] += delta) < MAX_WAIT_SECONDS) return;
+                successor.setState(WindowFrame.HANDOVER_STATE, false);
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {
                     over[0] = true;
@@ -1074,6 +1173,7 @@ public class Desktop extends UIElement implements DataProvider {
 
     private final TaskbarPins pins = new TaskbarPins();
     private final LauncherPins launcherPins = new LauncherPins(this::pinnedByApplications);
+    private final LauncherFolders launcherFolders = new LauncherFolders();
     /** Over this node's own settings store, so the shell's settings resolve through the settings tree. */
     private final DesktopSettings desktopSettings = new DesktopSettings(settings());
     /** True while {@link #persistTo} reads the pins back, which is not a change to save. */
@@ -1086,6 +1186,9 @@ public class Desktop extends UIElement implements DataProvider {
             if (!restoringPins) savePersistedState();
         });
         launcherPins.onDidChange.connect(() -> {
+            if (!restoringPins) savePersistedState();
+        });
+        launcherFolders.onDidChange.connect(() -> {
             if (!restoringPins) savePersistedState();
         });
     }
@@ -1144,6 +1247,11 @@ public class Desktop extends UIElement implements DataProvider {
     /** What is pinned in the launcher, saved with the arrangement. @see LauncherPins */
     public LauncherPins launcherPins() {
         return launcherPins;
+    }
+
+    /** The view the launcher's All apps is in and which folder each application is in, saved with the arrangement. @see LauncherFolders */
+    public LauncherFolders launcherFolders() {
+        return launcherFolders;
     }
 
     /** What applications ask to have in the launcher, a group at its first application's place. */
@@ -1265,7 +1373,7 @@ public class Desktop extends UIElement implements DataProvider {
                 // drop the caret into a window the user did not ask for. Destroying the active window hands over from
                 // WindowFrame.dispose().
                 if (windowManager.activeWindow() == child) windowManager.deactivate();
-                announceTheSwitcherOnce();
+                if (!frame.isDisposing()) announceTheSwitcherOnce();
                 windowManager.registry().changed();
                 // LAST, and after the activation above rather than before it: eviction can destroy a
                 // window, and destroying one re-enters this method. Doing it while the active window is

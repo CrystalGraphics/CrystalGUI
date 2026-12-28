@@ -57,20 +57,21 @@ public final class MainMenuCommands {
     }
 
     /**
-     * Adds the six standard menus, in order, with their mnemonics.
+     * Adds the standard menus, in order, with their mnemonics: File, Edit, View, Run, Window and Help. Run is there
+     * only where something can be run.
      *
-     * <p>Six, not VS Code's twelve — Terminal, Debug, Go, Selection, Refactor and Build have no subject
-     * here, and a menu that opens onto two items reads as something broken rather than as something
-     * small. Their few relevant entries are folded into the six that do.</p>
+     * <p>Not VS Code's twelve: Terminal, Go, Selection and the rest have no subject here, and a menu that opens onto
+     * two items reads as broken. Their few relevant entries are folded into these.</p>
      *
      * <p>Separate from {@link #register} so an application can take the commands and lay out its own bar,
-     * or add a seventh menu to this one. {@code MenuBarView} imposes no set of its own.</p>
+     * or add another menu to this one. {@code MenuBarView} imposes no set of its own.</p>
      */
     public static MenuBarView install(MenuBarView bar) {
         return bar
                 .addMenu(MenuId.MAIN_FILE, "&File")
                 .addMenu(MenuId.MAIN_EDIT, "&Edit")
                 .addMenu(MenuId.MAIN_VIEW, "&View")
+                .addOptionalMenu(MenuId.MAIN_RUN, "&Run")
                 .addMenu(MenuId.MAIN_WINDOW, "&Window")
                 .addMenu(MenuId.MAIN_HELP, "&Help");
     }

@@ -85,6 +85,22 @@ final class RhinoJsDoc {
         return tags;
     }
 
+    /** What this, a function's comment, says of one of its parameters: its {@code @param}, or nothing. */
+    RhinoJsDoc ofParameter(String name) {
+        String type = paramTypes.get(name), about = "";
+        for (Tag tag : tags) {
+            boolean param = tag.name().equals("param") || tag.name().equals("arg") || tag.name().equals("argument");
+            if (!param || !name.equals(nameAfterBrace(tag.text()))) continue;
+            String rest = tag.text();
+            if (rest.startsWith("{")) rest = rest.substring(rest.indexOf(type == null ? "}" : type) + (type == null ? 0 : type.length()));
+            int at = rest.indexOf(name) + name.length();
+            about = rest.substring(at).replaceFirst("^[^\\s]*\\s*(-\\s+)?", "");
+            break;
+        }
+        if (type == null && about.isEmpty()) return NONE;
+        return new RhinoJsDoc(collapse(about), Map.of(), null, type, false, about, List.of());
+    }
+
     String description() {
         return description;
     }

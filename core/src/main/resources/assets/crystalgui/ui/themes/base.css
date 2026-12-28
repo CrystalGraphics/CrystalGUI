@@ -171,26 +171,32 @@ theme {
     --dropdown-radius: var(--radius-small);
     --dropdown-selected-bg: var(--accent-soft);
 
-    --menu-accelerator: var(--fg-hint);
+    --menu-accelerator: var(--fg-secondary);
     --menu-arrow: var(--fg-secondary);
-    --menu-bg: var(--surface-base);
+    /* Menus, dropdown lists and popovers are glass, which has their colour in it: see --menu-glass */
+    --menu-bg: transparent;
     --menu-border: var(--border-base);
     --menu-fg: var(--fg);
-    --menu-item-disabled-fg: var(--fg-disabled);
-    --menu-item-focus-bg: var(--hover-bg);
+    --menu-item-disabled-fg: rgb(from var(--fg) r g b / 45%);
+    --menu-item-focus-bg: rgb(from var(--fg) r g b / 10%);
     --menu-mark: var(--fg);
     --menu-separator: var(--menu-border);
     --menu-radius: var(--radius-control);
     --menu-shadow: var(--shadow-popup);
-    /* A backdrop-filter, such as var(--glass), which needs a see-through --menu-bg. The same for the two below */
-    --menu-glass: none;
+    /* A backdrop-filter, or none with a solid --menu-bg. The same for the two below. The tint is enough colour to read words
+       on, and in the glass, not in --menu-bg: painted over it, the blur shows as stripes. fallback() is where glass can't be drawn */
+    --menu-glass: blur(15px) saturate(1.8) tint(var(--menu-glass-tint)) fallback(var(--surface-base));
+    --menu-glass-tint: rgb(from var(--surface-base) r g b / 60%);
 
     /* Tooltips */
     --tooltip-fg: var(--fg);
-    --tooltip-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
+    /* Glass, as menus are: see --menu-glass */
+    --tooltip-bg: transparent;
+    --tooltip-glass: var(--menu-glass);
+    /* One with an arrow, which is drawn in one colour, and a marker's label in a 3D scene */
+    --tooltip-solid-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
     --tooltip-border: var(--border-base);
     --tooltip-shadow: none;
-    --tooltip-glass: none;
 
     /* Dialogs */
     --dialog-bg: var(--surface-panel);
@@ -356,6 +362,7 @@ theme {
     /* Completions */
     --completion-deprecated: var(--fg-hint);
     --completion-params: var(--fg-hint);
+    --completion-hover-bg: var(--hover-bg);
     --completion-selected-bg: var(--accent-soft);
     --completion-detail: var(--fg-hint);
     --completion-hint: var(--fg-hint);
@@ -508,6 +515,7 @@ theme {
     --empty-state-fg: var(--fg-hint);
     --empty-state-chord-fg: var(--fg-hint);
     --editor-watermark-fg: var(--fg);
+    --editor-zoom-shadow: 0 2px 10px light-dark(#0000001A, #00000040);
 
     /* The activity bar */
     --activity-bar-badge-fg: var(--fg-on-accent);
@@ -569,12 +577,20 @@ theme {
     --palette-radius: var(--radius-control);
     --palette-shadow: var(--shadow-popup);
     --palette-glass: none;
+    /* How it drops in, unfolds and goes, and the light that runs once round its edge */
+    --palette-open-motion: 450ms spring(0.35);
+    --palette-unfold-motion: 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --palette-close-motion: 180ms cubic-bezier(0.4, 0, 1, 1);
+    --palette-light-motion: 900ms ease-in-out;
+    --palette-light: var(--accent);
+    --palette-light-end: light-dark(#7A4DFF, #B9A2FF);
     --palette-border: var(--border-base);
     --palette-category-fg: var(--fg-secondary);
     --palette-field-bg: var(--surface-recessed);
     --palette-field-border: var(--border-field);
     --palette-field-focus-border: var(--accent);
     --palette-hover-bg: var(--hover-bg);
+    --palette-icon-fg: var(--fg-secondary);
     --palette-key-bg: var(--surface-raised);
     --palette-key-border: var(--border-base);
     --palette-key-fg: var(--fg-secondary);
@@ -751,7 +767,16 @@ theme {
     --window-icon-tile-6: linear-gradient(135deg, light-dark(#C24A68, #D85A7A), light-dark(#AC3A81, #D03796));
     --window-icon-tile-mono: linear-gradient(135deg, #DE2A4D, #C51E7C);
     --window-icon-monogram-shadow: #000000C0;
-    --loading-wash: #0E0F1199;
+    /* What an app shows while it opens: over the window's glass, or solid over a page; the light that runs round its icon */
+    --loading-wash: rgb(from var(--surface-panel) r g b / 60%);
+    --loading-bg: var(--surface-panel);
+    --loading-look-opacity: 55%;
+    --loading-light: var(--fg);
+    --loading-track: rgb(from var(--fg) r g b / 20%);
+    --loading-fg: var(--fg);
+    --loading-secondary-fg: var(--fg-secondary);
+    --loading-button-bg: rgb(from var(--fg) r g b / 12%);
+    --loading-button-hover-bg: rgb(from var(--fg) r g b / 20%);
     --failure-bg: #16171A66;
     --failure-title-bg: #FFFFFF1C;
     --failure-icon-bg: #E8483F;
@@ -786,9 +811,6 @@ theme {
     /* The bright line along the bar's top edge, from its middle out */
     --taskbar-edge-mid: light-dark(rgb(from var(--fg) r g b / 14%), rgb(from var(--fg) r g b / 45%));
     --taskbar-focus-ring: var(--fg);
-    --taskbar-tooltip-bg: #F9F9F9;
-    --taskbar-tooltip-border: #0000001A;
-    --taskbar-tooltip-fg: #1A1A1A;
     --taskbar-entry-active-bg: light-dark(rgb(from var(--fg) r g b / 7%), rgb(from var(--fg) r g b / 20%));
     --taskbar-entry-active-hover-bg: light-dark(rgb(from var(--fg) r g b / 10%), rgb(from var(--fg) r g b / 30%));
     --taskbar-start-hover-tint: #D4E2FF;
@@ -823,7 +845,8 @@ theme {
     --launcher-running: var(--accent);
     --launcher-dragged-shadow: 0 8px 12px #00000059;
     --launcher-folder-bg: rgb(from var(--fg) r g b / 8%);
-    --launcher-group-bg: rgb(from var(--fg) r g b / 11%);
+    --launcher-folder-hover-bg: rgb(from var(--fg) r g b / 13%);
+    --launcher-group-bg: rgb(from var(--fg) r g b / 20%);
     --launcher-group-joining-bg: rgb(from var(--accent) r g b / 45%);
     /* More than the launcher's own: it is over icons, which would show through it as blobs */
     --launcher-group-panel-glass: blur(48px) saturate(1.25) luminosity(0.3) tint(var(--launcher-group-panel-tint)) noise(0.02);

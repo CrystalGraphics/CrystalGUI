@@ -19,8 +19,8 @@ import org.joml.Vector2f;
  * }</pre>
  *
  * <ul>
- *   <li>It is at the bottom left, or the top left after {@link #atTop}, and goes to the right while the pointer is
- *       near it.</li>
+ *   <li>It is at the bottom left, and goes to the right while the pointer is near it.</li>
+ *   <li>For links in a popup, {@link #overPopups()} draws it above that popup, still in its parent's corner.</li>
  *   <li>A long address is cut short at first, and shown whole once the pointer has rested on its link.</li>
  *   <li>When it appears, grows and goes is the sheet's: {@code .link-bubble}.</li>
  * </ul>
@@ -31,11 +31,12 @@ import org.joml.Vector2f;
 public final class LinkBubble extends UIElement {
 
     public static final String CLASS = "link-bubble";
-    private static final String SHOWN = "shown", ASIDE = "aside", TOP = "top";
+    private static final String SHOWN = "shown", ASIDE = "aside";
     /** Chromium's {@code kMousePadding}: how near the pointer comes before it makes way. */
     private static final float ROOM = 20f;
 
     private final UIText address = new UIText("");
+    private boolean overPopups;
     private Connection watching = Connection.DISCONNECTED;
 
     public LinkBubble() {
@@ -45,9 +46,9 @@ public final class LinkBubble extends UIElement {
         append(address);
     }
 
-    /** Puts it at the top: over a text editor, whose documentation boxes mostly open below the line they're about. */
-    public LinkBubble atTop() {
-        setState(TOP, true);
+    /** Draws it above every popup open as it is shown, which would cover it. */
+    public LinkBubble overPopups() {
+        overPopups = true;
         return this;
     }
 
@@ -56,6 +57,7 @@ public final class LinkBubble extends UIElement {
         boolean shown = text != null && !text.isEmpty();
         if (shown) address.setText(text);
         setState(SHOWN, shown);
+        if (shown && overPopups && document() != null) document().promote(this);
         watching.disconnect();
         if (shown && document() != null) watching = document().scheduler().afterLayout(this, seconds -> makeWay());
     }
@@ -69,12 +71,29 @@ public final class LinkBubble extends UIElement {
     }
 
     private void makeWay() {
-        Box box = box(), in = box == null ? null : box.placedIn();
+        UIElement home = parentElement();
+        Box box = box(), in = box == null || home == null ? null : overPopups ? home.box() : box.placedIn();
         if (in == null) return;
         Vector2f pointer = Transform2D.apply(in.worldToLocal(), document().input().pointer().x(), document().input().pointer().y());
         // Where it is when it isn't aside, so that going there doesn't bring it back
-        boolean level = hasState(TOP) ? pointer.y > -ROOM && pointer.y < box.height() + ROOM
-                : pointer.y > in.height() - box.height() - ROOM && pointer.y < in.height() + ROOM;
-        setState(ASIDE, level && pointer.x < box.width() + ROOM);
+        boolean level = pointer.y > in.height() - box.height() - ROOM && pointer.y < in.height() + ROOM;
+        boolean aside = level && pointer.x < box.width() + ROOM;
+        setState(ASIDE, aside);
+        if (overPopups) place(box.placedIn(), in, aside);
+    }
+
+    /** At {@code home}'s corner, in the layer it is raised to, whose corners are the window's. */
+    private void place(@Nullable Box layer, Box home, boolean aside) {
+        if (layer == null) return;
+        Vector2f start = Transform2D.apply(home.localToWorld(), 0f, home.height());
+        Vector2f end = Transform2D.apply(home.localToWorld(), home.width(), home.height());
+        start = Transform2D.apply(layer.worldToLocal(), start.x, start.y);
+        end = Transform2D.apply(layer.worldToLocal(), end.x, end.y);
+        float left = start.x, right = layer.width() - end.x, bottom = layer.height() - end.y;
+        layout(l -> {
+            l.bottom(bottom);
+            if (aside) l.leftAuto().right(right);
+            else l.left(left).rightAuto();
+        });
     }
 }

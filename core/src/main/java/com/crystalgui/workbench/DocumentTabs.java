@@ -8,7 +8,6 @@ import com.crystalgui.document.DocumentState;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.fs.client.ContentProvider;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.text.PathText;
@@ -267,14 +266,20 @@ public final class DocumentTabs {
      * about what an interface looks like. It also carries the {@code static} and {@code final} marks,
      * which an icon NAME cannot — they are layers stacked over the glyph rather than a picture.</p>
      *
+     * <p>And a running script's, for its dot, whatever its file is.</p>
+     *
      * <p>Null when nothing can say what the tab holds — see {@link #symbolFor}, which is where both
      * kinds of tab now ask the same question.</p>
      */
     @Nullable
     UIElement viewerIconElement(DockPanelRef panel) {
         SymbolInfo symbol = symbolFor(panel);
-        if (symbol == null) return null;
-        return new SymbolIcon().show(symbol.kind(), symbol.modifiers());
+        Resource resource = viewedResource(panel);
+        CgPath path = resource == null ? null : resource.asPath();
+        FileDecoration decoration = path == null ? null : workbench.decorations().resolve(path, false);
+        boolean running = decoration != null && decoration.running();
+        if (symbol == null && !running) return null;
+        return new SymbolIcon().showFile(path == null ? "" : path.name(), symbol).setRunning(running);
     }
 
     /**
@@ -292,10 +297,7 @@ public final class DocumentTabs {
     @Nullable
     private SymbolInfo symbolFor(DockPanelRef panel) {
         Resource resource = viewedResource(panel);
-        if (resource == null) return null;
-        ContentProvider provider = workbench.workspace.providerFor(resource);
-        SymbolInfo symbol = provider == null ? null : provider.symbolOf(resource);
-        return symbol == null || symbol.kind() == null ? null : symbol;
+        return resource == null ? null : workbench.workspace.symbolOf(resource);
     }
 
     /**

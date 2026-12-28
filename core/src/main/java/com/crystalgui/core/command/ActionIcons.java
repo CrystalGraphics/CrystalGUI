@@ -107,6 +107,10 @@ public final class ActionIcons {
     public static final String PREVIEW_BELOW = ACTION + "preview-below";
     public static final String PLAY = ACTION + "play";
     public static final String PAUSE = ACTION + "pause";
+    /** Red. A row that can be disabled needs a sheet to swap it for {@code actions/stop-disabled}. */
+    public static final String STOP = ACTION + "stop-running";
+    /** With its own colours. A row that can be disabled needs a sheet to swap it for {@code actions/rerun-disabled}. */
+    public static final String RERUN = ACTION + "rerun";
     public static final String FROM_START = ACTION + "from-start";
     public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
     public static final String NEXT_FRAME = ACTION + "next-frame";
@@ -130,14 +134,14 @@ public final class ActionIcons {
      * <p>{@code quick-fix}'s amber glass says "there is something to do here"; the blue {@code +} on
      * {@code add-file} and {@code add-folder} is the whole of what makes them <i>new</i> rather than
      * <i>open</i>. Recolouring any of the three from CSS flattens it to one tone and throws that away,
-     * which is why they keep their hard-coded fills and their {@code _dark} twins — two real drawings,
+     * which is why, with {@code stop}'s red, they keep their hard-coded fills and their {@code _dark} twins — two real drawings,
      * one per background, exactly as JetBrains ships them.</p>
      *
      * <p>So these are the marks that do not dim with {@code :disabled}. {@code CommandIconsResolveTest}
      * reads this set rather than carrying a second list of exceptions.</p>
      */
     public static final java.util.Set<String> COLOURED =
-            java.util.Set.of(INTENTION_BULB, ADD_FILE, ADD_DIRECTORY);
+            java.util.Set.of(INTENTION_BULB, ADD_FILE, ADD_DIRECTORY, STOP);
 
     /**
      * Whether {@code iconId} supplies its own colours, so the cascade must leave it alone.

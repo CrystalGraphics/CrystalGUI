@@ -1713,10 +1713,16 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // then stayed because a guard said no is worse than no animation at all -- it says the close
         // happened. Both remaining outcomes are certain by the time anything is played.
         if (!canDiscard()) return true;
+        playOut();
+        return true;
+    }
+
+    /** Closes for certain: its content painted once more first, so how it looked is kept ({@link LastLook}). */
+    private void playOut() {
         closing = true;
         setLeaving(true);
+        for (UIElement each : content().children()) each.repaint();
         animator.playClose(this::destroy);
-        return true;
     }
 
     /**
@@ -1729,9 +1735,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void dismiss() {
         if (record.state() == WindowState.DESTROYED || closing) return;
-        closing = true;
-        setLeaving(true);
-        animator.playClose(this::destroy);
+        playOut();
     }
 
     @Nullable
@@ -1901,6 +1905,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // something the user put away must not reach in and change what they are looking at.
         boolean wasActive = owner != null && owner.windowManager().activeWindow() == this;
 
+        disposing = true;
         hide();
         // ITS SIZE AND PLACE OUTLIVE IT: the next window under its key opens there, as an application
         // reopens where it was closed. Before the state changes, which the record refuses.
@@ -1958,6 +1963,13 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         record.state(WindowState.HIDDEN);
         if (!hidingWithOwner) onHidden.emit();
     }
+
+    /** Whether it is out of the tree because it closed, rather than put away. */
+    public boolean isDisposing() {
+        return disposing;
+    }
+
+    private boolean disposing;
 
     /** True for the duration of a cascade hide. @see #markHidden() */
     private boolean hidingWithOwner;
@@ -2555,11 +2567,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** The application's window, held unseen until its starting window's fade begins. */
     public static final String HANDOVER_STATE = "handover";
-
-    /** Fades in where it stands, under its starting window's fade-out, then {@code then}. */
-    public void playFadeIn(Runnable then) {
-        animator.playFadeIn(then);
-    }
 
     /** Fades out where it stands, then {@code then}: a starting window handing over to its application's. */
     public void playTakeoverFade(Runnable then) {

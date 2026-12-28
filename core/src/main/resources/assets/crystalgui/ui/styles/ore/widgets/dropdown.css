@@ -15,6 +15,8 @@ dropdown {
         border: 0;
         outline: var(--border-width) solid var(--menu-border);
         border-radius: var(--menu-radius);
+        background: var(--surface-base);
+        backdrop-filter: none;
     }
 
     &::part(option) {

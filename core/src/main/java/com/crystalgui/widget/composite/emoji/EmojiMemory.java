@@ -3,7 +3,7 @@ package com.crystalgui.widget.composite.emoji;
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.core.settings.SettingsCodec;
 import com.crystalgui.core.settings.SettingsModel;
 
@@ -18,8 +18,8 @@ import java.util.Map;
 
 /**
  * What the picker remembers about the player: favourites, how often and how lately each emoji was used, and the skin
- * tone. Kept in {@code emoji.json} beside the preferences, and for as long as the application runs where nothing
- * attached a storage ({@link PreferencesStore#attach}).
+ * tone. Kept in {@code emoji.json} beside the settings, and for as long as the application runs where nothing
+ * attached a storage ({@link UserSettingsStore#attach}).
  *
  * <pre>{@code
  * EmojiMemory.used("😭");                       // an emoji the player typed: the emoji, or a pack's <namespace:name>
@@ -216,7 +216,7 @@ public final class EmojiMemory {
     }
 
     private static void load() {
-        CgConfigStorage storage = PreferencesStore.storage();
+        CgConfigStorage storage = UserSettingsStore.storage();
         // Again when a storage attaches after something already asked
         if (loaded && storage == from) return;
         loaded = true;

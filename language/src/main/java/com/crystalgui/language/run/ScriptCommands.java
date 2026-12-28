@@ -1,8 +1,10 @@
 package com.crystalgui.language.run;
 
+import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuId;
 import com.crystalgui.fs.Resource;
 
 import javax.annotation.Nullable;
@@ -26,8 +28,7 @@ import java.util.function.Supplier;
  * <p>There is no {@code java.run} and {@code js.run}: Shift+F10 means "run what is in front of me" in
  * any language, and a menu row per language would be a menu that grows a row every time a runtime is
  * added. So the source hands back a {@link ScriptRuntime.Compiled}, which knows the runtime that made
- * it, and Run asks that runtime. Stop asks all of them, because "stop whatever is running" is the only
- * meaning Stop has ever had.</p>
+ * it, and Run asks that runtime. Stop names the script it stops, one a language, and asks that language's.</p>
  *
  * <h3>Stop is enabled only while something is running, and that is not decoration</h3>
  *
@@ -40,6 +41,12 @@ public final class ScriptCommands {
 
     public static final String RUN = "script.run";
     public static final String STOP = "script.stop";
+
+    /** On a menu row that runs or stops a script, whose icon is green or red only while it can. */
+    public static final String RUN_CLASS = "script-start", STOP_CLASS = "script-stop";
+
+    /** The menu at the end of the title bar's run section. */
+    public static final MenuId TITLE_BAR = MenuId.of("run/title-bar");
 
     private ScriptCommands() {
     }
@@ -86,6 +93,23 @@ public final class ScriptCommands {
                                   java.util.function.Consumer<ScriptRuntime.Compiled> onReady) {
             onReady.accept(compile(script));
         }
+
+        /** Whether "whatever is current" can be run, which is what dims Run. */
+        default boolean canRunCurrent() {
+            return true;
+        }
+
+        /** The file "whatever is current" is, for Run to name. Null for one with no name. */
+        @Nullable
+        default Resource current() {
+            return null;
+        }
+
+        /** The script Stop stops, for it to name. Null stops whatever is running. */
+        @Nullable
+        default Resource stoppable() {
+            return null;
+        }
     }
 
     /**
@@ -118,8 +142,13 @@ public final class ScriptCommands {
         // IntelliJ's own accelerators, because a Run button people have to find in a palette is a Run
         // button nobody uses. Shift+F10 and Mod+F2 also avoid Mod+R, which the harness already takes for
         // a stylesheet reload — a binding that silently loses to an existing one is worse than none.
-        registry.register(Command.of(RUN, "Run Script")
+        registry.register(Command.of(RUN, "Run")
+                .labelFrom(context -> named("Run", source.canRunCurrent() ? source.current() : null))
+                .icon(ActionIcons.PLAY, RUN_CLASS)
                 .binding("Shift+F10")
+                .menu(MenuId.MAIN_RUN, "1_run", 10)
+                // A run of a named script is never dimmed by what happens to be in front
+                .enabledWhen(context -> subjectOf(context) != null || source.canRunCurrent())
                 .run(context -> source.compileAsync(subjectOf(context), compiled -> {
                     if (compiled == null || !compiled.successful()) return;
                     // AFTER the compile check, so a file that did not build does not summon an empty
@@ -133,18 +162,27 @@ public final class ScriptCommands {
                         // ASYNC, ALWAYS. Running on the UI thread would mean a script with a slow loop
                         // freezes the frame that is meant to offer the Stop button -- so the one
                         // affordance that could rescue the situation is the one that cannot be reached.
-                        // THE RUNTIME THAT COMPILED IT, not "the" runtime -- there is one per language.
-                        compiled.runtime().runAsync(compiled,
+                        // ON THE RUNTIME THAT COMPILED IT, not "the" runtime -- there is one per language.
+                        runtimes.start(compiled,
                                 bindings == null ? Map.of() : bindings.get(), onFailure);
                     } catch (Throwable failed) {
                         if (onFailure != null) onFailure.accept(compiled.ref(), failed);
                     }
                 })));
 
-        registry.register(Command.of(STOP, "Stop Script")
+        registry.register(Command.of(STOP, "Stop")
+                .labelFrom(context -> named("Stop", source.stoppable()))
+                .icon(ActionIcons.STOP, STOP_CLASS)
                 .binding("Mod+F2")
+                .menu(MenuId.MAIN_RUN, "2_stop", 10)
                 .enabledWhen(context -> runtimes.isAnyRunning())
-                .run(runtimes::stopAll));
+                .run(() -> runtimes.stop(source.stoppable())));
+    }
+
+    /** {@code Run 'Orrery.js'}, or null, the plain verb, with nothing to name. */
+    @Nullable
+    public static String named(String verb, @Nullable Resource script) {
+        return script == null ? null : verb + " '" + script.name() + "'";
     }
 
     /** Both commands against a single runtime — a test, or a host with exactly one language. */

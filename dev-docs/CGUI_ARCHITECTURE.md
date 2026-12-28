@@ -88,7 +88,7 @@ com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(documen
                                WindowThumbnail
   .switcher                    WindowSwitcher: Mod+Tab, MRU order, live thumbnails
   .launcher                    LauncherButton; Launcher: the pinned board, every application of the ApplicationRegistry
-                               in the folders they name (LauncherFolder, ApplicationKind.startFolder) and a search,
+                               in the folders they name (LauncherFolder; LauncherFolders is what the player moved) and a search,
                                naming none of them. LauncherPins is what is pinned and grouped, saved in
                                SessionRecord; LauncherBoard and LauncherTile draw it, LauncherDrag arranges it by hand
                                and LauncherCommands from a menu, LauncherGroupPanel is an open group

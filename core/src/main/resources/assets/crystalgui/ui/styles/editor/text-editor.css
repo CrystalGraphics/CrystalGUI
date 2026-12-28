@@ -180,7 +180,7 @@ texteditor {
         flex-direction: column;
         margin-right: 0.7em;
         padding-left: 0.4em;
-        padding-right: 1.4em;
+        padding-right: 1.85em;
         overflow: hidden;
         background-color: var(--editor-gutter-bg);
     }
@@ -240,9 +240,9 @@ texteditor {
         justify-content: center;
         align-items: center;
         overlay: icon("crystalgui:actions/fold");
-        /* Of the row's height, and clear of the run arrow: the arrow takes a press anywhere in its column */
-        overlay-size: auto 84%;
-        overlay-position: 0% 50%;
+        /* As IntelliJ's: of the row's height, and as far from the run arrow. It takes a press anywhere in its column */
+        overlay-size: auto 92%;
+        overlay-position: 32% 50%;
         color: var(--editor-fold);
         opacity: 0;
         transition: opacity var(--motion-fade-fast);
@@ -292,9 +292,10 @@ texteditor {
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 12px;
+    gap: 24px;
     padding: 0 16px;
     border-radius: var(--radius-control);
+    box-shadow: var(--editor-zoom-shadow);
     background-color: var(--editor-zoom-bg);
     opacity: 0;
     transition: opacity var(--motion-fade-slow);

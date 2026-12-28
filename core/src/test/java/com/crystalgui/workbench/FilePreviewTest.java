@@ -83,6 +83,7 @@ import com.crystalgui.workbench.dock.DockGroup;
 import com.crystalgui.workbench.dock.EditorActionsContributor;
 import com.crystalgui.workbench.preview.HtmlPreview;
 import com.crystalgui.workbench.preview.MarkdownPreview;
+import com.crystalgui.workbench.preview.PagePreview;
 import com.crystalgui.workbench.preview.PictureCanvas;
 import com.crystalgui.workbench.preview.PictureCommands;
 import com.crystalgui.workbench.preview.PicturePreview;
@@ -745,6 +746,39 @@ public class FilePreviewTest extends UiDocumentTestBase {
         preview.resetZoom();
         frames(2);
         assertEquals(20, preview.fontSize());
+    }
+
+    /** At a page's or the text's largest and smallest size the wheel is still theirs: the application would zoom with it. */
+    @Test
+    public void theWheelIsKeptAtTheLargestAndSmallestSize() throws InterruptedException {
+        List<Double> left = new ArrayList<>();
+        document.input().onWheelLeft(left::add);
+        for (CgPath file : List.of(GUIDE, PAGE)) {
+            workbench.openFile(file);
+            frames(12);
+            PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(file))).editor();
+            PagePreview preview = (PagePreview) split.preview();
+            until(() -> preview.page().page() != null);
+            frames(3);
+            for (float notch : new float[] {-1f, 1f}) {
+                for (int i = 0; i < 100; i++) preview.zoomBy(notch < 0f ? 1 : -1);
+                for (int i = 0; i < 100; i++) split.text().editor().zoomBy(notch < 0f ? 1 : -1);
+                frames(3);
+                for (UIElement under : new UIElement[] {preview.view(), split.text().editor()}) {
+                    point(under);
+                    TestPlatformService.holdModifiers(CgModifiers.CTRL);
+                    try {
+                        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, CgMouseCodes.NONE, false, notch, 5L));
+                        frames(2);
+                    } finally {
+                        TestPlatformService.holdModifiers(0);
+                    }
+                    assertTrue(file + ", " + notch + " over " + under, left.isEmpty());
+                }
+            }
+            preview.resetZoom();
+            split.text().editor().resetZoom();
+        }
     }
 
     private static UIElement topmost(MarkdownPreview preview) {

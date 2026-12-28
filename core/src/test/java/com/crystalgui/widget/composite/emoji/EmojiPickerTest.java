@@ -9,7 +9,7 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
-import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.data.UiDataKeys;
@@ -35,7 +35,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         // declared by the fixture: other fixtures reset the global registry (EditorTestBase says why)
         EmojiCommands.register();
         // An app test before this one leaves its store attached, and the memory would be read back from it
-        PreferencesStore.detachForTesting();
+        UserSettingsStore.detachForTesting();
         EmojiMemory.forgetForTesting();
         modifiers = 0;
         TestPlatformService.install().devices(TestPlatformService.holding(() -> modifiers, button -> false));

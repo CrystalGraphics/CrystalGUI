@@ -65,15 +65,9 @@ window:state(opening) {
     to { opacity: 0; }
 }
 
-/* A starting window handing over to its application's: the two cross-fade where they stand, from 100 ms into the
-   mark's growth so the view is not settled before the mark has gone; the application keeps its own barely-drawn
-   opacity until then (forwards, not both) */
-window:state(fading-in) {
-    animation: window-fade-in 460ms cubic-bezier(0.333333, 0, 0.666667, 1) 100ms forwards;
-}
-
+/* An opening window fading off its application, which is drawn whole under it */
 window:state(fading-out) {
-    animation: window-fade-out 460ms cubic-bezier(0.333333, 0, 0.666667, 1) 100ms both;
+    animation: window-fade-out var(--motion-fade) both;
 }
 
 /* Closing, and going with the desktop (held at its end): shrinks to 80% about its centre as it fades, on out-quad */

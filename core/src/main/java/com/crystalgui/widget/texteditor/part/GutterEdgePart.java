@@ -1,6 +1,7 @@
 package com.crystalgui.widget.texteditor.part;
 
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -18,6 +19,8 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  * to the text viewport: chrome beside the text would be clipped away by the viewport's own box.</p>
  */
 public final class GutterEdgePart extends EditorViewPart {
+
+    public static final float WIDTH = 2f;
 
     private final DecorationPool pool;
 
@@ -44,18 +47,13 @@ public final class GutterEdgePart extends EditorViewPart {
         // `textOriginX - codeLeftPad` put it at the editor's far left instead -- a rule down the outside
         // of the pane with nothing on either side of it, while the gutter it belongs to had no border at
         // all and read as floating text.
-        // ONE PIXEL CLEAR OF THE GUTTER, not on its boundary. Unmirrored the edge lands just PAST the
-        // gutter's box, so nothing covers it; mirrored, `gutterLeft()` is the first pixel the gutter
-        // itself paints -- and the gutter has an opaque background at z-index 6, so the rule was drawn
-        // every frame and painted over every frame. Invisible for a reason that has nothing to do with
-        // where it was told to go.
-        final float left = editor.isGutterOnRight()
-                ? Math.max(0f, editor.gutterLeft() - 1f)
-                : editor.textOriginX() - editor.codeLeftPad();
-        final float height = editor.viewportHeight();
+        final float left = editor.gutterEdgeLeft();
+        // Beside the horizontal bar too, which starts after it
+        Box page = editor.box();
+        final float height = page == null ? 0f : page.clientHeight();
         StyleGroup.defaultPipeline(edge.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
-                        .left(left).top(0f).width(2f).height(height));
+                        .left(left).top(0f).width(WIDTH).height(height));
         pool.endPass();
     }
 }

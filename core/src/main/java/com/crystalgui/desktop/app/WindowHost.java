@@ -12,7 +12,7 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.window.WindowState;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
 import com.crystalgui.desktop.window.WindowFrame;
 
 /** An application shown in its main window: the {@link Presentation#WINDOW} host. */
@@ -22,7 +22,7 @@ final class WindowHost implements ApplicationFrame {
     private final Consumer<FaultReport> fault;
     /** The loading view over its content, while one shows. */
     @Nullable
-    private UIElement cover;
+    private LoadingView cover;
     /** The theme its windows were last put in: one in another has a theme of its own, and keeps it. */
     @Nullable
     private String theme;
@@ -80,12 +80,17 @@ final class WindowHost implements ApplicationFrame {
     public void showLoading(boolean loading) {
         if (loading == (cover != null) || isClosed()) return;
         if (loading) {
-            cover = LoadingMark.cover(window.frame().application());
+            cover = LoadingView.cover(window.frame().application(), window.frame()::requestClose);
             window.frame().content().append(cover);
         } else {
-            if (cover.parent() != null) cover.parent().remove(cover);
+            cover.leave();
             cover = null;
         }
+    }
+
+    @Override
+    public void loading(String doing, float progress) {
+        if (cover != null) cover.says(doing, progress);
     }
 
     @Override

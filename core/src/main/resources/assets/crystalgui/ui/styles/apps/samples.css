@@ -62,6 +62,7 @@ configurator.sample-form > .config-value > :state(config-control) { min-width: 0
     height: 18px;
     outline: var(--border-width) solid var(--menu-border);
     background: var(--menu-bg);
+    backdrop-filter: var(--menu-glass);
     transform: rotate(45deg);
 }
 

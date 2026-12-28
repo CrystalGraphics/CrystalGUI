@@ -38,7 +38,7 @@ public final class WindowAnimator {
 
     /** The states it plays, which {@code desktop/window-motion.css} animates. */
     public static final String OPENING = "opening", CLOSING = "closing", LEAVING = "leaving", MINIMISING = "minimising",
-            RESTORING = "restoring", FADING_IN = "fading-in", FADING_OUT = "fading-out";
+            RESTORING = "restoring", FADING_OUT = "fading-out";
 
     /** How far toward the button a minimise travels before it is gone: Windows' does not dock, it fades heading there. */
     private static final float MINIMIZE_REACH = 0.55f;
@@ -88,11 +88,6 @@ public final class WindowAnimator {
     /** The window arrives: grows into place from its own centre as it fades in, Fluent's entrance. */
     public void playOpen() {
         play(OPENING, null, false);
-    }
-
-    /** The window fades in where it stands, over the time {@link #playFadeOut} takes: the two make a crossfade. */
-    public void playFadeIn(@Nullable Runnable then) {
-        play(FADING_IN, then, false);
     }
 
     /** The window fades out where it stands, over whatever is beneath it, then {@code then}: a starting window handing over. */

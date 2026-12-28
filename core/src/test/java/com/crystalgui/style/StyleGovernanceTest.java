@@ -78,13 +78,13 @@ public class StyleGovernanceTest {
 
     /**
      * <b>Set by Java on one element as a motion starts</b>, never by a theme: where a minimising window flies (its
-     * taskbar button's offset and scale), a taskbar button's place in its bar's stagger, where a loading mark leaves from.
+     * taskbar button's offset and scale), a taskbar button's place in its bar's stagger, how far an application's loading is.
      * Measured values, which no table could know.
      */
     private static final Set<String> SET_BY_JAVA = Set.of(
             "--window-minimise-x", "--window-minimise-y", "--window-minimise-sx", "--window-minimise-sy",
             "--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps",
-            "--loading-mark-from", "--loading-mark-from-opacity");
+            "--loading-progress");
 
     private static boolean isFallbackOnly(String token) {
         if (SET_BY_JAVA.contains(token)) return true;
@@ -404,14 +404,12 @@ public class StyleGovernanceTest {
     /** Rules that keep times of their own: sequences timed against themselves, loops, and what a role cannot say. */
     private static final Set<String> OWN_TIMES = Set.of(
             "view-transition-group",                                    // the page's to set, as on the web
-            "window:state(fading-in)", "window:state(fading-out)",      // timed to the loading mark's growth
             "window:state(restoring)",                                  // its fade lands before the window does
             "taskbar:state(entering)", "taskbar:state(entering) .taskbar-highlight", "taskbar:state(entering) :state(rising)",
             "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .taskbar-highlight",
             "taskbar:state(leaving-screen) :state(rising)",
             ".taskbar-entry:state(attention)",
-            ".loading-mark:state(growing-in)", ".loading-cover:state(leaving)",
-            ".loading-cover:state(leaving) > .loading-mark",
+            ".last-look", ".loading-face", ".loading-cover > .loading-face", ".loading-icon",   // after its window; a loop
             "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
             ":is(taskbar > .window-preview, .window-preview-row):state(closing)",
             ".link-bubble", ".link-bubble:state(shown)",                // Chromium's status bubble

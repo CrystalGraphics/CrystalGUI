@@ -58,7 +58,7 @@ import com.crystalgui.core.property.Property;
  *   <li>Every application a {@link CrystalGuiPlugin} lists is installed at the first question, so what a runtime
  *       offers is a function of the jars present.</li>
  *   <li>{@link #launch} scopes the storage it is given by the kind's id, so two applications keep separate sessions and
- *       preferences.</li>
+ *       settings.</li>
  *   <li>The host's thread: every method but {@link #forget}, and what an {@link AppContext} asks about itself, which
  *       an application calls from its own.</li>
  * </ul>

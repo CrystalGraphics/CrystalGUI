@@ -27,7 +27,7 @@ import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.notify.NotificationService;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -147,7 +147,7 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         viewport(1600, 900);
         withDefaultStyles();
         UiThemeManager.getInstance().installInto(document.styles());
-        UiThemeManager.getInstance().followPreferences();
+        UiThemeManager.getInstance().followUserSettings();
         if (EXTRA != null) {
             String css = Files.readString(Paths.get(EXTRA));
             ThemeRegistry.registerSource(css);
@@ -271,7 +271,7 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
     }
 
     private void darkTheme(String screen) throws IOException {
-        choose(Preferences.THEME, THEMES.get(0));
+        choose(UserSettings.THEME, THEMES.get(0));
         write(screen + ".crystal-dark.txt", elements());
         force(PseudoClasses.HOVER, true);
         write(screen + ".crystal-dark.hover.txt", elements());
@@ -283,10 +283,10 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
     /** Every theme variable's value, in each theme and each editor scheme. */
     private void variables() throws IOException {
         List<String> lines = new ArrayList<>();
-        for (UiTheme theme : ThemeRegistry.themes()) variables(lines, Preferences.THEME, theme.id());
-        choose(Preferences.THEME, THEMES.get(0));
-        for (UiTheme scheme : ThemeRegistry.schemes()) variables(lines, Preferences.SCHEME, scheme.id());
-        choose(Preferences.SCHEME, null);
+        for (UiTheme theme : ThemeRegistry.themes()) variables(lines, UserSettings.THEME, theme.id());
+        choose(UserSettings.THEME, THEMES.get(0));
+        for (UiTheme scheme : ThemeRegistry.schemes()) variables(lines, UserSettings.SCHEME, scheme.id());
+        choose(UserSettings.SCHEME, null);
         write("variables.txt", lines);
     }
 
@@ -298,8 +298,8 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
 
     /** Chooses a theme or a scheme, and waits for it: it is built on another thread. Null is the default. */
     private void choose(String preference, String value) {
-        Preferences.update(p -> p.with(preference, value));
-        boolean theme = preference.equals(Preferences.THEME);
+        UserSettings.update(p -> p.with(preference, value));
+        boolean theme = preference.equals(UserSettings.THEME);
         String wanted = value != null ? value : theme ? UiThemeManager.DEFAULT_THEME : UiThemeManager.DEFAULT_SCHEME;
         long giveUp = System.nanoTime() + 10_000_000_000L;
         while (true) {
@@ -311,10 +311,10 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
     }
 
     private void everyTheme(String screen, Runnable show) throws IOException {
-        choose(Preferences.THEME, THEMES.get(0));
+        choose(UserSettings.THEME, THEMES.get(0));
         show.run();
         for (String theme : THEMES) {
-            choose(Preferences.THEME, theme);
+            choose(UserSettings.THEME, theme);
             String file = screen + "." + theme.substring(theme.indexOf(':') + 1);
             write(file + ".txt", elements());
             for (PseudoClasses state : STATES) {

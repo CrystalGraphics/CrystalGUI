@@ -100,8 +100,8 @@ public class Popover extends UIElement {
     /** How the popup lines up with its anchor across the main axis; centred by a subclass that hangs off a button. */
     private AnchoredPlacement.CrossAlign crossAlign = AnchoredPlacement.CrossAlign.START;
 
-    /** Centres this on its anchor across the side it opens on, as a launcher over its button. */
-    protected final void setCrossAlign(AnchoredPlacement.CrossAlign align) {
+    /** How this lines up with its anchor along the side it opens on: centred, as a launcher over its button, or from its start. */
+    public final void setCrossAlign(AnchoredPlacement.CrossAlign align) {
         this.crossAlign = align == null ? AnchoredPlacement.CrossAlign.START : align;
     }
 
@@ -212,13 +212,13 @@ public class Popover extends UIElement {
     /**
      * Which side of its anchor this opens on, and how far off it.
      *
-     * <p>Protected because a popover attached to something at the EDGE of the window must not rely on the
-     * flip to save it. {@code ProcessesPopover} hangs off the status bar, where {@code BOTTOM} has no room
+     * <p>A popover attached to something at the edge of the window must not rely on the flip to save it.
+     * {@code ProcessesPopover} hangs off the status bar, where {@code BOTTOM} has no room
      * at all — it flipped, and it flipped to a position flush against the bar, so the list appeared to be
      * growing out of the thing it was covering. Naming the side and a gap says what was meant instead of
      * depending on the fallback to arrive at it.</p>
      */
-    protected final void setPreferredSide(AnchoredPlacement.Side side, float gap) {
+    public final void setPreferredSide(AnchoredPlacement.Side side, float gap) {
         this.preferredSide = side == null ? AnchoredPlacement.Side.BOTTOM : side;
         this.offset = gap;
     }
@@ -226,6 +226,12 @@ public class Popover extends UIElement {
     /** Set when anchored to an element; null when anchored to a bare point (a context menu). */
     @Nullable
     private UIElement anchor;
+
+    /** What this hangs off, or null at a bare point. */
+    @Nullable
+    final UIElement anchor() {
+        return anchor;
+    }
     private float pointX, pointY;
     /** @see #clears */
     private float pointClears;
@@ -881,6 +887,12 @@ public class Popover extends UIElement {
         return this;
     }
 
+    /** What this lies beside, in the document's space: {@code anchor}'s own box, unless a subclass lines up with more. */
+    @Nullable
+    protected AnchoredPlacement.Rect anchorRect(UIElement anchor, UIDocument document) {
+        return AnchoredPlacement.anchorRectInRoot(anchor, document);
+    }
+
     /** Re-runs placement against the current anchor. */
     public void reposition() {
         if (!open) return;
@@ -905,7 +917,7 @@ public class Popover extends UIElement {
         } else if (anchor != null) {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null
-                    : AnchoredPlacement.anchorRectInRoot(anchor, document);
+                    : anchorRect(anchor, document);
             Box self = box(), root = document == null ? null : document.box();
             if (rect != null && matchesAnchorWidth && self != null && root != null) {
                 float width = rect.width() * root.zoom() / self.zoom();

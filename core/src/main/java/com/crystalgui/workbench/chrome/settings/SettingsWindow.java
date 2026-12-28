@@ -1,4 +1,4 @@
-package com.crystalgui.workbench.chrome.preferences;
+package com.crystalgui.workbench.chrome.settings;
 
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
@@ -30,7 +30,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 /**
- * The preferences window — a category tree on the left, that category's settings on the right.
+ * The settings window — a category tree on the left, that category's settings on the right.
  *
  * <h3>It owns almost nothing</h3>
  *
@@ -42,8 +42,8 @@ import javax.annotation.Nullable;
  * <h3>A window the editor owns</h3>
  *
  * <pre>{@code
- * Preferences preferences = new Preferences(settings);
- * preferences.show(floats, "editor.tabs");   // or null for the first page
+ * SettingsWindow window = new SettingsWindow(settings);
+ * window.show(floats, "editor.tabs");   // or null for the first page
  * }</pre>
  *
  * <p>It moves on its own, stays above the editor and closes with it. Its place and size are remembered under
@@ -52,7 +52,7 @@ import javax.annotation.Nullable;
  * <h3>Only what is writable at {@link SettingsLayer#USER}</h3>
  *
  * <p>{@code ShaderGraphSettings} declares its render queue {@code writableAt(DOCUMENT, MEMORY)} precisely
- * so it cannot become a global preference, and a window listing every registered declaration would put it
+ * so it cannot be set globally, and a window listing every registered declaration would put it
  * there — the exact failure {@code Setting.writableAt}'s own documentation describes.</p>
  *
  * <p><b>Nothing else enforces this.</b> {@code Settings.setRaw} takes a key rather than a declaration and
@@ -66,27 +66,27 @@ import javax.annotation.Nullable;
  * an omission — {@link SettingsLayer#USER} is not an undoable layer, and Ctrl+Z changing your font size
  * instead of undoing your work is the failure that boundary exists to prevent.</p>
  */
-public final class Preferences {
+public final class SettingsWindow {
 
-    public static final String TITLE = "Preferences";
+    public static final String TITLE = "Settings";
 
     /** The name its place and size are remembered under. */
-    public static final String WINDOW_KEY = "crystalgui:preferences";
+    public static final String WINDOW_KEY = "crystalgui:settings";
 
     /** On its window's frame. */
-    public static final String WINDOW_CLASS = "preferences-window";
+    public static final String WINDOW_CLASS = "settings-window";
 
     /** How big it opens the first time. */
     public static final float WIDTH = 900f, HEIGHT = 680f;
 
     /** On each page, so the sheet can size it without reaching through the navigator. */
-    public static final String PANEL_CLASS = "preferences-panel";
+    public static final String PANEL_CLASS = "settings-panel";
 
     /** On the page of a category with no settings of its own: a link to each category inside it. */
-    public static final String LINKS_CLASS = "preferences-links";
+    public static final String LINKS_CLASS = "settings-links";
 
     /** On each of those links. */
-    public static final String LINK_CLASS = "preferences-link";
+    public static final String LINK_CLASS = "settings-link";
 
     /** The categories that come first, as in IntelliJ. The others follow in the order they were declared. */
     private static final List<String> FIRST = List.of("appearance", "editor");
@@ -98,7 +98,7 @@ public final class Preferences {
     private final List<Setting<?>> shown = new ArrayList<>();
     private final PathTreeSource paths;
 
-    public Preferences(Settings settings) {
+    public SettingsWindow(Settings settings) {
         this.settings = settings;
         navigator.onKeyDown.connect(event -> {
             if (window == null || event.getKeyCode() != CgKeyCodes.KEY_ESCAPE) return;
@@ -143,7 +143,7 @@ public final class Preferences {
 
     // ── The four settings-shaped questions ──────────────────────────────────────────────────────
 
-    /** Which ids the tree is built from. @see Preferences the note on {@code writableAt} */
+    /** Which ids the tree is built from. @see SettingsWindow the note on {@code writableAt} */
     private static List<String> editableIds() {
         List<String> ids = new ArrayList<>();
         for (Setting<?> setting : SettingsRegistry.get().all()) {

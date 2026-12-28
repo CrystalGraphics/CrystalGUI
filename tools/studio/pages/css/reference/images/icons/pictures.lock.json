@@ -580,8 +580,8 @@
   "file": "120df45303e7ef49"
  },
  "files-cgui": {
-  "inputs": "bcbf882fd7d2bc30",
-  "file": "9c1410bd1d3ab791"
+  "inputs": "fa46880c1ce54410",
+  "file": "9596e4401fa7c75e"
  },
  "files-config": {
   "inputs": "da1186df683cc264",
@@ -638,6 +638,10 @@
  "files-shader": {
   "inputs": "e22ba29121fa25e1",
   "file": "6a16fbd83af3400a"
+ },
+ "files-shadergraph": {
+  "inputs": "24c2ef61fa0ee18e",
+  "file": "5dd20e831a0adcc3"
  },
  "files-text": {
   "inputs": "8337923a10200eb5",

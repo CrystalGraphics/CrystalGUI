@@ -427,7 +427,7 @@ public final class CompletionPopup extends Popover {
      * <p>Called when a session opens, so a popup dragged somewhere for one list does not pin every later
      * one to that spot — a completion list is anchored to a word, and the next word is somewhere else.
      * IntelliJ keeps the SIZE across popups and not the position; ours keeps neither yet, which is the
-     * conservative half and is easy to relax once there is a preference to store it in.</p>
+     * conservative half and is easy to relax once there is a setting to store it in.</p>
      */
     private void resetUserGeometry() {
         userMoved = false;
@@ -550,7 +550,7 @@ public final class CompletionPopup extends Popover {
     /**
      * The sort menu — IntelliJ's own, which offers exactly this one toggle.
      *
-     * <p>Built fresh each time rather than retained, so its checked state cannot drift from the preference
+     * <p>Built fresh each time rather than retained, so its checked state cannot drift from the setting
      * it displays. A menu is a handful of elements and this opens on a deliberate press, not per frame.</p>
      */
     private void openOptionsMenu() {

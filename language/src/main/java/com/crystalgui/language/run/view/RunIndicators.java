@@ -1,80 +1,53 @@
 package com.crystalgui.language.run.view;
 
-import com.crystalgraphics.job.CgJobKey;
-import com.crystalgraphics.job.CgJobLane;
-import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.signal.Connection;
+import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.language.run.RunSessions;
 import com.crystalgui.workbench.view.ViewContainerRegistry;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.workbench.WorkbenchContext;
 import com.crystalgui.workbench.decoration.FileDecorations;
 
 import javax.annotation.Nullable;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
- * Says that something is running, in the two places that can say it.
+ * The dot on the Run panel's button while any script is running, as IntelliJ's, and the one on each such script's icon
+ * ({@link RunningFiles}).
  *
- * <h3>The mark, and why it is only a colour</h3>
+ * <pre>{@code
+ * RunIndicators.install(workbench, sessions);
+ * }</pre>
  *
- * <p>IntelliJ puts {@code modified.svg} over the <b>Run tool window's stripe button</b> while anything is
- * executing. The rail already draws exactly that icon for its unread-dot form — {@code
- * icon("crystalgui:status/modified")}, in {@code currentColor}, positioned to overhang the glyph's
- * top-right — so a running badge is a style class and a colour, and no new artwork at all.</p>
- *
- * <h3>Not on editor tabs, and the reason is IntelliJ's model rather than ours</h3>
- *
- * <p>A run there belongs to a <b>run configuration</b>, not to a file, so there is nothing for a tab to
- * be highlighted <em>as</em> — which is why IntelliJ has no active-tab mark to copy. Ours is closer to a
- * file than theirs, but the fact is already stated twice: the stripe dot answers <i>is anything
- * running</i> and the tree row answers <i>which file</i>. A tab would be a third statement in the place
- * with the least room, and the place a dirty dot already occupies.</p>
- *
- * <h3>Both writes cross a thread, and neither may cross it directly</h3>
- *
- * <p>{@link RunSessions#onDidChange} fires from wherever the transition happened — a one-shot's own
- * thread, or the game thread inside a tick handler. Both things updated here are {@code UIElement} state:
- * the badge attaches an internal child, and invalidating decorations repaints tree rows. So the signal
- * only <b>schedules</b>, and the work runs in {@link JobScheduler#drain()}, which {@code UIDocument} calls
- * once a frame on the UI thread.</p>
- *
- * <p><b>Keyed</b>, so a script that transitions twice in a frame — and a burst of them at startup —
- * coalesces into one update rather than one per transition.</p>
- *
- * <p>The shared scheduler rather than a ticker of this class's own, because the two obvious tickers are
- * both wrong: {@code RunPanel}'s stops when the panel is closed, which is exactly when the dot is the
- * only thing left saying anything is running.</p>
+ * <p>{@link RunSessions#onDidChange} fires on a script's own thread, so it is painted later, on the
+ * workbench's, once for all the changes made meanwhile.</p>
  */
 public final class RunIndicators {
 
     /** On the stripe button's badge while anything is live. @see #install */
     public static final String RUNNING_BADGE_STATE = "running";
 
+    private final WorkbenchContext workbench;
     private final RunSessions sessions;
     private final ViewContainerRegistry containers;
-    @Nullable private final FileDecorations decorations;
-    private final CgJobKey key = CgJobKey.of(RunIndicators.class, "run-indicators");
+    private final FileDecorations files;
+    private final AtomicBoolean scheduled = new AtomicBoolean();
 
     @Nullable private Connection watch;
+    @Nullable private Disposable marks;
 
-    private RunIndicators(RunSessions sessions, ViewContainerRegistry containers,
-                          @Nullable FileDecorations decorations) {
+    private RunIndicators(WorkbenchContext workbench, RunSessions sessions) {
+        this.workbench = workbench;
         this.sessions = sessions;
-        this.containers = containers;
-        this.decorations = decorations;
+        this.containers = workbench.toolWindowManager().viewContainers();
+        this.files = workbench.decorations();
     }
 
-    /**
-     * Starts marking, and paints the current state once so a panel installed mid-session is not blank.
-     *
-     * @param decorations the tree's decorations, invalidated on every transition. <b>Required for the
-     *                    tree mark to appear at all</b> — {@code RunDecorations} resolves correctly when
-     *                    asked, and before this nothing ever asked again after it was registered, so a
-     *                    script starting coloured no row until something else happened to rebind the tree
-     */
-    public static RunIndicators install(WorkbenchContext workbench, RunSessions sessions,
-                                        @Nullable FileDecorations decorations) {
-        RunIndicators indicators = new RunIndicators(
-                sessions, workbench.toolWindowManager().viewContainers(), decorations);
+    /** Starts marking, with what is running already. */
+    public static RunIndicators install(WorkbenchContext workbench, RunSessions sessions) {
+        RunIndicators indicators = new RunIndicators(workbench, sessions);
+        indicators.marks = workbench.decorations().addProvider(new RunningFiles(sessions));
         indicators.watch = sessions.onDidChange.connect(script -> indicators.schedule());
         indicators.apply();
         return indicators;
@@ -86,18 +59,18 @@ public final class RunIndicators {
             watch.disconnect();
             watch = null;
         }
+        if (marks != null) marks.dispose();
         containers.setBadge(RunPanels.RUN_TYPE, null);
     }
 
     private void schedule() {
-        JobScheduler.shared()
-                // NOTHING OFF-THREAD TO DO. The work function exists because that is the shape of a job;
-                // the answer is read here rather than in onDone only so that a transition which has since
-                // been superseded still reports the state at the moment it was asked, which is what the
-                // keyed replacement is entitled to assume.
-                .<Boolean>job(key, CgJobLane.LATENCY, context -> !sessions.active().isEmpty())
-                .onDone(this::paint)
-                .submit();
+        // THE WORKBENCH'S OWN THREAD, never the one that says so: a script's, or the desktop's as a window closes
+        UIDocument document = workbench.document();
+        if (document == null || !scheduled.compareAndSet(false, true)) return;
+        document.execute(() -> {
+            scheduled.set(false);
+            apply();
+        });
     }
 
     private void apply() {
@@ -107,8 +80,7 @@ public final class RunIndicators {
     private void paint(boolean anyActive) {
         containers.setBadge(RunPanels.RUN_TYPE,
                 anyActive ? ViewContainerRegistry.DOT : null, RUNNING_BADGE_STATE);
-        // THE TREE HAS TO BE TOLD. A FileDecorationProvider is pulled during bind, so a provider whose own
-        // state moved and never said so is a provider that is right and invisible.
-        if (decorations != null) decorations.invalidate();
+        // What shows a file asks for its marks only when it draws the file again
+        files.invalidate();
     }
 }
