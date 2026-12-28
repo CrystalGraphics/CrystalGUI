@@ -11,6 +11,7 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -137,6 +138,16 @@ public class TextSelectionTest {
         document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, false, false, 1L));
         TestPlatformService.holdModifiers(0);
         frame();
+    }
+
+    @Test
+    public void thePointerIsAnIBeamOverSelectableTextAlone() {
+        mouse(at(first, 4f, first.box().height() / 2f), -1, false);
+        assertEquals(Cursor.TEXT, document.input().currentCursor());
+        panel.removeClass("pick");
+        frame();
+        mouse(at(first, 6f, first.box().height() / 2f), -1, false);
+        assertEquals(Cursor.DEFAULT, document.input().currentCursor());
     }
 
     @Test
