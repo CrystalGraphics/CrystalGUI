@@ -12719,6 +12719,7 @@ com/crystalgui/style/TaffyBridge
   method public setPaddingTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setPosition (Ldev/vfyjxf/taffy/style/TaffyPosition;)V
   method public setRight (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
+  method public setScrollbarWidth (FZ)V
   method public setSizeContained (Z)V
   method public setSpans (II)V
   method public setTable (Ldev/vfyjxf/taffy/style/TableStyle;)V
@@ -20584,6 +20585,7 @@ com/crystalgui/ui/box/Box
   method public gridRows ()Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public hasBackdrop ()Z
   method public hasInk ()Z
+  method public hasScrollbars ()Z
   method public height ()F
   method public hitShape ()Lcom/crystalgui/ui/box/HitShape;
   method public hitTest (FF)Lcom/crystalgui/ui/box/Box;
@@ -20817,6 +20819,11 @@ com/crystalgui/ui/box/ScrollTimelines
   method public,static progress (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public,static trigger (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Z)I
   method public,static viewOffsets (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/animation/AnimationTimeline;)[D
+com/crystalgui/ui/box/Scrollbars
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public,static press (Lcom/crystalgui/ui/dom/UIElement;FFI)Z
 com/crystalgui/ui/box/SelectionPaint
   access public,final
   extends java/lang/Object
@@ -21515,6 +21522,7 @@ com/crystalgui/ui/dom/UIElement
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentSize ()[F
   method public defaultsSource ()Lcom/crystalgui/style/Styleable;
+  method public drawsOwnScrollbars ()Z
   method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public exitOnRemove (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
@@ -26381,6 +26389,7 @@ com/crystalgui/widget/scroll/ScrollerView
   method public <init> ()V
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public corner ()Lcom/crystalgui/ui/dom/UIElement;
+  method public drawsOwnScrollbars ()Z
   method public getTargetScrollLeft ()F
   method public getTargetScrollTop ()F
   method public horizontalScroller ()Lcom/crystalgui/widget/scroll/Scroller;
