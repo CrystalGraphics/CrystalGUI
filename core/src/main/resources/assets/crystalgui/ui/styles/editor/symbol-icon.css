@@ -11,6 +11,8 @@
 
 symbolicon,
 ::part(pre-icon):state(symbol) {
+    /* Its marks are placed against it, in a tab too */
+    position-scheme: none;
     width: 24px;
     height: 24px;
     margin-right: 8px;

@@ -812,7 +812,7 @@ public class StyleGovernanceTest {
                 {SCHEMES + "base.css", "schemes/base.css"},
                 {SCHEMES + "islands-dark.css", "islands-dark.css"}}) {
             definitionsOf(load(source[0])).forEach((name, value) ->
-                    rows.putIfAbsent(name, "| `" + name + "` | `" + value + "` | " + source[1] + " |"));
+                    rows.putIfAbsent(name, "| `" + name + "` | `" + value.replaceAll("\\s+", " ") + "` | " + source[1] + " |"));
         }
         String expected = String.join("\n", rows.values());
 

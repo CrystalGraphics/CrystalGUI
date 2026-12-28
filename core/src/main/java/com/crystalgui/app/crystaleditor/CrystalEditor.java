@@ -55,6 +55,9 @@ public final class CrystalEditor {
 
     public static final String ID = "crystalgui:editor";
 
+    /** On its page, so a sheet can tell it from another app's workbench: a window's rules don't reach what is in it. */
+    public static final String EDITOR_CLASS = "crystal-editor";
+
     /** {@code language/}'s, contributed by {@code LanguageStack} and absent where there is no band. */
     public static final String SCRIPTING = "crystalgui:scripting";
 
@@ -81,7 +84,7 @@ public final class CrystalEditor {
      * against a desktop that has no search. They come back at W8 beside the thing that consults them.</p>
      */
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal Editor").needs(WorkspaceClient.class)
-            .icon("crystalgui:apps/crystal-editor")
+            .icon("crystalgui:apps/crystal-editor").pinnedToStart()
             .keywords("code", "editor", "ide", "workbench", "shader", "graph")
             // WHAT IT DECLARES ITSELF THE HANDLER FOR. Answerable with nothing running, which is the
             // requirement: "open with" is asked of an application that may never have been launched, so
@@ -99,9 +102,11 @@ public final class CrystalEditor {
                     DocumentKind.FilePatterns.extension("notes"))
             // THE LOGO IS THE NAME: the caption carries the icon, and the taskbar and switcher read the title.
             .window(win -> win.untitled())
-            .launch(context -> WorkbenchApplication.of(context)
-                    .with(EXTENSIONS)
-                    .start()).build();
+            .launch(context -> {
+                WorkbenchApplication editor = WorkbenchApplication.of(context).with(EXTENSIONS).start();
+                editor.addClass(EDITOR_CLASS);
+                return editor;
+            }).build();
 
     // install() IS GONE, and nothing replaced it.
     //

@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import java.util.ArrayDeque;
+
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -51,6 +53,10 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private final ClientRoot client;
     private final boolean caption;
     private float sentWidth = -1f, sentHeight = -1f;
+    /** The title bar's zoom when that was sent. */
+    private float sentCaptionZoom;
+    /** And its height at 100 %, in device pixels; 0 for one that doesn't zoom. */
+    private float sentBar;
     private boolean drawnToSize;
 
     ClientPortal(AppDocument appDocument, ClientRoot client) {
@@ -67,9 +73,15 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         this.caption = caption;
         if (caption) {
             layout(l -> l.width(0f).height(0f));
-            client.captionOf((width, height) -> {
+            client.captionOf((width, height, zoom) -> {
+                Room room = new Room(width, height, zoom);
+                measured = room;
                 UIDocument shell = document();
-                if (shell != null) shell.execute(() -> layout(l -> l.width(width).height(height)));
+                if (shell != null) shell.execute(() -> hear(room));
+            });
+            onConnected(() -> {
+                takeRoom(measured);   // it is said once, and often before the window is on the desktop
+                document().scheduler().every(this, this::follow);
             });
         } else {
             layout(l -> l.widthPercent(100f).height(0f).flexGrow(1f));
@@ -112,6 +124,72 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         onKeyUp.connect(event -> key(event, false));
     }
 
+    /** The room a caption's content needs, at {@code zoom}. */
+    private record Room(float width, float height, float zoom) {
+    }
+
+    /** What the client said last, for a caption that wasn't on the desktop to hear it. */
+    @Nullable
+    private volatile Room measured;
+    /** Zooms the page has laid out and not shown yet, oldest first. */
+    private final ArrayDeque<Room> coming = new ArrayDeque<>();
+    /** How long a caption still looks at its picture's size each frame, after a zoom. */
+    private float settling;
+    /** How long the oldest has waited. */
+    private float waited;
+    /** Holes beat a frozen frame, as {@code CgPictureHold} has it. */
+    private static final float LONGEST_WAIT = 0.5f;
+
+    private void takeRoom(@Nullable Room room) {
+        if (room == null) return;
+        layout(l -> l.width(room.width).height(room.height));
+        WindowFrame frame = frame();
+        if (frame != null) frame.setCaptionZoom(room.zoom);
+    }
+
+    /**
+     * Takes {@code room} once the page's picture at that zoom is on show, so that the title bar and the page grow
+     * together: a picture waits for its letters, a few frames at a size nothing was drawn at yet.
+     */
+    private void hear(Room room) {
+        settling = LONGEST_WAIT;
+        WindowFrame frame = frame();
+        if (coming.isEmpty() && (frame == null || frame.captionZoom() == 0f || frame.captionZoom() == room.zoom)) {
+            takeRoom(room);
+            return;
+        }
+        if (coming.isEmpty()) waited = 0f;
+        coming.add(room);
+        follow(0f);   // often there already
+    }
+
+    private void follow(float seconds) {
+        if (settling > 0f) {
+            settling -= seconds;
+            repaint();   // its picture may change size without a word
+        }
+        if (coming.isEmpty()) return;
+        ClientPortal page = windowContent();
+        Room shown = null;
+        for (Room each : coming) if (page == null || page.shows(each.zoom)) shown = each;
+        waited += seconds;
+        if (shown == null && waited > LONGEST_WAIT) shown = coming.peekLast();
+        if (shown == null) return;
+        while (coming.poll() != shown) { }
+        waited = 0f;
+        takeRoom(shown);
+    }
+
+    /** Whether its picture is as high as the slot will be under a title bar at {@code zoom}. */
+    private boolean shows(float zoom) {
+        Surface picture = client.picture();
+        return picture == null || sentBar == 0f || Math.abs(picture.pictureDeviceHeight() - slotAt(zoom)) < 1.5f;
+    }
+
+    private float slotAt(float zoom) {
+        return sentHeight - sentBar * (zoom - sentCaptionZoom);
+    }
+
     /** The pointer looks as the application's document says it does over what this shows. */
     @Override
     public Cursor cursorAt(float x, float y) {
@@ -149,15 +227,20 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         CgBackdropFilter now = client.glass();
         if (caption || now.equals(shownGlass)) return;
         shownGlass = now;
-        WindowFrame frame = null;
-        for (UIElement node = composedParent(); node != null && frame == null; node = node.composedParent()) {
-            if (node instanceof WindowFrame found) frame = found;
-        }
+        WindowFrame frame = frame();
         UIElement pane = frame != null ? frame : this;
         boolean any = now != CgBackdropFilter.NONE;
         if (any) StyleGroup.inlinePipeline(pane.getStyle().getGeneralGroup(), g -> g.backdropFilter(now));
         else pane.getStyle().removeCandidates(StylePropertyRegistry.BACKDROP_FILTER, slot -> slot.origin() == StyleOrigin.INLINE);
         if (frame != null) frame.setState(WindowFrame.PAGE_GLASS_STATE, any);
+    }
+
+    @Nullable
+    private WindowFrame frame() {
+        for (UIElement node = composedParent(); node != null; node = node.composedParent()) {
+            if (node instanceof WindowFrame found) return found;
+        }
+        return null;
     }
 
     /** Whether this shows a window's caption rather than its content. */
@@ -172,10 +255,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     @Nullable
     ClientPortal windowContent() {
         if (!caption) return this;
-        for (UIElement node = composedParent(); node != null; node = node.composedParent()) {
-            if (node instanceof WindowFrame frame) return contentIn(frame.content());
-        }
-        return null;
+        WindowFrame frame = frame();
+        return frame == null ? null : contentIn(frame.content());
     }
 
     @Nullable
@@ -240,11 +321,16 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         // The slot's device pixels: the client divides by its own zoom as it lays out, so a zoom resizes it that frame
         float s = box.zoom();
         float width = box.width() * s, height = box.height() * s;
-        if (width != sentWidth || height != sentHeight) {
+        WindowFrame frame = frame();
+        float zoom = frame == null ? 0f : frame.captionZoom();
+        if (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom) {
             sentWidth = width;
             sentHeight = height;
+            sentCaptionZoom = zoom;
+            Box bar = caption || zoom == 0f ? null : frame.titleBar().box();
+            float barAt1 = sentBar = bar == null ? 0f : bar.height() * bar.zoom() / zoom;
             appDocument.sized(this, width, height);
-            appDocument.execute(() -> client.setClientSize(width, height));
+            appDocument.execute(() -> client.setClientSize(width, height, barAt1, zoom));
         }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
@@ -253,7 +339,14 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
                 && Math.abs(picture.pictureDeviceHeight() - height) < 1.5f;
         if (picture != null) {
             float shownWidth = picture.pictureDeviceWidth() / s, shownHeight = picture.pictureDeviceHeight() / s;
-            picture.drawPicture(ctx, 0f, 0f, shownWidth, shownHeight);
+            // A picture for a title bar that grows next frame is already where it will be: at the slot's bottom
+            boolean ahead = !drawnToSize && sentBar != 0f && client.barZoom() != zoom && shows(client.barZoom());
+            // A bar's is ready before the page's or after it, so until both are it is fitted to the room the bar has
+            if (caption && !drawnToSize && Math.abs(shownWidth / box.width() - shownHeight / box.height()) < 0.05f) {
+                shownWidth = box.width();
+                shownHeight = box.height();
+            }
+            picture.drawPicture(ctx, 0f, ahead ? box.height() - shownHeight : 0f, shownWidth, shownHeight);
             paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
         }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.

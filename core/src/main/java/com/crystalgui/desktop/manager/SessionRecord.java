@@ -4,6 +4,7 @@ import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.window.WindowState;
+import com.crystalgui.desktop.launcher.LauncherPins;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
 import com.crystalgui.desktop.window.WindowRegistry;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -24,7 +25,7 @@ import java.util.Locale;
  *
  * <pre>{@code
  * SessionRecord record = new SessionRecord(manager, storage);
- * record.save("main", waiting, pins, apps);              // when the desktop leaves the screen
+ * record.save("main", waiting, pins, start, apps);       // when the desktop leaves the screen
  * for (SessionRecord.Placement p : record.read("main"))  // when it comes back: applied to windows as they open
  *     pending.put(p.key(), p);
  * for (SessionRecord.App app : record.readApplications("main")) relaunch(app);
@@ -50,6 +51,8 @@ public final class SessionRecord {
     private static final String KEY_WINDOWS = "windows";
     private static final String KEY_MRU = "mru";
     private static final String KEY_PINS = "pins";
+    private static final String KEY_START = "start";
+    private static final String KEY_NAME = "name";
     private static final String KEY_KEY = "key";
     private static final String KEY_LEFT = "left";
     private static final String KEY_TOP = "top";
@@ -97,15 +100,18 @@ public final class SessionRecord {
      * @param waiting placements recorded but not yet claimed by a window: kept, or a window not reopened before the
      *                next save would lose its size for good
      * @param pins    the pinned application ids, in the bar's order
+     * @param start   what is pinned in the launcher, or null while the player has not arranged it
      * @param apps    the running applications and their state
      */
-    public void save(String desktopId, Collection<Placement> waiting, List<String> pins, List<App> apps) {
+    public void save(String desktopId, Collection<Placement> waiting, List<String> pins,
+                     @Nullable List<LauncherPins.Item> start, List<App> apps) {
         if (!storage.isWritable()) return;
-        storage.write(fileNameFor(desktopId), toJson(waiting, pins, apps));
+        storage.write(fileNameFor(desktopId), toJson(waiting, pins, start, apps));
     }
 
     /** The record as text, without writing it: what a test asserts on. */
-    public String toJson(Collection<Placement> waiting, List<String> pins, List<App> apps) {
+    public String toJson(Collection<Placement> waiting, List<String> pins,
+                     @Nullable List<LauncherPins.Item> start, List<App> apps) {
         List<Placement> windows = new ArrayList<>();
         Set<String> open = new HashSet<>();
         for (WindowFrame frame : registry.windows()) {
@@ -120,7 +126,8 @@ public final class SessionRecord {
         for (WindowFrame frame : registry.mruOrder()) {
             if (isPersistable(frame)) mru.add(frame.key());
         }
-        return CgFiles.JSON.toText(Saved.CODEC, new Saved(VERSION, windows, mru, List.copyOf(pins), List.copyOf(apps)));
+        return CgFiles.JSON.toText(Saved.CODEC, new Saved(VERSION, windows, mru, List.copyOf(pins),
+                Start.of(start), List.copyOf(apps)));
     }
 
     /** A running application at the time of the record, and the state it last gave to {@code saveState}; empty for none. */
@@ -132,8 +139,38 @@ public final class SessionRecord {
                 App::new);
     }
 
+    /** What is pinned in the launcher. An empty board the player emptied is not one they never touched. */
+    private record Start(boolean arranged, List<Pinned> items) {
+
+        static final Start UNTOUCHED = new Start(false, List.of());
+
+        static final CgCodec<Start> CODEC = CgCodecs.xmap(CgCodecs.listOf(Pinned.CODEC),
+                (List<Pinned> items) -> new Start(true, items), Start::items);
+
+        static Start of(@Nullable List<LauncherPins.Item> items) {
+            if (items == null) return UNTOUCHED;
+            List<Pinned> out = new ArrayList<>();
+            for (LauncherPins.Item item : items) {
+                out.add(item instanceof LauncherPins.Group group ? new Pinned("", group.name(), group.apps())
+                        : new Pinned(item.key(), "", List.of()));
+            }
+            return new Start(true, out);
+        }
+    }
+
+    /** One place in the launcher: an application's id, or a group's name and its applications'. */
+    private record Pinned(String app, String name, List<String> apps) {
+
+        static final CgCodec<Pinned> CODEC = CgCodecs.record(
+                CgCodecs.optionalField(KEY_APP, CgCodecs.STRING, Pinned::app, ""),
+                CgCodecs.optionalField(KEY_NAME, CgCodecs.STRING, Pinned::name, ""),
+                CgCodecs.optionalField(KEY_APPS, CgCodecs.listOf(CgCodecs.STRING), Pinned::apps, List.of()),
+                Pinned::new);
+    }
+
     /** The whole file. */
-    private record Saved(int version, List<Placement> windows, List<String> mru, List<String> pins, List<App> apps) {
+    private record Saved(int version, List<Placement> windows, List<String> mru, List<String> pins, Start start,
+                         List<App> apps) {
 
         private static final CgCodec<String> MRU_ENTRY = CgCodecs.record(
                 CgCodecs.fieldOr(KEY_KEY, CgCodecs.STRING, (String key) -> key, ""), (String key) -> key);
@@ -144,6 +181,7 @@ public final class SessionRecord {
                 CgCodecs.fieldOr(KEY_MRU, CgCodecs.listOf(MRU_ENTRY), Saved::mru, List.of()),
                 // A record from before pins were saved reads as none pinned, which is what it meant
                 CgCodecs.fieldOr(KEY_PINS, CgCodecs.listOf(CgCodecs.STRING), Saved::pins, List.of()),
+                CgCodecs.optionalField(KEY_START, Start.CODEC, Saved::start, Start.UNTOUCHED),
                 CgCodecs.fieldOr(KEY_APPS, CgCodecs.listOf(App.CODEC), Saved::apps, List.of()),
                 Saved::new);
 
@@ -154,7 +192,7 @@ public final class SessionRecord {
                 doubled.add(new Placement(p.key(), p.left() * 2f, p.top() * 2f, p.width() * 2f, p.height() * 2f,
                         p.maximized(), p.hidden(), p.app()));
             }
-            return new Saved(VERSION, doubled, mru, pins, apps);
+            return new Saved(VERSION, doubled, mru, pins, start, apps);
         }
     }
 
@@ -291,6 +329,19 @@ public final class SessionRecord {
     public List<String> readPins(String desktopId) {
         Saved saved = saved(desktopId);
         return saved == null ? List.of() : saved.pins();
+    }
+
+    /** What is pinned in the launcher, or null when the player never arranged it. @see LauncherPins */
+    @Nullable
+    public List<LauncherPins.Item> readStart(String desktopId) {
+        Saved saved = saved(desktopId);
+        if (saved == null || !saved.start().arranged()) return null;
+        List<LauncherPins.Item> out = new ArrayList<>();
+        for (Pinned item : saved.start().items()) {
+            if (!item.app().isEmpty()) out.add(new LauncherPins.App(item.app()));
+            else if (!item.apps().isEmpty()) out.add(new LauncherPins.Group("", item.name(), item.apps()));
+        }
+        return out;
     }
 
     /** The record's codecs made and the JSON reader loaded, by a read of an empty record: {@code CgUiStart}'s worker. */

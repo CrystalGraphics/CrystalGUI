@@ -3,6 +3,8 @@
  *   menubarview              :state(in-caption) inside a window's title bar, :state(collapsed)
  *     .menu-bar-title        :state(open), :disabled
  *     .menu-bar-burger       in place of the titles while they're collapsed
+ *     .menu-bar-project      which project is open, after the menus
+ *       .menu-bar-project-icon, .menu-bar-project-name
  *
  * A theme sets --menu-bar-*.
  */
@@ -80,6 +82,33 @@ menubarview {
         background: var(--menu-bar-hover-bg);
         color: var(--menu-bar-burger-hover-fg);
     }
+}
+
+.menu-bar-project {
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 1;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 20px 12px;
+}
+
+.menu-bar-project-icon {
+    width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    padding: 4px;
+    border-radius: var(--window-icon-radius);
+}
+
+.menu-bar-project-name {
+    min-width: 0;
+    color: var(--menu-bar-fg);
+    font-size: var(--font-size-label);
+    white-space: pre;
+    text-overflow: ellipsis;
 }
 
 /* The letter of each title that opens it with Alt */

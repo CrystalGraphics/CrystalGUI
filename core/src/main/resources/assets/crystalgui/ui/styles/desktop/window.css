@@ -15,6 +15,8 @@
  */
 
 window {
+    /* Java sets it, where the app uses the title bar: WindowFrame.CAPTION_ZOOM */
+    --window-caption-zoom: 1;
     display: flex;
     min-width: 240px;
     max-width: 100%;
@@ -95,15 +97,17 @@ window:state(page-glass) {
 
 /* ── The title bar ─────────────────────────────────────────────────────────────────────────────────────── */
 
+/* Where the app put something of its own in it, its height and everything in it zoom with the app. The bar itself
+   never does: what drags it measures in its pixels */
 .window-title-bar {
     width: 100%;
-    min-height: var(--window-title-height);
+    min-height: calc(var(--window-title-height) * var(--window-caption-zoom));
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
-    padding-left: 10px;
+    padding-left: calc(10px * var(--window-caption-zoom));
     border-radius: var(--window-radius) var(--window-radius) 0 0;
     background: var(--window-title-glass-tint);
     color: var(--window-title-active-fg);
@@ -111,6 +115,13 @@ window:state(page-glass) {
     window:is(:state(maximized), :state(fullscreen)) > & {
         border-radius: 0;
     }
+}
+
+.window-title-icon,
+.window-title,
+.window-caption,
+.window-controls {
+    zoom: var(--window-caption-zoom);
 }
 
 .window-title-icon {

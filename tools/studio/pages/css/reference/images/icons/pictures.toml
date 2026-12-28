@@ -870,6 +870,14 @@ name = "apps-frame-profiler"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/frame-profiler\")" } }] }] }
 
 [[picture]]
+name = "apps-app-inspector"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/app-inspector\")" } }] }] }
+
+[[picture]]
+name = "apps-game-gallery"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/game-gallery\")" } }] }] }
+
+[[picture]]
 name = "apps-monogram"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/monogram\")" } }] }] }
 

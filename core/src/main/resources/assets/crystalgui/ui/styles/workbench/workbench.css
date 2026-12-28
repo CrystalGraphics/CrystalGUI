@@ -55,6 +55,11 @@ workbench {
     display: flex;
     flex-direction: row;
     background: var(--workbench-bg);
+
+    /* Its window has the same, with a light over it: desktop/editor-window.css */
+    .crystal-editor & {
+        background: none;
+    }
 }
 
 .workbench-regions {

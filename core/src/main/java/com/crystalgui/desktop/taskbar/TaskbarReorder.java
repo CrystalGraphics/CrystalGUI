@@ -2,11 +2,8 @@ package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.desktop.motion.SlotSlides;
 import com.crystalgui.desktop.window.WindowRegistry;
-import com.crystalgui.style.animation.Animation;
-import com.crystalgui.style.animation.EffectTiming;
-import com.crystalgui.style.animation.Keyframe;
-import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -17,7 +14,6 @@ import com.crystalgui.core.data.ReadOnlyVec2f;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,9 +57,8 @@ final class TaskbarReorder {
     /** Set when a press became a drag, so its release does not also click. */
     private boolean swallow;
 
-    /** Each entry's layout position at the last frame, so a moved one can slide from where it was. */
-    private final Map<UIElement, float[]> last = new IdentityHashMap<>();
-    private final Map<UIElement, Slide> slides = new IdentityHashMap<>();
+    /** The neighbours making room, and the dragged entry settling into its slot. */
+    private final SlotSlides slides = new SlotSlides();
     /** The compositor offset this class wrote on each entry, so it is never read back from the box. */
     private final Map<UIElement, float[]> offsets = new IdentityHashMap<>();
     private final FrameScheduler.StoppingHook frameHook = this::afterLayout;
@@ -72,27 +67,6 @@ final class TaskbarReorder {
         if (live && entry != null) reorderUnderPointer();
         { if (!(live)) self.disconnect(); return; }
     };
-
-    /** One entry settling from an offset into its slot: the animation playing it, and where it began. */
-    private static final class Slide {
-        float fromX, fromY;
-        @Nullable
-        Animation playing;
-        EffectTiming timing;
-
-        /** Where the slide draws it now: its offset less the part eased away. */
-        float remain() {
-            return playing == null ? 0f : left(playing, timing);
-        }
-    }
-
-    /** The part of a slide still to go, of 1: nothing once it is over. */
-    static float left(Animation playing, EffectTiming timing) {
-        Double at = playing.currentTime();
-        double elapsed = at == null ? timing.duration() : at - timing.delay();
-        if (elapsed >= timing.duration()) return 0f;
-        return (float) (1.0 - timing.easing().ease(Math.max(0, elapsed / timing.duration())));
-    }
 
     TaskbarReorder(Taskbar taskbar, UIElement row) {
         this.taskbar = taskbar;
@@ -161,34 +135,20 @@ final class TaskbarReorder {
             float[] offset = offsets.getOrDefault(entry, ZERO);
             Box box = entry.box();
             if (box != null) setOffset(entry, box, 0f, 0f);
-            slide(entry, offset[0], offset[1]);
+            slides.slide(entry, offset[0], offset[1]);
         }
         entry = null;
         originalBefore = null;
     }
 
     private void afterLayout(float deltaSeconds, Connection self) {
-        for (UIElement each : taskbar.entryRow()) {
-            Box box = each.box();
-            if (box == null) continue;
-            float x = box.x(), y = box.y();
-            float[] was = last.put(each, new float[]{x, y});
-            if (each == entry && live) {
-                ReadOnlyVec2f pointer = pointer();
-                if (pointer != null) setOffset(each, box, followX(pointer, box) - x, 0f);
-                continue;
-            }
-            if (was != null && (Math.abs(was[0] - x) > 0.01f || Math.abs(was[1] - y) > 0.01f)) {
-                // MOVED UNDER US: slide from where it is drawn now, a slide still playing included
-                Slide sliding = slides.get(each);
-                float remain = sliding == null ? 0f : sliding.remain();
-                float drawnX = sliding == null ? 0f : sliding.fromX * remain, drawnY = sliding == null ? 0f : sliding.fromY * remain;
-                slide(each, was[0] + drawnX - x, was[1] + drawnY - y);
-            }
-        }
-        boolean busy = live || !slides.isEmpty();
+        slides.follow(taskbar.entryRow(), live ? entry : null);
+        Box box = live && entry != null ? entry.box() : null;
+        ReadOnlyVec2f pointer = box == null ? null : pointer();
+        if (pointer != null) setOffset(entry, box, followX(pointer, box) - box.x(), 0f);
+        boolean busy = live || slides.isPlaying();
         if (!busy) {
-            last.clear();
+            slides.forget();
             row.setState(Taskbar.REORDERING_STATE, false);
         }
         { if (!(busy)) self.disconnect(); return; }
@@ -253,30 +213,6 @@ final class TaskbarReorder {
     }
 
     private static final float[] ZERO = {0f, 0f};
-
-    /** Plays {@code element} from {@code (dx, dy)} off its slot to it, replacing a slide still playing. */
-    private void slide(UIElement element, float dx, float dy) {
-        Slide slide = slides.computeIfAbsent(element, key -> new Slide());
-        if (slide.playing != null) slide.playing.cancel();
-        slide.fromX = dx;
-        slide.fromY = dy;
-        slide.timing = EffectTiming.of(element, "--motion-move-fast", "150ms ease-out");
-        Animation playing = element.animate(Arrays.asList(
-                        Keyframe.at(0).set(StylePropertyRegistry.TRANSLATE.name, dx + "px " + dy + "px"),
-                        Keyframe.at(1).set(StylePropertyRegistry.TRANSLATE.name, "0px 0px")),
-                slide.timing);
-        slide.playing = playing;
-        playing.finished().thenRun(() -> {
-            if (slides.get(element) != slide || slide.playing != playing) return;
-            slides.remove(element);
-            Box box = element.box();
-            if (box != null) box.setZIndex(null);
-            if (slides.isEmpty() && !live) {
-                last.clear();
-                row.setState(Taskbar.REORDERING_STATE, false);
-            }
-        });
-    }
 
     /** Writes only a changed offset: a transform is a new object, and most frames move nothing. */
     private void setOffset(UIElement element, Box box, float dx, float dy) {

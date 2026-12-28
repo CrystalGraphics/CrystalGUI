@@ -14,6 +14,7 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.switcher.WindowSwitcher;
 import com.crystalgui.desktop.taskbar.Taskbar;
+import com.crystalgui.desktop.launcher.LauncherPins;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
 import com.crystalgui.desktop.window.WindowCommands;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -47,6 +48,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Map;
@@ -565,6 +567,7 @@ public class Desktop extends UIElement implements DataProvider {
         restoringPins = true;
         try {
             pins.restore(persistence.readPins(id));
+            launcherPins.restore(persistence.readStart(id));
         } finally {
             restoringPins = false;
         }
@@ -635,7 +638,8 @@ public class Desktop extends UIElement implements DataProvider {
         if (persistence != null && persistenceId != null) {
             List<SessionRecord.App> apps = new ArrayList<>();
             for (ApplicationRegistry.SessionApp app : applications().sessionApps()) apps.add(new SessionRecord.App(app.id(), app.state()));
-            persistence.save(persistenceId, pendingPlacements.values(), pins.ids(), apps);
+            persistence.save(persistenceId, pendingPlacements.values(), pins.ids(),
+                    launcherPins.isArranged() ? launcherPins.items() : null, apps);
         }
     }
 
@@ -1069,6 +1073,7 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     private final TaskbarPins pins = new TaskbarPins();
+    private final LauncherPins launcherPins = new LauncherPins(this::pinnedByApplications);
     /** Over this node's own settings store, so the shell's settings resolve through the settings tree. */
     private final DesktopSettings desktopSettings = new DesktopSettings(settings());
     /** True while {@link #persistTo} reads the pins back, which is not a change to save. */
@@ -1078,6 +1083,9 @@ public class Desktop extends UIElement implements DataProvider {
         // SAVED AS IT HAPPENS: a pin is something the user arranged, and the record is otherwise written only
         // when the desktop leaves the tree, which a crash or a killed process never reaches.
         pins.onDidChange.connect(() -> {
+            if (!restoringPins) savePersistedState();
+        });
+        launcherPins.onDidChange.connect(() -> {
             if (!restoringPins) savePersistedState();
         });
     }
@@ -1131,6 +1139,33 @@ public class Desktop extends UIElement implements DataProvider {
     /** The applications pinned to the taskbar, saved with the arrangement. @see TaskbarPins */
     public TaskbarPins pins() {
         return pins;
+    }
+
+    /** What is pinned in the launcher, saved with the arrangement. @see LauncherPins */
+    public LauncherPins launcherPins() {
+        return launcherPins;
+    }
+
+    /** What applications ask to have in the launcher, a group at its first application's place. */
+    private List<LauncherPins.Item> pinnedByApplications() {
+        List<LauncherPins.Item> out = new ArrayList<>();
+        Map<String, List<String>> groups = new LinkedHashMap<>();
+        for (ApplicationKind kind : applications().listed()) {
+            String group = kind.startGroup();
+            if (group == null) continue;
+            if (group.isEmpty()) {
+                out.add(new LauncherPins.App(kind.id()));
+                continue;
+            }
+            if (!groups.containsKey(group)) {
+                groups.put(group, new ArrayList<>());
+                out.add(new LauncherPins.Group("default-" + group, group, List.of()));
+            }
+            groups.get(group).add(kind.id());
+        }
+        out.replaceAll(item -> item instanceof LauncherPins.Group group
+                ? new LauncherPins.Group(group.key(), group.name(), groups.get(group.name())) : item);
+        return out;
     }
 
     /** The desktop's own settings, in {@code desktop-settings.json}. @see DesktopSettings */

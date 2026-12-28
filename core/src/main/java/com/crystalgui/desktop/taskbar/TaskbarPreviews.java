@@ -2,6 +2,7 @@ package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.core.signal.Connection;
+import com.crystalgui.desktop.motion.SlotSlides;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.animation.Animation;
@@ -663,7 +664,7 @@ public final class TaskbarPreviews {
     /** What is left of a slide still playing along one axis, in pixels; 0 with none. */
     private float slideRemaining(float distance) {
         Animation playing = slide;
-        return playing == null ? 0f : distance * TaskbarReorder.left(playing, slideTiming);
+        return playing == null ? 0f : distance * SlotSlides.left(playing, slideTiming);
     }
 
     /** Settled: the panel stops moving, so it can be aimed at again. */

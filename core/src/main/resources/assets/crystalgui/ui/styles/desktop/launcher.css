@@ -1,82 +1,416 @@
-/* Launcher: the list that Start opens, where players choose an app.
+/* Launcher: what Start opens, where players find, pin and group their apps.
  *
- *   launcher
- *     listview
- *       .launcher-row               one app
- *         .window-icon  .launcher-row-name  .launcher-row-running
- *     .launcher-empty               what it says with no apps
+ *   launcher                          :state(searching | dragging | group-open)
+ *     searchfield
+ *     .launcher-page                  what scrolls under it
+ *       .launcher-pinned
+ *         .launcher-heading
+ *         .launcher-board             the pinned tiles
+ *         .launcher-hint              what it says with none
+ *       .launcher-heading
+ *       .launcher-apps                every app, or what a search finds
+ *       .launcher-empty               what it says when that's nothing
+ *     .launcher-group                 an open group, over its tile. :state(leaving) while its app is dragged out
+ *       .launcher-group-title
+ *       .launcher-board
+ *     .launcher-ghost                 what is being dragged
  *
- * A theme sets --flyout-* and --taskbar-entry-*.
+ *   .launcher-tile, .launcher-row     an app or a group: a big icon over its name, or a small one beside it
+ *                                     :state(group | running | current | held | joining)
+ *     .launcher-tile-face
+ *       .window-icon
+ *       .launcher-group-icons         up to four of a group's
+ *       .launcher-tile-mark           the line under a running app's, as the taskbar's
+ *     .launcher-tile-name
+ *
+ * A theme sets --launcher-*.
  */
 
 launcher {
-    width: 520px;
-    max-height: 640px;
+    width: 696px;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px;
+    outline: var(--border-width) solid var(--launcher-border);
+    border-radius: var(--launcher-radius);
+    backdrop-filter: var(--launcher-glass) fallback(var(--launcher-bg));
+    box-shadow: var(--launcher-shadow);
+    color: var(--launcher-fg);
+    font-size: var(--font-size-label);
+    opacity: 0;
+    translate: 0 48px;
+    transition: opacity var(--motion-fade-fast), translate var(--motion-leave), display var(--motion-fade-fast) allow-discrete;
+
+    /* It rises out of the taskbar */
+    &:open {
+        opacity: 1;
+        translate: 0 0;
+        transition: opacity var(--motion-fade-fast), translate var(--motion-move-slow), display var(--motion-move-slow) allow-discrete;
+    }
+
+    > searchfield {
+        height: 48px;
+        flex-shrink: 0;
+        gap: 8px;
+        padding-inline: 12px;
+        outline-color: var(--launcher-search-border);
+        /* It has the keyboard all the time, so a ring would say nothing: a line, as Windows' boxes have */
+        background: linear-gradient(var(--launcher-search-focus-line), var(--launcher-search-focus-line)) bottom / 100% 2px no-repeat,
+                    var(--launcher-search-bg);
+    }
+}
+
+/* Out to the launcher's edges: what is pointed at has room round it, and a long list runs to the bottom */
+.launcher-page {
+    min-height: 0;
+    max-height: 664px;
+    flex-shrink: 1;
+    margin: 0 -12px -24px;
+    padding: 0 12px 24px;
+    transition: opacity var(--motion-fade-fast);
+
+    launcher:state(group-open) & {
+        opacity: 0.3;
+    }
+}
+
+.launcher-heading {
+    margin-block: 20px 8px;
+    padding-inline: 12px;
+    color: var(--launcher-heading-fg);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+
+    launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-pinned {
+    launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    row-gap: 4px;
+    /* A tile's highlight ends at its own name, beside one whose name takes two lines */
+    align-items: start;
+}
+
+.launcher-hint {
+    padding: 28px 12px;
+    border-radius: var(--launcher-tile-radius);
+    background: var(--launcher-search-bg);
+    color: var(--launcher-hint-fg);
+    text-align: center;
+}
+
+.launcher-apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+
+    launcher:state(searching) & {
+        margin-top: 16px;
+        grid-template-columns: 1fr;
+        animation: launcher-found var(--motion-fade-fast);
+    }
+}
+
+@keyframes launcher-found {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+    }
+}
+
+.launcher-empty {
+    padding: 32px 12px;
+    color: var(--launcher-hint-fg);
+    text-align: center;
+}
+
+/* ── An app or a group ─────────────────────────────────────────────────────────────────────────────────── */
+
+.launcher-tile,
+.launcher-row {
+    min-width: 0;
+    box-sizing: border-box;
+    display: block;
+    border-radius: var(--launcher-tile-radius);
+    background: none;
+    color: inherit;
+    transition: background-color var(--motion-fade-fast);
+
+    &:hover {
+        background: var(--launcher-tile-hover-bg);
+    }
+
+    &:active {
+        background: var(--launcher-tile-pressed-bg);
+    }
+
+    &:state(current) {
+        background: var(--launcher-tile-current-bg);
+    }
+
+    /* Its place, while it is under the pointer */
+    &:state(held) {
+        opacity: 0;
+    }
+
+    /* What is dragged past others is over them, and they answer the drag instead */
+    launcher:state(dragging) & {
+        background: none;
+    }
+}
+
+/* Its width, and the middle of its icon, are Launcher.TILE_WIDTH and TILE_ICON_MIDDLE */
+.launcher-tile {
+    height: auto;
+    padding: 8px 4px 10px;
+
+    &::part(button-content) {
+        align-items: center;
+        gap: 4px;
+    }
+}
+
+.launcher-row {
+    height: 48px;
+    padding: 0 12px;
+
+    &::part(button-content) {
+        height: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* The best match, which Enter opens */
+    launcher:state(searching) &:first-child {
+        height: 72px;
+    }
+}
+
+.launcher-tile-face {
+    position: relative;
     flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    > .window-icon {
+        box-sizing: border-box;
+        border-radius: var(--window-icon-radius);
+        transition: scale var(--motion-move-fast);
+    }
+
+    /* It gives under the press */
+    :active > & > .window-icon,
+    :active > & > .launcher-group-icons {
+        scale: 0.88;
+    }
+
+    .launcher-tile & {
+        width: 64px;
+        height: 64px;
+    }
+
+    .launcher-tile & > .window-icon {
+        width: 52px;
+        height: 52px;
+        padding: 10px;
+    }
+
+    .launcher-row & > .window-icon {
+        width: 32px;
+        height: 32px;
+        padding: 6px;
+    }
+
+    launcher:state(searching) .launcher-row:first-child & > .window-icon {
+        width: 48px;
+        height: 48px;
+        padding: 9px;
+    }
+
+    :state(group) & > .window-icon {
+        display: none;
+    }
+}
+
+.launcher-tile-name {
+    max-width: 100%;
+    color: inherit;
+
+    .launcher-tile & {
+        white-space: normal;
+        line-clamp: 2;
+        text-align: center;
+        font-size: var(--font-size-small);
+    }
+
+    .launcher-row & {
+        width: 0;
+        flex-grow: 1;
+        font-size: var(--font-size-label);
+    }
+
+    launcher:state(searching) .launcher-row:first-child & {
+        font-size: var(--font-size-title);
+        font-weight: 600;
+    }
+}
+
+.launcher-tile-mark {
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 16px;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--launcher-running);
+    translate: -50% 0;
+    scale: 0 1;
+    transition: scale var(--motion-move-fast);
+
+    .launcher-row & {
+        bottom: -5px;
+        width: 12px;
+    }
+
+    :state(running) & {
+        scale: 1;
+    }
+}
+
+/* ── Groups ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A tile's group, and what a tile grows while an app is held over it */
+.launcher-group-icons {
+    position: absolute;
+    inset: 4px;
+    box-sizing: border-box;
+    display: grid;
+    /* Both rows from the start, so the first apps fill it from its corner */
+    grid-template: 22px 22px / 22px 22px;
+    place-content: center;
+    gap: 4px;
+    border-radius: var(--window-icon-radius);
+    background: transparent;
+    transition: background-color var(--motion-fade-fast), scale var(--motion-move-fast);
+
+    > .window-icon {
+        width: 22px;
+        height: 22px;
+        box-sizing: border-box;
+        padding: 4px;
+        border-radius: var(--window-icon-radius);
+        font-size: 12px;
+    }
+
+    :state(group) & {
+        background: var(--launcher-group-bg);
+    }
+
+    :state(joining) & {
+        background: var(--launcher-group-joining-bg);
+        scale: 1.14;
+    }
+}
+
+/* The icon steps back into the group it would become */
+.launcher-tile:state(joining) .launcher-tile-face > .window-icon {
+    z-index: 1;
+    scale: 0.62;
+}
+
+.launcher-group {
+    width: 352px;
+    max-width: calc(100% - 32px);
+    max-height: 480px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
-    outline: var(--border-width) solid var(--flyout-border);
-    border-radius: var(--flyout-radius);
-    backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
-    font-size: var(--font-size-title);
+    padding: 16px 16px 12px;
+    outline: var(--border-width) solid var(--launcher-group-panel-border);
+    border-radius: var(--launcher-radius);
+    background: var(--launcher-group-panel-bg);
+    box-shadow: var(--launcher-group-panel-shadow);
+    color: var(--launcher-fg);
+    opacity: 0;
+    scale: 0.3;
+    transition: opacity var(--motion-fade-fast), scale var(--motion-leave), display var(--motion-leave) allow-discrete;
 
-    listview {
-        width: 100%;
-        flex-shrink: 0;
+    /* It grows out of its tile, whose middle is its transform-origin */
+    &:open {
+        opacity: 1;
+        scale: 1;
+        transition: opacity var(--motion-fade-fast), scale var(--motion-move), display var(--motion-move) allow-discrete;
+    }
+
+    &:open:state(leaving) {
+        opacity: 0;
+    }
+
+    /* A fourth beside the others */
+    &:has(.launcher-tile:nth-child(4)) {
+        width: 456px;
     }
 }
 
-/* Its height is Launcher.ROW_HEIGHT, which the list places rows by */
-.launcher-row {
-    width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-    padding-inline: 12px;
-    border-radius: var(--radius-control);
-    background-color: transparent;
-    transition: background-color var(--motion-fade-fast);
-    cursor: pointer;
-
-    &:hover {
-        background-color: var(--taskbar-entry-hover-bg);
-    }
-
-    &:active {
-        background-color: var(--taskbar-entry-active-bg);
-    }
-
-    > .window-icon {
-        width: 36px;
-        height: 36px;
-        box-sizing: border-box;
-        padding: 6px;
-        border-radius: var(--window-icon-radius);
-    }
-}
-
-.launcher-row-name {
-    width: 0;
-    flex-grow: 1;
-    color: var(--fg);
-    font-size: var(--font-size-title);
-    white-space: pre;
-    text-overflow: ellipsis;
-}
-
-.launcher-row-running {
+.launcher-group-title {
+    height: 40px;
     flex-shrink: 0;
-    color: var(--fg-hint);
-    font-size: var(--font-size-label);
+    padding: 6px 8px;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--launcher-heading-fg);
+    font-size: var(--font-size-title);
+    font-weight: 600;
+    transition: background-color var(--motion-fade-fast);
+
+    &:hover,
+    &:focus {
+        background: var(--launcher-search-bg);
+    }
+
+    /* The search box's line, and not a ring round a heading */
+    &:focus {
+        outline: none;
+        background: linear-gradient(var(--launcher-search-focus-line), var(--launcher-search-focus-line)) bottom / 100% 2px no-repeat,
+                    var(--launcher-search-bg);
+    }
 }
 
-.launcher-empty {
-    padding: 16px;
-    color: var(--fg-hint);
-    font-size: var(--font-size-title);
+/* ── What is being dragged ─────────────────────────────────────────────────────────────────────────────── */
+
+.launcher-ghost {
+    width: 108px;
+    min-width: 0;
+    padding: 0;
+    outline: none;
+    background: none;
+    box-shadow: none;
+    color: var(--launcher-fg);
+    opacity: 1;
+    overflow: visible;
+    transition: none;
+
+    .launcher-tile-face {
+        scale: 1.08;
+        filter: drop-shadow(var(--launcher-dragged-shadow));
+    }
+
+    /* It would be over the names it passes */
+    .launcher-tile-name {
+        display: none;
+    }
 }

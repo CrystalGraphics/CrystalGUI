@@ -642,6 +642,9 @@ def needs_minecraft(shots, place, page=None):
         text = json.dumps(shot)
         if shot.get("presents") == "screen" or shot.get("world") or '"itemview"' in text or '"entityview"' in text or '"command"' in text:
             return True
+        # The desktop's own Start and taskbar: the harness's desktop is as big as its cards' area, so they're far off the crop
+        if "app" not in shot and "stage" not in shot and '"desktop ' in text:
+            return True
     return False
 
 

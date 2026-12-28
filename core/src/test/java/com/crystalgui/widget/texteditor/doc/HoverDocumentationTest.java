@@ -1,6 +1,9 @@
 package com.crystalgui.widget.texteditor.doc;
 
 import java.util.ArrayList;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.html.view.LinkBubble;
+import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.fs.CgPath;
@@ -54,6 +57,12 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         /** Set to model an unresolved name — the shape a "did you mean" fix is offered for. */
         private boolean answerNothing;
         private DeclarationSite site;
+        private String docs;
+
+        @Override
+        public void describe(String name, Consumer<Versioned<SymbolInfo>> answer) {
+            answer.accept(Versioned.of(version, new SymbolInfo(name, SymbolKind.CLASS, TypeRef.of(name), "a", null, Set.of(), null)));
+        }
 
         @Override
         public void resolveAt(int offset, Consumer<Versioned<SymbolInfo>> answer) {
@@ -61,7 +70,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
             lastOffset = offset;
             answer.accept(answerNothing ? Versioned.of(version, null)
                     : Versioned.of(version, new SymbolInfo("beta", SymbolKind.FIELD,
-                            TypeRef.of("int"), "com.example.Host", null, Set.of(), site)));
+                            TypeRef.of("int"), "com.example.Host", docs, Set.of(), site)));
         }
 
         @Override
@@ -111,6 +120,34 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         // nowhere near the text, so the editor is told the hover LEFT and its rest is cancelled.
         editor.hoverPointerForTest(offset);
         passTime(seconds);
+    }
+
+    /** A press on the box also moves it, which once took the pointer, and with it every link's click. */
+    @Test
+    public void aLinkSaysWhereItGoesAndGoesThere() {
+        resolver.docs = "<p><a href=\"java:java.util.List\">List of things</a> and words</p>";
+        hoverOver(6, PAST_THE_DELAY);
+        for (int i = 0; i < 6; i++) document.frame(0.016f, 800, 600);
+        DocumentationPopup popup = editor.documentationPopup();
+        Box link = null;
+        for (UIElement each : popup.composedSubtree()) {
+            if (each instanceof HtmlElement made && made.html().tag().equals("a")) link = made.box();
+        }
+        float x = link.worldX() + 5f, y = link.worldY() + link.height() / 2f;
+        LinkBubble goes = null;
+        for (UIElement each : editor.composedSubtree()) if (each instanceof LinkBubble found) goes = found;
+
+        move(x, y);
+        document.frame(0.016f, 800, 600);
+        assertTrue(goes.isShown());
+        assertEquals("java.util.List", goes.text());
+
+        press(x, y);
+        document.frame(0.016f, 800, 600);
+        release(x, y);
+        for (int i = 0; i < 3; i++) document.frame(0.016f, 800, 600);
+        assertEquals("java.util.List", popup.shownSymbol().name());
+        assertFalse("its link is gone", goes.isShown());
     }
 
     private boolean popupOpen() {

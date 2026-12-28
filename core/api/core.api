@@ -72,6 +72,7 @@ com/crystalgui/app/bank/BankExample$Account
 com/crystalgui/app/crystaleditor/CrystalEditor
   access public,final
   extends java/lang/Object
+  field public,static,final EDITOR_CLASS Ljava/lang/String;
   field public,static,final EXTENSIONS Ljava/util/List;
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
@@ -3245,6 +3246,7 @@ com/crystalgui/application/ApplicationKind
   method public settingsPath ()Ljava/lang/String;
   method public sheets ()Ljava/util/List;
   method public start ()Ljava/lang/Object;
+  method public startGroup ()Ljava/lang/String;
   method public states ()Ljava/util/List;
   method public theme ()Ljava/lang/String;
   method public title ()Ljava/lang/String;
@@ -3281,6 +3283,8 @@ com/crystalgui/application/ApplicationKind$Builder
   method public openedBy (Lcom/crystalgui/application/ApplicationKind$Opener;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public opens ([Lcom/crystalgui/document/DocumentKind$Matcher;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public perPlayer (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public pinnedToStart ()Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public pinnedToStart (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public presents (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public preventPinning ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public requiresScripts ()Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -4788,6 +4792,7 @@ com/crystalgui/core/command/MenuId
   field public,static,final GRAPH_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_NODE_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_WIRE_CONTEXT Lcom/crystalgui/core/command/MenuId;
+  field public,static,final LAUNCHER_GROUP Lcom/crystalgui/core/command/MenuId;
   field public,static,final MAIN_EDIT Lcom/crystalgui/core/command/MenuId;
   field public,static,final MAIN_FILE Lcom/crystalgui/core/command/MenuId;
   field public,static,final MAIN_FILE_NEW Lcom/crystalgui/core/command/MenuId;
@@ -6080,6 +6085,7 @@ com/crystalgui/desktop/Desktop
   method public isLoading (Lcom/crystalgui/application/ApplicationKind;)Z
   method public isSuspended ()Z
   method public keyboardMove ()Lcom/crystalgui/desktop/window/WindowKeyboardMove;
+  method public launcherPins ()Lcom/crystalgui/desktop/launcher/LauncherPins;
   method public leave (Ljava/lang/Runnable;)V
   method public moveModifier ()I
   method public openLoadingWindow (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/desktop/window/WindowFrame;
@@ -6431,19 +6437,26 @@ com/crystalgui/desktop/dialog/FailureWindow$Action
 com/crystalgui/desktop/launcher/Launcher
   access public
   extends com/crystalgui/widget/overlay/Popover
+  field public,static,final APPS_CLASS Ljava/lang/String;
   field public,static,final EMPTY_CLASS Ljava/lang/String;
+  field public,static,final GROUP_OPEN_STATE Ljava/lang/String;
+  field public,static,final HEADING_CLASS Ljava/lang/String;
+  field public,static,final HINT_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final PAGE_CLASS Ljava/lang/String;
+  field public,static,final PINNED_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final ROW_HEIGHT F
-  field public,static,final ROW_NAME_CLASS Ljava/lang/String;
-  field public,static,final ROW_RUNNING_CLASS Ljava/lang/String;
-  field public,static,final VISIBLE_ROWS I
+  field public,static,final SEARCHING_STATE Ljava/lang/String;
+  field public,static,final TILE_CLASS Ljava/lang/String;
+  method protected onOpened ()V
   method public <init> ()V
-  method public list ()Lcom/crystalgui/widget/collection/list/ListView;
+  method public openGroup (Ljava/lang/String;Z)V
   method public refill ()V
+  method public rowOf (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/ui/dom/UIElement;
   method public search (Ljava/lang/String;)V
   method public searchField ()Lcom/crystalgui/widget/composite/SearchField;
   method public shown ()Ljava/util/List;
+  method public tileOf (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/desktop/launcher/LauncherButton
   access public
   extends com/crystalgui/widget/control/Button
@@ -6452,6 +6465,64 @@ com/crystalgui/desktop/launcher/LauncherButton
   method public <init> ()V
   method public launcher ()Lcom/crystalgui/desktop/launcher/Launcher;
   method public toggle ()V
+com/crystalgui/desktop/launcher/LauncherCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final ADD_TO_GROUP Ljava/lang/String;
+  field public,static,final ADD_TO_GROUP_MENU Lcom/crystalgui/core/command/MenuId;
+  field public,static,final NEW_GROUP Ljava/lang/String;
+  field public,static,final OPEN_GROUP Ljava/lang/String;
+  field public,static,final PIN_TO_START Ljava/lang/String;
+  field public,static,final REMOVE_FROM_GROUP Ljava/lang/String;
+  field public,static,final RENAME_GROUP Ljava/lang/String;
+  field public,static,final UNGROUP Ljava/lang/String;
+  field public,static,final UNPIN_GROUP Ljava/lang/String;
+com/crystalgui/desktop/launcher/LauncherPins
+  access public,final
+  extends java/lang/Object
+  field public,final onDidChange Lcom/crystalgui/core/signal/Signal$Action;
+  field public,static,final NEW_GROUP_NAME Ljava/lang/String;
+  method public <init> (Ljava/util/function/Supplier;)V
+  method public group (Ljava/lang/String;)Lcom/crystalgui/desktop/launcher/LauncherPins$Group;
+  method public group (Ljava/lang/String;Ljava/lang/String;)V
+  method public groupOf (Ljava/lang/String;)Lcom/crystalgui/desktop/launcher/LauncherPins$Group;
+  method public groups ()Ljava/util/List;
+  method public isArranged ()Z
+  method public isPinned (Ljava/lang/String;)Z
+  method public items ()Ljava/util/List;
+  method public newGroup (Ljava/lang/String;)Ljava/lang/String;
+  method public pin (Ljava/lang/String;)V
+  method public place (Ljava/lang/String;Ljava/lang/String;)V
+  method public placeInGroup (Ljava/lang/String;Ljava/lang/String;)V
+  method public rename (Ljava/lang/String;Ljava/lang/String;)V
+  method public restore (Ljava/util/List;)V
+  method public ungroup (Ljava/lang/String;)V
+  method public unpin (Ljava/lang/String;)V
+  method public unpinGroup (Ljava/lang/String;)V
+com/crystalgui/desktop/launcher/LauncherPins$App
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/desktop/launcher/LauncherPins$Item
+  method public <init> (Ljava/lang/String;)V
+  method public key ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/desktop/launcher/LauncherPins$Group
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/desktop/launcher/LauncherPins$Item
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+  method public apps ()Ljava/util/List;
+  method public key ()Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/desktop/launcher/LauncherPins$Item
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract key ()Ljava/lang/String;
 com/crystalgui/desktop/manager/SessionRecord
   access public,final
   extends java/lang/Object
@@ -6461,8 +6532,9 @@ com/crystalgui/desktop/manager/SessionRecord
   method public readApplications (Ljava/lang/String;)Ljava/util/List;
   method public readMruOrder (Ljava/lang/String;)Ljava/util/List;
   method public readPins (Ljava/lang/String;)Ljava/util/List;
-  method public save (Ljava/lang/String;Ljava/util/Collection;Ljava/util/List;Ljava/util/List;)V
-  method public toJson (Ljava/util/Collection;Ljava/util/List;Ljava/util/List;)Ljava/lang/String;
+  method public readStart (Ljava/lang/String;)Ljava/util/List;
+  method public save (Ljava/lang/String;Ljava/util/Collection;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
+  method public toJson (Ljava/util/Collection;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Ljava/lang/String;
   method public,static ahead ()V
   method public,static fileNameFor (Ljava/lang/String;)Ljava/lang/String;
   method public,static isPersistable (Lcom/crystalgui/desktop/window/WindowFrame;)Z
@@ -6595,6 +6667,15 @@ com/crystalgui/desktop/manager/WindowRecord
   method public wantedLeft (F)Lcom/crystalgui/desktop/manager/WindowRecord;
   method public wantedTop ()F
   method public wantedTop (F)Lcom/crystalgui/desktop/manager/WindowRecord;
+com/crystalgui/desktop/motion/SlotSlides
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public follow (Ljava/lang/Iterable;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public forget ()V
+  method public isPlaying ()Z
+  method public slide (Lcom/crystalgui/ui/dom/UIElement;FF)V
+  method public,static left (Lcom/crystalgui/style/animation/Animation;Lcom/crystalgui/style/animation/EffectTiming;)F
 com/crystalgui/desktop/motion/WindowAnimator
   access public,final
   extends java/lang/Object
@@ -6903,6 +6984,7 @@ com/crystalgui/desktop/window/WindowFrame
   field public,static,final ADOPTED_CHROME_STATE Ljava/lang/String;
   field public,static,final ADOPTED_STATE Ljava/lang/String;
   field public,static,final CAPTION_CHROME_CLASS Ljava/lang/String;
+  field public,static,final CAPTION_ZOOM Ljava/lang/String;
   field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final CLOSE_TOOLTIP Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
@@ -6952,6 +7034,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public boxY ()F
   method public cancelAnimation ()V
   method public captionHeight ()F
+  method public captionZoom ()F
   method public centreOver ()Lcom/crystalgui/desktop/window/WindowFrame;
   method public clearAttention ()V
   method public clearSnappedZone ()V
@@ -7035,6 +7118,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public setActive (Z)V
   method public setApplication (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public setBadge (Ljava/lang/String;)Lcom/crystalgui/desktop/window/WindowFrame;
+  method public setCaptionZoom (F)V
   method public setCentreOver (Lcom/crystalgui/desktop/window/WindowFrame;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public setContent (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public setDiscardGuard (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/desktop/window/WindowFrame;
@@ -7947,6 +8031,7 @@ com/crystalgui/fs/project/SourceRoots$Role
   field public,static,final FOLDER Lcom/crystalgui/fs/project/SourceRoots$Role;
   field public,static,final MODULE Lcom/crystalgui/fs/project/SourceRoots$Role;
   field public,static,final PACKAGE Lcom/crystalgui/fs/project/SourceRoots$Role;
+  field public,static,final RESOURCES_ROOT Lcom/crystalgui/fs/project/SourceRoots$Role;
   field public,static,final SOURCE_ROOT Lcom/crystalgui/fs/project/SourceRoots$Role;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/fs/project/SourceRoots$Role;
   method public,static values ()[Lcom/crystalgui/fs/project/SourceRoots$Role;
@@ -9507,6 +9592,7 @@ com/crystalgui/html/view/LinkBubble
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CLASS Ljava/lang/String;
   method public <init> ()V
+  method public atTop ()Lcom/crystalgui/html/view/LinkBubble;
   method public isShown ()Z
   method public show (Ljava/lang/String;)V
   method public text ()Ljava/lang/String;
@@ -20816,6 +20902,12 @@ com/crystalgui/ui/dom/NodeQueries
   method public,static getElementsByClassName (Lcom/crystalgui/ui/dom/UINode;Ljava/lang/String;Z)Ljava/util/List;
   method public,static querySelector (Lcom/crystalgui/ui/dom/UINode;Ljava/lang/String;Z)Lcom/crystalgui/ui/dom/UIElement;
   method public,static querySelectorAll (Lcom/crystalgui/ui/dom/UINode;Ljava/lang/String;Z)Ljava/util/List;
+com/crystalgui/ui/dom/Orrery
+  access public
+  extends java/lang/Object
+  field public,static,final APP Lcom/crystalgui/application/ApplicationKind;
+  method public <init> ()V
+  method public,static main ([Ljava/lang/String;)V
 com/crystalgui/ui/dom/Preview
   access public,abstract,interface
   extends java/lang/Object
@@ -27080,6 +27172,7 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   field public,final onActionChosen Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onGoToDeclaration Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onLinkActivated Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onLinkHovered Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onMoreActions Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final BODY_CLASS Ljava/lang/String;
   field public,static,final CARD_STATE Ljava/lang/String;
@@ -27872,6 +27965,9 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   field public,static,final MNEMONIC_HIGHLIGHT Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_STATE Ljava/lang/String;
+  field public,static,final PROJECT_CLASS Ljava/lang/String;
+  field public,static,final PROJECT_ICON_CLASS Ljava/lang/String;
+  field public,static,final PROJECT_NAME_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method protected connected ()V
   method protected disconnected ()V
@@ -27884,6 +27980,7 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   method public open (Lcom/crystalgui/core/command/MenuId;)V
   method public openMenu ()Lcom/crystalgui/core/command/MenuId;
   method public setCollapsed (Z)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
+  method public setProject (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
   method public tickFrame (F)Z
   method public toggleMainMenu ()V
   method public,static mnemonicIndexOf (Ljava/lang/String;)I

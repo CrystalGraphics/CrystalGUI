@@ -260,7 +260,8 @@ public final class DocumentationPopup extends Popover {
     private final UIElement footerGo = new UIElement();
 
     /** What its comment says. */
-    private final DocumentationView body = new DocumentationView(address -> this.onLinkActivated.emit(address));
+    private final DocumentationView body = new DocumentationView(address -> this.onLinkActivated.emit(address),
+            this::overLink);
 
     /** @see #SCROLL_CLASS */
     private final ScrollerView scroller = new ScrollerView();
@@ -912,7 +913,7 @@ public final class DocumentationPopup extends Popover {
     }
 
     /**
-     * Whether the press belongs to a part that will act on it itself.
+     * Whether the press belongs to a part that will act on it itself: a handle, a scrollbar or a link.
      *
      * <p>The resize grabber and the scrollbars both start drags of their own and neither stops
      * propagation, so without this a press on either would begin a move as well: dragging the corner
@@ -921,6 +922,8 @@ public final class DocumentationPopup extends Popover {
      * shared widgets and every other consumer is relying on that press continuing to bubble.</p>
      */
     private boolean ownsItsOwnPress(@Nullable UIElement target) {
+        // A move would take the pointer, and with it the link's click. The press names the page, whose link it can't see
+        if (overLink) return true;
         for (UIElement at = target; at != null && at != this; at = at.parentElement()) {
             // BY CLASS for the resizer, because `UIResizer` is package-private and cannot be named from
             // here; by TYPE for the scroller, which is an ordinary public widget.
@@ -1001,6 +1004,16 @@ public final class DocumentationPopup extends Popover {
      */
     public final Signal.Value<String> onLinkActivated = new Signal.Value<>();
 
+    /** The address of the link the pointer is on, as {@link #onLinkActivated} gives it; null once it is on none. */
+    public final Signal.Value<String> onLinkHovered = new Signal.Value<>();
+
+    private boolean overLink;
+
+    private void overLink(@Nullable String address) {
+        overLink = address != null;
+        onLinkHovered.emit(address);
+    }
+
     public DocumentationPopup setCodeLanguage(@Nullable Language language) {
         body.setCodeLanguage(language);
         return this;
@@ -1023,6 +1036,7 @@ public final class DocumentationPopup extends Popover {
     }
 
     private void fill(SymbolInfo symbol) {
+        overLink(null);   // the page it was on goes, and the pointer needn't have moved
         // BACK TO THE TOP, because this is a different document. Scroll is view state, and the view is
         // now showing something else -- following a `@see` from halfway down one comment opened the next
         // one already scrolled, with its declaration cut off above the fold, which reads as the popup

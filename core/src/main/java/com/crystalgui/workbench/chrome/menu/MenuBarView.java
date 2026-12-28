@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.chrome.menu;
 
 
+import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.Name;
@@ -108,6 +109,7 @@ public class MenuBarView extends UIElement {
         this.registry = registry;
         this.registry.contribute(MenuBarView.class, MainMenuCommands::register);
         buildBurger();
+        buildProject();
         // NOT markAsInternal(). Whether this part is internal to its host is the host's decision -- the
         // workbench adds it with addInternalChild -- and stamping it here RECURSES over a subtree whose
         // titles are added afterwards, so its own host could never take it back out again. Same note
@@ -123,7 +125,7 @@ public class MenuBarView extends UIElement {
     public MenuBarView addMenu(MenuId id, String label) {
         Title title = new Title(id, label);
         titles.add(title);
-        append(title);
+        insertAt(indexOf(project), title);
         // THE NEW TITLE TAKES THE BAR'S CURRENT PRESENTATION. The burger is built in the constructor and
         // every title arrives after it, so the collapse applied at construction saw an empty list -- a
         // bar that was a burger by every other measure still laid its titles out beside it. Harmless
@@ -409,6 +411,47 @@ public class MenuBarView extends UIElement {
             StyleGroup.inlinePipeline(title.getStyle().getLayoutGroup(),
                     l -> l.display(showTitles ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         }
+        // Out of the way of the menus the burger showed, rather than pushed along by them
+        project.setDisplayed(!revealed && !projectName.getText().isEmpty());
+    }
+
+    // ── The project ─────────────────────────────────────────────────────────────────────────────
+
+    /** The project's icon and name, after the menus. */
+    public static final String PROJECT_CLASS = "menu-bar-project";
+    public static final String PROJECT_ICON_CLASS = "menu-bar-project-icon";
+    public static final String PROJECT_NAME_CLASS = "menu-bar-project-name";
+
+    private final UIElement project = new UIElement();
+    private final WindowIcon projectIcon = new WindowIcon();
+    private final UIText projectName = new UIText("");
+
+    private void buildProject() {
+        // A press on it is one on the title bar, which moves the window
+        project.addClass(PROJECT_CLASS).setHitTest(false);
+        projectIcon.addClass(PROJECT_ICON_CLASS);
+        projectName.addClass(PROJECT_NAME_CLASS).setHitTest(false);
+        project.append(projectIcon);
+        project.append(projectName);
+        project.setDisplayed(false);
+        append(project);
+    }
+
+    /**
+     * Shows which project is open, or none.
+     *
+     * <pre>{@code
+     * bar.setProject("Orrery", "@orrery:orrery");     // its icon: ui/icons/orrery.svg in its resources
+     * bar.setProject(null, null);
+     * }</pre>
+     *
+     * @param icon an icon's name. One that doesn't load is the first letter of {@code name} instead
+     */
+    public MenuBarView setProject(@Nullable String name, @Nullable String icon) {
+        projectName.setText(name == null ? "" : name);
+        projectIcon.show(icon, name);
+        applyVisibility();
+        return this;
     }
 
     /**

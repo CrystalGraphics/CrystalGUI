@@ -82,12 +82,15 @@ com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(documen
                                WindowRegistry, WindowIcon, WindowMove, WindowKeyboardMove, SnapZones, SystemMenu
   .motion                      WindowAnimator: a window's open, close, minimise and restore as states the sheet
                                animates (UIElement.playState, desktop/window-motion.css), and WindowGeometryTransition
-                               (maximise, restore, snaps: a view transition on the layer)
+                               (maximise, restore, snaps: a view transition on the layer). SlotSlides: elements sliding
+                               to their slots as their order changes, for the taskbar's entries and the launcher's tiles
   .taskbar                     Taskbar, TaskbarEntryMotion, TaskbarPreviews, TaskbarDesigner, WindowPreview,
                                WindowThumbnail
   .switcher                    WindowSwitcher: Mod+Tab, MRU order, live thumbnails
-  .launcher                    LauncherButton, Launcher (the ApplicationRegistry rendered and searched); names no
-                               application
+  .launcher                    LauncherButton; Launcher: the pinned board, every application of the ApplicationRegistry
+                               and a search, naming none of them. LauncherPins is what is pinned and grouped, saved in
+                               SessionRecord; LauncherBoard and LauncherTile draw it, LauncherDrag arranges it by hand
+                               and LauncherCommands from a menu, LauncherGroupPanel is an open group
   .app                         DesktopApplicationHost (how a desktop shows its runtime's applications: their documents,
                                the Not responding and Stopped working boxes, starting windows, activateOrLaunch),
                                AppDocument, AppWindows.of(app) / AppWindow / WindowSpec (an application asks for a

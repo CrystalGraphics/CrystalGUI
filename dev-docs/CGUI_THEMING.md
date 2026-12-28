@@ -221,14 +221,14 @@ Islands Dark's own colours.
 | `--accent-hover` | `#4A82F2` | crystal-dark.css |
 | `--accent-soft` | `#2E436E` | crystal-dark.css |
 | `--activity-bar-badge-fg` | `var(--fg-on-accent)` | base.css |
-| `--activity-bar-bg` | `var(--surface-base)` | base.css |
+| `--activity-bar-bg` | `transparent` | base.css |
 | `--activity-bar-dot-fg` | `var(--accent)` | base.css |
 | `--activity-bar-glass` | `none` | base.css |
-| `--activity-bar-item-checked-bg` | `light-dark(var(--pressed-bg), var(--selection-inactive-bg))` | base.css |
+| `--activity-bar-item-checked-bg` | `rgb(from var(--fg) r g b / 14%)` | base.css |
 | `--activity-bar-item-fg` | `var(--fg)` | base.css |
 | `--activity-bar-item-focused-bg` | `var(--accent)` | base.css |
 | `--activity-bar-item-focused-fg` | `var(--fg-on-accent)` | base.css |
-| `--activity-bar-item-hover-bg` | `light-dark(var(--pressed-bg), var(--selection-inactive-bg))` | base.css |
+| `--activity-bar-item-hover-bg` | `rgb(from var(--fg) r g b / 14%)` | base.css |
 | `--activity-bar-item-radius` | `var(--radius-small)` | base.css |
 | `--activity-bar-named-width` | `88px` | base.css |
 | `--activity-bar-separator` | `var(--border-strong)` | base.css |
@@ -396,6 +396,9 @@ Islands Dark's own colours.
 | `--editor-selection-occurrence-bg` | `#26303A` | islands-dark.css |
 | `--editor-watermark-fg` | `var(--fg)` | base.css |
 | `--editor-whitespace` | `#6F737A` | islands-dark.css |
+| `--editor-window-glow-blue` | `light-dark(#2E62FF2E, #2E62FF57), light-dark(#2E62FF27, #2E62FF49) 20%, light-dark(#2E62FF17, #2E62FF2C) 40%, light-dark(#2E62FF0A, #2E62FF12) 60%, light-dark(#2E62FF02, #2E62FF05) 80%, #2E62FF00` | base.css |
+| `--editor-window-glow-cyan` | `light-dark(#22D3F52E, #22D3F533), light-dark(#22D3F527, #22D3F52B) 20%, light-dark(#22D3F517, #22D3F51A) 40%, light-dark(#22D3F50A, #22D3F50B) 60%, light-dark(#22D3F502, #22D3F503) 80%, #22D3F500` | base.css |
+| `--editor-window-glow-pink` | `light-dark(#E0409F21, #E0409F42), light-dark(#E0409F1C, #E0409F38) 20%, light-dark(#E0409F11, #E0409F21) 40%, light-dark(#E0409F07, #E0409F0E) 60%, light-dark(#E0409F02, #E0409F04) 80%, #E0409F00` | base.css |
 | `--editor-zoom-bg` | `var(--editor-fold-placeholder-bg)` | schemes/base.css |
 | `--editor-zoom-fg` | `var(--editor-fold-active)` | schemes/base.css |
 | `--editor-zoom-link` | `#548AF7` | islands-dark.css |
@@ -571,6 +574,28 @@ Islands Dark's own colours.
 | `--kind-glyph-text` | `#CAA875` | base.css |
 | `--kind-glyph-text-selected` | `light-dark(#946C28, #FFDA98)` | base.css |
 | `--label-fg` | `var(--fg)` | base.css |
+| `--launcher-bg` | `light-dark(var(--surface-base), var(--surface-panel))` | base.css |
+| `--launcher-border` | `light-dark(#0000001F, rgb(from var(--fg) r g b / 14%))` | base.css |
+| `--launcher-dragged-shadow` | `0 8px 12px #00000059` | base.css |
+| `--launcher-fg` | `var(--fg)` | base.css |
+| `--launcher-glass` | `blur(40px) saturate(1.5) tint(rgb(from var(--launcher-bg) r g b / 80%)) noise(0.02)` | base.css |
+| `--launcher-group-bg` | `rgb(from var(--fg) r g b / 11%)` | base.css |
+| `--launcher-group-joining-bg` | `rgb(from var(--accent) r g b / 45%)` | base.css |
+| `--launcher-group-panel-bg` | `light-dark(var(--surface-panel), var(--surface-base))` | base.css |
+| `--launcher-group-panel-border` | `var(--border-base)` | base.css |
+| `--launcher-group-panel-shadow` | `0 16px 40px light-dark(#0000002E, #00000073)` | base.css |
+| `--launcher-heading-fg` | `var(--fg)` | base.css |
+| `--launcher-hint-fg` | `var(--fg-secondary)` | base.css |
+| `--launcher-radius` | `var(--radius-panel)` | base.css |
+| `--launcher-running` | `var(--accent)` | base.css |
+| `--launcher-search-bg` | `rgb(from var(--fg) r g b / 7%)` | base.css |
+| `--launcher-search-border` | `rgb(from var(--fg) r g b / 12%)` | base.css |
+| `--launcher-search-focus-line` | `var(--accent)` | base.css |
+| `--launcher-shadow` | `0 24px 64px light-dark(#00000033, #00000080)` | base.css |
+| `--launcher-tile-current-bg` | `rgb(from var(--fg) r g b / 13%)` | base.css |
+| `--launcher-tile-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
+| `--launcher-tile-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |
+| `--launcher-tile-radius` | `var(--radius-control)` | base.css |
 | `--link` | `#4A88C7` | crystal-dark.css |
 | `--list-hover-bg` | `var(--hover-bg)` | base.css |
 | `--list-selected-bg` | `var(--selection-bg)` | base.css |
@@ -613,13 +638,13 @@ Islands Dark's own colours.
 | `--menu-accelerator` | `var(--fg-hint)` | base.css |
 | `--menu-arrow` | `var(--fg-secondary)` | base.css |
 | `--menu-bar-bg` | `var(--surface-base)` | base.css |
-| `--menu-bar-burger-fg` | `var(--fg-secondary)` | base.css |
+| `--menu-bar-burger-fg` | `var(--menu-bar-fg)` | base.css |
 | `--menu-bar-burger-hover-fg` | `var(--fg)` | base.css |
 | `--menu-bar-disabled-fg` | `var(--fg-disabled)` | base.css |
 | `--menu-bar-fg` | `var(--fg)` | base.css |
 | `--menu-bar-glass` | `none` | base.css |
 | `--menu-bar-height` | `44px` | base.css |
-| `--menu-bar-hover-bg` | `var(--hover-bg)` | base.css |
+| `--menu-bar-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
 | `--menu-bar-open-fg` | `var(--fg)` | base.css |
 | `--menu-bg` | `var(--surface-base)` | base.css |
 | `--menu-border` | `var(--border-base)` | base.css |
