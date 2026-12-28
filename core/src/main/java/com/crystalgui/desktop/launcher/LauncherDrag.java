@@ -5,6 +5,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.style.CssDefaults;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.ui.box.Box;
@@ -56,6 +57,9 @@ final class LauncherDrag {
     private float grabX, grabY;
     @Nullable
     private LauncherBoard over;
+    /** The ghost on its way to where it ends, which it stays at until the next drag. */
+    @Nullable
+    private Animation flight;
     /** The gesture, from the press on. */
     @Nullable
     private Drag gesture;
@@ -121,6 +125,8 @@ final class LauncherDrag {
         live = true;
         swallow = true;
         fromGroup = launcher.groupPanel().contains(source);
+        if (flight != null) flight.cancel();
+        flight = null;
         ApplicationKind kind = source.kind();
         if (kind != null) carried.show(kind, false);
         else carried.show(source.group(), launcher.installed(source.group()));
@@ -250,11 +256,13 @@ final class LauncherDrag {
             return;
         }
         Vector2f to = new Vector2f(Box.centreIn(place, root)), at = Box.centreIn(icon, root);
-        carried.animate(Arrays.asList(
+        // Held at its end: the compositor gets there before the document can hide it, and would draw it where it was let go
+        flight = carried.animate(Arrays.asList(
                         Keyframe.at(0).set("translate", "0px 0px").set("scale", "1").set("opacity", "1"),
                         Keyframe.at(1).set("translate", (to.x - at.x) + "px " + (to.y - at.y) + "px").set("scale", scale)
                                 .set("opacity", opacity)),
-                EffectTiming.of(carried, "--motion-leave", "200ms ease-out")).finished().thenRun(() -> {
+                EffectTiming.of(carried, "--motion-leave", "200ms ease-out").fill(EffectTiming.Fill.FORWARDS));
+        flight.finished().thenRun(() -> {
             if (!live) ghost.hide();
         });
     }
