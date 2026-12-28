@@ -95,6 +95,7 @@ public final class ApplicationKind {
     private final Function<AppContext, Application> factory;
     private final boolean multiInstance;
     private final boolean preventPinning;
+    private final @Nullable String startGroup;
     private final List<Class<?>> needs;
     @Nullable
     private final Supplier<? extends UIElement> loadingView;
@@ -140,6 +141,7 @@ public final class ApplicationKind {
         this.factory = b.factory;
         this.multiInstance = b.multiInstance;
         this.preventPinning = b.preventPinning;
+        this.startGroup = b.startGroup;
         this.needs = List.copyOf(b.needs);
         this.loadingView = b.loadingView;
         this.autostart = b.autostart;
@@ -223,6 +225,15 @@ public final class ApplicationKind {
     /** Whether a pin could start it again: it has a launch factory and does not {@link Builder#preventPinning}. */
     public boolean isPinnable() {
         return factory != null && !preventPinning;
+    }
+
+    /**
+     * The launcher's group it starts in, empty for the board itself, null when it doesn't ask to be pinned there.
+     * @see Builder#pinnedToStart
+     */
+    @Nullable
+    public String startGroup() {
+        return startGroup;
     }
 
     /** Whether it needs a server: it declared a service only a connection gives. */
@@ -693,6 +704,7 @@ public final class ApplicationKind {
         private Function<AppContext, Application> factory;
         private boolean multiInstance;
         private boolean preventPinning;
+        private @Nullable String startGroup;
         private final List<Class<?>> needs = new ArrayList<>();
         @Nullable
         private Supplier<? extends UIElement> loadingView;
@@ -997,6 +1009,25 @@ public final class ApplicationKind {
         /** Never pinned to the taskbar: for one that only makes sense opened from somewhere else. */
         public Builder preventPinning() {
             this.preventPinning = true;
+            return this;
+        }
+
+        /**
+         * Pinned in the launcher until the player arranges it, as an operating system's own applications are in its start
+         * menu. Once they have moved anything it does nothing, so it is no way into an arrangement that is theirs.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:atlas").title("Atlas").pinnedToStart()...build();
+         * ApplicationKind.define("mymod:probe").title("Probe").pinnedToStart("Tools")...build();   // in the group Tools
+         * }</pre>
+         */
+        public Builder pinnedToStart() {
+            return pinnedToStart("");
+        }
+
+        /** {@link #pinnedToStart()}, in the group of this name, which it shares with every application that names it. */
+        public Builder pinnedToStart(String group) {
+            this.startGroup = group;
             return this;
         }
 

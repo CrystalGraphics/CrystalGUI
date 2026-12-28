@@ -1,109 +1,149 @@
 package com.crystalgui.desktop.launcher;
 
-import com.crystalgui.desktop.DesktopKinds;
-
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
-import com.crystalgui.core.property.ObservableList;
-import com.crystalgui.core.signal.Connection;
-import com.crystalgui.desktop.Desktop;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
-import com.crystalgui.core.data.DataKey;
-import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
-import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.WindowIcon;
+import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.style.CssDefaults;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.ui.service.AnchoredPlacement;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.collection.list.ListRenderer;
-import com.crystalgui.widget.collection.list.ListView;
+import com.crystalgui.ui.service.AnchoredPlacement;
+import com.crystalgui.ui.service.Input;
 import com.crystalgui.widget.composite.SearchField;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.Popover;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
+import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * <b>What can run</b> — every installed application, searchable, one click from launching.
+ * What Start opens: the applications the player pinned, in groups if they like, every application there is, and a search
+ * over them all.
  *
  * <pre>{@code
  * Launcher launcher = new Launcher();
+ * launcher.refill();
  * launcher.showFor(startButton);
+ * launcher.search("fps");                     // as if it had been typed
  * }</pre>
  *
- * <h3>It names no application</h3>
- *
- * <p>Everything here is an {@link ApplicationKind} read out of the desktop's own registry, so a mod
- * whose {@code CrystalGuiPlugin} lists an application appears in this list without editing a line of it —
- * which is the whole point of the manifest seam, and the reason this can live in {@code desktop} at
- * all. A launcher that named Crystal Editor would have to live above it and could never be reached
- * from the taskbar.</p>
- *
- * <h3>Running is not the same as installed</h3>
- *
- * <p>The taskbar beside it shows what <em>is</em> running; this shows what <em>can</em>. A single
- * instance already running is still listed, and activating it raises that one rather than starting a
- * second — the same thing a second {@code open} on macOS does, and what {@code ApplicationRegistry}
- * already does when asked to launch one twice.</p>
+ * <ul>
+ *   <li><b>It names no application</b>: everything here is an {@link ApplicationKind} from the desktop's registry, so a
+ *       mod's appears with nothing added here.</li>
+ *   <li><b>The search box always has the keyboard.</b> Letters search, the arrows move a highlight over what is shown, and
+ *       Enter opens it, or the best match when nothing is highlighted.</li>
+ *   <li>One application running already is brought back, as {@link ApplicationRegistry} does for any launch.</li>
+ *   <li>What is pinned is {@link LauncherPins}'. Dragging is {@link LauncherDrag}'s.</li>
+ * </ul>
  */
 public class Launcher extends Popover {
 
     public static final Name NAME = DesktopKinds.LAUNCHER;
 
-    public static final String ROW_CLASS = "launcher-row";
-    public static final String ROW_NAME_CLASS = "launcher-row-name";
-    public static final String ROW_RUNNING_CLASS = "launcher-row-running";
+    public static final String PAGE_CLASS = "launcher-page";
+    public static final String HEADING_CLASS = "launcher-heading";
+    public static final String PINNED_CLASS = "launcher-pinned";
+    public static final String HINT_CLASS = "launcher-hint";
+    public static final String APPS_CLASS = "launcher-apps";
     public static final String EMPTY_CLASS = "launcher-empty";
+    /** One application in the list of all of them, and in what a search finds. */
+    public static final String ROW_CLASS = LauncherTile.ROW_CLASS;
+    /** One on the board. */
+    public static final String TILE_CLASS = LauncherTile.TILE_CLASS;
 
-    /** A row's height, a taskbar entry's, so an application is the same height wherever it appears. */
-    public static final float ROW_HEIGHT = 56f;
+    /** While there is a query: the board is away and the list is what it finds. */
+    public static final String SEARCHING_STATE = "searching";
+    public static final String GROUP_OPEN_STATE = "group-open";
 
-    /** Rows shown before the list scrolls. */
-    public static final int VISIBLE_ROWS = 10;
+    /** A tile's width, and how far down it its icon's middle is: launcher.css has both. A dragged row is held there. */
+    static final float TILE_WIDTH = 108f, TILE_ICON_MIDDLE = 40f;
 
     private final SearchField search = new SearchField();
-    private final ObservableList<ApplicationKind> shown = new ObservableList<>();
-    private final ListView<ApplicationKind> list = new ListView<>(shown);
+    private final ScrollerView page = new ScrollerView();
+    private final UIElement pinned = new UIElement();
+    private final UIText hint = new UIText("Nothing is pinned. Drag an app here, or right-click it.");
+    private final UIText allHeading = new UIText("All apps");
+    private final UIElement apps = new UIElement();
     private final UIText empty = new UIText("");
+    private final LauncherBoard board = new LauncherBoard(true, this::wire);
+    private final LauncherGroupPanel groupPanel = new LauncherGroupPanel(this, this::wire);
+    private final LauncherDrag drag;
+
+    private final Map<String, LauncherTile> rows = new HashMap<>();
+    private final List<ApplicationKind> shown = new ArrayList<>();
+    @Nullable
+    private LauncherTile current;
+    /** How many applications ran when last looked, to tell one starting from the list merely changing. */
+    private int running;
 
     public Launcher() {
         super(NAME);
+        LauncherCommands.register();
         set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
-        // OVER ITS BUTTON, opening upward off the bar and centred on Start, as Windows 11's. The bar is at the
-        // desktop's foot, so naming the side saves relying on the flip; the clamp keeps it on screen at an edge.
-        setPreferredSide(AnchoredPlacement.Side.TOP, 6f);
+        // Over its button, opening off the bar and centred on Start, as Windows 11's. Naming the side saves relying on the
+        // flip; the clamp keeps it on screen at an edge.
+        setPreferredSide(AnchoredPlacement.Side.TOP, 12f);
         setCrossAlign(AnchoredPlacement.CrossAlign.CENTER);
+        fitsRoom(true);
 
         search.setPlaceholder("Search apps");
         search.onQueryChanged.connect(this::refilter);
-        // Enter opens the first match
-        search.field().onSubmit.connect(query -> launchAt(0));
-        appendStructural(search);
+        search.field().onSubmit.connect(query -> openCurrent());
+        search.field().claimKeys((key, typed, modifiers) -> modifiers == 0 && moves(key));
+        search.field().onKeyDown.connect(event -> {
+            if (!moves(event.getKeyCode()) || !moveCurrent(event.getKeyCode())) return;
+            event.stopPropagation();
+            event.preventDefault();
+        });
+        append(search);
 
-        list.setRenderer(new AppRenderer());
-        list.setItemHeight(ROW_HEIGHT);
-        list.onRowActivated.connect(this::launchAt);
-        appendStructural(list);
-
+        page.addClass(PAGE_CLASS);
+        pinned.addClass(PINNED_CLASS);
+        pinned.append(heading(new UIText("Pinned")));
+        pinned.append(board);
+        hint.addClass(HINT_CLASS);
+        pinned.append(hint);
+        page.append(pinned);
+        page.append(heading(allHeading));
+        apps.addClass(APPS_CLASS);
+        page.append(apps);
         empty.addClass(EMPTY_CLASS);
-        appendStructural(empty);
+        page.append(empty);
+        append(page);
 
-        // REFILLED ON EVERY OPEN, never cached: an application registers when its jar's service runs,
-        // and a list built once would be a snapshot of whatever had loaded the first time this opened.
-        onConnected(this::refill);
+        append(groupPanel);
+        groupPanel.onClosed.connect(() -> setState(GROUP_OPEN_STATE, false));
+        drag = new LauncherDrag(this);
 
-        // AN APPLICATION STARTING CLOSES IT, however it was asked for: a row's press hides first, but the row's own
-        // menu (Open) launches without passing through here, and the menu stayed up over the window it opened.
+        // Closed, it holds no application: opening it refills it, so a desktop costs no icon until then
         whileConnected(() -> {
-            Desktop desktop = Desktop.ifPresent(document());
+            Desktop desktop = desktop();
+            return desktop == null ? Connection.DISCONNECTED : desktop.launcherPins().onDidChange.connect(() -> {
+                if (isOpen()) refreshBoards();
+            });
+        });
+        // An application starting closes it, however it was asked for: its menu's Open passes through nothing here
+        whileConnected(() -> {
+            Desktop desktop = desktop();
             if (desktop == null) return Connection.DISCONNECTED;
             running = desktop.applications().running().size();
             return desktop.applications().onDidChange.connect(() -> {
@@ -115,73 +155,180 @@ public class Launcher extends Popover {
         });
     }
 
-    /** How many applications ran when last looked, to tell one starting from the list merely changing. */
-    private int running;
+    private static UIText heading(UIText text) {
+        text.addClass(HEADING_CLASS);
+        return text;
+    }
 
     public SearchField searchField() {
         return search;
     }
 
-    public ListView<ApplicationKind> list() {
-        return list;
-    }
-
-    /** What is listed right now, after the query. */
+    /** What the list has right now: every application, or what the query finds, best first. */
     public List<ApplicationKind> shown() {
-        return shown.asUnmodifiableList();
+        return Collections.unmodifiableList(shown);
     }
 
-    /** Clears the query and rereads the registry — what opening it should always look like. */
+    /** The row of one of {@link #shown}, or null. */
+    @Nullable
+    public UIElement rowOf(ApplicationKind kind) {
+        return shown.contains(kind) ? rows.get(kind.id()) : null;
+    }
+
+    /** The board's tile for an application's id or a group's key, or null. */
+    @Nullable
+    public UIElement tileOf(String key) {
+        return board.tile(key);
+    }
+
+    /** Clears the query and rereads the registry: what whoever opens it calls first, as an application may have come since. */
     public void refill() {
+        groupPanel.hide();
         search("");
+        page.setScroll(0f, 0f);
+        refreshBoards();
     }
 
     /**
-     * Sets the query and applies it.
-     *
-     * <p>Separate from {@code searchField().setText(...)}, which is deliberately silent: a
-     * {@code SearchField} emits {@code onQueryChanged} for a user's edit and not for a programmatic
-     * write, so that setting a box's contents cannot start a feedback loop through whatever wrote it.
-     * The launcher owns its query, so this is the door that both sets it and honours it — and it is
-     * what a "type to search" gesture on the desktop would eventually call.</p>
+     * Sets the query and applies it. {@code searchField().setText} is silent on purpose: a {@link SearchField} tells its
+     * listeners about a player's edit, not a program's.
      */
     public void search(String query) {
         search.setText(query == null ? "" : query);
         refilter();
     }
 
-    private void refilter() {
-        Desktop desktop = Desktop.ifPresent(document());
-        List<ApplicationKind> matches = new ArrayList<>();
-        if (desktop != null) {
-            String query = search.getText().trim().toLowerCase(Locale.ROOT);
-            for (ApplicationKind kind : desktop.applications().listed()) {
-                if (rank(kind, query) < NO_MATCH) matches.add(kind);
+    /** Opens the group {@code key}, with its name selected when {@code naming}. */
+    public void openGroup(String key, boolean naming) {
+        LauncherTile tile = board.tile(key);
+        if (tile == null || tile.group() == null) return;
+        setCurrent(null);
+        groupPanel.open(tile, naming);
+        setState(GROUP_OPEN_STATE, groupPanel.isOpen());
+    }
+
+    // ── What its parts ask ──────────────────────────────────────────────────────────────────────────
+
+    LauncherBoard board() {
+        return board;
+    }
+
+    LauncherGroupPanel groupPanel() {
+        return groupPanel;
+    }
+
+    /** What scrolls, which an open group keeps inside, clear of the search box. */
+    UIElement page() {
+        return page;
+    }
+
+    /** Where a drop goes on the board: its heading, the space round it and the hint too. */
+    UIElement pinnedArea() {
+        return pinned;
+    }
+
+    LauncherPins pins() {
+        return desktop().launcherPins();
+    }
+
+    ApplicationRegistry applications() {
+        return desktop().applications();
+    }
+
+    List<ApplicationKind> installed(LauncherPins.Group group) {
+        List<ApplicationKind> out = new ArrayList<>();
+        for (String id : group.apps()) if (applications().byId(id) != null) out.add(applications().byId(id));
+        return out;
+    }
+
+    void refreshBoards() {
+        if (desktop() == null) return;
+        board.show(pins().items(), applications());
+        hint.setDisplayed(board.tiles().isEmpty());
+        if (groupPanel.isOpen()) groupPanel.refresh();
+    }
+
+    /** Typing searches, from the first frame it is laid out: until then its opening transition hides it from focus. */
+    @Override
+    protected void onOpened() {
+        boolean[] taken = {false};
+        document().scheduler().afterLayout(this, (delta, self) -> {
+            if (!isOpen()) {
+                self.disconnect();
+            } else if (box() != null) {
+                // Whoever has it, as a press on Start gives it to Start
+                if (taken[0]) keepKeyboard();
+                else focusSearch();
+                taken[0] = true;
             }
-            matches.sort(Comparator.comparingInt((ApplicationKind kind) -> rank(kind, query))
+        });
+    }
+
+    /** A press on a tile, a menu that closed or a drag leaves the keyboard nowhere, or on a tile nobody tabbed to. */
+    private void keepKeyboard() {
+        UIElement focused = document().focus().focused();
+        if (focused == null || focused instanceof LauncherTile && contains(focused) && !focused.isFocusVisible()) focusSearch();
+    }
+
+    void focusSearch() {
+        UIDocument document = document();
+        if (isOpen() && document != null) document.focus().requestPointerFocus(search.field());
+    }
+
+    @Nullable
+    private Desktop desktop() {
+        return document() == null ? null : Desktop.ifPresent(document());
+    }
+
+    // ── Search ──────────────────────────────────────────────────────────────────────────────────────
+
+    private void refilter() {
+        Desktop desktop = desktop();
+        String query = search.getText().trim().toLowerCase(Locale.ROOT);
+        boolean searching = !query.isEmpty();
+        groupPanel.hide();
+        holdHeight(searching);
+        setState(SEARCHING_STATE, searching);
+        shown.clear();
+        if (desktop != null) {
+            for (ApplicationKind kind : desktop.applications().listed()) if (rank(kind, query) < NO_MATCH) shown.add(kind);
+            shown.sort(Comparator.comparingInt((ApplicationKind kind) -> rank(kind, query))
                     .thenComparing(ApplicationKind::displayName, String.CASE_INSENSITIVE_ORDER));
         }
-        shown.setAll(matches);
-        // A virtualised list has no content height of its own, so it is given the rows it shows
-        float rows = Math.min(matches.size(), VISIBLE_ROWS);
-        list.layout(l -> l.height(rows * ROW_HEIGHT));
+        for (UIElement row : new ArrayList<>(apps.children())) {
+            if (!shown.contains(((LauncherTile) row).kind())) row.removeSelf();
+        }
+        for (int i = 0; i < shown.size(); i++) {
+            LauncherTile row = rows.computeIfAbsent(shown.get(i).id(), id -> {
+                LauncherTile made = new LauncherTile(ROW_CLASS);
+                wire(made);
+                return made;
+            });
+            row.show(shown.get(i), !desktop.applications().running(shown.get(i)).isEmpty());
+            if (i >= apps.children().size() || apps.children().get(i) != row) row.moveTo(apps, i);
+        }
+        boolean nothing = shown.isEmpty();
+        // Two different empties: nothing installed is a broken classpath, and no match is a typo
+        empty.setText(!nothing ? "" : searching ? "No app matches \u201C" + search.getText().trim() + "\u201D."
+                : "No applications installed.");
+        empty.setDisplayed(nothing);
+        search.setNotFound(nothing && searching);
+        page.setScroll(0f, 0f);
+        // What Enter opens is always the one that looks chosen
+        setCurrent(searching && !nothing ? rows.get(shown.get(0).id()) : null);
+    }
 
-        boolean nothing = matches.isEmpty();
-        // TWO DIFFERENT EMPTIES. "Nothing installed" is a broken classpath and "no match" is a typo,
-        // and a launcher that said the same thing for both would send somebody looking in the wrong
-        // place for a missing jar.
-        empty.setText(nothing
-                ? (search.getText().isBlank() ? "No applications installed." : "No app matches that.")
-                : "");
-        search.setNotFound(nothing && !search.getText().isBlank());
+    /** Keeps its height while it searches: it hangs from its foot, so a shorter list would move the box being typed in. */
+    private void holdHeight(boolean hold) {
+        if (hold == hasState(SEARCHING_STATE)) return;
+        Box box = box();
+        if (hold && box != null) StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.height(box.height()));
+        else StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.heightAuto());
     }
 
     /**
-     * How well {@code kind} answers {@code query}: its name first, then its keywords, then its id, lowest best.
-     *
-     * <p>Substring rather than prefix, on the display name, the keywords and the id. Prefix matching
-     * is what makes a launcher feel broken when somebody types the second word of a two-word name —
-     * "profiler" has to find "Frame Profiler".</p>
+     * How well {@code kind} answers {@code query}, lowest best: its name, its keywords, then its id. Anywhere in the name,
+     * as "profiler" has to find "Frame Profiler".
      */
     private static int rank(ApplicationKind kind, String query) {
         if (query.isEmpty()) return 0;
@@ -197,82 +344,94 @@ public class Launcher extends Popover {
 
     private static final int NO_MATCH = 5;
 
-    private void launchAt(@Nullable Integer index) {
-        if (index == null || index < 0 || index >= shown.size()) return;
-        launch(shown.get(index));
+    // ── A tile's click, menu and drag ───────────────────────────────────────────────────────────────
+
+    private void wire(LauncherTile tile) {
+        // Bubbling: the press lands on the slot what it holds is shown in
+        tile.onMouseDown.connect(event -> {
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || event.getDetail() == Input.KEYBOARD_DETAIL) return;
+            drag.press(tile, event.getPosition().x(), event.getPosition().y());
+        });
+        tile.attachListener(() -> {
+            // The release that ended a drag is not a click
+            if (!drag.swallowClick()) open(tile);
+        });
+        ContextMenu.attach(tile, Commands.process(),
+                pressed -> ContextMenu.of(tile.group() == null ? MenuId.APPLICATION : MenuId.LAUNCHER_GROUP));
     }
 
-    private void launch(ApplicationKind kind) {
-        Desktop desktop = Desktop.ifPresent(document());
-        if (desktop == null) return;
-        // HIDE FIRST. Launching raises a window, and a popover still open over the thing it just
-        // opened is the one frame everybody notices.
+    private void open(LauncherTile tile) {
+        if (tile.group() != null) {
+            openGroup(tile.key(), false);
+            return;
+        }
+        Desktop desktop = desktop();
+        if (desktop == null || tile.kind() == null) return;
+        // First, or it is still over the window it opens
         hide();
-        DesktopCommands.open(desktop, kind);
+        DesktopCommands.open(desktop, tile.kind());
     }
 
-    /** Name on the left of its icon, a note on the right when it is already running. */
-    private final class AppRenderer implements ListRenderer<ApplicationKind> {
+    // ── The keyboard ────────────────────────────────────────────────────────────────────────────────
 
-        @Override
-        public UIElement createTemplate() {
-            AppRow row = new AppRow();
-            row.addClass(ROW_CLASS);
-            // A SINGLE LEFT PRESS LAUNCHES, as Start does and the command palette's rows: the list's own activation is
-            // Enter or a double-click. Read from the row at press time, as a template is a different row each bind.
-            row.onMouseDown.connect(event -> {
-                if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || row.kind == null) return;
-                // The row's context menu is its child, so a press on one of ITS items bubbles here: only a press on the row.
-                for (UIElement at = event.getTarget() instanceof UIElement t ? t : null; at != null && at != row; at = at.parentElement()) {
-                    if (at instanceof Popover) return;
-                }
-                event.stopPropagation();
-                launch(row.kind);
-            });
-            // OPEN AND PIN, the application's own menu, as Windows' Start offers on a right-click
-            ContextMenu.attach(row, Commands.process(), pressed -> ContextMenu.of(MenuId.APPLICATION));
-            row.append(new WindowIcon());
-            UIText name = new UIText("");
-            name.addClass(ROW_NAME_CLASS);
-            row.append(name);
-            UIText note = new UIText("");
-            note.addClass(ROW_RUNNING_CLASS);
-            row.append(note);
-            return row;
-        }
-
-        @Override
-        public void bind(ApplicationKind item, int index, UIElement template) {
-            List<UIElement> parts = template.children();
-            if (parts.size() < 3) return;
-            if (template instanceof AppRow row) row.kind = item;
-            // THE WINDOW'S OWN ICON WIDGET, so an application with no icon gets the same coloured
-            // monogram tile in the launcher that its window and taskbar entry already draw. One
-            // application, one mark, wherever it appears.
-            ((WindowIcon) parts.get(0)).show(item.icon(), item.displayName());
-            ((UIText) parts.get(1)).setText(item.displayName());
-
-            Desktop desktop = Desktop.ifPresent(document());
-            boolean running = desktop != null && !desktop.applications().running(item).isEmpty();
-            ((UIText) parts.get(2)).setText(running ? "running" : "");
-        }
-
-        @Override
-        public String copyTextFor(ApplicationKind item) {
-            return item.displayName();
-        }
+    private void openCurrent() {
+        if (current != null) open(current);
     }
 
-    /** A row, answering for the application it shows so its menu acts on that one. */
-    private static final class AppRow extends UIElement implements DataProvider {
+    private void setCurrent(@Nullable LauncherTile tile) {
+        if (current == tile) return;
+        if (current != null) current.setState(LauncherTile.CURRENT_STATE, false);
+        current = tile;
+        if (tile == null) return;
+        tile.setState(LauncherTile.CURRENT_STATE, true);
+        if (tile.box() != null) tile.box().scrollIntoView();
+    }
 
-        @Nullable
-        private ApplicationKind kind;
+    /** Left and Right are the text's once there is some. */
+    private boolean moves(int key) {
+        return key == CgKeyCodes.KEY_DOWN || key == CgKeyCodes.KEY_UP
+                || (key == CgKeyCodes.KEY_LEFT || key == CgKeyCodes.KEY_RIGHT) && search.getText().isEmpty();
+    }
 
-        @Override
-        @Nullable
-        public Object getData(DataKey<?> key) {
-            return key == ApplicationKind.DATA_KEY ? kind : null;
+    /** Highlights the nearest tile that way. @return whether it moved, or took the highlight off at the top */
+    private boolean moveCurrent(int key) {
+        List<LauncherTile> all = new ArrayList<>();
+        if (groupPanel.isOpen()) all.addAll(groupPanel.board().tiles());
+        else {
+            if (!hasState(SEARCHING_STATE)) all.addAll(board.tiles());
+            for (UIElement row : apps.children()) all.add((LauncherTile) row);
         }
+        Box space = document() == null ? null : document().box();
+        if (all.isEmpty() || space == null) return false;
+        if (current == null || current.box() == null || !all.contains(current)) {
+            setCurrent(key == CgKeyCodes.KEY_UP ? all.get(all.size() - 1) : all.get(0));
+            return true;
+        }
+        Vector2f from = new Vector2f(Box.centreIn(current.box(), space));
+        LauncherTile best = null;
+        float nearest = Float.MAX_VALUE;
+        for (LauncherTile tile : all) {
+            if (tile == current || tile.box() == null) continue;
+            Vector2f to = Box.centreIn(tile.box(), space);
+            float dx = to.x - from.x, dy = to.y - from.y;
+            float along = switch (key) {
+                case CgKeyCodes.KEY_DOWN -> dy;
+                case CgKeyCodes.KEY_UP -> -dy;
+                case CgKeyCodes.KEY_RIGHT -> dx;
+                default -> -dx;
+            };
+            boolean vertical = key == CgKeyCodes.KEY_DOWN || key == CgKeyCodes.KEY_UP;
+            float across = Math.abs(vertical ? dx : dy);
+            if (along < 4f || !vertical && across > 8f) continue;
+            // The next line first, then the closest on it
+            float distance = vertical ? along * 4f + across : along;
+            if (distance < nearest) {
+                nearest = distance;
+                best = tile;
+            }
+        }
+        if (best != null) setCurrent(best);
+        else if (key == CgKeyCodes.KEY_UP && !hasState(SEARCHING_STATE)) setCurrent(null);
+        return true;
     }
 }

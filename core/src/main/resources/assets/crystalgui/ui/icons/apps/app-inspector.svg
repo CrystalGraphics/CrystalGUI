@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Application Inspector</title>
+  <defs>
+    <linearGradient id="app-inspector-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2FB7A8"/><stop offset="1" stop-color="#0B4F6C"/>
+    </linearGradient>
+    <radialGradient id="app-inspector-light" cx="0.25" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="app-inspector-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CFF5EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#app-inspector-tile)"/>
+  <rect width="64" height="64" rx="14" fill="url(#app-inspector-light)"/>
+  <!-- A window: its title bar, a list and a panel -->
+  <rect x="10" y="13" width="36" height="30" rx="4" fill="#06303F" fill-opacity="0.55"/>
+  <rect x="10" y="13" width="36" height="30" rx="4" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+  <line x1="11" y1="20" x2="45" y2="20" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+  <line x1="15" y1="26" x2="24" y2="26" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="15" y1="31.5" x2="22" y2="31.5" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="15" y1="37" x2="24" y2="37" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- What looks into it -->
+  <line x1="46.5" y1="46.5" x2="54" y2="54" stroke="#06303F" stroke-opacity="0.35" stroke-width="7" stroke-linecap="round"/>
+  <line x1="46" y1="45.5" x2="53.5" y2="53" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38.5" cy="38" r="10.5" fill="#0B4F6C" stroke="url(#app-inspector-glass)" stroke-width="3.4"/>
+  <path d="M35 34.5 L31.8 38 L35 41.5 M42 34.5 L45.2 38 L42 41.5" fill="none" stroke="#8FF0DD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

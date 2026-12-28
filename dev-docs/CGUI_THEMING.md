@@ -574,6 +574,28 @@ Islands Dark's own colours.
 | `--kind-glyph-text` | `#CAA875` | base.css |
 | `--kind-glyph-text-selected` | `light-dark(#946C28, #FFDA98)` | base.css |
 | `--label-fg` | `var(--fg)` | base.css |
+| `--launcher-bg` | `light-dark(var(--surface-base), var(--surface-panel))` | base.css |
+| `--launcher-border` | `light-dark(#0000001F, rgb(from var(--fg) r g b / 14%))` | base.css |
+| `--launcher-dragged-shadow` | `0 8px 12px #00000059` | base.css |
+| `--launcher-fg` | `var(--fg)` | base.css |
+| `--launcher-glass` | `blur(40px) saturate(1.5) tint(rgb(from var(--launcher-bg) r g b / 80%)) noise(0.02)` | base.css |
+| `--launcher-group-bg` | `rgb(from var(--fg) r g b / 11%)` | base.css |
+| `--launcher-group-joining-bg` | `rgb(from var(--accent) r g b / 45%)` | base.css |
+| `--launcher-group-panel-bg` | `light-dark(var(--surface-panel), var(--surface-base))` | base.css |
+| `--launcher-group-panel-border` | `var(--border-base)` | base.css |
+| `--launcher-group-panel-shadow` | `0 16px 40px light-dark(#0000002E, #00000073)` | base.css |
+| `--launcher-heading-fg` | `var(--fg)` | base.css |
+| `--launcher-hint-fg` | `var(--fg-secondary)` | base.css |
+| `--launcher-radius` | `var(--radius-panel)` | base.css |
+| `--launcher-running` | `var(--accent)` | base.css |
+| `--launcher-search-bg` | `rgb(from var(--fg) r g b / 7%)` | base.css |
+| `--launcher-search-border` | `rgb(from var(--fg) r g b / 12%)` | base.css |
+| `--launcher-search-focus-line` | `var(--accent)` | base.css |
+| `--launcher-shadow` | `0 24px 64px light-dark(#00000033, #00000080)` | base.css |
+| `--launcher-tile-current-bg` | `rgb(from var(--fg) r g b / 13%)` | base.css |
+| `--launcher-tile-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
+| `--launcher-tile-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |
+| `--launcher-tile-radius` | `var(--radius-control)` | base.css |
 | `--link` | `#4A88C7` | crystal-dark.css |
 | `--list-hover-bg` | `var(--hover-bg)` | base.css |
 | `--list-selected-bg` | `var(--selection-bg)` | base.css |

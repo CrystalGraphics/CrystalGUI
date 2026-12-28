@@ -801,6 +801,30 @@ theme {
     --flyout-radius: var(--radius-panel);
     --jump-list-disabled-fg: rgb(from var(--fg) r g b / 36%);
 
+    /* The launcher. Its glass lets the game's colours through and not its shapes, which would show between the icons */
+    --launcher-glass: blur(40px) saturate(1.5) tint(rgb(from var(--launcher-bg) r g b / 80%)) noise(0.02);
+    --launcher-bg: light-dark(var(--surface-base), var(--surface-panel));
+    --launcher-border: light-dark(#0000001F, rgb(from var(--fg) r g b / 14%));
+    --launcher-radius: var(--radius-panel);
+    --launcher-shadow: 0 24px 64px light-dark(#00000033, #00000080);
+    --launcher-fg: var(--fg);
+    --launcher-heading-fg: var(--fg);
+    --launcher-hint-fg: var(--fg-secondary);
+    --launcher-search-bg: rgb(from var(--fg) r g b / 7%);
+    --launcher-search-border: rgb(from var(--fg) r g b / 12%);
+    --launcher-search-focus-line: var(--accent);
+    --launcher-tile-radius: var(--radius-control);
+    --launcher-tile-hover-bg: rgb(from var(--fg) r g b / 8%);
+    --launcher-tile-pressed-bg: rgb(from var(--fg) r g b / 5%);
+    --launcher-tile-current-bg: rgb(from var(--fg) r g b / 13%);
+    --launcher-running: var(--accent);
+    --launcher-dragged-shadow: 0 8px 12px #00000059;
+    --launcher-group-bg: rgb(from var(--fg) r g b / 11%);
+    --launcher-group-joining-bg: rgb(from var(--accent) r g b / 45%);
+    --launcher-group-panel-bg: light-dark(var(--surface-panel), var(--surface-base));
+    --launcher-group-panel-border: var(--border-base);
+    --launcher-group-panel-shadow: 0 16px 40px light-dark(#0000002E, #00000073);
+
     /* Window previews and the window switcher */
     --preview-surface-bg: var(--surface-editor);
     --preview-fg: var(--fg);

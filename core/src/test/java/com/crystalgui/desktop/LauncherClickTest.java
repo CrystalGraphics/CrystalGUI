@@ -73,7 +73,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
         launcher.search("Alpha");
         for (int i = 0; i < 5; i++) frame();
         int before = desktop.windowManager().windows().size();
-        int[] p = at(launcher.list().box(), 0.5f, 0.2f);
+        int[] p = at(launcher.rowOf(desktop.applications().byId("test:alpha")).box(), 0.5f, 0.5f);
         click(p[0], p[1]);
         for (int i = 0; i < 60; i++) frame();
         assertTrue("a press on the row opened no window", desktop.windowManager().windows().size() > before);
@@ -108,7 +108,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
         Tooltip tip = tipIn(document);
         assertNotNull("no tip found for Start", tip);
         assertTrue("the tip did not show over Start", tip.isShown());
-        int[] over = at(start.launcher().list().box(), 0.5f, 0.5f);
+        int[] over = at(start.launcher().rowOf(start.launcher().shown().get(0)).box(), 0.5f, 0.5f);
         move(over[0], over[1]);
         for (int i = 0; i < 5; i++) frame();
         assertFalse("the tip stayed up over the menu", tip.isShown());
@@ -147,7 +147,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
         move(on[0], on[1]);
         frame();
         assertTrue("no tint with the pointer on Start", start.hasState(LauncherButton.POINTED_STATE));
-        int[] over = at(start.launcher().list().box(), 0.5f, 0.5f);
+        int[] over = at(start.launcher().rowOf(start.launcher().shown().get(0)).box(), 0.5f, 0.5f);
         move(over[0], over[1]);
         frame();
         assertFalse("tinted with the pointer on the menu", start.hasState(LauncherButton.POINTED_STATE));
@@ -179,18 +179,19 @@ public class LauncherClickTest extends UiDocumentTestBase {
         Launcher launcher = start.launcher();
         launcher.search("Alpha");
         for (int i = 0; i < 5; i++) frame();
-        int[] p = at(launcher.list().box(), 0.5f, 0.2f);
+        int[] p = at(launcher.rowOf(desktop.applications().byId("test:alpha")).box(), 0.5f, 0.5f);
         press(p[0], p[1], 1);
         frame();
         release(p[0], p[1], 1);
         for (int i = 0; i < 8; i++) frame();
-        com.crystalgui.widget.overlay.MenuItem pin = findItem(document, "Pin");
+        com.crystalgui.widget.overlay.MenuItem pin = findItem(document, "Pin to taskbar");
         assertNotNull("no Pin item in the row's menu", pin);
         int[] m = centreOf(pin);
         click(m[0], m[1]);
         for (int i = 0; i < 8; i++) frame();
         assertEquals("pinning launched the application", 0, launched[0]);
         assertTrue("it was not pinned", desktop.pins().ids().contains("test:alpha"));
+        assertSame("typing no longer searches once a menu has closed", launcher.searchField().field(), document.focus().focused());
     }
 
     private static com.crystalgui.widget.overlay.MenuItem findItem(UIElement node, String text) {

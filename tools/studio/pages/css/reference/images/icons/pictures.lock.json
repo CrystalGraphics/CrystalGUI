@@ -295,6 +295,10 @@
   "inputs": "6e8a96c096880775",
   "file": "5d51536de7970bb5"
  },
+ "apps-app-inspector": {
+  "inputs": "1036e08dd5876c97",
+  "file": "375ff62eb58c8297"
+ },
  "apps-crystal-editor": {
   "inputs": "8b60831e5a00c857",
   "file": "c99b440dbae25026"
@@ -306,6 +310,10 @@
  "apps-frame-profiler": {
   "inputs": "d9d37333681de5b1",
   "file": "8649ca0a409b7d8e"
+ },
+ "apps-game-gallery": {
+  "inputs": "760b051d33fe7080",
+  "file": "0406dcdb2d4e7228"
  },
  "apps-launcher": {
   "inputs": "edb4416c6d8a7ad7",
