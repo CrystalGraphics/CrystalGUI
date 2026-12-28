@@ -384,7 +384,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      */
     @Override
     public float scrollExtent(boolean horizontal) {
-        if (!horizontal) return sizeStrategy.totalSize(model.size());
+        if (!horizontal) return sizeStrategy.totalSize(model.size()) + horizontalBarHeight();
         Box box = box();
         if (!horizontalScrolling) return box == null ? 0f : box.clientWidth();
         // THE CONTENT BOX, NOT clientWidth: clientWidth is the PADDING box, so it includes the scrollbar
@@ -393,6 +393,14 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // supposed to stop. A row wider than the content box still wins the max and still passes under
         // the bar, which is right: there is nothing to reserve once the row is overflowing anyway.
         return Math.max(box == null ? 0f : box.contentBoxWidth(), widestRealised);
+    }
+
+    /** The horizontal scrollbar's height while it's showing: it's over the rows, so the last one scrolls clear of it. */
+    private float horizontalBarHeight() {
+        Box box = box();
+        if (!horizontalScrolling || box == null || widestRealised <= box.contentBoxWidth()) return 0f;
+        Box bar = horizontalScroller().box();
+        return bar == null ? 0f : bar.height();
     }
 
     /** @see #widestRealised */
@@ -474,10 +482,10 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         float top = sizeStrategy.offsetOf(clamped);
         float bottom = top + sizeStrategy.sizeOf(clamped);
         float viewTop = scrollTop();
-        float viewBottom = viewTop + (box() == null ? 0f : box().clientHeight());
+        float viewHeight = box() == null ? 0f : box().clientHeight() - horizontalBarHeight();
 
         if (top < viewTop) scrollTo(scrollLeft(), top);
-        else if (bottom > viewBottom) scrollTo(scrollLeft(), bottom - (box() == null ? 0f : box().clientHeight()));
+        else if (bottom > viewTop + viewHeight) scrollTo(scrollLeft(), bottom - viewHeight);
         return this;
     }
 
