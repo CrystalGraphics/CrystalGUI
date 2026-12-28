@@ -323,6 +323,12 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     }
 
     private float barAt1, barZoom;
+    private volatile float laidBarZoom;
+
+    /** The title bar's zoom the page was last laid out for, which the window may not have yet. Any thread. */
+    float barZoom() {
+        return laidBarZoom;
+    }
 
     // The zoom of a title bar the page has something in
     private static float barZoom(UIDocument document) {
@@ -340,6 +346,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         }
         if (deviceWidth <= 0f) return;
         float scale = document.styles().layoutZoom() * held, now = barZoom(document);
+        laidBarZoom = now;
         // A caption's slot grows with what is in it; the page's gives the bar what it grows by
         float by = hasState(CAPTION_STATE) && barZoom > 0f ? now / barZoom : 1f;
         float grows = barAt1 == 0f ? 0f : barAt1 * (now - barZoom);
