@@ -15,6 +15,10 @@ import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.element.HtmlTag;
+import com.crystalgui.html.parser.HtmlParser;
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.TestPlatformService;
@@ -22,7 +26,15 @@ import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.TextPlace;
+import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.desktop.notification.NotificationCard;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.html.element.HtmlHost;
+import java.util.List;
+import java.util.ArrayList;
+import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -83,6 +95,68 @@ public class TextSelectionTest {
         frame();
         assertEquals(0, SelectionPaint.background(first));
         assertEquals(0xFFFF0000, SelectionPaint.color(first));
+    }
+
+    @Test
+    public void aDragOverANotificationCardTakesItsWords() {
+        document.removeAll();
+        NotificationCard card = new NotificationCard(Notification.warning("Could not reload orrery.css"));
+        document.append(card);
+        frame();
+        drag(at(card, 39, 14), at(card, card.box().width() - 6, card.box().height() - 6));
+        assertEquals("Could not reload orrery.css", document.selection().text());
+    }
+
+    private HtmlView page(String html) {
+        document.removeAll();
+        HtmlView view = new HtmlView(HtmlHost.NONE);
+        view.show(HtmlParser.document(html));
+        document.append(view);
+        frame();
+        return view;
+    }
+
+    private UIElement byId(HtmlView view, String id) {
+        for (UIElement each : view.composedSubtree()) {
+            if (id.equals(each.id())) return each;
+        }
+        throw new AssertionError("no #" + id);
+    }
+
+    private String draggedAcross(UIElement element) {
+        document.selection().clear();
+        float middle = element.box().height() / 2;
+        drag(at(element, 2, middle), at(element, element.box().width() - 2, middle));
+        return document.selection().text();
+    }
+
+    // web-platform-tests css-ui/user-select-button.html
+    @Test
+    public void aButtonsWordsAreSelectedFromOutsideItAndNeverFromInside() {
+        HtmlView view = page("<style>.ust { user-select: text } .usn { user-select: none } div { width: 90px }</style>"
+                + "<div id=auto>A<button id=b1>button</button></div>"
+                + "<div id=text class=ust>A<button id=b2>button</button></div>"
+                + "<div id=none class=usn>A<button id=b3>button</button></div>");
+        assertEquals("", draggedAcross(byId(view, "b1")));
+        assertEquals("Abutton", draggedAcross(byId(view, "auto")));
+        assertEquals("", draggedAcross(byId(view, "b2")));
+        assertEquals("Abutton", draggedAcross(byId(view, "text")));
+        assertEquals("", draggedAcross(byId(view, "b3")));
+        assertEquals("", draggedAcross(byId(view, "none")));
+    }
+
+    // web-platform-tests css-ui/user-select-001.html
+    @Test
+    public void aWordInTextInsideAnUnselectableRootIsSelectedByTwoPresses() {
+        HtmlView view = page("<style>:root { user-select: none }</style>"
+                + "<span style='user-select: text'><div>Let's select this <b id=target>word</b></div></span>");
+        UIElement target = byId(view, "target");
+        Vector2f middle = at(target, target.box().width() / 2, target.box().height() / 2);
+        for (int i = 0; i < 2; i++) {
+            mouse(middle, CgMouseCodes.LEFT_BUTTON, true);
+            mouse(middle, CgMouseCodes.LEFT_BUTTON, false);
+        }
+        assertEquals("word", document.selection().text());
     }
 
     private int colour(String token) {
@@ -183,6 +257,145 @@ public class TextSelectionTest {
         mouse(below, CgMouseCodes.LEFT_BUTTON, false);
         assertEquals(list.box().maxScrollTop(), list.box().scrollTop(), 1f);
         assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void aRightPressOnALinkInAPreviewIsAboutTheLink() {
+        HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p><a href='https://example.com/'>the link</a></p>"));
+        view.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; width: 200px; height: 120px; }"));
+        document.remove(panel);
+        document.append(view);
+        frame();
+        frame();
+        UIElement link = null;
+        for (UIElement each : view.composedSubtree()) if (each instanceof HtmlTag tag && tag.html().tag().equals("a")) link = each;
+        Vector2f on = at(link, link.box().width() / 2f, link.box().height() / 2f);
+        mouse(on, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(on, CgMouseCodes.RIGHT_BUTTON, false);
+        assertEquals("https://example.com/", DataContext.from(view).get(UiDataKeys.LINK).address());
+    }
+
+    @Test
+    public void itStaysOnItsWordsWhileThePageIsTypedInto() {
+        HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p>one two three</p><p>four</p>"));
+        view.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; width: 200px; height: 200px; }"));
+        document.remove(panel);
+        document.append(view);
+        frame();
+        UIElement words = null;
+        for (UIElement each : view.composedSubtree()) {
+            if (each instanceof UIText text && text.readText().startsWith("one") && words == null) words = text;
+        }
+        document.selection().set(TextPlace.of(words, 4), TextPlace.of(words, 7));
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>and one two three</p><p>four</p>"));
+        frame();
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>and one two three</p><p>four</p>"));
+        frame();
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>and one tXwo three</p><p>four</p>"));
+        frame();
+        assertEquals("tXwo", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>four</p>"));
+        frame();
+        assertTrue(document.selection().text(), document.selection().isEmpty());
+    }
+
+    @Test
+    public void blocksLeftOutForBeingFarAwayAreStillCopied() {
+        document.styles().addStylesheet(StyleSheet.parse(".list { user-select: contain; flex-direction: column;"
+                + " width: 200px; height: 60px; overflow: auto; }"
+                + " .far { content-visibility: auto; contain-intrinsic-size: auto 20px; height: 20px; }"));
+        UIElement list = new UIElement();
+        list.addClass("list");
+        for (int i = 0; i < 30; i++) {
+            UIElement row = new UIElement();
+            row.addClass("far");
+            row.append(new UIText("line " + i));
+            list.append(row);
+        }
+        document.remove(panel);
+        document.append(list);
+        frame();
+        frame();
+        document.selection().selectAll(list);
+        assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void movingEitherEndAboutMarksEveryTextAsItNowIs() {
+        List<UIText> lines = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            UIText line = new UIText("abcdef");
+            lines.add(line);
+            panel.append(line);
+        }
+        frame();
+        TextPlace still = TextPlace.of(lines.get(3), 2);
+        // Forwards, back, across the still end and out again; then the same moving the start
+        int[][] moves = {{5, 3}, {7, 1}, {7, 4}, {4, 6}, {3, 5}, {1, 2}, {0, 0}, {2, 4}, {3, 0}, {6, 6}};
+        for (int[] move : moves) {
+            document.selection().set(still, TextPlace.of(lines.get(move[0]), move[1]));
+            int anchor = 3 * 10 + 2, focus = move[0] * 10 + move[1];
+            for (int i = 0; i < lines.size(); i++) {
+                int from = Math.max(0, Math.min(6, Math.min(anchor, focus) - i * 10));
+                int to = Math.max(0, Math.min(6, Math.max(anchor, focus) - i * 10));
+                String where = "to " + move[0] + ":" + move[1] + ", line " + i;
+                assertEquals(where, to > from, document.selection().isIn(lines.get(i)));
+                if (to > from) {
+                    assertEquals(where, from, lines.get(i).selectionStart());
+                    assertEquals(where, to, lines.get(i).selectionEnd());
+                }
+            }
+        }
+    }
+
+    @Test
+    public void aPageIsHighlightedAsABrowserDoesItUnlessItSaysOtherwise() {
+        HtmlView view = new HtmlView(HtmlHost.NONE);
+        view.show(HtmlParser.document("<style>.own::selection { color: red }</style><p>page</p><p class=own>own</p>"));
+        document.append(view);
+        frame();
+        int checked = 0;
+        for (UIElement each : view.composedSubtree()) {
+            if (!(each instanceof SelectableText)) continue;
+            boolean own = each.composedParent().hasClass("own");
+            if (!own) assertEquals(0xCC0041C6, SelectionPaint.background(each));
+            else assertEquals(0, SelectionPaint.background(each));
+            checked++;
+        }
+        assertEquals(2, checked);
+    }
+
+    @Test
+    public void aPictureOfAPageTheSelectionRunsOverIsTinted() {
+        HtmlView view = new HtmlView(HtmlHost.NONE);
+        view.show(HtmlParser.document("<div>a<img src='missing.png' width='20' height='20'>b</div>"));
+        document.append(view);
+        frame();
+        document.selection().selectAll(view);
+        boolean tinted = false;
+        for (UIElement each : view.composedSubtree()) tinted |= document.selection().tints(each);
+        assertTrue(tinted);
+    }
+
+    @Test
+    public void aPageHearsTheCopyAndCanChangeIt() {
+        int[] changes = {0};
+        document.selection().onChanged.connect(() -> changes[0]++);
+        document.selection().selectAll(panel);
+        document.selection().selectAll(panel);
+        assertEquals(1, changes[0]);
+        String[] heard = {null};
+        panel.events.getGroup(CopyEvent.class).connect(event -> {
+            heard[0] = event.text();
+            event.preventDefault();
+        });
+        DataContext.from(first).get(UiDataKeys.CLIPBOARD).copy();
+        assertEquals(document.selection().text(), heard[0]);
     }
 
     @Test

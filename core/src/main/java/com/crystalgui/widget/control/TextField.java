@@ -3,6 +3,7 @@ package com.crystalgui.widget.control;
 import com.crystalgraphics.api.text.CgDecorationStyle;
 import java.util.Set;
 import java.util.EnumSet;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.ComputedStyle;
@@ -358,7 +359,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // A PRESS BACK IN THE FIELD CLOSES ITS PICKER: light dismiss spares the widget it was opened for
             if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
             int index = indexAt(localX);
-            UserSelect select = UserSelect.editable(this);
+            UserSelect select = UserSelects.editable(this);
             if (select == UserSelect.ALL) {
                 selectAll();
                 return;

@@ -67,6 +67,29 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
         score.hold();
     }
 
+    /** Each piece of HTML selected whole, against what Chrome copies of it. */
+    @Test
+    public void copying() throws IOException {
+        Score score = new Score("copy");
+        JsonObject recording;
+        try (InputStream in = Recording.stream("copy.json")) {
+            recording = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+        for (JsonElement each : recording.getAsJsonArray("cases")) {
+            JsonArray one = each.getAsJsonArray();
+            String html = one.get(1).getAsString(), chrome = one.get(2).getAsString();
+            score.check("getter-tests", one.get(0).getAsString() + " " + quote(html), () -> {
+                show("<!DOCTYPE html><body>" + html);
+                document.selection().selectAll(document);
+                String here = document.selection().text();
+                document.selection().clear();
+                document.removeAll();
+                return chrome.equals(here) ? null : "copied " + quote(here) + " not " + quote(chrome);
+            });
+        }
+        score.hold();
+    }
+
     private static String quote(String text) {
         return '"' + text.replace("\n", "\\n").replace("\t", "\\t").replace(' ', '·') + '"';
     }

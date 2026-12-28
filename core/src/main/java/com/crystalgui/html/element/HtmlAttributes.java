@@ -33,6 +33,7 @@ public final class HtmlAttributes {
     public static final String NAMESPACE = "html";
 
     /** SVG's own tags. The ones HTML has too, such as {@code a}, are HTML's in a page's sheets. */
+    // Threads: immutable
     private static final Set<String> SVG_TAGS = new HashSet<>(Arrays.asList(("svg g defs symbol use switch path rect circle ellipse line polyline "
             + "polygon image text tspan textpath clippath mask marker pattern lineargradient radialgradient stop filter foreignobject").split(" ")));
 

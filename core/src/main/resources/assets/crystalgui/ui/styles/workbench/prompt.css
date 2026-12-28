@@ -129,3 +129,9 @@ dialog:state(placing) {
     color: var(--prompt-field-fg);
     font-size: var(--font-size-small);
 }
+
+/* A question's words can be copied */
+.prompt-caption,
+.prompt-detail {
+    user-select: text;
+}

@@ -21,10 +21,20 @@ public class VerticalTextTest {
         document.update(400, 300);
         // The first line of vertical-rl is at the right
         float x = text.box().width() - 13f, height = text.box().height();
-        assertEquals(0, text.caretAt(x, 1f));
-        assertEquals(2, text.caretAt(x, height / 2f));
-        assertEquals(4, text.caretAt(x, height - 1f));
+        assertEquals(0, caretAt(text, x, 1f));
+        assertEquals(2, caretAt(text, x, height / 2f));
+        assertEquals(4, caretAt(text, x, height - 1f));
         assertEquals(3, text.offsetAt(x, height - 4f));
+    }
+
+    /** The caret a selection puts at a point, from the text's nearest line. */
+    private static int caretAt(UIText text, float x, float y) {
+        var at = text.box().inLines(x, y);
+        TextHit[] nearest = {null};
+        TextLine.of(text.box(), hit -> {
+            if (nearest[0] == null || hit.distance(at.x, at.y) < nearest[0].distance(at.x, at.y)) nearest[0] = hit;
+        });
+        return nearest[0].placeAt(at.x, at.y).offset();
     }
 
     @Test

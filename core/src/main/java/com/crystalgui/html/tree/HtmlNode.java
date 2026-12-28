@@ -167,6 +167,7 @@ public final class HtmlNode {
         }
     }
 
+    // Threads: immutable
     private static final Set<String> VOID = new HashSet<>(Arrays.asList("area", "base", "br", "col", "embed", "hr", "img", "input",
             "link", "meta", "param", "source", "track", "wbr"));
 

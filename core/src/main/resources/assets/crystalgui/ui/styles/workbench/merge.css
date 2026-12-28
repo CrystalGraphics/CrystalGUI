@@ -76,3 +76,8 @@ mergeview {
     color: var(--fg-secondary);
     font-size: var(--font-size-body);
 }
+
+.conflict-message,
+.conflict-editor {
+    user-select: text;
+}

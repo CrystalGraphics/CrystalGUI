@@ -13,10 +13,8 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * {@code line-height}, {@code caret-width} and {@code selection-color} — three values that used to be
- * private constants in {@code TextField}, so no theme could touch the caret or the selection
- * highlight. The green {@code 0x803C8527} in particular was CrystalGUI's own accent leaking into
- * every theme that used a text field.
+ * {@code line-height} and {@code caret-width} — values that used to be
+ * private constants in {@code TextField}, so no theme could touch the caret.
  *
  * <p>This half covers what a <b>server</b> can do with them: read defaults, and serialize authored
  * values to a client. The CSS-facing half lives in {@code TextStylePropertiesCssTest} in the normal
@@ -35,14 +33,12 @@ public class TextStylePropertiesTest {
         // the property under test. The sentinel becomes pixels only in TextField.paintOverlay.
         assertTrue("line-height defaults to `normal`", Float.isNaN(style.lineHeight()));
         assertEquals("was CARET_WIDTH", 1f, style.caretWidth(), 0.0001f);
-        assertEquals("was SELECTION_ARGB", 0x803C8527, style.selectionColor());
     }
 
     @Test
-    public void allThreeAreMarkedInheritable() {
+    public void bothAreMarkedInheritable() {
         assertTrue(StylePropertyRegistry.LINE_HEIGHT.isInheritable());
         assertTrue(StylePropertyRegistry.CARET_WIDTH.isInheritable());
-        assertTrue(StylePropertyRegistry.SELECTION_COLOR.isInheritable());
     }
 
     /** Inheritance itself, without going near a stylesheet. */
@@ -52,12 +48,11 @@ public class TextStylePropertiesTest {
         TextField field = new TextField();
         root.append(field);
 
-        root.getStyle().getGeneralGroup().lineHeight(2f).caretWidth(3f).selectionColor(0xFF00FF00);
+        root.getStyle().getGeneralGroup().lineHeight(2f).caretWidth(3f);
 
         var child = field.getStyle().getGeneralGroup();
         assertEquals(2f, child.lineHeight(), 0.0001f);
         assertEquals(3f, child.caretWidth(), 0.0001f);
-        assertEquals(0xFF00FF00, child.selectionColor());
     }
 
     /** An element's own value wins over an inherited one. */
@@ -75,36 +70,28 @@ public class TextStylePropertiesTest {
 
     // ── Transitions come free from the property types ───────────────────────
 
-    /** {@code FloatProperty}/{@code ColorProperty} set an interpolator in their constructors, so
-     * {@code transition: selection-color 200ms} works with no extra wiring. */
+    /** {@code FloatProperty} sets an interpolator in their constructors, so
+     * {@code transition: line-height 200ms} works with no extra wiring. */
     @Test
-    public void allThreeCanAnimate() {
+    public void bothCanAnimate() {
         assertTrue(StylePropertyRegistry.LINE_HEIGHT.isAllowTransition());
         assertTrue(StylePropertyRegistry.CARET_WIDTH.isAllowTransition());
-        assertTrue("a colour that snapped instead of blending would be a mis-declared property — the "
-                        + "create(String, int) overload would have made this an IntProperty",
-                StylePropertyRegistry.SELECTION_COLOR.isAllowTransition());
-        assertEquals("and it must blend channel-wise, not numerically", 0xFF808080,
-                (int) StylePropertyRegistry.SELECTION_COLOR.getInterpolator()
-                        .interpolate(0xFF000000, 0xFFFFFFFF, 0.5f));
     }
 
     // ── Serialization ───────────────────────────────────────────────────────
 
     /** Float- and Integer-valued properties are already in StyleValueCodecs, so these travel free. */
     @Test
-    public void allThreeRoundTripToAClient() {
+    public void bothRoundTripToAClient() {
         UIElement element = new UIElement();
         element.getStyle().getGeneralGroup()
                 .lineHeight(1.75f)
-                .caretWidth(4f)
-                .selectionColor(0x40FF00FF);
+                .caretWidth(4f);
 
         for (CgDynamicOps<?> ops : new CgDynamicOps<?>[]{CgJsonOps.INSTANCE, CgPlainOps.INSTANCE}) {
             var style = roundTrip(element, ops).getStyle().getGeneralGroup();
             assertEquals(1.75f, style.lineHeight(), 0.0001f);
             assertEquals(4f, style.caretWidth(), 0.0001f);
-            assertEquals(0x40FF00FF, style.selectionColor());
         }
     }
 

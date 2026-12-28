@@ -562,6 +562,32 @@ slot.append(new UIText("label"));
 - Tag `text` · no shadow parts
 - Scenes: `cgui-text` (wrapping, font fallback, live binding), `cgui-gallery`
 
+### Selecting text across elements (`ui.service.TextSelection`)
+
+One selection per document, over any text `user-select` allows. The built-in CSS turns it off on the whole app
+(`:root { user-select: none; }`), so a view that is read says so; a page (`htmlview`) is `contain` already.
+
+```css
+.log-line { user-select: text; }
+.message  { user-select: contain; }   /* a drag that starts here stays here */
+```
+
+```java
+document.selection().selectAll(panel);
+String copied = document.selection().text();
+document.selection().onChanged.connect(this::showQuoteButton);
+page.events.getGroup(CopyEvent.class).connect(event -> event.setText(event.text() + "\n\nFrom the wiki"));
+```
+
+- `::selection` colours it: `background-color`, `color`, `text-shadow`, `text-decoration`.
+- Drag, double and triple click, Shift+click, the arrow keys, Ctrl+A, Ctrl+C and the right-click menu come with it.
+- A widget that draws its own text takes part by implementing `SelectableText`.
+- A listener on the document sees a shadow host, not the element inside it: hit-test the pointer for the real one.
+
+The highlight is the theme's `--text-selection-bg` behind the text's own colour. An HTML page with no `::selection`
+rule of its own is highlighted as a browser does it, blue behind white letters: `--page-selection: on`, set by
+`html/html.css` and off again for a Markdown preview.
+
 ## 6b. `EmptyState` — what a vacant panel says (`widget.display`)
 
 A heading and short lines over the middle of a panel (IntelliJ's `StatusText`). It never wraps: a narrow panel clips

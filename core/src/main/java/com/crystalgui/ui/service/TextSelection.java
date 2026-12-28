@@ -5,11 +5,15 @@ import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.PageLink;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.core.signal.Signal;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.UserSelect;
@@ -21,6 +25,7 @@ import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.overlay.ContextMenu;
@@ -32,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 /**
  * The one text selection of a document, as a browser has it: from one {@link TextPlace} to another. A press puts a
@@ -44,6 +50,9 @@ import java.util.HashSet;
  * document.selection().selectAll(panel);     // an element and what it holds
  * document.selection().set(from, to);
  * document.selection().clear();
+ * document.selection().onChanged.connect(this::showQuoteButton);
+ * // What is copied can be changed, or refused, by a listener on the page
+ * page.events.getGroup(CopyEvent.class).connect(event -> event.setText(event.text() + "\n\nFrom the wiki"));
  * }</pre>
  *
  * <ul>
@@ -53,6 +62,9 @@ import java.util.HashSet;
  * </ul>
  */
 public final class TextSelection {
+
+    /** Either end moved, or there is no selection any more. */
+    public final Signal.Action onChanged = new Signal.Action();
 
     private static final ContextMenu MENU = ContextMenu.builder()
             .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
@@ -78,36 +90,53 @@ public final class TextSelection {
     /** What the press that began it took, which a drag never gives back: a word without its spaces. */
     private TextPlace[] pressed;
     private Unit unit = Unit.CHARACTER;
+    /** How each end stood when it was set, to follow it through a change of the page. */
+    private End anchorWas, focusWas;
+    private boolean changing;
     /** What currently draws a part of it. */
-    private final List<SelectableText> shown = new ArrayList<>();
+    private final Set<SelectableText> shown = new LinkedHashSet<>();
     private Set<UIElement> pictures = new HashSet<>();
+    /** The ends of what {@link #shown} draws, in order, or null where all of it must be marked again. */
+    private TextPlace drawnStart, drawnEnd;
 
     public TextSelection(UIDocument document) {
         this.document = document;
         ClipboardCommands.register();
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
         document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && anchor != null ? clipboard : null);
+        document.addDataProvider(key -> key == UiDataKeys.LINK ? menuLink : null);
         ContextMenu.attach(document, Commands.process(), this::menuFor);
+        document.addStructureListener(where -> pageChanged());
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
         }, false, true);
     }
 
+    /** The link the open menu is about. */
+    @Nullable
+    private PageLink menuLink;
+
     /** The menu of a right press over selectable text, or a page; null elsewhere, and on a field, which has its own. */
     @Nullable
     private ContextMenu menuFor(UIElement target) {
-        if (UserSelect.used(target) == UserSelect.NONE || target.consumesTextInput()) return null;
-        UIElement page = scopeOf(target);
-        if (!(target instanceof TextPlace.Text) && page == document) return null;
+        // A listener on the document is told the shadow host, and the menu is about what is under the pointer
+        ReadOnlyVec2f pointer = document.input().pointer();
+        Box hit = pointer == null || document.box() == null ? null : document.box().hitTest(pointer.x(), pointer.y());
+        UIElement under = hit == null ? target : hit.node();
+        if (UserSelects.used(under) == UserSelect.NONE) return null;
+        menuLink = null;
+        for (UIElement at = under; at != null; at = at.composedParent()) {
+            if (at.consumesTextInput()) return null;
+            if (menuLink == null && at instanceof DataProvider data) menuLink = (PageLink) data.getData(UiDataKeys.LINK);
+        }
+        UIElement page = scopeOf(under);
+        if (!(under instanceof TextPlace.Text) && page == document) return null;
         // So Select All means the page under the pointer
         if (anchor == null || !anchor.node().isConnected() || scopeOf(anchor.node()) != page) {
-            TextPlace here = TextPlace.of(target, 0);
+            TextPlace here = TextPlace.of(under, 0);
             set(here, here);
         }
-        for (UIElement at = target; at != null; at = at.composedParent()) {
-            if (link(at) != null) return LINK_MENU;
-        }
-        return MENU;
+        return menuLink != null ? LINK_MENU : MENU;
     }
 
     /** Shift with the arrows, Home and End, and Ctrl+A, once nothing under the focus has taken them. */
@@ -188,9 +217,9 @@ public final class TextSelection {
         float x = event.getPosition().x(), y = event.getPosition().y();
         Box hit = document.box() == null ? null : document.box().hitTest(x, y);
         if (hit == null || control(hit.node())) return;
-        if (UserSelect.used(hit.node()) == UserSelect.NONE) {
+        if (UserSelects.used(hit.node()) == UserSelect.NONE) {
             // An app's empty space drops the selection. A `none` of an element's own keeps it, and so does a menu
-            if (UserSelect.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
+            if (UserSelects.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
             return;
         }
         UIElement within = scopeOf(hit.node());
@@ -243,7 +272,7 @@ public final class TextSelection {
      * where a browser starts nothing there, and a drag from it selects nothing.
      */
     public boolean begin(TextPlace at, int clicks, boolean shift, boolean alt) {
-        UserSelect used = UserSelect.used(at.node());
+        UserSelect used = UserSelects.used(at.node());
         // A press on a link is the link's, to follow or to drag; Alt selects its words
         if (used == UserSelect.NONE || !alt && link(at.node()) != null) return false;
         if (shift && anchor != null) {
@@ -284,10 +313,71 @@ public final class TextSelection {
 
     /** Selects from {@code from}, where it began, to {@code to}, either before the other. */
     public void set(TextPlace from, TextPlace to) {
+        boolean moved = !from.equals(anchor) || !to.equals(focus);
         anchor = from;
         focus = to;
+        anchorWas = End.of(from);
+        focusWas = End.of(to);
         column = Float.NaN;
         show();
+        if (moved) onChanged.emit();
+    }
+
+    /**
+     * The page was edited under it: once the edit is over, its ends move as a DOM range's do. Told by the document;
+     * nothing else needs to call it.
+     */
+    public void pageChanged() {
+        if (anchor == null || changing) return;
+        changing = true;
+        document.scheduler().nextFrame(document, () -> {
+            changing = false;
+            if (anchor == null) return;
+            TextPlace from = anchorWas.now(anchor), to = focusWas.now(focus);
+            // A drag in progress goes on from where the press now is
+            if (pressed != null && !(from.equals(anchor) && to.equals(focus))) pressed = new TextPlace[] {from, from};
+            drawnStart = null;
+            set(from, to);
+        });
+    }
+
+    /** An end's text and its ancestors, each with its index in the one above. */
+    private record End(String text, List<UIElement> path, List<Integer> indices) {
+
+        static End of(TextPlace at) {
+            List<UIElement> path = new ArrayList<>();
+            List<Integer> indices = new ArrayList<>();
+            for (UIElement node = at.node(); node != null; node = node.composedParent()) {
+                UIElement above = node.composedParent();
+                path.add(node);
+                indices.add(above == null ? 0 : above.composedChildren().indexOf(node));
+            }
+            return new End(at.node() instanceof TextPlace.Text words ? words.readText() : null, path, indices);
+        }
+
+        TextPlace now(TextPlace at) {
+            // Taken out: it moves to where what was taken stood, in the first ancestor still here
+            for (int i = 0; i < path.size(); i++) {
+                if (!path.get(i).isConnected()) continue;
+                if (i == 0) break;
+                UIElement still = path.get(i);
+                return TextPlace.of(still, Math.min(indices.get(i - 1), still.composedChildren().size()));
+            }
+            if (!(at.node() instanceof TextPlace.Text words)) {
+                return TextPlace.of(at.node(), Math.min(at.offset(), at.node().composedChildren().size()));
+            }
+            return TextPlace.of(at.node(), moved(at.offset(), text, words.readText()));
+        }
+
+        /** Where an offset into {@code was} is in {@code now}, taking what changed to be one stretch of it. */
+        private static int moved(int offset, String was, String now) {
+            if (was == null || was.equals(now)) return Math.min(offset, now.length());
+            int most = Math.min(was.length(), now.length()), head = 0, tail = 0;
+            while (head < most && was.charAt(head) == now.charAt(head)) head++;
+            while (tail < most - head && was.charAt(was.length() - 1 - tail) == now.charAt(now.length() - 1 - tail)) tail++;
+            if (offset <= head) return offset;
+            return offset >= was.length() - tail ? offset + now.length() - was.length() : head;
+        }
     }
 
     /** Selects all {@code element} holds. */
@@ -296,9 +386,11 @@ public final class TextSelection {
     }
 
     public void clear() {
+        boolean had = anchor != null;
         anchor = focus = null;
         pressed = null;
         show();
+        if (had) onChanged.emit();
     }
 
     public boolean isEmpty() {
@@ -350,7 +442,81 @@ public final class TextSelection {
         });
     }
 
+    /**
+     * Has each text draw what is selected of it. A drag moves one end, so only what is between where that end was and
+     * where it is now is marked again; anything else marks it all.
+     */
     private void show() {
+        if (!isEmpty()) {
+            boolean forward = anchor.compareTo(focus) <= 0;
+            TextPlace start = forward ? anchor : focus, end = forward ? focus : anchor;
+            TextPlace wasStart = drawnStart, wasEnd = drawnEnd;
+            drawnStart = start;
+            drawnEnd = end;
+            if (start.equals(wasStart) && inText(wasEnd) && inText(end)) {
+                if (!end.equals(wasEnd)) moveEnd(start, wasEnd, end);
+                return;
+            }
+            if (end.equals(wasEnd) && inText(wasStart) && inText(start)) {
+                moveStart(wasStart, start, end);
+                return;
+            }
+        } else {
+            drawnStart = drawnEnd = null;
+        }
+        showAll();
+    }
+
+    private static boolean inText(@Nullable TextPlace place) {
+        return place != null && place.node() instanceof SelectableText;
+    }
+
+    private void moveEnd(TextPlace start, TextPlace was, TextPlace now) {
+        boolean shrinking = now.compareTo(was) < 0;
+        mark(TextPlace.of((shrinking ? now : was).node(), 0), shrinking ? was : now, (node, to) ->
+                shrinking && node != now.node() ? null
+                        // Shrinking, the walk runs on to where the end was
+                        : new int[] {node == start.node() ? start.offset() : 0, node == now.node() ? now.offset() : to}, shrinking);
+    }
+
+    private void moveStart(TextPlace was, TextPlace now, TextPlace end) {
+        boolean shrinking = now.compareTo(was) > 0;
+        TextPlace first = shrinking ? was : now, last = shrinking ? now : was;
+        mark(TextPlace.of(first.node(), 0), TextPlace.of(last.node(), Integer.MAX_VALUE), (node, to) ->
+                shrinking && node != now.node() ? null
+                        : new int[] {node == now.node() ? now.offset() : 0, node == end.node() ? end.offset() : to}, shrinking);
+    }
+
+    /** What a text of a moved stretch now shows, or null for none of it; {@code to} is where the walk ends in it. */
+    private interface Range {
+        @Nullable
+        int[] of(UIElement node, int to);
+    }
+
+    private void mark(TextPlace from, TextPlace to, Range range, boolean shrinking) {
+        TextReader.texts(from, to, new TextReader.Part() {
+            @Override
+            public void take(UIElement node, int ignored, int end) {
+                if (!(node instanceof SelectableText text) || UserSelects.used(node) == UserSelect.NONE) return;
+                int[] now = range.of(node, end);
+                if (now == null) {
+                    text.showSelection(0, 0);
+                    shown.remove(text);
+                } else {
+                    text.showSelection(now[0], now[1]);
+                    shown.add(text);
+                }
+            }
+
+            @Override
+            public void picture(UIElement node) {
+                if (UserSelects.used(node) == UserSelect.NONE) return;
+                if (shrinking ? pictures.remove(node) : pictures.add(node)) node.repaint();
+            }
+        });
+    }
+
+    private void showAll() {
         List<SelectableText> before = new ArrayList<>(shown);
         shown.clear();
         Set<UIElement> tinted = new HashSet<>();
@@ -359,7 +525,7 @@ public final class TextSelection {
             TextReader.texts(forward ? anchor : focus, forward ? focus : anchor, new TextReader.Part() {
                 @Override
                 public void take(UIElement node, int from, int to) {
-                    if (node instanceof SelectableText text && UserSelect.used(node) != UserSelect.NONE) {
+                    if (node instanceof SelectableText text && UserSelects.used(node) != UserSelect.NONE) {
                         text.showSelection(from, to);
                         shown.add(text);
                     }
@@ -367,7 +533,7 @@ public final class TextSelection {
 
                 @Override
                 public void picture(UIElement node) {
-                    if (UserSelect.used(node) != UserSelect.NONE) tinted.add(node);
+                    if (UserSelects.used(node) != UserSelect.NONE) tinted.add(node);
                 }
             });
         }
@@ -408,10 +574,11 @@ public final class TextSelection {
 
         void search(Box box) {
             UIElement node = box.node();
-            if (node.generatedFor() == null && distance(box) < best && UserSelect.used(node) != UserSelect.NONE) {
+            // What is inside first, which then wins a tie with the line around it
+            for (Box child : box.children()) search(child);
+            if (node.generatedFor() == null && distance(box) < best && UserSelects.used(node) != UserSelect.NONE) {
                 lines(box);
             }
-            for (Box child : box.children()) search(child);
         }
 
         private void lines(Box box) {
@@ -419,10 +586,14 @@ public final class TextSelection {
             if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
             Vector2f in = box.inLines(at.x(), at.y());
             TextLine.of(box, line -> {
-                float away = line.distance(in.x(), in.y());
+                // An inline box, such as a button, is as wide in the line round it as its border box, and so are its own
+                float away = box.isInline() && line instanceof TextLine text
+                        ? Math.max(0f, Math.max(text.y() - in.y(), in.y() - (text.y() + text.height()))) * 10000f
+                        + Math.max(0f, Math.max(-at.x(), at.x() - box.width()))
+                        : line.distance(in.x(), in.y());
                 if (away >= best) return;
                 TextPlace found = line.placeAt(in.x(), in.y());
-                if (found == null || UserSelect.used(found.node()) == UserSelect.NONE) return;
+                if (found == null || UserSelects.used(found.node()) == UserSelect.NONE) return;
                 best = away;
                 place = found;
             });
@@ -456,7 +627,7 @@ public final class TextSelection {
     @Nullable
     private static UIElement all(UIElement node) {
         UIElement found = null;
-        for (UIElement at = node; at != null && UserSelect.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
+        for (UIElement at = node; at != null && UserSelects.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
         return found;
     }
 
@@ -501,8 +672,12 @@ public final class TextSelection {
 
         @Override
         public void copy() {
-            String copied = text();
-            if (!copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            if (isEmpty()) return;
+            UIElement first = (anchor.compareTo(focus) <= 0 ? anchor : focus).node();
+            CopyEvent event = new CopyEvent(first, text());
+            document.input().send(first, event);
+            String copied = event.text();
+            if (!event.isDefaultPrevented() && !copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
         }
 
         @Override

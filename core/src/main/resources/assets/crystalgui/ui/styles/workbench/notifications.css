@@ -303,3 +303,16 @@ notificationsview {
     color: var(--notifications-empty-fg);
     font-size: var(--font-size-caption);
 }
+
+/* A card's message can be selected and copied, and a drag stays in the card; the rest of it is chrome */
+notificationcard {
+    user-select: contain;
+}
+
+.notification-icon,
+.notification-time,
+.notification-close,
+.notification-source,
+.notification-actions {
+    user-select: none;
+}
