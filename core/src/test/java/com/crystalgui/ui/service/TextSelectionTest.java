@@ -28,6 +28,8 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.desktop.notification.NotificationCard;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.html.element.HtmlHost;
 import java.util.List;
@@ -93,6 +95,16 @@ public class TextSelectionTest {
         frame();
         assertEquals(0, SelectionPaint.background(first));
         assertEquals(0xFFFF0000, SelectionPaint.color(first));
+    }
+
+    @Test
+    public void aDragOverANotificationCardTakesItsWords() {
+        document.removeAll();
+        NotificationCard card = new NotificationCard(Notification.warning("Could not reload orrery.css"));
+        document.append(card);
+        frame();
+        drag(at(card, 39, 14), at(card, card.box().width() - 6, card.box().height() - 6));
+        assertEquals("Could not reload orrery.css", document.selection().text());
     }
 
     private HtmlView page(String html) {
