@@ -5,8 +5,10 @@ import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 
 /** {@code position: fixed}: against the screen, whatever scrolls or clips around it. */
@@ -63,6 +65,23 @@ public class FixedPositionTest extends UiDocumentTestBase {
         build(".panel { transform: translate(0px, 0px); }");
         assertAt(350f, 50f);
         assertEquals(100f, toast.box().width(), 0.5f);                          // half the panel
+    }
+
+    @Test
+    public void itsStaticPlaceInsideAHeldAbsoluteBoxIsCountedOnce() {
+        document.styles().addStylesheet(StyleSheet.parse(".rel { position: relative; margin-left: 50px; }"
+                + " .mid { margin-left: 20px; } .abs { position: absolute; width: 100px; height: 50px; padding-left: 5px; }"
+                + " .fix { position: fixed; width: 10px; height: 10px; }"));
+        UIElement rel = new UIElement().addClass("rel"), mid = new UIElement().addClass("mid");
+        UIElement abs = new UIElement().addClass("abs");
+        toast = new UIElement().addClass("fix");
+        abs.append(toast);
+        mid.append(abs);
+        rel.append(mid);
+        rel.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.append(rel);
+        frame();
+        assertAt(75f, 0f);
     }
 
     @Test
