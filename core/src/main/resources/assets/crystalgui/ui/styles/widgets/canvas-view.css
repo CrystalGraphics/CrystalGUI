@@ -8,3 +8,16 @@ canvasview:state(panning),
 graphview:state(panning) {
     cursor: grabbing;
 }
+
+canvasview {
+    position-scheme: none;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+
+    .canvas-content {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+}

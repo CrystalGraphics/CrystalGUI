@@ -51,6 +51,65 @@ button::part(dropdown-gutter) {
     top: 0;
     width: 100%;
     height: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     overlay: icon("crystalgui:actions/dropdown-corner");
     overlay-size: contain;
+}
+
+button {
+    position-scheme: none;
+    box-sizing: border-box;
+    display: flex;
+
+    &::part(line) { flex-shrink: 0; }
+
+    &::part(indicator) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(pre-icon) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(label) {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(post-icon) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(underlay) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(button-content) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
 }

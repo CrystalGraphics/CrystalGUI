@@ -15,11 +15,14 @@ emptystate {
     right: 0;
     top: 0;
     bottom: 0;
+    display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
 
     &::part(lines) {
+        flex-shrink: 0;
+        display: flex;
         flex-direction: column;
         align-items: center;
         gap: 6px;
@@ -33,12 +36,17 @@ emptystate {
     }
 
     &::part(line) {
+        flex-shrink: 0;
+        display: flex;
         flex-direction: row;
         align-items: baseline;
         gap: 10px;
     }
 
     &::part(chord) {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--empty-state-chord-fg);
         font-size: var(--font-size-label);
         white-space: pre;
@@ -50,6 +58,18 @@ emptystate {
 
     &:state(start-aligned)::part(heading) {
         align-self: center;
+    }
+
+    &::part(heading) {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(line-label) {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
     }
 }
 

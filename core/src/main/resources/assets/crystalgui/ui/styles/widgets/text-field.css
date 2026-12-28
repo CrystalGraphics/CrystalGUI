@@ -9,6 +9,9 @@
 
 textfield {
     height: 32px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     padding: 6px;
     border-radius: var(--radius-control);

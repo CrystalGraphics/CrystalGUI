@@ -42,9 +42,13 @@ inspector {
     width: 100%;
     height: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 configuratorpanel {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     padding-top: var(--config-padding-y);
     padding-bottom: var(--config-padding-y);
@@ -55,10 +59,19 @@ configuratorpanel {
     &:state(gutter) {
         padding-right: 0;
     }
+
+    &::part(corner) { display: flex; }
+
+    &::part(h-scroller) { display: flex; }
 }
 
 .config-separator {
+    position: relative;
     height: 2px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     margin-top: 6px;
     margin-bottom: 6px;
     background-color: var(--status-bar-sep);
@@ -77,7 +90,9 @@ configurator {
     /* flex-basis and not width: a width would let the name be squeezed smaller than its text */
     > .config-label {
         min-width: auto;
+        min-height: 0;
         flex: 0 1 var(--config-label-width);
+        box-sizing: border-box;
         padding-left: var(--config-padding-x);
         padding-right: var(--config-label-gutter);
         color: var(--config-label-fg);
@@ -86,6 +101,8 @@ configurator {
 
     > .config-value {
         width: 0;
+        flex-shrink: 0;
+        display: flex;
         flex-direction: row;
         flex-grow: 1;
         align-items: center;
@@ -111,6 +128,7 @@ configurator {
 /* ── Settings in a toolbar ───────────────────────────────────────────── */
 
 .config-toolbar {
+    display: flex;
     flex-direction: row;
     align-items: center;
 }
@@ -165,10 +183,14 @@ configurator:state(compact) {
 /* ── Groups ──────────────────────────────────────────────────────────── */
 
 configuratorgroup {
+    display: flex;
     flex-direction: column;
 
     > .config-group-header {
         min-height: var(--config-row-height);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: var(--config-gap);
@@ -199,6 +221,8 @@ configuratorgroup {
     }
 
     > .config-group-content {
+        flex-shrink: 0;
+        display: flex;
         flex-direction: column;
 
         > configurator > .config-label,
@@ -216,6 +240,10 @@ configuratorgroup {
             display: none;
         }
     }
+
+    .config-group-arrow { flex-shrink: 0; }
+
+    .config-group-title { flex-shrink: 0; }
 }
 
 :state(gutter) configuratorgroup > .config-group-header {
@@ -304,6 +332,10 @@ textcontrol:state(suggests) {
         right: 16px;
         width: 16px;
         height: 100%;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         overlay: shape("chevron-down");
         overlay-size: contain;
         cursor: pointer;
@@ -338,6 +370,8 @@ vectorcontrol {
 
     .vector-cell {
         width: 0;
+        flex-shrink: 0;
+        display: flex;
         flex-direction: row;
         flex-grow: 1;
         align-items: center;
@@ -361,6 +395,8 @@ matrixcontrol {
     gap: 2px;
 
     .matrix-row {
+        flex-shrink: 0;
+        display: flex;
         flex-direction: row;
         gap: 2px;
     }
@@ -368,6 +404,9 @@ matrixcontrol {
     .matrix-cell {
         width: 0;
         flex-grow: 1;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
     }
 }
 
@@ -445,13 +484,22 @@ anchorcontrol {
     gap: 2px;
 
     > .anchor-line {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         gap: 2px;
     }
 
     .anchor-cell {
+        position: relative;
         width: 8px;
         height: 8px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         background-color: var(--border-strong);
         cursor: pointer;
 
@@ -465,8 +513,12 @@ anchorcontrol {
 
 colorcontrol {
     .color-swatch {
+        position: relative;
         width: 100%;
         height: var(--config-control-height);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: column;
         outline: var(--border-width) solid var(--config-swatch-border);
         outline-offset: 0;
@@ -478,23 +530,30 @@ colorcontrol {
         width: 100%;
         height: 0;
         flex-grow: 1;
+        flex-shrink: 0;
     }
 
     /* How see-through the colour is: ColorControl sets the width of what fills it */
     .alpha-bar {
         width: 100%;
         height: 6px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         background: var(--config-alpha-bg);
     }
 
     .alpha-fill {
         height: 6px;
+        flex-shrink: 0;
         background: var(--config-alpha-fill);
     }
 
     /* Only the UI Builder shows it */
     .color-hex {
+        flex-shrink: 0;
         display: none;
+        flex-direction: column;
     }
 }
 
@@ -505,6 +564,8 @@ assetcontrol {
     .asset-field {
         width: 0;
         flex-grow: 1;
+        flex-shrink: 0;
+        box-sizing: border-box;
     }
 
     .asset-browse {
@@ -520,6 +581,9 @@ arraycontrol {
 
     > .array-header {
         min-height: var(--config-row-height);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         padding-left: var(--config-padding-x);
@@ -537,6 +601,8 @@ arraycontrol {
     }
 
     > .array-body {
+        flex-shrink: 0;
+        display: flex;
         flex-direction: column;
         padding-top: 2px;
         padding-bottom: 2px;
@@ -545,6 +611,9 @@ arraycontrol {
 
     .array-entry {
         min-height: var(--config-row-height);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         padding-left: var(--config-padding-x);
@@ -557,12 +626,20 @@ arraycontrol {
     }
 
     .array-empty {
+        position: relative;
         min-height: var(--config-row-height);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         padding-left: var(--config-padding-x);
     }
 
     > .array-footer {
         min-height: 28px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         justify-content: flex-end;
         align-self: flex-end;
@@ -631,6 +708,9 @@ classchips {
         position: relative;
         width: 100%;
         min-height: var(--config-control-height);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
@@ -645,6 +725,9 @@ classchips {
 
     .chip {
         height: 28px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: 4px;
@@ -661,13 +744,22 @@ classchips {
     }
 
     .chip-label {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         color: var(--fg);
     }
 
     .chip-remove {
+        position: relative;
         width: 24px;
         height: 24px;
         flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         padding: 4px;
         border-radius: var(--radius-control);
         overlay: icon("crystalgui:actions/close");
@@ -684,11 +776,16 @@ classchips {
 
     /* The text box after the last chip */
     .chip-prompt {
+        position: relative;
         width: 0;
         height: 28px;
         min-width: 80px;
         min-height: 28px;
         flex-grow: 1;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         border-width: 0;
         background: transparent;
     }
@@ -697,6 +794,10 @@ classchips {
         position: absolute;
         left: 12px;
         top: 6px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         color: var(--fg-hint);
     }
 }
@@ -704,6 +805,7 @@ classchips {
 /* What a chip prompt or a textcontrol suggests */
 .chip-suggestions {
     min-width: 240px;
+    flex-shrink: 0;
     padding: 4px;
 
     scrollerview {
@@ -774,7 +876,20 @@ infocontrol .info-value {
 }
 
 notecontrol .note-text {
+    position: relative;
     width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     color: var(--config-label-fg);
     white-space: pre-wrap;
+}
+
+:where(:state(config-control)) {
+    position: relative;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
 }

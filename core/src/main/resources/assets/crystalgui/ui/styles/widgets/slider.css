@@ -11,6 +11,8 @@
 slider {
     width: 300px;
     height: 40px;
+    box-sizing: border-box;
+    display: flex;
     align-items: center;
     padding: 0 10px;
     border-radius: var(--radius-control);
@@ -22,18 +24,27 @@ slider {
     }
 
     &::part(fill) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
         background: var(--slider-fill);
     }
 
     &::part(spacer) {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
         background: var(--slider-track);
     }
 
     &::part(thumb) {
+        position: relative;
         /* Over the track after it, which is drawn later */
         z-index: 1;
         width: 20px;
         height: 20px;
+        flex-shrink: 0;
+        box-sizing: border-box;
         /* Half its width each side, so its middle is on the value */
         margin: 0 -10px;
         border: 4px solid var(--slider-thumb-ring);

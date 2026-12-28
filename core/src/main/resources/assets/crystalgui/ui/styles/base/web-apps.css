@@ -72,7 +72,6 @@ viewcontainer .problems-tab > text,
 :is(window, clientroot) .cue-status,
 :is(window, clientroot) :is(.in-window, .in-screen, .in-hud),
 :is(window, clientroot) .inventory-panel,
-.navigator-dialogs,
 :is(window, clientroot) .screen-example > text,
 window > resizer,
 windowswitcher .window-thumbnail,
@@ -144,9 +143,6 @@ viewcontainer .problems-tab,
 :is(window, clientroot) .cue-chips,
 :is(window, clientroot) .cue-columns,
 :is(window, clientroot) .cue-selector,
-.navigator-pages,
-.navigator-view,
-:is(window, clientroot) .navigator-pages > frameprofiler,
 windowswitcher .window-switcher-panel {
     display: flex;
     box-sizing: border-box;
@@ -237,7 +233,6 @@ gallery .gallery-summary,
 problemspanel .problems-body,
 statusbarview .status-bar-left,
 statusbarview .status-bar-right,
-vfxlab .config-toolbar,
 vfxlab .lab-head,
 vfxlab .lab-status,
 viewcontainer .panel-header-actions,
@@ -295,8 +290,7 @@ statusbarview .status-bar-right > progressstatusitem {
 }
 
 desktop window,
-dockarea dockgroup,
-:is(window, clientroot) .navigator-pages > gallery {
+dockarea dockgroup {
     display: flex;
     box-sizing: border-box;
     flex-shrink: 0;
@@ -347,7 +341,6 @@ channelscontrol .mask-row,
 comparetab > tableview,
 counterstab > scrollerview,
 dockgroup .tab-rail,
-dockgroup > emptystate,
 dockgroup > tabview,
 frameprofiler .tab-rail,
 frameprofiler .tab-rail > tab,
@@ -453,7 +446,6 @@ problemspanel .find-bar-mode,
 problemspanel .find-bar-next,
 problemspanel .find-bar-previous,
 problemspanel .problems-view-options,
-problemspanel .search-option,
 vfxlab slidercontrol > slider,
 viewcontainer .panel-header-actions > button,
 viewcontainer .panel-header-hide,
@@ -617,11 +609,6 @@ window numbercontrol > textfield {
     min-width: 0;
 }
 
-configuratorpanel::part(corner),
-configuratorpanel::part(h-scroller) {
-    display: flex;
-}
-
 navigatorview selectcontrol > dropdown,
 window .color-channel > slider,
 window .color-channel > textfield,
@@ -639,7 +626,6 @@ navigatorview .find-bar-close,
 navigatorview .find-bar-mode,
 navigatorview .find-bar-next,
 navigatorview .find-bar-previous,
-navigatorview .search-option,
 window slidercontrol > slider {
     min-width: 0;
 }
@@ -672,8 +658,7 @@ projectfiletree .find-bar-input {
 projectfiletree .find-bar-close,
 projectfiletree .find-bar-mode,
 projectfiletree .find-bar-next,
-projectfiletree .find-bar-previous,
-projectfiletree .search-option {
+projectfiletree .find-bar-previous {
     min-width: 0;
 }
 
@@ -701,10 +686,6 @@ resizehandles .resize-badge > text,
 resizehandles .resize-handle,
 shadergrapheditor .shader-content,
 shadergrapheditor nodecreationmenu > resizer,
-splitview .editor-line-number > text,
-splitview .inspection-number,
-splitview .markdown-preview > htmlview,
-splitview .syntax-text,
 viewcontainer .suggestion-rows {
     box-sizing: border-box;
     display: flex;
@@ -721,22 +702,11 @@ problemspanel .filetype-shadergraph,
 problemspanel .problem-count,
 problemspanel .problem-icon,
 problemspanel .problem-line,
-splitview .inspection-icon,
-splitview .inspection-ok,
 statusbarview .severity-error,
 statusbarview .status-bar-separator {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    min-width: 0;
-}
-
-splitview .inspection,
-splitview .inspection-count {
-    box-sizing: border-box;
-    display: flex;
-    flex-shrink: 0;
     min-height: 0;
     min-width: 0;
 }
@@ -792,9 +762,6 @@ dockgroup .decoration-error,
 dockgroup .tab-rail > tab,
 shadergrapheditor .canvas-content > nodewirelayer,
 shadergrapheditor .shader-graph,
-splitview .file-preview-text,
-splitview .html-preview,
-splitview .markdown-preview,
 textedit > textfield,
 viewcontainer .inspector-scroll,
 viewcontainer .inspector-scroll > configuratorgroup,
@@ -804,8 +771,7 @@ viewcontainer .tab-rail > tab {
     min-width: 0;
 }
 
-mainpreview > menu,
-viewcontainer .chip-suggestions {
+mainpreview > menu {
     flex-shrink: 0;
     min-height: 0;
 }
@@ -815,8 +781,6 @@ buildertoolbar .boolean-toggle,
 buildertoolbar .builder-preview,
 buildertoolbar > configurator,
 mainpreview menu > menuitem,
-splitview .inspection-next,
-splitview .inspection-previous,
 viewcontainer .config-group-content > configurator,
 viewcontainer .inspector-scroll > configurator,
 viewcontainer selectcontrol > dropdown,
@@ -837,10 +801,6 @@ shadergrapheditor .shader-graph > nodecreationmenu {
 
 projectfiletree .project-tree-editor {
     min-height: 0;
-}
-
-viewcontainer .suggestion-scroller {
-    min-width: 0;
 }
 
 /* Java places these absolutely: they fill their surface, as on today's values */
@@ -985,8 +945,7 @@ hierarchypanel .hierarchy-rename {
 hierarchypanel .find-bar-close,
 hierarchypanel .find-bar-mode,
 hierarchypanel .find-bar-next,
-hierarchypanel .find-bar-previous,
-hierarchypanel .search-option {
+hierarchypanel .find-bar-previous {
     min-width: 0;
 }
 

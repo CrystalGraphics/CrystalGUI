@@ -10,6 +10,7 @@
 
 /* A list with too little room beside its box scrolls, instead of running past it */
 .suggestion-scroller {
+    min-width: 0;
     min-height: 0;
     flex-shrink: 1;
 }

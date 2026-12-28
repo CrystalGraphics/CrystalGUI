@@ -9,9 +9,13 @@
  */
 
 framestats {
+    position-scheme: none;
     top: 4px;
     right: 160px;
     max-width: 600px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 8px 12px;
     border-radius: var(--radius-small);
     background-color: var(--frame-stats-bg);
@@ -24,6 +28,11 @@ framestats {
     }
 
     .frame-stats-row {
+        position: relative;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         font-size: var(--font-size-caption);
     }
 

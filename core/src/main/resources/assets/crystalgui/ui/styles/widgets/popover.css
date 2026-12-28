@@ -35,3 +35,14 @@ dropdown::part(menu):open {
     opacity: 1;
     transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
 }
+
+popover {
+    box-sizing: border-box;
+    display: flex;
+    &::part(popover-content) {
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+}

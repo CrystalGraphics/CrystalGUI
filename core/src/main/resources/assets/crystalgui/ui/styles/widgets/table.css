@@ -9,6 +9,8 @@
  */
 
 tableview {
+    display: flex;
+    flex-direction: column;
     .table-header,
     .table-header-cell,
     .list-row {
@@ -17,11 +19,17 @@ tableview {
     }
 
     .table-divider {
+        position-scheme: none;
         width: 6px;
         cursor: ew-resize;
     }
 
     .table-cell {
+        flex-shrink: 0;
         overflow: hidden;
     }
+
+    .table-header-cell { flex-shrink: 0; display: flex; }
+
+    .table-header { position-scheme: none; display: flex; }
 }

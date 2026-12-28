@@ -10,12 +10,14 @@ progressbar {
     width: 240px;
     height: 8px;
     flex-shrink: 0;
+    display: flex;
     border-radius: var(--radius-small);
     background-color: var(--progress-track-bg);
     overflow: hidden;
 
     &::part(fill) {
         height: 100%;
+        flex-shrink: 0;
         border-radius: var(--radius-small);
         background-color: var(--progress-fill-bg);
     }
