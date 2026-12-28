@@ -22,6 +22,9 @@ scroller::part(error-stripe) {
 }
 
 texteditor {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     /* SquigglesPart measures its height to place it */
     .editor-squiggle {
         z-index: -1;

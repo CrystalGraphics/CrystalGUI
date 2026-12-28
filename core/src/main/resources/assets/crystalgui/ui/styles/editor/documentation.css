@@ -21,6 +21,9 @@
 
 documentationpopup {
     z-index: 910;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     /* As wide as there is to read, up to this; a long line of code takes it on to max-width */
     --doc-prose-width: 700px;
 
@@ -61,6 +64,8 @@ documentationpopup {
 
     /* Its margins take back the box's padding, so it reaches the edges */
     .documentation-problem {
+        box-sizing: border-box;
+        display: flex;
         flex-direction: column;
         gap: 0;
         margin: -18px -18px 0;
@@ -83,6 +88,8 @@ documentationpopup {
     .documentation-problem-message {
         max-width: 600px;
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         margin-bottom: -6px;
         color: var(--editor-fg);
         font-size: var(--font-size-small);
@@ -90,6 +97,8 @@ documentationpopup {
     }
 
     .documentation-problem-actions {
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: 12px;
@@ -100,6 +109,8 @@ documentationpopup {
 
     .documentation-problem-action {
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--link);
         font-size: var(--font-size-small);
         cursor: pointer;
@@ -111,6 +122,8 @@ documentationpopup {
 
     .documentation-problem-shortcut {
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--editor-line-number);
         font-size: var(--font-size-small);
     }
@@ -119,6 +132,8 @@ documentationpopup {
 
     .documentation-owner {
         height: 28px;
+        flex-shrink: 0;
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: 8px;
@@ -133,6 +148,8 @@ documentationpopup {
 
     .documentation-owner-text {
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--doc-owner-fg);
         font-size: var(--font-size-small);
         white-space: pre;
@@ -144,11 +161,14 @@ documentationpopup {
     }
 
     .documentation-definition-box {
+        display: flex;
         flex-direction: column;
         align-items: flex-start;
     }
 
     .documentation-definition {
+        display: flex;
+        flex-direction: column;
         color: var(--editor-fg);
         font-size: var(--font-size-small);
         white-space: pre;
@@ -162,6 +182,8 @@ documentationpopup {
         width: 100%;
         height: 2px;
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         margin-top: 6px;
         margin-bottom: 8px;
         background-color: var(--doc-border);
@@ -174,6 +196,7 @@ documentationpopup {
         min-height: 0;
         max-height: 400px;
         flex-shrink: 1;
+        display: flex;
         flex-direction: column;
         gap: 6px;
         /* Only a sample scrolls sideways, by itself */
@@ -201,6 +224,7 @@ documentationpopup {
 
     /* One button: the file it opens, what that comes with, and an arrow */
     .documentation-footer {
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: 8px;
@@ -217,11 +241,15 @@ documentationpopup {
         width: 22px;
         height: 22px;
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         margin-right: 0;
     }
 
     .documentation-footer-text {
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--doc-body-fg);
         font-size: var(--font-size-small);
         white-space: pre;
@@ -229,6 +257,8 @@ documentationpopup {
 
     .documentation-footer-origin {
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--doc-footer-fg);
         font-size: var(--font-size-small);
         white-space: pre;
@@ -238,9 +268,16 @@ documentationpopup {
         width: 22px;
         height: 22px;
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         margin-left: auto;
         overlay: icon("crystalgui:actions/forward");
         color: var(--doc-footer-fg);
+    }
+
+    &::part(popover-content) {
+        display: flex;
+        flex-direction: column;
     }
 }
 

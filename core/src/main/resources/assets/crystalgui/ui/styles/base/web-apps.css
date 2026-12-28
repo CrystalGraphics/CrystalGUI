@@ -3,17 +3,6 @@
  * The widgets' own are in web-widgets.css. Grouped by what each needs said.
  */
 
-problemspanel .find-bar-input {
-    min-height: 0;
-}
-
-problemspanel .find-bar-close,
-problemspanel .find-bar-mode,
-problemspanel .find-bar-next,
-problemspanel .find-bar-previous {
-    min-width: 0;
-}
-
 navigatorview .nav-detail,
 navigatorview .nav-sidebar,
 window .color-channel > text,
@@ -99,14 +88,6 @@ window .color-picker-dialog {
     flex-shrink: 0;
 }
 
-navigatorview .find-bar-input {
-    min-height: 0;
-}
-
-navigatorview .find-bar-close,
-navigatorview .find-bar-mode,
-navigatorview .find-bar-next,
-navigatorview .find-bar-previous,
 window slidercontrol > slider {
     min-width: 0;
 }
@@ -129,17 +110,6 @@ projectfiletree .find-bar {
 projectfiletree .project-tree {
     flex-shrink: 0;
     min-height: 0;
-    min-width: 0;
-}
-
-projectfiletree .find-bar-input {
-    min-height: 0;
-}
-
-projectfiletree .find-bar-close,
-projectfiletree .find-bar-mode,
-projectfiletree .find-bar-next,
-projectfiletree .find-bar-previous {
     min-width: 0;
 }
 
@@ -257,17 +227,6 @@ shadergrapheditor .shader-graph > nodecreationmenu {
 
 projectfiletree .project-tree-editor {
     min-height: 0;
-}
-
-hierarchypanel .find-bar-input {
-    min-height: 0;
-}
-
-hierarchypanel .find-bar-close,
-hierarchypanel .find-bar-mode,
-hierarchypanel .find-bar-next,
-hierarchypanel .find-bar-previous {
-    min-width: 0;
 }
 
 /* A preview and a graph fill their pane, and their bars stay one row */

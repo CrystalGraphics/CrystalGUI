@@ -61,7 +61,10 @@ texteditor {
        before the lines. From the back: the areas, the current line, the selection and guides, the text, the caret */
 
     .editor-viewport {
+        position-scheme: none;
         z-index: 0;
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
     }
 
@@ -72,18 +75,26 @@ texteditor {
         z-index: 0;
         width: 100%;
         height: 100%;
+        display: flex;
+        flex-direction: column;
     }
 
     /* Never wrapped: the editor puts row N at N times the line height */
     .editor-line {
+        position-scheme: none;
         z-index: 0;
         min-width: 100%;
+        display: flex;
+        flex-direction: column;
         justify-content: center;
         white-space: pre;
     }
 
     .editor-area {
+        position-scheme: none;
         z-index: -3;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-area);
 
         &:state(first) { border-radius: 4px 4px 0 0; }
@@ -97,22 +108,34 @@ texteditor {
     }
 
     .editor-current-line {
+        position-scheme: none;
         z-index: -2;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-current-line);
     }
 
     .editor-selection {
+        position-scheme: none;
         z-index: -1;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-selection-bg);
     }
 
     .editor-caret {
+        position-scheme: none;
         z-index: 1;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-caret);
     }
 
     .editor-indent-guide {
+        position-scheme: none;
         z-index: -1;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-indent-guide);
 
         &:state(active) {
@@ -121,18 +144,28 @@ texteditor {
     }
 
     .editor-whitespace {
+        position-scheme: none;
         z-index: 0;
+        display: flex;
+        flex-direction: column;
         color: var(--editor-whitespace);
         white-space: pre;
     }
 
     /* Its background is the colour */
     .editor-color-swatch {
+        position-scheme: none;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         border: 1px solid var(--editor-fg);
     }
 
     .editor-ruler {
+        position-scheme: none;
         z-index: 4;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-ruler);
     }
 
@@ -140,7 +173,11 @@ texteditor {
 
     /* TextEditor measures its paddings and margin to place the text */
     .editor-gutter {
+        position-scheme: none;
         z-index: 6;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         margin-right: 0.7em;
         padding-left: 0.4em;
         padding-right: 1.4em;
@@ -149,6 +186,9 @@ texteditor {
     }
 
     .editor-line-number {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: flex-end;
         color: var(--editor-line-number);
@@ -156,7 +196,10 @@ texteditor {
     }
 
     .editor-gutter-edge {
+        position-scheme: none;
         z-index: 4;
+        display: flex;
+        flex-direction: column;
         background-color: var(--editor-gutter-edge);
     }
 
@@ -171,10 +214,16 @@ texteditor {
     /* ── Folded code ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
     .editor-fold-column {
+        position-scheme: none;
         z-index: 7;
+        display: flex;
+        flex-direction: column;
     }
 
     .editor-gutter-mark {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
         cursor: pointer;
 
         &:state(run) {
@@ -184,7 +233,10 @@ texteditor {
     }
 
     .editor-fold {
+        position-scheme: none;
         z-index: 5;
+        display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
         overlay: icon("crystalgui:actions/fold");
@@ -212,7 +264,10 @@ texteditor {
     }
 
     .editor-fold-placeholder {
+        position-scheme: none;
         z-index: 1;
+        display: flex;
+        flex-direction: column;
         justify-content: center;
         align-items: center;
         background-color: var(--editor-fold-placeholder-bg);
@@ -230,7 +285,10 @@ texteditor {
 /* ── The size of the text, shown as it changes: here and in a preview ────────────────────────────────────────── */
 
 .editor-zoom {
+    position-scheme: none;
     z-index: 7;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
@@ -247,6 +305,9 @@ texteditor {
 }
 
 .editor-zoom-label {
+    position-scheme: none;
+    display: flex;
+    flex-direction: column;
     color: var(--editor-zoom-fg);
     font-size: var(--font-size-body);
     white-space: pre;

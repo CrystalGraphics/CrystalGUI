@@ -47,3 +47,24 @@ symbolicon:state(class):state(abstract), ::part(pre-icon):state(class):state(abs
 ::part(static-mark) { background: icon("crystalgui:symbols/static-mark"); }
 ::part(final-mark) { background: icon("crystalgui:symbols/final-mark"); }
 ::part(runnable-mark) { background: icon("crystalgui:symbols/runnable-mark"); }
+
+symbolicon {
+    position-scheme: none;
+    display: flex;
+    flex-direction: column;
+
+    &::part(static-mark) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(final-mark) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(runnable-mark) {
+        display: flex;
+        flex-direction: column;
+    }
+}

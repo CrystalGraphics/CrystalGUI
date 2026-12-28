@@ -60,6 +60,9 @@ searchreplacebar {
 
 .find-bar-rows {
     width: 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
     flex-direction: column;
     flex-grow: 1;
     flex-shrink: 1;
@@ -68,6 +71,7 @@ searchreplacebar {
 
 .find-bar-row {
     width: 100%;
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -76,6 +80,7 @@ searchreplacebar {
 .find-bar-input {
     width: 0;
     min-width: 104px;
+    min-height: 0;
     max-width: 640px;
     flex-grow: 1;
     flex-shrink: 1;
@@ -87,6 +92,7 @@ searchreplacebar {
 
 /* SearchReplaceBar gives both rows' the same width */
 .find-bar-trailing {
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -97,6 +103,8 @@ searchreplacebar {
 .find-bar .find-bar-count,
 searchreplacebar .find-bar-count {
     min-width: 0;
+    min-height: 0;
+    display: flex;
     flex-shrink: 1;
     overflow: hidden;
     color: var(--find-bar-count-fg);
@@ -210,6 +218,7 @@ searchreplacebar .find-bar-count {
     height: 32px;
     min-height: 0;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding: 0 10px;
     outline: var(--border-width) solid var(--find-bar-action-border);
     border-radius: var(--radius-control);
