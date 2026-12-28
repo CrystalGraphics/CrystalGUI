@@ -587,6 +587,7 @@ theme {
     --palette-field-border: var(--border-field);
     --palette-field-focus-border: var(--accent);
     --palette-hover-bg: var(--hover-bg);
+    --palette-icon-fg: var(--fg-secondary);
     --palette-key-bg: var(--surface-raised);
     --palette-key-border: var(--border-base);
     --palette-key-fg: var(--fg-secondary);

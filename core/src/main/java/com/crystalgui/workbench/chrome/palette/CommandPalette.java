@@ -105,6 +105,7 @@ public final class CommandPalette {
         pick.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         pick.setPlaceholder(PLACEHOLDER);
         pick.setTitle(TITLE);
+        pick.setIconColumn(true);
         pick.setSource(QuickPickSource.of(items));
         pick.onAccepted.connect(id -> registry.run(id, CommandContext.of(source)));
         pick.onClosed.connect(() -> pick.resultList().dispose());
@@ -152,7 +153,8 @@ public final class CommandPalette {
             KeyChord chord = accelerators.get(command.getId());
             boolean enabled = command.isEnabled(here);
             QuickPickItem item = new QuickPickItem(command.getId(), command.getLabel(),
-                    categoryOf(command.getId()), chord == null ? null : chord.toString(), enabled);
+                    categoryOf(command.getId()), chord == null ? null : chord.toString(), enabled)
+                    .withIconName(command.iconFor(here));
             // ENABLED HERE AND NOT THERE -- the narrowest true statement, and it is only ever read among
             // rows that are enabled, since availability outranks it. Short-circuited, so a command that
             // is unavailable anyway costs one predicate rather than two.

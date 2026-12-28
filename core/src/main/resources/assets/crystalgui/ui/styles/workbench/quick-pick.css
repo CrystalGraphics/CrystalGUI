@@ -199,6 +199,12 @@ quickpick {
     margin-right: 0;
 }
 
+/* A command's, quieter than its name. The column is there on every row */
+.command-palette .quick-pick-file-icon {
+    margin-right: 12px;
+    color: var(--palette-icon-fg);
+}
+
 .quick-pick-category {
     margin-right: 12px;
     color: var(--palette-category-fg);

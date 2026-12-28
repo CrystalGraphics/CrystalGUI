@@ -157,6 +157,9 @@ public class QuickPick extends Popover {
     /** Position at the moment a move began, so the drag accumulates from there and not from itself. */
     private float dragStartLeft, dragStartTop;
 
+    /** @see #setIconColumn */
+    private boolean iconColumn;
+
     /** @see #setRetainQuery */
     private boolean retainQuery;
     private final SearchField search = new SearchField();
@@ -215,6 +218,15 @@ public class QuickPick extends Popover {
         this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
             if (handleKey(event.getKeyCode())) event.stopPropagation();
         }, true, false);
+    }
+
+    /**
+     * Leaves room for an icon on every row, so labels line up where only some rows have one. Off, a row without an icon
+     * starts at its label.
+     */
+    public QuickPick setIconColumn(boolean iconColumn) {
+        this.iconColumn = iconColumn;
+        return this;
     }
 
     public QuickPick setSource(QuickPickSource source) {
@@ -750,7 +762,7 @@ public class QuickPick extends Popover {
             // both would be two glyphs where the sheet has spaced one.
             CgUiImage glyph = hasKind || item.iconName() == null || item.iconName().isEmpty()
                     ? null : CgUiImage.findIcon(item.iconName());
-            show(row.fileIcon, glyph != null);
+            show(row.fileIcon, glyph != null || iconColumn && !hasKind);
             // Cleared as well as set: rows are pooled, so a row that showed a `.java` and is reused for a
             // command would otherwise keep the drawable behind a hidden box -- and reappear with it the
             // next time anything unhid it.
