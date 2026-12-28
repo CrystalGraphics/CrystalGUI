@@ -32,7 +32,8 @@ import java.util.List;
  * that link in it. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
  * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble,
- * {@code .zoomText=true} the text, for its own, and {@code .fold=16} folds the block at that row. A page is waited for, with the stylesheets and pictures of a big one.
+ * {@code .zoomText=true} the text, for its own, and {@code .fold=16} folds the block at that row.
+ * {@code .run=true} runs the file, a script, and waits for what it opens. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
@@ -42,6 +43,8 @@ public final class FilePictureProbe {
     private static final String OPTIONS = System.getProperty("crystalgui.harness.desktop.filePicture.options");
 
     private static final float SIDE = Float.parseFloat(System.getProperty("crystalgui.harness.desktop.filePicture.side", "0"));
+
+    private static final boolean RUN = Boolean.getBoolean("crystalgui.harness.desktop.filePicture.run");
 
     /** A file, the row of its text to put at the top, and the word whose documentation shows, or null. */
     public record Shot(CgPath file, int row, @Nullable String word) {
@@ -68,7 +71,7 @@ public final class FilePictureProbe {
     public String frame() {
         if (frame++ < startFrame || done()) return null;
         long now = System.nanoTime();
-        if (at >= 0 && now - since < (stage > 0 && shots.get(at).word() != null ? ENGINE_NANOS : WAIT_NANOS)) return null;
+        if (at >= 0 && now - since < (stage > 0 && (RUN || shots.get(at).word() != null) ? ENGINE_NANOS : WAIT_NANOS)) return null;
         // A big page is only made some seconds after its file opens: shown, then given its wait again for its pictures
         if (!ran || at >= 0 && stage == 1 && !made() && now - since < ENGINE_NANOS) {
             if (!ran) since = now;
@@ -144,6 +147,7 @@ public final class FilePictureProbe {
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());
+        if (text != null && RUN) application.document().scheduler().after(text, 5f, () -> Commands.process().run("script.run", CommandContext.of(text)));
         int fold = Integer.getInteger("crystalgui.harness.desktop.filePicture.fold", -1);
         if (text != null && fold >= 0) text.toggleFoldAt(fold);
         String word = shots.get(at).word();
