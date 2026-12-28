@@ -1,10 +1,12 @@
 package com.crystalgui.gauntlet.studio;
 
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.template.UiTemplates;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Tooltip;
@@ -97,6 +99,7 @@ final class StudioStage {
             tooltips(root);
             UIElement page = svgs(root);
             append(page);
+            set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
             // The studio's own frame around a shot: a column whatever starting values it has
             layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
             lane.shown = made;

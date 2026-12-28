@@ -154,7 +154,6 @@ text { color: #f8fafc; font-size: 22px; }
     suffix: ": ";
 }
 .ranks text { display: inline; }
-::marker { display: flex; }
 """
 panel = [
     { label = "as list markers", change = [["STYLE", "medal"]] },

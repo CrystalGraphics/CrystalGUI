@@ -235,7 +235,6 @@ css = """
 .text .ch { font-variant-emoji: text; }
 .emoji .ch { font-variant-emoji: emoji; }
 .unicode .ch { font-variant-emoji: unicode; }
-.ch { display: flex; flex-direction: column; min-width: 0; }
 """
 panel = [{ }]
 
