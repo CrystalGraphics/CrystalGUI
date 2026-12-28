@@ -1260,7 +1260,11 @@ public final class BoxPainter {
         UIDocument document = node.document();
         if (document == null || !document.selection().tints(node)) return;
         int colour = SelectionPaint.background(node);
-        ctx.canvas().fill(0f, 0f, box.width(), box.height(), Math.min(colour >>> 24, 0x80) << 24 | colour & 0xFFFFFF);
+        // Its content box alone, not its padding or border
+        float left = box.border.left + box.padding.left, top = box.border.top + box.padding.top;
+        float width = box.width - left - box.border.right - box.padding.right;
+        float height = box.height - top - box.border.bottom - box.padding.bottom;
+        ctx.canvas().fill(left, top, Math.max(0f, width), Math.max(0f, height), Math.min(colour >>> 24, 0x80) << 24 | colour & 0xFFFFFF);
     }
 
     /** A selected stretch of a line whose letters take a look of their own. */

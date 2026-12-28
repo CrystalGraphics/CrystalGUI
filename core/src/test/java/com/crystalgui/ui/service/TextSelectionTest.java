@@ -70,6 +70,14 @@ public class TextSelectionTest {
         assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
     }
 
+    @Test
+    public void aRuleGivingOnlyTheLettersAColourHasNoBackground() {
+        document.styles().addStylesheet(StyleSheet.parse(".pick::selection { color: #ff0000; }"));
+        frame();
+        assertEquals(0, SelectionPaint.background(first));
+        assertEquals(0xFFFF0000, SelectionPaint.color(first));
+    }
+
     private int colour(String token) {
         return ColorValue.parseCssColor(first.variable(token));
     }

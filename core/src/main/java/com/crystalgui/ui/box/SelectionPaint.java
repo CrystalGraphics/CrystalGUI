@@ -44,6 +44,8 @@ public final class SelectionPaint {
     public static int background(UIElement node) {
         Integer rule = find(node, StylePropertyRegistry.BACKGROUND_COLOR);
         if (rule != null) return rule;
+        // As in CSS, the two colours come as a pair: a rule giving the letters one has no background unless it says
+        if (find(node, StylePropertyRegistry.COLOR) != null) return 0;
         UIDocument document = node.document();
         // A page whose window is behind another is grey: its document can't see the window that holds it
         boolean behind = document != null && document.hasState("window-behind");
@@ -60,9 +62,9 @@ public final class SelectionPaint {
      * What a {@code ::selection} rule does to the letters themselves.
      *
      * @param color     their colour, the element's own where the rule gives none
-     * @param line      the colour of {@code underline} and {@code through}
+     * @param line      the colour of the three lines
      */
-    public record Look(int color, ShadowList shadow, boolean underline, boolean through, int line) {
+    public record Look(int color, ShadowList shadow, boolean underline, boolean overline, boolean through, int line) {
 
         /** Draws it over the stretch at {@code x, y}; {@code zoom} is the box's. */
         public void paint(CgCanvas canvas, float x, float y, float width, float height, float zoom, Letters letters) {
@@ -75,6 +77,7 @@ public final class SelectionPaint {
             canvas.restore();
             float thick = Math.max(1f, Math.round(zoom));
             if (underline) canvas.fill(x, y + height - 2 * thick, width, thick, line);
+            if (overline) canvas.fill(x, y, width, thick, line);
             if (through) canvas.fill(x, y + Math.round(height / 2f), width, thick, line);
         }
     }
@@ -96,6 +99,7 @@ public final class SelectionPaint {
         StyleColor decoration = find(node, StylePropertyRegistry.TEXT_DECORATION_COLOR);
         return new Look(ink, shadow != null ? shadow : ShadowList.NONE,
                 lines != null && lines.contains(TextDecorationLine.UNDERLINE),
+                lines != null && lines.contains(TextDecorationLine.OVERLINE),
                 lines != null && lines.contains(TextDecorationLine.LINE_THROUGH),
                 decoration != null ? decoration.resolve(ink) : ink);
     }
