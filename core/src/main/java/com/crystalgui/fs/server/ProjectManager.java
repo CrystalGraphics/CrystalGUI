@@ -81,7 +81,10 @@ public final class ProjectManager {
 
     /** {@code peer} has asked for the list, and is told when it changes. */
     public void listen(Object peer) {
-        lane.run(() -> listeners.add(peer));
+        lane.run(() -> {
+            if (listeners.isEmpty()) listed = files.projectInfos();
+            listeners.add(peer);
+        });
     }
 
     /**

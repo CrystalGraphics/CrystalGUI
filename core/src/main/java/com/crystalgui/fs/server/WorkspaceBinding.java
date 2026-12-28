@@ -147,9 +147,10 @@ public final class WorkspaceBinding<T> {
             return hello();
         });
         router.answer(FsMethods.CAPABILITIES, request -> capabilities());
-        router.answer(FsMethods.PROJECTS, request -> {
+        router.file(FsMethods.PROJECTS, request -> {
             if (manager != null) manager.listen(peer);
-            return projects();
+            // The folders are read on the file thread; who may see each is asked on the server's
+            return FileTask.of(trusted::projectInfos).map(read -> projects());
         });
         router.file(FsMethods.CREATE_PROJECT, request -> {
             service.authoriseCreate(actor, request.name());
