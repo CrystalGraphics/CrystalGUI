@@ -13,7 +13,7 @@ public final class WaapiSuite {
     public static void play(Score score) {
         List<WaapiPage> pages = List.of(new PlayStates(), new CancelingAnAnimation(), new FinishingAnAnimation(),
                 new PlayingAnAnimation(), new PausingAnAnimation(), new ReversingAnAnimation(), new SettingTheCurrentTime(), new SettingThePlaybackRate(),
-                new TheCurrentTime(), new UpdatingTheFinishedState());
+                new TheCurrentTime(), new UpdatingTheFinishedState(), new FinishPromiseAfterReverseDelay(), new SeamlesslyUpdatingThePlaybackRate(), new SettingTheTimeline(), new SettingTheTargetEffect(), new SettingTheStartTime());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut("Java's types can't express it"));
             for (WaapiPage.Case each : page.cases) {

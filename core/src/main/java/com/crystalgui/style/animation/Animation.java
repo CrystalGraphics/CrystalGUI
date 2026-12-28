@@ -67,6 +67,8 @@ public final class Animation {
     private boolean finishOwed;
     /** Cancelled because its element left the document, so a {@link #cancel} is still to be heard. */
     private boolean orphaned;
+    /** {@link #effect(KeyframeEffect)} took its effect away: an empty one of no length stands in. */
+    private boolean noEffect;
     private boolean removeSent;
     private CompletableFuture<Animation> finished = new CompletableFuture<>();
     /** Resolved once nothing is pending; a new one for each play or pause that waits for a frame. */
@@ -100,6 +102,7 @@ public final class Animation {
         this.engine = engine;
         this.element = element;
         this.one = one;
+        if (one.effect != null) one.effect.player = this;
         this.ready = pending() ? new CompletableFuture<>() : CompletableFuture.completedFuture(this);
     }
 
@@ -119,6 +122,7 @@ public final class Animation {
             KeyframeEffect frames = (KeyframeEffect) effect;
             this.element = frames.target();
             this.one = AnimationEngine.scripted(frames, timeline);
+            frames.player = this;
         }
         this.one.cancelled = true;
         this.one.handle = this;
@@ -267,12 +271,27 @@ public final class Animation {
     /** What it plays: keyframes ({@link KeyframeEffect}), or a {@link GroupEffect} of others. */
     public AnimationEffect effect() {
         if (one.group != null) return one.group;
+        if (noEffect) return null;
         return engine == null ? one.effect : engine.effect(element, one);
     }
 
-    /** Plays {@code effect} from now on, at the time it is at: its target may be another element. */
-    public void effect(KeyframeEffect effect) {
+    /**
+     * Plays {@code effect} from now on, at the time it is at: its target may be another element. Null plays nothing,
+     * and an effect another animation plays is taken from that one.
+     *
+     * <pre>{@code
+     * animation.effect(new KeyframeEffect(card, frames, EffectTiming.of(300)));
+     * animation.effect(null);   // finished, showing nothing
+     * }</pre>
+     */
+    public void effect(@Nullable KeyframeEffect effect) {
         if (one.group != null) throw new IllegalStateException("a group's animation plays its group: make another");
+        noEffect = effect == null;
+        if (effect == null) effect = new KeyframeEffect(element, List.of(), EffectTiming.of(0));
+        else {
+            if (effect.player != null && effect.player != this) effect.player.effect((KeyframeEffect) null);
+            effect.player = this;
+        }
         Styleable was = element;
         element = effect.target();
         if (engine == null) {
@@ -348,7 +367,10 @@ public final class Animation {
      */
     @Nullable
     public Double currentTime() {
-        return one.cancelled ? null : timeNanos() / 1e6;
+        if (one.cancelled) return null;
+        // With no timeline there is no time, unless one is held
+        if (one.spec.timeline().kind() == AnimationTimeline.Kind.NONE && one.pausedAt < 0 && !one.playPending) return null;
+        return timeNanos() / 1e6;
     }
 
     /** Seeks to {@code ms}. A paused animation stays paused there; an idle one is held there, paused. */
@@ -386,7 +408,11 @@ public final class Animation {
      */
     public void startTime(@Nullable Double ms) {
         if (early(() -> startTime(ms))) return;
-        if (ms == null && one.cancelled) return;
+        // With no time to hold, an unresolved start leaves it idle
+        if (ms == null && currentTime() == null) {
+            if (!one.cancelled) engine().cancel(element, one);
+            return;
+        }
         engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
         cancelSent = false;
         unfinish();
@@ -422,7 +448,9 @@ public final class Animation {
             throw new IllegalArgumentException("playbackRate " + rate + " is not a finite number");
         }
         if (early(() -> updatePlaybackRate(rate))) return;
-        engine().pendingRate(element, one, rate);
+        // Finished, there is nothing running to carry the old rate to the next frame
+        if (!pending() && (playState() == PlayState.FINISHED || currentTime() == null && !one.cancelled)) playbackRate(rate);
+        else engine().pendingRate(element, one, rate);
         renewReady();
     }
 
