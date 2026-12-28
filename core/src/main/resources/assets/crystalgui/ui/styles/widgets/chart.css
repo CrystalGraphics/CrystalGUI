@@ -34,6 +34,7 @@ radarchart {
     }
 
     &::part(axis-label) {
+        box-sizing: border-box;
         padding: 8px;
         font-weight: bold;
     }

@@ -16,6 +16,7 @@
 taskbar > .window-preview,
 .window-preview-row,
 menu.jump-list {
+    box-sizing: border-box;
     outline: var(--border-width) solid var(--flyout-border);
     border-radius: var(--flyout-radius);
     backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
@@ -43,6 +44,7 @@ menu.jump-list:state(rising) {
     /* Reached by the pointer, and beside others in a row */
     .window-preview-row > & {
         position: relative;
+        display: flex;
         border-radius: var(--radius-control);
 
         &:hover {
@@ -67,6 +69,7 @@ menu.jump-list:state(rising) {
     .window-thumbnail-icon {
         width: 60px;
         height: 60px;
+        box-sizing: border-box;
         padding: 10px;
         border-radius: var(--window-icon-radius);
 
@@ -91,6 +94,7 @@ menu.jump-list:state(rising) {
     display: flex;
     flex-direction: row;
     flex-shrink: 0;
+    box-sizing: border-box;
     align-items: center;
     gap: 12px;
     margin-bottom: 12px;
@@ -101,6 +105,7 @@ menu.jump-list:state(rising) {
 .window-preview-icon {
     width: 28px;
     height: 28px;
+    box-sizing: border-box;
     padding: 4px;
     border-radius: var(--window-icon-radius);
 }
@@ -124,6 +129,7 @@ menu.jump-list:state(rising) {
     height: 32px;
     min-height: 0;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding: 6px;
     border-radius: var(--radius-control);
     background: none;

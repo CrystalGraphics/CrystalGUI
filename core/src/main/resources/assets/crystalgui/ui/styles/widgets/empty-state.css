@@ -48,6 +48,8 @@ emptystate {
     }
 
     &:state(start-aligned)::part(lines) {
+        display: flex;
+        flex-direction: column;
         align-items: flex-start;
     }
 

@@ -32,6 +32,7 @@ dragghost {
     &::part(label) {
         position: absolute;
         left: 100%;
+        box-sizing: border-box;
         margin-left: 12px;
         padding: 4px 12px;
         border-radius: var(--radius-small);
@@ -80,6 +81,7 @@ dragghost.tab-ghost {
 }
 
 dragghost.row-ghost {
+    display: flex;
     gap: 10px;
     padding: 4px 16px 4px 12px;
     background: var(--ghost-row-bg);
@@ -90,6 +92,7 @@ dragghost.row-ghost {
 }
 
 dragghost.tab-ghost {
+    display: flex;
     gap: 8px;
     padding: 2px 8px;
     border-color: var(--tab-active-border);

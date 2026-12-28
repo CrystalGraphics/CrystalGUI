@@ -14,6 +14,7 @@ launcher {
     max-height: 640px;
     flex-shrink: 0;
     box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 8px;
     padding: 12px;
@@ -31,6 +32,8 @@ launcher {
 /* Its height is Launcher.ROW_HEIGHT, which the list places rows by */
 .launcher-row {
     width: 100%;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 16px;
@@ -51,6 +54,7 @@ launcher {
     > .window-icon {
         width: 36px;
         height: 36px;
+        box-sizing: border-box;
         padding: 6px;
         border-radius: var(--window-icon-radius);
     }
