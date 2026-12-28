@@ -77,22 +77,27 @@ texteditor.file-editor {
 .file-preview-split {
     height: 0;
     flex-grow: 1;
+    /* The two meet part of the way over a pixel */
+    background: var(--editor-bg);
 
     /*
-     * A line against the text, with room past it to take hold of. The text ends part of the way over a pixel: moved by
-     * itself, the line is on a whole one, and half a pixel back it's the one the text ends in.
+     * Only a line between them: the room to take hold of it lies over the preview's edge. The text ends part of the way
+     * over a pixel: moved by itself, the line is on a whole one, and half a pixel back it's the one the text ends in.
      */
-    > .split-divider {
+    > .split-divider,
+    > .split-divider:hover,
+    > .split-divider:active {
+        z-index: 1;
         width: 7px;
-        margin-left: -0.5px;
-        background: linear-gradient(var(--border-base), var(--border-base)) left top / 1px 100% no-repeat;
+        margin: 0 -5.5px 0 -0.5px;
+        background: linear-gradient(var(--editor-gutter-edge), var(--editor-gutter-edge)) left top / 1px 100% no-repeat;
         will-change: transform;
     }
 
     &:state(vertical) > .split-divider {
         width: auto;
-        height: 7px;
-        margin: -0.5px 0 0;
+        height: 5px;
+        margin: -0.5px 0 -3.5px;
         background-size: 100% 1px;
     }
 
