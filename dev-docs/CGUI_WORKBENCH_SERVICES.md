@@ -565,6 +565,16 @@ version held and the server answers "unchanged" without the bytes. Contents over
 Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a
 creation of the same bytes are one rename.
 
+### A workbench over one project
+
+```java
+Workbench workbench = new Workbench(workspace.project("quest-board"));
+WorkbenchApplication.of(context).project(workspace.project("quest-board")).with(extensions).start();
+```
+
+`workspace.project(id)` needs no listing first, so a window can be restored by id. Its tree, index,
+watches and saved session are that project's alone.
+
 ### What a project declares
 
 ```java

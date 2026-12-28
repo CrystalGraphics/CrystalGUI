@@ -1,7 +1,6 @@
 package com.crystalgui.fs.client;
 
 import com.crystalgui.core.signal.Signal;
-import com.crystalgui.fs.project.ProjectInfo;
 import com.crystalgui.fs.protocol.FsMessages;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,14 +52,9 @@ public final class ProjectCatalog {
 
     private void refresh(ProjectSource source) {
         source.projects().then(entries -> {
-            Map<String, Project> before = sources.get(source);
             Map<String, Project> now = new LinkedHashMap<>();
             for (FsMessages.ProjectEntry entry : entries) {
-                ProjectInfo info = new ProjectInfo(entry.id(), entry.displayName(), entry.sourceRoots(),
-                        entry.excludes(), entry.color());
-                Project project = before.get(entry.id());
-                if (project == null) project = new Project(source, info);
-                else project.heard(info);
+                Project project = source.project(entry.id());
                 now.put(entry.id(), project);
             }
             sources.put(source, now);

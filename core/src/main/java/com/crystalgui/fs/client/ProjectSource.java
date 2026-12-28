@@ -22,6 +22,15 @@ public interface ProjectSource {
 
     CgReply<List<FsMessages.ProjectEntry>> projects();
 
+    /**
+     * The one handle on a project of this source, which may be asked for before the source has listed it:
+     * a window restored by id has no need to wait.
+     */
+    Project project(String id);
+
+    /** Where the files of these projects are read and written. */
+    WorkspaceClient workspace();
+
     /** The list {@link #projects} answers has changed. */
     Signal.Action onDidChangeProjects();
 

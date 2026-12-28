@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.app;
 
+import com.crystalgui.fs.client.Project;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppWindows;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -185,6 +186,7 @@ public class WorkbenchApplication extends UIElement
 
         private final AppContext context;
         private final List<String> extensions = new ArrayList<>();
+        @Nullable private Project project;
 
         private Builder(AppContext context) {
             this.context = context;
@@ -207,6 +209,12 @@ public class WorkbenchApplication extends UIElement
             return this;
         }
 
+        /** The one project this window is over; without it, every project of the workspace. */
+        public Builder project(Project project) {
+            this.project = project;
+            return this;
+        }
+
         /** Builds the workbench, activates the extensions, and opens the window. */
         public WorkbenchApplication start() {
             return new WorkbenchApplication(this);
@@ -225,7 +233,9 @@ public class WorkbenchApplication extends UIElement
         this.storage = context.storage();
         setFocusPolicy(FocusPolicy.NONE);
 
-        this.workbench = new Workbench(workspace, builder.extensions);
+        this.workbench = builder.project == null
+                ? new Workbench(workspace, builder.extensions)
+                : new Workbench(builder.project, builder.extensions);
         // BOTH CHANNELS INTO ONE LINE. A notification is an event and wins the line when it arrives; the
         // ambient text is what is left showing between them.
         lifetime.add(context.notifications().onDidChange.subscribe(event -> {
@@ -523,7 +533,8 @@ public class WorkbenchApplication extends UIElement
         // directory of its own, so a client that has joined ten servers keeps ten sets of unsaved work
         // rather than one shared pile -- and the record inside it is named after the APPLICATION,
         // because the directory has already said which workspace this is.
-        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace, roots));
+        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace, roots)
+                + (workbench.project() == null ? "" : "." + workbench.project().id()));
         sessionKey = kind.id();
         // BACKUPS AND HISTORY TOO, and not before now: the desktop's connection binding used to set a store
         // here that every workspace shared.

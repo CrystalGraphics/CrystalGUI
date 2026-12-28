@@ -113,6 +113,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
 
     private final WorkspaceClient workspace;
     private final List<CgPath> roots = new ArrayList<>();
+    @Nullable private final String only;
     private final Map<String, String> projectNames = new HashMap<>();
     private final Map<CgPath, List<CgPath>> children = new HashMap<>();
     private final Set<CgPath> directories = new HashSet<>();
@@ -198,8 +199,15 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     @Nullable
     private String failure;
 
+    /** Every project the workspace lists. */
     public WorkspaceTreeSource(WorkspaceClient workspace) {
+        this(workspace, null);
+    }
+
+    /** One project of the workspace, or every one where {@code only} is null. */
+    public WorkspaceTreeSource(WorkspaceClient workspace, @Nullable String only) {
         this.workspace = workspace;
+        this.only = only;
     }
 
     /** The last failure, for a status line. Null when nothing has gone wrong. */
@@ -305,6 +313,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             CrystalGuiCore.LOGGER.info("[cgui-fs] project list: {} project(s)", infos.size());
             roots.clear();
             for (FsMessages.ProjectEntry info : infos) {
+                if (only != null && !only.equals(info.id())) continue;
                 CgPath root = CgPath.of(info.id(), "");
                 roots.add(root);
                 directories.add(root);

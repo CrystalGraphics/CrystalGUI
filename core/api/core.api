@@ -7993,6 +7993,7 @@ com/crystalgui/fs/client/Project
   method public open ()Lcom/crystalgraphics/job/reply/CgReply;
   method public source ()Lcom/crystalgui/fs/client/ProjectSource;
   method public toString ()Ljava/lang/String;
+  method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
 com/crystalgui/fs/client/ProjectCatalog
   access public,final
   extends java/lang/Object
@@ -8015,8 +8016,10 @@ com/crystalgui/fs/client/ProjectSource
   method public,abstract copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
   method public,abstract follow (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public,abstract onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
+  method public,abstract project (Ljava/lang/String;)Lcom/crystalgui/fs/client/Project;
   method public,abstract projects ()Lcom/crystalgraphics/job/reply/CgReply;
   method public,abstract sourceId ()Ljava/lang/String;
+  method public,abstract workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
 com/crystalgui/fs/client/Workspace
   access public,final
   extends java/lang/Object
@@ -8062,6 +8065,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
   method public onHome (Ljava/lang/Runnable;)Z
   method public presence ()Lcom/crystalgui/fs/client/WorkspaceClient$Presence;
+  method public project (Ljava/lang/String;)Lcom/crystalgui/fs/client/Project;
   method public projects ()Lcom/crystalgraphics/job/reply/CgReply;
   method public providerFor (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/client/ContentProvider;
   method public providers ()Ljava/util/List;
@@ -8077,6 +8081,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public symbolOf (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/SymbolInfo;
   method public useIdentity (Ljava/lang/String;)V
   method public watch (Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgui/fs/client/WorkspaceClient$Watch;
+  method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
   method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/fs/client/WorkspaceClient;
   method public,static over (Lcom/crystalgui/fs/client/FsCall$Caller;Lcom/crystalgui/fs/client/WorkspaceClient$Subscriber;Lcom/crystalgraphics/serialization/CgDynamicOps;)Lcom/crystalgui/fs/client/WorkspaceClient;
 com/crystalgui/fs/client/WorkspaceClient$Capabilities
@@ -28117,6 +28122,8 @@ com/crystalgui/workbench/Workbench
   method protected connected ()V
   method protected disconnected ()V
   method protected registerCommands (Lcom/crystalgui/core/command/Commands;)V
+  method public <init> (Lcom/crystalgui/fs/client/Project;)V
+  method public <init> (Lcom/crystalgui/fs/client/Project;Ljava/util/List;)V
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;)V
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)V
   method public activeDocument ()Lcom/crystalgui/document/Document;
@@ -28161,6 +28168,7 @@ com/crystalgui/workbench/Workbench
   method public owner ()Lcom/crystalgui/core/async/Owner;
   method public panels ()Lcom/crystalgui/workbench/dock/panel/DockPanelRegistry;
   method public previews ()Lcom/crystalgui/workbench/preview/FilePreviews;
+  method public project ()Lcom/crystalgui/fs/client/Project;
   method public projectListing ()Lcom/crystalgui/workbench/explorer/WorkspaceTreeSource;
   method public projectSources (Ljava/lang/String;)Lcom/crystalgui/text/lang/ProjectSources;
   method public projects ()Lcom/crystalgui/fs/client/WorkspaceProjects;
@@ -28341,6 +28349,7 @@ com/crystalgui/workbench/app/WorkbenchApplication
 com/crystalgui/workbench/app/WorkbenchApplication$Builder
   access public,final
   extends java/lang/Object
+  method public project (Lcom/crystalgui/fs/client/Project;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
   method public start ()Lcom/crystalgui/workbench/app/WorkbenchApplication;
   method public with (Ljava/util/List;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
   method public with ([Ljava/lang/String;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
@@ -29549,6 +29558,7 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   implements com/crystalgui/core/collection/tree/TreeDataSource
   implements com/crystalgui/fs/client/WorkspaceProjects
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;)V
+  method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/lang/String;)V
   method public announceRowsChanged ()V
   method public beginPendingNew (Lcom/crystalgui/fs/CgPath;Z)Lcom/crystalgui/fs/CgPath;
   method public children (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;

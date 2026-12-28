@@ -1,5 +1,7 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.fs.project.ProjectInfo;
+import java.util.concurrent.ConcurrentHashMap;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgDynamicOps;
@@ -265,6 +267,18 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return service.copy(project);
     }
 
+    private final Map<String, Project> handles = new ConcurrentHashMap<>();
+
+    @Override
+    public Project project(String id) {
+        return handles.computeIfAbsent(id, each -> new Project(this, new ProjectInfo(each, each, null)));
+    }
+
+    @Override
+    public WorkspaceClient workspace() {
+        return this;
+    }
+
     @Override
     public String sourceId() {
         return "server";
@@ -278,7 +292,13 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
     /** Every project this actor may see, as the server describes them. */
     @Override
     public CgReply<List<FsMessages.ProjectEntry>> projects() {
-        return files.projects().map(FsMessages.ProjectsResponse::projects);
+        return files.projects().map(response -> {
+            for (FsMessages.ProjectEntry entry : response.projects()) {
+                project(entry.id()).heard(new ProjectInfo(entry.id(), entry.displayName(), entry.sourceRoots(),
+                        entry.excludes(), entry.color()));
+            }
+            return response.projects();
+        });
     }
 
     /**

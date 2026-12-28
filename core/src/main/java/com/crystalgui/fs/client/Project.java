@@ -5,8 +5,8 @@ import com.crystalgraphics.job.reply.CgReply;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One project of one source. A {@link ProjectCatalog} hands out the same object for as long as the
- * project is listed, so it is what to hold on to.
+ * One project of one source, and the only object for it: {@link ProjectSource#project} and
+ * {@link ProjectCatalog} answer the same one, so it is what to hold on to.
  *
  * <pre>{@code
  * project.open().then(copy -> show(copy.children("")));
@@ -26,6 +26,11 @@ public final class Project {
 
     public ProjectSource source() {
         return source;
+    }
+
+    /** Reads and writes this project's files. */
+    public WorkspaceClient workspace() {
+        return source.workspace();
     }
 
     public String id() {
