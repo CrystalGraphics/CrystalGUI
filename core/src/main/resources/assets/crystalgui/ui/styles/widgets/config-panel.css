@@ -566,6 +566,11 @@ assetcontrol {
         width: var(--config-control-height);
         flex-grow: 0;
     }
+
+    &:state(drop-target) .asset-field {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
 }
 
 picturecontrol {
@@ -596,8 +601,13 @@ picturecontrol {
         outline: 1px solid var(--accent);
     }
 
+    &:state(drop-target) > .picture-frame {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+
     &:state(empty) > .picture-frame::after {
-        content: "Paste a picture";
+        content: "Drop or paste a picture";
         position: absolute;
         color: var(--config-label-fg);
         opacity: 0.6;
