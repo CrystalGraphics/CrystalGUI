@@ -285,7 +285,7 @@ A stage covers the whole window, so it can't have a scene behind it. Use the sce
 such as `image("studio:textures/bridge.png")`. It's 360×252, for a stage element that's 180×126 CSS pixels.
 
 **Names:** `#accept` or `.card` is in the app's window, and includes the parts inside widgets. `desktop .taskbar-entry` is
-on the desktop. `desktop .launcher-row @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
+on the desktop. `desktop .launcher-app @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
 
 **Actions:** `point`, `click`, `press` and `release` (so a button can be held down), `away`, `scroll` (with how far),
 `type`, `key`, `keydown` and `keyup` (so a key can be held down), `wait` (in seconds), `until` (an element appears) and

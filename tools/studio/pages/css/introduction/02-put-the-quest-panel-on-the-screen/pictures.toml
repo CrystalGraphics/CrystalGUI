@@ -44,8 +44,8 @@ app = ""
 scale = 1.5
 do = [
     ["click", "desktop .taskbar-start"],
-    ["until", "desktop launcher:open .launcher-row @ Wolf quest"],
-    ["point", "desktop .launcher-row @ Wolf quest"],
+    ["until", "desktop launcher:open .launcher-app @ Wolf quest"],
+    ["point", "desktop .launcher-app @ Wolf quest"],
 ]
 crop = [270, 70, 820, 783]
 around = 0
