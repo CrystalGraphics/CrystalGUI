@@ -45,7 +45,6 @@ import dev.vfyjxf.taffy.geometry.FloatSize;
 import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
 import dev.vfyjxf.taffy.style.LengthPercentage;
-import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
@@ -779,7 +778,8 @@ final class InlineLayout {
                     continue;
                 }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, part.drop(),
-                        web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item), spans);
+                        web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item),
+                        relativeShift(run, item, true) / zoom, relativeShift(run, item, false) / zoom, spans);
                 if (content instanceof TextPlace.Text words) {
                     String read = words.readText();
                     run.pieces.add(new TextLine.Piece(item.node, text.length() + content.inlineOffset(last == ' ' || last == '\n'),
@@ -893,6 +893,20 @@ final class InlineLayout {
         return inside;
     }
 
+    /** How far {@code position: relative} draws {@code item}'s words from their place: its own and each inline element's. */
+    private static float relativeShift(Run run, Box item, boolean across) {
+        float shift = 0f;
+        for (Box at = item; at != null && at != run.container; at = at.host()) shift += relative(at, run.container, across);
+        return shift;
+    }
+
+    private static float relative(Box box, Box against, boolean across) {
+        TaffyStyle style = box.bridge.style;
+        if (style.position != TaffyPosition.RELATIVE) return 0f;
+        return across ? shift(style.inset.left, style.inset.right, against.width)
+                : shift(style.inset.top, style.inset.bottom, against.height);
+    }
+
     /** How big the text of the element whose underline is on {@code item}'s words is, against theirs. */
     private static float decoratedSize(Run run, Box item) {
         for (Box at = item; at != null && at != run.container; at = at.host()) {
@@ -904,15 +918,17 @@ final class InlineLayout {
         return 1f;
     }
 
-    /** {@code spans} with room before the first and after the last, {@code drop} lower, as tall as {@code extent}, their lines {@code decorated} lower and {@code scale} as big. */
+    /** {@code spans} with room before the first and after the last, {@code drop} lower, as tall as {@code extent}, their lines {@code decorated} lower and {@code scale} as big, drawn {@code shiftX}, {@code shiftY} away. */
     private static void padded(List<CgStyleSpan> spans, float before, float after, float drop, @Nullable CgInlineExtent extent,
-                               float decorated, float scale, List<CgStyleSpan> out) {
+                               float decorated, float scale, float shiftX, float shiftY, List<CgStyleSpan> out) {
         for (int i = 0; i < spans.size(); i++) {
             CgStyleSpan span = spans.get(i);
             float start = i == 0 ? before : 0f, end = i == spans.size() - 1 ? after : 0f;
-            out.add(start == 0f && end == 0f && drop == 0f && decorated == 0f && scale == 1f && extent == null ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
+            out.add(start == 0f && end == 0f && drop == 0f && decorated == 0f && scale == 1f && extent == null
+                    && shiftX == 0f && shiftY == 0f ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
                     span.oblique(), span.decorations(), span.argbColor(), span.fontFeatures(), span.baselineShift() + drop,
-                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale, span.decorationLook()));
+                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale, span.decorationLook(),
+                    shiftX, shiftY));
         }
     }
 
@@ -1281,7 +1297,7 @@ final class InlineLayout {
             }
             placed.put(item, lines);
         }
-        for (Box item : run.items) write(item, placed, 0f, 0f);
+        for (Box item : run.items) write(item, run.container, placed, 0f, 0f);
     }
 
     /** How wide the spaces at the end of {@code shaped} are: glyphs a browser leaves outside the line. */
@@ -1297,7 +1313,7 @@ final class InlineLayout {
     }
 
     /** {@code box}'s rectangle from the lines, and its descendants', each relative to its host as every box is. */
-    private void write(Box box, Map<Box, TreeMap<Integer, float[]>> placed, float hostX, float hostY) {
+    private void write(Box box, Box container, Map<Box, TreeMap<Integer, float[]>> placed, float hostX, float hostY) {
         boolean element = !placed.containsKey(box);
         TreeMap<Integer, float[]> lines = element ? union(box, placed) : placed.get(box);
         if (lines == null) return;
@@ -1327,14 +1343,10 @@ final class InlineLayout {
             }
         }
         float x = all[0] - hostX, y = all[1] - hostY, width = all[2] - all[0], height = all[3] - all[1];
-        // position: relative moves an atomic box off its place in the line, and no neighbour. An inline element's words
-        // are drawn with the paragraph, so it isn't moved.
-        Box host = box.host();
-        if (!element && host != null && atomic(box) && box.bridge.style.position == TaffyPosition.RELATIVE) {
-            TaffyRect<LengthPercentageAuto> inset = box.bridge.style.inset;
-            x += shift(inset.left, inset.right, host.width);
-            y += shift(inset.top, inset.bottom, host.height);
-        }
+        // position: relative moves a box off its place in the line, and no neighbour; what is in it moves with it,
+        // and its words are shifted in the paragraph's spans
+        x += relative(box, container, true);
+        y += relative(box, container, false);
         if (x != box.x|| y != box.y || width != box.width || height != box.height
                 || !Arrays.equals(fragments, box.fragments)) {
             box.x = x;
@@ -1346,7 +1358,7 @@ final class InlineLayout {
             box.node.repaint();
         }
         if (element) {
-            for (Box child : box.hosted) write(child, placed, all[0], all[1]);
+            for (Box child : box.hosted) write(child, container, placed, all[0], all[1]);
         }
     }
 
