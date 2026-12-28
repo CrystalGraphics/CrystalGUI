@@ -5,12 +5,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 /**
- * CSS {@code scrollbar-gutter}: whether a {@code ScrollerView} keeps room for its vertical bar before there is
- * anything to scroll, so its content does not shift when there is.
+ * CSS {@code scrollbar-gutter}: whether room for a scrollbar is kept before there is anything to scroll, so content
+ * does not shift when there is. Read by a {@code ScrollerView}, and by the bars of an app on the web's values.
  *
  * <pre>{@code
  * .log     { scrollbar-gutter: stable; }
- * .centred { scrollbar-gutter: stable both-edges; }
+ * .centred { scrollbar-gutter: stable both-edges; }   // one edge only on the web's own bars
  * }</pre>
  */
 public record ScrollbarGutter(boolean stable, boolean bothEdges) {

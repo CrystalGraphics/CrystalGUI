@@ -966,6 +966,21 @@ final class InlineLayout {
         return new CgInlineBox(width, ascent, height - ascent);
     }
 
+    /**
+     * How thick the first line of the run that fills {@code box}'s child {@code leaf} came out, or its last, {@code width}
+     * wide; NaN where {@code leaf} is no run or has no line. In device pixels, as {@code width} is.
+     */
+    static float lineThickness(Box box, NodeId leaf, float width, boolean last) {
+        if (box.inlineRuns == null) return Float.NaN;
+        for (Run run : box.inlineRuns) {
+            if (!run.leaf.equals(leaf)) continue;
+            CgTextLayout laid = flow(run, width / box.zoom).text();
+            if (laid == null || laid.lines().isEmpty()) return Float.NaN;
+            return laid.baked().lineHeight()[last ? laid.lines().size() - 1 : 0] * box.zoom;
+        }
+        return Float.NaN;
+    }
+
     /** {@code line-height} in CSS pixels, 0 for {@code normal}. */
     static float lineHeight(UIElement node) {
         float times = node.computedStyle().get(StylePropertyRegistry.LINE_HEIGHT);

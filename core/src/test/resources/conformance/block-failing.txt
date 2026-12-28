@@ -1,36 +1,4 @@
-taffy/block/block_absolute_resolved_insets.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_collapse_through_blocked_by_overflow_x_scroll.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_collapse_through_blocked_by_overflow_y_scroll.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_first_child_collapse_blocked_by_overflow_x_scroll.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_first_child_collapse_blocked_by_overflow_y_scroll.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_last_child_collapse_blocked_by_overflow_x_scroll.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_last_child_collapse_blocked_by_overflow_y_scroll.html
-  every element is where Chrome puts it
 taffy/block/block_margin_y_simple_positive_percentage_other.html
   every element is where Chrome puts it
 taffy/block/block_margin_y_simple_positive_percentage_self.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scroll_container_padding.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scroll_direction_rtl.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scrollbars_overridden_by_available_space.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scrollbars_overridden_by_max_size.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scrollbars_overridden_by_size.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scrollbars_take_up_space_both_axis.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scrollbars_take_up_space_cross_axis.html
-  every element is where Chrome puts it
-taffy/block/block_overflow_scrollbars_take_up_space_main_axis.html
-  every element is where Chrome puts it
-taffy/block/block_scrollbar_rtl.html
   every element is where Chrome puts it

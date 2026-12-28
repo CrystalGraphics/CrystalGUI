@@ -333,15 +333,40 @@ final class TurnedLayout {
     // ── Turning ───────────────────────────────────────────────────────────────
 
     /** Writes a physical style into the logical space of {@code mode}. */
-    /** A grid lines vertical boxes up in a column by where their lines' first and last content starts. */
+    /** A grid or a column flex box lines vertical boxes up by the middles of their first and last lines. */
     private static void baselines(TaffyTree taffy, Box box, float across, TaffyStyle stand) {
-        stand.blockBaseline = stand.lastBlockBaseline = Float.NaN;
-        for (NodeId child : taffy.getChildren(box.taffyId)) {
+        stand.blockBaseline = lineMiddle(taffy, box, false);
+        stand.lastBlockBaseline = across - lineMiddle(taffy, box, true);
+    }
+
+    /**
+     * Where the middle of {@code box}'s first line, or its last, comes down from its top while it is still unturned; NaN
+     * with nothing in it. An empty element stands for a line by its own middle.
+     */
+    private static float lineMiddle(TaffyTree taffy, Box box, boolean last) {
+        List<NodeId> children = taffy.getChildren(box.taffyId);
+        for (int i = 0; i < children.size(); i++) {
+            NodeId child = children.get(last ? children.size() - 1 - i : i);
             if (taffy.getStyle(child).position == TaffyPosition.ABSOLUTE) continue;
-            float start = taffy.getLayout(child).location().y;
-            if (Float.isNaN(stand.blockBaseline)) stand.blockBaseline = start;
-            stand.lastBlockBaseline = across - start;
+            Layout at = taffy.getLayout(child);
+            float top = at.location().y, height = at.size().height;
+            Box own = hosted(box, child);
+            if (own == null) {
+                float line = InlineLayout.lineThickness(box, child, at.size().width, last);
+                if (Float.isNaN(line)) return top + height / 2f;
+                return last ? top + height - line / 2f : top + line / 2f;
+            }
+            float inner = lineMiddle(taffy, own, last);
+            return top + (Float.isNaN(inner) ? height / 2f : inner);
         }
+        return Float.NaN;
+    }
+
+    private static Box hosted(Box box, NodeId node) {
+        for (Box child : box.hosted) {
+            if (node.equals(child.taffyId)) return child;
+        }
+        return null;
     }
 
     static void turn(TaffyStyle style, WritingMode mode) {

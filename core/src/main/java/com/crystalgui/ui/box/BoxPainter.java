@@ -1204,6 +1204,7 @@ public final class BoxPainter {
             node.paintDecoration(ctx, box);
             paintPictureTint(box, node, ctx);
             paintOverlay(box, style, ctx);
+            if (box.hasScrollbars()) Scrollbars.paint(box, style, ctx.canvas());
             paintOutline(box, style, ctx);
         }
         CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_RECORD, t);
@@ -1462,7 +1463,8 @@ public final class BoxPainter {
      * `-dynamic`, a widget painting what the tree cannot see, which no key speaks for.
      */
     private int keyOf(Box box, UIElement node, CgUiPaintContext ctx, int segment) {
-        if (node.paintsDynamically()) {
+        // A scrollbar's thumb moves with a scroll, which changes nothing a key sees
+        if (node.paintsDynamically() || segment == BoxReplay.AFTER && box.hasScrollbars()) {
             CgTrace.add(UiTrace.FRAME, "segments-dynamic", 1);
             if (box.replay != null) box.replay.forget(segment);
             return UNKEYED;

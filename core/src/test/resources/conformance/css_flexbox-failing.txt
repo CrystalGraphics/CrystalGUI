@@ -20,24 +20,6 @@ css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
   every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-horz.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-flexbox-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-grid-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-items.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-table-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-flexbox-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-grid-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-items.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-table-item.html
-  every element is where Chrome puts it
 css/css-flexbox/align-items-baseline-column-vert.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-baseline-row-vert.html
@@ -57,8 +39,6 @@ css/css-flexbox/align-items-baseline-vert-rl-column-horz-table-item.html
 css/css-flexbox/align-self-016.html
   every element is where Chrome puts it
 css/css-flexbox/align-self-baseline-with-flex-wrap.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-001.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-002.html
   every element is where Chrome puts it
@@ -88,23 +68,17 @@ css/css-flexbox/aspect-ratio-intrinsic-size-013.html
   every element is where Chrome puts it
 css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html
   every element is where Chrome puts it
-css/css-flexbox/auto-height-column-with-border-and-padding.html
-  every element is where Chrome puts it
 css/css-flexbox/balance/balance-line-break-crash.html
   every element is where Chrome puts it
 css/css-flexbox/baseline-synthesis-003.html
   every element is where Chrome puts it
 css/css-flexbox/baseline-synthesis-vert-lr-line-under.html
   every element is where Chrome puts it
-css/css-flexbox/column-flex-child-with-overflow-scroll.html
-  every element is where Chrome puts it
 css/css-flexbox/contain-size-layout-abspos-flex-container-crash.html
   every element is where Chrome puts it
 css/css-flexbox/content-height-with-scrollbars.html
   every element is where Chrome puts it
 css/css-flexbox/crashtests/fragmented-anon-box-remove.html
-  every element is where Chrome puts it
-css/css-flexbox/cross-axis-scrollbar.html
   every element is where Chrome puts it
 css/css-flexbox/css-flexbox-height-animation-stretch.html
   every element is where Chrome puts it
@@ -160,8 +134,6 @@ css/css-flexbox/flex-basis-min-content-dynamic-001.html
   every element is where Chrome puts it
 css/css-flexbox/flex-box-wrap.html
   every element is where Chrome puts it
-css/css-flexbox/flex-child-percent-basis-resize-1.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-container-max-content-001.html
   every element is where Chrome puts it
 css/css-flexbox/flex-container-max-content-002.tentative.html
@@ -199,8 +171,6 @@ css/css-flexbox/flexbox-align-self-horiz-001-table.xhtml
 css/css-flexbox/flexbox-align-self-horiz-002.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-align-self-vert-rtl-004.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-definite-sizes-005.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox-gap-position-absolute.html
   every element is where Chrome puts it
@@ -300,25 +270,13 @@ css/css-flexbox/intrinsic-size/col-wrap-dynamic-002.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-compat-001.html
   every element is where Chrome puts it
-css/css-flexbox/item-with-max-height-and-scrollbar.html
-  every element is where Chrome puts it
 css/css-flexbox/justify-content-sideways-001.html
   every element is where Chrome puts it
-css/css-flexbox/layout-algorithm_algo-cross-line-001.html
-  every element is where Chrome puts it
-css/css-flexbox/layout-algorithm_algo-cross-line-002.html
-  every element is where Chrome puts it
 css/css-flexbox/multiline-shrink-to-fit.html
-  every element is where Chrome puts it
-css/css-flexbox/negative-available-size-crash.html
   every element is where Chrome puts it
 css/css-flexbox/negative-overflow.html
   every element is where Chrome puts it
 css/css-flexbox/nested-flex-image-loading-invalidates-intrinsic-sizes.html
-  every element is where Chrome puts it
-css/css-flexbox/overflow-area-001.html
-  every element is where Chrome puts it
-css/css-flexbox/overflow-area-002.html
   every element is where Chrome puts it
 css/css-flexbox/overflow-auto-001.html
   every element is where Chrome puts it
@@ -329,8 +287,6 @@ css/css-flexbox/overflow-auto-004.html
 css/css-flexbox/overflow-auto-006.html
   every element is where Chrome puts it
 css/css-flexbox/overflow-top-left.html
-  every element is where Chrome puts it
-css/css-flexbox/percentage-heights-004.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-heights-013.html
   every element is where Chrome puts it
@@ -343,8 +299,6 @@ css/css-flexbox/percentage-padding-001.html
 css/css-flexbox/percentage-padding-003.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-padding-004.html
-  every element is where Chrome puts it
-css/css-flexbox/percentage-size-subitems-001.html
   every element is where Chrome puts it
 css/css-flexbox/position-fixed-001.html
   every element is where Chrome puts it
@@ -371,6 +325,4 @@ css/css-flexbox/table-as-item-percent-width-cell-001.html
 css/css-flexbox/table-as-item-stretch-cross-size-3.html
   every element is where Chrome puts it
 css/css-flexbox/table-as-item-stretch-cross-size-5.html
-  every element is where Chrome puts it
-css/css-flexbox/zero-content-size-with-scrollbar-crash.html
   every element is where Chrome puts it

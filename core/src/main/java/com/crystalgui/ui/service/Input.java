@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.ui.box.Scrollbars;
 import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.cursor.Cursor;
@@ -1017,7 +1018,10 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             MouseEvent.Down down = new MouseEvent.Down(target, pointer, ordinal, detail);
             send(target, down);
             // A press's default action, as selecting is in a browser: whatever stopped it on the way, not what prevented it
-            document.selection().press(down);
+            // A press on a scrollbar drags it, and selects no text
+            if (down.isDefaultPrevented() || !Scrollbars.press(target, position.x, position.y, ordinal)) {
+                document.selection().press(down);
+            }
             // AFTER the dispatch, which is the spec's order and browsers': dismissing first tears down
             // the tree under an undelivered event, so the press would never reach what it landed on.
             // On press rather than the spec's press/release pair -- that pairing exists for
