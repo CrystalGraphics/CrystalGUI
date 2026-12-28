@@ -10,6 +10,7 @@ import com.crystalgui.workbench.extension.ProblemsExtension;
 import com.crystalgui.workbench.extension.NotificationsExtension;
 import com.crystalgui.workbench.extension.SessionSlice;
 import java.nio.file.Path;
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.workbench.dock.WorkbenchOpener;
@@ -93,6 +94,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -938,7 +940,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
             // @see ToolWindowManager#retryPendingShows
             if (toolWindowManager != null) toolWindowManager.retryPendingShows();
             bindStatusToActiveTab();
+            showProject();
         }));
+        lifetime.add(projects().onDidChangeProjects().connect(this::showProject));
         // WHAT IS ON SCREEN, which a panel describing one kind of editor follows rather than the one with focus.
         // @see EditorService#follow
         lifetime.add(dock.onDidChangeShownPanels.connect(this::syncVisibleTabs));
@@ -1657,6 +1661,24 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         Resource resource = documentTabs.viewedResource(panel);
         return resource == null ? null : resource.asPath();
     }
+
+    /** Names the project of the file being worked on in the title bar, or the first there is. */
+    private void showProject() {
+        CgPath shown = null;
+        Resource active = activeResource();
+        CgPath file = active == null ? null : active.asPath();
+        for (CgPath root : projects().roots()) {
+            if (shown == null || file != null && root.project().equals(file.project())) shown = root;
+        }
+        if (Objects.equals(shown, shownProject)) return;
+        shownProject = shown;
+        if (shown == null) menuBar.setProject(null, null);
+        else menuBar.setProject(projects().displayNameOf(shown),
+                CgIO.projectNamespace(shown.project()) + ":" + shown.project());
+    }
+
+    @Nullable
+    private CgPath shownProject;
 
     /** What the active tab shows, project file or not. */
     @Nullable

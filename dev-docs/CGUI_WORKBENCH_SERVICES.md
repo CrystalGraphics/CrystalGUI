@@ -460,6 +460,9 @@ Saving a file updates whatever uses it. It is the *saved* file: an unsaved edit 
 document. A client of a dedicated server has none of them, and a file a server sent can't name one. In Minecraft the one project served is
 `@workspace`. How it is read and watched: `CrystalGraphics/docs/ENGINE_API.md` § *Resource I/O*.
 
+**The title bar shows the project being worked on**, through `MenuBarView.setProject(name, icon)`. Its icon is the one
+named after it in its own resources, `ui/icons/<project id>.svg`. Without one, it's the first letter of its name.
+
 ### The project scheme keeps `CgPath`'s exact text
 
 A project resource is spelled as the bare path, which saved documents hold forever; everything else is
