@@ -1,6 +1,6 @@
 /* Quick picks: a search box over a list, such as the command palette or Search Everywhere.
  *
- *   quickpick
+ *   quickpick                        :open
  *     .quick-pick-content
  *       .quick-pick-header
  *         .quick-pick-title
@@ -18,7 +18,7 @@
  *             .quick-pick-key, .quick-pick-key-separator
  *     ::highlight(quickpick-match)     the letters that match the search
  *
- * A theme sets --palette-*.
+ * A theme sets --palette-*, and how one comes and goes with --motion-fade-fast and --motion-move-fast.
  */
 
 quickpick {
@@ -30,6 +30,19 @@ quickpick {
     box-shadow: var(--palette-shadow);
     overflow: hidden;
     resize: both;
+    opacity: 0;
+    translate: 0 -12px;
+    scale: 0.98;
+    transform-origin: 50% 0;
+    transition: opacity var(--motion-fade-fast), translate var(--motion-move-fast), scale var(--motion-move-fast),
+                display var(--motion-fade-fast) allow-discrete;
+
+    /* It drops in from the top, quickly, as its first key is often already on its way */
+    &:open {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
 
     ::highlight(quickpick-match) {
         color: var(--palette-match-fg);

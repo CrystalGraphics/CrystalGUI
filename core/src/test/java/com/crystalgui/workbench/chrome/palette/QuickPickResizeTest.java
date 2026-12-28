@@ -10,6 +10,8 @@ import com.crystalgui.core.collection.pick.QuickPickSource;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -55,6 +57,28 @@ public class QuickPickResizeTest extends UiDocumentTestBase {
         for (int i = 0; i < 4; i++) {
             frame();
         }
+    }
+
+    @Test
+    public void itFadesInAndOutAndIsGoneAfter() {
+        for (int i = 0; i < 20; i++) frame();
+        assertEquals(1f, opacity(), 0f);
+        pick.hide();
+        frame();
+        frame();
+        assertTrue("on its way out: " + opacity(), pick.box() != null && opacity() > 0f && opacity() < 1f);
+        for (int i = 0; i < 20; i++) frame();
+        assertNull("still there", pick.box());
+
+        pick.open(document);
+        for (int i = 0; i < 4; i++) frame();
+        assertTrue("on its way in: " + opacity(), opacity() > 0f && opacity() < 1f);
+        for (int i = 0; i < 20; i++) frame();
+        assertEquals(1f, opacity(), 0f);
+    }
+
+    private float opacity() {
+        return pick.getStyle().getGeneralGroup().opacity();
     }
 
     /** A source that always answers {@link #ROWS} rows, whatever is typed. */
