@@ -689,12 +689,12 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         assertTrue("the reveal asked again", titleAt(2).isEnabled());
     }
 
-    /** Going from one menu to the next, the old one leaves at once and the next comes quickly; opening the first and closing the last still fade. */
+    /** Going from one menu to the next, they swap at once; opening the first and closing the last still fade. */
     @Test
-    public void switchingMenusIsQuick() {
+    public void switchingMenusDoesNotFade() {
         String popover = CgIO.loadSource("crystalgui:ui/styles/widgets/popover.css");
         document.styleEngine().addStylesheet(StyleSheet.parse(
-                ":root { --motion-fade: 250ms linear; --motion-fade-fast: 150ms linear; --motion-swap: 80ms linear; }" + popover));
+                ":root { --motion-fade: 250ms linear; --motion-fade-fast: 150ms linear; }" + popover));
         rawPress(titleAt(0));
         frame();
         Menu file = shown();
@@ -708,9 +708,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         Menu edit = shown();
         assertNotSame(file, edit);
         assertEquals("the one it left is gone", 0f, opacityOf(file), 0f);
-        assertTrue("and the next is on its way", opacityOf(edit) < 1f);
-        for (int i = 0; i < 6; i++) frame();
-        assertEquals("and soon there", 1f, opacityOf(edit), 0f);
+        assertEquals("and the next is there", 1f, opacityOf(edit), 0f);
 
         for (int i = 0; i < 30; i++) frame();
         bar.close();

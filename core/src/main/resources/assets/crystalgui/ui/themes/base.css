@@ -61,9 +61,6 @@ theme {
        menus, dropdowns and popovers closing; a window's fade as it opens */
     --motion-fade-fast: 150ms ease-out;
 
-    /* A menu coming as another of its bar goes: VS Code's time for one */
-    --motion-swap: 83ms linear;
-
     /* Dialogs; menus, dropdowns and popovers opening; the taskbar button of an open menu; the Crystal Editor's title bar */
     --motion-fade: 250ms ease-out;
 

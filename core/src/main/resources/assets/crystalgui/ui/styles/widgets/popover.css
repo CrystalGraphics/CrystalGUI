@@ -4,7 +4,7 @@
  *   popover, menu, dropdown::part(menu)      :open, and a menu's :state(switching) as one takes another's place
  *
  * A theme sets --menu-bg, --menu-border, --menu-fg, --menu-glass, --menu-radius and --menu-shadow, and how they come and
- * go with --motion-fade, --motion-fade-fast and --motion-swap.
+ * go with --motion-fade and --motion-fade-fast.
  */
 
 /* :open and not a state, since a rule can use it after ::part() too */
@@ -45,12 +45,12 @@ dropdown::part(menu):open {
     transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
 }
 
-/* One menu of a bar for another: the old one leaves at once, since both fading would show through each other */
+/* One menu of a bar for another: at once, since a fade here feels slow */
 menu:state(switching) {
     transition: none;
 }
 
-/* With display's still, which is read as it closes */
+/* Only display's, which is read as it closes, so the last one still fades out */
 menu:state(switching):open {
-    transition: opacity var(--motion-swap), display var(--motion-fade) allow-discrete;
+    transition: display var(--motion-fade) allow-discrete;
 }

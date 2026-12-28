@@ -105,7 +105,7 @@ public class Menu extends Popover {
     /** On a menu with any row drawing an icon, so every row reserves the icon column. @see MenuItem#setIcon */
     public static final String HAS_ICONS_STATE = "has-icons";
 
-    /** On two menus of a bar as one takes the other's place: a sheet has the old one leave at once, and the new come quickly. */
+    /** On two menus of a bar as one takes the other's place: a sheet swaps them at once, with no fade. */
     public static final String SWITCHING_STATE = "switching";
 
     /** Fires with the activated item. Emitted before the menu closes, so a listener can inspect it. */

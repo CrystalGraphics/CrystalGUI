@@ -295,7 +295,7 @@ public class MenuBarView extends UIElement {
         // this anchored a popup to nothing, which AnchoredPlacement can only answer with the origin.
         // That is the top-left-corner bug, arriving through a path no hover test covers.
         menu.setState(Menu.SWITCHING_STATE, switching);
-        // Only its coming is quick: dismissed, it fades as any menu does
+        // Only its coming is at once: dismissed, it fades as any menu does
         menu.onClosed.connect(() -> menu.setState(Menu.SWITCHING_STATE, false));
         menu.showFor(title, title);
         onDidChangeOpenMenu.emit(title.id);
