@@ -13,9 +13,20 @@ import com.crystalgui.fs.CgPath;
  *
  * @param id          the project id — see {@link WorkspaceProject} for the {@code namespace.name} form
  * @param displayName what a user sees. Free text; never parsed.
+ * @param color       which of the {@link ProjectFolders#COLORS} icon colours it has
  */
 public record ProjectInfo(String id, String displayName, java.util.List<String> sourceRoots,
-                         java.util.List<String> excludes) {
+                         java.util.List<String> excludes, int color) {
+
+    /** The colour of a project that states none: the same one every time for one id. */
+    public static int colorFor(String id) {
+        return Math.floorMod(id.hashCode(), ProjectFolders.COLORS);
+    }
+
+    public ProjectInfo(String id, String displayName, java.util.List<String> sourceRoots,
+                       java.util.List<String> excludes) {
+        this(id, displayName, sourceRoots, excludes, colorFor(id));
+    }
 
     /**
      * A project with no stated ignore rules, which is what every caller before D22 described.

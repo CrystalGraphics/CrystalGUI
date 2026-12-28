@@ -91,7 +91,7 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         if (workspace != null || !CgServers.running()) return;
         CrystalGuiCore.LOGGER.info("[cgui] the server knows {} application kinds",
                 ApplicationRuntime.server().applications().installed().size());
-        workspace = new WorkspaceHost(WorkspaceHost.DEFAULT_PROJECT_ID, "Workspace", ServerWorkspaceHost.INSTANCE);
+        workspace = new WorkspaceHost(ServerWorkspaceHost.INSTANCE);
         workspace.contribute();
     }
 

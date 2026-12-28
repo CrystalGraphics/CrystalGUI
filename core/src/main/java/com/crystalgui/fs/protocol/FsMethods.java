@@ -35,6 +35,9 @@ public final class FsMethods {
     /** Request. Every project this actor may see. */
     public static final String PROJECTS = "fs/projects";
 
+    /** Makes a project; answers its entry. */
+    public static final String CREATE_PROJECT = "fs/createProject";
+
     /** Request. One directory's entries, excludes applied. */
     public static final String LIST = "fs/list";
 

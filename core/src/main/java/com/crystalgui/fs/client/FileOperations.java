@@ -357,6 +357,12 @@ public final class FileOperations {
                 new FsMessages.PathRequest(""), FsMessages.PROJECTS_RESPONSE);
     }
 
+    /** Makes a project. Not undoable: taking one back would delete a folder. */
+    public CgReply<FsMessages.ProjectEntry> createProject(String name, boolean java, boolean js) {
+        return calls.send(FsMethods.CREATE_PROJECT, FsMessages.CREATE_PROJECT_REQUEST,
+                new FsMessages.CreateProjectRequest(name, java, js), FsMessages.PROJECT);
+    }
+
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────
 
     /**

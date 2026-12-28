@@ -4,6 +4,7 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import com.crystalgui.fs.project.WorkspaceProject;
+import com.crystalgui.fs.project.ProjectFolders;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.ProjectInfo;
 import com.crystalgui.fs.project.Excludes;
@@ -17,6 +18,7 @@ import com.crystalgui.fs.provider.CgFileSystem;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
 
 import java.util.function.Consumer;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -52,6 +54,9 @@ import javax.annotation.Nullable;
 public final class WorkspaceService {
 
     private final ProjectRegistry projects;
+    @Nullable
+    private volatile ProjectFolders folders;
+    private volatile Consumer<WorkspaceProject> onCreated = project -> { };
     private final CgFileSystem files;
     private final WorkspacePermission permission;
 
@@ -86,6 +91,39 @@ public final class WorkspaceService {
         // A host that registers projects and forgets the callback gets a workspace nobody can open,
         // rather than one everybody can.
         this.permission = permission == null ? WorkspacePermission.DENY_ALL : permission;
+    }
+
+    /**
+     * Where {@link #createProject} puts a project. Without one, creating is refused.
+     *
+     * @param onCreated hears of each project made, on the thread that asked
+     */
+    public WorkspaceService setProjectFolders(ProjectFolders folders, Consumer<WorkspaceProject> onCreated) {
+        this.folders = folders;
+        this.onCreated = onCreated;
+        return this;
+    }
+
+    /**
+     * Makes a project called {@code name}, with {@code src/main/java} and {@code src/main/js} as asked.
+     *
+     * @throws CgFileSystemException for a name that is taken or unusable, or an actor who may not write
+     * @see ProjectFolders#create
+     */
+    public ProjectInfo createProject(WorkspaceActor actor, String name, boolean java, boolean js) {
+        ProjectFolders target = folders;
+        if (target == null) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
+        String id = ProjectFolders.idFor(name);
+        if (!id.isEmpty()) {
+            // Asked about the project that would exist, so a permission per project answers for it too
+            WorkspaceProject candidate = new WorkspaceProject(id, name, Paths.get(id));
+            if (!permission.allows(actor, candidate, CgPath.ofProject(id), WorkspaceOperation.WRITE)) {
+                throw CgFileSystemException.denied(CgPath.ofProject(id));
+            }
+        }
+        WorkspaceProject made = target.create(name, java, js);
+        onCreated.accept(made);
+        return made.info();
     }
 
     /**

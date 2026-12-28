@@ -468,9 +468,22 @@ Resource.derived("shader-generated", Resource.of(p))  // shader-generated://mymo
 Resource.parse(text)                                  // round-trips all of the above
 ```
 
+### Projects
+
+`WorkspaceHost` serves every folder of one directory (`Host.root()`) as a project whose id is the folder's name
+(`ProjectFolders`); `Host.providers()` adds others. With none at all it makes `workspace`. `project.json` holds the
+name shown and the icon's colour.
+
+```java
+workspace.projects();                               // every project this actor may see
+workspace.createProject("Quest Board", true, false); // quest-board/, with src/main/java and src/main/resources
+```
+
+Creating needs write permission. A name that is taken answers `ALREADY_EXISTS`, one with nothing usable `INVALID_PATH`.
+
 ### Running code loads a project's files by name
 
-`WorkspaceHost` mounts the project it serves, so any code in that process loads its `src/main/resources` as it would a
+`WorkspaceHost` mounts each project it serves, so any code in that process loads its `src/main/resources` as it would a
 mod's, under `@` and the project's id (`WorkspaceProject.assetNamespace()`):
 
 ```java
@@ -482,8 +495,7 @@ document.styles().addStylesheet(StyleSheetRegistry.of("@orrery:orrery"));   // @
 ```
 
 Saving a file updates whatever uses it. It is the *saved* file: an unsaved edit reaches only the editors that share its
-document. A client of a dedicated server has none of them, and a file a server sent can't name one. In Minecraft the one project served is
-`@workspace`. How it is read and watched: `CrystalGraphics/docs/ENGINE_API.md` § *Resource I/O*.
+document. A client of a dedicated server has none of them, and a file a server sent can't name one. How it is read and watched: `CrystalGraphics/docs/ENGINE_API.md` § *Resource I/O*.
 
 **The title bar shows the project being worked on**, through `MenuBarView.setProject(name, icon)`. Its icon is the one
 named after it in its own resources, `ui/icons/<project id>.svg`. Without one, it's the first letter of its name.

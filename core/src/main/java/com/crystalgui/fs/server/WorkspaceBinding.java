@@ -95,6 +95,11 @@ public final class WorkspaceBinding<T> {
         installOn(connection::onRequest);
     }
 
+    private static FsMessages.ProjectEntry entry(ProjectInfo info) {
+        return new FsMessages.ProjectEntry(info.id(), info.displayName(), info.sourceRoots(), info.excludes(),
+                info.color());
+    }
+
     /** Registers every method. */
     public void installOn(Registrar<T> registry) {
         registry.register(FsMethods.HELLO, (args, respond) ->
@@ -103,10 +108,16 @@ public final class WorkspaceBinding<T> {
         registry.register(FsMethods.PROJECTS, (args, respond) -> guard(respond, () -> {
             List<FsMessages.ProjectEntry> out = new ArrayList<>();
             for (ProjectInfo info : service.projects(actor)) {
-                out.add(new FsMessages.ProjectEntry(info.id(), info.displayName(),
-                        info.sourceRoots(), info.excludes()));
+                out.add(entry(info));
             }
             return encode(FsMessages.PROJECTS_RESPONSE, new FsMessages.ProjectsResponse(out));
+        }));
+
+        registry.register(FsMethods.CREATE_PROJECT, (args, respond) -> guard(respond, () -> {
+            FsMessages.CreateProjectRequest request = decode(FsMessages.CREATE_PROJECT_REQUEST, args);
+            ProjectInfo made = service.createProject(actor, request.name(), request.java(), request.js());
+            audit.record(actor, WorkspaceOperation.WRITE, made.root());
+            return encode(FsMessages.PROJECT, entry(made));
         }));
 
         registry.register(FsMethods.LIST, (args, respond) -> guard(respond, () -> {

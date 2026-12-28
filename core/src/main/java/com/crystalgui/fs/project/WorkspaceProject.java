@@ -40,7 +40,7 @@ public record WorkspaceProject(ProjectInfo info, Path root, List<String> exclude
         // into the other rather than declared twice: a project whose excludes and whose described
         // excludes could disagree is a project whose client walks what its server hides.
         if (!excludes.isEmpty() && info.excludes().isEmpty()) {
-            info = new ProjectInfo(info.id(), info.displayName(), info.sourceRoots(), excludes);
+            info = new ProjectInfo(info.id(), info.displayName(), info.sourceRoots(), excludes, info.color());
         }
     }
 

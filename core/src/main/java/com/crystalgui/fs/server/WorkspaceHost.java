@@ -4,7 +4,6 @@ import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgraphics.mc.CgHotReload;
 import com.crystalgraphics.util.io.CgIO;
 import java.io.IOException;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,7 +22,9 @@ import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.fs.project.ProjectInfo;
+import com.crystalgui.fs.CgFileSystemException;
+import com.crystalgui.fs.project.ProjectFolders;
+import com.crystalgui.fs.project.ProjectProvider;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.protocol.FsMessages;
@@ -31,38 +32,22 @@ import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.LocalFileSystem;
 
 /**
- * <b>A server serving its workspace over the wire</b> - bind a connection to it and that peer can list,
- * read, write and watch files.
+ * <b>A server serving its projects over the wire</b> - bind a connection to it and that peer can list,
+ * create, read, write and watch.
  *
- * <p>Answer three questions through {@link Host} - <em>where</em> the directory is, <em>who</em> a peer
+ * <p>Answer three questions through {@link Host} - <em>where</em> the projects are, <em>who</em> a peer
  * is, and <em>what</em> they may do - and this provides the rest: a {@link WorkspaceBinding} per
- * connection, one shared {@link WatchHub}, the change and presence fan-outs, per-peer cleanup and a
- * seeded README for an empty workspace.</p>
+ * connection, one shared {@link WatchHub}, the change and presence fan-outs and per-peer cleanup. Every
+ * folder of {@link Host#root} is a project ({@link ProjectFolders}); with none at all, one called
+ * {@value #DEFAULT_PROJECT_ID} is made.</p>
  *
  * <pre>{@code
  * WorkspaceHost host = new WorkspaceHost(myHost);
- * host.bind(connection, peerKey);   // when a peer connects
- * host.tick();                      // every server tick -- polls and fans out changes
- * host.forget(peerKey);             // when they disconnect
+ * host.contribute();             // once: every connection from now on can reach the projects
+ * host.tick(1f / 20f);           // each server tick
+ * host.forget(peer);             // when a player leaves
+ * host.reset();                  // when the server stops
  * }</pre>
- *
- * <h3>One binding per connection, because an actor is per player</h3>
- *
- * <p>A binding takes its actor at construction and checks permission per call against it, so sharing one
- * across players would authorise every request as whoever connected first. It also holds that peer's
- * watch list, which is what makes "tell <em>this</em> client what changed" mean anything.</p>
- *
- * <h3>One watch hub, though - never one per player</h3>
- *
- * <p>A watch costs an OS handle and Linux caps them per user, so N players watching one workspace must
- * not mean N subscriptions on one directory. It also means a path is stat-ed at most once per tick
- * however many peers watch it.</p>
- *
- * <h3>The root is asked for repeatedly, on purpose</h3>
- *
- * <p>{@link Host#root()} may answer null - a server has no world when a mod initialises - so it is asked
- * on every connection until it answers. A peer that arrives before there is anywhere to serve is simply
- * not bound, and binds normally on its next attempt.</p>
  */
 public final class WorkspaceHost {
 
@@ -77,6 +62,11 @@ public final class WorkspaceHost {
          */
         @Nullable
         Path root();
+
+        /** Projects besides the folders of {@link #root}, such as one opened from elsewhere. Ids must not collide. */
+        default List<ProjectProvider> providers() {
+            return Collections.emptyList();
+        }
 
         /** Who may do what. @see WorkspacePermission */
         WorkspacePermission permission();
@@ -120,8 +110,6 @@ public final class WorkspaceHost {
     /** Seconds between sweeps of peers whose connection has gone. */
     private static final float CLEANUP_SECONDS = 0.5f;
 
-    private final String projectId;
-    private final String displayName;
     private final List<String> excludes;
     private final Host host;
 
@@ -131,8 +119,10 @@ public final class WorkspaceHost {
     private volatile WorkspaceService service;
     private WatchHub hub;
     /** The project whose files this process loads by name. */
+    /** The asset namespace mounted for each project, and what it was mounted from. */
+    private final Map<String, Path> mounted = new ConcurrentHashMap<>();
     @Nullable
-    private WorkspaceProject mounted;
+    private volatile ProjectRegistry registry;
     private float untilCleanup = CLEANUP_SECONDS;
 
     /**
@@ -146,13 +136,11 @@ public final class WorkspaceHost {
      */
     public static final String DEFAULT_PROJECT_ID = "workspace";
 
-    public WorkspaceHost(String projectId, String displayName, Host host) {
-        this(projectId, displayName, DEFAULT_EXCLUDES, host);
+    public WorkspaceHost(Host host) {
+        this(DEFAULT_EXCLUDES, host);
     }
 
-    public WorkspaceHost(String projectId, String displayName, List<String> excludes, Host host) {
-        this.projectId = projectId;
-        this.displayName = displayName;
+    public WorkspaceHost(List<String> excludes, Host host) {
         this.excludes = excludes;
         this.host = host;
     }
@@ -189,38 +177,49 @@ public final class WorkspaceHost {
         Path root = host.root();
         if (root == null) return null;
 
-        seed(root);
-        // The project's own excludes, stated ONCE and honoured by the listing, the watcher and anything
-        // else that asks. They were emptyList() at the watcher, which is why a workspace with a build
-        // directory watched every class file in it -- see Excludes.
-        WorkspaceProject project = new WorkspaceProject(
-                new ProjectInfo(projectId, displayName), root, excludes);
-        ProjectRegistry registry = new ProjectRegistry()
-                .register(() -> Collections.singletonList(project));
-        service = new WorkspaceService(registry, new LocalFileSystem(registry), host.permission())
+        ProjectFolders folders = new ProjectFolders(root, excludes);
+        ProjectRegistry projects = new ProjectRegistry().register(folders);
+        for (ProjectProvider provider : host.providers()) projects.register(provider);
+        if (projects.all().isEmpty()) seed(folders);
+        registry = projects;
+        service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission())
                 .setScriptingPolicy(host.scripting())
-                .setWorkspaceId(identityOf(root));
-        CrystalGuiCore.LOGGER.info("[cgui-fs] serving {}", root);
+                .setWorkspaceId(identityOf(root))
+                .setProjectFolders(folders, this::mount);
+        CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
         // The watcher comes with the filesystem -- one source per project root, opened as roots appear.
         // It was assembled here, which meant anything building a service without this class got none.
         // @see CgFileSystem#eventSource
         hub = new WatchHub(service);
 
-        // Whatever runs in this process loads its files by name from here on, and hears of each save
-        Path before = CgIO.mounts().get(project.assetNamespace());
-        if (before != null && !before.equals(project.resources())) {
-            CrystalGuiCore.LOGGER.warn("[cgui-fs] {} is {} from now on, and no longer {}: two projects have the id {}",
-                    project.assetNamespace(), project.resources(), before, project.id());
-        }
-        CgIO.mount(project.assetNamespace(), project.resources());
-        mounted = project;
+        mountAll();
         service.onWritten(path -> {
-            List<String> in = path.segments(), under = List.of(SourceRoots.RESOURCES.split("/"));
+            List<String> in = path.segments(), under = Arrays.asList(SourceRoots.RESOURCES.split("/"));
             if (in.size() <= under.size() || !in.subList(0, under.size()).equals(under)) return;
-            CgHotReload.saved(project.assetNamespace() + ":" + String.join("/", in.subList(under.size(), in.size())));
+            CgHotReload.saved(CgIO.projectNamespace(path.project()) + ":"
+                    + String.join("/", in.subList(under.size(), in.size())));
         });
         return service;
+    }
+
+    /** Whatever runs in this process loads each project's files by name from here on, and hears of each save. */
+    private void mountAll() {
+        ProjectRegistry projects = registry;
+        if (projects == null) return;
+        for (WorkspaceProject project : projects.all()) mount(project);
+    }
+
+    private void mount(WorkspaceProject project) {
+        String namespace = project.assetNamespace();
+        if (project.resources().equals(mounted.get(namespace))) return;
+        Path before = CgIO.mounts().get(namespace);
+        if (before != null && !before.equals(project.resources())) {
+            CrystalGuiCore.LOGGER.warn("[cgui-fs] {} is {} from now on, and no longer {}: two projects have the id {}",
+                    namespace, project.resources(), before, project.id());
+        }
+        CgIO.mount(namespace, project.resources());
+        mounted.put(namespace, project.resources());
     }
 
     /**
@@ -248,6 +247,8 @@ public final class WorkspaceHost {
         untilCleanup -= deltaSeconds;
         if (untilCleanup > 0f) return;
         untilCleanup = CLEANUP_SECONDS;
+        // A project folder added on disk since
+        mountAll();
         for (Object key : new ArrayList<>(boundPeers.keySet())) {
             if (connections.get(key) == null) boundPeers.remove(key);
         }
@@ -366,25 +367,20 @@ public final class WorkspaceHost {
         }
     }
 
-    private static void seed(Path root) {
+    /** A world or server with no project gets one, so the editor has something to open. */
+    private static void seed(ProjectFolders folders) {
         try {
-            Files.createDirectories(root);
-            Path readme = root.resolve("README.md");
-            if (!Files.exists(readme)) {
-                List<String> lines = Arrays.asList(
-                        "# CrystalGUI workspace",
-                        "",
-                        "This directory lives on the SERVER. The editor reaches it over the same",
-                        "protocol a remote workspace uses -- the client holds no filesystem handle.",
-                        "",
-                        "In single-player that server is the integrated one, which is why there is only",
-                        "one code path and no special case.");
-                Files.write(readme, lines, Charset.forName("UTF-8"));
-            }
-        } catch (IOException e) {
-            // Not fatal: the tree is empty and the editor still opens. Failing the screen because a
-            // README could not be written would be a worse trade.
-            CrystalGuiCore.LOGGER.warn("Could not seed the workspace at " + root, e);
+            WorkspaceProject made = folders.create("Workspace", false, false);
+            Files.write(made.root().resolve("README.md"), Arrays.asList(
+                    "# CrystalGUI workspace",
+                    "",
+                    "This directory lives on the SERVER. The editor reaches it over the same",
+                    "protocol a remote workspace uses -- the client holds no filesystem handle.",
+                    "",
+                    "In single-player that server is the integrated one, which is why there is only",
+                    "one code path and no special case."), StandardCharsets.UTF_8);
+        } catch (IOException | CgFileSystemException failed) {
+            CrystalGuiCore.LOGGER.warn("Could not make the first project", failed);
         }
     }
 
@@ -396,10 +392,12 @@ public final class WorkspaceHost {
         // per stop, and a reload-in-place does exactly this repeatedly.
         if (service != null) service.close();
         service = null;
-        if (mounted != null && mounted.resources().equals(CgIO.mounts().get(mounted.assetNamespace()))) {
-            CgIO.unmount(mounted.assetNamespace());
-        }
-        mounted = null;
+        // Only what is still ours: another host may have taken a name since
+        mounted.forEach((namespace, resources) -> {
+            if (resources.equals(CgIO.mounts().get(namespace))) CgIO.unmount(namespace);
+        });
+        mounted.clear();
+        registry = null;
         hub = null;
         untilCleanup = CLEANUP_SECONDS;
     }

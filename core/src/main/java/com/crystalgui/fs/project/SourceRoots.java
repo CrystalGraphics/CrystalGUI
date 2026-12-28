@@ -39,6 +39,10 @@ public final class SourceRoots {
      */
     public static final List<String> CONVENTION = List.of("src/main/java", "src/main/js");
 
+    public static final String JAVA = "src/main/java";
+
+    public static final String JS = "src/main/js";
+
     /** Where a project's own stylesheets, pictures and other files are. @see WorkspaceProject#resources */
     public static final String RESOURCES = "src/main/resources";
 
