@@ -774,8 +774,18 @@ public final class CgUiScreen {
         CgTrace.zoneDone(UiTrace.FLOW, "screen:tick", ticking);
     }
 
+    private static boolean takingDrops;
+
+    // Only while our screen is in front: a target on the window also takes the drops the game's own screens would
+    private static void takeDrops(boolean take) {
+        if (take == takingDrops) return;
+        takingDrops = take;
+        CgDragDrop.watch(take ? DROPS : null);
+    }
+
     /** The next frame's mode, from what is up and what the newest frame says the desktop holds. */
     private static void decideMode(boolean ours) {
+        takeDrops(ours);
         CgUiViewport shown = viewport;
         if (shown == null) {
             mode = Mode.NONE;
@@ -882,7 +892,6 @@ public final class CgUiScreen {
             }
         });
         viewport = CgUiViewport.open(built, CgUiViewport.Threading.fromFlags(), "desktop");
-        CgDragDrop.watch(DROPS);
         Mode[] modes = Mode.values();
         DesktopContent[] byMode = new DesktopContent[modes.length];
         for (Mode each : modes) byMode[each.ordinal()] = new DesktopContent(made, built, each);
@@ -976,7 +985,7 @@ public final class CgUiScreen {
         ScreenUp screenUp = gameScreen;
         gameScreen = null;
         if (screenUp != null) screenUp.dispose();
-        CgDragDrop.watch(null);
+        takeDrops(false);
         CgUiViewport shown = viewport;
         if (shown == null) down.run();
         else {
