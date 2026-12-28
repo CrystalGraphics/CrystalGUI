@@ -7,6 +7,8 @@ import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.event.MouseEvent;
@@ -96,7 +98,45 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
 
     public void clear() {
         picture.show(null, null);
+        copy(null, null);
     }
+
+    @Nullable
+    private String copyName;
+    @Nullable
+    private byte[] copyBytes;
+
+    /**
+     * The file behind what is shown, which Copy Image hands over under {@code name}; null where there is none.
+     *
+     * <pre>{@code
+     * canvas.show(CgImages.of("wolf.png", bytes));
+     * canvas.copy("wolf.png", bytes);
+     * }</pre>
+     */
+    public void copy(@Nullable String name, @Nullable byte[] file) {
+        copyName = name;
+        copyBytes = file;
+    }
+
+    @Nullable
+    String copyName() {
+        return copyName;
+    }
+
+    @Nullable
+    byte[] copyBytes() {
+        return copyBytes;
+    }
+
+    private final ClipboardActions clipboardActions = new ClipboardActions() {
+        @Override public boolean canCut() { return false; }
+        @Override public void cut() { }
+        @Override public boolean canCopy() { return copyName != null; }
+        @Override public void copy() { PictureCommands.copyImage(PictureCanvas.this); }
+        @Override public boolean canPaste() { return false; }
+        @Override public void paste() { }
+    };
 
     /** The picture where it is one of pixels, whose playback can be stopped and moved; null for a drawing. */
     @Nullable
@@ -238,6 +278,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
 
     @Override
     public Object getData(DataKey<?> key) {
+        if (key == UiDataKeys.CLIPBOARD) return clipboardActions;
         return key == PICTURE ? this : null;
     }
 

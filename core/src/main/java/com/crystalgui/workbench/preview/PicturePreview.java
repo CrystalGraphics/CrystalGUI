@@ -190,11 +190,13 @@ public final class PicturePreview implements DocumentEditor {
                 image.playback().seek(resume.positionMs());
             }
             canvas.show(image);
+            canvas.copy(document.resource().name(), file.bytes());
             player.peeksWith(() -> CgImages.of(document.resource().name(), file.bytes()));
             return;
         }
         Rope text = ((TextDocumentModel) document.model()).buffer().document();
         String path = assetOf(document.resource());
+        canvas.copy(document.resource().name(), text.toString().getBytes(StandardCharsets.UTF_8));
         JobScheduler.shared().job(CgJobKey.of(this, "read"), CgJobLane.LATENCY, ctx -> read(text.toString(), path)).onDone(read -> {
             if (read == null) return;
             bytes = read.bytes();
