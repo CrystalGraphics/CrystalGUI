@@ -311,6 +311,8 @@ public class WindowAnimationTest extends UiDocumentTestBase {
         frame();
         assertTrue("its minimise is flying", frame.hasState(WindowAnimator.MINIMISING));
         Desktop.of(document).windowManager().activate(frame);
+        // A reversed animation takes its new rate at the next frame, as the web's
+        frame();
         boolean turned = false;
         for (Animation each : frame.getAnimations()) turned |= each.playbackRate() < 0;
         assertTrue("its flight plays backwards from where it is", turned);

@@ -124,6 +124,10 @@ public final class AnimationEngine {
         long start;
         /** When it was paused, or -1 while it runs. */
         long pausedAt = -1;
+        /** At a rate of 0, the time it stands at: nothing moves it. */
+        long stood;
+        /** The play pending is one that took a pause back: it never stopped, so it keeps its start time. */
+        boolean aborting;
         /** Whole iterations begun, -1 before the delay is over. */
         long iteration = -1;
         boolean ended;
@@ -518,7 +522,7 @@ public final class AnimationEngine {
      */
     long timeNanos(Running one) {
         long at = cur(one, ref(one));
-        if (one.pausedAt >= 0 || one.playPending || one.sought) return at;
+        if (one.pausedAt >= 0 || one.playPending || one.sought || one.rate == 0) return at;
         if (one.rate < 0) return Math.max(at, 0);
         long end = endNanos(one);
         return end != Long.MAX_VALUE && at > end ? end : at;
@@ -533,6 +537,16 @@ public final class AnimationEngine {
         return one.pausedAt >= 0 ? one.pausedAt : time.getAsLong();
     }
 
+    /** Sets its start so that it stands {@code at} on its clock at the time {@code ref}. */
+    private static void anchor(Running one, long ref, long at) {
+        if (one.rate == 0) {
+            one.start = ref;
+            one.stood = at;
+        } else {
+            one.start = ref - (long) (at / one.rate);
+        }
+    }
+
     void seek(Styleable element, Running one, long nanos) {
         one.sought = true;
         // A pause waiting for its frame is done now, held at the time sought: the web's setting the current time
@@ -543,7 +557,7 @@ public final class AnimationEngine {
         }
         // A play waiting for its frame holds the time sought, and starts from it
         if (one.playPending && one.pausedAt < 0) one.pausedAt = time.getAsLong();
-        one.start = ref(one) - (long) (nanos / one.rate);
+        anchor(one, ref(one), nanos);
         stale(element, one);
     }
 
@@ -555,7 +569,7 @@ public final class AnimationEngine {
         one.userPlayState = true;
         if (one.playPending) {
             one.playPending = false;
-            if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
+            if (one.pausedAt < 0 && !one.aborting) one.pausedAt = time.getAsLong();
             one.pausePending = true;
         } else if (one.pausedAt < 0) {
             one.pausePending = true;
@@ -570,11 +584,16 @@ public final class AnimationEngine {
     void resume(Styleable element, Running one, boolean seeked) {
         one.sought = false;
         one.userPlayState = true;
-        if (one.pausePending || one.pausedAt >= 0 || seeked) {
+        boolean running = one.pausedAt < 0 && !one.playPending && !seeked;
+        if (one.pausePending && running) {
+            one.pausePending = false;
+            one.playPending = one.aborting = true;
+        } else if (one.pausePending || one.pausedAt >= 0 || seeked || !Double.isNaN(one.pendingRate)) {
             // It starts at its frame from the time it holds now
             if (one.pausedAt < 0) one.pausedAt = time.getAsLong();
             one.pausePending = false;
             one.playPending = true;
+            one.aborting = false;
         }
         if (one.replaced || one.cancelled) reinstate(element, one);
         stale(element, one);
@@ -606,7 +625,7 @@ public final class AnimationEngine {
         one.userPlayState = true;
         if (nanos == null) {
             one.pausedAt = time.getAsLong();
-            one.start = one.pausedAt - (long) (at / one.rate);
+            anchor(one, one.pausedAt, at);
         } else {
             one.start = nanos;
             one.pausedAt = -1;
@@ -638,12 +657,12 @@ public final class AnimationEngine {
         stale(element, one);
     }
 
-    private void applyPendingRate(Running one) {
+    void applyPendingRate(Running one) {
         if (Double.isNaN(one.pendingRate)) return;
         long at = timeNanos(one);
         one.rate = one.pendingRate;
         one.pendingRate = Double.NaN;
-        one.start = ref(one) - (long) (at / one.rate);
+        anchor(one, ref(one), at);
     }
 
     private boolean listed(Styleable element, Running one) {
@@ -654,7 +673,7 @@ public final class AnimationEngine {
     void rate(Styleable element, Running one, double rate) {
         long at = timeNanos(one);
         one.rate = rate;
-        one.start = ref(one) - (long) (at / rate);
+        anchor(one, ref(one), at);
         stale(element, one);
     }
 
@@ -704,7 +723,9 @@ public final class AnimationEngine {
         one.sought = false;
         one.cancelled = false;
         one.start = time.getAsLong();
+        one.stood = 0;
         one.playPending = true;
+        one.aborting = false;
         one.pausePending = false;
         one.pausedAt = -1;
         one.iteration = -1;
@@ -1594,7 +1615,7 @@ public final class AnimationEngine {
             Running root = groups.get(i);
             mirror(root);
             boolean over = root.rate > 0 ? cur(root, root.pausedAt >= 0 ? root.pausedAt : now) >= endNanos(root)
-                    : cur(root, root.pausedAt >= 0 ? root.pausedAt : now) <= 0;
+                    : root.rate < 0 && cur(root, root.pausedAt >= 0 ? root.pausedAt : now) <= 0;
             if (over && !root.spec.forwards() && root.pausedAt < 0 && !root.playPending) {
                 root.ended = true;
                 groups.remove(i);
@@ -1619,14 +1640,17 @@ public final class AnimationEngine {
         for (int i = 0; i < list.size(); i++) {
             Running one = list.get(i);
             if (!one.playPending && !one.pausePending && Double.isNaN(one.pendingRate)) continue;
-            if (one.playPending) {
+            if (one.playPending && one.aborting) {
+                applyPendingRate(one);
+                one.playPending = one.aborting = false;
+            } else if (one.playPending) {
                 // The time it holds: where it was held, else a fresh play's start
                 long at = one.pausedAt >= 0 ? cur(one, one.pausedAt) : 0;
                 if (!Double.isNaN(one.pendingRate)) {
                     one.rate = one.pendingRate;
                     one.pendingRate = Double.NaN;
                 }
-                one.start = now - (long) (at / one.rate);
+                anchor(one, now, at);
                 one.pausedAt = -1;
                 one.playPending = false;
             } else if (one.pausePending) {
@@ -1906,7 +1930,7 @@ public final class AnimationEngine {
 
     /** Nanoseconds into {@code one} at {@code ref}, its rate applied. */
     static long cur(Running one, long ref) {
-        if (one.parent == null) return (long) ((ref - one.start) * one.rate);
+        if (one.parent == null) return one.rate == 0 ? one.stood : (long) ((ref - one.start) * one.rate);
         long inherited = transformed(one.parent, ref);
         return inherited == UNRESOLVED ? UNRESOLVED : inherited - one.childStart;
     }
