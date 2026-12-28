@@ -160,7 +160,7 @@ menu:state(has-icons) menuitem {
     }
 }
 
-menuitem:disabled::part(pre-icon) {
+menu menuitem:disabled::part(pre-icon) {
     color: var(--menu-item-disabled-fg);
 }
 

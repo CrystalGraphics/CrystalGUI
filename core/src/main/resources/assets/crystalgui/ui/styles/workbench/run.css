@@ -282,6 +282,6 @@ menuitem.script-start:not(:disabled)::part(pre-icon) {
     color: var(--run-gutter-fg);
 }
 
-menuitem.script-stop:not(:disabled)::part(pre-icon) {
-    color: var(--run-stop-fg);
+menuitem.script-stop:disabled::part(pre-icon) {
+    overlay: icon("crystalgui:actions/stop-disabled");
 }

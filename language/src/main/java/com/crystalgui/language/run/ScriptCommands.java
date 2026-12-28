@@ -42,7 +42,7 @@ public final class ScriptCommands {
     public static final String RUN = "script.run";
     public static final String STOP = "script.stop";
 
-    /** On a menu row that runs or stops a script, whose icon is green or red while it can. */
+    /** On a menu row that runs or stops a script, whose icon is green or red only while it can. */
     public static final String RUN_CLASS = "script-start", STOP_CLASS = "script-stop";
 
     private ScriptCommands() {
