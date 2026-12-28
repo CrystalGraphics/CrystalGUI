@@ -479,6 +479,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 
 | Id | Label | Menus | Keys |
 |---|---|---|---|
+| `script.chooseTarget` | Choose a Script... | MAIN_RUN | `Alt+Shift+F10` |
 | `script.rerun` | Rerun | MAIN_RUN |  |
 | `script.rerunOnSave` | Rerun on Save ⃰ | MAIN_RUN |  |
 | `script.run` | Run | MAIN_RUN | `Shift+F10` |

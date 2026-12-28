@@ -4,6 +4,7 @@
  *     ::part(static-mark)   drawn over the picture
  *     ::part(final-mark)
  *     ::part(runnable-mark)
+ *     ::part(running-mark)  a dot, with :state(running)
  *
  * A tab and a button hold theirs in their shadow tree, as their part pre-icon, where no rule can name its type:
  * :state(symbol) says that the part is one.
@@ -55,3 +56,19 @@ symbolicon:state(class):state(abstract), ::part(pre-icon):state(class):state(abs
 ::part(static-mark) { background: icon("crystalgui:symbols/static-mark"); }
 ::part(final-mark) { background: icon("crystalgui:symbols/final-mark"); }
 ::part(runnable-mark) { background: icon("crystalgui:symbols/runnable-mark"); }
+
+/* In the corner, with a thin gap round it cut out of the icon: 100% is the dot's edge */
+::part(running-mark) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 37.5%;
+    height: 37.5%;
+    border-radius: 50%;
+    background: var(--run-live-fg);
+}
+
+symbolicon:state(running),
+::part(pre-icon):state(running) {
+    mask-image: radial-gradient(circle closest-side at 81.25% 18.75%, black 104%, transparent 112%, transparent 135%, black 146%);
+}

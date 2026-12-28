@@ -167,6 +167,11 @@ public class SymbolIcon extends UIElement {
     /** The run arrow of a type a program can start from, in the top right. See {@link #STATIC_MARK_PART}. */
     public static final String RUNNABLE_MARK_PART = "runnable-mark";
 
+    /** The dot of a program that is running, where its run arrow was. See {@link #setRunning}. */
+    public static final String RUNNING_MARK_PART = "running-mark";
+    /** Set while it shows that dot. */
+    public static final String RUNNING_STATE = "running";
+
     /**
      * What a DIRECTORY is, as a class: {@code noderole-source-root}.
      *
@@ -193,6 +198,8 @@ public class SymbolIcon extends UIElement {
     private final UIElement staticMark = new UIElement();
     private final UIElement finalMark = new UIElement();
     private final UIElement runnableMark = new UIElement();
+    private final UIElement runningMark = new UIElement();
+    private boolean runnable, running;
     @Nullable
     private String kindState;
 
@@ -226,6 +233,11 @@ public class SymbolIcon extends UIElement {
         runnableMark.setHitTest(false);
         shadow.append(runnableMark);
 
+        runningMark.set(Attribute.PART, RUNNING_MARK_PART);
+        runningMark.setHitTest(false);
+        runningMark.setDisplayed(false);
+        shadow.append(runningMark);
+
         show(null, Collections.emptySet());
     }
 
@@ -236,7 +248,24 @@ public class SymbolIcon extends UIElement {
         setState(ABSTRACT_STATE, marks.contains(SymbolModifier.ABSTRACT));
         staticMark.setDisplayed(marks.contains(SymbolModifier.STATIC));
         finalMark.setDisplayed(marks.contains(SymbolModifier.FINAL));
-        runnableMark.setDisplayed(marks.contains(SymbolModifier.RUNNABLE));
+        runnable = marks.contains(SymbolModifier.RUNNABLE);
+        runnableMark.setDisplayed(runnable && !running);
+        return this;
+    }
+
+    /**
+     * Whether what it stands for is running now, such as a script with its window open: a dot in the top right, in
+     * place of the run arrow.
+     *
+     * <pre>{@code
+     * button.setPreIcon(new SymbolIcon().showFile(script.name(), symbol).setRunning(sessions.isActive(script)));
+     * }</pre>
+     */
+    public SymbolIcon setRunning(boolean running) {
+        this.running = running;
+        setState(RUNNING_STATE, running);
+        runningMark.setDisplayed(running);
+        runnableMark.setDisplayed(runnable && !running);
         return this;
     }
 
@@ -255,6 +284,7 @@ public class SymbolIcon extends UIElement {
         setState(ABSTRACT_STATE, false);
         staticMark.setDisplayed(false);
         finalMark.setDisplayed(false);
+        runnable = false;
         runnableMark.setDisplayed(false);
         return this;
     }
@@ -282,8 +312,8 @@ public class SymbolIcon extends UIElement {
         fileType = type;
         if (type != null) addClass(type);
         CgUiImage drawn = picture == null ? CgUiImage.NONE : picture;
-        // DEFAULT, so a theme's rule for the type's class wins
-        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.overlay(drawn));
+        // DEFAULT, so a theme's rule for the type's class wins. Behind the marks, as a kind's picture is
+        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.background(drawn));
         return this;
     }
 

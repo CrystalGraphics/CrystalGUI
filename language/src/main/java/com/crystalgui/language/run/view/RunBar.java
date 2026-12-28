@@ -111,7 +111,7 @@ final class RunBar extends UIElement {
         int files = workbench.projects().indexRevision(), targets = target.version(), runs = sessions.version();
         if (since < LOOK_SECONDS && files == seenFiles && targets == seenTarget && runs == seenSessions) return;
         since = 0f;
-        if (files != seenFiles) setDisplayed(!scripts().isEmpty());
+        if (files != seenFiles) setDisplayed(hasScripts = !scripts().isEmpty());
         seenFiles = files;
         seenTarget = targets;
         seenSessions = runs;
@@ -123,8 +123,9 @@ final class RunBar extends UIElement {
         shown = now;
 
         pick.setText(now.chosen ? script.name() : CURRENT_FILE);
-        if (before == null || !Objects.equals(before.script, script) || !Objects.equals(before.symbol, now.symbol) || before.icons != now.icons) {
-            pick.setPreIcon(script == null ? null : new SymbolIcon().showFile(script.name(), now.symbol));
+        if (before == null || !Objects.equals(before.script, script) || !Objects.equals(before.symbol, now.symbol) || before.icons != now.icons
+                || before.running != now.running) {
+            pick.setPreIcon(script == null ? null : new SymbolIcon().showFile(script.name(), now.symbol).setRunning(now.running));
         }
         run.setState(RUNNING_STATE, now.running);
         run.refreshEnabled();
@@ -156,15 +157,25 @@ final class RunBar extends UIElement {
             for (Resource script : recent) {
                 boolean alone = recent.stream().filter(other -> other.name().equals(script.name())).count() == 1;
                 MenuItem row = menu.addItem(alone ? script.name() : String.valueOf(script.asPath()));
-                row.setPreIcon(new SymbolIcon().showFile(script.name(), workbench.workspace().symbolOf(script)));
+                row.setPreIcon(new SymbolIcon().showFile(script.name(), workbench.workspace().symbolOf(script))
+                        .setRunning(sessions.isActive(script)));
                 row.attachListener(() -> target.choose(script));
             }
-            menu.addSeparator();
-            menu.addItem("Choose a Script...").attachListener(this::chooseAny);
-        });
+        }).separator().item(ScriptWorkbench.CHOOSE_TARGET);
     }
 
-    private void chooseAny() {
+    /** Whether the projects have anything to choose. */
+    boolean hasScripts() {
+        return hasScripts;
+    }
+
+    private boolean hasScripts;
+    /** The one open, since the shortcut can be pressed again over it. */
+    @Nullable private QuickPick picker;
+
+    /** Searches the projects' scripts for the one Run should run. */
+    void chooseAny() {
+        if (picker != null && picker.isOpen()) return;
         List<QuickPickItem> rows = new ArrayList<>();
         for (Resource script : scripts()) {
             CgPath folder = script.asPath().parent();
@@ -174,7 +185,7 @@ final class RunBar extends UIElement {
             rows.add(symbol != null ? row.withKind(symbol.kind(), symbol.modifiers())
                     : row.withIconName(FileIconTheme.getDefault().iconFor(script.name(), false, false)));
         }
-        QuickPick picker = new QuickPick();
+        picker = new QuickPick();
         picker.setTitle("Choose a Script");
         picker.setPlaceholder("Name of a script");
         picker.setSource(QuickPickSource.of(rows));

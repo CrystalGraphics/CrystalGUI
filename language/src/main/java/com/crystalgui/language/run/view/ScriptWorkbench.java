@@ -10,6 +10,7 @@ import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.dispose.Disposable;
 import java.util.ArrayList;
@@ -315,7 +316,8 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
     /** Follows its script through renames and deletions, keeps it with the session, and shows it in the title bar. */
     private void target(WorkbenchContext workbench) {
         lifetime.add(workbench.registerSessionSlice(target));
-        lifetime.add(workbench.addToTitleBar(new RunBar(workbench, runtimes, sessions, target)));
+        RunBar bar = new RunBar(workbench, runtimes, sessions, target);
+        lifetime.add(workbench.addToTitleBar(bar));
         Connection renames = sessions.onDidRetarget.connect(target::retarget);
         Connection opens = workbench.documents().onDidOpen.connect(document -> document.onDidChangeResource.connect(target::retarget));
         Connection deletions = workbench.documents().onDidChangeState.connect((document, state) -> {
@@ -334,7 +336,16 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
                     if (script != null) workbench.openFile(script.asPath());
                 }));
         lifetime.add(() -> registry.unregister(SHOW_TARGET));
+        registry.register(Command.of(CHOOSE_TARGET, "Choose a Script...")
+                .binding("Alt+Shift+F10")
+                .menu(MenuId.MAIN_RUN, "1_run", 40)
+                .enabledWhen(context -> bar.hasScripts())
+                .run(bar::chooseAny));
+        lifetime.add(() -> registry.unregister(CHOOSE_TARGET));
     }
+
+    /** Picks what Run runs from every script in the projects, as IntelliJ's Alt+Shift+F10. */
+    public static final String CHOOSE_TARGET = "script.chooseTarget";
 
     /** Opens the script chosen in the title bar. */
     public static final String SHOW_TARGET = "script.showTarget";
