@@ -167,6 +167,15 @@ public record DeclarationSite(@Nullable Resource resource, TextPoint start, Text
         return member == null && (start.row() > 0 || start.column() > 0);
     }
 
+    /** The file it is in, {@code ApplicationKind.java}, or null for the document that was asked. */
+    @Nullable
+    public String fileName() {
+        if (resource == null) return null;
+        // A library's is named for its class, com.example.Thing
+        String name = resource.name();
+        return isLibrary() ? name.substring(name.lastIndexOf('.') + 1) + ".java" : name;
+    }
+
     /** Whether this points into a type the workspace does not contain. @see #inLibrary */
     public boolean isLibrary() {
         return resource != null && Resource.SCHEME_LIBRARY.equals(resource.scheme());

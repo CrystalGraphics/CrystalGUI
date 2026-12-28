@@ -19,6 +19,7 @@ import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.text.lang.TypeRef;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.text.syntax.Language;
+import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.UIElement;
@@ -1008,14 +1009,17 @@ public final class DocumentationPopup extends Popover {
     public final Signal.Value<String> onLinkHovered = new Signal.Value<>();
 
     private boolean overLink;
+    @Nullable
+    private Language codeLanguage;
 
     private void overLink(@Nullable String address) {
         overLink = address != null;
         onLinkHovered.emit(address);
     }
 
+    /** What an example is written in when neither it nor the file it comes from says: the editor's language. */
     public DocumentationPopup setCodeLanguage(@Nullable Language language) {
-        body.setCodeLanguage(language);
+        codeLanguage = language;
         return this;
     }
 
@@ -1074,6 +1078,9 @@ public final class DocumentationPopup extends Popover {
         // failure; no band is a popup that is simply shorter.
         // Whether there is anything to read is asked of the page: one that is all tags is not a blank string
         timed = CgTrace.stamp(UiTrace.FLOW);
+        // An example is in the language of the file it was written in: a Java method's is Java, read from a script too
+        String file = symbol.declaration() == null ? null : symbol.declaration().fileName();
+        body.setCodeLanguage(file == null || !LanguageRegistry.isKnown(file) ? codeLanguage : LanguageRegistry.forFileName(file).language());
         bodyShown = body.show(docs);
         CgTrace.spanDone(UiTrace.FLOW, "doc.show " + (docs == null ? 0 : docs.length()) + " chars", timed);
         contentLength = (docs == null ? 0 : docs.length()) + definitionText().length();
@@ -1379,9 +1386,7 @@ public final class DocumentationPopup extends Popover {
         footerRule.setDisplayed(false);
         footerRow.setDisplayed(elsewhere);
         if (!elsewhere) return;
-        String name = resource.name();
-        // A library's file is named for its class, com.example.Thing
-        if (site.isLibrary()) name = name.substring(name.lastIndexOf('.') + 1) + ".java";
+        String name = site.fileName();
         // Its type's icon, as its tab and the project have; a file of no one type has its file icon
         if (site.declares() != null) footerIcon.show(site.declares(), null);
         else footerIcon.showNothing();
