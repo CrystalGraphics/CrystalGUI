@@ -14,6 +14,8 @@
 
 statusbarview {
     height: var(--status-bar-height);
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-grow: 0;
     flex-shrink: 0;
@@ -29,6 +31,23 @@ statusbarview {
     tooltip::part(label) {
         max-width: 510px;
     }
+
+    .status-bar-left {
+        display: flex;
+
+        > breadcrumbs {
+            display: flex;
+        }
+    }
+
+    .status-bar-right {
+        display: flex;
+    }
+
+    .severity-error {
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .status-bar-left,
@@ -41,8 +60,11 @@ statusbarview {
 
 .status-bar-spacer {
     min-width: 0;
+    min-height: 0;
     flex-grow: 1;
     flex-shrink: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .status-bar-item {
@@ -72,6 +94,8 @@ statusbarview {
     width: 2px;
     height: 24px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     background: var(--status-bar-sep);
 }
 

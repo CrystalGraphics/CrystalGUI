@@ -41,6 +41,8 @@
  */
 
 .file-editor {
+    display: flex;
+    flex-direction: column;
     border-radius: 0 0 var(--radius-panel) var(--radius-panel);
     overflow: hidden;
 }
@@ -56,6 +58,8 @@ texteditor.file-editor {
     width: 100%;
     height: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 8px;
@@ -129,12 +133,15 @@ texteditor.file-editor {
 
 .markdown-preview htmlview {
     width: 100%;
+    box-sizing: border-box;
     /* A long file is not measured, all of it, to find how wide it would like to be */
     contain: inline-size;
     padding: 12px 0;
 }
 
 .picture-preview {
+    display: flex;
+    flex-direction: column;
     container-type: inline-size;
     width: 100%;
     height: 0;
@@ -143,6 +150,8 @@ texteditor.file-editor {
 }
 
 .picture-toolbar {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
@@ -159,6 +168,7 @@ texteditor.file-editor {
 }
 
 .picture-toolbar-split {
+    display: flex;
     flex-direction: row;
     align-items: center;
 }
@@ -184,9 +194,20 @@ texteditor.file-editor {
 }
 
 .picture-stage {
+    position-scheme: none;
     width: 100%;
     height: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+
+    > canvasview {
+        position-scheme: none;
+
+        > .canvas-content {
+            position-scheme: none;
+        }
+    }
 }
 
 canvasview.picture-canvas {
@@ -235,6 +256,8 @@ menu.picture-player-menu {
     right: 16px;
     bottom: 16px;
     max-width: 860px;
+    box-sizing: border-box;
+    display: flex;
     margin: 0 auto;
     flex-direction: row;
     align-items: center;
@@ -280,6 +303,8 @@ menu.picture-player-menu {
 }
 
 .picture-player-buttons {
+    position-scheme: none;
+    display: flex;
     flex-direction: row;
     align-items: center;
     column-gap: 4px;
@@ -289,6 +314,8 @@ menu.picture-player-menu {
     > button.picture-player-play:state(action) {
         width: 40px;
         height: 40px;
+        display: flex;
+        flex-direction: column;
         padding: 0;
         align-items: center;
         justify-content: center;
@@ -322,6 +349,9 @@ menu.picture-player-menu {
 
 .picture-player-time,
 .picture-player-frames {
+    /* Placed against what holds them, as every element of today's set is */
+    position-scheme: none;
+    display: flex;
     flex-direction: row;
     align-items: center;
     column-gap: 3px;
@@ -344,6 +374,7 @@ textfield.picture-player-frame {
     margin: 0 -4px;
     height: 26px;
     min-height: 0;
+    box-sizing: border-box;
     padding: 0 3px;
     border-color: transparent;
     border-radius: var(--radius-small);
@@ -372,14 +403,18 @@ textfield.picture-player-frame {
 }
 
 .picture-player-track {
+    position-scheme: none;
     width: 0;
     height: 28px;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .picture-player-timeline {
     width: 100%;
     height: 100%;
+    box-sizing: border-box;
     /* Half the handle at each end: the marks have it too */
     padding: 0 6px;
 
@@ -423,6 +458,8 @@ textfield.picture-player-frame {
 .picture-player-marks {
     position: absolute;
     inset: 0 6px;
+    display: flex;
+    flex-direction: column;
     opacity: 0;
     transition: opacity var(--motion-fade-fast);
 
@@ -445,6 +482,9 @@ textfield.picture-player-frame {
 .picture-player-peek {
     position: absolute;
     bottom: 54px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     row-gap: 4px;
     padding: 4px 4px 6px;
@@ -486,6 +526,8 @@ textfield.picture-player-frame {
 }
 
 .picture-card {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     row-gap: 8px;
 

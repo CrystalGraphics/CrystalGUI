@@ -21,12 +21,38 @@ workbench {
     width: 100%;
     flex-grow: 1;
     flex-basis: 0;
+
+    .split-pane > regionhost {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .workbench-content > regiondropoverlay {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .workbench-content > activitybar {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .workbench-content {
+    position: relative;
     width: 100%;
+    min-width: 0;
+    min-height: 0;
     flex-grow: 1;
+    flex-shrink: 0;
     flex-basis: 0;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     background: var(--workbench-bg);
 }
@@ -35,6 +61,8 @@ workbench {
     width: 0;
     height: 100%;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .workbench-split,
@@ -50,6 +78,7 @@ regionhost {
 
 .workbench-dock {
     min-width: 240px;
+    display: flex;
 }
 
 /* ── Regions ─────────────────────────────────────────────────────────── */
@@ -65,11 +94,18 @@ regionhost {
     &:state(panel) {
         min-height: 48px;
     }
+
+    .region-half > viewcontainer {
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .region-half {
     min-width: 0;
     min-height: var(--panel-min-height);
+    display: flex;
+    flex-direction: column;
 }
 
 /* The gap between two panels is what you drag to resize them */
@@ -88,6 +124,8 @@ workbench splitview {
 }
 
 .region-drop-preview {
+    display: flex;
+    flex-direction: column;
     outline: var(--border-width) solid var(--region-drop-border);
     background: var(--region-drop-bg);
 }

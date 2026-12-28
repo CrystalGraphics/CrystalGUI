@@ -3,17 +3,6 @@
  * The widgets' own are in web-widgets.css. Grouped by what each needs said.
  */
 
-viewcontainer .panel-body {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-activitybar .activity-bar-spacer,
 animationstab .animation-count,
 animationstab .animations-empty,
 application .application-content,
@@ -22,8 +11,6 @@ bufferstab .table-header-cell > text,
 chainstab .chains-empty,
 comparetab .compare-side,
 comparetab .table-header-cell > text,
-dockarea > element,
-dockgroup .dock-drop-overlay,
 flamechart .flame-empty,
 frameprofiler .profiler-absent,
 frameprofiler .profiler-caption,
@@ -42,12 +29,6 @@ gallery .gallery-spacer,
 gallery .gallery-summary > text,
 gallery .gallery-summary-dot,
 gallery .gallery-tile-caption,
-menubarview .menu-bar-title > text,
-notificationcard .notification-detail,
-problemspanel .problems-empty,
-progressstatusitem .progress-count,
-progressstatusitem .progress-label,
-regiondropoverlay .region-drop-preview,
 sceneview .lab-hint,
 sceneview .lab-stats,
 screentab > frameimage,
@@ -60,14 +41,10 @@ vfxlab .lab-slack,
 vfxlab .lab-status > text,
 vfxlab .lab-status-effect,
 vfxlab .lab-title,
-viewcontainer .problems-tab > text,
 :is(window, clientroot) .cue-status,
 :is(window, clientroot) :is(.in-window, .in-screen, .in-hud),
 :is(window, clientroot) .inventory-panel,
 :is(window, clientroot) .screen-example > text,
-workbench .split-pane > regionhost,
-workbench .workbench-content > regiondropoverlay,
-workbench .workbench-regions,
 zonestab .table-header-cell > text {
     display: flex;
     flex-direction: column;
@@ -77,25 +54,6 @@ zonestab .table-header-cell > text {
     flex-shrink: 0;
 }
 
-workbench .workbench-content {
-    position: relative;
-    display: flex;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-problemspanel .problems-content {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-}
-
-dockgroup .dock-editor-actions,
 frameprofiler .profiler-preview,
 animationstab,
 bufferstab,
@@ -122,9 +80,6 @@ gallery .gallery-sidebar-foot,
 gallery .gallery-tile,
 gallery .gallery-tiles,
 gallery .gallery-toolbar,
-notificationcard .notification-head,
-viewcontainer .panel-content,
-viewcontainer .problems-tab,
 :is(window, clientroot) .cue-chips,
 :is(window, clientroot) .cue-columns,
 :is(window, clientroot) .cue-selector {
@@ -147,35 +102,18 @@ vfxlab .lab-tree-label {
     flex-shrink: 0;
 }
 
-regionhost .region-half > viewcontainer {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    flex-shrink: 0;
-}
-
-breadcrumbs .breadcrumb-item,
-breadcrumbs .breadcrumb-separator,
 bufferstab .buffers-status,
 calltreetab .call-cost,
 chainstab .chain-figure,
 comparetab .compare-summary,
 flamechart .flame-detail,
 gallery .gallery-brand-logo,
-notificationcard .notification-close,
-notificationcard .notification-icon,
-problemspanel .problems-toolbar,
-progressstatusitem .progress-cancel,
 screentab .screen-caption,
 vfxlab .lab-reset,
 vfxlab .lab-rule,
 vfxlab .lab-separator,
 vfxlab .lab-state-dot,
-vfxlab .lab-status-separator,
-viewcontainer .panel-header-title,
-viewcontainer .problems-tab-count,
-workbench .workbench-content > activitybar {
+vfxlab .lab-status-separator {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -183,8 +121,7 @@ workbench .workbench-content > activitybar {
     min-height: 0;
 }
 
-calltreetab .call-side,
-workbench .workbench-dock {
+calltreetab .call-side {
     display: flex;
     box-sizing: border-box;
     min-height: 0;
@@ -204,24 +141,15 @@ calltreetab .call-heading,
 chainstab .chain-heading,
 comparetab .compare-bar,
 gallery .gallery-summary,
-problemspanel .problems-body,
-statusbarview .status-bar-left,
-statusbarview .status-bar-right,
 vfxlab .lab-head,
-vfxlab .lab-status,
-viewcontainer .panel-header-actions,
-viewcontainer .panel-header-trailing,
-viewcontainer .problems-tabs,
-menubarview,
-statusbarview {
+vfxlab .lab-status {
     display: flex;
     box-sizing: border-box;
     min-width: 0;
     min-height: 0;
 }
 
-gallery .gallery-stage,
-regionhost .region-half {
+gallery .gallery-stage {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -229,36 +157,11 @@ regionhost .region-half {
 }
 
 frameprofiler .profiler-export-note,
-frameprofiler .profiler-stats,
-notificationcard .notification-title,
-statusbarview .status-bar-spacer {
+frameprofiler .profiler-stats {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     min-height: 0;
-}
-
-activitybar .activity-bar-separator,
-menubarview .menu-bar-burger,
-notificationcard .notification-time {
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-}
-
-menubarview .menu-bar-title,
-problemspanel .find-bar,
-statusbarview .status-bar-right > progressstatusitem {
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-}
-
-dockarea dockgroup {
-    display: flex;
-    box-sizing: border-box;
-    flex-shrink: 0;
 }
 
 bufferstab .profiler-toolbar,
@@ -266,16 +169,13 @@ frameprofiler .profiler-footer,
 frameprofiler .profiler-header,
 frameprofiler .profiler-toolbar,
 frameprofiler .profiler-toolbar > channelscontrol,
-notificationballoons .balloon,
-statusbarview .status-bar-left > breadcrumbs,
 vfxlab .lab-toolbar {
     display: flex;
     box-sizing: border-box;
     min-height: 0;
 }
 
-gallery .gallery-nav-item,
-viewcontainer .panel-header {
+gallery .gallery-nav-item {
     display: flex;
     box-sizing: border-box;
     min-width: 0;
@@ -289,8 +189,6 @@ chainstab > treeview,
 channelscontrol .mask-row,
 comparetab > tableview,
 counterstab > scrollerview,
-dockgroup .tab-rail,
-dockgroup > tabview,
 frameprofiler .tab-rail,
 frameprofiler .tab-rail > tab,
 gallery .gallery-labelled > switch,
@@ -299,20 +197,14 @@ gallery .gallery-scroll,
 gallery .gallery-search,
 gallery .tab-rail,
 hintstab > scrollerview,
-problemspanel .problems-list,
 vfxlab .dialog-content > colorselector,
 vfxlab .lab-params,
 vfxlab .lab-params > configuratorgroup,
 vfxlab .lab-tree,
 vfxlab .tab-rail,
 vfxlab .tab-rail > tab,
-viewcontainer .panel-body > emptystate,
-viewcontainer .panel-content > tabview,
-viewcontainer .tab-rail,
 :is(window, clientroot) .app-inspector-tree,
 :is(window, clientroot) .cue-search,
-workbench .workbench-centre,
-workbench .workbench-split,
 zonestab > tableview {
     min-width: 0;
     min-height: 0;
@@ -320,8 +212,6 @@ zonestab > tableview {
 }
 
 channelscontrol .mask-panel,
-problemspanel > menu,
-statusbarview > menu,
 vfxlab .lab-side {
     min-height: 0;
     flex-shrink: 0;
@@ -340,7 +230,6 @@ frameprofiler .profiler-toolbar > button,
 frameprofiler .split-pane > tabview,
 frameprofiler > splitview,
 gallery .gallery-run,
-problemspanel menu > menuitem,
 vfxlab .config-group-content > configurator,
 vfxlab .lab-panes,
 vfxlab .lab-speed > configurator,
@@ -352,15 +241,11 @@ vfxlab selectcontrol > dropdown,
     flex-shrink: 0;
 }
 
-activitybar > insertionmarker,
-breadcrumbs .breadcrumb-icon,
-dockgroup .tab-rail > insertionmarker,
 frameprofiler > framescrollbar,
 gallery .gallery-brand-icon,
 gallery .gallery-icon-32,
 gallery .gallery-icon-showcase,
 gallery .gallery-nav-icon,
-progressstatusitem > progressbar,
 vfxlab .lab-effects > searchfield,
 :is(window, clientroot) .cue-chip-scroll,
 :is(window, clientroot) .inventory-placed {
@@ -382,45 +267,13 @@ problemspanel .find-bar-input {
     min-height: 0;
 }
 
-activitybar .activity-bar-item,
-activitybar .activity-bar-more,
-dockgroup .tab-strip-actions > button,
 frameprofiler > framestrip,
 problemspanel .find-bar-close,
 problemspanel .find-bar-mode,
 problemspanel .find-bar-next,
 problemspanel .find-bar-previous,
-problemspanel .problems-view-options,
-vfxlab slidercontrol > slider,
-viewcontainer .panel-header-actions > button,
-viewcontainer .panel-header-hide,
-viewcontainer .panel-header-options {
+vfxlab slidercontrol > slider {
     min-width: 0;
-}
-
-/* Standing alone, outside the desktop that lays them out, each still starts as it did */
-notificationballoons,
-problemspanel {
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-/* Not the launcher: a popover's display is what hides it */
-notificationballoons,
-problemspanel {
-    display: flex;
-    flex-direction: column;
-}
-
-/* The panel's parts are only ever inside it */
-problemspanel .problems-body,
-problemspanel .problems-toolbar,
-problemspanel .problems-content {
-    display: flex;
-    min-width: 0;
-    min-height: 0;
 }
 
 /* Tool windows that only fill once a file or a selection is open */

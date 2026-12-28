@@ -20,13 +20,21 @@
 progressstatusitem {
     flex-direction: row;
     flex-shrink: 0;
+    display: flex;
     align-items: center;
     gap: 12px;
     cursor: pointer;
+
+    .progress-cancel {
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .progress-label {
     max-width: 480px;
+    display: flex;
+    flex-direction: column;
     color: var(--status-bar-item-fg);
     font-size: var(--font-size-label);
     white-space: pre;
@@ -34,6 +42,8 @@ progressstatusitem {
 }
 
 .progress-count {
+    display: flex;
+    flex-direction: column;
     color: var(--status-bar-item-dim-fg);
     font-size: var(--font-size-label);
     white-space: pre;
@@ -59,6 +69,8 @@ progressstatusitem {
 
 processespopover {
     min-width: 640px;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 16px;
     padding: 20px;
@@ -93,6 +105,7 @@ processespopover {
 }
 
 .process-row {
+    display: flex;
     flex-direction: column;
     gap: 6px;
     padding-top: 12px;
