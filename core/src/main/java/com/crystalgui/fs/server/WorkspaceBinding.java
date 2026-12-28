@@ -169,6 +169,7 @@ public final class WorkspaceBinding<T> {
         installProjects(router, trusted);
         installReading(router, trusted);
         installChanging(router, trusted);
+        installTexts(router);
         installTrash(router, trusted);
         installWatching(router, trusted);
     }
@@ -191,7 +192,11 @@ public final class WorkspaceBinding<T> {
         });
         router.file(FsMethods.RENAME_PROJECT, request -> {
             service.authoriseChange(actor, request.from());
-            return FileTask.of(() -> trusted.renameProject(actor, request.from(), request.to()))
+            return FileTask.of(() -> {
+                        ProjectInfo made = trusted.renameProject(actor, request.from(), request.to());
+                        projects.texts().moved(CgPath.ofProject(request.from()), made.root());
+                        return made;
+                    })
                     .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
                     .map(WorkspaceBinding::entry);
         });
@@ -199,6 +204,7 @@ public final class WorkspaceBinding<T> {
             service.authoriseChange(actor, request.path());
             return FileTask.of(() -> {
                         trusted.deleteProject(actor, request.path());
+                        projects.texts().diskChanged(CgPath.ofProject(request.path()));
                         return "";
                     })
                     .then(done -> audit.record(actor, WorkspaceOperation.WRITE, CgPath.ofProject(request.path())))
@@ -349,6 +355,7 @@ public final class WorkspaceBinding<T> {
                 requireValidName(to);
                 return FileTask.of(() -> {
                             trusted.rename(actor, from, to, request.overwrite());
+                            projects.texts().moved(from, to);
                             return trusted.version(actor, to);
                         })
                         .then(etag -> {
@@ -371,6 +378,59 @@ public final class WorkspaceBinding<T> {
                             touched(to);
                             audit.record(actor, WorkspaceOperation.WRITE, to);
                         });
+            });
+        });
+    }
+
+    private boolean mayWrite(CgPath path) {
+        try {
+            service.authorise(actor, path, WorkspaceOperation.WRITE);
+            return true;
+        } catch (CgFileSystemException refused) {
+            return false;
+        }
+    }
+
+    private void installTexts(FsRouter<T> router) {
+        router.file(FsMethods.TEXT_JOIN, request -> {
+            CgPath path = allowed(request.path(), WorkspaceOperation.READ);
+            return FileTask.of(() -> {
+                FsMessages.TextJoinResponse joined = projects.texts().join(peer, path, request,
+                        state -> push(FsMethods.TEXT_STATE, FsMessages.TEXT_STATE, state),
+                        carets -> push(FsMethods.TEXT_PEER, FsMessages.TEXT_PEER, carets));
+                service.presence().opened(actor, path);
+                return joined;
+            });
+        });
+        router.file(FsMethods.TEXT_PUSH, request -> {
+            CgPath path = allowed(request.path(), WorkspaceOperation.WRITE);
+            return FileTask.of(() -> new FsMessages.TextPushResponse(projects.texts().push(path, request.writer(),
+                    request.epoch(), request.version(), request.changes())));
+        });
+        router.file(FsMethods.TEXT_CARETS_MOVED, request -> {
+            CgPath path = allowed(request.path(), WorkspaceOperation.READ);
+            return FileTask.of(() -> {
+                projects.texts().carets(path, actor.displayName(), request);
+                return new FsMessages.EtagResponse("");
+            });
+        });
+        router.file(FsMethods.TEXT_SAVE, request -> {
+            CgPath path = allowed(request.path(), WorkspaceOperation.WRITE);
+            return FileTask.of(() -> projects.texts().save(actor, path))
+                    .then(etag -> {
+                        service.presence().setEditing(actor, path, false);
+                        touched(path);
+                        audit.record(actor, WorkspaceOperation.WRITE, path);
+                    })
+                    .map(FsMessages.EtagResponse::new);
+        });
+        router.file(FsMethods.TEXT_LEAVE, request -> {
+            CgPath path = allowed(request.path(), WorkspaceOperation.READ);
+            // Throwing edits away is a write
+            boolean discard = request.discard() && mayWrite(path);
+            return FileTask.of(() -> {
+                projects.texts().leave(peer, path, request.writer(), discard);
+                return new FsMessages.EtagResponse("");
             });
         });
     }

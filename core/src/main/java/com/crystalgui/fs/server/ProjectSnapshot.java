@@ -58,6 +58,10 @@ final class ProjectSnapshot {
         this.excludes = Excludes.of(project.excludes());
     }
 
+    String projectId() {
+        return project.id();
+    }
+
     long revision() {
         return revision;
     }

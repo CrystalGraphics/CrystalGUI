@@ -25,7 +25,6 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.inspector.InspectorSubject;
 import com.crystalgui.workbench.Workbench;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -531,30 +530,8 @@ public final class EditorService implements Disposable {
             open(EditorInput.of(entry.resource()), false).then(tab -> {
                 Document document = tab.document();
                 if (document == null) return;
-                // COMPARED AGAINST THE FILE, because a backup is a CLAIM that there is unsaved work and
-                // not proof of it. `adoptUnsaved` marks the document DIRTY by contract -- that is what it
-                // is for -- so restoring a backup whose content is what the file already holds opens a
-                // file the author has not touched with a modified marker on it, on every launch, until
-                // somebody edits and saves it. Reported exactly that way: "Main.java opened with the
-                // asterisk and I didn't touch it, and it doesn't happen for all files" -- only the ones
-                // with a backup.
-                //
-                // The encode is affordable here and nowhere else: once per restored document at launch,
-                // against a document that was just read anyway.
-                if (Arrays.equals(entry.content(), document.model().encode())) {
-                    // AND THE BACKUP GOES. It says nothing the file does not, so keeping it means making
-                    // the same empty offer every launch.
-                    documents.discardBackup(entry.resource());
-                    return;
-                }
-                // READ BEFORE THE ADOPT, which replaces it with the backup's. This is the etag the
-                // file has right now, and comparing the two is the only way to know the file moved while
-                // this client was away -- the read has just been done, so it costs nothing.
-                String fileEtag = document.etag();
-                document.adoptUnsaved(entry.content(), entry.etag());
-                boolean moved = fileEtag != null && entry.etag() != null
-                        && !fileEtag.equals(entry.etag());
-                onDidRestoreUnsavedWork.emit(new Restored(entry.resource(), moved));
+                documents.restore(document, entry,
+                        moved -> onDidRestoreUnsavedWork.emit(new Restored(entry.resource(), moved)));
             });
             restored++;
         }

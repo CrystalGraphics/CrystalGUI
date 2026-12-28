@@ -68,6 +68,8 @@ public class WorkspaceDocumentsTest {
     }
 
     private static final Resource MAIN = file("src/Main.java");
+    private static final CgPath BLOB_PATH = CgPath.parse("proj:data.blob");
+    private static final Resource BLOB = Resource.of(BLOB_PATH);
     private static final CgPath MAIN_PATH = CgPath.parse("proj:src/Main.java");
 
     private CgInMemoryTransport<Object>[] link;
@@ -85,7 +87,8 @@ public class WorkspaceDocumentsTest {
         CgProtocols.resetForTesting();
         InMemoryFileSystem files = new InMemoryFileSystem()
                 .seed("proj:src/Main.java", "class Main {}\n")
-                .seed("proj:README.md", "# hi\n");
+                .seed("proj:README.md", "# hi\n")
+                .seed("proj:data.blob", "data\n");
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
@@ -103,6 +106,9 @@ public class WorkspaceDocumentsTest {
                 .files(DocumentKind.FilePatterns.extension("java"),
                         DocumentKind.FilePatterns.extension("md"))
                 .model(TextDocumentModel::of));
+        kinds.contribute(Owner.PROCESS, DocumentKind.of("test:blob", "Blob")
+                .files(DocumentKind.FilePatterns.extension("blob"))
+                .model(BlobModel::new));
         documents = new WorkspaceDocuments(workspace, kinds);
         pump();
     }
@@ -149,6 +155,10 @@ public class WorkspaceDocumentsTest {
         pump();
         assertNotNull("the open failed: " + reply.error(), reply.result());
         return reply.result().document();
+    }
+
+    private static void blob(Document document, String text) {
+        document.as(BlobModel.class).edit(text.getBytes(StandardCharsets.UTF_8));
     }
 
     private void type(Document document, String text) {
@@ -254,6 +264,7 @@ public class WorkspaceDocumentsTest {
     public void anEditDuringASaveLeavesTheDocumentDirty() {
         Document document = open(MAIN);
         type(document, "// first\n");
+        pump();
 
         CgReply<Void> saving = documents.save(document);
         // The write is on the wire. The person keeps typing.
@@ -270,9 +281,10 @@ public class WorkspaceDocumentsTest {
      * save rather than on what is left unsaved takes away the only copy of that edit.
      */
     @Test
-    public void aSaveThatLeavesWorkUnsavedKeepsItsBackup() {
+    public void anEditTheServerHasNeedsNoBackup() {
         Document document = open(MAIN);
         type(document, "// first\n");
+        pump();
 
         CgReply<Void> saving = documents.save(document);
         type(document, "// second\n");
@@ -280,7 +292,8 @@ public class WorkspaceDocumentsTest {
 
         assertNull(saving.error());
         assertTrue(document.isDirty());
-        assertEquals("the second edit is on disk nowhere else", 1, documents.restorable().size());
+        assertTrue("the server holds the second edit, so there is nothing left to back up",
+                documents.restorable().isEmpty());
     }
 
     /** A save participant may edit the document before its bytes are taken. */
@@ -359,16 +372,16 @@ public class WorkspaceDocumentsTest {
     /** <b>Dirty: it is marked and left alone.</b> Only a person can say what happens to unsaved work. */
     @Test
     public void aChangeUnderADirtyDocumentIsAConflictAndChangesNothing() {
-        Document document = open(MAIN);
-        type(document, "// mine\n");
+        Document document = open(BLOB);
+        blob(document, "mine\n");
 
-        service.write(WorkspaceActor.LOCAL, MAIN_PATH,
+        service.write(WorkspaceActor.LOCAL, BLOB_PATH,
                 "theirs\n".getBytes(StandardCharsets.UTF_8), null);
-        notifyChange(MAIN_PATH, CgFileEvent.Kind.MODIFIED);
+        notifyChange(BLOB_PATH, CgFileEvent.Kind.MODIFIED);
 
         assertEquals(DocumentState.CONFLICTING, document.state());
-        assertTrue("the buffer is untouched", document.as(TextDocumentModel.class)
-                .buffer().toString().startsWith("// mine"));
+        assertEquals("the document is untouched", "mine\n",
+                new String(document.model().encode(), StandardCharsets.UTF_8));
     }
 
     /** And reloading one is refused, rather than quietly discarding the work. */
@@ -390,9 +403,9 @@ public class WorkspaceDocumentsTest {
     /** Saving over a file that moved is a conflict carrying the etag it now holds. */
     @Test
     public void savingOverAChangedFileIsAConflictWithTheActualEtag() {
-        Document document = open(MAIN);
-        type(document, "// mine\n");
-        service.write(WorkspaceActor.LOCAL, MAIN_PATH,
+        Document document = open(BLOB);
+        blob(document, "mine\n");
+        service.write(WorkspaceActor.LOCAL, BLOB_PATH,
                 "theirs\n".getBytes(StandardCharsets.UTF_8), null);
 
         List<CgReplyError> errors = new ArrayList<>();
@@ -517,6 +530,7 @@ public class WorkspaceDocumentsTest {
         assertEquals(1, documents.restorable().size());
 
         assertTrue("the edit is undoable", document.model().history().undo());
+        pump();
         assertFalse("an undo back to the saved state leaves nothing unsaved", document.isDirty());
 
         assertTrue("a document holding no unsaved work holds no backup",
@@ -543,15 +557,15 @@ public class WorkspaceDocumentsTest {
      */
     @Test
     public void aRenameTakesTheBackupWithIt() {
-        Document document = open(MAIN);
-        type(document, "// half-typed\n");
+        Document document = open(BLOB);
+        blob(document, "half-typed\n");
         assertEquals(1, documents.restorable().size());
 
-        notifyRename(MAIN_PATH, CgPath.parse("proj:src/Renamed.java"), "etag-2");
+        notifyRename(BLOB_PATH, CgPath.parse("proj:renamed.blob"), "etag-2");
 
         assertEquals("still exactly one backup", 1, documents.restorable().size());
         assertEquals("and it is filed under where the document went",
-                file("src/Renamed.java"), documents.restorable().get(0).resource());
+                file("renamed.blob"), documents.restorable().get(0).resource());
     }
 
     /** And the history follows the file, so a renamed document is not one with no past. */

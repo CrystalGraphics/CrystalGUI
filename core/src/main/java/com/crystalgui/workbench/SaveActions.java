@@ -478,7 +478,10 @@ public final class SaveActions {
 
         InputDialog.confirm(workbench, "Unsaved changes",
                 path.name() + " has unsaved changes — Enter to discard, Escape to keep editing",
-                () -> workbench.dock.closePanelDiscarding(panel));
+                () -> {
+                    workbench.documents.discardOnClose(Resource.of(path));
+                    workbench.dock.closePanelDiscarding(panel);
+                });
         return false;
     }
 

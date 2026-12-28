@@ -58,10 +58,22 @@ final class FsCall<T> {
      * coming, and a reply that never settles is a batch that never completes and a spinner that never
      * comes down.</p>
      */
+    private boolean replacing;
+
+    /** True while {@link #rebind} fails what was in flight: that failure says nothing about the request. */
+    boolean replacing() {
+        return replacing;
+    }
+
     void rebind(Caller<T> next) {
         this.caller = next;
-        for (CgPendingReply<?> pending : new java.util.ArrayList<>(inFlight.values())) {
-            pending.fail(FsError.of(FsError.FAILED, "the connection was replaced"));
+        replacing = true;
+        try {
+            for (CgPendingReply<?> pending : new java.util.ArrayList<>(inFlight.values())) {
+                pending.fail(FsError.of(FsError.FAILED, "the connection was replaced"));
+            }
+        } finally {
+            replacing = false;
         }
         inFlight.clear();
     }

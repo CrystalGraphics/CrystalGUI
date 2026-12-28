@@ -554,6 +554,14 @@ public final class Workspace {
             FsMessages.ProjectsResponse n = FsMessages.PROJECTS_RESPONSE.decode(wireOps, args.encode());
             onServices(() -> heardProjects(n.projects()));
         });
+        subscriber.subscribe(FsMethods.TEXT_STATE, args -> {
+            FsMessages.TextState state = FsMessages.TEXT_STATE.decode(wireOps, args.encode());
+            onServices(() -> eachClient(client -> client.onDidChangeText.emit(state)));
+        });
+        subscriber.subscribe(FsMethods.TEXT_PEER, args -> {
+            FsMessages.TextPeer peer = FsMessages.TEXT_PEER.decode(wireOps, args.encode());
+            onServices(() -> eachClient(client -> client.onDidMovePeer.emit(peer)));
+        });
         subscriber.subscribe(FsMethods.PRESENCE, args -> {
             FsMessages.PresenceNotification n = FsMessages.PRESENCE_NOTIFICATION.decode(wireOps, args.encode());
             onServices(() -> applyPresence(n));

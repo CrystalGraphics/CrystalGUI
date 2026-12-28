@@ -186,7 +186,7 @@ public final class WorkspaceHost {
                 .setProjectFolders(folders, made -> files.onServer(() -> mount(made)));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
-        manager = new ProjectManager(service, host.files());
+        manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystalgui/unsaved"));
 
         mountAll();
         service.onWritten(path -> files.onServer(() -> {

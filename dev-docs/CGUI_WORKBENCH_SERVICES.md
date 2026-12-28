@@ -456,8 +456,8 @@ filesystem SPI. `fs.server`: the workspace over it: authorisation, etags, trash,
 sequence and keeps the greeting, the capabilities, the watches (one subscription per path), the backup and history
 stores and the provider table. `workspace.client("Crystal Editor")` on an application's sequence returns its handle;
 replies and events come back there, and the registry disposes it when the application quits. Document models are per
-client: two applications agree **through the file**, a dirty copy conflicting on its next save, and each sees the
-other in `presence()`.
+client: text files are [edited together](#editing-a-text-file-together), other documents agree **through the file**,
+a dirty copy conflicting on its next save. Each application sees the other in `presence()`.
 
 **Nothing typed or deleted is only in memory.** The server's trash is on disk (`DiskTrash`,
 `<projects>/.crystalgui/trash`, bounded by count, age and size). The client backs a document up on its first edit,
@@ -651,6 +651,28 @@ engine.analyzer().inProject(ProjectSourcesRegistry.of(resource));   // whoever a
 
 A name resolves only within its own project. `SourceAnalyzer` and `ScriptCompiler` without `inProject`, and
 `compileScript` without sources, see no project types.
+
+### Editing a text file together
+
+Every text document opened from a project is shared: two players, or two applications, type into one text. Nothing
+to call — `documents.open(resource)` joins it.
+
+```java
+document.as(TextDocumentModel.class).buffer().insert(0, "// hi\n");  // everyone on the file sees it
+document.isDirty();                                              // the server's text is unsaved, or this is unsent
+documents.save(document);                                        // the server writes its text; anybody may
+documents.discardOnClose(resource);                              // "Don't Save": dropped only if nobody else has it
+```
+
+- **The server holds the text** (`fs.server.SharedTexts`). A keystroke applies here at once and goes up one push at a
+  time; others' edits are moved over what is unsent (`text.collab`, after CodeMirror's collab).
+- **Undo takes back only what was typed here.** `TextBuffer.applyForeign` moves the history over others' edits.
+- **A change on disk merges in** as another writer's edit, so a text document never conflicts.
+- **Unsaved text outlives everyone closing it** and a server restart (`<projects>/.crystalgui/unsaved`). The client
+  backs up only what the server does not have yet.
+- **A model that isn't `TextDocumentModel` is not shared.** Its changes on disk still conflict.
+- Files over 4 MB, and backups taken against an older file, are edited alone.
+- A new foreign-edit listener on a `TextBuffer` that keeps positions maps them on `onWillApplyForeign`.
 
 ### The document is the identity; the resource is a property of it
 

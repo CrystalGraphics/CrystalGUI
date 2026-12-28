@@ -2,6 +2,8 @@ package com.crystalgui.fs.client;
 
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
+import com.crystalgui.fs.protocol.FsMethods;
+import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.core.async.JobScheduler;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -28,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -74,6 +77,9 @@ public final class WorkspaceDocuments implements Disposable {
     }
 
     private final Map<Resource, Attachment> watches = new LinkedHashMap<>();
+    private final Map<Document, SharedDocument> shared = new LinkedHashMap<>();
+    /** Closed, and still to hand over what was typed last. */
+    private final List<SharedDocument> closing = new ArrayList<>();
 
     /** How often unsaved work is written to the backup store, in milliseconds of edit activity. */
     public static final long BACKUP_DEBOUNCE_MILLIS = 1000L;
@@ -121,6 +127,12 @@ public final class WorkspaceDocuments implements Disposable {
         documents.onDidOpen.connect(onDidOpen::emit);
         documents.onDidClose.connect(document -> {
             release(watches.remove(document.resource()));
+            SharedDocument edited = shared.remove(document);
+            if (edited != null) {
+                closing.add(edited);
+                edited.close();
+                closing.removeIf(SharedDocument::hasLeft);
+            }
             // THE UNWATCH TAKES THIS CLIENT OUT OF THE PATH'S PRESENCE, so there is nothing to
             // withdraw -- only the memo of what the server was told, which describes a document that
             // no longer exists.
@@ -137,6 +149,22 @@ public final class WorkspaceDocuments implements Disposable {
         // ContentProviders.onDidChange to a workbench that had been disposed.
         lifetime.add(workspace.onDidGreet.connect(hello ->
                 documents.setKeyStrategy(workspace.documentKeyStrategy())));
+        lifetime.add(workspace.onDidChangeText.connect(state -> {
+            for (SharedDocument each : editedTogether()) each.receive(state);
+            closing.removeIf(SharedDocument::hasLeft);
+        }));
+        lifetime.add(workspace.onDidMovePeer.connect(peer -> {
+            for (SharedDocument each : editedTogether()) each.receive(peer);
+        }));
+        lifetime.add(workspace.onDidReconnect.connect(() -> {
+            for (SharedDocument each : editedTogether()) each.rejoin();
+        }));
+    }
+
+    private List<SharedDocument> editedTogether() {
+        List<SharedDocument> all = new ArrayList<>(shared.values());
+        all.addAll(closing);
+        return all;
     }
 
     /** What this store subscribed to on something that outlives it. @see #dispose() */
@@ -152,6 +180,9 @@ public final class WorkspaceDocuments implements Disposable {
     public void dispose() {
         flushBackups();
         lifetime.disconnectAll();
+        for (SharedDocument each : editedTogether()) each.leave();
+        shared.clear();
+        closing.clear();
         for (Attachment held : watches.values()) release(held);
         watches.clear();
     }
@@ -234,6 +265,10 @@ public final class WorkspaceDocuments implements Disposable {
                         // decompiled class, so a watch on one is a subscription to an event that can
                         // never arrive -- and it would cost a real subscription slot to say nothing.
                         attach(document);
+                        if (document.model() instanceof TextDocumentModel text) {
+                            shared.put(document,
+                                    new SharedDocument(workspace, document, text, this::sharedMoved));
+                        }
                     }
                     opened.resolve(reference);
                 });
@@ -270,6 +305,8 @@ public final class WorkspaceDocuments implements Disposable {
         document.onDidChangeResource.connect((from, to) -> {
             release(watches.remove(from));
             watchFor(document);
+            SharedDocument edited = shared.get(document);
+            if (edited != null) edited.rejoin();
         });
         document.onDidChangeState.connect(state -> {
             onDidChangeState.emit(document, state);
@@ -324,7 +361,11 @@ public final class WorkspaceDocuments implements Disposable {
 
     private void applyChange(Document document, FsMessages.FileChange change) {
         switch (change.kind()) {
-            case DELETED -> document.setState(DocumentState.ORPHANED);
+            case DELETED -> {
+                SharedDocument edited = shared.remove(document);
+                if (edited != null) edited.leave();
+                document.setState(DocumentState.ORPHANED);
+            }
             case RENAMED -> {
                 // ONE EVENT, carrying both ends. It arrived as a deletion before, so the client closed
                 // the tab -- and the document is the identity, so a rename moves it rather than
@@ -333,6 +374,8 @@ public final class WorkspaceDocuments implements Disposable {
                 document.setEtag(change.etag());
             }
             case CREATED, MODIFIED -> {
+                // A shared text hears of the file from the server, which merges it
+                if (editedWith(document) != null) return;
                 // ALREADY WHAT WE HOLD. Every client hears about its own writes, so this is mostly a
                 // document being told about the save it just made -- and re-reading the file it just
                 // wrote is a round trip to arrive where it already is.
@@ -413,12 +456,27 @@ public final class WorkspaceDocuments implements Disposable {
         for (BiConsumer<Document, SaveReason> participant : onWillSave) {
             participant.accept(document, reason);
         }
+        CgPendingReply<Void> done = new CgPendingReply<>(null);
+        SharedDocument edited = editedWith(document);
+        if (edited != null) {
+            // The server writes its own text, once it has everything typed here
+            edited.whenSettled(() -> {
+                if (editedWith(document) != null) saveShared(document, done);
+                else write(document, force, done);
+            });
+            return done;
+        }
+        write(document, force, done);
+        return done;
+    }
+
+    /** Writes this editor's own copy, for a document nobody shares. */
+    private void write(Document document, boolean force, CgPendingReply<Void> done) {
         byte[] content = document.model().encode();
         // THE CONTENT'S IDENTITY, not the change count: what was written is what this document must
         // compare itself against afterwards, and undoing back to it must read as clean.
         int savedAt = document.contentVersion();
 
-        CgPendingReply<Void> done = new CgPendingReply<>(null);
         workspace.files().write(document.resource(), content, force ? null : document.etag())
                 .onError(error -> {
                     if (error.is(FsError.CONFLICT)) {
@@ -443,7 +501,87 @@ public final class WorkspaceDocuments implements Disposable {
                     onDidSave.emit(document);
                     done.resolve(null);
                 });
-        return done;
+    }
+
+    @Nullable
+    private SharedDocument editedWith(Document document) {
+        SharedDocument edited = shared.get(document);
+        return edited == null || edited.hasLeft() ? null : edited;
+    }
+
+    /**
+     * Puts a backup back into its freshly opened document. A text edited together takes it only while the server's
+     * copy is saved and unmoved since; otherwise this document leaves it, so the next save meets the difference.
+     *
+     * @param restored told whether the file moved since the backup was taken; not run when the backup adds nothing
+     */
+    public void restore(Document document, Backup.Entry entry, Consumer<Boolean> restored) {
+        SharedDocument edited = editedWith(document);
+        if (edited != null) edited.whenSettled(() -> restoreInto(document, entry, restored));
+        else restoreInto(document, entry, restored);
+    }
+
+    private void restoreInto(Document document, Backup.Entry entry, Consumer<Boolean> restored) {
+        // Gone since the offer was read: the server has taken those edits, and may have merged others over them
+        if (restorable().stream().noneMatch(left -> left.resource().equals(entry.resource()))) return;
+        // A backup is a claim of unsaved work, not proof: one the text already holds would mark an untouched file
+        if (Arrays.equals(entry.content(), document.model().encode())) {
+            discardBackup(entry.resource());
+            return;
+        }
+        // Read before the adopt, which replaces it with the backup's
+        String fileEtag = document.etag();
+        boolean moved = fileEtag != null && entry.etag() != null && !fileEtag.equals(entry.etag());
+        SharedDocument edited = editedWith(document);
+        if (edited != null && (moved || document.isDirty())) edited.leave();
+        document.adoptUnsaved(entry.content(), entry.etag());
+        restored.accept(moved);
+    }
+
+    private void saveShared(Document document, CgPendingReply<Void> done) {
+        byte[] content = document.model().encode();
+        int savedAt = document.contentVersion();
+        workspace.calls().send(FsMethods.TEXT_SAVE, new FsMessages.PathRequest(document.resource().toString()))
+                .onError(done::fail)
+                .then(answer -> {
+                    document.markSavedAt(savedAt, answer.etag());
+                    recordHistory(document, content);
+                    backup(document);
+                    onDidSave.emit(document);
+                    done.resolve(null);
+                });
+    }
+
+    private void sharedMoved(SharedDocument edited) {
+        // Unsent typing is only here, so it is backed up until the server has it
+        if (edited.isSettled()) backupShared(edited);
+        else backupSoon(edited.document());
+        reportEditing(edited.document());
+    }
+
+    private void backupShared(SharedDocument edited) {
+        Backup store = workspace.backup();
+        Document document = edited.document();
+        unsaved.remove(document);
+        // Nothing typed here: the backup under this name, if any, is one still to be restored
+        if (store == null || !edited.typed) return;
+        if (edited.isSettled()) {
+            edited.typed = false;
+            store.discard(document.resource());
+        } else {
+            store.save(document.resource(), document.model().encode(), document.etag());
+        }
+    }
+
+    /**
+     * The user closed this choosing to lose its unsaved edits. A text edited together keeps them while anybody else
+     * has it.
+     */
+    public void discardOnClose(Resource resource) {
+        Document document = documents.get(resource);
+        SharedDocument edited = document == null ? null : shared.get(document);
+        if (edited != null) edited.discard = true;
+        discardBackup(resource);
     }
 
     /** Back to what is on disk, discarding this client's edits. */
@@ -467,7 +605,9 @@ public final class WorkspaceDocuments implements Disposable {
      * debounce on every keystroke would never write while someone keeps typing.
      */
     private void backupSoon(Document document) {
-        if (!document.isDirty() || workspace.backup() == null) {
+        SharedDocument edited = editedWith(document);
+        if (edited != null ? !edited.typed || edited.isSettled()
+                : !document.isDirty() || workspace.backup() == null) {
             backup(document);
         } else if (cooling.contains(document)) {
             unsaved.add(document);
@@ -498,6 +638,11 @@ public final class WorkspaceDocuments implements Disposable {
     }
 
     private void backup(Document document) {
+        SharedDocument together = editedWith(document);
+        if (together != null) {
+            backupShared(together);
+            return;
+        }
         unsaved.remove(document);
         Backup store = workspace.backup();
         if (store == null) return;

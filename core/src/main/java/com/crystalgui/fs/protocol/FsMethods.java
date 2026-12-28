@@ -1,5 +1,7 @@
 package com.crystalgui.fs.protocol;
 
+import static com.crystalgui.fs.protocol.FsMessages.TEXT_CARETS;
+import com.crystalgui.fs.protocol.FsMessages.TextCarets;
 import com.crystalgui.fs.protocol.FsMessages.UploadChunk;
 import static com.crystalgui.fs.protocol.FsMessages.UPLOAD_CHUNK;
 import static com.crystalgui.fs.protocol.FsMessages.PROJECT;
@@ -22,6 +24,16 @@ import com.crystalgui.fs.protocol.FsMessages.ReadResponse;
 import com.crystalgui.fs.protocol.FsMessages.StatResponse;
 import com.crystalgui.fs.protocol.FsMessages.TrashListResponse;
 import com.crystalgui.fs.protocol.FsMessages.WriteRequest;
+import com.crystalgui.fs.protocol.FsMessages.TextJoinRequest;
+import com.crystalgui.fs.protocol.FsMessages.TextJoinResponse;
+import com.crystalgui.fs.protocol.FsMessages.TextPushRequest;
+import com.crystalgui.fs.protocol.FsMessages.TextPushResponse;
+import com.crystalgui.fs.protocol.FsMessages.TextLeaveRequest;
+import static com.crystalgui.fs.protocol.FsMessages.TEXT_JOIN_REQUEST;
+import static com.crystalgui.fs.protocol.FsMessages.TEXT_JOIN_RESPONSE;
+import static com.crystalgui.fs.protocol.FsMessages.TEXT_PUSH_REQUEST;
+import static com.crystalgui.fs.protocol.FsMessages.TEXT_PUSH_RESPONSE;
+import static com.crystalgui.fs.protocol.FsMessages.TEXT_LEAVE_REQUEST;
 
 import static com.crystalgui.fs.protocol.FsMessages.CAPABILITIES_NOTIFICATION;
 import static com.crystalgui.fs.protocol.FsMessages.CHUNK_REQUEST;
@@ -190,6 +202,27 @@ public final class FsMethods {
             new FsMethod<>("fs/upload", UPLOAD_CHUNK, ETAG_RESPONSE);
 
     /** Pushed to a subscriber: a {@code ProjectDelta}. */
+    // ── Text edited together ────────────────────────────────────────────────────────────────────
+
+    public static final FsMethod<TextJoinRequest, TextJoinResponse> TEXT_JOIN =
+            new FsMethod<>("fs/textJoin", TEXT_JOIN_REQUEST, TEXT_JOIN_RESPONSE);
+
+    public static final FsMethod<TextPushRequest, TextPushResponse> TEXT_PUSH =
+            new FsMethod<>("fs/textPush", TEXT_PUSH_REQUEST, TEXT_PUSH_RESPONSE);
+
+    public static final FsMethod<PathRequest, EtagResponse> TEXT_SAVE =
+            new FsMethod<>("fs/textSave", PATH_REQUEST, ETAG_RESPONSE);
+
+    public static final FsMethod<TextLeaveRequest, EtagResponse> TEXT_LEAVE =
+            new FsMethod<>("fs/textLeave", TEXT_LEAVE_REQUEST, ETAG_RESPONSE);
+
+    public static final FsMethod<TextCarets, EtagResponse> TEXT_CARETS_MOVED =
+            new FsMethod<>("fs/textCarets", TEXT_CARETS, ETAG_RESPONSE);
+
+    public static final String TEXT_STATE = "fs/textState";
+
+    public static final String TEXT_PEER = "fs/textPeer";
+
     public static final String PROJECT_CHANGED = "fs/projectChanged";
 
     /** Pushed to whoever has asked for the projects: a {@code ProjectsResponse}. */

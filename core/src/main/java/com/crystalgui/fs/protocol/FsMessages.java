@@ -2,6 +2,10 @@ package com.crystalgui.fs.protocol;
 
 import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgCodecs;
+import com.crystalgui.text.Change;
+import com.crystalgui.text.ChangeSet;
+import com.crystalgui.text.Selection;
+import com.crystalgui.text.collab.Update;
 
 import java.util.List;
 
@@ -396,4 +400,136 @@ public final class FsMessages {
     public static final CgCodec<CapabilitiesNotification> CAPABILITIES_NOTIFICATION = CgCodecs.record(
             CgCodecs.optionalField("caps", CgCodecs.listOf(CAPABILITY), CapabilitiesNotification::capabilities, List.of()),
             CapabilitiesNotification::new);
+
+    // ── Text edited together ────────────────────────────────────────────────────────────────────
+
+    public static final CgCodec<Change> CHANGE = CgCodecs.record(
+            CgCodecs.field("from", CgCodecs.INT, Change::from),
+            CgCodecs.field("to", CgCodecs.INT, Change::to),
+            CgCodecs.optionalField("insert", CgCodecs.STRING, Change::insert, ""),
+            Change::new);
+
+    public static final CgCodec<ChangeSet> CHANGE_SET = CgCodecs.record(
+            CgCodecs.field("length", CgCodecs.INT, ChangeSet::lengthBefore),
+            CgCodecs.field("changes", CgCodecs.listOf(CHANGE), ChangeSet::changes),
+            ChangeSet::of);
+
+    public static final CgCodec<Selection> SELECTION = CgCodecs.record(
+            CgCodecs.field("anchor", CgCodecs.INT, Selection::anchor),
+            CgCodecs.field("head", CgCodecs.INT, Selection::head),
+            Selection::new);
+
+    /** Where one writer's carets are, as of {@code version}. */
+    public record TextCarets(String path, String writer, String epoch, long version, List<Selection> selections) {
+    }
+
+    public static final CgCodec<TextCarets> TEXT_CARETS = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, TextCarets::path),
+            CgCodecs.field("writer", CgCodecs.STRING, TextCarets::writer),
+            CgCodecs.field("epoch", CgCodecs.STRING, TextCarets::epoch),
+            CgCodecs.field("version", CgCodecs.LONG, TextCarets::version),
+            CgCodecs.optionalField("selections", CgCodecs.listOf(SELECTION), TextCarets::selections, List.of()),
+            TextCarets::new);
+
+    /** Somebody else's carets; no selections when they have left. */
+    public record TextPeer(String epoch, String writer, String name, long version, List<Selection> selections) {
+    }
+
+    public static final CgCodec<TextPeer> TEXT_PEER = CgCodecs.record(
+            CgCodecs.field("epoch", CgCodecs.STRING, TextPeer::epoch),
+            CgCodecs.field("writer", CgCodecs.STRING, TextPeer::writer),
+            CgCodecs.optionalField("name", CgCodecs.STRING, TextPeer::name, ""),
+            CgCodecs.field("version", CgCodecs.LONG, TextPeer::version),
+            CgCodecs.optionalField("selections", CgCodecs.listOf(SELECTION), TextPeer::selections, List.of()),
+            TextPeer::new);
+
+    public static final CgCodec<Update> UPDATE = CgCodecs.record(
+            CgCodecs.field("writer", CgCodecs.STRING, Update::writer),
+            CgCodecs.field("changes", CHANGE_SET, Update::changes),
+            Update::new);
+
+    /**
+     * Joins the shared text of a file, or catches up with it.
+     *
+     * @param writer  this editor's id, unique among everyone's
+     * @param epoch   the epoch joined before, or {@code ""}
+     * @param version the version held of that epoch
+     * @param etag    the file as this client read it: a clean text with it is not sent again
+     */
+    public record TextJoinRequest(String path, String writer, String epoch, long version, String etag) {
+    }
+
+    public static final CgCodec<TextJoinRequest> TEXT_JOIN_REQUEST = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, TextJoinRequest::path),
+            CgCodecs.field("writer", CgCodecs.STRING, TextJoinRequest::writer),
+            CgCodecs.optionalField("epoch", CgCodecs.STRING, TextJoinRequest::epoch, ""),
+            CgCodecs.optionalField("version", CgCodecs.LONG, TextJoinRequest::version, 0L),
+            CgCodecs.optionalField("etag", CgCodecs.STRING, TextJoinRequest::etag, ""),
+            TextJoinRequest::new);
+
+    /**
+     * What a joiner is missing: {@code updates} from {@code from}, or, when {@code snapshot}, the whole text.
+     * {@code content} is absent from a snapshot when the text is the file as the joiner read it.
+     */
+    public record TextJoinResponse(String epoch, long version, boolean snapshot, boolean same, String content,
+                                   long from, List<Update> updates, boolean dirty, String etag,
+                                   List<TextPeer> peers) {
+    }
+
+    public static final CgCodec<TextJoinResponse> TEXT_JOIN_RESPONSE = CgCodecs.record(
+            CgCodecs.field("epoch", CgCodecs.STRING, TextJoinResponse::epoch),
+            CgCodecs.field("version", CgCodecs.LONG, TextJoinResponse::version),
+            CgCodecs.optionalField("snapshot", CgCodecs.BOOL, TextJoinResponse::snapshot, false),
+            CgCodecs.optionalField("same", CgCodecs.BOOL, TextJoinResponse::same, false),
+            CgCodecs.optionalField("content", CgCodecs.STRING, TextJoinResponse::content, ""),
+            CgCodecs.optionalField("from", CgCodecs.LONG, TextJoinResponse::from, 0L),
+            CgCodecs.optionalField("updates", CgCodecs.listOf(UPDATE), TextJoinResponse::updates, List.of()),
+            CgCodecs.optionalField("dirty", CgCodecs.BOOL, TextJoinResponse::dirty, false),
+            CgCodecs.field("etag", CgCodecs.STRING, TextJoinResponse::etag),
+            CgCodecs.optionalField("peers", CgCodecs.listOf(TEXT_PEER), TextJoinResponse::peers, List.of()),
+            TextJoinResponse::new);
+
+    public record TextPushRequest(String path, String writer, String epoch, long version, ChangeSet changes) {
+    }
+
+    public static final CgCodec<TextPushRequest> TEXT_PUSH_REQUEST = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, TextPushRequest::path),
+            CgCodecs.field("writer", CgCodecs.STRING, TextPushRequest::writer),
+            CgCodecs.field("epoch", CgCodecs.STRING, TextPushRequest::epoch),
+            CgCodecs.field("version", CgCodecs.LONG, TextPushRequest::version),
+            CgCodecs.field("changes", CHANGE_SET, TextPushRequest::changes),
+            TextPushRequest::new);
+
+    public record TextPushResponse(boolean accepted) {
+    }
+
+    public static final CgCodec<TextPushResponse> TEXT_PUSH_RESPONSE = CgCodecs.record(
+            CgCodecs.field("accepted", CgCodecs.BOOL, TextPushResponse::accepted),
+            TextPushResponse::new);
+
+    /** @param discard drop unsaved edits if nobody else has the text */
+    public record TextLeaveRequest(String path, String writer, boolean discard) {
+    }
+
+    public static final CgCodec<TextLeaveRequest> TEXT_LEAVE_REQUEST = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, TextLeaveRequest::path),
+            CgCodecs.field("writer", CgCodecs.STRING, TextLeaveRequest::writer),
+            CgCodecs.optionalField("discard", CgCodecs.BOOL, TextLeaveRequest::discard, false),
+            TextLeaveRequest::new);
+
+    /**
+     * What happened to a shared text: {@code updates} from version {@code from}, and whether it is saved now.
+     * Pushed to everyone on it, the writer of an update included.
+     */
+    public record TextState(String path, String epoch, long from, List<Update> updates, boolean dirty, String etag) {
+    }
+
+    public static final CgCodec<TextState> TEXT_STATE = CgCodecs.record(
+            CgCodecs.field(PATH, CgCodecs.STRING, TextState::path),
+            CgCodecs.field("epoch", CgCodecs.STRING, TextState::epoch),
+            CgCodecs.field("from", CgCodecs.LONG, TextState::from),
+            CgCodecs.optionalField("updates", CgCodecs.listOf(UPDATE), TextState::updates, List.of()),
+            CgCodecs.optionalField("dirty", CgCodecs.BOOL, TextState::dirty, false),
+            CgCodecs.field("etag", CgCodecs.STRING, TextState::etag),
+            TextState::new);
 }

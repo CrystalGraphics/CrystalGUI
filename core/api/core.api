@@ -6086,6 +6086,7 @@ com/crystalgui/core/undo/UndoStack
   method public redo ()Z
   method public redoDepth ()I
   method public redoLabel ()Ljava/lang/String;
+  method public rewrite (Ljava/util/function/UnaryOperator;Ljava/util/function/UnaryOperator;)V
   method public setClock (Ljava/util/function/LongSupplier;)Lcom/crystalgui/core/undo/UndoStack;
   method public setLimit (I)Lcom/crystalgui/core/undo/UndoStack;
   method public setMergeWindowMillis (J)Lcom/crystalgui/core/undo/UndoStack;
@@ -7413,9 +7414,11 @@ com/crystalgui/document/Document
   method public markSavedAt (ILjava/lang/String;)V
   method public model ()Lcom/crystalgui/document/DocumentModel;
   method public referenceCount ()I
+  method public refreshState ()V
   method public resource ()Lcom/crystalgui/fs/Resource;
   method public retarget (Lcom/crystalgui/fs/Resource;)V
   method public savedVersion ()I
+  method public setDirtyCheck (Ljava/util/function/BooleanSupplier;)V
   method public setEtag (Ljava/lang/String;)V
   method public setState (Lcom/crystalgui/document/DocumentState;)V
   method public state ()Lcom/crystalgui/document/DocumentState;
@@ -8137,6 +8140,7 @@ com/crystalgui/fs/client/WorkspaceDocuments
   method public all ()Ljava/util/List;
   method public dirty ()Ljava/util/List;
   method public discardBackup (Lcom/crystalgui/fs/Resource;)V
+  method public discardOnClose (Lcom/crystalgui/fs/Resource;)V
   method public discardRestorable ()V
   method public dispose ()V
   method public flushBackups ()V
@@ -8147,6 +8151,7 @@ com/crystalgui/fs/client/WorkspaceDocuments
   method public reload (Lcom/crystalgui/document/Document;)Lcom/crystalgraphics/job/reply/CgReply;
   method public reload (Lcom/crystalgui/document/Document;Z)Lcom/crystalgraphics/job/reply/CgReply;
   method public restorable ()Ljava/util/List;
+  method public restore (Lcom/crystalgui/document/Document;Lcom/crystalgui/fs/client/Backup$Entry;Ljava/util/function/Consumer;)V
   method public revert (Lcom/crystalgui/document/Document;)Lcom/crystalgraphics/job/reply/CgReply;
   method public save (Lcom/crystalgui/document/Document;)Lcom/crystalgraphics/job/reply/CgReply;
   method public save (Lcom/crystalgui/document/Document;Lcom/crystalgui/fs/client/WorkspaceDocuments$SaveReason;Z)Lcom/crystalgraphics/job/reply/CgReply;
@@ -8342,6 +8347,8 @@ com/crystalgui/fs/protocol/FsMessages
   extends java/lang/Object
   field public,static,final CAPABILITIES_NOTIFICATION Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CAPABILITY Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final CHANGE Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final CHANGE_SET Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CHUNK_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CHUNK_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CREATE_PROJECT_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
@@ -8357,11 +8364,21 @@ com/crystalgui/fs/protocol/FsMessages
   field public,static,final READ_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final READ_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final REMOVED Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final SELECTION Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final STAT_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final SUBSCRIBE_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_CARETS Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_JOIN_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_JOIN_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_LEAVE_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_PEER Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_PUSH_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_PUSH_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final TEXT_STATE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final TRASH_ENTRY Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final TRASH_LIST_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final TREE_ENTRY Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final UPDATE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final UPLOAD_CHUNK Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final WRITE_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
 com/crystalgui/fs/protocol/FsMessages$CapabilitiesNotification
@@ -8580,6 +8597,102 @@ com/crystalgui/fs/protocol/FsMessages$SubscribeRequest
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextCarets
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;)V
+  method public epoch ()Ljava/lang/String;
+  method public path ()Ljava/lang/String;
+  method public selections ()Ljava/util/List;
+  method public version ()J
+  method public writer ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextJoinRequest
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;)V
+  method public epoch ()Ljava/lang/String;
+  method public etag ()Ljava/lang/String;
+  method public path ()Ljava/lang/String;
+  method public version ()J
+  method public writer ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextJoinResponse
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;JZZLjava/lang/String;JLjava/util/List;ZLjava/lang/String;Ljava/util/List;)V
+  method public content ()Ljava/lang/String;
+  method public dirty ()Z
+  method public epoch ()Ljava/lang/String;
+  method public etag ()Ljava/lang/String;
+  method public from ()J
+  method public peers ()Ljava/util/List;
+  method public same ()Z
+  method public snapshot ()Z
+  method public updates ()Ljava/util/List;
+  method public version ()J
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextLeaveRequest
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+  method public discard ()Z
+  method public path ()Ljava/lang/String;
+  method public writer ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextPeer
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/util/List;)V
+  method public epoch ()Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public selections ()Ljava/util/List;
+  method public version ()J
+  method public writer ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextPushRequest
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLcom/crystalgui/text/ChangeSet;)V
+  method public changes ()Lcom/crystalgui/text/ChangeSet;
+  method public epoch ()Ljava/lang/String;
+  method public path ()Ljava/lang/String;
+  method public version ()J
+  method public writer ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextPushResponse
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Z)V
+  method public accepted ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$TextState
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;JLjava/util/List;ZLjava/lang/String;)V
+  method public dirty ()Z
+  method public epoch ()Ljava/lang/String;
+  method public etag ()Ljava/lang/String;
+  method public from ()J
+  method public path ()Ljava/lang/String;
+  method public updates ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/fs/protocol/FsMessages$TrashEntry
   access public,final,record
   extends java/lang/Record
@@ -8675,6 +8788,13 @@ com/crystalgui/fs/protocol/FsMethods
   field public,static,final RESTORE Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final STAT Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final SUBSCRIBE Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final TEXT_CARETS_MOVED Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final TEXT_JOIN Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final TEXT_LEAVE Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final TEXT_PEER Ljava/lang/String;
+  field public,static,final TEXT_PUSH Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final TEXT_SAVE Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final TEXT_STATE Ljava/lang/String;
   field public,static,final TRASH_LIST Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final UNSUBSCRIBE Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final UPLOAD Lcom/crystalgui/fs/protocol/FsMethod;
@@ -8835,6 +8955,7 @@ com/crystalgui/fs/server/ProjectManager
   method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/FileLane;)V
   method public close ()V
   method public forget (Ljava/lang/Object;)V
+  method public keepUnsavedIn (Ljava/nio/file/Path;)Lcom/crystalgui/fs/server/ProjectManager;
   method public listen (Ljava/lang/Object;Ljava/lang/Runnable;)V
   method public touched (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)V
   method public unsubscribe (Ljava/lang/Object;Ljava/lang/String;)V
@@ -18897,6 +19018,7 @@ com/crystalgui/text/ChangeSet
   method public isEmpty ()Z
   method public lengthAfter ()I
   method public lengthBefore ()I
+  method public map (Lcom/crystalgui/text/ChangeSet;Z)Lcom/crystalgui/text/ChangeSet;
   method public mapPos (II)I
   method public mapPos (IILcom/crystalgui/text/ChangeSet$MapMode;)I
   method public mapRange (IILcom/crystalgui/text/ChangeSet$MapMode;)[I
@@ -18947,6 +19069,18 @@ com/crystalgui/text/PathText
   access public,final
   extends java/lang/Object
   method public,static breakable (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/text/PeerSelection
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final COLORS I
+  method public <init> (Ljava/lang/String;Ljava/lang/String;ILjava/util/List;)V
+  method public color ()I
+  method public id ()Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public selections ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/text/Rope
   access public,final
   extends java/lang/Object
@@ -19024,15 +19158,20 @@ com/crystalgui/text/TextBuffer
   access public,final
   extends java/lang/Object
   field public,final onChanged Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onPeersChanged Lcom/crystalgui/core/signal/Signal$Action;
+  field public,final onSelectionsPublished Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onSelectionsRestored Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onWillApplyForeign Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final DEFAULT_COALESCE_WINDOW_MILLIS J
   method public <init> ()V
   method public <init> (Lcom/crystalgui/text/Rope;)V
   method public <init> (Ljava/lang/CharSequence;)V
   method public alternativeVersion ()I
+  method public applyForeign (Lcom/crystalgui/text/ChangeSet;)V
   method public breakUndoCoalescing ()V
   method public canRedo ()Z
   method public canUndo ()Z
+  method public clearPeers ()V
   method public decorations ()Lcom/crystalgui/text/decoration/DecorationSet;
   method public delete (II)V
   method public diagnostics ()Lcom/crystalgui/text/diagnostic/DiagnosticSet;
@@ -19051,13 +19190,16 @@ com/crystalgui/text/TextBuffer
   method public load (Ljava/lang/CharSequence;)V
   method public loadBytes ([B)V
   method public offsetToPoint (I)Lcom/crystalgui/text/TextPoint;
+  method public peers ()Ljava/util/Collection;
   method public pointToOffset (Lcom/crystalgui/text/TextPoint;)I
+  method public publishSelections (Ljava/util/List;)V
   method public redo ()Z
   method public replace (IILjava/lang/String;)V
   method public setClock (Ljava/util/function/LongSupplier;)Lcom/crystalgui/text/TextBuffer;
   method public setCoalesceWindowMillis (J)Lcom/crystalgui/text/TextBuffer;
   method public setEncoding (Lcom/crystalgui/text/TextEncoding;)Lcom/crystalgui/text/TextBuffer;
   method public setLineEnding (Lcom/crystalgui/text/LineEnding;)Lcom/crystalgui/text/TextBuffer;
+  method public setPeer (Lcom/crystalgui/text/PeerSelection;)V
   method public textWithOriginalLineEndings ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public undo ()Z
@@ -19153,6 +19295,44 @@ com/crystalgui/text/WordOperations
   method public,static nextWordEnd (Lcom/crystalgui/text/Rope;ILcom/crystalgui/text/WordClassifier;)I
   method public,static previousWordStart (Lcom/crystalgui/text/Rope;ILcom/crystalgui/text/WordClassifier;)I
   method public,static wordAt (Lcom/crystalgui/text/Rope;ILcom/crystalgui/text/WordClassifier;)[I
+com/crystalgui/text/collab/CollabClient
+  access public,final
+  extends java/lang/Object
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/text/Rope;J)V
+  method public confirmed ()Lcom/crystalgui/text/Rope;
+  method public edited (Lcom/crystalgui/text/ChangeSet;)V
+  method public id ()Ljava/lang/String;
+  method public isSettled ()Z
+  method public receive (JLjava/util/List;)Lcom/crystalgui/text/ChangeSet;
+  method public refused ()V
+  method public restart (J)V
+  method public send ()Lcom/crystalgui/text/ChangeSet;
+  method public toShown (Ljava/util/List;)Ljava/util/List;
+  method public version ()J
+com/crystalgui/text/collab/SharedText
+  access public,final
+  extends java/lang/Object
+  field public,static,final DISK Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/text/Rope;)V
+  method public <init> (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/Rope;)V
+  method public content ()Lcom/crystalgui/text/Rope;
+  method public diskChanged (Lcom/crystalgui/text/Rope;)Lcom/crystalgui/text/collab/Update;
+  method public isDirty ()Z
+  method public push (JLcom/crystalgui/text/ChangeSet;Ljava/lang/String;)Z
+  method public revert ()Lcom/crystalgui/text/collab/Update;
+  method public saved ()V
+  method public savedContent ()Lcom/crystalgui/text/Rope;
+  method public since (J)Ljava/util/List;
+  method public version ()J
+com/crystalgui/text/collab/Update
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/text/ChangeSet;)V
+  method public changes ()Lcom/crystalgui/text/ChangeSet;
+  method public writer ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/text/cursor/ColumnSelection
   access public,final
   extends java/lang/Object
@@ -27282,6 +27462,9 @@ com/crystalgui/widget/texteditor/TextEditor
   field public,static,final MAX_FONT_SIZE F
   field public,static,final MIN_FONT_SIZE F
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final PEER_CARET_CLASS Ljava/lang/String;
+  field public,static,final PEER_NAME_CLASS Ljava/lang/String;
+  field public,static,final PEER_SELECTION_CLASS Ljava/lang/String;
   field public,static,final PREFERRED_ACTION_CLASS Ljava/lang/String;
   field public,static,final RULER_CLASS Ljava/lang/String;
   field public,static,final SCROLL_LAYER_CLASS Ljava/lang/String;
@@ -27917,6 +28100,11 @@ com/crystalgui/widget/texteditor/part/LineNumbersPart
   access public,final
   extends com/crystalgui/widget/texteditor/part/EditorViewPart
   method public <init> (Lcom/crystalgui/widget/texteditor/TextEditor;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public render (II)V
+com/crystalgui/widget/texteditor/part/PeersPart
+  access public,final
+  extends com/crystalgui/widget/texteditor/part/EditorViewPart
+  method public <init> (Lcom/crystalgui/widget/texteditor/TextEditor;)V
   method public render (II)V
 com/crystalgui/widget/texteditor/part/QuickFixBulbPart
   access public,final

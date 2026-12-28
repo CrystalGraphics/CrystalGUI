@@ -85,7 +85,7 @@ public class EditorServiceTest {
     @Before
     public void setUp() {
         CgProtocols.resetForTesting();
-        InMemoryFileSystem files = new InMemoryFileSystem()
+        InMemoryFileSystem files = new InMemoryFileSystem().seed("proj:data.blob", "data\n")
                 .seed("proj:src/Main.java", "class Main {}\n")
                 .seed("proj:README.md", "# hi\n");
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
@@ -107,6 +107,9 @@ public class EditorServiceTest {
                 .files(DocumentKind.FilePatterns.extension("java"),
                         DocumentKind.FilePatterns.extension("md"))
                 .model(TextDocumentModel::of));
+        kinds.contribute(Owner.PROCESS, DocumentKind.of("test:blob", "Blob")
+                .files(DocumentKind.FilePatterns.extension("blob"))
+                .model(BlobModel::new));
         documents = new WorkspaceDocuments(workspace, kinds);
         editors = new EditorService(workspace, documents, kinds);
         pump();
@@ -298,12 +301,12 @@ public class EditorServiceTest {
 
     @Test
     public void anExternalChangeUnderADirtyTabConflicts() {
-        EditorService.Tab tab = open(MAIN);
-        tab.document().as(TextDocumentModel.class).buffer().insert(0, "// mine\n");
+        EditorService.Tab tab = open(Resource.of(CgPath.parse("proj:data.blob")));
+        tab.document().as(BlobModel.class).edit("mine\n".getBytes(StandardCharsets.UTF_8));
 
-        service.write(WorkspaceActor.LOCAL, MAIN_PATH,
+        service.write(WorkspaceActor.LOCAL, CgPath.parse("proj:data.blob"),
                 "theirs\n".getBytes(StandardCharsets.UTF_8), null);
-        notifyChange(MAIN_PATH, CgFileEvent.Kind.MODIFIED);
+        notifyChange(CgPath.parse("proj:data.blob"), CgFileEvent.Kind.MODIFIED);
 
         assertEquals(DocumentState.CONFLICTING, tab.state());
     }
@@ -410,7 +413,7 @@ public class EditorServiceTest {
 
     /** And saving what was given back is what finally consumes the offer. */
     @Test
-    public void savingRestoredWorkDiscardsTheBackup() {
+    public void restoredWorkIsTheServersOnceItArrives() {
         EditorService.Tab tab = open(MAIN);
         tab.document().as(TextDocumentModel.class).buffer().insert(0, "// half-typed\n");
         editors.closeAll();
@@ -418,8 +421,9 @@ public class EditorServiceTest {
         pump();
 
         EditorService.Tab back = editors.tabFor(EditorInput.of(MAIN));
-        assertEquals("the offer stands until it is written", 1,
-                workspace.backup().restorable().size());
+        assertTrue("the server holds it, so there is nothing left to back up",
+                workspace.backup().restorable().isEmpty());
+        assertTrue(back.document().isDirty());
 
         documents.save(back.document());
         pump();
@@ -437,9 +441,8 @@ public class EditorServiceTest {
      * without a word, where quoting the backup's makes it a conflict a person can act on.</p>
      */
     @Test
-    public void restoredWorkQuotesTheEtagItWasInStepWith() {
+    public void restoredWorkMergesWithAWriteMadeWhileAway() {
         EditorService.Tab tab = open(MAIN);
-        String beforeTheyWrote = tab.document().etag();
         tab.document().as(TextDocumentModel.class).buffer().insert(0, "// mine\n");
         editors.closeAll();
 
@@ -451,14 +454,12 @@ public class EditorServiceTest {
         pump();
         EditorService.Tab back = editors.tabFor(EditorInput.of(MAIN));
 
-        assertEquals("the backup's etag, not the one on the server now",
-                beforeTheyWrote, back.document().etag());
-
-        List<CgReplyError> errors = new ArrayList<>();
-        documents.save(back.document()).onError(errors::add);
+        documents.save(back.document());
         pump();
-        assertFalse("so the save is refused rather than silently winning", errors.isEmpty());
-        assertEquals(FsError.CONFLICT, errors.get(0).code());
+
+        String saved = new String(service.read(WorkspaceActor.LOCAL, MAIN_PATH).content(), StandardCharsets.UTF_8);
+        assertTrue(saved, saved.contains("// mine") && saved.contains("theirs"));
+        assertEquals("neither side is written twice", saved.indexOf("// mine"), saved.lastIndexOf("// mine"));
     }
 
     /** A restore must not resurrect work for a file no kind claims — the counter-control on the count. */

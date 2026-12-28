@@ -392,6 +392,15 @@ Islands Dark's own colours.
 | `--editor-indent-guide-active` | `#6F737A` | islands-dark.css |
 | `--editor-line-number` | `#4B5059` | islands-dark.css |
 | `--editor-occurrence-bg` | `#2F3A44` | islands-dark.css |
+| `--editor-peer-0` | `#CE443C` | schemes/base.css |
+| `--editor-peer-1` | `#E27237` | schemes/base.css |
+| `--editor-peer-2` | `#3BA55C` | schemes/base.css |
+| `--editor-peer-3` | `#2DBCAD` | schemes/base.css |
+| `--editor-peer-4` | `#3895E1` | schemes/base.css |
+| `--editor-peer-5` | `#4A6FD8` | schemes/base.css |
+| `--editor-peer-6` | `#7854AD` | schemes/base.css |
+| `--editor-peer-7` | `#C24B7A` | schemes/base.css |
+| `--editor-peer-fg` | `#FFFFFF` | schemes/base.css |
 | `--editor-ruler` | `var(--editor-indent-guide)` | schemes/base.css |
 | `--editor-selection-bg` | `#214283` | islands-dark.css |
 | `--editor-selection-occurrence-bg` | `#26303A` | islands-dark.css |

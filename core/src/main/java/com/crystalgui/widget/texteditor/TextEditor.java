@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.widget.texteditor.part.PeersPart;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -234,6 +235,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public static final String SYNTAX_CLASS = UIText.SYNTAX_CLASS;
     public static final String CARET_CLASS = "editor-caret";
     public static final String SELECTION_CLASS = "editor-selection";
+    public static final String PEER_SELECTION_CLASS = "editor-peer-selection";
+    public static final String PEER_CARET_CLASS = "editor-peer-caret";
+    public static final String PEER_NAME_CLASS = "editor-peer-name";
 
     /** Difference decorations. The band spans the viewport; the mark sits on the characters it marks. */
     public static final String DIFF_BAND_CLASS = "editor-diff-band";
@@ -312,6 +316,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** This editor's subscriptions to whichever buffer it is currently showing. */
     private com.crystalgui.core.signal.Connection bufferChanged;
     private com.crystalgui.core.signal.Connection bufferSelectionsRestored;
+    private Connection bufferForeign;
+    private Connection bufferPeers;
     private com.crystalgui.core.signal.Connection bufferDiagnostics;
 
     /**
@@ -654,6 +660,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private final ZoomIndicatorPart zoomIndicatorPart = new ZoomIndicatorPart(this);
     private final ViewCursorsPart viewCursorsPart = new ViewCursorsPart(this);
     private final SelectionsPart selectionsPart = new SelectionsPart(this);
+    private final PeersPart peersPart = new PeersPart(this);
     private final CurrentLinePart currentLinePart = new CurrentLinePart(this, currentLine, currentLineGutter);
 
     private final LineNumbersPart lineNumbersPart = new LineNumbersPart(this, gutter);
@@ -672,7 +679,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // must not be buried under the one that answers "what changed".
             codeAreasPart, diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, colorSwatchesPart, rulersPart,
             foldingDecorationsPart, gutterMarksPart,
-            zoomIndicatorPart, lineNumbersPart, currentLinePart, selectionsPart, squigglesPart, errorStripePart, inspectionWidgetPart,
+            zoomIndicatorPart, lineNumbersPart, currentLinePart, selectionsPart, peersPart, squigglesPart, errorStripePart, inspectionWidgetPart,
             quickFixBulbPart, viewCursorsPart, diffChevronPart);
 
     // ── Difference decorations ─────────────────────────────────────────────────────────────────
@@ -996,6 +1003,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             CgTrace.spanDone(UiTrace.FLOW, "ed:onChanged.emit -> " + onChanged.connectionCount() + " listeners", piece);
         });
 
+        // Before the change is heard, or the clamp there moves a caret the edit would have carried
+        bufferForeign = buffer.onWillApplyForeign.connect(change -> selections.mapThrough(change));
+        bufferPeers = buffer.onPeersChanged.connect(() -> {
+            markHighlightsDirty();
+            peersPart.render(firstRealised, lastRealised);
+            markTreeDirty();
+        });
+
         // AN UNDO THAT MOVES THE TEXT BACK AND NOT THE CARET has moved the text out from under your
         // hands. Every edit records where the carets were, and undo and redo hand them back here --
         // after `onChanged` above, so this is the last word rather than something the clamp overwrites.
@@ -1019,6 +1034,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public void letGoOfBuffer() {
         if (bufferChanged != null) bufferChanged.disconnect();
         if (bufferSelectionsRestored != null) bufferSelectionsRestored.disconnect();
+        if (bufferForeign != null) bufferForeign.disconnect();
+        if (bufferPeers != null) bufferPeers.disconnect();
         if (bufferDiagnostics != null) bufferDiagnostics.disconnect();
     }
 
@@ -1367,6 +1384,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         selectionsPart.render(firstRealised, lastRealised);
         viewCursorsPart.render(firstRealised, lastRealised);
         markTreeDirty();
+        if (isFocused()) buffer.publishSelections(selections.all());
         onSelectionChanged.emit();
     }
 

@@ -146,6 +146,16 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return service;
     }
 
+    /** The server moved a shared text. */
+    final Signal.Value<FsMessages.TextState> onDidChangeText = new Signal.Value<>();
+
+    /** Somebody else's carets moved in a shared text. */
+    final Signal.Value<FsMessages.TextPeer> onDidMovePeer = new Signal.Value<>();
+
+    FsCall<Object> calls() {
+        return calls;
+    }
+
     // ── The facades ─────────────────────────────────────────────────────────────────────────────
 
     public FileOperations files() {
