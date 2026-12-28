@@ -100,8 +100,8 @@ public class Popover extends UIElement {
     /** How the popup lines up with its anchor across the main axis; centred by a subclass that hangs off a button. */
     private AnchoredPlacement.CrossAlign crossAlign = AnchoredPlacement.CrossAlign.START;
 
-    /** Centres this on its anchor across the side it opens on, as a launcher over its button. */
-    protected final void setCrossAlign(AnchoredPlacement.CrossAlign align) {
+    /** How this lines up with its anchor along the side it opens on: centred, as a launcher over its button, or at an end. */
+    public final void setCrossAlign(AnchoredPlacement.CrossAlign align) {
         this.crossAlign = align == null ? AnchoredPlacement.CrossAlign.START : align;
     }
 
@@ -212,13 +212,13 @@ public class Popover extends UIElement {
     /**
      * Which side of its anchor this opens on, and how far off it.
      *
-     * <p>Protected because a popover attached to something at the EDGE of the window must not rely on the
-     * flip to save it. {@code ProcessesPopover} hangs off the status bar, where {@code BOTTOM} has no room
+     * <p>A popover attached to something at the edge of the window must not rely on the flip to save it.
+     * {@code ProcessesPopover} hangs off the status bar, where {@code BOTTOM} has no room
      * at all — it flipped, and it flipped to a position flush against the bar, so the list appeared to be
      * growing out of the thing it was covering. Naming the side and a gap says what was meant instead of
      * depending on the fallback to arrive at it.</p>
      */
-    protected final void setPreferredSide(AnchoredPlacement.Side side, float gap) {
+    public final void setPreferredSide(AnchoredPlacement.Side side, float gap) {
         this.preferredSide = side == null ? AnchoredPlacement.Side.BOTTOM : side;
         this.offset = gap;
     }

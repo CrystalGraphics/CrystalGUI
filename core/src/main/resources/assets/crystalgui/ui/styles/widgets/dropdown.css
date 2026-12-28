@@ -8,7 +8,8 @@
  *     ::part(separator)       the line before a group
  *     ::part(heading)         the group's name
  *
- * A theme sets --dropdown-*, except --dropdown-width and --dropdown-option-size, which are set on a dropdown.
+ * A theme sets --dropdown-*, except --dropdown-width, --dropdown-option-size and --dropdown-tick, which are set on a
+ * dropdown.
  */
 
 dropdown {
@@ -16,6 +17,8 @@ dropdown {
     --dropdown-width: 120px;
     /* A small dropdown sets this too, since a rule can't reach its options */
     --dropdown-option-size: var(--font-size-body);
+    /* flex for a tick beside the chosen option. The bar shows it already */
+    --dropdown-tick: none;
 
     justify-content: space-between;
     gap: 8px;
@@ -86,9 +89,17 @@ menuitem:state(option)::part(label) {
     font-size: var(--dropdown-option-size);
 }
 
-/* No tick: the bar shows what's chosen */
 menuitem:state(option)::part(pre-icon) {
-    display: none;
+    display: var(--dropdown-tick);
+    width: 20px;
+    height: 20px;
+    align-self: center;
+    margin-right: 8px;
+    color: var(--menu-mark);
+}
+
+menuitem:state(option):checked::part(pre-icon) {
+    overlay: shape("checkmark");
 }
 
 dropdown::part(separator) {
