@@ -51,6 +51,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     private final ClientRoot client;
     private final boolean caption;
     private float sentWidth = -1f, sentHeight = -1f;
+    /** The title bar's zoom when that was sent. */
+    private float sentCaptionZoom;
     private boolean drawnToSize;
 
     ClientPortal(AppDocument appDocument, ClientRoot client) {
@@ -72,7 +74,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
                 if (shell != null) shell.execute(() -> {
                     layout(l -> l.width(width).height(height));
                     WindowFrame frame = frame();
-                    if (frame != null) frame.setVariable(WindowFrame.CAPTION_ZOOM, String.valueOf(zoom));
+                    if (frame != null) frame.setCaptionZoom(zoom);
                 });
             });
         } else {
@@ -247,11 +249,16 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         // The slot's device pixels: the client divides by its own zoom as it lays out, so a zoom resizes it that frame
         float s = box.zoom();
         float width = box.width() * s, height = box.height() * s;
-        if (width != sentWidth || height != sentHeight) {
+        WindowFrame frame = frame();
+        float zoom = frame == null ? 0f : frame.captionZoom();
+        if (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom) {
             sentWidth = width;
             sentHeight = height;
+            sentCaptionZoom = zoom;
+            Box bar = caption || zoom == 0f ? null : frame.titleBar().box();
+            float barAt1 = bar == null ? 0f : bar.height() * bar.zoom() / zoom;
             appDocument.sized(this, width, height);
-            appDocument.execute(() -> client.setClientSize(width, height));
+            appDocument.execute(() -> client.setClientSize(width, height, barAt1, zoom));
         }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();

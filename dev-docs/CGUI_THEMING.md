@@ -396,7 +396,9 @@ Islands Dark's own colours.
 | `--editor-selection-occurrence-bg` | `#26303A` | islands-dark.css |
 | `--editor-watermark-fg` | `var(--fg)` | base.css |
 | `--editor-whitespace` | `#6F737A` | islands-dark.css |
-| `--editor-window-glow` | `radial-gradient(ellipse 260px 220px at 24px 0, light-dark(#22D3F52E, #22D3F533), light-dark(#22D3F527, #22D3F52B) 20%, light-dark(#22D3F517, #22D3F51A) 40%, light-dark(#22D3F50A, #22D3F50B) 60%, light-dark(#22D3F502, #22D3F503) 80%, #22D3F500), radial-gradient(ellipse 560px 420px at 60px 0, light-dark(#2E62FF2E, #2E62FF57), light-dark(#2E62FF27, #2E62FF49) 20%, light-dark(#2E62FF17, #2E62FF2C) 40%, light-dark(#2E62FF0A, #2E62FF12) 60%, light-dark(#2E62FF02, #2E62FF05) 80%, #2E62FF00), radial-gradient(ellipse 620px 300px at 430px 0, light-dark(#E0409F21, #E0409F42), light-dark(#E0409F1C, #E0409F38) 20%, light-dark(#E0409F11, #E0409F21) 40%, light-dark(#E0409F07, #E0409F0E) 60%, light-dark(#E0409F02, #E0409F04) 80%, #E0409F00)` | base.css |
+| `--editor-window-glow-blue` | `light-dark(#2E62FF2E, #2E62FF57), light-dark(#2E62FF27, #2E62FF49) 20%, light-dark(#2E62FF17, #2E62FF2C) 40%, light-dark(#2E62FF0A, #2E62FF12) 60%, light-dark(#2E62FF02, #2E62FF05) 80%, #2E62FF00` | base.css |
+| `--editor-window-glow-cyan` | `light-dark(#22D3F52E, #22D3F533), light-dark(#22D3F527, #22D3F52B) 20%, light-dark(#22D3F517, #22D3F51A) 40%, light-dark(#22D3F50A, #22D3F50B) 60%, light-dark(#22D3F502, #22D3F503) 80%, #22D3F500` | base.css |
+| `--editor-window-glow-pink` | `light-dark(#E0409F21, #E0409F42), light-dark(#E0409F1C, #E0409F38) 20%, light-dark(#E0409F11, #E0409F21) 40%, light-dark(#E0409F07, #E0409F0E) 60%, light-dark(#E0409F02, #E0409F04) 80%, #E0409F00` | base.css |
 | `--editor-zoom-bg` | `var(--editor-fold-placeholder-bg)` | schemes/base.css |
 | `--editor-zoom-fg` | `var(--editor-fold-active)` | schemes/base.css |
 | `--editor-zoom-link` | `#548AF7` | islands-dark.css |

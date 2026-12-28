@@ -97,8 +97,8 @@ window:state(page-glass) {
 
 /* ── The title bar ─────────────────────────────────────────────────────────────────────────────────────── */
 
-/* Where the app put something of its own in it, its height and contents zoom with the app, but not the window's
-   buttons. The bar itself never does: what drags it measures in its pixels */
+/* Where the app put something of its own in it, its height and everything in it zoom with the app. The bar itself
+   never does: what drags it measures in its pixels */
 .window-title-bar {
     width: 100%;
     min-height: calc(var(--window-title-height) * var(--window-caption-zoom));
@@ -119,7 +119,8 @@ window:state(page-glass) {
 
 .window-title-icon,
 .window-title,
-.window-title-bar clientportal {
+.window-caption,
+.window-controls {
     zoom: var(--window-caption-zoom);
 }
 

@@ -132,7 +132,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      * }</pre>
      *
      * <p>It zooms with its page, but never below 100 %, as VS Code's title bar ({@code titlebarPart.ts},
-     * {@code preventZoom}): the window's own buttons keep their size, and they need the height.</p>
+     * {@code preventZoom}): what's in it stays easy to read and press.</p>
      */
     void captionOf(Measure measure) {
         this.measure = measure;
@@ -306,9 +306,27 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
 
     /** Gives it the size its frame's client slot has, in logical pixels. The application's thread. */
     public void setClientSize(float deviceWidth, float deviceHeight) {
+        setClientSize(deviceWidth, deviceHeight, 0f, 0f);
+    }
+
+    /**
+     * As {@link #setClientSize(float, float)}, under a title bar that zooms with the page: {@code barAt1} high at 100 %,
+     * and at {@code barZoom} when the slot was measured. A zoom changes the slot too, so the page is laid out in what it
+     * will be, once, and the frame takes the bar's new height with that picture.
+     */
+    void setClientSize(float deviceWidth, float deviceHeight, float barAt1, float barZoom) {
         this.deviceWidth = deviceWidth;
         this.deviceHeight = deviceHeight;
+        this.barAt1 = barAt1;
+        this.barZoom = barZoom;
         fit();
+    }
+
+    private float barAt1, barZoom;
+
+    // The zoom of a title bar the page has something in
+    private static float barZoom(UIDocument document) {
+        return Math.max(1f, document.styles().pageZoom());
     }
 
     private void fit() {
@@ -321,7 +339,11 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
                     StyleSlot.of(StylePropertyRegistry.ZOOM, StyleOrigin.INLINE, 0, -1L, held));
         }
         if (deviceWidth <= 0f) return;
-        float scale = document.styles().layoutZoom() * held, width = deviceWidth / scale, height = deviceHeight / scale;
+        float scale = document.styles().layoutZoom() * held, now = barZoom(document);
+        // A caption's slot grows with what is in it; the page's gives the bar what it grows by
+        float by = hasState(CAPTION_STATE) && barZoom > 0f ? now / barZoom : 1f;
+        float grows = barAt1 == 0f ? 0f : barAt1 * (now - barZoom);
+        float width = deviceWidth * by / scale, height = Math.max(1f, deviceHeight * by - grows) / scale;
         if (width == laidWidth && height == laidHeight) return;
         laidWidth = width;
         laidHeight = height;
@@ -390,7 +412,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         if (sized != null && content != null) {
             Box bar = content.box();
             float w = bar == null ? 0f : bar.width(), h = bar == null ? 0f : bar.height();
-            float zoom = Math.max(1f, document().styles().pageZoom());
+            float zoom = barZoom(document());
             if (w != seenWidth || h != seenHeight || zoom != seenZoom) {
                 seenWidth = w;
                 seenHeight = h;

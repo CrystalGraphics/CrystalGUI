@@ -93,9 +93,16 @@
         margin-right: 12px;
     }
 
-    /* One light behind all of it. Its page is see-through for it: .crystal-editor, in workbench.css */
+    /* One light behind all of it, as large as the zoom makes the title bar. Its page is see-through for it: .crystal-editor, in workbench.css */
     &:state(adopted) {
-        background: var(--editor-window-glow), var(--workbench-bg);
+        background:
+            radial-gradient(ellipse calc(260px * var(--window-caption-zoom)) calc(220px * var(--window-caption-zoom)) at calc(24px * var(--window-caption-zoom)) 0,
+                var(--editor-window-glow-cyan)),
+            radial-gradient(ellipse calc(560px * var(--window-caption-zoom)) calc(420px * var(--window-caption-zoom)) at calc(60px * var(--window-caption-zoom)) 0,
+                var(--editor-window-glow-blue)),
+            radial-gradient(ellipse calc(620px * var(--window-caption-zoom)) calc(300px * var(--window-caption-zoom)) at calc(430px * var(--window-caption-zoom)) 0,
+                var(--editor-window-glow-pink)),
+            var(--workbench-bg);
         backdrop-filter: none;
         transition: background-color var(--motion-fade);
 

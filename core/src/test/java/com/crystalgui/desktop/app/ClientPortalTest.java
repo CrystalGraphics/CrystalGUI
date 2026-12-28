@@ -149,8 +149,36 @@ public class ClientPortalTest {
             if (at100 == null) at100 = now;
             assertEquals("its height at " + zoom, at100[0] * shown, now[0], 0.5f);
             assertEquals("its picture at " + zoom, at100[1] * shown, now[1], 0.5f);
-            assertEquals("the window's buttons keep their size at " + zoom, at100[2], now[2], 0.5f);
+            assertEquals("the window's buttons at " + zoom, at100[2] * shown, now[2], 0.5f);
         }
+    }
+
+    /** The page is laid out once for a zoom, in the room the grown title bar leaves, before the frame has grown. */
+    @Test
+    public void aZoomLaysThePageOutInTheRoomItWillHave() {
+        desktop.document().styles().addStylesheet(StyleSheet.DEFAULT);
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET));
+        AppWindow window = AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own"));
+        WindowFrame frame = window.frame();
+        window.setContent(new Barred());
+        for (int i = 0; i < 3; i++) commit();
+        ClientPortal content = ClientPortal.of(frame);
+        content.client().setClientSize(device(content), slot(content), frame.titleBar().box().height(), 1f);
+        commit();
+        assertEquals(slot(content), slot(content.client()), 0.5f);
+        float before = slot(content);
+
+        applicationDocument.styles().setZoom(1f, 2f);
+        for (int i = 0; i < 2; i++) applicationDocument.frame(0.016f, 400, 300);
+        float laid = slot(content.client());
+        assertTrue("less room", laid < before - 10f);
+        document.committed();
+        desktop.document().update(800, 600);
+        assertEquals("what the frame then leaves it", slot(content), laid, 0.5f);
+    }
+
+    private static float slot(UIElement node) {
+        return node.box().height() * node.box().zoom();
     }
 
     /** One whose title bar holds nothing of the app's is the desktop's, whatever the app's zoom. */
