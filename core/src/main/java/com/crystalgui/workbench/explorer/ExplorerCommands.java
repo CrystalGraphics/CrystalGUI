@@ -204,7 +204,7 @@ public final class ExplorerCommands {
         registry.register(Command.of(SETTINGS, "Settings…")
                 .icon(ActionIcons.SETTINGS)
                 .binding("Alt+Shift+S")
-                .menu(MenuId.MAIN_FILE, "2_settings", 10)
+                .menu(MenuId.MAIN_FILE, "3_settings", 10)
                 .run(context -> openSettings(context, null))
                 // The desktop is asked before the app in its window: enabled there, it would take the key and do nothing
                 .enabledWhen(context -> workbenchFor(context) != null));

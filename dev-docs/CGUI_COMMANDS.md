@@ -123,7 +123,7 @@ in the table at the top of this file; this is the same set by menu, with what it
 | Menu | Rows with a mark | Of |
 |---|---|---:|
 | Edit | Undo, Redo, Cut, Copy, Paste | 15 |
-| File | Settings…, Save File | 4 |
+| File | Save File, Settings… | 4 |
 | View | Reset Zoom | 11 |
 | Explorer context | Reload from Disk | 4 |
 
