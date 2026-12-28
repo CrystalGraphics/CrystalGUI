@@ -55,6 +55,9 @@ public final class CrystalEditor {
 
     public static final String ID = "crystalgui:editor";
 
+    /** On its page, so a sheet can tell it from another app's workbench: a window's rules don't reach what is in it. */
+    public static final String EDITOR_CLASS = "crystal-editor";
+
     /** {@code language/}'s, contributed by {@code LanguageStack} and absent where there is no band. */
     public static final String SCRIPTING = "crystalgui:scripting";
 
@@ -99,9 +102,11 @@ public final class CrystalEditor {
                     DocumentKind.FilePatterns.extension("notes"))
             // THE LOGO IS THE NAME: the caption carries the icon, and the taskbar and switcher read the title.
             .window(win -> win.untitled())
-            .launch(context -> WorkbenchApplication.of(context)
-                    .with(EXTENSIONS)
-                    .start()).build();
+            .launch(context -> {
+                WorkbenchApplication editor = WorkbenchApplication.of(context).with(EXTENSIONS).start();
+                editor.addClass(EDITOR_CLASS);
+                return editor;
+            }).build();
 
     // install() IS GONE, and nothing replaced it.
     //

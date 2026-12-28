@@ -86,13 +86,15 @@
         transition: background-color var(--motion-fade);
     }
 
+    /* One light behind all of it. Its page is see-through for it: .crystal-editor, in workbench.css */
     &:state(adopted) {
-        background: var(--window-bg);
+        background: var(--editor-window-glow), var(--workbench-bg);
         backdrop-filter: none;
         transition: background-color var(--motion-fade);
 
-        > .window-title-bar {
-            background: var(--window-title-bg);
+        > .window-title-bar,
+        > .window-content {
+            background: none;
         }
     }
 }

@@ -503,7 +503,7 @@ theme {
     --menu-bar-burger-fg: var(--fg-secondary);
     --menu-bar-burger-hover-fg: var(--fg);
     --menu-bar-disabled-fg: var(--fg-disabled);
-    --menu-bar-hover-bg: var(--hover-bg);
+    --menu-bar-hover-bg: rgb(from var(--fg) r g b / 8%);
     --menu-bar-open-fg: var(--fg);
     --empty-state-fg: var(--fg-hint);
     --empty-state-chord-fg: var(--fg-hint);
@@ -514,7 +514,8 @@ theme {
     /* Without names, and with them. A window's buttons are as wide, so they line up with it */
     --activity-bar-width: 40px;
     --activity-bar-named-width: 88px;
-    --activity-bar-bg: var(--surface-base);
+    /* What the workbench has behind it */
+    --activity-bar-bg: transparent;
     --activity-bar-glass: none;
     --activity-bar-item-radius: var(--radius-small);
     --activity-bar-separator: var(--border-strong);
@@ -522,8 +523,9 @@ theme {
     --activity-bar-dot-fg: var(--accent);
     --activity-bar-item-focused-bg: var(--accent);
     --activity-bar-item-focused-fg: var(--fg-on-accent);
-    --activity-bar-item-hover-bg: light-dark(var(--pressed-bg), var(--selection-inactive-bg));
-    --activity-bar-item-checked-bg: light-dark(var(--pressed-bg), var(--selection-inactive-bg));
+    /* See-through, as the editor has a light behind it */
+    --activity-bar-item-hover-bg: rgb(from var(--fg) r g b / 14%);
+    --activity-bar-item-checked-bg: rgb(from var(--fg) r g b / 14%);
 
     /* Docked panels */
     /* A header, a row of tabs and a toolbar */
@@ -728,6 +730,18 @@ theme {
     /* Strong enough for the title to be read over any backdrop */
     --window-glass-tint: light-dark(rgb(from var(--surface-base) r g b / 65%), rgb(from var(--surface-panel) r g b / 40%));
     --window-title-glass-tint: light-dark(#FFFFFF1C, rgb(from var(--fg) r g b / 11%));
+    /* The light behind the Crystal Editor's panels. It comes from its icon, in the icon's colours: cyan, then blue, then
+       pink, each fading as a bell curve does, so that none has an edge. Any images, or none */
+    --editor-window-glow:
+        radial-gradient(ellipse 260px 220px at 24px 0,
+            light-dark(#22D3F52E, #22D3F533), light-dark(#22D3F527, #22D3F52B) 20%, light-dark(#22D3F517, #22D3F51A) 40%,
+            light-dark(#22D3F50A, #22D3F50B) 60%, light-dark(#22D3F502, #22D3F503) 80%, #22D3F500),
+        radial-gradient(ellipse 560px 420px at 60px 0,
+            light-dark(#2E62FF2E, #2E62FF57), light-dark(#2E62FF27, #2E62FF49) 20%, light-dark(#2E62FF17, #2E62FF2C) 40%,
+            light-dark(#2E62FF0A, #2E62FF12) 60%, light-dark(#2E62FF02, #2E62FF05) 80%, #2E62FF00),
+        radial-gradient(ellipse 620px 300px at 430px 0,
+            light-dark(#E0409F21, #E0409F42), light-dark(#E0409F1C, #E0409F38) 20%, light-dark(#E0409F11, #E0409F21) 40%,
+            light-dark(#E0409F07, #E0409F0E) 60%, light-dark(#E0409F02, #E0409F04) 80%, #E0409F00);
     /* What an app's icon sits on when it's in one colour: one of six, from its name. Any background */
     --window-icon-radius: 25%;
     --window-icon-tile-1: linear-gradient(135deg, light-dark(#3568C8, #4A7CE0), light-dark(#3D2EAC, #3E26DA));
