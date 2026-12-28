@@ -113,15 +113,7 @@ projectfiletree .project-tree {
     min-width: 0;
 }
 
-blackboard .blackboard-empty,
-blackboard .blackboard-subtitle,
-blackboard .blackboard-title,
-blackboard > resizer,
 dockgroup .file-editor,
-mainpreview .main-preview-surface,
-mainpreview > resizer,
-shadergrapheditor .shader-content,
-shadergrapheditor nodecreationmenu > resizer,
 viewcontainer .suggestion-rows {
     box-sizing: border-box;
     display: flex;
@@ -131,7 +123,6 @@ viewcontainer .suggestion-rows {
     min-width: 0;
 }
 
-mainpreview .main-preview-title,
 problemspanel .filetype-shadergraph,
 problemspanel .problem-count,
 problemspanel .problem-icon,
@@ -145,15 +136,6 @@ statusbarview .status-bar-separator {
     min-width: 0;
 }
 
-blackboard .blackboard-drop-line {
-    box-sizing: border-box;
-    flex-direction: column;
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-}
-
-blackboard .blackboard-add,
 problemspanel .problem-message,
 projectfiletree .project-tree-badge {
     box-sizing: border-box;
@@ -162,39 +144,14 @@ projectfiletree .project-tree-badge {
     min-height: 0;
 }
 
-blackboard .blackboard-head,
-blackboard .blackboard-titles {
-    box-sizing: border-box;
-    display: flex;
-    min-height: 0;
-    min-width: 0;
-}
-
-blackboard,
-mainpreview {
-    box-sizing: border-box;
-    display: flex;
-    flex-shrink: 0;
-}
-
-mainpreview .main-preview-head {
-    box-sizing: border-box;
-    display: flex;
-    min-width: 0;
-}
-
 projectfiletree .project-tree-row > text {
     box-sizing: border-box;
     flex-direction: column;
     min-height: 0;
 }
 
-blackboard .blackboard-body,
 dockgroup .decoration-error,
 dockgroup .tab-rail > tab,
-shadergrapheditor .canvas-content > nodewirelayer,
-shadergrapheditor .shader-graph,
-viewcontainer .inspector-scroll,
 viewcontainer .inspector-scroll > configuratorgroup,
 viewcontainer .tab-rail > tab {
     flex-shrink: 0;
@@ -202,12 +159,6 @@ viewcontainer .tab-rail > tab {
     min-width: 0;
 }
 
-mainpreview > menu {
-    flex-shrink: 0;
-    min-height: 0;
-}
-
-mainpreview menu > menuitem,
 viewcontainer .config-group-content > configurator,
 viewcontainer .inspector-scroll > configurator,
 viewcontainer selectcontrol > dropdown,
@@ -221,10 +172,6 @@ projectfiletree .filetype-folder {
     min-width: 0;
 }
 
-shadergrapheditor .shader-graph > nodecreationmenu {
-    flex-shrink: 0;
-}
-
 projectfiletree .project-tree-editor {
     min-height: 0;
 }
@@ -233,10 +180,7 @@ projectfiletree .project-tree-editor {
 .picture-preview,
 .picture-stage,
 .picture-toolbar,
-.picture-toolbar-split,
-shadergrapheditor,
-shadergrapheditor > .shader-content,
-shadergrapheditor graphview {
+.picture-toolbar-split {
     display: flex;
     box-sizing: border-box;
     min-width: 0;
@@ -244,9 +188,7 @@ shadergrapheditor graphview {
 }
 
 .picture-preview,
-.picture-stage,
-shadergrapheditor,
-shadergrapheditor > .shader-content {
+.picture-stage {
     flex-direction: column;
 }
 

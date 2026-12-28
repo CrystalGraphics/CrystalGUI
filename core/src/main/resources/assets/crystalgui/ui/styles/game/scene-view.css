@@ -17,6 +17,8 @@ sceneview {
     position: relative;
     min-width: 32px;
     min-height: 32px;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     background: transparent;
 
@@ -29,18 +31,44 @@ sceneview {
     &::part(camera),
     &::part(cycle) { display: none; }
 
-    &::part(hover) { outline: 2px solid var(--scene-hover); }
-    &::part(selection) { outline: 2px solid var(--scene-selection); }
-    &::part(preview) { outline: 2px solid var(--scene-preview); }
-    &::part(removal) { outline: 2px solid var(--scene-removal); }
+    &::part(hover) {
+        flex-direction: column;
+        outline: 2px solid var(--scene-hover);
+    }
+    &::part(selection) {
+        flex-direction: column;
+        outline: 2px solid var(--scene-selection);
+    }
+    &::part(preview) {
+        flex-direction: column;
+        outline: 2px solid var(--scene-preview);
+    }
+    &::part(removal) {
+        flex-direction: column;
+        outline: 2px solid var(--scene-removal);
+    }
 
     &::part(marquee) {
+        flex-direction: column;
         outline: 1px solid var(--scene-marquee-border);
         background: var(--scene-marquee-bg);
     }
 
-    &::part(camera) { transition: all var(--motion-move); }
-    &::part(cycle) { transition: all 1s linear; }
+    &::part(camera) {
+        flex-direction: column;
+        transition: all var(--motion-move);
+    }
+    &::part(cycle) {
+        flex-direction: column;
+        transition: all 1s linear;
+    }
+
+    &::part(content) {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 /* ── A marker ────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -51,6 +79,9 @@ scenemarker {
     left: 0;
     width: 12px;
     height: 12px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     stroke: var(--scene-marker);
     stroke-width: 1.5px;
     stroke-align: outset;
@@ -63,6 +94,7 @@ scenemarker {
         position: absolute;
         top: -4px;
         left: 16px;
+        box-sizing: border-box;
         display: none;
         padding: 2px 6px;
         background: var(--tooltip-bg);

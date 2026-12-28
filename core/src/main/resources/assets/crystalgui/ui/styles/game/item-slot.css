@@ -21,6 +21,7 @@ itemslot {
         left: 0;
         width: 16px;
         height: 16px;
+        box-sizing: border-box;
     }
 
     &:hover::part(highlight) { background: var(--mc-slot-highlight); }
