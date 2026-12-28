@@ -147,8 +147,9 @@ public class EditorRevealTest extends EditorTestBase {
             Box page = made.box(), bar = made.horizontalScroller().box();
             Box edge = made.querySelector("." + TextEditor.GUTTER_EDGE_CLASS).box();
             float from = Box.originIn(bar, page).x, line = Box.originIn(edge, page).x;
-            if (mirrored) assertEquals("ends at the line", line, from + bar.width(), 0.01f);
-            else assertEquals("begins after the line", line + edge.width(), from, 0.01f);
+            if (mirrored) assertEquals("ends before the line", line - 2f, from + bar.width(), 0.01f);
+            else assertEquals("begins after the line", line + edge.width() + 2f, from, 0.01f);
+            assertEquals("the line goes all the way down", page.height(), Box.originIn(edge, page).y + edge.height(), 0.01f);
         }
     }
 

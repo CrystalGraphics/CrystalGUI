@@ -1,6 +1,7 @@
 package com.crystalgui.widget.texteditor.part;
 
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -47,7 +48,9 @@ public final class GutterEdgePart extends EditorViewPart {
         // of the pane with nothing on either side of it, while the gutter it belongs to had no border at
         // all and read as floating text.
         final float left = editor.gutterEdgeLeft();
-        final float height = editor.viewportHeight();
+        // Beside the horizontal bar too, which starts after it
+        Box page = editor.box();
+        final float height = page == null ? 0f : page.clientHeight();
         StyleGroup.defaultPipeline(edge.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
                         .left(left).top(0f).width(WIDTH).height(height));

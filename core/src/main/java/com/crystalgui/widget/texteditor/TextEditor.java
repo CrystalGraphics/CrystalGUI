@@ -4997,6 +4997,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     private List<String> pushedFontFamily;
 
+    /** Between the gutter's line and the horizontal scrollbar, which would look joined to it. */
+    private static final float BAR_GAP = 2f;
+
     /**
      * Keeps the horizontal scrollbar beside the gutter and its line rather than under them.
      *
@@ -5017,8 +5020,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (bar == null) return;
         // The gutter's line is a child, placed from inside the padding; the bar is placed from outside it
         final float line = paddingLeft() + gutterEdgeLeft();
-        final float left = gutterOnRight ? verticalBarThickness() : line + GutterEdgePart.WIDTH;
-        final float right = gutterOnRight ? line : clientWidthOrZero() - verticalBarThickness();
+        final float left = gutterOnRight ? verticalBarThickness() : line + GutterEdgePart.WIDTH + BAR_GAP;
+        final float right = gutterOnRight ? line - BAR_GAP : clientWidthOrZero() - verticalBarThickness();
         final float width = Math.max(0f, right - left);
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(), l -> l.left(left).width(width));
     }

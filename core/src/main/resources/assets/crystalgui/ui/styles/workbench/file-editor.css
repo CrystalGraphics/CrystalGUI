@@ -45,6 +45,16 @@
     overflow: hidden;
 }
 
+/* One over a documentation box is above this too, which can't clip it */
+.file-editor .link-bubble {
+    border-bottom-left-radius: var(--radius-panel);
+
+    &:state(aside) {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: var(--radius-panel);
+    }
+}
+
 texteditor.file-editor {
     width: 100%;
     height: 0;

@@ -451,7 +451,8 @@ public final class EditorLanguageFeatures {
             // unlike the code language beside it, which follows the editor and is refreshed every time.
             docPopup.onLinkActivated.connect(this::followDocumentationLink);
             LinkBubble goes = new LinkBubble().overPopups();
-            editor.textViewport().append(goes);   // which stays put as the text scrolls
+            goes.setScrollExempt(true);
+            editor.append(goes);
             docPopup.onLinkHovered.connect(target -> goes.show(target == null ? null : nameOf(target)));
             docPopup.onClosed.connect(() -> goes.show(null));
         }

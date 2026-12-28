@@ -28,7 +28,8 @@ import java.util.List;
 /**
  * Opens files in the editor, one after another, and has each photographed: its text and its preview side by side. A Markdown
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
- * A shot that names a word shows its documentation. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
+ * A shot that names a word shows its documentation, with {@code .link=java:java.util.List} as if the pointer were on
+ * that link in it. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
  * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble,
  * and {@code .zoomText=true} the text, for its own. A page is waited for, with the stylesheets and pictures of a big one.
@@ -152,6 +153,10 @@ public final class FilePictureProbe {
                     if (text.documentationPopup() == null || !text.documentationPopup().isOpen()) text.showQuickDocumentation();
                 });
             }
+            String link = System.getProperty("crystalgui.harness.desktop.filePicture.link");
+            if (link != null) application.document().scheduler().after(text, 14f, () -> {
+                if (text.documentationPopup() != null) text.documentationPopup().onLinkHovered.emit(link);
+            });
         }
         if (split == null) return;
         split.choose(LAYOUT);
