@@ -127,7 +127,7 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
                     batch.rename(Resource.of(source), Resource.of(into), false);
                 }
             }
-        }).then(this::reportFailures);
+        });
     }
 
     /**
@@ -152,7 +152,6 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             for (CgPath path : paths) {
                 if (!failed.contains(Resource.of(path))) workbench.editors().closeDeleted(Resource.of(path));
             }
-            reportFailures(result);
         });
         if (!unsaved.isEmpty()) {
             Runnable revertThenDelete = () -> {
@@ -258,12 +257,5 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         List<String> names = new ArrayList<>();
         for (CgPath child : workbench.projects().children(folder)) names.add(child.name());
         return names;
-    }
-
-    private void reportFailures(FileOperations.BatchResult result) {
-        for (FileOperations.Failure failure : result.failures()) {
-            Notifications.show(Notification.error("Could not " + result.label())
-                    .withDetail(failure.resource().name() + " -- " + failure.error().detail()));
-        }
     }
 }

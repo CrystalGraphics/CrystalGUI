@@ -204,6 +204,21 @@ public class NioFileEventSourceTest {
                 await(CgFileEvent.Kind.CREATED, CgPath.of(PROJECT, "src/deep/Inner.java")));
     }
 
+    /** Windows refuses to move a folder while a handle is open on one inside it, and a watch on that one is a handle. */
+    @Test
+    public void aFolderWithFoldersInItCanStillBeMoved() throws IOException {
+        Files.createDirectories(root.resolve("src/page/files/deep"));
+        Files.createDirectories(root.resolve("web"));
+        open();
+        Files.move(root.resolve("src/page"), root.resolve("web/page"));
+
+        assertTrue(await(CgFileEvent.Kind.DELETED, CgPath.of(PROJECT, "src/page")));
+        assertTrue(await(CgFileEvent.Kind.CREATED, CgPath.of(PROJECT, "web/page")));
+        Files.write(root.resolve("web/page/files/deep/After.java"), "y".getBytes(StandardCharsets.UTF_8));
+        assertTrue("and what is in it is watched where it went",
+                await(CgFileEvent.Kind.CREATED, CgPath.of(PROJECT, "web/page/files/deep/After.java")));
+    }
+
     /**
      * Excludes are honoured, and they are not cosmetic.
      *
