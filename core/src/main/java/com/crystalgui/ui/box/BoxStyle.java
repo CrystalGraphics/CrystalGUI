@@ -42,27 +42,11 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  * style at once, after the style pass, and writes the whole layout style: there is no listener to
  * forget.</p>
  *
- * <h3>The PROJECT's defaults, not CSS's — D5.8 reversed at M6.1</h3>
+ * <h3>Starting values</h3>
  *
- * <p>This wrote CSS's initial for anything unset, on the reasoning that the old bridge's five
- * divergences ({@code flex-direction: column}, {@code flex-shrink: 0}, {@code min-size: 0},
- * {@code align-content: flex-start}) are a standing source of surprise, and that the sheets relying
- * on them would be ported at M6. <b>The bill came due at M6.1 and could not be paid.</b></p>
- *
- * <p>A default is not a property a sheet sets — it is the answer for every rule that does not mention
- * it, which in a 6,200-line user-agent sheet is nearly all of them. Flipping {@code flex-direction}
- * turns every unstated column into a row, and the failure is silent in the worst way: {@code menu}
- * states no direction, so its item column became a row, {@code align-items: stretch} stretched the
- * items container across the menu's height, and a three-row menu drew 166px tall with its rows in the
- * top 43. Nothing errored; the menu simply looked wrong in a way that reads as bad CSS. The gallery
- * scene met the same thing three times in one sitting, and each looked like a different bug.</p>
- *
- * <p>So the defaults are the registry's, which is what the OLD engine writes and what every shipped
- * sheet was authored against. The divergences are documented in {@code style/CLAUDE.md} with their
- * reasoning — {@code border-box} matching the common UI-framework convention, {@code flex-shrink: 0}
- * so content is not compressed below its own size — and they are project decisions rather than
- * accidents. <b>Both engines now answer the same question the same way</b>, which is what makes a
- * geometry difference between them a defect rather than a default.</p>
+ * <p>What an unset property starts at depends on the element's {@link com.crystalgui.style.CssDefaults}: a
+ * browser's, or this engine's (a flexbox column that doesn't shrink, sized by its border box). Every one comes from
+ * {@link ComputedStyle#get}, so a layout property added here never states a default of its own.</p>
  *
  * <p>The bridge is reused for its value conversions (our {@code LengthPercentageAuto} into the
  * engine's {@code LengthPercentage}, our grid types into track lists), not for its defaults.</p>
