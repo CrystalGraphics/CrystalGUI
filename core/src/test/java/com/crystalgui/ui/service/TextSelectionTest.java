@@ -166,6 +166,26 @@ public class TextSelectionTest {
     }
 
     @Test
+    public void aDragHeldBelowWhatScrollsBringsTheRestInAndTakesIt() {
+        document.styles().addStylesheet(StyleSheet.parse(".list { user-select: text; flex-direction: column;"
+                + " width: 200px; height: 60px; overflow: auto; }"));
+        UIElement list = new UIElement();
+        list.addClass("list");
+        for (int i = 0; i < 30; i++) list.append(new UIText("line " + i));
+        document.remove(panel);
+        document.append(list);
+        frame();
+        UIElement top = list.composedChildren().get(0);
+        mouse(at(top, 1f, top.box().height() / 2f), CgMouseCodes.LEFT_BUTTON, true);
+        Vector2f below = at(list, 100f, list.box().height() + 40f);
+        mouse(below, -1, false);
+        for (int i = 0; i < 120; i++) frame();
+        mouse(below, CgMouseCodes.LEFT_BUTTON, false);
+        assertEquals(list.box().maxScrollTop(), list.box().scrollTop(), 1f);
+        assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
     public void anAppsLabelThatDoesNotSayIsNotSelected() {
         panel.removeClass("pick");
         frame();

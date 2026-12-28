@@ -8,6 +8,7 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -23,6 +24,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.widget.surface.EdgePan;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
@@ -202,7 +204,7 @@ public final class TextSelection {
         UIElement source = hit.node();
         boolean[] moved = {false};
         // Until it has moved a little it's a click, which whatever the text is in may be waiting for
-        Drag.start(source, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
+        Drag drag = Drag.start(source, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
             Box box = source.box();
             moved[0] |= Math.abs(dx) + Math.abs(dy) > STILL_PX;
             // A word or a paragraph stays as taken until the pointer leaves where it was pressed
@@ -212,6 +214,28 @@ public final class TextSelection {
             TextPlace there = placeAt(within, to.x(), to.y());
             if (there != null) extend(there);
         });
+        document.scheduler().every(source, (delta, self) -> {
+            if (document.input().mode(Drag.class) != drag) self.disconnect();
+            else if (moved[0]) scrollAtEdges(source, within, delta * 30f);
+        });
+    }
+
+    /** Held near the edge of what scrolls, or past it, a drag scrolls it and takes what comes into view. */
+    private void scrollAtEdges(UIElement source, UIElement within, float share) {
+        ReadOnlyVec2f pointer = document.input().pointer();
+        if (pointer == null) return;
+        for (Box box = source.box(); box != null; box = box.placedIn()) {
+            if (!box.isScrollContainer() || !box.allowsUserScrolling()) continue;
+            Vector2f local = box.node().toLocal(pointer.x(), pointer.y());
+            float[] step = EdgePan.step(local.x, local.y, box.width(), box.height(), EdgePan.BAND);
+            float left = Math.max(box.minScrollLeft(), Math.min(box.scrollLeft() - step[0] * share, box.maxScrollLeft()));
+            float top = Math.max(0f, Math.min(box.scrollTop() - step[1] * share, box.maxScrollTop()));
+            if (left == box.scrollLeft() && top == box.scrollTop()) continue;
+            box.setScroll(left, top);
+            TextPlace there = placeAt(within, pointer.x(), pointer.y());
+            if (there != null) extend(there);
+            return;
+        }
     }
 
     /**
