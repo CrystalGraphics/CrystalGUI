@@ -1,5 +1,12 @@
 package com.crystalgui.desktop.app;
 
+import java.util.Collections;
+import java.nio.charset.StandardCharsets;
+import com.crystalgui.workbench.projects.ProjectsPopup;
+import com.crystalgui.workbench.projects.ProjectWindows;
+import com.crystalgui.workbench.chrome.menu.MenuBarView;
+import com.crystalgui.desktop.window.WindowBounds;
+import com.crystalgui.core.data.DataProvider;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
@@ -48,10 +55,14 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/** With no project the editor asks for one, and New Project makes it with its starters and opens it. */
-public class WelcomeTest {
+/**
+ * With no project the editor asks for one; New Project makes it with its starters; a window moves between projects,
+ * or a second one opens beside it, and unsaved work stays with its project.
+ */
+public class ProjectsTest {
 
     private static final ApplicationKind EDITOR = ApplicationKind.define("test:welcome-editor").title("Editor")
             .needs(WorkspaceClient.class).windowPerResource()
@@ -68,6 +79,7 @@ public class WelcomeTest {
     private CgProtocolConnection<Object> clientEnd;
     private WorkspaceClient workspace;
     private UIDocument surface;
+    private ProjectManager manager;
     private Desktop desktop;
     private Path projects;
     private boolean animationsWere;
@@ -83,7 +95,8 @@ public class WelcomeTest {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
+        manager = new ProjectManager(service, FileLane.inline());
+        new WorkspaceBinding<>(service, manager, WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
         workspace = WorkspaceClient.of(clientEnd);
 
@@ -115,6 +128,7 @@ public class WelcomeTest {
             link[0].deliver();
             link[1].deliver();
             serverEnd.tick();
+            manager.update(0.25f);
             clientEnd.tick();
         }
     }
@@ -128,7 +142,7 @@ public class WelcomeTest {
 
     private List<String> rows() {
         List<String> names = new ArrayList<>();
-        for (UIElement name : surface.querySelectorAll(".welcome-name")) names.add(((UIText) name).getText());
+        for (UIElement name : surface.querySelectorAll(".project-name")) names.add(((UIText) name).getText());
         return names;
     }
 
@@ -177,5 +191,134 @@ public class WelcomeTest {
 
         launch();
         assertEquals(List.of("beta", "alpha"), rows());
+    }
+
+    private WorkbenchApplication open(String id) throws IOException {
+        Files.createDirectories(projects.resolve(id));
+        Application app = desktop.applications().launch(EDITOR, workspace, List.of(Resource.of(CgPath.ofProject(id))));
+        frames(20);
+        return (WorkbenchApplication) app;
+    }
+
+    private static ProjectWindows windows(Application app) {
+        return (ProjectWindows) ((DataProvider) app).getData(ProjectWindows.KEY);
+    }
+
+    private List<String> shown() {
+        List<String> ids = new ArrayList<>();
+        for (Application running : desktop.applications().running()) {
+            ids.add(running instanceof WorkbenchApplication editor ? editor.workbench().project().id() : "welcome");
+        }
+        Collections.sort(ids);
+        return ids;
+    }
+
+    private Button button(String selector, String label) {
+        for (UIElement found : surface.querySelectorAll(selector)) {
+            if (label.equals(((Button) found).getText())) return (Button) found;
+        }
+        throw new AssertionError("no " + label + " in " + selector);
+    }
+
+    private void answer(String label) {
+        button(".open-project button", label).onPressed.emit();
+        frames(20);
+    }
+
+    @Test
+    public void aWindowMovesToAnotherProjectAndBackKeepingItsPlaceAndUnsavedWork() throws IOException {
+        Files.createDirectories(projects.resolve("alpha"));
+        Files.write(projects.resolve("alpha/notes.txt"), "saved".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        AppWindow window = DesktopApplicationHost.mainOf(alpha);
+        window.moveTo(40, 30).resizeTo(700, 500);
+        Resource notes = Resource.of(CgPath.of("alpha", "notes.txt"));
+        alpha.workbench().open(notes);
+        frames(20);
+        alpha.workbench().activeEditor().buffer().insert(0, "un");
+        frames(20);
+
+        windows(alpha).open("beta", "beta");
+        frames(5);
+        answer("This Window");
+        assertEquals(List.of("beta"), shown());
+        WorkbenchApplication beta = (WorkbenchApplication) desktop.applications().running().get(0);
+        WindowBounds bounds = DesktopApplicationHost.mainOf(beta).bounds(0, 0);
+        assertEquals(40, bounds.left(), 0.5f);
+        assertEquals(700, bounds.width(), 0.5f);
+
+        windows(beta).open("alpha", "alpha");
+        frames(5);
+        answer("This Window");
+        WorkbenchApplication back = (WorkbenchApplication) desktop.applications().running().get(0);
+        frames(20);
+        back.workbench().open(notes);
+        frames(20);
+        assertEquals("unsaved", back.workbench().activeEditor().buffer().toString());
+        assertEquals("saved", new String(Files.readAllBytes(projects.resolve("alpha/notes.txt")), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void aSecondProjectOpensInItsOwnWindowAndAnOpenOneIsBroughtForward() throws IOException {
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+
+        windows(alpha).open("beta", "beta");
+        frames(5);
+        answer("New Window");
+        assertEquals(List.of("alpha", "beta"), shown());
+
+        windows(alpha).open("beta", "beta");
+        frames(5);
+        assertNull("nothing to ask: it has a window", surface.querySelector(".open-project"));
+        assertEquals(List.of("alpha", "beta"), shown());
+    }
+
+    @Test
+    public void theWidgetListsOpenProjectsThenTheRest() throws IOException {
+        Files.createDirectories(projects.resolve("beta"));
+        open("alpha");
+        UIElement widget = surface.querySelector("." + MenuBarView.PROJECT_CLASS);
+        ProjectsPopup.show(widget, windows(desktop.applications().running().get(0)));
+        frames(10);
+
+        List<String> listed = new ArrayList<>();
+        for (UIElement row : surface.querySelector(".projects-popup .projects-rows").querySelectorAll("text")) {
+            UIText text = (UIText) row;
+            if (text.hasClass("projects-heading") || text.hasClass("project-name")) listed.add(text.getText());
+        }
+        assertEquals(List.of("Open Projects", "alpha", "Recent Projects", "beta"), listed);
+    }
+
+    @Test
+    public void renamingShowsInTheWidgetAndDeletingLeavesTheWelcomeScreen() throws IOException {
+        open("alpha");
+        workspace.renameProject("alpha", "Orrery");
+        frames(20);
+        assertEquals("Orrery", ((UIText) surface.querySelector("." + MenuBarView.PROJECT_NAME_CLASS)).getText());
+
+        workspace.deleteProject("alpha");
+        frames(30);
+        assertEquals(List.of("welcome"), shown());
+    }
+
+    @Test
+    public void aProjectDeletedStraightAwayLeavesTheWelcomeScreen() throws IOException {
+        open("alpha");
+        workspace.deleteProject("alpha");
+        frames(30);
+        assertEquals(List.of("welcome"), shown());
+    }
+
+    @Test
+    public void closingAProjectLeavesTheOthersAndAWelcomeScreen() throws IOException {
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        open("beta");
+
+        windows(alpha).closeProject();
+        frames(20);
+        assertEquals(List.of("beta", "welcome"), shown());
     }
 }

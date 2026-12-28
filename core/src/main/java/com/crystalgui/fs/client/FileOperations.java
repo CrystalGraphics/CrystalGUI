@@ -416,6 +416,14 @@ public final class FileOperations {
         return calls.send(FsMethods.CREATE_PROJECT, new FsMessages.CreateProjectRequest(name, java, js));
     }
 
+    public CgReply<FsMessages.ProjectEntry> renameProject(String id, String name) {
+        return calls.send(FsMethods.RENAME_PROJECT, new FsMessages.MoveRequest(id, name, false, ""));
+    }
+
+    public CgReply<FsMessages.EtagResponse> deleteProject(String id) {
+        return calls.send(FsMethods.DELETE_PROJECT, new FsMessages.PathRequest(id));
+    }
+
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────
 
     /**

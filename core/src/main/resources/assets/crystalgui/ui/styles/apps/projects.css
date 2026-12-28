@@ -5,9 +5,13 @@
  *     .welcome-column           the title, the search and the list
  *       .welcome-head           "Projects" and New Project
  *       .welcome-list
- *         .welcome-row          a button: .project-icon, .welcome-who, .welcome-open
+ *         .project-row
  *     .welcome-empty            in the column's place with no project
  *   .project-icon               initials on .project-color-0 to -8
+ *   .projects-popup             the title bar widget's: .projects-new, the search, .projects-rows
+ *     .projects-heading         "Open Projects", "Recent Projects"
+ *   .project-row                a button: .project-icon, .project-who, .project-mark
+ *   dialog.open-project         .open-project-actions, .open-project-here
  *   dialog.new-project
  *     .new-project-line         a label and its fields
  *     .new-project-note         where it will be made, or :state(error) why it cannot be
@@ -44,7 +48,8 @@
 }
 
 button.welcome-new,
-button.new-project-create {
+button.new-project-create,
+button.open-project-here {
     padding: 8px 20px;
     border-color: var(--accent);
     background: var(--accent);
@@ -63,7 +68,7 @@ button.new-project-create {
     flex-grow: 1;
 }
 
-button.welcome-row {
+button.project-row {
     width: 100%;
     padding: 10px 14px;
     border-color: transparent;
@@ -86,26 +91,26 @@ button.welcome-row {
     }
 }
 
-.welcome-who {
+.project-who {
     width: 0;
     flex-grow: 1;
     gap: 4px;
 }
 
-.welcome-name,
-.welcome-where {
+.project-name,
+.project-where {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.welcome-where,
+.project-where,
 .welcome-note {
     color: var(--fg-secondary);
     font-size: var(--font-size-small);
 }
 
-.welcome-open {
+.project-mark {
     padding: 2px 10px;
     border: var(--border-width) solid var(--border-base);
     border-radius: var(--radius-pill);
@@ -142,6 +147,83 @@ button.welcome-row {
     &.project-color-6 { --project-from: #7854AD; --project-to: #897AE6; }
     &.project-color-7 { --project-from: #8F4593; --project-to: #B572E3; }
     &.project-color-8 { --project-from: #C24B7A; --project-to: #E87AA4; }
+}
+
+.projects-popup {
+    width: 420px;
+    padding: 8px;
+    gap: 6px;
+    border: var(--border-width) solid var(--prompt-border);
+    border-radius: var(--radius-panel);
+    background: var(--prompt-bg);
+    color: var(--fg);
+
+    & textfield {
+        min-height: 24px;
+        padding-left: 8px;
+    }
+
+    & button.project-row {
+        padding: 6px 8px;
+    }
+
+    & .project-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+    }
+}
+
+button.projects-new {
+    width: 100%;
+    padding: 8px 10px;
+    border-color: transparent;
+    background: transparent;
+    justify-content: flex-start;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--accent-soft);
+    }
+}
+
+/* Scrolls once the list is taller than this */
+.projects-rows {
+    width: 100%;
+    max-height: 420px;
+}
+
+.projects-heading {
+    padding: 8px 8px 4px;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-small);
+}
+
+dialog.open-project {
+    width: 520px;
+
+    & checkbox {
+        padding-top: 14px;
+    }
+}
+
+.open-project-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 14px;
+
+    & button {
+        padding: 8px 20px;
+    }
+}
+
+/* The title bar widget's, smaller than a row's */
+.menu-bar-project .project-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    font-size: var(--font-size-caption);
 }
 
 dialog.new-project {

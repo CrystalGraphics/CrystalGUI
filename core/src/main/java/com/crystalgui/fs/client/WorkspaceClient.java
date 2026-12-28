@@ -312,6 +312,16 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return files.createProject(name, java, js);
     }
 
+    /** Gives a project another name. Its id, and so its folder, stays. */
+    public CgReply<FsMessages.ProjectEntry> renameProject(String id, String name) {
+        return files.renameProject(id, name);
+    }
+
+    /** Takes a project off the server's list; its folder is kept aside, under {@code .deleted}. */
+    public CgReply<FsMessages.EtagResponse> deleteProject(String id) {
+        return files.deleteProject(id);
+    }
+
     /**
      * Watches a path — a file, or a directory with or without its descendants.
      *

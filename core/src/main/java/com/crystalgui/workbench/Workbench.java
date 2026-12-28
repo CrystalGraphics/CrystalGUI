@@ -756,6 +756,11 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // this a reconnect would keep the previous server's projects for the life of the screen -- the
         // standing rule that a one-shot ask keys its latch on the CONNECTION rather than on a boolean.
         lifetime.add(workspace.onDidReconnect.connect(projectListing::markProjectsStale));
+        // Renamed, made or deleted: the names are re-read
+        lifetime.add(workspace.onDidChangeProjects().connect(() -> {
+            projectListing.markProjectsStale();
+            projectListing.loadProjects(() -> { }, () -> { });
+        }));
         fileDecorations.addProvider(explorerBinding.externalChanges());
 
         // A RECONNECT INVALIDATES EVERYTHING AT ONCE, and for a different reason than a change does --
@@ -1542,15 +1547,18 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         for (CgPath root : projects().roots()) {
             if (shown == null || file != null && root.project().equals(file.project())) shown = root;
         }
-        if (Objects.equals(shown, shownProject)) return;
+        String name = shown == null ? null : projects().displayNameOf(shown);
+        if (Objects.equals(shown, shownProject) && Objects.equals(name, shownName)) return;
         shownProject = shown;
-        if (shown == null) menuBar.setProject(null, null);
-        else menuBar.setProject(projects().displayNameOf(shown),
-                CgIO.projectNamespace(shown.project()) + ":" + shown.project());
+        shownName = name;
+        if (shown == null) menuBar.setProject(null, null, 0);
+        else menuBar.setProject(name, CgIO.projectNamespace(shown.project()) + ":" + shown.project(),
+                project().info().color());
     }
 
     @Nullable
     private CgPath shownProject;
+    private String shownName;
 
     /** What the active tab shows, project file or not. */
     @Nullable

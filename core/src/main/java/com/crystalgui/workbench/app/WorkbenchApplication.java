@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.app;
 
+import com.crystalgui.workbench.projects.ProjectsPopup;
+import com.crystalgui.workbench.projects.ProjectWindows;
+import com.crystalgui.workbench.projects.ProjectCommands;
 import com.crystalgui.workbench.projects.RecentProjects;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppWindows;
@@ -124,6 +127,7 @@ public class WorkbenchApplication extends UIElement
     public final Signal.Value<String> onStatus = new Signal.Value<>();
 
     private final ApplicationKind kind;
+    private final ProjectWindows projects;
     private final Desktop desktop;
     private final WorkspaceClient workspace;
     private final CgConfigStorage storage;
@@ -259,6 +263,7 @@ public class WorkbenchApplication extends UIElement
         content.addClass(CONTENT_CLASS);
         append(content);
         content.append(workbench);
+        this.projects = ProjectWindows.of(context, this, this, project);
 
         // THE STORE, BEFORE THE SETTINGS ARE READ. Scoped to this application by the registry, so two
         // products on one desktop do not write each other's settings.json (D20).
@@ -289,6 +294,11 @@ public class WorkbenchApplication extends UIElement
         // asked for at most once per game session however many worlds were joined afterwards.
         lifetime.add(workspace.onDidGreet.connect(hello -> askForProjects()));
         lifetime.add(workbench.projects().onDidChangeProjects().connect(this::restoreWhenReady));
+        projects.preference(() -> ProjectWindows.OpenIn.valueOf(workbench.resolve(WorkbenchSettings.OPEN_PROJECTS_IN)),
+                chosen -> settingsHost().set(WorkbenchSettings.EDITED_AT, WorkbenchSettings.OPEN_PROJECTS_IN,
+                        chosen.name()));
+        workbench.menuBar().setProjectMenu(widget -> ProjectsPopup.show(widget, projects));
+        lifetime.add(workspace.onDidChangeProjects().connect(this::leaveAGoneProject));
         // A RESTORE WAITS ON LISTINGS, which arrive over several frames -- a folder cannot be expanded
         // before the listing revealing it lands. Retried per LISTING rather than per frame: fewer
         // attempts, and every one at a moment when the answer may actually have changed.
@@ -321,6 +331,14 @@ public class WorkbenchApplication extends UIElement
         if (main == null) return;
         floating = true;
         workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
+    }
+
+    /** A window whose project was deleted becomes the welcome screen. */
+    private void leaveAGoneProject() {
+        projects.list(entries -> {
+            String id = projects.project();
+            if (!disposed && entries.stream().noneMatch(entry -> entry.id().equals(id))) projects.closeProject();
+        });
     }
 
     /** Whether {@code resource} is this window's to show: anything but another project's. */
@@ -363,6 +381,7 @@ public class WorkbenchApplication extends UIElement
     @Override
     public Object getData(DataKey<?> key) {
         if (key == APPLICATION) return this;
+        if (key == ProjectWindows.KEY) return projects;
         // THE STORE SETTINGS ARE WRITTEN TO, which is this element's and not the window root's.
         if (key == UiDataKeys.SETTINGS_HOST) return settingsHost();
         return null;
@@ -420,6 +439,7 @@ public class WorkbenchApplication extends UIElement
     @Override
     protected void registerCommands(Commands registry) {
         WorkbenchApplicationCommands.register();
+        ProjectCommands.register();
         ChromeCommands.register();
     }
 

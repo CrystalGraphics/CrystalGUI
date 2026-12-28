@@ -1,6 +1,5 @@
 package com.crystalgui.workbench.chrome.menu;
 
-import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.core.command.Command;
@@ -500,25 +499,26 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         assertTrue("an unarmed menu must not turn a stray release into an activation", ran.isEmpty());
     }
 
-    /** Its name comes after the menus, and it steps aside for the ones the burger shows. */
+    /** It comes before the menus, and it steps aside for the ones the burger shows. */
     @Test
-    public void theProjectComesAfterTheMenus() {
+    public void theProjectComesBeforeTheMenus() {
         assertFalse("none yet", projectPart(MenuBarView.PROJECT_CLASS).isDisplayed());
         bar.setCollapsed(true);
-        bar.setProject("Orrery", "@nowhere:orrery");
+        bar.setProject("Orrery", "@nowhere:orrery", 4);
         frame();
         UIElement project = projectPart(MenuBarView.PROJECT_CLASS);
         assertTrue(project.isDisplayed());
-        assertEquals("last, though a menu is added later", project, bar.children().get(bar.children().size() - 1));
+        assertEquals("after the burger, though a menu is added later", project, bar.children().get(1));
         assertEquals("Orrery", ((UIText) projectPart(MenuBarView.PROJECT_NAME_CLASS)).getText());
-        assertEquals("no such icon, so its letter", "O", ((WindowIcon) projectPart(MenuBarView.PROJECT_ICON_CLASS)).monogram());
+        assertFalse("no such icon, so its initials", projectPart(MenuBarView.PROJECT_ICON_CLASS).isDisplayed());
+        assertNotNull(find(project, "project-color-4"));
 
         bar.toggleMainMenu();
         for (int i = 0; i < 4; i++) frame();
         assertFalse("the menus are there", project.isDisplayed());
         bar.close();
         assertTrue(project.isDisplayed());
-        bar.setProject(null, null);
+        bar.setProject(null, null, 0);
         assertFalse(project.isDisplayed());
     }
 

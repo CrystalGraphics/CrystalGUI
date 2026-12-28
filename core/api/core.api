@@ -7896,6 +7896,7 @@ com/crystalgui/fs/client/FileOperations
   method public create (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
   method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
   method public delete (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public deleteProject (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public mkdir (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public projects ()Lcom/crystalgraphics/job/reply/CgReply;
   method public purge (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
@@ -7904,6 +7905,7 @@ com/crystalgui/fs/client/FileOperations
   method public readStream (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgStream;
   method public readWhole (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public rename (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgraphics/job/reply/CgReply;
+  method public renameProject (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public restore (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public stat (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public trash (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
@@ -8056,6 +8058,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public capabilities ()Lcom/crystalgui/fs/client/WorkspaceClient$Capabilities;
   method public copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
   method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
+  method public deleteProject (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public dispose ()V
   method public documentKeyStrategy ()Ljava/util/function/UnaryOperator;
   method public files ()Lcom/crystalgui/fs/client/FileOperations;
@@ -8077,6 +8080,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public rebind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
   method public rebind (Lcom/crystalgui/fs/client/FsCall$Caller;Lcom/crystalgui/fs/client/WorkspaceClient$Subscriber;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
   method public registerScheme (Ljava/lang/String;Lcom/crystalgui/fs/client/ContentProvider;)Lcom/crystalgui/core/dispose/Disposable;
+  method public renameProject (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public server ()Lcom/crystalgui/fs/protocol/FsHello;
   method public service ()Lcom/crystalgui/fs/client/Workspace;
   method public setEditing (Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgraphics/job/reply/CgReply;
@@ -28298,6 +28302,7 @@ com/crystalgui/workbench/WorkbenchSettings
   field public,static,final EDITOR_SCHEME Lcom/crystalgui/core/settings/Setting;
   field public,static,final EDITOR_TABS_PAGE Ljava/lang/String;
   field public,static,final FOLDING Lcom/crystalgui/core/settings/Setting;
+  field public,static,final OPEN_PROJECTS_IN Lcom/crystalgui/core/settings/Setting;
   field public,static,final PREVIEW_BELOW Lcom/crystalgui/core/settings/Setting;
   field public,static,final PREVIEW_FONT_SIZE Lcom/crystalgui/core/settings/Setting;
   field public,static,final PREVIEW_LAYOUT Lcom/crystalgui/core/settings/Setting;
@@ -28400,6 +28405,7 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   field public,static,final MNEMONIC_HIGHLIGHT Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_STATE Ljava/lang/String;
+  field public,static,final PROJECT_CHEVRON_CLASS Ljava/lang/String;
   field public,static,final PROJECT_CLASS Ljava/lang/String;
   field public,static,final PROJECT_ICON_CLASS Ljava/lang/String;
   field public,static,final PROJECT_NAME_CLASS Ljava/lang/String;
@@ -28416,7 +28422,8 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   method public open (Lcom/crystalgui/core/command/MenuId;)V
   method public openMenu ()Lcom/crystalgui/core/command/MenuId;
   method public setCollapsed (Z)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
-  method public setProject (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
+  method public setProject (Ljava/lang/String;Ljava/lang/String;I)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
+  method public setProjectMenu (Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
   method public tickFrame (F)Z
   method public toggleMainMenu ()V
   method public,static mnemonicIndexOf (Ljava/lang/String;)I
@@ -29877,11 +29884,50 @@ com/crystalgui/workbench/projects/NewProjectDialog
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
   method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/Collection;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/projects/NewProjectDialog;
+com/crystalgui/workbench/projects/ProjectCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final CLOSE Ljava/lang/String;
+  field public,static,final NEW Ljava/lang/String;
+  field public,static,final RENAME Ljava/lang/String;
+  field public,static,final ROW_DELETE Ljava/lang/String;
+  field public,static,final ROW_OPEN_NEW_WINDOW Ljava/lang/String;
+  field public,static,final ROW_RENAME Ljava/lang/String;
+  method public,static register ()V
 com/crystalgui/workbench/projects/ProjectIcon
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CLASS Ljava/lang/String;
   method public <init> (Ljava/lang/String;I)V
+com/crystalgui/workbench/projects/ProjectWindows
+  access public,final
+  extends java/lang/Object
+  field public,static,final DIALOG_CLASS Ljava/lang/String;
+  field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
+  method public closeProject ()V
+  method public create ()V
+  method public delete (Lcom/crystalgui/fs/protocol/FsMessages$ProjectEntry;)V
+  method public isOpen (Ljava/lang/String;)Z
+  method public list (Ljava/util/function/Consumer;)V
+  method public open (Ljava/lang/String;Ljava/lang/String;)V
+  method public openInNewWindow (Ljava/lang/String;)V
+  method public preference (Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/projects/ProjectWindows;
+  method public project ()Ljava/lang/String;
+  method public rename (Lcom/crystalgui/fs/protocol/FsMessages$ProjectEntry;)V
+  method public,static of (Lcom/crystalgui/application/AppContext;Lcom/crystalgui/application/Application;Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/workbench/projects/ProjectWindows;
+com/crystalgui/workbench/projects/ProjectWindows$OpenIn
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ASK Lcom/crystalgui/workbench/projects/ProjectWindows$OpenIn;
+  field public,static,final NEW_WINDOW Lcom/crystalgui/workbench/projects/ProjectWindows$OpenIn;
+  field public,static,final THIS_WINDOW Lcom/crystalgui/workbench/projects/ProjectWindows$OpenIn;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/workbench/projects/ProjectWindows$OpenIn;
+  method public,static values ()[Lcom/crystalgui/workbench/projects/ProjectWindows$OpenIn;
+com/crystalgui/workbench/projects/ProjectsPopup
+  access public,final
+  extends com/crystalgui/widget/overlay/Popover
+  field public,static,final CLASS Ljava/lang/String;
+  method public,static show (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/workbench/projects/ProjectWindows;)Lcom/crystalgui/workbench/projects/ProjectsPopup;
 com/crystalgui/workbench/projects/RecentProjects
   access public,final
   extends java/lang/Object
@@ -29903,7 +29949,9 @@ com/crystalgui/workbench/projects/WelcomeView
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final NEW_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
+  implements com/crystalgui/core/data/DataProvider
   method public <init> (Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public show (Ljava/util/List;Ljava/util/function/Predicate;)V
 com/crystalgui/workbench/region/DockRegion
   access public,final,enum

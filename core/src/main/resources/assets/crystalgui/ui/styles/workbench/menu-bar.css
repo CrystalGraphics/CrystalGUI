@@ -3,8 +3,8 @@
  *   menubarview              :state(in-caption) inside a window's title bar, :state(collapsed)
  *     .menu-bar-title        :state(open), :disabled
  *     .menu-bar-burger       in place of the titles while they're collapsed
- *     .menu-bar-project      which project is open, after the menus
- *       .menu-bar-project-icon, .menu-bar-project-name
+ *     .menu-bar-project      which project is open, before the menus; a press opens the projects
+ *       .menu-bar-project-icon or .project-icon, .menu-bar-project-name, .menu-bar-project-chevron
  *
  * A theme sets --menu-bar-*.
  */
@@ -86,13 +86,28 @@ menubarview {
 
 .menu-bar-project {
     min-width: 0;
-    height: 100%;
+    height: 32px;
     display: flex;
     flex-direction: row;
     flex-shrink: 1;
     align-items: center;
+    align-self: center;
     gap: 8px;
-    padding-inline: 20px 12px;
+    margin-inline: 4px 12px;
+    padding-inline: 6px 8px;
+    border-radius: var(--radius-control);
+
+    &:hover {
+        background: var(--menu-bar-hover-bg);
+    }
+}
+
+.menu-bar-project-chevron {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    overlay: shape("chevron-down");
+    color: var(--menu-bar-burger-fg);
 }
 
 .menu-bar-project-icon {

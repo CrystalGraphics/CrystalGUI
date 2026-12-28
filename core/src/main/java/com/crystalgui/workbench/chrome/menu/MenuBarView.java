@@ -1,6 +1,8 @@
 package com.crystalgui.workbench.chrome.menu;
 
 
+import com.crystalgui.workbench.projects.ProjectIcon;
+import java.util.function.Consumer;
 import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.dom.UIElement;
@@ -140,7 +142,7 @@ public class MenuBarView extends UIElement {
 
     private MenuBarView add(Title title) {
         titles.add(title);
-        insertAt(indexOf(project), title);
+        append(title);
         // THE NEW TITLE TAKES THE BAR'S CURRENT PRESENTATION. The burger is built in the constructor and
         // every title arrives after it, so the collapse applied at construction saw an empty list -- a
         // bar that was a burger by every other measure still laid its titles out beside it. Harmless
@@ -438,39 +440,80 @@ public class MenuBarView extends UIElement {
 
     // ── The project ─────────────────────────────────────────────────────────────────────────────
 
-    /** The project's icon and name, after the menus. */
+    /** The project's icon and name, before the menus. */
     public static final String PROJECT_CLASS = "menu-bar-project";
     public static final String PROJECT_ICON_CLASS = "menu-bar-project-icon";
     public static final String PROJECT_NAME_CLASS = "menu-bar-project-name";
+    public static final String PROJECT_CHEVRON_CLASS = "menu-bar-project-chevron";
 
     private final UIElement project = new UIElement();
+    private final UIElement projectChevron = new UIElement();
+    @Nullable
+    private ProjectIcon initials;
+    @Nullable
+    private Consumer<UIElement> projectMenu;
     private final WindowIcon projectIcon = new WindowIcon();
     private final UIText projectName = new UIText("");
 
     private void buildProject() {
-        // A press on it is one on the title bar, which moves the window
+        // Without a menu to open, a press on it is one on the title bar, which moves the window
         project.addClass(PROJECT_CLASS).setHitTest(false);
+        project.setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         projectIcon.addClass(PROJECT_ICON_CLASS);
+        projectIcon.setHitTest(false);
         projectName.addClass(PROJECT_NAME_CLASS).setHitTest(false);
+        projectChevron.addClass(PROJECT_CHEVRON_CLASS).setHitTest(false);
+        projectChevron.setDisplayed(false);
         project.append(projectIcon);
         project.append(projectName);
+        project.append(projectChevron);
         project.setDisplayed(false);
+        project.onMouseDown.connect(event -> {
+            if (projectMenu == null || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            projectMenu.accept(project);
+            event.stopPropagation();
+        });
         append(project);
+    }
+
+    /**
+     * Makes the project a button that opens {@code menu} under it.
+     *
+     * <pre>{@code
+     * bar.setProjectMenu(widget -> ProjectsPopup.show(widget, projects));
+     * }</pre>
+     */
+    public MenuBarView setProjectMenu(Consumer<UIElement> menu) {
+        projectMenu = menu;
+        project.setHitTest(true);
+        projectChevron.setDisplayed(true);
+        return this;
     }
 
     /**
      * Shows which project is open, or none.
      *
      * <pre>{@code
-     * bar.setProject("Orrery", "@orrery:orrery");     // its icon: ui/icons/orrery.svg in its resources
-     * bar.setProject(null, null);
+     * bar.setProject("Orrery", "@orrery:orrery", 3);     // its icon: ui/icons/orrery.svg in its resources
+     * bar.setProject(null, null, 0);
      * }</pre>
      *
-     * @param icon an icon's name. One that doesn't load is the first letter of {@code name} instead
+     * @param icon  an icon's name. One that doesn't load is the initials of {@code name} on {@code color} instead
+     * @param color the project's colour, {@code 0} to {@code 8}
      */
-    public MenuBarView setProject(@Nullable String name, @Nullable String icon) {
+    public MenuBarView setProject(@Nullable String name, @Nullable String icon, int color) {
         projectName.setText(name == null ? "" : name);
         projectIcon.show(icon, name);
+        // A project with no drawing of its own wears its initials
+        boolean drawn = name != null && projectIcon.monogram() == null;
+        if (initials != null) initials.removeSelf();
+        initials = null;
+        projectIcon.setDisplayed(drawn);
+        if (name != null && !drawn) {
+            initials = new ProjectIcon(name, color);
+            initials.setHitTest(false);
+            project.insertAt(0, initials);
+        }
         applyVisibility();
         return this;
     }

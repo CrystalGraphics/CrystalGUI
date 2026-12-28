@@ -1,0 +1,231 @@
+package com.crystalgui.workbench.projects;
+
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.desktop.app.AppWindow;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.desktop.window.WindowBounds;
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.protocol.FsMessages;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.service.Input;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.overlay.Dialog;
+import com.crystalgui.widget.overlay.InputDialog;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.workbench.app.WorkbenchApplication;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * The projects as one window deals with them: which there are, and opening, making, renaming, deleting and closing
+ * them. The editor and the welcome screen each hold one.
+ *
+ * <pre>{@code
+ * ProjectWindows projects = ProjectWindows.of(context, this, content, "quest-board");
+ * projects.open("orrery");          // asks: this window or another
+ * projects.openInNewWindow("orrery");
+ * projects.closeProject();          // this window becomes the welcome screen
+ * }</pre>
+ *
+ * <ul>
+ *   <li>A project already in a window is brought forward, never opened twice.</li>
+ *   <li>Unsaved changes stay with their project when a window moves to another.</li>
+ * </ul>
+ */
+public final class ProjectWindows {
+
+    /** The window's own, for commands. */
+    public static final DataKey<ProjectWindows> KEY = DataKey.create("projects.windows", ProjectWindows.class);
+
+    /** Where a project opens when this window already shows one. */
+    public enum OpenIn {
+        ASK, THIS_WINDOW, NEW_WINDOW
+    }
+
+    public static final String DIALOG_CLASS = "open-project";
+
+    private final AppContext context;
+    private final Application window;
+    private final UIElement host;
+    private final WorkspaceClient workspace;
+    @Nullable
+    private final String project;
+    private Supplier<OpenIn> preferred = () -> OpenIn.ASK;
+    private Consumer<OpenIn> remember = chosen -> {
+    };
+
+    private ProjectWindows(AppContext context, Application window, UIElement host, @Nullable String project) {
+        this.context = context;
+        this.window = window;
+        this.host = host;
+        this.workspace = context.service(WorkspaceClient.class);
+        this.project = project;
+    }
+
+    /**
+     * @param host    an element of the window, which dialogs are shown from
+     * @param project the project the window shows, or null for the welcome screen
+     */
+    public static ProjectWindows of(AppContext context, Application window, UIElement host, @Nullable String project) {
+        return new ProjectWindows(context, window, host, project);
+    }
+
+    /** Where the answer to "which window?" is kept. Without it the question is always asked. */
+    public ProjectWindows preference(Supplier<OpenIn> preferred, Consumer<OpenIn> remember) {
+        this.preferred = preferred;
+        this.remember = remember;
+        return this;
+    }
+
+    /** The project this window shows, or null. */
+    @Nullable
+    public String project() {
+        return project;
+    }
+
+    /** Every project here, the most recently opened first. */
+    public void list(Consumer<List<FsMessages.ProjectEntry>> listed) {
+        workspace.projects().then(entries -> {
+            List<String> recent = new RecentProjects(context.runtime()
+                    .workspaceStore(WorkbenchApplication.identityFor(workspace))).ids();
+            List<FsMessages.ProjectEntry> sorted = new ArrayList<>(entries);
+            sorted.sort(Comparator.<FsMessages.ProjectEntry>comparingInt(entry -> {
+                int at = recent.indexOf(entry.id());
+                return at < 0 ? recent.size() : at;
+            }).thenComparing(FsMessages.ProjectEntry::displayName, String.CASE_INSENSITIVE_ORDER));
+            listed.accept(sorted);
+        });
+    }
+
+    /** Whether some window shows {@code id}. */
+    public boolean isOpen(String id) {
+        Resource root = root(id);
+        for (Application running : context.runtime().applications().running(context.kind())) {
+            if (running.claims(root)) return true;
+        }
+        return false;
+    }
+
+    /** As a press on its row: a new window with Ctrl or Shift held, and otherwise as the preference has it. */
+    public void open(String id, String name) {
+        int held = Input.modifiersNow();
+        if (id.equals(project)) return;
+        if (project == null) replace(id);
+        else if (CgModifiers.hasCtrl(held) || CgModifiers.hasShift(held) || isOpen(id)) openInNewWindow(id);
+        else if (preferred.get() == OpenIn.THIS_WINDOW) replace(id);
+        else if (preferred.get() == OpenIn.NEW_WINDOW) openInNewWindow(id);
+        else ask(id, name);
+    }
+
+    /** In a window of its own, or the one already showing it. */
+    public void openInNewWindow(String id) {
+        context.runtime().host().execute(() -> launch(id));
+    }
+
+    /** In this window's place. */
+    private void replace(String id) {
+        context.runtime().host().execute(() -> {
+            // A window showing it already is brought forward, and this one stays
+            boolean alreadyOpen = isOpen(id);
+            AppWindow from = DesktopApplicationHost.mainOf(window);
+            WindowBounds bounds = from == null || project == null ? null : from.bounds(0, 0);
+            boolean maximized = bounds != null && from.frame().isMaximized();
+            Application opened = launch(id);
+            if (opened == null || opened == window || alreadyOpen && project != null) return;
+            AppWindow to = DesktopApplicationHost.mainOf(opened);
+            if (!alreadyOpen && to != null && bounds != null) {
+                if (maximized) to.frame().maximize();
+                else to.moveTo(bounds.left(), bounds.top()).resizeTo(bounds.width(), bounds.height());
+            }
+            context.runtime().host().close(window);
+        });
+    }
+
+    @Nullable
+    private Application launch(String id) {
+        return context.runtime().applications().launch(context.kind(), workspace, List.of(root(id)));
+    }
+
+    private static Resource root(String id) {
+        return Resource.of(CgPath.ofProject(id));
+    }
+
+    /** Asks for a new project, then opens it. */
+    public void create() {
+        list(entries -> {
+            List<String> taken = new ArrayList<>();
+            for (FsMessages.ProjectEntry entry : entries) taken.add(entry.id());
+            NewProjectDialog.open(host, workspace, taken, id -> open(id, id));
+        });
+    }
+
+    public void rename(FsMessages.ProjectEntry entry) {
+        InputDialog.ask(host, "Rename Project", "Name", entry.displayName(),
+                typed -> workspace.renameProject(entry.id(), typed.trim()));
+    }
+
+    /** Asks first. Every window showing it becomes the welcome screen. */
+    public void delete(FsMessages.ProjectEntry entry) {
+        InputDialog.confirm(host, "Delete Project", "Delete \u201c" + entry.displayName() + "\u201d?",
+                "Delete", () -> workspace.deleteProject(entry.id()));
+    }
+
+    /** This window becomes the welcome screen. */
+    public void closeProject() {
+        if (project == null) return;
+        context.runtime().host().execute(() -> {
+            ApplicationRegistry applications = context.runtime().applications();
+            Application welcome = applications.openAnother(context.kind(), workspace);
+            if (welcome != null) context.runtime().host().close(window);
+        });
+    }
+
+    private void ask(String id, String name) {
+        UIDocument document = host.document();
+        if (document == null) return;
+        Dialog dialog = new Dialog("Open Project");
+        dialog.addClass(DIALOG_CLASS);
+        UIElement content = dialog.getContent();
+        content.append(new UIText("Where would you like to open \u201c" + name + "\u201d?"));
+        Checkbox keep = new Checkbox("Don't ask again");
+        content.append(keep);
+        UIElement actions = new UIElement();
+        actions.addClass("open-project-actions");
+        Button cancel = new Button("Cancel");
+        cancel.onPressed.connect(dialog::close);
+        Button another = new Button("New Window");
+        another.onPressed.connect(() -> {
+            dialog.close();
+            if (keep.isChecked()) remember.accept(OpenIn.NEW_WINDOW);
+            openInNewWindow(id);
+        });
+        Button here = new Button("This Window");
+        here.addClass("open-project-here");
+        here.onPressed.connect(() -> {
+            dialog.close();
+            if (keep.isChecked()) remember.accept(OpenIn.THIS_WINDOW);
+            replace(id);
+        });
+        actions.append(cancel);
+        actions.append(another);
+        actions.append(here);
+        content.append(actions);
+        document.addOverlay(dialog, null);
+        dialog.removeWhenClosed();
+        dialog.showModal();
+        document.focus().requestFocus(here);
+    }
+}

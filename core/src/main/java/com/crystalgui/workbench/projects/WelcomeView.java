@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import org.jetbrains.annotations.Nullable;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -20,13 +23,13 @@ import java.util.function.Predicate;
  * welcome.show(entries, id -> isOpen(id));      // most recent first, again whenever they change
  * }</pre>
  */
-public final class WelcomeView extends UIElement {
+public final class WelcomeView extends UIElement implements DataProvider {
 
     public static final String CLASS = "welcome-view";
     public static final String ROW_CLASS = "welcome-row";
     public static final String NEW_CLASS = "welcome-new";
 
-    private final Consumer<String> open;
+    private final Consumer<FsMessages.ProjectEntry> open;
     private final UIElement column = new UIElement();
     private final UIElement empty = new UIElement();
     private final ScrollerView scroller = new ScrollerView();
@@ -34,8 +37,10 @@ public final class WelcomeView extends UIElement {
 
     private List<FsMessages.ProjectEntry> entries = List.of();
     private Predicate<String> openAlready = id -> false;
+    @Nullable
+    private ProjectWindows projects;
 
-    public WelcomeView(Consumer<String> open, Runnable create) {
+    public WelcomeView(Consumer<FsMessages.ProjectEntry> open, Runnable create) {
         this.open = open;
         addClass(CLASS);
 
@@ -62,6 +67,17 @@ public final class WelcomeView extends UIElement {
         UIText note = new UIText("Projects are saved with this world, in crystalgui/projects.");
         note.addClass("welcome-note");
         empty.append(note);
+    }
+
+    /** What a row's commands act through. */
+    void provide(ProjectWindows projects) {
+        this.projects = projects;
+    }
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        return key == ProjectWindows.KEY ? projects : null;
     }
 
     private static Button newProject(Runnable create) {
@@ -93,24 +109,9 @@ public final class WelcomeView extends UIElement {
     }
 
     private Button row(FsMessages.ProjectEntry entry) {
-        Button row = new Button("");
+        ProjectRow row = new ProjectRow(entry, openAlready.test(entry.id()) ? "Open" : "");
         row.addClass(ROW_CLASS);
-        row.append(new ProjectIcon(entry.displayName(), entry.color()));
-        UIElement who = new UIElement();
-        who.addClass("welcome-who");
-        UIText name = new UIText(entry.displayName());
-        name.addClass("welcome-name");
-        UIText where = new UIText("crystalgui/projects/" + entry.id());
-        where.addClass("welcome-where");
-        who.append(name);
-        who.append(where);
-        row.append(who);
-        if (openAlready.test(entry.id())) {
-            UIText mark = new UIText("Open");
-            mark.addClass("welcome-open");
-            row.append(mark);
-        }
-        row.onPressed.connect(() -> open.accept(entry.id()));
+        row.onPressed.connect(() -> open.accept(entry));
         return row;
     }
 }

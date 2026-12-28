@@ -513,8 +513,9 @@ document.styles().addStylesheet(StyleSheetRegistry.of("@orrery:orrery"));   // @
 Saving a file updates whatever uses it. It is the *saved* file: an unsaved edit reaches only the editors that share its
 document. A client of a dedicated server has none of them, and a file a server sent can't name one. How it is read and watched: `CrystalGraphics/docs/ENGINE_API.md` § *Resource I/O*.
 
-**The title bar shows the project being worked on**, through `MenuBarView.setProject(name, icon)`. Its icon is the one
-named after it in its own resources, `ui/icons/<project id>.svg`. Without one, it's the first letter of its name.
+**The title bar shows the window's project**, through `MenuBarView.setProject(name, icon, color)`, before the menus.
+Its icon is the one named after it in its own resources, `ui/icons/<project id>.svg`. Without one, it's the initials of
+its name on its colour. Pressing it opens the projects (below), once `setProjectMenu` has given it something to open.
 
 ### The project scheme keeps `CgPath`'s exact text
 
@@ -603,6 +604,29 @@ project's root and closes the welcome window. Nothing makes a project until some
 | Open a project from a command or a tool | `CgUiScreen.openApplication(List.of(Resource.of(CgPath.ofProject(id))))` opens the screen on it |
 | Which were opened last | `new RecentProjects(store).ids()`, kept by the client per workspace (`WorkbenchApplication.identityFor`) |
 | Make one in code | `workspace.createProject(name, java, javaScript)` writes the chosen starters and `src/main/resources/` |
+
+### Switching projects
+
+A window shows one project. The title bar's project opens `ProjectsPopup`; File has *New Project…*, *Rename Project…*
+and *Close Project*; a right press on a project's row has *Open in New Window*, *Rename…* and *Delete…*.
+
+```java
+ProjectWindows projects = ProjectWindows.of(context, application, content, "quest-board");
+projects.preference(() -> remembered, chosen -> remembered = chosen);
+projects.open("orrery", "Orrery");       // asks "this window or a new one?", unless told
+projects.openInNewWindow("orrery");
+projects.closeProject();                 // the window becomes the welcome screen
+```
+
+| | |
+|---|---|
+| Already in a window | it's brought forward; nothing is asked and nothing opens twice |
+| Ctrl or Shift on a row | a new window |
+| The answer remembered | `WorkbenchSettings.OPEN_PROJECTS_IN` (`ASK`, `THIS_WINDOW`, `NEW_WINDOW`) |
+| Unsaved changes | stay with their project, and come back when it's opened again |
+| Deleted, by anyone | every window on it becomes the welcome screen |
+| From a command | `context.data().get(ProjectWindows.KEY)` |
+| On the server | `workspace.renameProject(id, name)`, `workspace.deleteProject(id)` (its folder moves to `.deleted`) |
 
 ### What a project declares
 

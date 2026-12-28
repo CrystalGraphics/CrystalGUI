@@ -85,6 +85,13 @@ public final class WorkbenchSettings {
      * has to be a compile-time enum cannot come from a registry — so the bridge back is
      * {@link #sortOrder()}, which is the only place the name is turned into the constant.</p>
      */
+    /** Which window a project opens in. @see ProjectWindows.OpenIn */
+    public static final Setting<String> OPEN_PROJECTS_IN =
+            Setting.select("projects.openIn", "Open a project in",
+                            List.of("ASK", "THIS_WINDOW", "NEW_WINDOW"), "ASK")
+                    .description("Ask, or always use this window or a new one, when a project is opened from a window "
+                            + "that shows another.");
+
     public static final Setting<String> SORT_ORDER =
             Setting.select("explorer.sortOrder", "Sort order", names(), "DEFAULT")
                     .description("How entries are ordered inside a folder.");
@@ -257,6 +264,7 @@ public final class WorkbenchSettings {
         registry.register(AUTO_REVEAL);
         registry.register(CONFIRM_DELETE);
         registry.register(SORT_ORDER);
+        registry.register(OPEN_PROJECTS_IN);
         registry.register(FOLDING);
         registry.register(SCROLL_BEYOND_LAST_LINE);
         registry.register(TAB_SIZE);
