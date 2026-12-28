@@ -199,13 +199,13 @@ quickpick {
     margin-right: 0;
 }
 
-/* A command's: right before its name, after the category, and quieter than either */
-.command-palette .quick-pick-category {
+/* A command's: right after its name, so names line up with or without one, and quieter than it */
+.command-palette :is(.quick-pick-category, .quick-pick-label) {
     order: -1;
 }
 
 .command-palette .quick-pick-file-icon {
-    margin-right: 10px;
+    margin-left: 10px;
     color: var(--palette-icon-fg);
 }
 
