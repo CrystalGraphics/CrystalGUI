@@ -678,17 +678,24 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
     }
 
+    /** Running, towards an end it will reach: an endless one holds nothing up. */
+    private static boolean playsToAnEnd(Animation animation) {
+        if (animation.playState() != Animation.PlayState.RUNNING || animation.overallProgress() == null) return false;
+        // Zero for one with no end on the clock, as the web answers, so the end is asked for too
+        return animation.timeline().kind() != AnimationTimeline.Kind.AUTO
+                || animation.effect().computedTiming().endTime() < Double.POSITIVE_INFINITY;
+    }
+
     private static boolean anyPlaying(List<Animation> animations) {
         for (int i = 0; i < animations.size(); i++) {
-            Animation each = animations.get(i);
-            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+            if (playsToAnEnd(animations.get(i))) return true;
         }
         return false;
     }
 
     private boolean animationsPlaying() {
         for (Animation each : getAnimations(true)) {
-            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+            if (playsToAnEnd(each)) return true;
         }
         return false;
     }

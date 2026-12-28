@@ -122,6 +122,7 @@ public final class Animation {
             KeyframeEffect frames = (KeyframeEffect) effect;
             this.element = frames.target();
             this.one = AnimationEngine.scripted(frames, timeline);
+            if (frames.player != null) frames.player.effect((KeyframeEffect) null);
             frames.player = this;
         }
         this.one.cancelled = true;
@@ -342,7 +343,9 @@ public final class Animation {
             return Double.isNaN(progress) ? null : Math.max(0, Math.min(1, progress));
         }
         long end = AnimationEngine.endNanos(one);
-        if (end == Long.MAX_VALUE || end <= 0) return null;
+        if (noEffect || currentTime() == null) return null;
+        if (end == Long.MAX_VALUE) return 0.0;
+        if (end <= 0) return timeNanos() < 0 ? 0.0 : 1.0;
         return Math.max(0, Math.min(1, timeNanos() / (double) end));
     }
 
@@ -485,7 +488,8 @@ public final class Animation {
 
     public ReplaceState replaceState() {
         if (persisted) return ReplaceState.PERSISTED;
-        return one.replaced ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
+        // With no effect there is nothing to be replaced
+        return one.replaced && !noEffect ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
     }
 
     /**
@@ -530,8 +534,14 @@ public final class Animation {
         }
         AnimationEngine engine = engine();
         if (one.cancelled) {
+            // Run backwards, it is held at its end
+            long end = effectiveRate() < 0 ? AnimationEngine.endNanos(one) : 0;
+            if (end == Long.MAX_VALUE) {
+                throw new IllegalStateException("an animation that repeats for ever has no end to pause at");
+            }
             engine.restart(element, one);
             cancelSent = false;
+            if (end != 0) engine.seek(element, one, end);
         }
         engine.pause(element, one);
         renewReady();
@@ -542,6 +552,17 @@ public final class Animation {
         if (one.cancelled || !finished.isDone() || reachedEnd()) return;
         finished = new CompletableFuture<>();
         finishSent = false;
+    }
+
+    /** Its effect's timing changed: finished, or no longer, from this call. */
+    void timingChanged() {
+        if (one.cancelled || pending() || one.pausedAt >= 0) return;
+        if (!reachedEnd()) {
+            unfinish();
+        } else if (!finished.isDone()) {
+            finished.complete(this);
+            finishSent = finishOwed = true;
+        }
     }
 
     /** The engine dropped it because its element left the document. */
@@ -583,12 +604,13 @@ public final class Animation {
         if (cancelSent) return;
         cancelSent = true;
         finishSent = false;
-        finished.completeExceptionally(new CancellationException("animation cancelled"));
-        finished = new CompletableFuture<>();
         one.playPending = one.pausePending = false;
         one.pendingRate = Double.NaN;
+        // Ready before finished, as the web rejects them
         if (!ready.isDone()) ready.completeExceptionally(new CancellationException("animation cancelled"));
         ready = CompletableFuture.completedFuture(this);
+        finished.completeExceptionally(new CancellationException("animation cancelled"));
+        finished = new CompletableFuture<>();
         onCancel.emit(this);
     }
 
@@ -610,9 +632,9 @@ public final class Animation {
         engine.seek(element, one, rate > 0 ? end : 0);
         engine.resumeNow(element, one);
         // The stage settles now; the listeners hear at the next frame
+        readyIfSettled();
         finished.complete(this);
         finishSent = finishOwed = true;
-        readyIfSettled();
     }
 
     /** Plays it the other way, from where it is: the new rate is taken at the next frame. */

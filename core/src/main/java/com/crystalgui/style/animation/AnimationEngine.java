@@ -232,6 +232,8 @@ public final class AnimationEngine {
         final List<Running> running = new ArrayList<>();
         /** Cancelled from Java, and kept so the CSS asking for it again does not bring it back. */
         final List<Running> parked = new ArrayList<>();
+        /** Taken off as replaced, to be told of it. */
+        final List<Animation> dropped = new ArrayList<>();
         /** Its styles were read again since it was last sampled. */
         boolean stale = true;
         /** It is not displayed, so its CSS animations are cancelled, to start again once it is. */
@@ -458,12 +460,21 @@ public final class AnimationEngine {
 
     private void attach(Styleable element, Running one, KeyframeEffect effect) {
         effect.attach(() -> {
+            long before = timeNanos(one);
             one.spec = specOf(effect.timing(), effect.composite(), one.spec);
             one.frames = effect.compiled();
             one.named = named(one.frames);
             one.timingFrozen = one.framesFrozen = true;
             Animated animated = active.get(element);
             if (animated != null) animated.stale = true;
+            // A new length keeps the current time: one held at the old end goes on from there, or stays past the new one
+            boolean running = !one.cancelled && !one.playPending && one.pausedAt < 0 && one.rate != 0;
+            if (running && (before != runNanos(one) || before > endNanos(one))) {
+                anchor(one, ref(one), before);
+                one.sought = true;
+                one.soughtTo = before;
+            }
+            if (one.handle != null) one.handle.timingChanged();
         }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()));
     }
 
@@ -560,7 +571,7 @@ public final class AnimationEngine {
             one.pausePending = false;
         }
         // A play waiting for its frame holds the time sought, and starts from it
-        if (one.playPending && one.pausedAt < 0) one.pausedAt = time.getAsLong();
+        if (one.playPending && !one.aborting && one.pausedAt < 0) one.pausedAt = time.getAsLong();
         anchor(one, ref(one), nanos);
         // One taken off for being over is back to be sampled
         if (one.replaced && !one.cancelled && !one.spec.forwards()) {
@@ -804,6 +815,11 @@ public final class AnimationEngine {
         one.timingFrozen = one.framesFrozen = true;
         one.transitioned = null;
         attach(target, one, effect);
+        // One taken off for being over, with what it played before, is back to play this
+        if (one.replaced && !one.cancelled) {
+            one.ended = false;
+            reinstate(target, one);
+        }
         stale(target);
     }
 
@@ -1656,6 +1672,8 @@ public final class AnimationEngine {
         for (int i = 0; i < list.size(); i++) {
             Running one = list.get(i);
             if (!one.playPending && !one.pausePending && Double.isNaN(one.pendingRate)) continue;
+            // With no timeline there is no frame for it to be taken at
+            if (one.spec.timeline().kind() == AnimationTimeline.Kind.NONE) continue;
             if (one.playPending && one.aborting) {
                 applyPendingRate(one);
                 one.playPending = one.aborting = false;
@@ -1671,7 +1689,12 @@ public final class AnimationEngine {
                 one.playPending = false;
             } else if (one.pausePending) {
                 applyPendingRate(one);
-                if (one.pausedAt < 0) one.pausedAt = now;
+                if (one.pausedAt < 0) {
+                    // Held at the time it shows, which past its end is the end
+                    long at = timeNanos(one);
+                    one.pausedAt = now;
+                    anchor(one, now, at);
+                }
                 one.pausePending = false;
             } else {
                 applyPendingRate(one);
@@ -1809,17 +1832,7 @@ public final class AnimationEngine {
             one.position = position;
         }
         if (animated.gone) return;
-        // What is over and shows nothing, or that a later animation replaces, is taken off
-        for (int i = animated.running.size() - 1; i >= 0; i--) {
-            Running one = animated.running.get(i);
-            if (one.persisted) continue;
-            boolean over = one.scripted && one.ended && !one.spec.forwards() && one.parent == null;
-            boolean was = one.replaced;
-            one.replaced = over || replacedBy(animated, i);
-            // A CSS animation is read again from the style, so it stays in the list and is only called replaced
-            if (one.replaced && one.scripted) animated.running.remove(i);
-            still &= was == one.replaced;
-        }
+        still &= !takeOffReplaced(animated);
         if (still && (animated.shown.isEmpty() || holds(element, animated))) {
             pollHandles(animated);
             return;
@@ -1840,6 +1853,8 @@ public final class AnimationEngine {
                 sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
             }
         }
+        // Again for what this sample finished: its removal is the same frame's
+        takeOffReplaced(animated);
         pollHandles(animated);
         if (animated.gone) return;
         // A transition run forward to its end is over: the cascade shows where it ended
@@ -1902,6 +1917,26 @@ public final class AnimationEngine {
     /** The handles to poll once this tick's loop is done, so what their promises run cannot change what it walks. */
     private final List<Animation> polling = new ArrayList<>();
 
+    /** Takes off what is over and shows nothing, or that a later animation replaces; true where anything changed. */
+    private boolean takeOffReplaced(Animated animated) {
+        boolean changed = false;
+        for (int i = animated.running.size() - 1; i >= 0; i--) {
+            Running one = animated.running.get(i);
+            if (one.persisted) continue;
+            boolean over = one.scripted && one.ended && !one.spec.forwards() && one.parent == null;
+            boolean was = one.replaced;
+            one.replaced = over || replacedBy(animated, i);
+            // A CSS animation is read again from the style, so it stays in the list and is only called replaced
+            if (one.replaced && one.scripted) {
+                animated.running.remove(i);
+                // Heard of once more, after those still running: its removal comes after their finishing
+                if (one.handle != null && !was) animated.dropped.add(0, one.handle);
+            }
+            changed |= was != one.replaced;
+        }
+        return changed;
+    }
+
     private void pollHandles(Animated animated) {
         int from = polling.size();
         collectHandles(animated);
@@ -1923,6 +1958,8 @@ public final class AnimationEngine {
             Animation handle = animated.parked.get(i).handle;
             if (handle != null) polling.add(handle);
         }
+        polling.addAll(animated.dropped);
+        animated.dropped.clear();
     }
 
     /**
