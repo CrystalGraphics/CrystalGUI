@@ -4,6 +4,7 @@ import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.window.WindowState;
+import com.crystalgui.desktop.launcher.LauncherFolders;
 import com.crystalgui.desktop.launcher.LauncherPins;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
 import com.crystalgui.desktop.window.WindowRegistry;
@@ -15,9 +16,11 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The session the window manager records and the desktop puts back: which windows were open, where each one was, which
@@ -25,7 +28,7 @@ import java.util.Locale;
  *
  * <pre>{@code
  * SessionRecord record = new SessionRecord(manager, storage);
- * record.save("main", waiting, pins, start, apps);       // when the desktop leaves the screen
+ * record.save("main", waiting, pins, start, folders, apps);       // when the desktop leaves the screen
  * for (SessionRecord.Placement p : record.read("main"))  // when it comes back: applied to windows as they open
  *     pending.put(p.key(), p);
  * for (SessionRecord.App app : record.readApplications("main")) relaunch(app);
@@ -52,6 +55,8 @@ public final class SessionRecord {
     private static final String KEY_MRU = "mru";
     private static final String KEY_PINS = "pins";
     private static final String KEY_START = "start";
+    private static final String KEY_FOLDERS = "folders";
+    private static final String KEY_FOLDER = "folder";
     private static final String KEY_NAME = "name";
     private static final String KEY_KEY = "key";
     private static final String KEY_LEFT = "left";
@@ -101,17 +106,18 @@ public final class SessionRecord {
      *                next save would lose its size for good
      * @param pins    the pinned application ids, in the bar's order
      * @param start   what is pinned in the launcher, or null while the player has not arranged it
+     * @param folders the applications the player moved to another of the launcher's folders, by id
      * @param apps    the running applications and their state
      */
     public void save(String desktopId, Collection<Placement> waiting, List<String> pins,
-                     @Nullable List<LauncherPins.Item> start, List<App> apps) {
+                     @Nullable List<LauncherPins.Item> start, Map<String, String> folders, List<App> apps) {
         if (!storage.isWritable()) return;
-        storage.write(fileNameFor(desktopId), toJson(waiting, pins, start, apps));
+        storage.write(fileNameFor(desktopId), toJson(waiting, pins, start, folders, apps));
     }
 
     /** The record as text, without writing it: what a test asserts on. */
     public String toJson(Collection<Placement> waiting, List<String> pins,
-                     @Nullable List<LauncherPins.Item> start, List<App> apps) {
+                     @Nullable List<LauncherPins.Item> start, Map<String, String> folders, List<App> apps) {
         List<Placement> windows = new ArrayList<>();
         Set<String> open = new HashSet<>();
         for (WindowFrame frame : registry.windows()) {
@@ -127,7 +133,8 @@ public final class SessionRecord {
             if (isPersistable(frame)) mru.add(frame.key());
         }
         return CgFiles.JSON.toText(Saved.CODEC, new Saved(VERSION, windows, mru, List.copyOf(pins),
-                Start.of(start), List.copyOf(apps)));
+                Start.of(start), folders.entrySet().stream().map(e -> new Moved(e.getKey(), e.getValue())).toList(),
+                List.copyOf(apps)));
     }
 
     /** A running application at the time of the record, and the state it last gave to {@code saveState}; empty for none. */
@@ -168,9 +175,18 @@ public final class SessionRecord {
                 Pinned::new);
     }
 
+    /** An application the player moved to another folder of the launcher's. */
+    private record Moved(String app, String folder) {
+
+        static final CgCodec<Moved> CODEC = CgCodecs.record(
+                CgCodecs.fieldOr(KEY_APP, CgCodecs.STRING, Moved::app, ""),
+                CgCodecs.fieldOr(KEY_FOLDER, CgCodecs.STRING, Moved::folder, ""),
+                Moved::new);
+    }
+
     /** The whole file. */
     private record Saved(int version, List<Placement> windows, List<String> mru, List<String> pins, Start start,
-                         List<App> apps) {
+                         List<Moved> folders, List<App> apps) {
 
         private static final CgCodec<String> MRU_ENTRY = CgCodecs.record(
                 CgCodecs.fieldOr(KEY_KEY, CgCodecs.STRING, (String key) -> key, ""), (String key) -> key);
@@ -182,6 +198,7 @@ public final class SessionRecord {
                 // A record from before pins were saved reads as none pinned, which is what it meant
                 CgCodecs.fieldOr(KEY_PINS, CgCodecs.listOf(CgCodecs.STRING), Saved::pins, List.of()),
                 CgCodecs.optionalField(KEY_START, Start.CODEC, Saved::start, Start.UNTOUCHED),
+                CgCodecs.optionalField(KEY_FOLDERS, CgCodecs.listOf(Moved.CODEC), Saved::folders, List.of()),
                 CgCodecs.fieldOr(KEY_APPS, CgCodecs.listOf(App.CODEC), Saved::apps, List.of()),
                 Saved::new);
 
@@ -192,7 +209,7 @@ public final class SessionRecord {
                 doubled.add(new Placement(p.key(), p.left() * 2f, p.top() * 2f, p.width() * 2f, p.height() * 2f,
                         p.maximized(), p.hidden(), p.app()));
             }
-            return new Saved(VERSION, doubled, mru, pins, start, apps);
+            return new Saved(VERSION, doubled, mru, pins, start, folders, apps);
         }
     }
 
@@ -341,6 +358,14 @@ public final class SessionRecord {
             if (!item.app().isEmpty()) out.add(new LauncherPins.App(item.app()));
             else if (!item.apps().isEmpty()) out.add(new LauncherPins.Group("", item.name(), item.apps()));
         }
+        return out;
+    }
+
+    /** The applications the player moved to another of the launcher's folders, by id. @see LauncherFolders */
+    public Map<String, String> readFolders(String desktopId) {
+        Saved saved = saved(desktopId);
+        Map<String, String> out = new LinkedHashMap<>();
+        if (saved != null) for (Moved each : saved.folders()) out.put(each.app(), each.folder());
         return out;
     }
 

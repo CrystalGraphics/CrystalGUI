@@ -14,6 +14,7 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.switcher.WindowSwitcher;
 import com.crystalgui.desktop.taskbar.Taskbar;
+import com.crystalgui.desktop.launcher.LauncherFolders;
 import com.crystalgui.desktop.launcher.LauncherPins;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
 import com.crystalgui.desktop.window.WindowCommands;
@@ -568,6 +569,7 @@ public class Desktop extends UIElement implements DataProvider {
         try {
             pins.restore(persistence.readPins(id));
             launcherPins.restore(persistence.readStart(id));
+            launcherFolders.restore(persistence.readFolders(id));
         } finally {
             restoringPins = false;
         }
@@ -639,7 +641,7 @@ public class Desktop extends UIElement implements DataProvider {
             List<SessionRecord.App> apps = new ArrayList<>();
             for (ApplicationRegistry.SessionApp app : applications().sessionApps()) apps.add(new SessionRecord.App(app.id(), app.state()));
             persistence.save(persistenceId, pendingPlacements.values(), pins.ids(),
-                    launcherPins.isArranged() ? launcherPins.items() : null, apps);
+                    launcherPins.isArranged() ? launcherPins.items() : null, launcherFolders.moved(), apps);
         }
     }
 
@@ -1074,6 +1076,7 @@ public class Desktop extends UIElement implements DataProvider {
 
     private final TaskbarPins pins = new TaskbarPins();
     private final LauncherPins launcherPins = new LauncherPins(this::pinnedByApplications);
+    private final LauncherFolders launcherFolders = new LauncherFolders();
     /** Over this node's own settings store, so the shell's settings resolve through the settings tree. */
     private final DesktopSettings desktopSettings = new DesktopSettings(settings());
     /** True while {@link #persistTo} reads the pins back, which is not a change to save. */
@@ -1086,6 +1089,9 @@ public class Desktop extends UIElement implements DataProvider {
             if (!restoringPins) savePersistedState();
         });
         launcherPins.onDidChange.connect(() -> {
+            if (!restoringPins) savePersistedState();
+        });
+        launcherFolders.onDidChange.connect(() -> {
             if (!restoringPins) savePersistedState();
         });
     }
@@ -1144,6 +1150,11 @@ public class Desktop extends UIElement implements DataProvider {
     /** What is pinned in the launcher, saved with the arrangement. @see LauncherPins */
     public LauncherPins launcherPins() {
         return launcherPins;
+    }
+
+    /** Which folder of the launcher's All apps each application is in, saved with the arrangement. @see LauncherFolders */
+    public LauncherFolders launcherFolders() {
+        return launcherFolders;
     }
 
     /** What applications ask to have in the launcher, a group at its first application's place. */

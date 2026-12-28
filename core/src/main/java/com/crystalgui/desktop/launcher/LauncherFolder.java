@@ -2,7 +2,12 @@ package com.crystalgui.desktop.launcher;
 
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuId;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
@@ -19,7 +24,10 @@ import java.util.function.Consumer;
  * folder.show("Tools", kinds, applications);
  * }</pre>
  */
-final class LauncherFolder extends UIElement {
+final class LauncherFolder extends UIElement implements DataProvider {
+
+    /** The name of the folder pressed. What a command in {@code MenuId.LAUNCHER_FOLDER} acts on. */
+    static final DataKey<String> FOLDER = DataKey.create("launcherFolder", String.class);
 
     static final String CLASS = "launcher-folder";
     static final String BOX_CLASS = "launcher-folder-box";
@@ -50,6 +58,7 @@ final class LauncherFolder extends UIElement {
         caption.addClass(NAME_CLASS);
         append(caption);
         rest.attachListener(() -> openAll.accept(rest));
+        ContextMenu.attach(this, Commands.process(), pressed -> ContextMenu.of(MenuId.LAUNCHER_FOLDER));
     }
 
     void show(String name, List<ApplicationKind> apps, ApplicationRegistry applications) {
@@ -82,6 +91,12 @@ final class LauncherFolder extends UIElement {
         List<LauncherTile> out = new ArrayList<>(tiles.subList(0, shown));
         if (rest.parentElement() == box) out.add(rest);
         return out;
+    }
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> asked) {
+        return asked == FOLDER ? title : null;
     }
 
     /** The icons have no names of their own, so the folder's name gives way to the one the arrows are on. */

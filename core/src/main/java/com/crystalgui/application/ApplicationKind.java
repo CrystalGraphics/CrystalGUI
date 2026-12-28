@@ -230,7 +230,7 @@ public final class ApplicationKind {
     }
 
     /**
-     * The launcher's group it starts in, empty for the board itself, null when it doesn't ask to be pinned there.
+     * The pinned folder it starts in, empty for the board itself, null when it doesn't ask to be pinned in the launcher.
      * @see Builder#pinnedToStart
      */
     @Nullable
@@ -1026,16 +1026,16 @@ public final class ApplicationKind {
          *
          * <pre>{@code
          * ApplicationKind.define("mymod:atlas").title("Atlas").pinnedToStart()...build();
-         * ApplicationKind.define("mymod:probe").title("Probe").pinnedToStart("Tools")...build();   // in the group Tools
+         * ApplicationKind.define("mymod:probe").title("Probe").pinnedToStart("Tools")...build();   // in a pinned folder, Tools
          * }</pre>
          */
         public Builder pinnedToStart() {
             return pinnedToStart("");
         }
 
-        /** {@link #pinnedToStart()}, in the group of this name, which it shares with every application that names it. */
-        public Builder pinnedToStart(String group) {
-            this.startGroup = group;
+        /** {@link #pinnedToStart()}, in the pinned folder of this name, which it shares with every application that names it. */
+        public Builder pinnedToStart(String folder) {
+            this.startGroup = folder;
             return this;
         }
 

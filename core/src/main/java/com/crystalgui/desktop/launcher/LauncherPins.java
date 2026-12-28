@@ -57,7 +57,7 @@ public final class LauncherPins {
         }
     }
 
-    public static final String NEW_GROUP_NAME = "New group";
+    public static final String NEW_GROUP_NAME = "New folder";
 
     /** Something was pinned, moved, grouped or named. */
     public final Signal.Action onDidChange = new Signal.Action();

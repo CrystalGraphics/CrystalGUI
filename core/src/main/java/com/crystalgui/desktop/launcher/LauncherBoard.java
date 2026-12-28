@@ -99,7 +99,7 @@ final class LauncherBoard extends UIElement {
     }
 
     /** Pinned or grouped while the launcher is open: it grows into its place. */
-    private static void arrive(LauncherTile tile) {
+    static void arrive(UIElement tile) {
         tile.animate(Arrays.asList(Keyframe.at(0).set("scale", "0.6").set("opacity", "0"),
                 Keyframe.at(1).set("scale", "1").set("opacity", "1")), EffectTiming.of(tile, "--motion-move", "300ms ease-out"));
     }

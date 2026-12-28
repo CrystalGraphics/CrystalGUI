@@ -13,12 +13,15 @@ import com.crystalgui.ui.dom.UIElement;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 /**
- * Pinning and grouping from a menu: the way to everything {@link LauncherDrag} does without a drag.
+ * Pinning, and arranging folders, from a menu: the way to everything {@link LauncherDrag} does without a drag, and to
+ * moving an application to another folder of All apps, which has none.
  *
- * <p>An application's rows are in {@link MenuId#APPLICATION}, so a taskbar pin offers them as well. A group's are in
- * {@link MenuId#LAUNCHER_GROUP}.</p>
+ * <p>An application's rows are in {@link MenuId#APPLICATION}. Pin to Start is on the taskbar as well; the rest are only in
+ * the launcher, where <em>Move to folder</em> means the pinned ones on the board and All apps' below it. A folder's are in
+ * {@link MenuId#LAUNCHER_GROUP} and {@link MenuId#LAUNCHER_FOLDER}.</p>
  */
 public final class LauncherCommands {
 
@@ -29,11 +32,22 @@ public final class LauncherCommands {
     public static final String RENAME_GROUP = "desktop.launcher.renameGroup";
     public static final String UNGROUP = "desktop.launcher.ungroup";
     public static final String UNPIN_GROUP = "desktop.launcher.unpinGroup";
-    /** The prefix of the row that adds an application to a group, followed by the group's key. */
+    /** The prefix of the row that adds an application to a pinned folder, followed by its key. */
     public static final String ADD_TO_GROUP = "desktop.launcher.addToGroup";
 
-    /** Add to group ▸: each group, then New group. */
+    /** Move to folder, on the board: each pinned folder, then New folder. */
     public static final MenuId ADD_TO_GROUP_MENU = MenuId.of("launcher/add-to-group");
+
+    public static final String NEW_FOLDER = "desktop.launcher.newFolder";
+    public static final String PUT_BACK = "desktop.launcher.putBack";
+    public static final String OPEN_FOLDER = "desktop.launcher.openFolder";
+    public static final String RENAME_FOLDER = "desktop.launcher.renameFolder";
+    public static final String EMPTY_FOLDER = "desktop.launcher.emptyFolder";
+    /** The prefix of the row that moves an application to a folder of All apps, followed by the folder's name. */
+    public static final String MOVE_TO_FOLDER = "desktop.launcher.moveToFolder";
+
+    /** Move to folder, in All apps: each folder, New folder and Put back. */
+    public static final MenuId MOVE_TO_FOLDER_MENU = MenuId.of("launcher/move-to-folder");
 
     private LauncherCommands() {
     }
@@ -58,15 +72,15 @@ public final class LauncherCommands {
                 .enabledWhen(context -> kind(context) != null)
                 .toggledWhen(context -> isPinned(context))
                 .whenToggled("crystalgui:actions/pin", "Unpin from Start"));
-        registry.register(Command.of(REMOVE_FROM_GROUP, "Remove from group")
+        registry.register(Command.of(REMOVE_FROM_GROUP, "Take out of folder")
                 .menu(MenuId.APPLICATION, "8_group", 20)
                 .run(context -> {
                     LauncherPins.Group group = groupOf(context);
                     if (group != null) pins(context).place(kind(context).id(), after(pins(context), group.key()));
                 })
-                .shownWhen(context -> groupOf(context) != null)
+                .shownWhen(context -> onBoard(context) && groupOf(context) != null)
                 .enabledWhen(context -> groupOf(context) != null));
-        registry.register(Command.of(NEW_GROUP, "New group")
+        registry.register(Command.of(NEW_GROUP, "New folder")
                 .menu(ADD_TO_GROUP_MENU, "2_new", 0)
                 .run(context -> {
                     LauncherPins pins = pins(context);
@@ -74,17 +88,60 @@ public final class LauncherCommands {
                     launcher(context).openGroup(pins.newGroup(kind(context).id()), true);
                 })
                 .enabledWhen(context -> kind(context) != null));
-        registry.contributeMenu(MenuId.APPLICATION, (menu, context) -> isPinned(context)
-                ? List.of(new MenuEntry.Submenu(ADD_TO_GROUP_MENU, "Add to group", "8_group", 10)) : List.of());
+        registry.contributeMenu(MenuId.APPLICATION, (menu, context) -> onBoard(context) && isPinned(context)
+                ? List.of(new MenuEntry.Submenu(ADD_TO_GROUP_MENU, "Move to folder", "8_group", 10))
+                : inAllApps(context) ? List.of(new MenuEntry.Submenu(MOVE_TO_FOLDER_MENU, "Move to folder", "8_group", 10))
+                : List.of());
         registry.contributeMenu(ADD_TO_GROUP_MENU, LauncherCommands::groupRows);
+        registry.contributeMenu(MOVE_TO_FOLDER_MENU, LauncherCommands::folderRows);
+        registry.register(Command.of(NEW_FOLDER, "New folder")
+                .menu(MOVE_TO_FOLDER_MENU, "2_new", 0)
+                .run(context -> {
+                    Launcher launcher = launcher(context);
+                    String name = unused("New folder", launcher.folderNames());
+                    launcher.folders().move(listed(context), name);
+                    launcher.openFolder(name, true);
+                })
+                .enabledWhen(context -> listed(context) != null));
+        registry.register(Command.of(PUT_BACK, "Put back")
+                .menu(MOVE_TO_FOLDER_MENU, "3_back", 0)
+                .run(context -> launcher(context).folders().putBack(listed(context).id()))
+                .shownWhen(LauncherCommands::isMoved)
+                .enabledWhen(LauncherCommands::isMoved));
+
+        folder(registry, OPEN_FOLDER, "Open", null, "1_open", (launcher, name) -> launcher.openFolder(name, false),
+                (launcher, name) -> true);
+        folder(registry, RENAME_FOLDER, "Rename", "crystalgui:actions/rename", "2_folder",
+                (launcher, name) -> launcher.openFolder(name, true), Launcher::isOwn);
+        folder(registry, EMPTY_FOLDER, "Put everything back", null, "2_folder", (launcher, name) -> {
+            for (String id : launcher.appsIn(name)) launcher.folders().putBack(id);
+        }, Launcher::isOwn);
 
         group(registry, OPEN_GROUP, "Open", null, "1_open", 0,
                 (context, group) -> launcher(context).openGroup(group.key(), false));
         group(registry, RENAME_GROUP, "Rename", "crystalgui:actions/rename", "2_group", 0,
                 (context, group) -> launcher(context).openGroup(group.key(), true));
-        group(registry, UNGROUP, "Ungroup", null, "2_group", 10, (context, group) -> pins(context).ungroup(group.key()));
+        group(registry, UNGROUP, "Take everything out", null, "2_group", 10, (context, group) -> pins(context).ungroup(group.key()));
         group(registry, UNPIN_GROUP, "Unpin from Start", "crystalgui:actions/pin", "3_unpin", 0,
                 (context, group) -> pins(context).unpinGroup(group.key()));
+    }
+
+    private interface OnFolder {
+        void run(Launcher launcher, String name);
+    }
+
+    /** A row of a folder of All apps, there when {@code when} says so of the launcher and the folder's name. */
+    private static void folder(Commands registry, String id, String label, @Nullable String icon, String section,
+                               OnFolder action, BiPredicate<Launcher, String> when) {
+        registry.register(Command.of(id, label).icon(icon).menu(MenuId.LAUNCHER_FOLDER, section, 0)
+                .run(context -> action.run(launcher(context), context.data().get(LauncherFolder.FOLDER)))
+                .shownWhen(context -> hasFolder(context, when))
+                .enabledWhen(context -> hasFolder(context, when)));
+    }
+
+    private static boolean hasFolder(CommandContext context, BiPredicate<Launcher, String> when) {
+        String name = context.data().get(LauncherFolder.FOLDER);
+        return name != null && desktop(context) != null && when.test(launcher(context), name);
     }
 
     private interface OnGroup {
@@ -101,7 +158,27 @@ public final class LauncherCommands {
                 .enabledWhen(context -> context.data().get(LauncherTile.GROUP) != null));
     }
 
-    /** Every group the application isn't in. */
+    /** Every folder of All apps the application isn't in. */
+    private static List<MenuEntry> folderRows(MenuId menu, CommandContext context) {
+        ApplicationKind kind = listed(context);
+        List<MenuEntry> out = new ArrayList<>();
+        if (kind == null) return out;
+        Launcher launcher = launcher(context);
+        for (String name : launcher.folderNames()) {
+            if (name.equals(launcher.folders().folderOf(kind))) continue;
+            out.add(MenuEntry.Item.of(Command.of(MOVE_TO_FOLDER + "." + name, name)
+                    .run(() -> launcher.folders().move(kind, name)), "1_folders", out.size()));
+        }
+        return out;
+    }
+
+    private static String unused(String name, List<String> taken) {
+        String out = name;
+        for (int i = 2; taken.contains(out); i++) out = name + " " + i;
+        return out;
+    }
+
+    /** Every pinned folder the application isn't in. */
     private static List<MenuEntry> groupRows(MenuId menu, CommandContext context) {
         LauncherPins pins = pins(context);
         ApplicationKind kind = kind(context);
@@ -147,6 +224,44 @@ public final class LauncherCommands {
         if (desktop == null || kind == null) return null;
         ApplicationKind installed = desktop.applications().byId(kind.id());
         return installed != null && installed.isPinnable() ? installed : null;
+    }
+
+    /** The application the command is about, when the launcher lists it. */
+    @Nullable
+    private static ApplicationKind listed(CommandContext context) {
+        Desktop desktop = desktop(context);
+        ApplicationKind kind = context.data().get(ApplicationKind.DATA_KEY);
+        return desktop == null || kind == null ? null : desktop.applications().byId(kind.id());
+    }
+
+    private static boolean isMoved(CommandContext context) {
+        ApplicationKind kind = listed(context);
+        return kind != null && launcher(context).folders().isMoved(kind);
+    }
+
+    /** Whether it was asked on the pinned board, or in a pinned folder. */
+    private static boolean onBoard(CommandContext context) {
+        LauncherTile tile = tile(context);
+        return tile != null && tile.hasClass(LauncherTile.TILE_CLASS) && !inOpenFolder(context, tile);
+    }
+
+    /** Whether it was asked on All apps, in one of its folders, or on what a search found. */
+    private static boolean inAllApps(CommandContext context) {
+        LauncherTile tile = tile(context);
+        return tile != null && (!tile.hasClass(LauncherTile.TILE_CLASS) || inOpenFolder(context, tile));
+    }
+
+    private static boolean inOpenFolder(CommandContext context, LauncherTile tile) {
+        LauncherGroupPanel panel = launcher(context).groupPanel();
+        return panel.isFolder() && panel.contains(tile);
+    }
+
+    @Nullable
+    private static LauncherTile tile(CommandContext context) {
+        for (UIElement at = UIElement.sourceOf(context); at != null; at = at.composedParent()) {
+            if (at instanceof LauncherTile tile) return tile;
+        }
+        return null;
     }
 
     private static boolean isPinned(CommandContext context) {

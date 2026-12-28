@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -92,7 +93,8 @@ public class Launcher extends Popover {
     private final LauncherGroupPanel groupPanel = new LauncherGroupPanel(this, this::wire);
     private final LauncherDrag drag;
 
-    private final List<LauncherFolder> folderList = new ArrayList<>();
+    /** In the order they are drawn, by name. */
+    private final Map<String, LauncherFolder> folderList = new LinkedHashMap<>();
     private final Map<String, LauncherTile> rows = new HashMap<>();
     private final List<ApplicationKind> shown = new ArrayList<>();
     @Nullable
@@ -151,6 +153,14 @@ public class Launcher extends Popover {
                 if (isOpen()) refreshBoards();
             });
         });
+        whileConnected(() -> {
+            Desktop desktop = desktop();
+            return desktop == null ? Connection.DISCONNECTED : desktop.launcherFolders().onDidChange.connect(() -> {
+                if (!isOpen()) return;
+                if (!hasState(SEARCHING_STATE)) fillFolders();
+                if (groupPanel.isOpen() && groupPanel.isFolder()) groupPanel.refresh();
+            });
+        });
         // An application starting closes it, however it was asked for: its menu's Open passes through nothing here
         whileConnected(() -> {
             Desktop desktop = desktop();
@@ -185,7 +195,7 @@ public class Launcher extends Popover {
     public UIElement rowOf(ApplicationKind kind) {
         if (!shown.contains(kind)) return null;
         if (hasState(SEARCHING_STATE)) return rows.get(kind.id());
-        for (LauncherFolder folder : folderList) {
+        for (LauncherFolder folder : folderList.values()) {
             for (LauncherTile tile : folder.tiles()) if (tile.kind() == kind) return tile;
         }
         return null;
@@ -194,9 +204,8 @@ public class Launcher extends Popover {
     /** The place in the folder {@code name} that holds the rest of it, and opens it. Null when all of it is shown. */
     @Nullable
     public UIElement folder(String name) {
-        for (LauncherFolder folder : folderList) {
-            for (LauncherTile tile : folder.tiles()) if (tile.isFolder() && tile.group().name().equals(name)) return tile;
-        }
+        LauncherFolder folder = folderList.get(name);
+        if (folder != null) for (LauncherTile tile : folder.tiles()) if (tile.isFolder()) return tile;
         return null;
     }
 
@@ -229,10 +238,22 @@ public class Launcher extends Popover {
         if (tile != null && tile.group() != null) openGroup(tile, naming);
     }
 
-    /** Opens the group or the folder {@code tile} shows. */
     private void openGroup(LauncherTile tile, boolean naming) {
         setCurrent(null);
         groupPanel.open(tile, naming);
+        setState(GROUP_OPEN_STATE, groupPanel.isOpen());
+    }
+
+    /**
+     * Opens the folder {@code name} of All apps, with its name selected when {@code naming} and the player made it. Ends a
+     * search, which has no folders.
+     */
+    public void openFolder(String name, boolean naming) {
+        if (hasState(SEARCHING_STATE)) search("");
+        LauncherTile from = tileIn(name);
+        if (from == null) return;
+        setCurrent(null);
+        groupPanel.openFolder(from, name, naming);
         setState(GROUP_OPEN_STATE, groupPanel.isOpen());
     }
 
@@ -258,6 +279,39 @@ public class Launcher extends Popover {
 
     LauncherPins pins() {
         return desktop().launcherPins();
+    }
+
+    LauncherFolders folders() {
+        return desktop().launcherFolders();
+    }
+
+    /** The folders there are, in the order they are drawn. */
+    List<String> folderNames() {
+        return new ArrayList<>(folderList.keySet());
+    }
+
+    /** Whether the player made it: no application says it belongs there. */
+    boolean isOwn(String folder) {
+        for (ApplicationKind kind : applications().listed()) if (kind.startFolder().equals(folder)) return false;
+        return true;
+    }
+
+    /** The ids of the folder's applications, by name. Empty for none. */
+    List<String> appsIn(String folder) {
+        List<ApplicationKind> out = new ArrayList<>();
+        for (ApplicationKind kind : applications().listed()) if (folders().folderOf(kind).equals(folder)) out.add(kind);
+        out.sort(BY_NAME);
+        return out.stream().map(ApplicationKind::id).toList();
+    }
+
+    /** What an open folder grows out of: the place that holds the rest of it, or its first. */
+    @Nullable
+    LauncherTile tileIn(String folder) {
+        LauncherFolder shown = folderList.get(folder);
+        if (shown == null || shown.tiles().isEmpty()) return null;
+        List<LauncherTile> tiles = shown.tiles();
+        LauncherTile last = tiles.get(tiles.size() - 1);
+        return last.isFolder() ? last : tiles.get(0);
     }
 
     ApplicationRegistry applications() {
@@ -322,7 +376,7 @@ public class Launcher extends Popover {
         if (desktop != null) {
             for (ApplicationKind kind : desktop.applications().listed()) if (rank(kind, query) < NO_MATCH) shown.add(kind);
             shown.sort(Comparator.comparingInt((ApplicationKind kind) -> rank(kind, query))
-                    .thenComparing(ApplicationKind::displayName, String.CASE_INSENSITIVE_ORDER));
+                    .thenComparing(BY_NAME));
         }
         for (UIElement row : new ArrayList<>(apps.children())) {
             if (!searching || !shown.contains(((LauncherTile) row).kind())) row.removeSelf();
@@ -355,18 +409,27 @@ public class Launcher extends Popover {
         Map<String, List<ApplicationKind>> named = new TreeMap<>(Comparator.comparingInt((String name) -> FIRST_FOLDERS.contains(name)
                 ? FIRST_FOLDERS.indexOf(name) - FIRST_FOLDERS.size() : 1 + LAST_FOLDERS.indexOf(name))
                 .thenComparing(String.CASE_INSENSITIVE_ORDER));
-        for (ApplicationKind kind : shown) named.computeIfAbsent(kind.startFolder(), name -> new ArrayList<>()).add(kind);
-        while (folderList.size() > named.size()) folderList.remove(folderList.size() - 1).removeSelf();
-        while (folderList.size() < named.size()) {
-            LauncherFolder made = new LauncherFolder(this::wire, this::open);
-            folderList.add(made);
-            folders.append(made);
-        }
+        for (ApplicationKind kind : shown) named.computeIfAbsent(folders().folderOf(kind), name -> new ArrayList<>()).add(kind);
+        Map<String, LauncherFolder> before = new HashMap<>(folderList);
+        folderList.clear();
+        boolean seen = folders.box() != null && !before.isEmpty();
         int at = 0;
         for (Map.Entry<String, List<ApplicationKind>> each : named.entrySet()) {
-            folderList.get(at++).show(each.getKey(), each.getValue(), applications());
+            LauncherFolder folder = before.remove(each.getKey());
+            if (folder == null) {
+                folder = new LauncherFolder(this::wire, this::open);
+                if (seen) LauncherBoard.arrive(folder);
+            }
+            folder.show(each.getKey(), each.getValue(), applications());
+            folderList.put(each.getKey(), folder);
+            if (at >= folders.children().size() || folders.children().get(at) != folder) folder.moveTo(folders, at);
+            at++;
         }
+        for (LauncherFolder gone : before.values()) gone.removeSelf();
     }
+
+    private static final Comparator<ApplicationKind> BY_NAME =
+            Comparator.comparing(ApplicationKind::displayName, String.CASE_INSENSITIVE_ORDER);
 
     /** Keeps its height while it searches: it hangs from its foot, so a shorter list would move the box being typed in. */
     private void holdHeight(boolean hold) {
@@ -412,7 +475,8 @@ public class Launcher extends Popover {
 
     private void open(LauncherTile tile) {
         if (tile.group() != null) {
-            openGroup(tile, false);
+            if (tile.isFolder()) openFolder(tile.group().name(), false);
+            else openGroup(tile, false);
             return;
         }
         Desktop desktop = desktop();
@@ -432,7 +496,7 @@ public class Launcher extends Popover {
         if (current == tile) return;
         if (current != null) current.setState(LauncherTile.CURRENT_STATE, false);
         current = tile;
-        for (LauncherFolder folder : folderList) folder.highlight(tile);
+        for (LauncherFolder folder : folderList.values()) folder.highlight(tile);
         if (tile == null) return;
         tile.setState(LauncherTile.CURRENT_STATE, true);
         if (tile.box() != null) tile.box().scrollIntoView();
@@ -451,7 +515,7 @@ public class Launcher extends Popover {
         else {
             if (!hasState(SEARCHING_STATE)) {
                 all.addAll(board.tiles());
-                for (LauncherFolder folder : folderList) all.addAll(folder.tiles());
+                for (LauncherFolder folder : folderList.values()) all.addAll(folder.tiles());
             }
             for (UIElement row : apps.children()) all.add((LauncherTile) row);
         }

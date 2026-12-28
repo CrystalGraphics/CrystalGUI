@@ -16,6 +16,7 @@ import com.crystalgui.ui.dom.UIElement;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * {@code -Dcrystalgui.harness.desktop.launcher=true}: the launcher in each of its states, driven by real pointer and key
@@ -66,6 +67,25 @@ final class LauncherProbe {
         shot("home", () -> desktop.taskbar().start().toggle());
         shot("folder", () -> click(launcher.folder("Examples"), CgMouseCodes.LEFT_BUTTON));
         shot(null, () -> launcher.refill());
+        shot("app-menu", () -> click(launcher.rowOf(desktop.applications().byId(lab)), CgMouseCodes.RIGHT_BUTTON));
+        shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+        shot("own-folder", () -> {
+            for (String id : new String[] {lab, "crystalgui:cue-selector"}) {
+                desktop.launcherFolders().move(desktop.applications().byId(id), "Effects");
+            }
+            launcher.openFolder("Effects", true);
+        });
+        shot(null, () -> launcher.refill());
+        shot("folder-menu", () -> {
+            // Its empty lower half: the middle is on an icon
+            move(launcher.rowOf(desktop.applications().byId(lab)).parentElement(), 0.4f, 0.75f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        shot(null, () -> {
+            click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON);
+            desktop.launcherFolders().restore(Map.of());
+        });
         shot(null, () -> desktop.launcherPins().restore(ARRANGED));
         shot("hover", () -> move(launcher.tileOf(lab), 0.5f, 0.5f));
         shot("keyboard", () -> {
