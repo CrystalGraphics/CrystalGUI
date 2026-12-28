@@ -54,6 +54,9 @@ public final class RunMenu {
     public static final String RERUN_ON_SAVE_ID = "script.rerunOnSave";
     public static final String SHOW_PANEL = "script.showPanel";
 
+    /** On its row, whose icon has a disabled one of its own. */
+    static final String RERUN_CLASS = "script-rerun";
+
     /** Runs a script again each time it's saved, once it has been run. */
     public static final Setting<Boolean> RERUN_ON_SAVE = Setting.bool("run.rerunOnSave", "Rerun on save", false)
             .description("Runs a script again each time you save it, once you've run it. A window it opened is replaced where "
@@ -75,7 +78,7 @@ public final class RunMenu {
 
         registry.register(Command.of(RERUN, "Rerun")
                 .labelFrom(context -> ScriptCommands.named("Rerun", last(sessions)))
-                .icon(ActionIcons.RESTART)
+                .icon(ActionIcons.RERUN, RERUN_CLASS)
                 .menu(MenuId.MAIN_RUN, "1_run", 20)
                 .enabledWhen(context -> !sessions.isEmpty())
                 .run(context -> {

@@ -2,6 +2,7 @@ package com.crystalgui.workbench;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.nio.file.Paths;
@@ -32,6 +33,9 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.workbench.decoration.FileDecorationProvider;
+import com.crystalgui.workbench.decoration.FileDecoration;
+import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.workbench.dock.DockGroup;
 import com.crystalgui.workbench.dock.layout.DockLeaf;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
@@ -139,6 +143,40 @@ public class DirtyTabMarkerTest extends UiDocumentTestBase {
         String dirty = workbench.documentTabs.tabTitleFor(tab);
         assertTrue("the tab was not marked modified after an edit: " + dirty,
                 dirty != null && dirty.endsWith(Workbench.DIRTY_MARKER));
+    }
+
+    /** A script's icon has a dot on its tab and in the breadcrumbs for as long as it runs, whatever its file is. */
+    @Test
+    public void aRunningFilesIconsHaveADot() {
+        workbench.openFile(FILE);
+        for (int i = 0; i < 12; i++) frameAndPump();
+        boolean[] running = {true};
+        workbench.decorations().addProvider(new FileDecorationProvider() {
+            @Override
+            public String label() {
+                return "running";
+            }
+
+            @Override
+            public FileDecoration decorationFor(CgPath path) {
+                return running[0] && FILE.equals(path) ? FileDecoration.ofRunning() : null;
+            }
+        });
+        for (int i = 0; i < 4; i++) frameAndPump();
+        assertEquals("the tab's and the breadcrumb's", 2, dots());
+
+        running[0] = false;
+        workbench.decorations().invalidate();
+        for (int i = 0; i < 4; i++) frameAndPump();
+        assertEquals(0, dots());
+    }
+
+    private int dots() {
+        int found = 0;
+        for (UIElement each : workbench.composedSubtree()) {
+            if (each instanceof SymbolIcon && each.hasState(SymbolIcon.RUNNING_STATE) && each.box() != null) found++;
+        }
+        return found;
     }
 
     /**

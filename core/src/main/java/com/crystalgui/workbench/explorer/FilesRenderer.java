@@ -218,15 +218,9 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // `FlexDirection.class` tab draws an enum; `ProjectSourceSymbols` answers it for `project://`.
         // The tree asks the question and never the engine, so neither can grow its own opinion.
         SymbolInfo declared = directory ? null : declaredIn(item);
-        if (declared != null) {
-            parts.icon().show(declared.kind(), declared.modifiers());
-        } else {
-            // NOT `show(null, ...)`, which draws the UNKNOWN glyph as a background -- under the
-            // file-type overlay written below, that is two pictures on one row. @see SymbolIcon
-            parts.icon().showNothing();
-        }
-        // THE FILE-TYPE ICON ONLY WHEN THERE IS NO SYMBOL. They are different CSS properties -- a kind
-        // paints `background`, a file type paints `overlay` -- so writing both draws both.
+        if (directory) parts.icon().showNothing();
+        else parts.icon().showFile(item.name(), declared);
+        // A FOLDER'S IS ITS OVERLAY, which its role's rule replaces.
         //
         // EMPTY, never null: null is how the cascade spells "nobody set this", so writing it would leave
         // the previous file's icon in place on a recycled row rather than clearing it.
@@ -235,8 +229,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // default the cascade can beat -- write it INLINE and `.filetype-java { overlay: icon(...) }` in
         // a stylesheet silently does nothing, which makes the icon the one part of a row a theme cannot
         // touch.
-        CgUiImage painted = declared != null ? CgUiImage.NONE
-                : (glyph == null ? CgUiImage.NONE : glyph);
+        CgUiImage painted = !directory || glyph == null ? CgUiImage.NONE : glyph;
         StyleGroup.defaultPipeline(parts.icon().getStyle().getGeneralGroup(),
                 g -> g.overlay(painted));
         // A DECLARATION'S WORDS, OR A DIRECTORY'S. Both from `SymbolIcon`, which is where every "what
@@ -261,6 +254,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         FileDecoration decoration = tree.getDecorations().resolve(item, directory);
         ProjectFileTree.swapPrefixedClass(template, ProjectFileTree.DECORATION_PREFIX,
                 decoration == null ? null : decoration.styleClass());
+        parts.icon().setRunning(decoration != null && decoration.running());
         parts.badge().setText(decoration == null || decoration.letter() == null
                 ? "" : decoration.letter());
     }

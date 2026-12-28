@@ -169,6 +169,8 @@ public class SymbolIcon extends UIElement {
 
     /** The dot of a program that is running, where its run arrow was. See {@link #setRunning}. */
     public static final String RUNNING_MARK_PART = "running-mark";
+    /** Set while it shows a picture that is no kind's, such as a file type's. */
+    public static final String PICTURE_STATE = "picture";
     /** Set while it shows that dot. */
     public static final String RUNNING_STATE = "running";
 
@@ -243,6 +245,7 @@ public class SymbolIcon extends UIElement {
 
     /** Draws {@code kind}, refined by {@code modifiers}, in place of what it drew. Null kind draws the unknown glyph. */
     public SymbolIcon show(@Nullable SymbolKind kind, @Nullable Set<SymbolModifier> modifiers) {
+        picture(CgUiImage.NONE);
         Set<SymbolModifier> marks = modifiers == null ? Collections.emptySet() : modifiers;
         showKind(stateFor(kind));
         setState(ABSTRACT_STATE, marks.contains(SymbolModifier.ABSTRACT));
@@ -280,6 +283,15 @@ public class SymbolIcon extends UIElement {
      * row grows a second picture behind the first.</p>
      */
     public SymbolIcon showNothing() {
+        return showPicture(null);
+    }
+
+    /**
+     * Draws {@code picture} in place of a kind, such as a file type's icon, with the marks over it. Null draws nothing.
+     * As a background, where a sheet's {@code overlay} would cover the marks.
+     */
+    public SymbolIcon showPicture(@Nullable CgUiImage picture) {
+        picture(picture == null ? CgUiImage.NONE : picture);
         showKind(null);
         setState(ABSTRACT_STATE, false);
         staticMark.setDisplayed(false);
@@ -300,22 +312,27 @@ public class SymbolIcon extends UIElement {
     public SymbolIcon showFile(String fileName, @Nullable SymbolInfo declared) {
         FileIconTheme theme = FileIconTheme.getDefault();
         String type = null;
-        CgUiImage picture = null;
         if (declared != null && declared.kind() != null) {
             show(declared.kind(), declared.modifiers());
         } else {
-            showNothing();
+            showPicture(theme.imageFor(fileName, false, false));
             type = theme.classFor(fileName, false);
-            picture = theme.imageFor(fileName, false, false);
         }
         if (fileType != null) removeClass(fileType);
         fileType = type;
         if (type != null) addClass(type);
-        CgUiImage drawn = picture == null ? CgUiImage.NONE : picture;
-        // DEFAULT, so a theme's rule for the type's class wins. Behind the marks, as a kind's picture is
-        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.background(drawn));
         return this;
     }
+
+    private void picture(CgUiImage now) {
+        if (now == picture) return;
+        picture = now;
+        setState(PICTURE_STATE, now != CgUiImage.NONE);
+        // DEFAULT, so a theme's rule for the type's class wins
+        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.background(now));
+    }
+
+    private CgUiImage picture = CgUiImage.NONE;
 
     /** The class {@link #showFile} gave it. */
     @Nullable

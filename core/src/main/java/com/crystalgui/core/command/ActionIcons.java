@@ -109,7 +109,8 @@ public final class ActionIcons {
     public static final String PAUSE = ACTION + "pause";
     /** Red. A row that can be disabled needs a sheet to swap it for {@code actions/stop-disabled}. */
     public static final String STOP = ACTION + "stop-running";
-    public static final String RESTART = ACTION + "restart";
+    /** With its own colours. A row that can be disabled needs a sheet to swap it for {@code actions/rerun-disabled}. */
+    public static final String RERUN = ACTION + "rerun";
     public static final String FROM_START = ACTION + "from-start";
     public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
     public static final String NEXT_FRAME = ACTION + "next-frame";

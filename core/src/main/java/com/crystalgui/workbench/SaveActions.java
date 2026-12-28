@@ -18,8 +18,8 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.InputDialog;
-import com.crystalgui.fs.client.ContentProvider;
 import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgui.workbench.decoration.FileDecoration;
 import com.crystalgui.workbench.chrome.status.Breadcrumbs;
 import com.crystalgui.workbench.diff.ConflictDialog;
 import com.crystalgui.workbench.diff.MergeView;
@@ -103,13 +103,14 @@ public final class SaveActions {
      */
     private List<Breadcrumbs.Crumb> declaring(List<Breadcrumbs.Crumb> trail, Resource resource) {
         if (trail.isEmpty()) return trail;
-        ContentProvider provider = workbench.workspace.providerFor(resource);
-        SymbolInfo symbol = provider == null ? null : provider.symbolOf(resource);
-        if (symbol == null || symbol.kind() == null) return trail;
+        SymbolInfo symbol = workbench.workspace.symbolOf(resource);
+        FileDecoration decoration = workbench.decorations().resolve(resource.asPath(), false);
+        boolean running = decoration != null && decoration.running();
+        if (symbol == null && !running) return trail;
         List<Breadcrumbs.Crumb> out = new ArrayList<>(trail);
         Breadcrumbs.Crumb leaf = out.get(out.size() - 1);
         out.set(out.size() - 1,
-                new Breadcrumbs.Crumb(leaf.text(), leaf.icon(), leaf.iconClass(), symbol));
+                new Breadcrumbs.Crumb(leaf.text(), leaf.icon(), leaf.iconClass(), symbol, running));
         return out;
     }
 

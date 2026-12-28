@@ -852,13 +852,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // a provider can fire from inside a click handler on a row, and a widget must never rebuild the
         // elements it is being clicked on.
         fileDecorations.addProvider(new DiagnosticDecorations(markers));
-        // ONE SIGNAL, BOTH SURFACES. The tree redraws from the decorations' own announcement; the tabs
-        // have to be told, because a tab is not a decoration consumer -- it pulls a class when it is
-        // built and has no reason to look again on its own.
-        lifetime.add(markers.onDidChange.connect(resource -> {
-            fileDecorations.invalidate();
-            documentTabs.refreshTabTitles();
-        }));
+        lifetime.add(markers.onDidChange.connect(resource -> fileDecorations.invalidate()));
         // RENDERED FROM THE RESULT, never from the call site. One update path serves this client's own
         // operations and another client's alike -- see Q11 in the chrome plan, and why two paths into
         // one model always end up disagreeing.
@@ -1092,6 +1086,14 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // remembered what: the Notes kind was registered by two harness scenes and by no loader, so a
         // file type shipped in this repository opened in the harness and not in the game.
         activeExtensions.addAll(WorkbenchExtensions.activate(this, extensionIds));
+
+        // ONE SIGNAL, EVERY SURFACE. The tree redraws from the decorations' own announcement; the tabs and the
+        // breadcrumbs have to be told, because a tab is not a decoration consumer -- it pulls a class when it is
+        // built and has no reason to look again on its own.
+        lifetime.add(fileDecorations.onChanged.connect(() -> {
+            documentTabs.refreshTabTitles();
+            refreshBreadcrumbs();
+        }));
     }
 
     /**

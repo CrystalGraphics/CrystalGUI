@@ -1,6 +1,7 @@
 /* Symbol icon: what kind of name something is in code, such as a class or a method. Lists, tabs and trees share it.
  *
- *   symbolicon              :state(method), :state(enum-member)... one for each kind, and :state(abstract)
+ *   symbolicon              :state(method), :state(enum-member)... one for each kind, and :state(abstract).
+ *                           :state(picture) for a file's own icon
  *     ::part(static-mark)   drawn over the picture
  *     ::part(final-mark)
  *     ::part(runnable-mark)
@@ -23,6 +24,13 @@ symbolicon,
 menu:state(has-icons) menuitem::part(pre-icon):state(symbol) {
     width: 20px;
     height: 20px;
+}
+
+/* A file's own icon in a tab stays the size it is there while it isn't running */
+tab::part(pre-icon):state(picture) {
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
 }
 
 /* Not nested above: `&` can't stand for a part, so a tab's icon would get none of these */

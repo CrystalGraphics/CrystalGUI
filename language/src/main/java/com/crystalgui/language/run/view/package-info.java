@@ -21,8 +21,9 @@
  *
  * <p><b>The fix is pull, not a lock and not a hop:</b> {@code RunPanel.refreshActions} recomputes the
  * same value every frame from the same object, and a per-frame reader cannot race the frame it reads in.
- * Where a push is genuinely required, hop through {@code JobScheduler}, whose {@code onDone} runs on the
- * UI thread during {@code drain()} — {@code RunIndicators} is the reference. A
+ * Where a push is genuinely required, hop through the workbench's document, {@code document().execute(...)}
+ * — {@code RunIndicators} is the reference. Never {@code JobScheduler.shared()}: from a script's thread that is the
+ * application's own, not the workbench's. A
  * {@code ConcurrentLinkedQueue} drained in the frame is the other safe shape, which is exactly why
  * {@code RunConsole}'s transcript is one.</p>
  *

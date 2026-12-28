@@ -369,7 +369,7 @@ runrail {
     }
 
     &:state(running) {
-        overlay: icon("crystalgui:actions/restart");
+        overlay: icon("crystalgui:actions/rerun");
     }
 }
 
@@ -402,6 +402,10 @@ runrail {
 
 menuitem.script-start:not(:disabled)::part(pre-icon) {
     color: var(--run-gutter-fg);
+}
+
+menuitem.script-rerun:disabled::part(pre-icon) {
+    overlay: icon("crystalgui:actions/rerun-disabled");
 }
 
 menuitem.script-stop:disabled::part(pre-icon) {

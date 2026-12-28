@@ -75,13 +75,13 @@ public class Breadcrumbs extends UIElement {
      *               declares nothing.
      */
     public record Crumb(String text, @Nullable CgUiImage icon, @Nullable String iconClass,
-                        @Nullable SymbolInfo symbol) {
+                        @Nullable SymbolInfo symbol, boolean running) {
         public Crumb(String text, @Nullable CgUiImage icon, @Nullable String iconClass) {
-            this(text, icon, iconClass, null);
+            this(text, icon, iconClass, null, false);
         }
 
         public static Crumb of(String text) {
-            return new Crumb(text, null, null, null);
+            return new Crumb(text, null, null, null, false);
         }
 
         /** Whether anything at all goes in front of the text. */
@@ -194,19 +194,20 @@ public class Breadcrumbs extends UIElement {
             segment.setState(CURRENT_STATE, i == shown.size() - 1);
 
             icon.setDisplayed(crumb.hasGlyph());
-            // WHAT IT DECLARES BEATS WHAT IT IS NAMED. `showNothing()` rather than `show(null, ...)`,
-            // which draws the UNKNOWN glyph as a background -- under a file-type overlay that is two
-            // pictures in one slot. @see SymbolIcon
+            String iconClass = crumb.iconClass() == null ? "" : crumb.iconClass();
+            boolean file = iconClass.startsWith(FILETYPE_PREFIX);
+            // WHAT IT DECLARES BEATS WHAT IT IS NAMED.
             if (crumb.symbol() != null) icon.show(crumb.symbol().kind(), crumb.symbol().modifiers());
-            else icon.showNothing();
+            else icon.showPicture(file ? crumb.icon() : null);
+            icon.setRunning(crumb.running());
             // EMPTY, never null, and never skipped: null is how the cascade spells "nobody set this", so
-            // leaving it writes the PREVIOUS trail's icon into this slot. A kind paints `background` and
-            // a file type paints `overlay`, so a slot showing both would draw both.
+            // leaving it writes the PREVIOUS trail's icon into this slot. A folder's is its overlay, which its
+            // role's rule replaces.
             //
             // DEFAULT origin, so `.filetype-java { overlay: icon(...) }` in a theme can still beat it
             // -- written INLINE this would be the one part of a trail a stylesheet cannot touch. The
             // same reasoning ProjectFileTree records for a row's icon.
-            CgUiImage painted = crumb.symbol() != null || crumb.icon() == null
+            CgUiImage painted = crumb.symbol() != null || file || crumb.icon() == null
                     ? CgUiImage.NONE : crumb.icon();
             StyleGroup.defaultPipeline(icon.getStyle().getGeneralGroup(),
                     g -> g.overlay(painted));
@@ -217,7 +218,6 @@ public class Breadcrumbs extends UIElement {
             // BOTH VOCABULARIES, each under its own prefix. A crumb carries one class -- a file type or a
             // node role -- and whichever it is, the other prefix has to be cleared or the previous
             // trail's leaves a stale rule matching this slot.
-            String iconClass = crumb.iconClass() == null ? "" : crumb.iconClass();
             icon.swapPrefixedClass(FILETYPE_PREFIX,
                     iconClass.startsWith(FILETYPE_PREFIX) ? iconClass : "");
             icon.swapPrefixedClass(NODEROLE_PREFIX,

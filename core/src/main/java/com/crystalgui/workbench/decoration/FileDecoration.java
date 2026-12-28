@@ -31,9 +31,10 @@ import javax.annotation.Nullable;
  *                      show that something inside it changed</b>, and it is per-decoration rather than
  *                      global because not every one should climb: "modified" should reach the folder,
  *                      "this is a symlink" should not
+ * @param running       whether it is a script that is running, which its icon has a dot for. Never a folder's
  */
 public record FileDecoration(int weight, @Nullable String styleClass, @Nullable String letter,
-                             @Nullable String tooltip, boolean strikethrough, boolean bubble) {
+                             @Nullable String tooltip, boolean strikethrough, boolean bubble, boolean running) {
 
     /** Conventional weights, so two providers written months apart still order sensibly. */
     public static final int WEIGHT_ERROR = 30;
@@ -42,15 +43,20 @@ public record FileDecoration(int weight, @Nullable String styleClass, @Nullable 
     public static final int WEIGHT_INFO = 0;
 
     public static FileDecoration of(int weight, String styleClass, String letter, String tooltip) {
-        return new FileDecoration(weight, styleClass, letter, tooltip, false, true);
+        return new FileDecoration(weight, styleClass, letter, tooltip, false, true, false);
+    }
+
+    /** A file whose script is running: a dot on its icon, and nothing else. */
+    public static FileDecoration ofRunning() {
+        return new FileDecoration(WEIGHT_INFO, null, null, null, false, false, true);
     }
 
     public FileDecoration withBubble(boolean bubble) {
-        return new FileDecoration(weight, styleClass, letter, tooltip, strikethrough, bubble);
+        return new FileDecoration(weight, styleClass, letter, tooltip, strikethrough, bubble, running);
     }
 
     public FileDecoration withStrikethrough(boolean strikethrough) {
-        return new FileDecoration(weight, styleClass, letter, tooltip, strikethrough, bubble);
+        return new FileDecoration(weight, styleClass, letter, tooltip, strikethrough, bubble, running);
     }
 
     /**
@@ -61,10 +67,10 @@ public record FileDecoration(int weight, @Nullable String styleClass, @Nullable 
      * badge only on the file, and the distinction is the entire information content of the bubble.</p>
      */
     public FileDecoration bubbled() {
-        return new FileDecoration(weight, styleClass, null, tooltip, false, true);
+        return new FileDecoration(weight, styleClass, null, tooltip, false, true, false);
     }
 
     public boolean isEmpty() {
-        return styleClass == null && letter == null && !strikethrough;
+        return styleClass == null && letter == null && !strikethrough && !running;
     }
 }

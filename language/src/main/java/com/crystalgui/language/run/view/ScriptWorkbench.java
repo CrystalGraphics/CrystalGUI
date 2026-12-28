@@ -28,6 +28,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.text.TextBuffer;
 import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.widget.texteditor.GutterMark;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.texteditor.TextEditor;
 
 import javax.annotation.Nullable;
@@ -446,8 +447,6 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
      */
     private final AtomicBoolean promptShown = new AtomicBoolean();
 
-    private final CgJobKey promptKey = CgJobKey.of(ScriptWorkbench.class, "run-input-prompt");
-
     /** @see #compileForAsync */
     private final CgJobKey compileKey = CgJobKey.of(ScriptWorkbench.class, "run-compile");
 
@@ -456,8 +455,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
      *
      * <p><b>⚠ Called on the script's own thread</b>, like everything else {@code RunConsole} announces —
      * so it may touch nothing the engine owns, and opening a tool window builds widgets. The hop is
-     * {@link JobScheduler}, whose {@code onDone} is documented to run on the UI thread during
-     * {@code drain()}; {@code RunIndicators} is the reference for the same problem. Pulling per frame is
+     * the workbench's own document, as {@code RunIndicators}'. Pulling per frame is
      * the other safe shape and is unavailable here for the reason the bug exists: a closed panel is a
      * detached one, so nothing inside it is running to do the pulling.</p>
      */
@@ -466,11 +464,9 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
             promptShown.set(false);
             return;
         }
-        if (!promptShown.compareAndSet(false, true)) return;
-        JobScheduler.shared()
-                .<Boolean>job(promptKey, CgJobLane.LATENCY, context -> Boolean.TRUE)
-                .onDone(ignored -> showConsole(workbench))
-                .submit();
+        UIDocument document = workbench.document();
+        if (document == null || !promptShown.compareAndSet(false, true)) return;
+        document.execute(() -> showConsole(workbench));
     }
 
     /**

@@ -55,6 +55,21 @@ public class FileDecorationsTest {
      * own service takes the heaviest wholesale and drops the badge in exactly that case; per-field is
      * strictly more information for the same work, and the row was asked to show both facts.</p>
      */
+    /** Running is a mark of its own: it joins whatever else is said of the file, and never reaches its folder. */
+    @Test
+    public void aRunningFileKeepsItsOtherMarks() {
+        FileDecorations decorations = new FileDecorations();
+        decorations.addProvider(provider("git",
+                FileDecoration.of(FileDecoration.WEIGHT_MODIFIED, "decoration-modified", "M", "Modified"), MAIN));
+        decorations.addProvider(provider("run", FileDecoration.ofRunning(), MAIN));
+
+        FileDecoration merged = decorations.resolve(MAIN, false);
+        assertTrue(merged.running());
+        assertEquals("decoration-modified", merged.styleClass());
+        assertEquals("M", merged.letter());
+        assertTrue(!decorations.resolve(MAIN.parent(), true).running());
+    }
+
     @Test
     public void twoProvidersMergePerField() {
         FileDecorations decorations = new FileDecorations();
@@ -63,7 +78,7 @@ public class FileDecorationsTest {
                         MAIN));
         decorations.addProvider(provider("errors",
                         new FileDecoration(FileDecoration.WEIGHT_ERROR, "decoration-error", null, "1 error",
-                                false, true),
+                                false, true, false),
                         MAIN));
 
         FileDecoration merged = decorations.resolve(MAIN, false);
