@@ -88,7 +88,7 @@ css = """
 .inventory { padding: 10px; background: #2b303b; border: 2px solid #7f8da5; }
 .narrow { width: 200px; }
 .wide { width: 420px; }
-.items { display: flex; gap: 8px; }
+.items { display: flex; flex-direction: column; gap: 8px; }
 .item { display: flex; flex-direction: column; background: #d9a93f; padding: 8px 22px; align-items: center; }
 .item text { color: #1b140c; font-size: 20px; }
 
@@ -102,6 +102,7 @@ css = """
         flex-direction: row;
     }
 }
+.inventory { box-sizing: border-box; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"

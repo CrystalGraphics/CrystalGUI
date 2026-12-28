@@ -153,6 +153,8 @@ text { color: #f8fafc; font-size: 22px; }
     symbols: "Gold" "Silver" "Bronze";
     suffix: ": ";
 }
+.ranks text { display: inline; }
+::marker { display: flex; }
 """
 panel = [
     { label = "as list markers", change = [["STYLE", "medal"]] },

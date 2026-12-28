@@ -106,7 +106,7 @@ on = ".item"
 crop = ".card"
 around = 0
 columns = 2
-panel = [{ css = "list-style-position: outside;" }, { css = "list-style-position: inside;" }]
+panel = [{ css = "list-style-position: outside;", first = ".item::marker { display: flex; }" }, { css = "list-style-position: inside;" }]
 
 # ── One list of three steps, on a slate card ─────────────────────────────────────────────────────────────────────────
 

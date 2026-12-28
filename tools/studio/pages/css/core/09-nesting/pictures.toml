@@ -37,6 +37,7 @@ css = '''
     width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
+.slot { display: flex; flex-direction: column; }
 '''
 panel = [
     { label = ".slot { }", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inv", children = [{ class = "slot", children = [{ kind = "text", text = "🍎" }] }, { class = "slot rare", children = [{ kind = "text", text = "🔮" }] }, { class = "slot empty" }, { class = "slot", children = [{ kind = "text", text = "🧪" }] }, { class = "slot", children = [{ kind = "text", text = "🍞" }] }, { class = "slot empty" }] }] }] }, rules = '''

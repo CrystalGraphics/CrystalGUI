@@ -37,6 +37,7 @@ css = '''
     width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 
+.step { box-sizing: border-box; }
 '''
 panel = [
     { label = ".opt:not(:last-child)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "menu", children = [{ class = "opt", children = [{ kind = "text", text = "Resume" }] }, { class = "opt", children = [{ kind = "text", text = "Friends" }] }, { class = "opt", children = [{ kind = "text", text = "Settings" }] }, { class = "opt", children = [{ kind = "text", text = "Quit" }] }] }] }] }, rules = '''

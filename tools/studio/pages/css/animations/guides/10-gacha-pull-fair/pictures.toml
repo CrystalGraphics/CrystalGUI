@@ -52,6 +52,7 @@ stage = { class = "page board party", children = [{ class = "album", children = 
 rules = '''
 .board.page { display: flex; width: 620px; height: 84px; background: #f9d58e; }
 .board .album { left: 24px; right: 24px; bottom: 20px; } .board .level { transition: none; }
+.board.page { position: relative; }
 '''
 label_size = 11
 columns = 1
@@ -95,8 +96,9 @@ scale = 2
 stage = { class = "page board", children = [{ class = "pack", children = [{ class = "glow" }, { class = "lower" }, { class = "strip" }, { class = "flap" }] }] }
 rules = '''
 .board.page { width: 230px; height: 310px; background: #e9b765; }
-.page.board {
+.page.board { flex-direction: column;
     display: flex; align-items: center; justify-content: flex-end; padding-bottom: 10px; } .board .pack { opacity: 1; scale: 1; transition: none; }
+.board.page { position: relative; }
 '''
 columns = 2
 panel = [{ label = "closed", rules = ".board .pack { --tear: 0; }" }, { label = "a third", rules = ".board .pack { --tear: 0.33; }" }, { label = "two thirds", rules = ".board .pack { --tear: 0.66; }" }, { label = "nearly open", rules = ".board .pack { --tear: 0.84; }" }]

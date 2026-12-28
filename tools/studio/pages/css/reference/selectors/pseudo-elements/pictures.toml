@@ -93,6 +93,7 @@ css = """
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
 .q1::before, .q2::before { content: ""; height: 8px; background: #d9a93f; }
 .q2::after { content: "NEW"; position: absolute; top: -10px; right: -10px; padding: 2px 8px; background: #c0392b; color: white; font-size: 18px; }
+.quest { position: relative; }
 """
 panel = [{ label = "", first = "" }]
 on = ".scene"

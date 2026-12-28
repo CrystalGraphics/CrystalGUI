@@ -104,6 +104,8 @@ css = '''
 .head { background: #5c4526; }
 .caption { display: table-caption; align-items: center; text-align: center; }
 .caption text { color: #e2b34a; font-size: 13px; }
+.cell { box-sizing: border-box; min-width: 0; }
+.cell text { display: flex; flex-direction: column; min-width: 0; }
 '''
 panel = [
     { css = "width: auto;" },
