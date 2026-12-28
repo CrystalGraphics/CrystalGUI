@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * What an application shows until it can be used: while it builds, while its state has not arrived, and when it could
- * not start. It says more the longer it takes, so a quick one says nothing.
+ * not start. It says more the longer it takes; an opening window shows it for a second at least, so that its icon is seen.
  *
  * <pre>{@code
  * // an opening window: how the application last looked, where that is known, and its Cancel
@@ -37,7 +37,7 @@ import java.util.List;
  * <table>
  *   <caption>What it says, by how long it has shown</caption>
  *   <tr><td>at once</td><td>how the application last looked, else the theme's surface</td></tr>
- *   <tr><td>0.3 s (the sheet's delay)</td><td>its icon, a light running round it, or its progress</td></tr>
+ *   <tr><td>0.1 s, or 0.3 s over a page (the sheet's delays)</td><td>its icon, a light running round it, or its progress</td></tr>
  *   <tr><td>{@value #SLOW_SECONDS} s, {@link #SLOW_STATE}</td><td>what it is doing</td></tr>
  *   <tr><td>{@value #LATE_SECONDS} s, {@link #LATE_STATE}</td><td>that it takes longer than usual, and Cancel</td></tr>
  * </table>
@@ -75,6 +75,8 @@ public final class LoadingView extends UIElement {
     public static final String LEAVING_STATE = "leaving";
 
     static final int SLOW_SECONDS = 2, LATE_SECONDS = 10;
+    /** The least an opening window shows it: less, and its icon is a flicker. */
+    private static final double LEAST_SECONDS = 1;
 
     /** One of a failure's buttons. */
     public record Choice(String label, Runnable run) {
@@ -89,6 +91,8 @@ public final class LoadingView extends UIElement {
     private Runnable cancel;
     /** What it is doing, as it was last told. */
     private String doing;
+    /** The document's time it began to wait at. */
+    private double since;
     private Connection slow = Connection.DISCONNECTED, late = Connection.DISCONNECTED;
 
     public LoadingView(ApplicationKind kind) {
@@ -188,6 +192,11 @@ public final class LoadingView extends UIElement {
         count();
     }
 
+    /** Whether it has shown for long enough to have been seen, so that its application may take its place. */
+    public boolean seen() {
+        return UIDocument.timeOf(this) - since >= LEAST_SECONDS;
+    }
+
     /** Fades out where it is, then goes; the page under it takes the pointer at once. */
     public void leave() {
         if (parent() == null) return;
@@ -206,6 +215,7 @@ public final class LoadingView extends UIElement {
     private Connection count() {
         UIDocument at = document();
         if (at == null || hasState(FAILED_STATE)) return Connection.DISCONNECTED;
+        since = UIDocument.timeOf(this);
         slow = at.scheduler().after(this, SLOW_SECONDS, () -> setState(SLOW_STATE, true));
         late = at.scheduler().after(this, LATE_SECONDS, () -> {
             setState(LATE_STATE, true);

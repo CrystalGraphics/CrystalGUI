@@ -128,6 +128,9 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         frames(3);
         assertEquals("the window's open held the build", 1, built);
         assertTrue("it was shown before the open had landed", applicationWindow().hasState(WindowFrame.HANDOVER_STATE));
+        seconds(0.8f);
+        assertTrue("its icon was only a flicker", applicationWindow().hasState(WindowFrame.HANDOVER_STATE));
+        seconds(0.4f);
         slowFrames(30);
         assertFalse("still unseen", applicationWindow().hasState(WindowFrame.HANDOVER_STATE));
         assertEquals("the loading window outlived the fade", 1, desktop.windowManager().registry().windows().size());

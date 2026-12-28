@@ -748,12 +748,13 @@ The manifest is **data**: "open with" and a launcher read `opens` without launch
 
 Every application opened from the desktop answers the click at once. Its window opens on that frame, where the
 application last had it and at its last size, showing the loading view, while the application builds on its own thread.
-Once the application has drawn, the view fades off it. **It says more the longer it takes**, so a quick one says nothing:
+Once the application has drawn, the view fades off it, after a second at least, so that its icon is seen.
+**It says more the longer it takes**:
 
 | After | It shows |
 |---|---|
 | nothing | how the application looked when its window last closed, too small a picture to read; the theme's surface the first time |
-| 0.3 s | its icon, with a light running round it |
+| 0.1 s (0.3 s over a page that waits for its state) | its icon, with a light running round it |
 | 2 s | what it is doing |
 | 10 s | *This is taking longer than usual*, and **Cancel** |
 

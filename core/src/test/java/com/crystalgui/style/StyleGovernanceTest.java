@@ -409,7 +409,7 @@ public class StyleGovernanceTest {
             "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .taskbar-highlight",
             "taskbar:state(leaving-screen) :state(rising)",
             ".taskbar-entry:state(attention)",
-            ".last-look", ".loading-face", ".loading-icon",             // not seen by a quick launch; a loop
+            ".last-look", ".loading-face", ".loading-cover > .loading-face", ".loading-icon",   // after its window; a loop
             "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
             ":is(taskbar > .window-preview, .window-preview-row):state(closing)",
             ".link-bubble", ".link-bubble:state(shown)",                // Chromium's status bubble

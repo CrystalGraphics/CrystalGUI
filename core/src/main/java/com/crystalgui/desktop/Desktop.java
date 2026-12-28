@@ -862,16 +862,19 @@ public class Desktop extends UIElement implements DataProvider {
         return null;
     }
 
-    /** The most frames an opening window waits for its application to be worth showing. */
-    private static final int MAX_WAIT_FRAMES = 300;
+    /** The longest an opening window waits, once its application is built, for it to be worth showing. */
+    private static final float MAX_WAIT_SECONDS = 5f;
     /** How far through its open a window is as good as still: its easing has 1% left to go. */
     private static final double OPEN_ENOUGH = 0.7;
 
     /**
-     * Whether {@code starter} may show what is under it: its open has as good as landed, the application has drawn, and
-     * no file it restores is still on its way.
+     * Whether {@code starter} may show what is under it: its loading view has been seen, its open has as good as landed,
+     * the application has drawn, and no file it restores is still on its way.
      */
     private boolean readyToShow(WindowFrame starter, WindowFrame successor) {
+        for (UIElement each : starter.content().children()) {
+            if (each instanceof LoadingView view && !view.seen()) return false;
+        }
         for (UIElement each : successor.content().children()) {
             if (each instanceof ClientPortal portal && (portal.picture() == null || !portal.picture().hasPicture())) return false;
         }
@@ -923,7 +926,7 @@ public class Desktop extends UIElement implements DataProvider {
         starter.setStackOrder(WindowManager.PINNED_BAND - 1);
         // THE APPLICATION IS NOT SEEN UNTIL THEN: beneath a starter of glass it showed through as a dark ghost
         successor.setState(WindowFrame.HANDOVER_STATE, true);
-        int[] waited = { 0 };
+        float[] waited = { 0f };
         boolean[] over = { false }, fading = { false };
         // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
         starter.onDestroyed.connect(() -> {
@@ -953,7 +956,7 @@ public class Desktop extends UIElement implements DataProvider {
                     starter.destroy();
                     { self.disconnect(); return; }
                 }
-                if (!readyToShow(starter, successor) && ++waited[0] < MAX_WAIT_FRAMES) return;
+                if (!readyToShow(starter, successor) && (waited[0] += delta) < MAX_WAIT_SECONDS) return;
                 successor.setState(WindowFrame.HANDOVER_STATE, false);
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {

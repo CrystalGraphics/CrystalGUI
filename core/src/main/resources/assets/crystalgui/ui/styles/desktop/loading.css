@@ -60,7 +60,7 @@ loadingview {
     width: 100%;
     height: 100%;
     opacity: var(--loading-look-opacity);
-    animation: loading-look-dim var(--motion-fade) 300ms backwards;
+    animation: loading-look-dim var(--motion-fade) 100ms backwards;
 }
 
 /* ── The icon ──────────────────────────────────────────────────────────────────────────────────────────── */
@@ -70,7 +70,12 @@ loadingview {
     position: relative;
     z-index: 1;
     align-items: center;
-    animation: loading-in var(--motion-fade) 300ms backwards;
+    animation: loading-in var(--motion-fade) 100ms backwards;
+
+    /* A page's state is often there at once, and an icon would only flicker */
+    .loading-cover > & {
+        animation-delay: 300ms;
+    }
 }
 
 .loading-icon {
