@@ -578,6 +578,10 @@ name = "symbols-source-root"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/source-root\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/source-root\")" } }] }] }
 
 [[picture]]
+name = "symbols-resources-root"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/resources-root\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/resources-root\")" } }] }] }
+
+[[picture]]
 name = "symbols-static-mark"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/static-mark\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/static-mark\")" } }] }] }
 

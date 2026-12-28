@@ -942,9 +942,12 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         return false;
     }
 
+    /** A folder with something in it, or a new row being named in it, or whose listing has yet to say. */
     @Override
     public boolean hasChildren(CgPath item) {
-        return directories.contains(item);
+        if (!directories.contains(item)) return false;
+        List<CgPath> listed = children.get(item);
+        return listed == null || !listed.isEmpty() || item.equals(pendingNewParent());
     }
 
     private void request(CgPath directory) {

@@ -44,8 +44,8 @@ activitybar {
     color: var(--activity-bar-item-fg);
 
     &::part(pre-icon) {
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
         flex-shrink: 0;
         overlay-size: contain;
     }
@@ -98,7 +98,8 @@ activitybar {
 }
 
 .activity-bar-more {
-    padding: 4px;
+    /* Leaves its dots as large as the other icons */
+    padding: 5px;
     border-width: 0;
     overlay-origin: content-box;
     overlay-size: contain;

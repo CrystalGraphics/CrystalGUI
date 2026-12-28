@@ -802,7 +802,8 @@ public class SplitView extends UIElement implements MinimumSize {
         this.orientation = orientation;
         boolean vertical = orientation == Orientation.VERTICAL;
 
-        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
+        // Inline, as the weights are: a sheet that turned it would leave the dividers dragging the wrong way
+        StyleGroup.inlinePipeline(getStyle().getLayoutGroup(),
                 l -> l.flexDirection(vertical ? FlexDirection.COLUMN : FlexDirection.ROW));
 
         // No explicit min-width/min-height needed: the panes set `overflow: hidden` below, which now

@@ -23,9 +23,11 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.text.syntax.Language;
+import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.SyntaxHighlighting;
 import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.texteditor.part.ColorSwatches;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -144,6 +146,34 @@ public class HtmlView extends UIElement {
         return this;
     }
 
+    /** Asks the host for the page's stylesheets again, after one changed. Its elements stay as they are. */
+    public void restyle() {
+        if (page == null) return;
+        detach();
+        own.clear();
+        styles(page);
+        attach();
+        propagate();
+    }
+
+    /** The address of each stylesheet {@code page} links to, in order. */
+    public static List<String> stylesheets(HtmlNode page) {
+        List<String> all = new ArrayList<>();
+        stylesheets(page, all);
+        return all;
+    }
+
+    private static void stylesheets(HtmlNode from, List<String> into) {
+        for (HtmlNode each : from.children()) {
+            if (links(each)) into.add(each.attribute("href"));
+            else stylesheets(each, into);
+        }
+    }
+
+    private static boolean links(HtmlNode node) {
+        return node.is("link") && "stylesheet".equalsIgnoreCase(node.attribute("rel")) && node.attribute("href") != null;
+    }
+
     /** Whether all but the bodies of the two is the same, and neither body brings styles of its own. */
     private static boolean sameAround(HtmlNode a, HtmlNode b) {
         HtmlNode html = a.first("html"), other = b.first("html");
@@ -247,6 +277,12 @@ public class HtmlView extends UIElement {
         }
 
         @Override
+        @Nullable
+        public StyleSheet parsedStylesheet(String address) {
+            return host.parsedStylesheet(address);
+        }
+
+        @Override
         public void open(String address) {
             if (address.startsWith("#")) scrollTo(address.substring(1));
             else host.open(address);
@@ -268,12 +304,26 @@ public class HtmlView extends UIElement {
         return made;
     }
 
-    /** Puts {@code source} in {@code holder} in place of what is there, in the colours of {@code language}. */
+    /**
+     * Puts {@code source} in {@code holder} in place of what is there, in the colours of {@code language}, with a
+     * {@code .swatch} before each colour written in it, as the text editor has.
+     */
     protected static void code(UIElement holder, String source, Language language) {
-        UIText text = new UIText(source);
-        SyntaxHighlighting.highlight(text, source, language);
         for (UIElement each : new ArrayList<>(holder.children())) holder.remove(each);
-        holder.append(text);
+        List<SyntaxToken> tokens = SyntaxHighlighting.tokenize(source, language);
+        int from = 0;
+        for (ColorSwatches.Swatch each : ColorSwatches.in(source, tokens, null)) {
+            if (each.column() > from) holder.append(code(source, tokens, from, each.column()));
+            holder.append(new UIElement().addClass("swatch").generalStyle(g -> g.backgroundColor(each.argb())));
+            from = each.column();
+        }
+        holder.append(code(source, tokens, from, source.length()));
+    }
+
+    private static UIText code(String source, List<SyntaxToken> tokens, int from, int to) {
+        UIText text = new UIText(source.substring(from, to));
+        SyntaxHighlighting.colour(text, tokens, from, to);
+        return text;
     }
 
     /** {@code html} itself, or its {@code body}. */
@@ -344,9 +394,11 @@ public class HtmlView extends UIElement {
     private void styles(HtmlNode from) {
         for (HtmlNode each : from.children()) {
             if (each.is("style")) own.add(sheet(each.text(), "a page's style"));
-            else if (each.is("link") && "stylesheet".equalsIgnoreCase(each.attribute("rel")) && each.attribute("href") != null) {
-                String css = host.stylesheet(each.attribute("href"));
-                if (css != null) own.add(sheet(css, each.attribute("href")));
+            else if (links(each)) {
+                StyleSheet sheet = host.parsedStylesheet(each.attribute("href"));
+                // Linked twice, it is as the last one says
+                own.remove(sheet);
+                if (sheet != null) own.add(sheet);
             } else {
                 styles(each);
             }

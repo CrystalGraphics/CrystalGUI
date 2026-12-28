@@ -78,7 +78,9 @@ import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
+import com.crystalgui.widget.layout.SplitView;
 import com.crystalgui.workbench.dock.DockGroup;
+import com.crystalgui.workbench.dock.EditorActionsContributor;
 import com.crystalgui.workbench.preview.HtmlPreview;
 import com.crystalgui.workbench.preview.MarkdownPreview;
 import com.crystalgui.workbench.preview.PictureCanvas;
@@ -232,7 +234,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertNotNull(split.preview().view().box());
 
         UIElement text = split.text().view(), picture = split.preview().view();
-        assertEquals("side by side", text.box().height(), picture.box().height(), 1f);
+        assertTrue("side by side", Box.originIn(picture.box(), split.view().box()).x > text.box().width() - 1f);
         Commands.process().run("editor.preview.below", CommandContext.of(canvas(split)));
         frames(3);
         assertEquals("one above the other", text.box().width(), picture.box().width(), 1f);
@@ -651,6 +653,58 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertEquals("an edit doesn't move it either", 0f, scroller.scrollTop(), 0f);
     }
 
+    /** Pointing at the line between them moves nothing, whatever fraction of a pixel the two halves end on. */
+    @Test
+    public void pointingAtTheDividerMovesNothing() throws InterruptedException {
+        workbench.openFile(GUIDE);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
+        SplitView root = (SplitView) split.view();
+        MarkdownPreview preview = (MarkdownPreview) split.preview();
+        until(() -> preview.page().page() != null);
+        for (float share : new float[] {50f, 47.3f, 41.1f, 62.77f}) {
+            root.setPercentage(share);
+            frames(6);
+            String before = places(split.view(), new StringBuilder()).toString();
+            point(root.divider());
+            frames(6);
+            assertTrue(root.divider().isHovered());
+            assertEquals("at " + share, before, places(split.view(), new StringBuilder()).toString());
+            point(preview.view());
+            frames(6);
+        }
+    }
+
+    private static StringBuilder places(UIElement in, StringBuilder out) {
+        for (UIElement each : in.composedChildren()) {
+            Box box = each.box();
+            if (box != null) out.append(each.getClass().getSimpleName()).append(' ').append(box.x()).append(' ').append(box.y()).append(' ').append(box.width()).append(' ').append(box.height()).append('\n');
+            places(each, out);
+        }
+        return out;
+    }
+
+    @Test
+    public void choosingBothAgainTurnsThem() throws InterruptedException {
+        workbench.openFile(GUIDE);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
+        ActionButton both = ((EditorActionsContributor) split.view()).editorActions().get(PreviewLayout.BOTH.ordinal());
+        UIElement text = split.text().view(), page = split.preview().view();
+        assertTrue("side by side", Box.originIn(page.box(), split.view().box()).x > text.box().width() - 1f);
+
+        clickOn(both);
+        frames(3);
+        assertTrue("one above the other", Box.originIn(page.box(), split.view().box()).y > text.box().height() - 1f);
+        assertTrue("the next one opens the same", WorkbenchSettings.previewBelow(workbench));
+
+        split.choose(PreviewLayout.TEXT);
+        clickOn(both);
+        assertTrue("coming back to both leaves them as they were", split.isStacked());
+        clickOn(both);
+        assertFalse(split.isStacked());
+    }
+
     /** Ctrl and the wheel over a page change its text's size, for every preview and not for the text. */
     @Test
     public void theWheelZoomsThePageAloneAndSaysSo() throws InterruptedException {
@@ -764,7 +818,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
     private void point(UIElement at) {
         Box box = at.box();
-        pointedX = Math.round(box.worldX() + 4f);
+        pointedX = Math.round(box.worldX() + Math.min(12f, box.width() / 2f));
         pointedY = Math.round(box.worldY() + box.height() / 2f);
         document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, CgMouseCodes.NONE, false, 0f, 1L));
         frames(2);

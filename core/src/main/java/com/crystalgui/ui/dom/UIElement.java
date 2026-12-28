@@ -144,6 +144,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private final Set<String> classes = new LinkedHashSet<>();
     private final Set<String> classesView = Collections.unmodifiableSet(classes);
     private final Map<Attribute<?>, Object> attributes = new HashMap<>();
+    /** {@link Attribute#SCROLL_EXEMPT}, which composing and painting ask of every box. */
+    private boolean scrollExempt;
 
 
     private float scrollLeft;
@@ -953,6 +955,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         try {
             if (Objects.equals(value, key.initial())) attributes.remove(key);
             else attributes.put(key, value);
+            if (key == Attribute.SCROLL_EXEMPT) scrollExempt = get(Attribute.SCROLL_EXEMPT);
             if (key == Attribute.SLOT) {
                 slotsChanged(parent);
                 structureChanged();
@@ -1827,6 +1830,30 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * top-left corner).
      */
     public void paintContent(CgUiPaintContext ctx, Box box) {
+    }
+
+    /**
+     * The document this element shows in its box, as an {@code <iframe>} does, or null: painted by {@link #paintDocument},
+     * after {@link #paintContent}. Painted there and not in {@code paintContent}, its boxes keep what they drew from one
+     * frame to the next.
+     *
+     * <pre>{@code
+     * public UIDocument shownDocument() { return inner; }
+     *
+     * public void paintDocument(CgUiPaintContext ctx, Box box) {
+     *     ctx.canvas().save().clip(0f, 0f, box.width(), box.height());
+     *     inner.paint(ctx);
+     *     ctx.canvas().restore();
+     * }
+     * }</pre>
+     */
+    @Nullable
+    public UIDocument shownDocument() {
+        return null;
+    }
+
+    /** Draws {@link #shownDocument}, in this box's own space, and nothing else. */
+    public void paintDocument(CgUiPaintContext ctx, Box box) {
     }
 
     /** As {@link #paintContent}, after the children and before {@code overlay}/{@code outline}. */
@@ -2715,7 +2742,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     public final boolean isScrollExempt() {
-        return get(Attribute.SCROLL_EXEMPT);
+        return scrollExempt;
     }
 
     // ── Class helpers ────────────────────────────────────────────────────────

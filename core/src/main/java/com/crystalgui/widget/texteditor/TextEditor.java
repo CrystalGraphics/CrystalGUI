@@ -111,6 +111,7 @@ import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import lombok.Getter;
 
+import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Function;
@@ -2932,6 +2933,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             int lineStart = viewLineStartOffset(viewLine);
             int lineEnd = viewLineEndOffset(viewLine);
             int rowStart = buffer.document().lineStartOffset(modelRow);
+            if (lineEnd - lineStart > LONG_LINE) {
+                int[] drawn = drawnColumns(viewLine);
+                lineStart = rowStart + drawn[0];
+                lineEnd = rowStart + drawn[1];
+            }
 
             Map<String, List<TextRange>> byName = new LinkedHashMap<>();
             addDocumentRanges(byName, "occurrence", occurrences, lineStart, lineEnd);
@@ -3360,7 +3366,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         int spanStart = buffer.document().lineStartOffset(firstMissing);
         int spanEnd = clampToDocument(buffer.document().lineStartOffset(lastMissing)
-                + buffer.line(lastMissing).length());
+                + buffer.document().lineLength(lastMissing));
 
         // Seed every row THIS PASS IS FILLING as "queried, nothing found" first. A row with no captures
         // at all -- a blank line, a line of punctuation the grammar does not name -- would otherwise stay
@@ -3443,7 +3449,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             List<SyntaxToken> bucket = rowSyntax.get(row);
             if (bucket == null) continue;
             int rowStart = buffer.document().lineStartOffset(row);
-            int rowEnd = rowStart + buffer.line(row).length();
+            int rowEnd = rowStart + buffer.document().lineLength(row);
             final int from = Math.max(token.start(), rowStart) - rowStart;
             final int to = Math.min(token.end(), rowEnd) - rowStart;
             if (to <= from) continue;
@@ -3510,7 +3516,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             List<SyntaxToken> bucket = rowSyntax.get(row);
             if (bucket == null) continue;
             int rowStart = buffer.document().lineStartOffset(row);
-            int rowEnd = rowStart + buffer.line(row).length();
+            int rowEnd = rowStart + buffer.document().lineLength(row);
             int start = Math.max(token.start(), rowStart) - rowStart;
             int end = Math.min(token.end(), rowEnd) - rowStart;
             if (end > start) bucket.add(new SyntaxToken(start, end, token.name()));
@@ -3556,7 +3562,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // wholesale `buffer.load()` replaces every character while frequently leaving the line COUNT
         // alone, so the checks above let it through and every row kept the previous document's colours.
         int rowStart = buffer.document().lineStartOffset(firstRow);
-        int rowLength = buffer.line(firstRow).length();
+        int rowLength = buffer.document().lineLength(firstRow);
         int replaced = edit.to() - edit.from();
         int inserted = edit.insert().length();
         if (start + inserted > rowStart + rowLength || replaced > rowLength) {
@@ -3592,7 +3598,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         List<SyntaxToken> existing = rowSyntax.get(row);
         if (existing == null || existing.isEmpty()) return false;
         int rowStart = buffer.document().lineStartOffset(row);
-        return tokenizer.recoveredAround(rowStart, rowStart + buffer.line(row).length());
+        return tokenizer.recoveredAround(rowStart, rowStart + buffer.document().lineLength(row));
     }
 
     /**
@@ -4324,7 +4330,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private int shiftedDownRows(int offset, int rows) {
         TextPoint at = buffer.offsetToPoint(offset);
         int row = Math.min(buffer.lineCount() - 1, at.row() + rows);
-        int column = Math.min(at.column(), buffer.document().line(row).length());
+        int column = Math.min(at.column(), buffer.document().lineLength(row));
         return buffer.pointToOffset(new TextPoint(row, column));
     }
 
@@ -5984,8 +5990,31 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return caretOffsets(text, family, true);
     }
 
+    /** {@link #caretOffsets} a piece at a time: in a font whose letters are all as wide, a piece of plain ones is only counted. */
+    private static float[] longCaretOffsets(String text, CgFontFamily family, boolean pictures) {
+        float[] xs = new float[text.length() + 1];
+        float advance = caretOffsets("i", family, false)[1];
+        for (String each : new String[] {"W", ".", " ", "0"}) if (Math.abs(caretOffsets(each, family, false)[1] - advance) > 1e-3f) advance = 0f;
+        for (int at = 0; at < text.length(); ) {
+            int to = Math.min(text.length(), at + DRAWN_MARGIN);
+            if (to < text.length() && Character.isLowSurrogate(text.charAt(to))) to++;
+            boolean plain = advance > 0f;
+            // A '<' may begin a picture's name
+            for (int i = at; plain && i < to; i++) plain = text.charAt(i) >= ' ' && text.charAt(i) < 0x7F && !(pictures && text.charAt(i) == '<');
+            if (plain) {
+                for (int i = at; i < to; i++) xs[i + 1] = xs[at] + (i + 1 - at) * advance;
+            } else {
+                float[] piece = caretOffsets(text.substring(at, to), family, pictures);
+                for (int i = 1; i < piece.length; i++) xs[at + i] = xs[at] + piece[i];
+            }
+            at = to;
+        }
+        return xs;
+    }
+
     /** {@code pictures}: whether a pack emoji's token takes its picture's width, or its characters'. */
     private static float[] caretOffsets(String text, CgFontFamily family, boolean pictures) {
+        if (text.length() > LONG_LINE) return longCaretOffsets(text, family, pictures);
         float[] xs = new float[text.length() + 1];
         java.util.Arrays.fill(xs, -1f);
         xs[0] = 0f;
@@ -6603,7 +6632,89 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                         .top(top).left(left).width(width).height(lineHeight()));
         // The DISPLAY text, with tabs expanded to their stops -- see RowMetrics. setText no-ops on an
         // unchanged string, so rebinding every visible line costs one re-shape per line that moved.
-        ((UIText) line.children().get(0)).setText(viewLineDisplayText(viewLine));
+        UIText text = textOf(line);
+        int[] drawn = drawnPart(viewLine);
+        Integer shownFrom = drawnFrom.get(line);
+        if (drawn == null) {
+            if (shownFrom != null) {
+                drawnFrom.remove(line);
+                StyleGroup.defaultPipeline(text.getStyle().getLayoutGroup(), l -> l.marginLeft(0f));
+            }
+            text.setText(viewLineDisplayText(viewLine));
+            return;
+        }
+        String whole = viewLineDisplayText(viewLine);
+        if (shownFrom == null || shownFrom != drawn[0]) {
+            drawnFrom.put(line, drawn[0]);
+            // Its colours are of what it showed before
+            bandsShownFor.remove(line);
+            highlightWindowMoved = true;
+            RowMetrics metrics = rowMetrics(model.row());
+            int start = metrics.line().displayIndexOf(projection.viewLineStart(model.viewLineInRow()));
+            float before = metrics.widths()[start + drawn[0]] - metrics.widths()[start];
+            StyleGroup.defaultPipeline(text.getStyle().getLayoutGroup(), l -> l.marginLeft(before));
+        }
+        text.setText(whole.substring(Math.min(drawn[0], whole.length()), Math.min(drawn[1], whole.length())));
+    }
+
+    /**
+     * A line longer than this shows only what is near the viewport, with as much room as the rest would take: a minified
+     * file is one line of millions of letters. CodeMirror 6's line gaps (MIT, {@code viewstate.ts}), and its margin.
+     */
+    private static final int LONG_LINE = 10_000, DRAWN_MARGIN = 2_000;
+
+    /** Which letter of its view line each element showing part of a {@link #LONG_LINE} begins at. */
+    private final Map<UIElement, Integer> drawnFrom = new WeakHashMap<>();
+
+    /**
+     * Which of the letters {@code viewLine} displays are drawn, from and to; null for all of them. In steps of the margin,
+     * so that a scroll draws the same ones until it nears their end.
+     */
+    @Nullable
+    private int[] drawnPart(int viewLine) {
+        ProjectedLines.ModelPosition model = modelAt(viewLine);
+        LineProjection projection = projectionAt(viewLine);
+        if (buffer.document().lineLength(model.row()) <= LONG_LINE) return null;
+        RowMetrics metrics = rowMetrics(model.row());
+        float[] widths = metrics.widths();
+        int start = metrics.line().displayIndexOf(projection.viewLineStart(model.viewLineInRow()));
+        int end = Math.min(widths.length - 1, metrics.line().displayIndexOf(projection.viewLineEnd(model.viewLineInRow())));
+        if (end - start <= LONG_LINE) return null;
+        float left = widths[start] + finiteOrZero(scrollLeft());
+        int first = indexAt(widths, start, end, left) - start, last = indexAt(widths, start, end, left + clientWidthOrZero()) - start;
+        int from = Math.max(0, first / DRAWN_MARGIN - 1) * DRAWN_MARGIN;
+        int to = Math.min(end - start, (last / DRAWN_MARGIN + 2) * DRAWN_MARGIN);
+        String display = metrics.line().display();
+        // Never between the halves of one character
+        if (Character.isLowSurrogate(display.charAt(start + from))) from++;
+        if (start + to < display.length() && Character.isLowSurrogate(display.charAt(start + to))) to++;
+        return new int[] {from, to};
+    }
+
+    /** The last of {@code widths[from..to]} not past {@code x}. They only grow. */
+    private static int indexAt(float[] widths, int from, int to, float x) {
+        int low = from, high = to;
+        while (low < high) {
+            int middle = (low + high + 1) >>> 1;
+            if (widths[middle] <= x) low = middle;
+            else high = middle - 1;
+        }
+        return low;
+    }
+
+    /**
+     * The columns of its row that {@code viewLine} draws, from and to: all it shows, but for the far parts of a very long
+     * line. What decorates a row asks, so as not to go through a million places nobody sees.
+     */
+    public int[] drawnColumns(int viewLine) {
+        ProjectedLines.ModelPosition model = modelAt(viewLine);
+        LineProjection projection = projectionAt(viewLine);
+        int from = projection.viewLineStart(model.viewLineInRow()), to = projection.viewLineEnd(model.viewLineInRow());
+        int[] drawn = drawnPart(viewLine);
+        if (drawn == null) return new int[] {from, to};
+        CursorColumns.Line line = rowMetrics(model.row()).line();
+        int start = line.displayIndexOf(from);
+        return new int[] {line.columnOf(start + drawn[0]), line.columnOf(start + drawn[1])};
     }
 
     /**

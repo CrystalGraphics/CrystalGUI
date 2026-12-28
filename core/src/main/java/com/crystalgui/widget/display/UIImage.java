@@ -220,6 +220,11 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
         return new Size(Math.max(0f, images.intrinsicWidth(image)), Math.max(0f, images.intrinsicHeight(image)));
     }
 
+    /** Whether its file is missing or isn't a picture. */
+    protected final boolean hasFailed() {
+        return image != CgUiImage.NONE && images.failed(image);
+    }
+
     /** Reads the picture's natural size; whether it moved. */
     private boolean readNaturalSize() {
         Size natural = naturalSize();

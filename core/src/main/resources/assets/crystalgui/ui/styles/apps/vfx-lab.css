@@ -95,6 +95,7 @@ vfxlab {
 
 .lab-speed {
     height: 52px;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -168,6 +169,7 @@ vfxlab {
 }
 
 .lab-tree-row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 4px;

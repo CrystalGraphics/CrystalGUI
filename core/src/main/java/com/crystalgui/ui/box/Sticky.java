@@ -47,7 +47,7 @@ final class Sticky {
         float borderEnd = across ? scroller.border.right : scroller.border.bottom;
         float outer = across ? scroller.width : scroller.height;
         float inner = outer - borderStart - borderEnd;
-        float scrolled = (across ? scroller.node.scrollLeft() : scroller.node.scrollTop()) * scroller.zoom();
+        float scrolled = across ? scroller.deviceScrollLeft() : scroller.deviceScrollTop();
         float zoom = box.zoom();
 
         float offset = 0f;

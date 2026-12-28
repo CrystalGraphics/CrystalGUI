@@ -16,6 +16,7 @@ import org.junit.Test;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.collection.list.SelectionMode;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -203,6 +204,28 @@ public class TreeEditingTest extends UiDocumentTestBase {
         UIElement row = tree.realisedRows().get(rowOf(node));
         assertNotNull(node + " is not realised", row);
         return row;
+    }
+
+    /** Enter in the row's field ends the edit, and isn't Enter on the row too, which folds a folder and opens a file. */
+    @Test
+    public void enterThatNamesARowOnlyNamesIt() {
+        List<Integer> activated = new ArrayList<>();
+        tree.onRowActivated.connect(activated::add);
+        for (int enter : new int[] {CgKeyCodes.KEY_RETURN, CgKeyCodes.KEY_NUMPADENTER}) {
+            selectOnly(a);
+            tree.setFocusedIndex(rowOf(a));
+            editing.rename(a);
+            settle();
+            TextField field = (TextField) rowElement(a).children().get(1);
+            assertTrue(editing.rows().isEditing());
+            field.setText("renamed");
+            document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event('\r', enter, true, false, 1L));
+            settle();
+            assertFalse(editing.rows().isEditing());
+            assertTrue("the folder is folded", tree.isExpanded(a));
+        }
+        assertEquals(List.of("rename a renamed", "rename a renamed"), model.calls);
+        assertEquals(List.of(), activated);
     }
 
     // ── The clipboard ───────────────────────────────────────────────────────────────────────────

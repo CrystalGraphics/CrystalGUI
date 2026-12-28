@@ -420,6 +420,7 @@ gallery {
 }
 
 .gallery-controls {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 14px;
@@ -515,6 +516,7 @@ gallery {
 /* ── Tooltips ────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .gallery-tip-row {
+    display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: 20px;
@@ -576,6 +578,7 @@ gallery {
 /* ── Scenes ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .gallery-scene-row {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -607,6 +610,7 @@ gallery {
 
 .gallery-shelf {
     width: 600px;
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
@@ -615,6 +619,7 @@ gallery {
 /* ── Numbers and checks ──────────────────────────────────────────────────────────────────────────────────────────── */
 
 .gallery-stats {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 14px;
@@ -643,6 +648,8 @@ gallery {
 
 .gallery-check {
     width: 100%;
+    display: flex;
+    box-sizing: border-box;
     flex-direction: row;
     align-items: flex-start;
     gap: 16px;

@@ -100,6 +100,10 @@ projectfiletree {
     overlay: icon("crystalgui:symbols/source-root");
 }
 
+.noderole-resources-root {
+    overlay: icon("crystalgui:symbols/resources-root");
+}
+
 .noderole-package {
     overlay: icon("crystalgui:symbols/package");
 }

@@ -9336,6 +9336,7 @@ com/crystalgui/html/element/HtmlHost
   field public,static,final NONE Lcom/crystalgui/html/element/HtmlHost;
   method public open (Ljava/lang/String;)V
   method public over (Ljava/lang/String;)V
+  method public parsedStylesheet (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public picture (Ljava/lang/String;)Ljava/lang/String;
   method public screen ()Lcom/crystalgui/style/sheet/MediaQuery$Screen;
   method public stylesheet (Ljava/lang/String;)Ljava/lang/String;
@@ -9372,6 +9373,8 @@ com/crystalgui/html/element/media/HtmlImage
   method public attributesChanged ()V
   method public hasAttribute (Ljava/lang/String;)Z
   method public html ()Lcom/crystalgui/html/element/HtmlAttributes;
+  method public onFailed (Ljava/lang/Runnable;)V
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public,static address (Lcom/crystalgui/html/tree/HtmlNode;Lcom/crystalgui/html/element/HtmlHost;)Ljava/lang/String;
   method public,static shows (Lcom/crystalgui/html/tree/HtmlNode;)Z
 com/crystalgui/html/parser/HtmlBuilder
@@ -9472,8 +9475,10 @@ com/crystalgui/html/view/HtmlFrame
   method public inner ()Lcom/crystalgui/ui/dom/UIDocument;
   method public page ()Lcom/crystalgui/html/view/HtmlView;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintDocument (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public scroller ()Lcom/crystalgui/widget/scroll/ScrollerView;
   method public setZoom (F)V
+  method public shownDocument ()Lcom/crystalgui/ui/dom/UIDocument;
   method public zoom ()F
 com/crystalgui/html/view/HtmlView
   access public
@@ -9489,10 +9494,12 @@ com/crystalgui/html/view/HtmlView
   method public elementOf (Lcom/crystalgui/html/tree/HtmlNode;)Lcom/crystalgui/ui/dom/UIElement;
   method public page ()Lcom/crystalgui/html/tree/HtmlNode;
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)Lcom/crystalgui/html/view/HtmlView;
+  method public restyle ()V
   method public scrollTo (Ljava/lang/String;)Z
   method public show (Lcom/crystalgui/html/tree/HtmlNode;)Lcom/crystalgui/html/view/HtmlView;
   method public update (Lcom/crystalgui/html/tree/HtmlNode;)Lcom/crystalgui/html/view/HtmlView;
   method public,static sheet (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
+  method public,static stylesheets (Lcom/crystalgui/html/tree/HtmlNode;)Ljava/util/List;
   method public,static tags ()Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static target (Lcom/crystalgui/html/tree/HtmlNode;Ljava/lang/String;)Lcom/crystalgui/html/tree/HtmlNode;
 com/crystalgui/html/view/LinkBubble
@@ -10688,6 +10695,7 @@ com/crystalgui/markdown/text/Characters
 com/crystalgui/markdown/view/MarkdownView
   access public
   extends com/crystalgui/html/view/HtmlView
+  method protected disconnected ()V
   method protected finish (Lcom/crystalgui/html/tree/HtmlNode;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public <init> (Lcom/crystalgui/html/element/HtmlHost;)V
   method public text (Ljava/lang/String;)Lcom/crystalgui/markdown/view/MarkdownView;
@@ -12380,6 +12388,7 @@ com/crystalgui/style/TaffyBridge
   method public <init> (Lcom/crystalgui/style/ElementStyle;)V
   method public getStyleList ()Lcom/crystalgui/style/ElementStyle;
   method public gridAxes (ZZ)V
+  method public moved (Ldev/vfyjxf/taffy/geometry/TaffyRect;)V
   method public pinGridLines (ZLcom/crystalgui/style/property/layout/grid/Grid;)Z
   method public setAlignContent (Ldev/vfyjxf/taffy/style/AlignContent;)V
   method public setAlignItems (Ldev/vfyjxf/taffy/style/AlignItems;)V
@@ -18586,6 +18595,7 @@ com/crystalgui/text/Rope
   method public line (I)Ljava/lang/String;
   method public lineCount ()I
   method public lineEndOffset (I)I
+  method public lineLength (I)I
   method public lineStartOffset (I)I
   method public offsetToPoint (I)Lcom/crystalgui/text/TextPoint;
   method public pointToOffset (Lcom/crystalgui/text/TextPoint;)I
@@ -21140,6 +21150,7 @@ com/crystalgui/ui/dom/UIElement
   method public onUserResize (IIFF)V
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintDecoration (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintDocument (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public playState (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public pressBlocked (Lcom/crystalgui/ui/dom/UIElement;)V
@@ -21168,6 +21179,7 @@ com/crystalgui/ui/dom/UIElement
   method public setScrollExempt (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public setTheme (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public setVariable (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public shownDocument ()Lcom/crystalgui/ui/dom/UIDocument;
   method public startViewTransition (Ljava/lang/Runnable;[Ljava/lang/String;)Lcom/crystalgui/ui/dom/ViewTransition;
   method public style (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
   method public textInputArea ()[F
@@ -24200,6 +24212,7 @@ com/crystalgui/widget/display/UIImage
   implements com/crystalgui/ui/dom/GeneratedBox
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method protected naturalSize ()Lcom/crystalgui/ui/box/Measurable$Size;
+  method protected,final hasFailed ()Z
   method public <init> ()V
   method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V
   method public <init> (Ljava/lang/String;)V
@@ -26591,6 +26604,7 @@ com/crystalgui/widget/svg/SvgElement
   method public zoomTo (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static reloadFiles ()V
+  method public,static typeOf (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/widget/svg/SvgForeignObjectElement
   access public,final
   extends com/crystalgui/ui/dom/UIElement
@@ -26796,6 +26810,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public diffRevertHandler ()Ljava/util/function/IntConsumer;
   method public disposeLanguage ()V
   method public documentationPopup ()Lcom/crystalgui/widget/texteditor/doc/DocumentationPopup;
+  method public drawnColumns (I)[I
   method public dropRealisedLines ()V
   method public duplicateLines (I)V
   method public emojiPicker ()Lcom/crystalgui/widget/composite/emoji/EmojiPicker;
@@ -27286,6 +27301,7 @@ com/crystalgui/widget/texteditor/part/ColorSwatches
   method public read (ILjava/lang/String;Ljava/util/List;)Z
   method public renumber (IIIZI)V
   method public setVariables (Lcom/crystalgui/style/variable/VariableTable;)Z
+  method public,static in (Ljava/lang/String;Ljava/util/List;Lcom/crystalgui/style/variable/VariableTable;)Ljava/util/List;
 com/crystalgui/widget/texteditor/part/ColorSwatches$Swatch
   access public,final,record
   extends java/lang/Record

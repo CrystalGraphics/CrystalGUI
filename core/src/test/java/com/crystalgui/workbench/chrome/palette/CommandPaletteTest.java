@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.chrome.palette;
 
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -105,6 +106,32 @@ public class CommandPaletteTest extends UiDocumentTestBase {
 
     private static List<String> idsOf(QuickPick pick) {
         return pick.visibleEntries().stream().map(e -> e.item().id()).toList();
+    }
+
+    /** Its keys are beside each other, and no taller than the row they are in. */
+    @Test
+    public void aShortcutIsOneLineOfKeys() {
+        document.getCommands().register(Command.of("test.chord", "Chord").run(context -> { }));
+        inner.keymap().bind("Ctrl+Shift+F9", "test.chord");
+        document.focus().requestFocus(inner);
+        QuickPick pick = CommandPalette.open(document);
+        for (int i = 0; i < 6; i++) frame();
+        List<Box> keys = new ArrayList<>();
+        shownKeys(pick, keys);
+        assertEquals(3, keys.size());
+        for (int i = 1; i < 3; i++) {
+            assertEquals(keys.get(0).worldY(), keys.get(i).worldY(), 0f);
+            assertTrue(keys.get(i).worldX() >= keys.get(i - 1).worldX() + keys.get(i - 1).width());
+        }
+        Box all = keys.get(0).node().parentElement().box();
+        assertTrue(all.y() >= 0f && all.y() + all.height() <= 44f);
+    }
+
+    private static void shownKeys(UIElement in, List<Box> out) {
+        for (UIElement each : in.composedChildren()) {
+            if (each.hasClass("quick-pick-key") && each.box() != null) out.add(each.box());
+            shownKeys(each, out);
+        }
     }
 
     // ── The focus trap ──────────────────────────────────────────────────────────────────────────

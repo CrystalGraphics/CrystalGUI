@@ -48,7 +48,7 @@ public final class SourceRoots {
     /**
      * What a directory IS in a project's layout — what IntelliJ draws a different icon for.
      *
-     * <p>Four roles and no more, because a single-module project has no others to distinguish. A tree
+     * <p>Five roles and no more, because a single-module project has no others to distinguish. A tree
      * that draws one folder glyph for all of them makes {@code src/main/java} look like an ordinary
      * directory that happens to be nested deeply, which is exactly the thing a reader is scanning for.</p>
      */
@@ -63,12 +63,15 @@ public final class SourceRoots {
         /** Inside a source root, so its name is a package segment rather than a directory name. */
         PACKAGE,
 
-        /** Everything else — {@code src}, {@code build}, a resources tree, a project with no roots. */
+        /** The folder whose files ship beside the code: {@link SourceRoots#RESOURCES}, and nothing in it. */
+        RESOURCES_ROOT,
+
+        /** Everything else — {@code src}, {@code build}, what is in the resources, a project with no roots. */
         FOLDER
     }
 
     /**
-     * Which of the four {@code directory} is, given the project's declared roots.
+     * Which of these {@code directory} is, given the project's declared roots.
      *
      * <h3>A module is what CONTAINS source roots</h3>
      *
@@ -98,9 +101,9 @@ public final class SourceRoots {
         // because of what it declares -- a project that has not been given source roots yet still has a
         // root, and drawing a plain folder there says it is an ordinary directory somebody opened.
         if (within.isEmpty()) return Role.MODULE;
-        if (roots == null || roots.isEmpty()) return Role.FOLDER;
+        Role role = within.equals(RESOURCES) ? Role.RESOURCES_ROOT : Role.FOLDER;
+        if (roots == null) return role;
 
-        Role role = Role.FOLDER;
         for (String root : roots) {
             String normalised = normalise(root);
             if (normalised == null) continue;

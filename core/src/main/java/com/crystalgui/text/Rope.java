@@ -295,6 +295,11 @@ public final class Rope implements CharSequence {
         return lineStartOffset(row + 1) - 1;
     }
 
+    /** How many characters {@code row} has, without its newline: {@code line(row).length()}, with nothing copied. */
+    public int lineLength(int row) {
+        return row < 0 || row >= lineCount() ? 0 : lineEndOffset(row) - lineStartOffset(row);
+    }
+
     /**
      * A row's text, without its trailing newline.
      *

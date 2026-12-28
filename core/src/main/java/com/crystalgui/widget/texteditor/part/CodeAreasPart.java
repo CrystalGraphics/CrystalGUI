@@ -35,7 +35,7 @@ public final class CodeAreasPart extends EditorViewPart {
             Rope text = editor.buffer().document();
             int first = text.offsetToPoint(editor.viewLineStartOffset(firstViewLine)).row();
             int last = text.offsetToPoint(editor.viewLineStartOffset(lastViewLine)).row();
-            int from = text.lineStartOffset(first), to = text.lineStartOffset(last) + editor.buffer().line(last).length();
+            int from = text.lineStartOffset(first), to = text.lineStartOffset(last) + text.lineLength(last);
             for (CodeAreas.Area each : source.areasIn(from, to)) place(text, each, first, last);
         }
         areas.endPass();

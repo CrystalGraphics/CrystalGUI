@@ -91,6 +91,7 @@ configurator {
 .box-model-row {
     min-width: auto;
     align-self: stretch;
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -144,6 +145,7 @@ configurator {
 /* ── Where a style comes from ──────────────────────────────────────────────────────────────────────────── */
 
 .style-targets {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
@@ -151,6 +153,7 @@ configurator {
 }
 
 .style-target {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -319,6 +322,7 @@ configurator.style-row {
 }
 
 .style-add-row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     padding: 12px 0 8px 12px;

@@ -58,6 +58,17 @@ public final class ColorSwatches {
 
     /** What {@code row} has now that the grammar has named its parts. Whether that is anything new. */
     public boolean read(int row, String line, List<SyntaxToken> tokens) {
+        List<Swatch> found = in(line, tokens, variables);
+        if (found.isEmpty()) return rows.remove(row) != null;
+        return !found.equals(rows.put(row, found));
+    }
+
+    /**
+     * Every colour written in {@code line}, in order. Its columns are {@code line}'s, which may be several lines of code.
+     *
+     * @param variables what a {@code var()} is, or null for one to have no swatch
+     */
+    public static List<Swatch> in(String line, List<SyntaxToken> tokens, @Nullable VariableTable variables) {
         List<Swatch> found = null;
         for (SyntaxToken token : tokens) {
             int end = Math.min(token.end(), line.length());
@@ -70,17 +81,17 @@ public final class ColorSwatches {
             }
             Integer argb = switch (token.name()) {
                 case LITERAL, WORD -> ColorValue.parseCssColor(line.substring(start, end));
-                case ATTRIBUTE -> colorOf(line.substring(start, end));
-                case FUNCTION -> call(line, start, end);
+                case ATTRIBUTE -> colorOf(line.substring(start, end), variables);
+                case FUNCTION -> call(line, start, end, variables);
                 default -> null;
             };
             if (argb == null) continue;
             if (found == null) found = new ArrayList<>();
             found.add(new Swatch(start, argb));
         }
-        if (found == null) return rows.remove(row) != null;
+        if (found == null) return List.of();
         found.sort((a, b) -> Integer.compare(a.column(), b.column()));
-        return !found.equals(rows.put(row, found));
+        return found;
     }
 
     private static boolean isQuote(char c) {
@@ -89,19 +100,19 @@ public final class ColorSwatches {
 
     /** {@code rgb(...)}, up to the bracket that closes it on this line. */
     @Nullable
-    private Integer call(String line, int from, int open) {
+    private static Integer call(String line, int from, int open, @Nullable VariableTable variables) {
         int depth = 0;
         for (int i = open; i < line.length(); i++) {
             char c = line.charAt(i);
             if (c == '(') depth++;
-            else if (c == ')' && --depth == 0) return colorOf(line.substring(from, i + 1));
+            else if (c == ')' && --depth == 0) return colorOf(line.substring(from, i + 1), variables);
             else if (depth == 0) return null;
         }
         return null;
     }
 
     @Nullable
-    private Integer colorOf(String value) {
+    private static Integer colorOf(String value, @Nullable VariableTable variables) {
         if (!value.contains("var(")) return ColorValue.parseCssColor(value);
         // Each colour in it has a square of its own
         if (variables == null || value.startsWith("light-dark(")) return null;

@@ -1013,12 +1013,31 @@ public final class BoxPainter {
         }
         try {
             paintOwnBefore(box, style, box.node(), ctx, radii, glass);
+            paintDocument(box, ctx);
             if (shaped) clipChildren(box, style, ctx, base, asContext);
             else paintChildren(box, ctx, base, square, asContext);
             paintOwnAfter(box, style, box.node(), ctx);
         } finally {
             ctx.textBehind(outer);
             behindBox = outerBox;
+        }
+    }
+
+    /**
+     * The document {@code box}'s node shows in it. Between its segments, not in one: a segment holds no other, so the
+     * document's boxes would keep nothing. They are placed in the surface being walked, as this tree's are.
+     */
+    private void paintDocument(Box box, CgUiPaintContext ctx) {
+        UIDocument shown = box.node().shownDocument();
+        if (shown == null || !visible(box.node().computedStyle())) return;
+        BoxPainter inner = shown.boxes().painter;
+        inner.walking = walking;
+        inner.projecting = projecting;
+        try {
+            box.node().paintDocument(ctx, box);
+        } finally {
+            inner.walking = null;
+            inner.projecting = 0;
         }
     }
 
@@ -1203,7 +1222,7 @@ public final class BoxPainter {
             canvas.clip(edge.left, edge.top, Math.max(0f, box.width() - edge.left - edge.right),
                     Math.max(0f, box.height() - edge.top - edge.bottom));
         }
-        canvas.translate(-box.scrollLeft(), -box.scrollTop());
+        canvas.translate(-box.deviceScrollLeft() / box.zoom(), -box.deviceScrollTop() / box.zoom());
         for (InlineLayout.Run run : box.inlineRuns) {
             InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
             if (drawn == null) continue;
@@ -1446,7 +1465,7 @@ public final class BoxPainter {
             if (NODES.get() && box.isScrollContainer()
                     && (box.maxScrollLeft() > box.minScrollLeft() || box.maxScrollTop() > 0f)) {
                 Matrix4f origin = nodeOrigin.set(base).mul(box.localToWorld())
-                        .translate(-box.scrollLeft(), -box.scrollTop(), 0f);
+                        .translate(-box.deviceScrollLeft() / box.zoom(), -box.deviceScrollTop() / box.zoom(), 0f);
                 float x = Math.round(origin.m30()), y = Math.round(origin.m31());
                 canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
                 content = canvas.movable(1f, 0f, 0f, 1f, x, y);
@@ -1455,7 +1474,7 @@ public final class BoxPainter {
                 box.noteScrolledNode(content, ctx.frameId());
             }
             StackingOrder order = asContext ? box.stackingOrder() : null;
-            if (order != null) paintLiftedIn(order.negative, box, ctx, content, contentBase);
+            if (order != null) paintLiftedIn(order.negative, box, ctx, content, contentBase, base);
             List<Box> children = box.children();
             boolean inside = false;
             try {
@@ -1474,29 +1493,51 @@ public final class BoxPainter {
                 if (inside) canvas.restore();
             }
             if (order != null) {
-                paintLiftedIn(order.zero, box, ctx, content, contentBase);
-                paintLiftedIn(order.positive, box, ctx, content, contentBase);
-                paintLiftedIn(order.top, box, ctx, content, contentBase);
+                paintLiftedIn(order.zero, box, ctx, content, contentBase, base);
+                paintLiftedIn(order.positive, box, ctx, content, contentBase, base);
+                paintLiftedIn(order.top, box, ctx, content, contentBase, base);
             }
         } finally {
             canvas.restore();
         }
     }
 
-    /** A context's list painted in its scrolled content's node, when it has one. */
-    private void paintLiftedIn(List<Box> lifted, Box context, CgUiPaintContext ctx, int content, Matrix4f contentBase) {
+    /**
+     * A context's list painted in its scrolled content's node, when it has one, but for what its scroll doesn't move: a
+     * fixed box, or a scrollbar, recorded in there would be drawn again at each step to stay where it is.
+     */
+    private void paintLiftedIn(List<Box> lifted, Box context, CgUiPaintContext ctx, int content, Matrix4f contentBase,
+                               Matrix4f base) {
         if (lifted.isEmpty()) return;
         if (content == 0) {
             paintLifted(lifted, context, ctx, contentBase);
             return;
         }
         CgCanvas canvas = ctx.canvas();
-        canvas.save().enter(content);
-        try {
-            paintLifted(lifted, context, ctx, contentBase);
-        } finally {
-            canvas.restore();
+        for (int from = 0, to; from < lifted.size(); from = to) {
+            boolean scrolls = scrollsWith(lifted.get(from), context);
+            for (to = from + 1; to < lifted.size() && scrollsWith(lifted.get(to), context) == scrolls; to++) ;
+            List<Box> some = to - from == lifted.size() ? lifted : lifted.subList(from, to);
+            if (!scrolls) {
+                paintLifted(some, context, ctx, base);
+                continue;
+            }
+            canvas.save().enter(content);
+            try {
+                paintLifted(some, context, ctx, contentBase);
+            } finally {
+                canvas.restore();
+            }
         }
+    }
+
+    /** Whether {@code scroller}'s own scroll moves {@code box}, somewhere inside it. */
+    private static boolean scrollsWith(Box box, Box scroller) {
+        for (Box at = box; at != null; at = at.placedIn()) {
+            if (at.fixedIn != null ? at.screenFixed : at.host() == scroller && at.node().isScrollExempt()) return false;
+            if (at.placedIn() == scroller) return true;
+        }
+        return false;
     }
 
     /** {@link #paintChildren}'s scratch for a scroll node's origin, read at once. */

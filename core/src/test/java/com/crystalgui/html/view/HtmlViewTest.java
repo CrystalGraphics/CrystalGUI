@@ -10,6 +10,7 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
+import com.crystalgui.html.element.media.HtmlImage;
 import com.crystalgui.html.parser.HtmlParser;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -84,6 +85,39 @@ public class HtmlViewTest extends UiDocumentTestBase {
         assertEquals("a p with words isn't empty", 0xFF000000, color("p"));
         UIElement words = tag("p").children().get(0);
         assertEquals("nor does a rule for everything choose them", 0f, words.box().margin().left, 0f);
+    }
+
+    @Test
+    public void aPictureThatCantBeReadIsItsWords() throws InterruptedException {
+        show("<p><img src='nowhere/at/all.png' alt='A wolf' width=80 height=60></p>", "");
+        for (int i = 0; i < 200 && !outline(view.shadowRoot()).contains("A wolf"); i++) {
+            document.frame(0.016f, 400, 300);
+            Thread.sleep(5);
+        }
+        assertTrue(outline(view.shadowRoot()), outline(view.shadowRoot()).contains("A wolf"));
+        assertFalse(tag("p").children().get(0) instanceof HtmlImage);
+    }
+
+    @Test
+    public void aRuleForSvgReachesTheDrawings() {
+        show("<div><svg viewBox='0 0 100 20'><path d='M0 0h9v9z'/></svg></div>", "div svg { width: 50px; height: 40px } path { fill: #00ff00 }");
+        UIElement drawing = tag("div").children().get(0);
+        assertEquals(50f, drawing.box().width(), 0.1f);
+        assertEquals(40f, drawing.box().height(), 0.1f);
+    }
+
+    /** A ratio's height is one that percentages are of, and only content that shows makes the box taller. */
+    @Test
+    public void aRatioGivesAHeight() {
+        for (String display : new String[] {"block", "flex", "grid"}) {
+            show("<section><p></p></section>", "section { margin-right: 240px; aspect-ratio: 16 / 8; display: " + display
+                    + "; overflow: hidden } p { margin: 0; width: 10px; height: 50% }");
+            float wide = tag("section").box().width(), tall = tag("section").box().height();
+            assertEquals(display, wide / 2f, tall, 0.1f);
+            assertEquals(display, tall / 2f, tag("p").box().height(), 0.1f);
+            show("<section><p></p></section>", "section { margin-right: 240px; aspect-ratio: 16 / 8; display: " + display + "; overflow: visible } p { margin: 0; width: 10px; height: 300px }");
+            assertEquals(display + " grows with it", 300f, tag("section").box().height(), 0.1f);
+        }
     }
 
     @Test
