@@ -359,6 +359,7 @@ theme {
     /* Completions */
     --completion-deprecated: var(--fg-hint);
     --completion-params: var(--fg-hint);
+    --completion-hover-bg: var(--hover-bg);
     --completion-selected-bg: var(--accent-soft);
     --completion-detail: var(--fg-hint);
     --completion-hint: var(--fg-hint);

@@ -292,6 +292,7 @@ Islands Dark's own colours.
 | `--completion-deprecated` | `var(--fg-hint)` | base.css |
 | `--completion-detail` | `var(--fg-hint)` | base.css |
 | `--completion-hint` | `var(--fg-hint)` | base.css |
+| `--completion-hover-bg` | `var(--hover-bg)` | base.css |
 | `--completion-label` | `var(--fg)` | base.css |
 | `--completion-match` | `var(--link)` | base.css |
 | `--completion-options-hover-bg` | `var(--hover-bg)` | base.css |
