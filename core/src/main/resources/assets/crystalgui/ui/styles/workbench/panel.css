@@ -3,7 +3,8 @@
  *   viewcontainer
  *     .panel-header                 :state(in-caption) while a window's title bar holds it
  *       .panel-header-title
- *       .panel-header-trailing      at the end of the row. A title bar can hold it alone, :state(in-caption)
+ *       .panel-header-trailing      at the end of the row. A title bar can hold it alone, :state(in-caption).
+ *                                   :state(crowded) while there's no room for it beside the title
  *         .panel-header-actions     buttons the view adds
  *         .panel-header-options     its ⋮ menu
  *         .panel-header-hide
@@ -59,15 +60,12 @@ dockgroup > tabview > .tab-panes {
 }
 
 .panel-header-title {
-    min-width: 0;
     flex-grow: 0;
-    flex-shrink: 1;
-    overflow: hidden;
+    flex-shrink: 0;
     color: var(--panel-header-fg);
     font-size: var(--font-size-body);
     font-weight: bold;
     white-space: pre;
-    text-overflow: ellipsis;
 }
 
 .panel-header-trailing,
@@ -79,6 +77,12 @@ dockgroup > tabview > .tab-panes {
 
 .panel-header .panel-header-trailing {
     margin-left: auto;
+}
+
+/* No room beside the title, which stays whole */
+.panel-header-trailing:state(crowded) {
+    position: absolute;
+    visibility: hidden;
 }
 
 .panel-header-trailing:state(in-caption) {

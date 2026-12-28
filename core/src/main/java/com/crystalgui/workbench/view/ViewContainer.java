@@ -271,28 +271,42 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
     /** The actions the title line has no room for, in order: at the top of the ⋮ menu meanwhile. */
     private List<ActionButton> overflow = List.of();
 
-    /** After layout: the title comes first, and the last actions go into ⋮ until the rest fit beside it. */
+    /** On the header's buttons while there is no room for even ⋮ beside the title. */
+    public static final String CROWDED_STATE = "crowded";
+
+    /** Whether Hide is in the ⋮ menu meanwhile, and whether this panel has it at all. */
+    private boolean hideInMenu, hasHide = true;
+    private boolean crowded;
+
+    /** After layout: the title stays whole. The last actions go into ⋮ first, then Hide, and then ⋮ goes too. */
     private void fitActions() {
-        Box line = header.box(), row = trailing.box(), held = titleActions.box();
-        if (actions.isEmpty() || line == null || row == null) return;
+        Box line = header.box(), more = options.box();
+        if (line == null || more == null || more.width() <= 0f) return;
         int fit = actions.size();
+        boolean menuHide = false, none = false;
         // A window's title bar that holds them has its own room
         if (trailing.parentElement() == header) {
-            // ⋮ is as wide as each of them, and never hidden
-            float each = options.box() == null ? 0f : options.box().width();
-            if (each <= 0f) return;
             float gap = header.computedStyle().get(LayoutProperties.COLUMN_GAP).resolveOrZero(line.width());
-            float taken = line.padding().left + line.padding().right + titleWidth() + gap
-                    + row.width() - (held == null ? 0f : held.width());
-            Box more = contributed == null ? null : contributed.box();
-            if (more != null) taken += more.width() + gap;
-            fit = Math.max(0, Math.min(fit, (int) ((line.width() - taken) / each)));
+            float room = line.width() - line.padding().left - line.padding().right - titleWidth() - gap;
+            Box beside = contributed == null ? null : contributed.box();
+            if (beside != null) room -= beside.width() + gap;
+            // They are all as wide as ⋮
+            int places = Math.max(0, (int) (room / more.width()));
+            int own = hasHide ? 2 : 1;
+            none = places == 0;
+            menuHide = hasHide && places < own;
+            fit = Math.max(0, Math.min(fit, places - own));
         }
-        if (actions.size() - fit == overflow.size()) return;
+        if (actions.size() - fit == overflow.size() && menuHide == hideInMenu && none == crowded) return;
         List<ActionButton> now = List.copyOf(actions.subList(fit, actions.size()));
+        boolean hides = menuHide, crowds = none;
         document().scheduler().nextFrame(this, () -> {
             overflow = now;
+            hideInMenu = hides;
+            crowded = crowds;
             for (ActionButton action : actions) action.setDisplayed(!now.contains(action));
+            hide.setDisplayed(!hides);
+            trailing.setState(CROWDED_STATE, crowds);
         });
     }
 
@@ -306,7 +320,8 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
     private ContextMenu optionsMenu() {
         ContextMenu menu = ContextMenu.builder();
         for (ActionButton action : overflow) menu.rows(action::addTo);
-        if (!overflow.isEmpty()) menu.separator();
+        if (hideInMenu) menu.rows(rows -> rows.addItem(HIDE_TOOLTIP).attachListener(onHideRequested::emit));
+        if (!overflow.isEmpty() || hideInMenu) menu.separator();
         if (viewOptions != null) menu.contributions(viewOptions).separator();
         return menu.contributions(MenuId.TOOL_WINDOW_OPTIONS);
     }
@@ -412,6 +427,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
      * being moved, and what is hidden is one redundant control inside it.</p>
      */
     public void setHideButtonVisible(boolean visible) {
+        hasHide = visible;
         StyleGroup.inlinePipeline(hide.getStyle().getLayoutGroup(),
                 l -> l.display(visible ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
     }

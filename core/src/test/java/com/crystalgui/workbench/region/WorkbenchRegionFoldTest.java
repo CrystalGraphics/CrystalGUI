@@ -2,6 +2,7 @@ package com.crystalgui.workbench.region;
 
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.layout.SplitView;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -64,6 +65,22 @@ public class WorkbenchRegionFoldTest extends UiDocumentTestBase {
         size(560, 600);
         assertShown(true, false, true);
         assertEquals(560f, regions.host(DockRegion.SIDEBAR).box().width() + editor.box().width(), 0.5f);
+    }
+
+    @Test
+    public void aNarrowWindowsSidePanelOpensReadableAndDragsSmaller() {
+        size(560, 600);
+        assertEquals(176f, regions.host(DockRegion.SIDEBAR).box().width(), 1f);
+        for (UIElement each : regions.root().composedSubtree()) {
+            if (each instanceof SplitView split && split.getOrientation() == SplitView.Orientation.HORIZONTAL
+                    && split.paneCount() == 2) {
+                split.setPercentageAt(0, 10f);
+            }
+        }
+        size(560, 600);
+        assertEquals("as small as it was dragged", 56f, regions.host(DockRegion.SIDEBAR).box().width(), 1f);
+        size(1000, 600);
+        assertEquals("a wide window's own share", 200f, regions.host(DockRegion.SIDEBAR).box().width(), 1f);
     }
 
     @Test

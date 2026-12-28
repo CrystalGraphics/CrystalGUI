@@ -156,6 +156,20 @@ public class TitleActionsTest extends UiDocumentTestBase {
         settle();
         List<String> labels = openMenu().getItems().stream().map(MenuItem::getText).toList();
         assertTrue(labels.toString(), labels.contains("Collapse All"));
+        assertFalse("Hide has room", labels.contains("Hide"));
+        options.onPressed.emit();
+
+        container.layout(l -> l.width(125));
+        settle();
+        options.onPressed.emit();
+        settle();
+        labels = openMenu().getItems().stream().map(MenuItem::getText).toList();
+        assertTrue(labels.toString(), labels.contains("Hide"));
+        options.onPressed.emit();
+
+        container.layout(l -> l.width(80));
+        settle();
+        assertTrue("the title alone", options.parentElement().customStates().contains(ViewContainer.CROWDED_STATE));
 
         container.layout(l -> l.width(300));
         settle();

@@ -89,10 +89,6 @@ regionhost {
     workbench {
         --radius-panel: 10px;
     }
-
-    regionhost:is(:state(sidebar), :state(auxiliary)) {
-        min-width: 170px;
-    }
 }
 
 @media (max-width: 520px) {
