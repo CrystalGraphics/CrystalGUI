@@ -10,6 +10,7 @@
  *             .dock-banner-action
  *         .dock-missing          a tab whose content couldn't be made
  *       .dock-drop-overlay       the half a dragged tab would take
+ *         .dock-drop-hint    what else the drop could do
  *
  * A theme sets --dock-*, --banner-* and --radius-panel. The buttons at the end of the tabs are in panel.css.
  */
@@ -71,8 +72,23 @@ dockgroup {
 .dock-drop-overlay {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     border-radius: var(--radius-small);
     background: var(--dock-drop-overlay);
+}
+
+.dock-drop-hint {
+    padding: 4px 10px;
+    border-radius: var(--radius-small);
+    background: var(--menu-bg);
+    backdrop-filter: var(--menu-glass);
+    outline: var(--border-width) solid var(--menu-border);
+    box-shadow: var(--menu-shadow);
+}
+
+.dock-drop-hint:empty {
+    display: none;
 }
 
 .dock-missing {

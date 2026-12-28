@@ -5,7 +5,7 @@ import com.crystalgui.ui.service.TransferHtml;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferData;
-import com.crystalgui.ui.service.ForeignDrag;
+import com.crystalgui.ui.service.ExternalDrag;
 import com.crystalgui.ui.event.DragEvent;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
@@ -2200,7 +2200,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     private boolean takesAsText(DragEvent event) {
         if (isReadOnly()) return false;
-        if (event.getSource() != ForeignDrag.SOURCE && !CgModifiers.hasShift(Input.modifiersNow())) return false;
+        if (!(event.getPayload() instanceof ExternalDrag) && !CgModifiers.hasShift(Input.modifiersNow())) return false;
         Object payload = event.getPayload();
         return TransferData.find(payload, String.class) != null || TransferData.find(payload, TransferFiles.class) != null
                 || TransferData.find(payload, TransferPicture.class) != null
