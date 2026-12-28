@@ -93,6 +93,32 @@ public class ClipboardFormsTest extends UiTestBase {
     }
 
     @Test
+    public void aProviderThatFindsNothingLeavesTheTextToBePasted() {
+        Map<String, byte[]> forms = new LinkedHashMap<>();
+        forms.put(CgClipboard.FILES, "https://example.com/".getBytes(StandardCharsets.UTF_8));
+        forms.put(CgClipboard.TEXT, "https://example.com/".getBytes(StandardCharsets.UTF_8));
+        CgClipboard.write(forms);
+        List<String> done = new ArrayList<>();
+        TransferProvider.of(TransferFiles.class, "Files", files -> done.add("files")).on(field);
+
+        clipboard.paste(field, done::add);
+
+        assertEquals("a link is no file", List.of("https://example.com/"), done);
+    }
+
+    @Test
+    public void aFormPastTheLimitIsNotRead() {
+        copiedElsewhere(CgClipboard.TEXT, "too long");
+        int most = UiClipboard.most;
+        UiClipboard.most = 4;
+        try {
+            assertNull(clipboard.read(String.class).result());
+        } finally {
+            UiClipboard.most = most;
+        }
+    }
+
+    @Test
     public void aListenerCanStopAPasteAndACut() {
         copiedElsewhere(CgClipboard.TEXT, "kept");
         page.events.getGroup(PasteEvent.class).connect(event -> event.preventDefault());

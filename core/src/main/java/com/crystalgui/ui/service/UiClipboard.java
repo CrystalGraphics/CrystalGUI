@@ -52,6 +52,9 @@ public final class UiClipboard {
     // Threads: a mod may register while a document pastes
     private static final List<TransferFormat<?>> FORMATS = new CopyOnWriteArrayList<>(TransferFormats.builtIn());
 
+    /** The most bytes one form is read to, as Chromium's; more reads as nothing. */
+    static int most = 256 << 20;
+
     /** The process's clipboard. */
     public static UiClipboard process() {
         return PROCESS;
@@ -121,9 +124,15 @@ public final class UiClipboard {
         // A value with nothing written beside it can't be told from the system's, so it stands
         if (ours != null && (!written || stillOurs())) return ours;
         for (TransferFormat<?> format : FORMATS) {
-            if (format.type() == type) return type.cast(format.read(CgClipboard::read));
+            if (format.type() == type) return type.cast(format.read(UiClipboard::bytes));
         }
         return null;
+    }
+
+    @Nullable
+    private static byte[] bytes(String format) {
+        byte[] bytes = CgClipboard.read(format);
+        return bytes == null || bytes.length > most ? null : bytes;
     }
 
     private boolean stillOurs() {
@@ -172,10 +181,11 @@ public final class UiClipboard {
         send(target, event);
         if (event.isDefaultPrevented()) return;
         TransferProvider<?> provider = event.offered();
-        if (provider != null) {
-            take(provider);
-            return;
-        }
+        if (provider != null) take(provider, () -> text(asText));
+        else text(asText);
+    }
+
+    private void text(Consumer<String> asText) {
         read(String.class).then(text -> {
             if (text != null && !text.isEmpty()) asText.accept(text);
         });
@@ -188,9 +198,10 @@ public final class UiClipboard {
         return false;
     }
 
-    private <T> void take(TransferProvider<T> provider) {
+    private <T> void take(TransferProvider<T> provider, Runnable otherwise) {
         read(provider.type()).then(value -> {
             if (value != null) provider.take().accept(value);
+            else otherwise.run();
         });
     }
 
