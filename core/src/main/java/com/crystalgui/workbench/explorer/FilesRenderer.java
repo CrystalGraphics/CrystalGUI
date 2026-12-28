@@ -194,11 +194,11 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
 
         // Icon and filetype class are read from the theme PER BIND, never captured, because a template
         // is a different row every time it is recycled.
-        boolean directory = row.expandable();
-        // A FILE HAS NO CHEVRON TO PRESS, so its twisty gives the pointer back to the row -- otherwise
+        boolean directory = tree.source().isDirectory(item);
+        // A FILE HAS NO CHEVRON TO PRESS, and an empty folder neither, so its twisty gives the pointer back to the row -- otherwise
         // a click that happened to land in the leading slot would do nothing at all, which reads as a
         // dead strip down the left of the panel.
-        parts.twisty().setHitTest(directory);
+        parts.twisty().setHitTest(row.expandable());
         FileIconTheme theme = FileIconTheme.getDefault();
         // A module, a source root and a package wear one folder glyph otherwise -- which makes
         // `src/main/java` look like an ordinary directory that happens to be nested deeply, and that is
