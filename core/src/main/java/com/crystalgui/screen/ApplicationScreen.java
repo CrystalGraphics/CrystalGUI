@@ -15,6 +15,7 @@ import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -69,7 +70,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     private ClientRoot client;
     /** Where its content shows in the shell: what its menu's panel is, as a container application. */
     @Nullable
-    private UIElement portal;
+    private ClientPortal portal;
     @Nullable
     private ClientRoot actionsClient;
 
@@ -226,7 +227,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             Tooltip.attach(mark, "From the server: " + kind.fromServer()).addClass(Tooltip.WAIT_CLASS);
             bar.append(mark);
         }
-        if (actionsClient != null) bar.append(document.portalTo(actionsClient));
+        if (actionsClient != null) bar.append(document.portalTo(actionsClient).beside(portal));
         else if (actions != null) bar.append(actions);
         Button toWindow = new Button("");
         toWindow.addClass(WindowChrome.CAPTION_ACTION_CLASS);

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
@@ -100,6 +101,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         });
         if (!caption) onConnected(this::showGlass);
+        onConnected(() -> document().scheduler().every(this, seconds -> placeClient()));
         onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
         onMouseDown.connect(event -> {
@@ -125,6 +127,48 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         });
         onKeyDown.connect(event -> key(event, true));
         onKeyUp.connect(event -> key(event, false));
+    }
+
+    /** The page this is beside, for one that shows part of a title bar. */
+    @Nullable
+    private ClientPortal page;
+    /** Where its client was put from that page's corner, in device pixels. */
+    private float clientX, clientY;
+    private final Vector2f place = new Vector2f();
+
+    /**
+     * Says which page this is in the bar of, where no window's caption says so.
+     *
+     * <pre>{@code
+     * bar.append(document.portalTo(actions).beside(page));
+     * }</pre>
+     */
+    public ClientPortal beside(ClientPortal page) {
+        this.page = page;
+        return this;
+    }
+
+    // Every client has the document's corner, but a bar isn't at its page's: put where it is seen, what the application
+    // places by its boxes is in the page's pixels too
+    private void placeClient() {
+        if (page != null && page.document() != document()) page = null;
+        if (page == null) page = windowContent();
+        if (page == null || page == this) return;
+        Box mine = box(), its = page.box();
+        if (mine == null || its == null) return;
+        Transform2D.apply(its.worldToLocal(), mine.worldX(), mine.worldY(), place);
+        // Whole pixels, as its picture is drawn at
+        float x = Math.round(place.x * its.zoom()), y = Math.round(place.y * its.zoom());
+        if (x == clientX && y == clientY) return;
+        clientX = x;
+        clientY = y;
+        appDocument.execute(() -> client.setClientPlace(x, y));
+    }
+
+    /** A point of the shell's document, in the device pixels of the application's, where the client is. */
+    Vector2f toApplication(float x, float y) {
+        float scale = AppDocument.zoomOf(this);
+        return toLocal(x, y).mul(scale).add(clientX, clientY);
     }
 
     /** The room a caption's content needs, at {@code zoom}. */
@@ -214,7 +258,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     public float[] textInputArea() {
         float[] area = appDocument.caret();
         if (area == null) return null;
-        ClientPortal window = appDocument.active();
+        ClientPortal window = appDocument.activePage();
         Box origin = window != null && window.box() != null ? window.box() : box();
         if (origin == null) return null;
         return new float[] {origin.worldX() + area[0], origin.worldY() + area[1], area[2], area[3]};
@@ -263,6 +307,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
      */
     @Nullable
     ClientPortal windowContent() {
+        if (page != null) return page;
         if (!caption) return this;
         WindowFrame frame = frame();
         return frame == null ? null : contentIn(frame.content());
@@ -442,10 +487,9 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             ClientPortal under = appDocument.portalAt(shell, at.x(), at.y());
             if (under != null) target = under;
         }
-        Vector2f local = target.toLocal(at.x(), at.y());
-        float scale = AppDocument.zoomOf(target);
+        Vector2f there = target.toApplication(at.x(), at.y());
         appDocument.aim(target.client);
-        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(local.x * scale), Math.round(local.y * scale), 0, 0,
+        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0,
                 button, pressed, wheel, System.currentTimeMillis()));
     }
 

@@ -176,6 +176,14 @@ public final class AppDocument implements ApplicationDocument {
         return active;
     }
 
+    /** The page of the window that last took input, which the document's corner is at: what its popups are placed from. */
+    @Nullable
+    ClientPortal activePage() {
+        ClientPortal window = active;
+        ClientPortal page = window == null ? null : window.windowContent();
+        return page == null ? window : page;
+    }
+
     void activate(ClientPortal portal) {
         active = portal;
         // A caption is a strip of its window: the document is as large as the window's content, never as its caption.
@@ -432,9 +440,8 @@ public final class AppDocument implements ApplicationDocument {
             crossing = receiver;
         }
         if (receiver != null) {
-            Vector2f local = portal.toLocal(x, y);
-            float scale = zoomOf(portal);
-            float at = local.x * scale, down = local.y * scale;
+            Vector2f there = portal.toApplication(x, y);
+            float at = there.x, down = there.y;
             if (released) {
                 crossing = null;
                 receiver.execute(() -> {

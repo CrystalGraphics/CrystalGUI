@@ -409,17 +409,21 @@ public final class BoxPainter {
         }
     }
 
+    /** Whether nothing of {@code box} can show: never one whose picture is shown elsewhere, wherever it is here. */
+    private boolean outOfView(Box box, CgUiPaintContext ctx, Matrix4f base) {
+        if (!CULL.get() || box.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return false;
+        inkThrough(box, base);
+        return ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3]);
+    }
+
     private void paintBoxNow(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         UiSequence.checkpoint();
         if (box.layoutHidden || leftOut != null && leftOut.contains(box)) return;
         // NOTHING OF IT CAN SHOW: a row scrolled past its list's edge draws nothing the clip would keep. Asked first, as most
         // of a long page is out of view and its style need not be read
-        if (CULL.get() && projecting == 0) {
-            inkThrough(box, base);
-            if (ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3])) {
-                CgTrace.add(UiTrace.FRAME, "culled", 1);
-                return;
-            }
+        if (projecting == 0 && outOfView(box, ctx, base)) {
+            CgTrace.add(UiTrace.FRAME, "culled", 1);
+            return;
         }
         float opacity = box.opacity();
         // Unseen, unless the compositor fades it in: then it is painted, as Chromium paints an element whose opacity
@@ -1671,10 +1675,7 @@ public final class BoxPainter {
         for (int i = 0; i < lifted.size(); i++) {
             Box box = lifted.get(i);
             // CULLED BEFORE THE WALK UP: a context lists every realised row of every virtualised list under it.
-            if (CULL.get()) {
-                inkThrough(box, base);
-                if (ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3])) continue;
-            }
+            if (outOfView(box, ctx, base)) continue;
             List<Box> clips = clipsBetween(box, context);
             try {
                 paintClipped(box, clips, clips.size() - 1, ctx, base);

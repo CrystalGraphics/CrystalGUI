@@ -322,6 +322,17 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         fit();
     }
 
+    /**
+     * Puts a title bar's client where it is from its page's corner, in device pixels: above it. What is placed by its
+     * boxes (a tooltip, a menu) is then where the page would have it. The application's thread.
+     */
+    void setClientPlace(float deviceX, float deviceY) {
+        this.deviceX = deviceX;
+        this.deviceY = deviceY;
+        fit();
+    }
+
+    private float deviceX, deviceY, laidX, laidY;
     private float barAt1, barZoom;
     private volatile float laidBarZoom;
 
@@ -344,8 +355,14 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
             getStyle().replaceOrPutCandidate(StylePropertyRegistry.ZOOM,
                     StyleSlot.of(StylePropertyRegistry.ZOOM, StyleOrigin.INLINE, 0, -1L, held));
         }
-        if (deviceWidth <= 0f) return;
         float scale = document.styles().layoutZoom() * held, now = barZoom(document);
+        float x = deviceX / scale, y = deviceY / scale;
+        if (x != laidX || y != laidY) {
+            laidX = x;
+            laidY = y;
+            layout(l -> l.left(x).top(y));
+        }
+        if (deviceWidth <= 0f) return;
         laidBarZoom = now;
         // A caption's slot grows with what is in it; the page's gives the bar what it grows by
         float by = hasState(CAPTION_STATE) && barZoom > 0f ? now / barZoom : 1f;
