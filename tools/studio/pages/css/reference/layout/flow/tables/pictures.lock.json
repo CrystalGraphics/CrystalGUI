@@ -1,11 +1,11 @@
 {
  "border-collapse": {
-  "inputs": "9f6b1bee6b8de9ee",
-  "file": "1a1b50e85370dda3"
+  "inputs": "80d5bf994cefb62c",
+  "file": "b91f9b508ea5391a"
  },
  "border-spacing": {
-  "inputs": "be33b8ae9f7f5e9d",
-  "file": "468f4f5679e9569c"
+  "inputs": "6cf1bdcb318d1277",
+  "file": "552d1d1f7f912148"
  },
  "caption-side": {
   "inputs": "d26134a9e401e4f7",
@@ -20,11 +20,11 @@
   "file": "a714ef3f5c105e7f"
  },
  "make": {
-  "inputs": "9cc32c92dd1d4c71",
-  "file": "5e522c0638947359"
+  "inputs": "f1e824d5c4a6bb7a",
+  "file": "814e55f29f1e709a"
  },
  "width": {
-  "inputs": "05a3f90ba8ee70db",
-  "file": "08edaac441f6bcd5"
+  "inputs": "df85723bbb2c42c2",
+  "file": "c1c05565c896534c"
  }
 }
