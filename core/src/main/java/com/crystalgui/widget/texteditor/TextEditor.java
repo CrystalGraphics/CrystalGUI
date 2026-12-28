@@ -6587,6 +6587,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // drift, and the first divergence reads as a scheme bug rather than a selector one.
             line.append(new UIText("").addClass(SYNTAX_CLASS));
         }
+        // The ranges are offsets into the text it showed before
+        textOf(line).highlights().clear();
         textOf(line).setEmojiPictures(emojiPictures);
         layOutLine(viewLine, line);
         if (line.parent() == null) linesLayer().append(line);
@@ -6733,12 +6735,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     private void recycleLine(UIElement line) {
-        // IT IS ABOUT TO SHOW SOMETHING ELSE. The highlights are cleared just below, so the record of what
-        // they were must go with them or the next row to land on this element is skipped as up to date.
+        // It keeps its text and highlights until it is reused (realiseLine): put away by a wheel or a click, which a
+        // frame hears after its layout, it is drawn once more, and without them that was a flash of plain text.
         bandsShownFor.remove(line);
-        // A pooled line reused for a different row would otherwise keep the old row's highlights, which
-        // is worse than none: the ranges are offsets into a string that has been replaced.
-        textOf(line).highlights().clear();
         // HIDDEN, NOT DETACHED -- the pool/hide idiom `DecorationPool` already uses one layer up.
         //
         // Pooling the Java objects and throwing away their tree membership is the expensive half:
