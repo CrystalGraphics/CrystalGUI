@@ -77,8 +77,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         this.caption = caption;
         if (caption) {
             layout(l -> l.width(0f).height(0f));
-            client.captionOf((width, height, zoom) -> {
-                Room room = new Room(width, height, zoom);
+            client.captionOf((width, height, gap, zoom) -> {
+                Room room = new Room(width, height, gap, zoom);
                 measured = room;
                 UIDocument shell = document();
                 if (shell != null) shell.execute(() -> hear(room));
@@ -171,8 +171,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return toLocal(x, y).mul(scale).add(clientX, clientY);
     }
 
-    /** The room a caption's content needs, at {@code zoom}. */
-    private record Room(float width, float height, float zoom) {
+    /** The room a caption's content needs, at {@code zoom}. Its margin is this one's, so the window is dragged by it. */
+    private record Room(float width, float height, float gap, float zoom) {
     }
 
     /** What the client said last, for a caption that wasn't on the desktop to hear it. */
@@ -189,7 +189,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
 
     private void takeRoom(@Nullable Room room) {
         if (room == null) return;
-        layout(l -> l.width(room.width).height(room.height));
+        layout(l -> l.width(room.width).height(room.height).marginRight(room.gap));
         WindowFrame frame = frame();
         if (frame != null) frame.setCaptionZoom(room.zoom);
     }

@@ -294,8 +294,9 @@ runrail {
     gap: 4px;
 }
 
-.run-bar {
-    margin-right: 14px;
+/* Well in from the window's buttons, as IntelliJ's, and beside them where there's no room for that */
+.workbench-title-actions {
+    margin-right: max(14px, 22vw - 157px);
 }
 
 .run-bar-pick,
@@ -331,8 +332,7 @@ runrail {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin-right: 4px;
-    padding: 0 8px;
+    padding: 0 5px 0 8px;
     color: var(--menu-bar-fg);
 
     &::part(label) {
@@ -343,14 +343,14 @@ runrail {
     &::part(pre-icon) {
         width: 20px;
         height: 20px;
-        margin-right: 7px;
+        margin-right: 5px;
         overlay-size: contain;
     }
 
     &::part(post-icon) {
         width: 14px;
         height: 14px;
-        margin-left: 7px;
+        margin-left: 3px;
         overlay: shape("chevron-down");
         color: var(--run-action-fg);
     }

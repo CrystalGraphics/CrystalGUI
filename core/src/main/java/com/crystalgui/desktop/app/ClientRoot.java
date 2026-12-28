@@ -98,7 +98,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     private volatile Runnable changed;
     @Nullable
     private volatile Measure measure;
-    private float seenWidth = -1f, seenHeight = -1f, seenZoom = -1f;
+    private float seenWidth = -1f, seenHeight = -1f, seenGap, seenZoom = -1f;
 
     /** Its slot's size in device pixels, and what that came to in the document's units when last laid out. */
     private float deviceWidth, deviceHeight, laidWidth = -1f, laidHeight = -1f;
@@ -116,9 +116,12 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         });
     }
 
-    /** Hears the size of what a caption client shows, in CSS pixels at {@code zoom} times the desktop's. */
+    /**
+     * Hears the size of what a caption client shows, and its right margin, in CSS pixels at {@code zoom} times the
+     * desktop's.
+     */
     interface Measure {
-        void size(float width, float height, float zoom);
+        void size(float width, float height, float gap, float zoom);
     }
 
     /**
@@ -128,7 +131,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      * <pre>{@code
      * ClientRoot bar = new ClientRoot();
      * bar.setContent(menuBar);
-     * bar.captionOf((w, h, zoom) -> portal.setSize(w * zoom, h * zoom));
+     * bar.captionOf((w, h, gap, zoom) -> portal.setSize(w * zoom, h * zoom));
      * }</pre>
      *
      * <p>It zooms with its page, but never below 100 %, as VS Code's title bar ({@code titlebarPart.ts},
@@ -436,12 +439,14 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         if (sized != null && content != null) {
             Box bar = content.box();
             float w = bar == null ? 0f : bar.width(), h = bar == null ? 0f : bar.height();
+            float gap = bar == null ? 0f : bar.margin().right;
             float zoom = barZoom(document());
-            if (w != seenWidth || h != seenHeight || zoom != seenZoom) {
+            if (w != seenWidth || h != seenHeight || gap != seenGap || zoom != seenZoom) {
                 seenWidth = w;
                 seenHeight = h;
+                seenGap = gap;
                 seenZoom = zoom;
-                sized.size(w, h, zoom);
+                sized.size(w, h, gap, zoom);
             }
         }
         Box box = box();

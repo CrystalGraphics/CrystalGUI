@@ -137,7 +137,7 @@ public class PopupPlacementTest extends UiDocumentTestBase {
     /** An application with something at the end of its title bar, as an editor's Run. */
     private static final class Barred extends UIElement implements WindowChrome {
 
-        final UIElement actions = new UIElement().layout(l -> l.width(100f).height(20f));
+        final UIElement actions = new UIElement().layout(l -> l.width(100f).height(20f).marginRight(60f));
 
         @Override
         public UIElement captionChrome() {
@@ -169,6 +169,8 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         }
         float right = bar.box().worldX() - content.box().worldX(), down = bar.box().worldY() - content.box().worldY();
         assertTrue("it is above the page, and along it", right > 20f && down < 0f);
+        assertEquals("its margin is the window's own", 60f, bar.box().margin().right, 0.5f);
+        assertEquals("and no part of it", 100f, bar.box().width(), 0.5f);
         assertEquals("across", right, page.actions.box().worldX(), 1f);
         assertEquals("down", down, page.actions.box().worldY(), 1f);
 
