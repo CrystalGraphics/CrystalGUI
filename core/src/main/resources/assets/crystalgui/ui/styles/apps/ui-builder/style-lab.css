@@ -63,6 +63,9 @@ dialog.style-lab {
 
 .style-lab-specimen {
     z-index: 1;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 8px;
@@ -272,6 +275,8 @@ dialog.style-lab {
     min-height: 0;
     max-height: 600px;
     flex-shrink: 1;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
 
     > layerstack {
@@ -297,6 +302,8 @@ dialog.style-lab {
 }
 
 .style-lab-row.style-lab-presets {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
     margin-bottom: 2px;
 }
@@ -304,6 +311,7 @@ dialog.style-lab {
 .style-lab-keyword {
     height: 40px;
     min-height: 40px;
+    box-sizing: border-box;
     padding-inline: 16px;
     border-radius: var(--radius-pill);
     background: var(--config-field-bg);

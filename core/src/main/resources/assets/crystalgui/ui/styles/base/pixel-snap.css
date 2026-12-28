@@ -1,0 +1,32 @@
+/*
+ * What isn't rounded to whole pixels: the desktop and the IDE, whose apps otherwise start from the web's values.
+ */
+
+/* Our own look keeps lines and box edges between pixels, which the web's set would snap */
+.app-inspector,
+.binary-file,
+.command-palette,
+.cue-selector,
+.failure-window > .window-content,
+.file-preview-split,
+.picture-preview,
+.preferences-window navigatorview,
+.taskbar-designer-content,
+.window-title-bar,
+application,
+frameprofiler,
+gallery,
+hierarchytoolwindow,
+viewcontainer inspector,
+launcher,
+librarytoolwindow,
+notificationballoons,
+notificationsview,
+problemspanel,
+projectfiletree,
+shadergrapheditor,
+taskbar,
+vfxlab,
+windowswitcher {
+    pixel-snap: none;
+}

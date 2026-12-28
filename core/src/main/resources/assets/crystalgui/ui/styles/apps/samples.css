@@ -40,6 +40,8 @@ configurator.sample-form > .config-value > :state(config-control) { min-width: 0
 /* ── A popover, and its point ────────────────────────────────────────────────────────────────────────────────────── */
 
 .sample-popover {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
     padding: 10px 12px 12px;
 }
@@ -61,4 +63,41 @@ configurator.sample-form > .config-value > :state(config-control) { min-width: 0
     outline: var(--border-width) solid var(--menu-border);
     background: var(--menu-bg);
     transform: rotate(45deg);
+}
+
+:is(window, clientroot) :is(.in-window, .in-screen, .in-hud) {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+:is(window, clientroot) .inventory-panel {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+:is(window, clientroot) .screen-example > text {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+:is(window, clientroot) .screen-example > button {
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+:is(window, clientroot) .inventory-placed {
+    min-width: 0;
+    min-height: 0;
 }

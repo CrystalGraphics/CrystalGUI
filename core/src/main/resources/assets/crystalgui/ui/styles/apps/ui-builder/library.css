@@ -46,9 +46,28 @@ librarypanel {
         height: 32px;
         flex-shrink: 0;
     }
+
+    > element {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        flex-direction: column;
+    }
+
+    .library-strip > previewcard {
+        box-sizing: border-box;
+        display: flex;
+    }
+
+    > librarydetail {
+        box-sizing: border-box;
+    }
 }
 
 .library-content {
+    box-sizing: border-box;
+    display: flex;
     padding: 8px 8px 0;
 }
 
@@ -65,6 +84,7 @@ librarypanel {
     padding-right: 8px;
 
     &:state(folder) > .library-label {
+        display: flex;
         font-weight: bold;
     }
 
@@ -81,7 +101,9 @@ librarypanel {
 
 .library-label {
     min-width: 0;
+    min-height: 0;
     flex-shrink: 1;
+    flex-direction: column;
     white-space: pre;
     text-overflow: ellipsis;
 
@@ -129,6 +151,10 @@ previewcard {
 .preview-stage {
     width: 100%;
     height: 104px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     border: var(--border-width) solid var(--border-base);
     border-radius: var(--radius-control);
     background: var(--builder-surface-bg);
@@ -136,6 +162,8 @@ previewcard {
 
 .preview-label {
     width: 100%;
+    display: flex;
+    flex-direction: column;
     color: var(--tree-fg);
     font-size: var(--font-size-label);
     text-align: center;
@@ -148,6 +176,8 @@ previewcard {
    reach them */
 .preview-clip {
     position: absolute;
+    display: flex;
+    flex-direction: column;
     inset: 4px;
     align-items: center;
     justify-content: center;
@@ -162,6 +192,7 @@ previewcard {
     &:state(picture) {
         width: 100%;
         height: 100%;
+        box-sizing: border-box;
         padding: 8px;
         color: var(--tree-fg);
     }
@@ -178,6 +209,7 @@ previewcard {
 librarydetail {
     flex-direction: row;
     flex-shrink: 0;
+    display: flex;
     gap: 12px;
     padding: 12px;
     border-top: var(--border-width) solid var(--panel-header-sep);
@@ -199,23 +231,40 @@ librarydetail {
         width: 0;
         height: 112px;
         min-width: 128px;
+        min-height: 0;
         flex-grow: 1;
+        flex-shrink: 0;
+    }
+
+    .library-detail-words > text {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
     }
 }
 
 .library-detail-preview {
     width: 192px;
     min-width: 96px;
+    min-height: 0;
     flex-shrink: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .library-detail-words {
     width: 100%;
+    display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
 .library-detail-tag {
+    display: flex;
+    flex-direction: column;
     color: var(--fg-hint);
     font-family: var(--font-mono);
     font-size: var(--font-size-small);
@@ -223,5 +272,15 @@ librarydetail {
 
 .library-detail-description {
     width: 100%;
+    display: flex;
+    flex-direction: column;
     color: var(--tree-dimmed-fg);
+}
+
+librarytoolwindow {
+    display: flex;
+
+    > librarypanel {
+        display: flex;
+    }
 }

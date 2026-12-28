@@ -20,6 +20,15 @@ gallery {
     background: var(--surface-panel);
     color: var(--fg);
     font-size: var(--font-size-label);
+
+    .gallery-summary > text {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 /* ── The rail ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -48,6 +57,8 @@ gallery {
 }
 
 .gallery-brand {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 12px;
@@ -60,6 +71,8 @@ gallery {
     width: 48px;
     height: 48px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-card);
@@ -73,17 +86,22 @@ gallery {
 
 .gallery-brand-words {
     width: 0;
+    display: flex;
     flex-direction: column;
     flex-grow: 1;
     gap: 2px;
 }
 
 .gallery-brand-title {
+    display: flex;
+    flex-direction: column;
     font-size: var(--font-size-title);
     font-weight: bold;
 }
 
 .gallery-brand-sub {
+    display: flex;
+    flex-direction: column;
     color: var(--fg-secondary);
     font-size: var(--font-size-caption);
 }
@@ -98,6 +116,8 @@ gallery {
 .gallery-nav-item {
     width: 100%;
     min-height: 40px;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -142,6 +162,8 @@ gallery {
 .gallery-nav-title {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     white-space: pre;
     text-overflow: ellipsis;
@@ -155,6 +177,8 @@ gallery {
 }
 
 .gallery-sidebar-foot {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 8px;
     padding-top: 16px;
@@ -178,6 +202,8 @@ gallery {
 }
 
 .gallery-running {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     color: var(--fg-hint);
     font-size: var(--font-size-caption);
@@ -190,24 +216,36 @@ gallery {
 .gallery-scroll {
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
 }
 
 .gallery-page {
     width: 100%;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 24px;
     padding: 32px 36px 40px;
 }
 
 .gallery-stack {
+    display: flex;
     flex-direction: column;
     gap: 24px;
 }
 
 /* Pushes the rest of a row to its end */
-.gallery-spacer { flex-grow: 1; }
+.gallery-spacer {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
 
 .gallery-header {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 28px 32px;
@@ -218,6 +256,7 @@ gallery {
 }
 
 .gallery-heading {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 16px;
@@ -226,16 +265,22 @@ gallery {
 .gallery-heading-title {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     font-size: var(--font-size-heading);
     font-weight: bold;
 }
 
 .gallery-heading-lead {
+    display: flex;
+    flex-direction: column;
     color: var(--fg-secondary);
     font-size: var(--font-size-label);
 }
 
 .gallery-chips {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 8px;
@@ -243,6 +288,9 @@ gallery {
 }
 
 .gallery-chip {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 3px 10px 4px;
     border-radius: var(--radius-pill);
     background: var(--gallery-chip-bg);
@@ -266,6 +314,8 @@ gallery {
 /* ── How a page's checks stand: a dot and the words, or in the rail the dot alone ────────────────────────────────── */
 
 .gallery-summary {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -286,6 +336,9 @@ gallery {
 .gallery-summary-dot {
     width: 8px;
     height: 8px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     border-radius: var(--radius-small);
     background: var(--fg-hint);
 
@@ -304,27 +357,35 @@ gallery {
 }
 
 .gallery-card {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 18px;
     padding: 22px 24px 24px;
 }
 
 .gallery-card-head {
+    display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
 .gallery-card-title {
+    display: flex;
+    flex-direction: column;
     font-size: var(--font-size-title);
     font-weight: bold;
 }
 
 .gallery-card-sub {
+    display: flex;
+    flex-direction: column;
     color: var(--fg-secondary);
     font-size: var(--font-size-small);
 }
 
 .gallery-tiles {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -336,6 +397,7 @@ gallery {
 
 .gallery-tile {
     max-width: 420px;
+    display: flex;
     flex-direction: column;
     gap: 6px;
 }
@@ -344,6 +406,9 @@ gallery {
 .gallery-stage {
     min-width: 120px;
     min-height: 120px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -362,6 +427,9 @@ gallery {
 }
 
 .gallery-tile-caption {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding-top: 4px;
     font-size: var(--font-size-small);
     font-weight: bold;
@@ -375,6 +443,8 @@ gallery {
 /* ── Controls ────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .gallery-toolbar {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -382,9 +452,14 @@ gallery {
     padding: 14px 16px;
 }
 
-.gallery-search { width: 320px; }
+.gallery-search {
+    width: 320px;
+    flex-shrink: 0;
+}
 
 .gallery-segmented {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     gap: 2px;
     padding: 3px;
@@ -394,6 +469,7 @@ gallery {
 
 .gallery-segment {
     min-width: 64px;
+    box-sizing: border-box;
     padding: 2px 12px 4px;
     border-radius: var(--radius-small);
     background: transparent;
@@ -409,12 +485,16 @@ gallery {
 }
 
 .gallery-labelled {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
 }
 
 .gallery-label {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     color: var(--fg-secondary);
     font-size: var(--font-size-small);
 }
@@ -438,12 +518,15 @@ gallery {
 
 .gallery-grid {
     width: 100%;
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
 }
 
 .gallery-cell {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     gap: 4px;
     padding: 6px;
@@ -544,6 +627,8 @@ gallery {
 .gallery-tip-cell {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
 }
 
@@ -566,6 +651,7 @@ gallery {
 
 /* 17px puts its lines level with those of Minecraft's tooltip beside it, drawn at zoom 2 */
 .gallery-themed-tip {
+    display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 8px 12px;
@@ -627,6 +713,8 @@ gallery {
 
 .gallery-stat {
     min-width: 150px;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 16px 20px;
@@ -644,7 +732,10 @@ gallery {
     font-size: var(--font-size-caption);
 }
 
-.gallery-checks { flex-direction: column; }
+.gallery-checks {
+    flex-direction: column;
+    display: flex;
+}
 
 .gallery-check {
     width: 100%;
@@ -661,6 +752,7 @@ gallery {
     width: 0;
     flex-direction: column;
     flex-grow: 1;
+    display: flex;
     gap: 3px;
 }
 

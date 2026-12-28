@@ -3,318 +3,15 @@
  * The widgets' own are in web-widgets.css. Grouped by what each needs said.
  */
 
-animationstab .animation-count,
-animationstab .animations-empty,
-application .application-content,
-application .application-content > workbench,
-bufferstab .table-header-cell > text,
-chainstab .chains-empty,
-comparetab .compare-side,
-comparetab .table-header-cell > text,
-flamechart .flame-empty,
-frameprofiler .profiler-absent,
-frameprofiler .profiler-caption,
-frameprofiler .profiler-preview > frameimage,
-gallery .gallery-brand-sub,
-gallery .gallery-brand-title,
-gallery .gallery-card-sub,
-gallery .gallery-card-title,
-gallery .gallery-chip,
-gallery .gallery-heading-lead,
-gallery .gallery-heading-title,
-gallery .gallery-label,
-gallery .gallery-nav-title,
-gallery .gallery-running,
-gallery .gallery-spacer,
-gallery .gallery-summary > text,
-gallery .gallery-summary-dot,
-gallery .gallery-tile-caption,
-sceneview .lab-hint,
-sceneview .lab-stats,
-screentab > frameimage,
-vfxlab .color-channel > text,
-vfxlab .color-hex-row > text,
-vfxlab .lab-id,
-vfxlab .lab-inspector,
-vfxlab .lab-message,
-vfxlab .lab-slack,
-vfxlab .lab-status > text,
-vfxlab .lab-status-effect,
-vfxlab .lab-title,
-:is(window, clientroot) .cue-status,
-:is(window, clientroot) :is(.in-window, .in-screen, .in-hud),
-:is(window, clientroot) .inventory-panel,
-:is(window, clientroot) .screen-example > text,
-zonestab .table-header-cell > text {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-frameprofiler .profiler-preview,
-animationstab,
-bufferstab,
-calltreetab,
-chainstab,
-comparetab,
-counterstab,
-hintstab,
-screentab,
-zonestab,
-gallery .gallery-brand,
-gallery .gallery-brand-words,
-gallery .gallery-card,
-gallery .gallery-card-head,
-gallery .gallery-cell,
-gallery .gallery-chips,
-gallery .gallery-grid,
-gallery .gallery-header,
-gallery .gallery-heading,
-gallery .gallery-labelled,
-gallery .gallery-page,
-gallery .gallery-segmented,
-gallery .gallery-sidebar-foot,
-gallery .gallery-tile,
-gallery .gallery-tiles,
-gallery .gallery-toolbar,
-:is(window, clientroot) .cue-chips,
-:is(window, clientroot) .cue-columns,
-:is(window, clientroot) .cue-selector {
-    display: flex;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-calltreetab .call-title,
-chainstab .chain-name,
-vfxlab .lab-effects,
-vfxlab .lab-names,
-vfxlab .lab-tree-label {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-bufferstab .buffers-status,
-calltreetab .call-cost,
-chainstab .chain-figure,
-comparetab .compare-summary,
-flamechart .flame-detail,
-gallery .gallery-brand-logo,
-screentab .screen-caption,
-vfxlab .lab-reset,
-vfxlab .lab-rule,
-vfxlab .lab-separator,
-vfxlab .lab-state-dot,
-vfxlab .lab-status-separator {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-}
-
-calltreetab .call-side {
-    display: flex;
-    box-sizing: border-box;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-frameprofiler .split-pane > flamechart {
-    display: flex;
-    box-sizing: border-box;
-    min-width: 0;
-    flex-shrink: 0;
-}
-
-animationstab .animation-targets,
-animationstab .animation-toolbar,
-calltreetab .call-heading,
-chainstab .chain-heading,
-comparetab .compare-bar,
-gallery .gallery-summary,
-vfxlab .lab-head,
-vfxlab .lab-status {
-    display: flex;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-}
-
-gallery .gallery-stage {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    flex-shrink: 0;
-}
-
-frameprofiler .profiler-export-note,
-frameprofiler .profiler-stats {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-height: 0;
-}
-
-bufferstab .profiler-toolbar,
-frameprofiler .profiler-footer,
-frameprofiler .profiler-header,
-frameprofiler .profiler-toolbar,
-frameprofiler .profiler-toolbar > channelscontrol,
-vfxlab .lab-toolbar {
-    display: flex;
-    box-sizing: border-box;
-    min-height: 0;
-}
-
-gallery .gallery-nav-item {
-    display: flex;
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-animationstab > scrollerview,
-bufferstab .buffers-elements,
-bufferstab > tableview,
-calltreetab .call-side > treeview,
-chainstab > treeview,
-channelscontrol .mask-row,
-comparetab > tableview,
-counterstab > scrollerview,
-frameprofiler .tab-rail,
-frameprofiler .tab-rail > tab,
-gallery .gallery-labelled > switch,
-gallery .gallery-rail,
-gallery .gallery-scroll,
-gallery .gallery-search,
-gallery .tab-rail,
-hintstab > scrollerview,
-vfxlab .dialog-content > colorselector,
-vfxlab .lab-params,
-vfxlab .lab-params > configuratorgroup,
-vfxlab .lab-tree,
-vfxlab .tab-rail,
-vfxlab .tab-rail > tab,
-:is(window, clientroot) .app-inspector-tree,
-:is(window, clientroot) .cue-search,
-zonestab > tableview {
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-channelscontrol .mask-panel,
-vfxlab .lab-side {
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-animationstab .animation-toolbar > button,
-bufferstab .profiler-toolbar > button,
-calltreetab > splitview,
-channelscontrol .mask-toggle,
-comparetab .compare-bar > button,
-comparetab .compare-bar > dropdown,
-frameprofiler .profiler-footer > button,
-frameprofiler .profiler-live,
-frameprofiler .profiler-record,
-frameprofiler .profiler-toolbar > button,
-frameprofiler .split-pane > tabview,
-frameprofiler > splitview,
-gallery .gallery-run,
-vfxlab .config-group-content > configurator,
-vfxlab .lab-panes,
-vfxlab .lab-speed > configurator,
-vfxlab booleancontrol > checkbox,
-vfxlab numbercontrol > textfield,
-vfxlab selectcontrol > dropdown,
-:is(window, clientroot) .screen-example > button {
-    min-width: 0;
-    flex-shrink: 0;
-}
-
-frameprofiler > framescrollbar,
-gallery .gallery-brand-icon,
-gallery .gallery-icon-32,
-gallery .gallery-icon-showcase,
-gallery .gallery-nav-icon,
-vfxlab .lab-effects > searchfield,
-:is(window, clientroot) .cue-chip-scroll,
-:is(window, clientroot) .inventory-placed {
-    min-width: 0;
-    min-height: 0;
-}
-
-gallery .gallery-segment,
-vfxlab .color-channel > slider,
-vfxlab .color-channel > textfield,
-vfxlab .color-channel-column > dropdown,
-vfxlab .color-hex-row > textfield,
-vfxlab .color-picker-dialog,
-vfxlab .lab-viewport {
-    flex-shrink: 0;
-}
-
 problemspanel .find-bar-input {
     min-height: 0;
 }
 
-frameprofiler > framestrip,
 problemspanel .find-bar-close,
 problemspanel .find-bar-mode,
 problemspanel .find-bar-next,
-problemspanel .find-bar-previous,
-vfxlab slidercontrol > slider {
+problemspanel .find-bar-previous {
     min-width: 0;
-}
-
-/* Tool windows that only fill once a file or a selection is open */
-.app-inspector,
-hierarchytoolwindow,
-librarytoolwindow {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-/* Our own look keeps lines and box edges between pixels, which the web's set would snap */
-.app-inspector,
-.binary-file,
-.command-palette,
-.cue-selector,
-.failure-window > .window-content,
-.file-preview-split,
-.picture-preview,
-.preferences-window navigatorview,
-.taskbar-designer-content,
-.window-title-bar,
-application,
-frameprofiler,
-gallery,
-hierarchytoolwindow,
-viewcontainer inspector,
-launcher,
-librarytoolwindow,
-notificationballoons,
-notificationsview,
-problemspanel,
-projectfiletree,
-shadergrapheditor,
-taskbar,
-vfxlab,
-windowswitcher {
-    pixel-snap: none;
 }
 
 navigatorview .nav-detail,
@@ -450,24 +147,9 @@ blackboard .blackboard-empty,
 blackboard .blackboard-subtitle,
 blackboard .blackboard-title,
 blackboard > resizer,
-builderpane > buildersurface,
-buildersurface .canvas-content > artboard,
-buildersurface > dropindicator,
-buildersurface > hoverhighlight,
-buildersurface > moveoutofflow,
-buildersurface > reorderinflow,
-buildersurface > resizehandles,
-buildersurface > selectionoutline,
-buildersurface > smartguides,
-buildersurface > textedit,
-buildersurface > transformbox,
 dockgroup .file-editor,
-headercontrol .kind-spacer,
 mainpreview .main-preview-surface,
 mainpreview > resizer,
-resizehandles .resize-badge,
-resizehandles .resize-badge > text,
-resizehandles .resize-handle,
 shadergrapheditor .shader-content,
 shadergrapheditor nodecreationmenu > resizer,
 viewcontainer .suggestion-rows {
@@ -479,8 +161,6 @@ viewcontainer .suggestion-rows {
     min-width: 0;
 }
 
-headercontrol .glyph-layout,
-headercontrol .kind-tag,
 mainpreview .main-preview-title,
 problemspanel .filetype-shadergraph,
 problemspanel .problem-count,
@@ -495,8 +175,7 @@ statusbarview .status-bar-separator {
     min-width: 0;
 }
 
-blackboard .blackboard-drop-line,
-buildersurface .surface-marquee {
+blackboard .blackboard-drop-line {
     box-sizing: border-box;
     flex-direction: column;
     flex-shrink: 0;
@@ -541,12 +220,10 @@ projectfiletree .project-tree-row > text {
 }
 
 blackboard .blackboard-body,
-builderpane > contexttoolbar,
 dockgroup .decoration-error,
 dockgroup .tab-rail > tab,
 shadergrapheditor .canvas-content > nodewirelayer,
 shadergrapheditor .shader-graph,
-textedit > textfield,
 viewcontainer .inspector-scroll,
 viewcontainer .inspector-scroll > configuratorgroup,
 viewcontainer .tab-rail > tab {
@@ -560,10 +237,6 @@ mainpreview > menu {
     min-height: 0;
 }
 
-builderpane .toolbar-overflow,
-buildertoolbar .boolean-toggle,
-buildertoolbar .builder-preview,
-buildertoolbar > configurator,
 mainpreview menu > menuitem,
 viewcontainer .config-group-content > configurator,
 viewcontainer .inspector-scroll > configurator,
@@ -578,7 +251,6 @@ projectfiletree .filetype-folder {
     min-width: 0;
 }
 
-buildertoolbar selectcontrol > dropdown,
 shadergrapheditor .shader-graph > nodecreationmenu {
     flex-shrink: 0;
 }
@@ -587,142 +259,7 @@ projectfiletree .project-tree-editor {
     min-height: 0;
 }
 
-/* Java places these absolutely: they fill their surface, as on today's values */
-buildersurface,
-buildersurface .canvas-content,
-buildersurface > dropindicator,
-buildersurface > hoverhighlight,
-buildersurface > moveoutofflow,
-buildersurface > reorderinflow,
-buildersurface > resizehandles,
-buildersurface > selectionoutline,
-buildersurface > smartguides,
-buildersurface > textedit,
-buildersurface > transformbox {
-    position-scheme: none;
-}
-
-librarydetail .library-detail-description,
-librarydetail .library-detail-tag,
-librarydetail .library-detail-words > text,
-previewcard .preview-label,
-previewcard .preview-stage {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarydetail .library-detail-words,
-librarypanel .library-content,
-librarytoolwindow > librarypanel {
-    box-sizing: border-box;
-    display: flex;
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarypanel > element {
-    box-sizing: border-box;
-    flex-direction: column;
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarydetail .library-detail-preview {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
-librarypanel .library-strip > previewcard {
-    box-sizing: border-box;
-    display: flex;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarypanel .kind-glyph {
-    box-sizing: border-box;
-    flex-direction: column;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarypanel .library-strip {
-    box-sizing: border-box;
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarypanel .library-label {
-    box-sizing: border-box;
-    flex-direction: column;
-    min-height: 0;
-}
-
-librarypanel > librarydetail {
-    box-sizing: border-box;
-    min-height: 0;
-    min-width: 0;
-}
-
-librarydetail > scrollerview {
-    flex-shrink: 0;
-    min-height: 0;
-}
-
-librarypanel .library-content > searchtree {
-    min-height: 0;
-    min-width: 0;
-}
-
-hierarchypanel .glyph-control,
-hierarchypanel .glyph-layout,
-hierarchypanel .glyph-text {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    min-width: 0;
-}
-
-hierarchypanel .hierarchy-content,
-hierarchytoolwindow > hierarchypanel {
-    box-sizing: border-box;
-    display: flex;
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-}
-
-hierarchypanel .hierarchy-content > treeview {
-    flex-shrink: 0;
-    min-height: 0;
-    min-width: 0;
-    padding-right: 0;
-}
-
-hierarchypanel .hierarchy-label {
-    box-sizing: border-box;
-    flex-direction: column;
-    min-height: 0;
-}
-
-hierarchypanel .find-bar {
-    box-sizing: border-box;
-    min-height: 0;
-    min-width: 0;
-}
-
-hierarchypanel .find-bar-input,
-hierarchypanel .hierarchy-rename {
+hierarchypanel .find-bar-input {
     min-height: 0;
 }
 
@@ -731,14 +268,6 @@ hierarchypanel .find-bar-mode,
 hierarchypanel .find-bar-next,
 hierarchypanel .find-bar-previous {
     min-width: 0;
-}
-
-/* The canvas fills what its bar leaves, wherever the pane is put */
-builderpane {
-    display: flex;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
 }
 
 /* A preview and a graph fill their pane, and their bars stay one row */

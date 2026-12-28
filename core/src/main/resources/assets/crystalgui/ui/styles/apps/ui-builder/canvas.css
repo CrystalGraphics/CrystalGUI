@@ -29,14 +29,24 @@
 /* ── The canvas ────────────────────────────────────────────────────────────────────────────────────────── */
 
 surface {
+    position-scheme: none;
     width: 100%;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     background: var(--builder-surface-bg);
+
+    .canvas-content {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 builderpane {
     width: 100%;
     height: 100%;
+    display: flex;
     flex-direction: column;
     background: var(--builder-surface-bg);
 
@@ -53,14 +63,88 @@ builderpane {
         width: 100%;
         height: 0;
         flex-grow: 1;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
         border-top: var(--border-width) solid var(--panel-header-sep);
     }
 }
 
 buildersurface {
+    position-scheme: none;
     width: 100%;
     height: 100%;
     background: var(--builder-surface-bg);
+
+    .canvas-content > artboard {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > dropindicator {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > hoverhighlight {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > moveoutofflow {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > reorderinflow {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > resizehandles {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > selectionoutline {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > smartguides {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > textedit {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    > transformbox {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .surface-marquee {
+        box-sizing: border-box;
+    }
+
+    .canvas-content {
+        position-scheme: none;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 artboard {
@@ -148,6 +232,9 @@ hoverhighlight::part(tag) {
 }
 
 .resize-badge {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     background: var(--builder-selected);
 }
 
@@ -160,6 +247,9 @@ hoverhighlight::part(tag) {
 
 /* `resizehandles` itself has no size: a layer as big as the canvas would take every click on its background */
 .resize-handle {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     border: var(--border-width) solid var(--builder-selected);
     border-radius: var(--radius-small);
     background: var(--builder-handle-bg);
@@ -199,4 +289,13 @@ transformbox {
 textedit > textfield {
     border: var(--border-width) solid var(--builder-selected);
     background: var(--builder-page-bg);
+}
+
+resizehandles .resize-badge > text {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
 }

@@ -36,12 +36,18 @@ hierarchypanel {
 hierarchypanel {
     height: 100%;
     color: var(--tree-fg);
+
+    .find-bar {
+        box-sizing: border-box;
+    }
 }
 
 .hierarchy-content {
     width: 100%;
     flex-basis: 0;
     flex-grow: 1;
+    box-sizing: border-box;
+    display: flex;
     padding: 0 8px;
 
     > treeview {
@@ -75,26 +81,32 @@ hierarchypanel {
     }
 
     treeview:focus-within &:state(selected) > .kind-glyph {
+        display: flex;
         color: var(--kind-glyph-selected-fg);
     }
 }
 
 .hierarchy-label {
     min-width: 0;
+    min-height: 0;
     flex-shrink: 1;
+    flex-direction: column;
     white-space: pre;
     text-overflow: ellipsis;
 
     treeview:state(horizontal-scroll) & {
         flex-shrink: 0;
+        display: flex;
     }
 }
 
 .hierarchy-rename {
     height: 32px;
     min-width: 0;
+    min-height: 0;
     flex-grow: 1;
     flex-shrink: 1;
+    box-sizing: border-box;
     padding-inline: 4px;
     border: var(--border-width) solid var(--tree-editor-border);
     border-radius: var(--radius-small);
@@ -109,6 +121,7 @@ hierarchypanel {
 /* ── What kind of element it is ────────────────────────────────────────────────────────────────────────── */
 
 .kind-glyph {
+    flex-direction: column;
     --kind-glyph-fg: var(--kind-glyph-layout);
     --kind-glyph-selected-fg: var(--kind-glyph-layout-selected);
 
@@ -120,16 +133,22 @@ hierarchypanel {
 }
 
 .glyph-layout {
+    display: flex;
+    flex-direction: column;
     --kind-glyph-fg: var(--kind-glyph-layout);
     --kind-glyph-selected-fg: var(--kind-glyph-layout-selected);
 }
 
 .glyph-text {
+    display: flex;
+    flex-direction: column;
     --kind-glyph-fg: var(--kind-glyph-text);
     --kind-glyph-selected-fg: var(--kind-glyph-text-selected);
 }
 
 .glyph-control {
+    display: flex;
+    flex-direction: column;
     --kind-glyph-fg: var(--kind-glyph-control);
     --kind-glyph-selected-fg: var(--kind-glyph-control-selected);
 }
@@ -156,10 +175,14 @@ hierarchypanel {
 .kind-spacer {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .kind-tag {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     margin-left: 16px;
     color: var(--fg-hint);
     font-family: var(--font-mono);
@@ -170,6 +193,8 @@ hierarchypanel {
 /* ── The menu that adds an element ─────────────────────────────────────────────────────────────────────── */
 
 insertmenu {
+    display: flex;
+    flex-direction: column;
     /* Other menus' icons have no kind, so they keep the menu's own colour */
     .search-entry-icon {
         color: var(--kind-glyph-fg, var(--insert-menu-icon-fg));
@@ -181,6 +206,17 @@ insertmenu {
 
     .insert-menu-header .kind-glyph {
         margin-left: 2px;
+    }
+
+    .insert-menu-header {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(popover-content) {
+        display: flex;
+        flex-direction: column;
     }
 }
 
@@ -219,4 +255,12 @@ insertmenu {
     background: var(--insert-menu-key-bg);
     color: var(--insert-menu-key-fg);
     font-size: var(--font-size-small);
+}
+
+hierarchytoolwindow {
+    display: flex;
+
+    > hierarchypanel {
+        display: flex;
+    }
 }

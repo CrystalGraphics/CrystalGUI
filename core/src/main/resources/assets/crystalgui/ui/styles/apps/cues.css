@@ -88,6 +88,7 @@
     height: 100%;
     flex-direction: column;
     flex-grow: 1;
+    box-sizing: border-box;
     border: var(--border-width) solid var(--border-base);
     border-radius: var(--radius-panel);
     background: var(--surface-recessed);
@@ -97,6 +98,7 @@
 
 .cue-header {
     width: 100%;
+    box-sizing: border-box;
     padding: 20px 28px 12px;
     color: var(--accent);
     font-size: var(--font-size-title);
@@ -108,12 +110,14 @@
     /* Three rows, even in the smallest window */
     min-height: 160px;
     flex-grow: 1;
+    box-sizing: border-box;
     padding: 8px 12px 12px;
     background: none;
 }
 
 .cue-row {
     height: 48px;
+    display: flex;
     flex-direction: column;
     border-radius: var(--radius-card);
     color: var(--fg);
@@ -164,4 +168,48 @@
     font-size: var(--font-size-title);
     white-space: pre;
     text-overflow: ellipsis;
+}
+
+:is(window, clientroot) .cue-status {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+:is(window, clientroot) .cue-chips {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+}
+
+:is(window, clientroot) .cue-columns {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+}
+
+:is(window, clientroot) .cue-selector {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+}
+
+:is(window, clientroot) .cue-search {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+:is(window, clientroot) .cue-chip-scroll {
+    min-width: 0;
+    min-height: 0;
 }
