@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.desktop.DesktopKinds;
@@ -346,7 +347,15 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
                 shownWidth = box.width();
                 shownHeight = box.height();
             }
-            picture.drawPicture(ctx, 0f, ahead ? box.height() - shownHeight : 0f, shownWidth, shownHeight);
+            float left = 0f, top = ahead ? box.height() - shownHeight : 0f;
+            // On whole pixels, or all of the page is a little blurred: a title bar zoomed by 1.1 ends partway down one.
+            // Not in a window that opens or closes, whose scale would make it step
+            CgCanvas canvas = ctx.canvas();
+            if (canvas.rectilinear() && Math.abs(canvas.deviceScale() - s) < 0.001f) {
+                left = canvas.snapX(left);
+                top = canvas.snapY(top);
+            }
+            picture.drawPicture(ctx, left, top, shownWidth, shownHeight);
             paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
         }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
