@@ -342,83 +342,14 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** What the open stylesheets' variables are. */
     public final SheetVariables sheetVariables;
 
-    /**
-     * An open document's CURRENT text, or null when nothing has it open.
-     *
-     * <p>The buffer beats the file, always: a compiler resolving against saved text reports errors about
-     * code the author has already fixed, in the one place they are looking.</p>
-     *
-     * <p>Encoded on demand rather than cached. That is a real cost for a large file asked about often, and
-     * it is the cost §24.6 names as S4's performance work — pinning it here first would be optimising a
-     * path nothing has measured yet.</p>
-     */
-    @Nullable
-    public String openBufferText(CgPath path) {
-        Document document = documents.get(Resource.of(path));
-        if (document == null) return null;
-        byte[] bytes = document.model().encode();
-        return bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
+    ExplorerBinding explorerBinding() {
+        return explorerBinding;
     }
 
-
-    /**
-     * Anything an open document resolves against has changed — ask the editors again.
-     *
-     * <p>Three causes, one flag, deliberately: a read landing ({@link #onProjectIndexFilled}), the crawl
-     * settling at a new size, and an open buffer moving. They are indistinguishable downstream — every one
-     * of them means "a name that did not resolve might now" — and coalescing them is the point, since a
-     * single frame routinely carries all three.</p>
-     *
-     * <p>Volatile because {@link #onProjectIndexFilled} runs on whatever thread the workspace client
-     * answers on; drained by {@link #tick} on the UI thread.</p>
-     */
-    public volatile boolean projectSourcesMoved;
-
-    // ── What the index is allowed to see ────────────────────────────────────────────────────────
-    //
-    // Three snapshots, all written on the UI thread by refreshProjectIndexInputs() and read from the
-    // ANALYSIS thread by ProjectIndex. Volatile references to immutable values, so a reader either sees
-    // the whole previous snapshot or the whole next one and never a map mid-write.
-    //
-    // This is the same hazard the run panel's Stop button hit from the other direction: there a worker
-    // thread reached INTO the cascade, here a worker thread reads state the cascade owns. Both fail as a
-    // ConcurrentModificationException or worse from a thread with nothing recognisable in its trace --
-    // and here it would not even throw where anyone could see it, because ProjectSourcesRegistry's view
-    // catches a provider's RuntimeException by design, turning the fault into "no, that type does not
-    // exist". Identical to the symptom of having no index at all.
-
-    /** Every file the crawl has reached, as of the last frame. */
-    public volatile List<CgPath> crawledFiles = List.of();
-
-    /** Project id to declared source roots, as of the last frame. */
-    public volatile Map<String, List<String>> projectRoots = Map.of();
-
-    /** Open documents' text, as of the last frame — the tier that beats the file on disk. */
-    public volatile Map<CgPath, String> bufferSnapshot = Map.of();
-
-    /** A buffer's CONTENT moved since the snapshot was taken. UI thread only. */
-    /**
-     * The open documents whose text has moved since the snapshot was taken — <b>which ones</b>, not
-     * whether any.
-     *
-     * <p>It was a boolean, and the rebuild below is over every open document, so one keystroke re-encoded
-     * every buffer in the workbench. The signal that sets this carries the path that changed and the
-     * boolean threw it away; keeping it means a keystroke re-encodes the document it landed in and reuses
-     * the string already held for the others.</p>
-     */
-    public final Set<CgPath> dirtyBuffers = new HashSet<>();
-
-    /** Which documents the snapshot covers, so opening or closing one is noticed. UI thread only. */
-    public final Set<CgPath> snapshotOver = new HashSet<>();
-
-    /** The tree source revision these snapshots were taken at. @see WorkspaceTreeSource#indexRevision() */
-    public int lastIndexRevision = -1;
-
-    /** Whether the workspace's own inputs moved on the PREVIOUS frame. @see #refreshProjectIndexInputs */
-    public boolean workspaceMovedLastFrame;
-
-
-
+    /** What the language engines see of this workbench's projects, and the files behind it. */
+    public ProjectSourcesIndex sourceIndex() {
+        return projectSources;
+    }
 
     /** What one project declares. @see ProjectIndex */
     public ProjectSources projectSources(String project) {
@@ -616,7 +547,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // rebuilds the strip. Same group, because this is a listener on a process-lived static too.
         for (ContentProvider provider : workspace.providers()) {
             Disposable subscription = provider.onDidResolveSymbol(
-                    resource -> projectSourcesMoved = true);
+                    resource -> projectSources.markSourcesMoved());
             capabilityWatch.add(subscription::dispose);
         }
         current.addDataProvider(this);
@@ -849,7 +780,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // this a reconnect would keep the previous server's projects for the life of the screen -- the
         // standing rule that a one-shot ask keys its latch on the CONNECTION rather than on a boolean.
         lifetime.add(workspace.onDidReconnect.connect(projectListing::markProjectsStale));
-        fileDecorations.addProvider(externalChanges);
+        fileDecorations.addProvider(explorerBinding.externalChanges());
 
         // A RECONNECT INVALIDATES EVERYTHING AT ONCE, and for a different reason than a change does --
         // CrystalOS W11. The client survives a disconnect and rejoin so that a window retained across one
@@ -925,7 +856,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         lifetime.add(dock.onDidClosePanel.connect(documentTabs::releaseClosedPanel));
         // ...AND ITS PLACEHOLDER RECORD, which is keyed by a ref and would otherwise outlive the
         // panel and be read against whatever reopened under the same name.
-        lifetime.add(dock.onDidClosePanel.connect(closed -> placeholders.remove(closed.panel())));
+        lifetime.add(dock.onDidClosePanel.connect(closed -> documentTabs.forgetPlaceholder(closed.panel())));
         /*
          * A TAB'S VIEW ARRIVING IS A PANEL THAT HAS TO BE BUILT AGAIN.
          *
@@ -983,7 +914,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
             // AND THE INDEX'S VIEW OF IT. This signal means "content moved", which is exactly when a
             // snapshot of that content stops being true. Marked rather than re-encoded, so a burst of
             // keystrokes costs one encode on the next frame instead of one each.
-            dirtyBuffers.add(path);
+            projectSources.bufferChanged(path);
         }));
         // EVERY FILE FAILURE IS REPORTED FROM ONE PLACE, and this is the whole of the change that made it
         // so. FileOperations already announces each one through onDidFail, carrying the resource --
@@ -1223,9 +1154,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** What each {@link WorkbenchExtension} handed back from {@code activate}. @see #dispose() */
     private final List<Disposable> activeExtensions = new ArrayList<>();
 
-    /** One recursive watch per project root, keyed by the root it covers. @see #watchProjectRoots */
-    public final Map<CgPath, RootWatch> rootWatches = new HashMap<>();
-
     /**
      * Lets go of everything: the listeners, the watches, the registry entry, and the open tabs.
      *
@@ -1252,8 +1180,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         lifetime.disconnectAll();
         markerWatch.disconnectAll();
         capabilityWatch.disconnectAll();
-        for (RootWatch watch : rootWatches.values()) watch.dispose();
-        rootWatches.clear();
+        explorerBinding.dispose();
         // WITHDRAWN, not left: this is a process-wide list, and an index kept in it after its workbench
         // is gone answers questions about a workspace nobody is looking at -- with the whole tree behind
         // it still reachable.
@@ -1271,30 +1198,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // so they outlive this workbench by exactly as long as the surface does, each one capturing it.
         for (StripeView stripe : stripes()) stripe.dispose();
     }
-
-    /**
-     * A workspace-wide watch and the listener reading it, released together.
-     *
-     * <p>Both halves are needed: a {@code Watch} is shared by everything that asked for the same
-     * resource, so disposing it only unwatches when the last holder lets go — and until then this
-     * workbench's listener would go on being called on a signal it no longer has any business reading.</p>
-     */
-    public static final class RootWatch implements Disposable {
-        private final WorkspaceClient.Watch watch;
-        private final Connection listener;
-
- public RootWatch(WorkspaceClient.Watch watch, Connection listener) {
-            this.watch = watch;
-            this.listener = listener;
-        }
-
-        @Override
-        public void dispose() {
-            listener.disconnect();
-            watch.dispose();
-        }
-    }
-
 
     public DockPanelRegistry<UIElement> panels() {
         return registry;
@@ -1850,59 +1753,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
 
 
 
-    /**
-     * The badge an externally-changed or deleted file carries — Phase 6.3.
-     *
-     * <p>Through {@code FileDecorations} rather than a second marking mechanism, so it reaches the tab
-     * <b>and</b> the file tree from one place, merges with the other providers by weight, and bubbles to
-     * the containing folder like everything else. A decoration written straight onto the tab would have
-     * needed a second one for the tree, and the two would have disagreed.</p>
-     *
-     * <p><b>It bubbles</b>, so a folder says one of its files moved without the user opening it. The
-     * recorded rule applies: the colour climbs and the badge does not — a folder wearing a
-     * {@code ✕} would be claiming the folder itself was deleted.</p>
-     */
-    private final FileDecorationProvider externalChanges = new FileDecorationProvider() {
-        @Override
-        public String label() {
-            return "Changed on the server";
-        }
-
-        @Override
-        @Nullable
-        public FileDecoration decorationFor(CgPath path) {
-            if (externallyDeleted.contains(path)) {
-                return FileDecoration.of(90, "decoration-deleted", "✕", "Deleted on the server")
-                        .withStrikethrough(true).withBubble(true);
-            }
-            if (externallyChanged.contains(path)) {
-                return FileDecoration.of(80, "decoration-conflict", "!",
-                        "Changed on the server since you opened it").withBubble(true);
-            }
-            return null;
-        }
-
-        @Override
-        public Collection<CgPath> decorated() {
-            if (externallyChanged.isEmpty() && externallyDeleted.isEmpty()) return List.of();
-            List<CgPath> all =
-                    new ArrayList<>(externallyChanged.size() + externallyDeleted.size());
-            all.addAll(externallyChanged);
-            all.addAll(externallyDeleted);
-            return all;
-        }
-    };
-
-    /** Files that moved on the server under a DIRTY buffer, so the tab can say so. @see #externalChange */
-    public final Set<CgPath> externallyChanged = new LinkedHashSet<>();
-
-    /** Files deleted on the server while still open here. @see #externalChange */
-    public final Set<CgPath> externallyDeleted = new LinkedHashSet<>();
-
-
-
-
-
     static String text(byte[] bytes) {
         return new String(bytes, StandardCharsets.UTF_8);
     }
@@ -1984,20 +1834,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
 
 
 
-    /**
-     * What the panel factory last built a <b>placeholder</b> for, by ref — and no entry once a real
-     * view is up.
-     *
-     * <p>One writer (the factory) and one reader ({@link #refreshPanelForTab}), so the two cannot drift.
-     * The alternative was to interrogate the element on screen, which cannot survive a banner wrapping
-     * it and would rebuild the editor on every keystroke the moment one did.</p>
-     */
-    public final Map<DockPanelRef, DocumentState> placeholders = new HashMap<>();
-
-
-
-
-
     // ── Unsaved changes (E16) ───────────────────────────────────────────────────────────────────
 
     /**
@@ -2052,9 +1888,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * </p>
      */
     public final Signal.Action onDidJoinWindow = new Signal.Action();
-
-
-    List<CgPath> lastDirty = new ArrayList<>();
 
 
     /**

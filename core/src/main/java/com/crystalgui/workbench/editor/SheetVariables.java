@@ -113,15 +113,15 @@ public final class SheetVariables {
         boolean sheetsMoved = now != themes || sheetMoved || waiting;
         moved = sheetMoved = false;
         themes = now;
-        if (files != workbench.crawledFiles) {
-            files = workbench.crawledFiles;
+        if (files != workbench.sourceIndex().crawledFiles()) {
+            files = workbench.sourceIndex().crawledFiles();
             List<CgPath> found = files.stream().filter(SheetVariables::isSheet).toList();
             sheetsMoved |= !found.equals(sheets);
             // The same list while it says the same, as what is nearest is kept by it
             if (!found.equals(sheets)) sheets = found;
         }
         Map<CgPath, String> opened = new HashMap<>();
-        workbench.bufferSnapshot.forEach((path, text) -> {
+        workbench.sourceIndex().forEachUnsaved((path, text) -> {
             if (hasRules(path)) opened.put(path, text);
         });
         sheetsMoved |= !opened.equals(open);

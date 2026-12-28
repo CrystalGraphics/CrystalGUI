@@ -1,5 +1,8 @@
 package com.crystalgui.workbench;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.job.reply.CgReplyError;
@@ -40,6 +43,20 @@ import javax.annotation.Nullable;
  * captured when the tab was made.</p>
  */
 public final class DocumentTabs {
+
+    /** Tabs showing a placeholder, and the state each was drawn for. */
+    private final Map<DockPanelRef, DocumentState> placeholders = new HashMap<>();
+    private List<CgPath> lastDirty = new ArrayList<>();
+
+    /** A tab is showing a placeholder for {@code state}, so it is rebuilt when that changes. */
+    public void placeholderShown(DockPanelRef ref, DocumentState state) {
+        placeholders.put(ref, state);
+    }
+
+    public void forgetPlaceholder(DockPanelRef ref) {
+        placeholders.remove(ref);
+    }
+
 
     private final Workbench workbench;
 
@@ -111,7 +128,7 @@ public final class DocumentTabs {
         // FAILED and the panel built later is an empty placeholder with nothing to replace it.
         if (closeIfTheFileIsGone(tab, ref)) return;
         if (workbench.dock.builtContentFor(ref) == null) return;   // not on screen; nothing to replace
-        DocumentState placeholder = workbench.placeholders.get(ref);
+        DocumentState placeholder = placeholders.get(ref);
         if (tab.editor() != null) {
             if (placeholder != null) workbench.dock.rebuildPanel(ref);
             // A TAB THAT HAS JUST GAINED A VIEW IS A TAB THAT CAN NOW BE TOLD IT IS IN FRONT. The status
@@ -148,7 +165,7 @@ public final class DocumentTabs {
         if (tab.state() != DocumentState.FAILED) return false;
         CgReplyError why = tab.failure();
         if (why == null || !why.is(FsError.NOT_FOUND)) return false;
-        workbench.placeholders.remove(ref);
+        placeholders.remove(ref);
         workbench.editors.close(tab);
         workbench.dock.removePanel(ref);
         return true;
@@ -525,8 +542,8 @@ public final class DocumentTabs {
      */
     void refreshDirtyMarkers() {
         List<CgPath> dirty = workbench.saveActions.unsavedFiles();
-        if (!dirty.equals(workbench.lastDirty)) {
-            workbench.lastDirty = dirty;
+        if (!dirty.equals(lastDirty)) {
+            lastDirty = dirty;
             refreshTabTitles();
         }
     }

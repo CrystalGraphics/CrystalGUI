@@ -218,8 +218,7 @@ public final class SaveActions {
         // THE DISAGREEMENT IS OVER, whichever way it was resolved -- a successful write means this
         // buffer is now what the server holds. Leaving the mark would show a conflict badge on a file
         // that has none, which teaches people to ignore the badge.
-        workbench.externallyChanged.remove(target);
-        workbench.externallyDeleted.remove(target);
+        workbench.explorerBinding().forgetExternalChange(target);
         workbench.documentTabs.refreshTabTitles();
     }
 

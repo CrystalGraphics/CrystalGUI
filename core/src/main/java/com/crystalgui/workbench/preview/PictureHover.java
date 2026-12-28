@@ -96,7 +96,7 @@ public final class PictureHover implements HoverCards {
             } catch (IllegalArgumentException outside) {
                 continue;
             }
-            if (workbench.crawledFiles.contains(found) || workbench.bufferSnapshot.containsKey(found)) return found;
+            if (workbench.sourceIndex().crawledFiles().contains(found) || workbench.sourceIndex().unsavedText(found) != null) return found;
         }
         return null;
     }
@@ -110,7 +110,7 @@ public final class PictureHover implements HoverCards {
     }
 
     private void load(@Nullable CgPath path, String address, Consumer<UIElement> ready) {
-        String unsaved = path == null ? null : workbench.bufferSnapshot.get(path);
+        String unsaved = path == null ? null : workbench.sourceIndex().unsavedText(path);
         if (unsaved != null) read(address, unsaved.getBytes(StandardCharsets.UTF_8), ready);
         else if (path != null) workbench.workspace.read(Resource.of(path)).then(found -> read(address, found.bytes(), ready));
         else read(address, null, ready);

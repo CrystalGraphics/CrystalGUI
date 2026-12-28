@@ -533,10 +533,10 @@ public final class WorkbenchOpener {
             // element on screen is not what this factory would produce now, and never for a state change
             // that does not move the answer. @see #refreshPanelForTab
             if (view != null) {
-                workbench.placeholders.remove(ref);
+                workbench.documentTabs.forgetPlaceholder(ref);
                 return view.element();
             }
-            workbench.placeholders.put(ref, tab == null ? DocumentState.LOADING : tab.state());
+            workbench.documentTabs.placeholderShown(ref, tab == null ? DocumentState.LOADING : tab.state());
             return new UIElement();
         });
         return workbench;

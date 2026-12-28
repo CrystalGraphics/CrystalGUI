@@ -195,7 +195,7 @@ public final class MarkdownServices implements LanguageServices, Resolver, Compl
             return names;
         }).onDone(names -> give.accept(named(names, SymbolKind.LABEL, written.substring(hash + 1), request.prefix()))).submit();
         if (hash == 0) sections.accept(text.toString());
-        else if (other != null && workbench.crawledFiles.contains(other)) read(other, sections);
+        else if (other != null && workbench.sourceIndex().crawledFiles().contains(other)) read(other, sections);
         else give.accept(List.of());
     }
 
@@ -229,7 +229,7 @@ public final class MarkdownServices implements LanguageServices, Resolver, Compl
         if (folder == null) return List.of();
         int depth = folder.path().isEmpty() ? 0 : folder.segments().size();
         Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        for (CgPath each : workbench.crawledFiles) {
+        for (CgPath each : workbench.sourceIndex().crawledFiles()) {
             if (!each.project().equals(folder.project()) || depth > 0 && !folder.contains(each)) continue;
             List<String> segments = each.segments();
             if (segments.size() > depth) names.add(segments.get(depth) + (segments.size() > depth + 1 ? "/" : ""));

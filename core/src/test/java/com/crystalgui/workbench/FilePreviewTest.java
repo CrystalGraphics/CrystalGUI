@@ -884,7 +884,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     public void aLinkIsFollowedAndCompletedInTheText() throws InterruptedException {
         CgPath start = CgPath.of(PROJECT, "notes/start.md");
         workbench.openFile(start);
-        until(() -> workbench.editorFor(start) != null && workbench.crawledFiles.size() > 5);
+        until(() -> workbench.editorFor(start) != null && workbench.sourceIndex().crawledFiles().size() > 5);
         TextEditor editor = workbench.editorFor(start);
 
         DeclarationSite section = follows(editor, "thirty");
