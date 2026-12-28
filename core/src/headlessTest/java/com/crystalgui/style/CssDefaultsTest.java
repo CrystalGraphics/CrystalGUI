@@ -108,7 +108,8 @@ public class CssDefaultsTest {
         UIElement part = today.shadowChildren().get(0), webPart = web.shadowChildren().get(0);
         assertTrue(part.getStyle().webDefaults());
         assertEquals(-1, (int) part.getStyle().computed().get(StylePropertyRegistry.COLOR));
-        assertEquals(0xFF000000, (int) webPart.getStyle().computed().get(StylePropertyRegistry.COLOR));
+        // The built-in root rule makes text white in a web app too
+        assertEquals(-1, (int) webPart.getStyle().computed().get(StylePropertyRegistry.COLOR));
     }
 
     @Test
