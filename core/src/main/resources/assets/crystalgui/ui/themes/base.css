@@ -822,8 +822,12 @@ theme {
     --launcher-tile-current-bg: rgb(from var(--fg) r g b / 13%);
     --launcher-running: var(--accent);
     --launcher-dragged-shadow: 0 8px 12px #00000059;
+    --launcher-folder-bg: rgb(from var(--fg) r g b / 8%);
     --launcher-group-bg: rgb(from var(--fg) r g b / 11%);
     --launcher-group-joining-bg: rgb(from var(--accent) r g b / 45%);
+    /* More than the launcher's own: it is over icons, which would show through it as blobs */
+    --launcher-group-panel-glass: blur(48px) saturate(1.25) luminosity(0.3) tint(var(--launcher-group-panel-tint)) noise(0.02);
+    --launcher-group-panel-tint: rgb(from var(--launcher-group-panel-bg) r g b / 60%);
     --launcher-group-panel-bg: light-dark(var(--surface-panel), var(--surface-base));
     --launcher-group-panel-border: var(--border-base);
     --launcher-group-panel-shadow: 0 16px 40px light-dark(#0000002E, #00000073);

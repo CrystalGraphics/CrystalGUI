@@ -3,6 +3,7 @@ package com.crystalgui.desktop.launcher;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
@@ -12,6 +13,8 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.widget.overlay.Popover;
+import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.widget.surface.EdgePan;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
@@ -37,6 +40,9 @@ final class LauncherDrag {
     static final String LEAVING_STATE = "leaving";
 
     private final Launcher launcher;
+    /** How far from an edge scrolling starts. */
+    private static final float EDGE = 40f;
+
     /** In the top layer, so the group's panel is under it too. */
     private final Popover ghost = new Popover().setMode(Popover.Mode.MANUAL);
     private final LauncherTile carried = new LauncherTile(LauncherTile.TILE_CLASS);
@@ -50,9 +56,17 @@ final class LauncherDrag {
     private float grabX, grabY;
     @Nullable
     private LauncherBoard over;
+    /** The gesture, from the press on. */
+    @Nullable
+    private Drag gesture;
+    /** The taskbar, while letting go would pin there. */
+    @Nullable
+    private Taskbar receiving;
     private final FrameScheduler.StoppingHook followHook = (delta, self) -> {
-        if (live) follow();
-        else self.disconnect();
+        if (live) {
+            scrollAtEdges(delta);
+            follow();
+        } else self.disconnect();
     };
 
     LauncherDrag(Launcher launcher) {
@@ -70,7 +84,7 @@ final class LauncherDrag {
         swallow = false;
         if (live || pressed.box() == null) return;
         source = pressed;
-        Drag.start(pressed, surfaceX, surfaceY, CgMouseCodes.LEFT_BUTTON, pressed, Drag.DEFAULT_THRESHOLD_PX, new Drag.Listener() {
+        gesture = Drag.start(pressed, surfaceX, surfaceY, CgMouseCodes.LEFT_BUTTON, pressed, Drag.DEFAULT_THRESHOLD_PX, new Drag.Listener() {
             @Override
             public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
                 if (!live) begin(startX, startY);
@@ -86,6 +100,12 @@ final class LauncherDrag {
                 if (live) goBack();
             }
         }).follows(ghost);
+    }
+
+    /** Puts back what is being dragged, as Escape does. */
+    void cancel() {
+        if (gesture != null) gesture.cancel();
+        gesture = null;
     }
 
     /** True once, for the release of a press that became a drag. */
@@ -123,7 +143,8 @@ final class LauncherDrag {
         LauncherGroupPanel panel = launcher.groupPanel();
         boolean inGroup = fromGroup && panel.isOpen() && panel.containsSurfacePoint(pointer.x(), pointer.y());
         if (fromGroup) panel.setState(LEAVING_STATE, !inGroup);
-        LauncherBoard now = inGroup ? panel.board()
+        // A folder's order is its own: let go over it, what was dragged goes back
+        LauncherBoard now = inGroup ? panel.isFolder() ? null : panel.board()
                 : launcher.pinnedArea().containsSurfacePoint(pointer.x(), pointer.y()) ? launcher.board() : null;
         if (now != over) {
             if (over != null) over.release();
@@ -131,10 +152,44 @@ final class LauncherDrag {
             if (now != null) now.hold(source.key());
         }
         if (now != null) now.dragOver(pointer.x(), pointer.y(), source.group() != null);
+        Taskbar taskbar = launcher.desktop() == null ? null : launcher.desktop().taskbar();
+        ApplicationKind kind = source.kind();
+        receive(now == null && !inGroup && taskbar != null && kind != null && kind.isPinnable()
+                && !launcher.desktop().pins().isPinned(kind)
+                && taskbar.containsSurfacePoint(pointer.x(), pointer.y()) ? taskbar : null);
+    }
+
+    private void receive(@Nullable Taskbar taskbar) {
+        if (receiving == taskbar) return;
+        if (receiving != null) receiving.setState(Taskbar.RECEIVING_STATE, false);
+        receiving = taskbar;
+        if (taskbar != null) taskbar.setState(Taskbar.RECEIVING_STATE, true);
+    }
+
+    /** Held at the top or the bottom of what scrolls, or past it, it scrolls: Pinned may be out of sight. */
+    private void scrollAtEdges(float delta) {
+        ReadOnlyVec2f pointer = pointer();
+        if (pointer == null) return;
+        LauncherGroupPanel panel = launcher.groupPanel();
+        boolean inGroup = fromGroup && panel.isOpen() && panel.containsSurfacePoint(pointer.x(), pointer.y());
+        ScrollerView page = inGroup ? panel.page() : launcher.page();
+        // Past the launcher's foot is the taskbar, which it may be on its way to
+        if (page.box() == null || !inGroup && !launcher.containsSurfacePoint(pointer.x(), pointer.y())) return;
+        float y = page.toLocal(pointer.x(), pointer.y()).y;
+        float step = EdgePan.step(0f, y, 0f, page.box().height(), EDGE)[1] * delta * 30f;
+        if (step == 0f) return;
+        page.setScrollOffsets(page.scrollLeft(), Math.max(0f, Math.min(page.scrollTop() - step, page.box().maxScrollTop())));
     }
 
     private void drop() {
         follow();
+        if (receiving != null && source != null) {
+            ApplicationKind pinned = source.kind();
+            ghost.hide();
+            end();
+            launcher.desktop().pins().pin(pinned);
+            return;
+        }
         if (over == null || source == null) {
             goBack();
             return;
@@ -144,6 +199,8 @@ final class LauncherDrag {
         String before = over.heldBefore();
         LauncherBoard board = over;
         LauncherPins pins = launcher.pins();
+        // Taken out of it: what matters now is where it went
+        if (fromGroup && board == launcher.board()) launcher.groupPanel().hide();
         if (target != null) {
             String joined = target.key();
             end();
@@ -204,6 +261,8 @@ final class LauncherDrag {
 
     private void end() {
         live = false;
+        gesture = null;
+        receive(null);
         if (over != null) over.release();
         over = null;
         source = null;

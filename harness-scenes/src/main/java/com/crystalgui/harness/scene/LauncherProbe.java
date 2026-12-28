@@ -64,6 +64,8 @@ final class LauncherProbe {
     private void states() {
         String editor = "crystalgui:editor", lab = "crystalgui:vfx-lab";
         shot("home", () -> desktop.taskbar().start().toggle());
+        shot("folder", () -> click(launcher.folder("Examples"), CgMouseCodes.LEFT_BUTTON));
+        shot(null, () -> launcher.refill());
         shot(null, () -> desktop.launcherPins().restore(ARRANGED));
         shot("hover", () -> move(launcher.tileOf(lab), 0.5f, 0.5f));
         shot("keyboard", () -> {

@@ -48,7 +48,7 @@ public final class GameGallery {
     private static final String WINDOW_KEY = ID;
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Game Gallery")
-            .icon("crystalgui:apps/game-gallery")
+            .icon("crystalgui:apps/game-gallery").startFolder("Game")
             .keywords("minecraft", "items", "entities", "blocks", "tooltips", "pictures", "gallery", "checks")
             // It needs no server: it shows what this client draws
             .routes(r -> r.page(GalleryPage.class, (app, page) -> panelOf(app).showing(page)))
