@@ -12,7 +12,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
-import com.crystalgui.workbench.preview.MarkdownPreview;
+import com.crystalgui.workbench.preview.PagePreview;
 import com.crystalgui.workbench.preview.PreviewLayout;
 import com.crystalgui.workbench.preview.PreviewSplit;
 import org.joml.Vector2f;
@@ -42,7 +42,7 @@ public final class FileScrollProbe {
     private static final long SCROLL_NANOS = 2_500_000_000L, SETTLE_NANOS = 1_500_000_000L, OPEN_LIMIT_NANOS = 25_000_000_000L;
 
     private enum Turn {
-        TEXT(PreviewLayout.TEXT, true), PREVIEW(PreviewLayout.PREVIEW, false),
+        TEXT(PreviewLayout.TEXT, true), PREVIEW(PreviewLayout.PREVIEW, false), PREVIEW_AGAIN(PreviewLayout.PREVIEW, false),
         BOTH_TEXT(PreviewLayout.BOTH, true), BOTH_PREVIEW(PreviewLayout.BOTH, false);
 
         final PreviewLayout layout;
@@ -52,6 +52,16 @@ public final class FileScrollProbe {
             this.layout = layout;
             this.overText = overText;
         }
+    }
+
+    /** {@code -Dcrystalgui.harness.desktop.fileScroll.turns=PREVIEW,PREVIEW_AGAIN}: these alone. */
+    private static final List<Turn> TURNS = turns(System.getProperty("crystalgui.harness.desktop.fileScroll.turns", ""));
+
+    private static List<Turn> turns(String names) {
+        if (names.isEmpty()) return List.of(Turn.values());
+        List<Turn> chosen = new ArrayList<>();
+        for (String each : names.split(",")) chosen.add(Turn.valueOf(each.trim()));
+        return chosen;
     }
 
     private final int startFrame;
@@ -78,14 +88,14 @@ public final class FileScrollProbe {
     public boolean frame() {
         if (frame++ < startFrame) return false;
         long now = System.nanoTime();
-        if (file < 0 || turn == Turn.values().length) {
+        if (file < 0 || turn == TURNS.size()) {
             if (++file == files.size()) return true;
             turn = 0;
             CgPath path = files.get(file);
             application.execute(() -> workbench.openFile(path));
             begin(System.nanoTime());
         }
-        Turn at = Turn.values()[turn];
+        Turn at = TURNS.get(turn);
         long presented = application.presentedFrames();
         if (scrolling) {
             if (presented != lastPresented) {
@@ -101,7 +111,7 @@ public final class FileScrollProbe {
                 report(at, now);
                 scrolling = false;
                 turn++;
-                if (turn < Turn.values().length) begin(System.nanoTime());
+                if (turn < TURNS.size()) begin(System.nanoTime());
             }
             return false;
         }
@@ -144,18 +154,20 @@ public final class FileScrollProbe {
 
     private void look(Turn at) {
         PreviewSplit split = split();
-        if (split == null) return;
-        if (split.layout() != at.layout) split.choose(at.layout);
-        UIElement over = at.overText ? text() : ((MarkdownPreview) split.preview()).scroller();
+        // A file with no preview is its text
+        if (split == null && (at != Turn.TEXT || text() == null)) return;
+        if (split != null && split.layout() != at.layout) split.choose(at.layout);
+        UIElement over = at.overText ? text() : ((PagePreview) split.preview()).scroller();
         Box box = over.box();
         if (box == null || box.height() < 1f) return;
+        if (at == Turn.PREVIEW_AGAIN) box.setScroll(0f, 0f);
         shown = at.overText || box.maxScrollTop() > 0f;
     }
 
     private void wheel(Turn at) {
         PreviewSplit split = split();
-        if (split == null) return;
-        UIElement over = at.overText ? text() : ((MarkdownPreview) split.preview()).scroller();
+        if (split == null && at != Turn.TEXT) return;
+        UIElement over = at.overText ? text() : ((PagePreview) split.preview()).scroller();
         Box box = over.box();
         if (box == null) return;
         Vector2f p = Transform2D.apply(box.localToWorld(), box.width() * 0.4f, box.height() * 0.5f);
@@ -204,6 +216,10 @@ public final class FileScrollProbe {
                 frame = null;
             }
         }
+        // In the order they came: a page that loads as it is reached is slow first, and then isn't
+        StringBuilder order = new StringBuilder("  in order:");
+        for (long each : turns) order.append(' ').append(Math.round(each / 1e6));
+        line("%s", order);
         long[] own = turns.stream().mapToLong(Long::longValue).sorted().toArray();
         line("  the editor's own frames: %d, %.0f a second; each median %.1f / p95 %.1f / max %.1f ms", own.length, own.length / seconds,
                 at(own, 0.5), at(own, 0.95), at(own, 1));
