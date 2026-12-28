@@ -105,7 +105,6 @@ public final class CommandPalette {
         pick.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         pick.setPlaceholder(PLACEHOLDER);
         pick.setTitle(TITLE);
-        pick.setIconColumn(true);
         pick.setSource(QuickPickSource.of(items));
         pick.onAccepted.connect(id -> registry.run(id, CommandContext.of(source)));
         pick.onClosed.connect(() -> pick.resultList().dispose());

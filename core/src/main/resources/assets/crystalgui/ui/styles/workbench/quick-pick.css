@@ -199,9 +199,13 @@ quickpick {
     margin-right: 0;
 }
 
-/* A command's, quieter than its name. The column is there on every row */
+/* A command's: right before its name, after the category, and quieter than either */
+.command-palette .quick-pick-category {
+    order: -1;
+}
+
 .command-palette .quick-pick-file-icon {
-    margin-right: 12px;
+    margin-right: 10px;
     color: var(--palette-icon-fg);
 }
 
