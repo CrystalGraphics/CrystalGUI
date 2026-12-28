@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 /**
  * The one text selection of a document, as a browser has it: from one {@link TextPlace} to another. A press puts a
@@ -93,8 +94,10 @@ public final class TextSelection {
     private End anchorWas, focusWas;
     private boolean changing;
     /** What currently draws a part of it. */
-    private final List<SelectableText> shown = new ArrayList<>();
+    private final Set<SelectableText> shown = new LinkedHashSet<>();
     private Set<UIElement> pictures = new HashSet<>();
+    /** The ends of what {@link #shown} draws, in order, or null where all of it must be marked again. */
+    private TextPlace drawnStart, drawnEnd;
 
     public TextSelection(UIDocument document) {
         this.document = document;
@@ -333,6 +336,7 @@ public final class TextSelection {
             TextPlace from = anchorWas.now(anchor), to = focusWas.now(focus);
             // A drag in progress goes on from where the press now is
             if (pressed != null && !(from.equals(anchor) && to.equals(focus))) pressed = new TextPlace[] {from, from};
+            drawnStart = null;
             set(from, to);
         });
     }
@@ -438,7 +442,81 @@ public final class TextSelection {
         });
     }
 
+    /**
+     * Has each text draw what is selected of it. A drag moves one end, so only what is between where that end was and
+     * where it is now is marked again; anything else marks it all.
+     */
     private void show() {
+        if (!isEmpty()) {
+            boolean forward = anchor.compareTo(focus) <= 0;
+            TextPlace start = forward ? anchor : focus, end = forward ? focus : anchor;
+            TextPlace wasStart = drawnStart, wasEnd = drawnEnd;
+            drawnStart = start;
+            drawnEnd = end;
+            if (start.equals(wasStart) && inText(wasEnd) && inText(end)) {
+                if (!end.equals(wasEnd)) moveEnd(start, wasEnd, end);
+                return;
+            }
+            if (end.equals(wasEnd) && inText(wasStart) && inText(start)) {
+                moveStart(wasStart, start, end);
+                return;
+            }
+        } else {
+            drawnStart = drawnEnd = null;
+        }
+        showAll();
+    }
+
+    private static boolean inText(@Nullable TextPlace place) {
+        return place != null && place.node() instanceof SelectableText;
+    }
+
+    private void moveEnd(TextPlace start, TextPlace was, TextPlace now) {
+        boolean shrinking = now.compareTo(was) < 0;
+        mark(TextPlace.of((shrinking ? now : was).node(), 0), shrinking ? was : now, (node, to) ->
+                shrinking && node != now.node() ? null
+                        // Shrinking, the walk runs on to where the end was
+                        : new int[] {node == start.node() ? start.offset() : 0, node == now.node() ? now.offset() : to}, shrinking);
+    }
+
+    private void moveStart(TextPlace was, TextPlace now, TextPlace end) {
+        boolean shrinking = now.compareTo(was) > 0;
+        TextPlace first = shrinking ? was : now, last = shrinking ? now : was;
+        mark(TextPlace.of(first.node(), 0), TextPlace.of(last.node(), Integer.MAX_VALUE), (node, to) ->
+                shrinking && node != now.node() ? null
+                        : new int[] {node == now.node() ? now.offset() : 0, node == end.node() ? end.offset() : to}, shrinking);
+    }
+
+    /** What a text of a moved stretch now shows, or null for none of it; {@code to} is where the walk ends in it. */
+    private interface Range {
+        @Nullable
+        int[] of(UIElement node, int to);
+    }
+
+    private void mark(TextPlace from, TextPlace to, Range range, boolean shrinking) {
+        TextReader.texts(from, to, new TextReader.Part() {
+            @Override
+            public void take(UIElement node, int ignored, int end) {
+                if (!(node instanceof SelectableText text) || UserSelects.used(node) == UserSelect.NONE) return;
+                int[] now = range.of(node, end);
+                if (now == null) {
+                    text.showSelection(0, 0);
+                    shown.remove(text);
+                } else {
+                    text.showSelection(now[0], now[1]);
+                    shown.add(text);
+                }
+            }
+
+            @Override
+            public void picture(UIElement node) {
+                if (UserSelects.used(node) == UserSelect.NONE) return;
+                if (shrinking ? pictures.remove(node) : pictures.add(node)) node.repaint();
+            }
+        });
+    }
+
+    private void showAll() {
         List<SelectableText> before = new ArrayList<>(shown);
         shown.clear();
         Set<UIElement> tinted = new HashSet<>();

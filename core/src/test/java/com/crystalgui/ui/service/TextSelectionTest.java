@@ -28,6 +28,8 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIElement;
+import java.util.List;
+import java.util.ArrayList;
 import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
@@ -255,6 +257,34 @@ public class TextSelectionTest {
         frame();
         document.selection().selectAll(list);
         assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void movingEitherEndAboutMarksEveryTextAsItNowIs() {
+        List<UIText> lines = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            UIText line = new UIText("abcdef");
+            lines.add(line);
+            panel.append(line);
+        }
+        frame();
+        TextPlace still = TextPlace.of(lines.get(3), 2);
+        // Forwards, back, across the still end and out again; then the same moving the start
+        int[][] moves = {{5, 3}, {7, 1}, {7, 4}, {4, 6}, {3, 5}, {1, 2}, {0, 0}, {2, 4}, {3, 0}, {6, 6}};
+        for (int[] move : moves) {
+            document.selection().set(still, TextPlace.of(lines.get(move[0]), move[1]));
+            int anchor = 3 * 10 + 2, focus = move[0] * 10 + move[1];
+            for (int i = 0; i < lines.size(); i++) {
+                int from = Math.max(0, Math.min(6, Math.min(anchor, focus) - i * 10));
+                int to = Math.max(0, Math.min(6, Math.max(anchor, focus) - i * 10));
+                String where = "to " + move[0] + ":" + move[1] + ", line " + i;
+                assertEquals(where, to > from, document.selection().isIn(lines.get(i)));
+                if (to > from) {
+                    assertEquals(where, from, lines.get(i).selectionStart());
+                    assertEquals(where, to, lines.get(i).selectionEnd());
+                }
+            }
+        }
     }
 
     @Test

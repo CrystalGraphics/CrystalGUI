@@ -55,7 +55,7 @@ public final class TextReader {
         // From the block, so what comes before decides whether a space at the start collapses
         while (common.composedParent() != null && inline(common)) common = common.composedParent();
         TextReader reader = new TextReader(from, to);
-        reader.walk(common);
+        reader.walk(common, followed(common));
         return reader.out.toString();
     }
 
@@ -72,7 +72,7 @@ public final class TextReader {
         while (common.composedParent() != null && !holds(common, to.node())) common = common.composedParent();
         TextReader reader = new TextReader(from, to);
         reader.parts = each;
-        reader.walk(common);
+        reader.walk(common, false);
     }
 
     /** {@code from} to {@code to} of {@code node}'s {@link TextPlace.Text#readText()}. */
@@ -123,7 +123,8 @@ public final class TextReader {
         return kind(node) == Kind.INLINE;
     }
 
-    private void walk(UIElement node) {
+    /** @param followed whether anything rendered comes after {@code node}; only copying asks */
+    private void walk(UIElement node, boolean followed) {
         if (stopped) return;
         ComputedStyle style = node.computedStyle();
         if (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.NONE) {
@@ -143,26 +144,27 @@ public final class TextReader {
         }
         if (node instanceof TextPlace.Text text) {
             if (text.isBlock()) {
-                block(node, text);
+                block(node, text, followed);
                 return;
             }
             // An app's label in a column is a block of its own, as a flex item is
             Kind own = kind(node);
             if (started) enter(own);
             text(node, text.readText());
-            if (started && !stopped) exit(node, own);
+            if (started && !stopped) exit(own, followed);
             return;
         }
         Kind kind = kind(node);
         if (started) enter(kind);
         List<UIElement> children = node.composedChildren();
-        for (int i = 0; i <= children.size() && !stopped; i++) {
+        // Marking needs nothing before the start, so it goes straight there: a long page's earlier paragraphs are not walked
+        for (int i = parts == null || started ? 0 : first(node, children); i <= children.size() && !stopped; i++) {
             if (!started && node == from.node() && i >= from.offset()) started = true;
             if (node == to.node() && i >= to.offset()) stopped = true;
             if (stopped || i == children.size()) break;
-            walk(children.get(i));
+            walk(children.get(i), followed || parts == null && anyRendered(children, i + 1));
         }
-        if (started && !stopped) exit(node, kind);
+        if (started && !stopped) exit(kind, followed);
     }
 
     private void text(UIElement node, String text) {
@@ -180,7 +182,10 @@ public final class TextReader {
             stopped = true;
         }
         sawText = true;
-        if (parts != null) parts.take(node, start, end);
+        if (parts != null) {
+            parts.take(node, start, end);
+            return;
+        }
         boolean taken = UserSelects.used(node) != UserSelect.NONE
                 && node.computedStyle().get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE;
         String mode = node.computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
@@ -207,7 +212,7 @@ public final class TextReader {
     }
 
     /** A drawing's text: its own lines, between those around it. */
-    private void block(UIElement node, TextPlace.Text text) {
+    private void block(UIElement node, TextPlace.Text text, boolean followed) {
         int start = 0, end = text.readText().length();
         if (!started) {
             if (node != from.node()) return;
@@ -219,10 +224,13 @@ public final class TextReader {
             stopped = true;
         }
         sawText = true;
-        if (parts != null) parts.take(node, start, end);
+        if (parts != null) {
+            parts.take(node, start, end);
+            return;
+        }
         enter(Kind.BLOCK);
         if (UserSelects.used(node) != UserSelect.NONE) out.append(text.textBetween(start, end));
-        if (!stopped) exit(node, Kind.BLOCK);
+        if (!stopped) exit(Kind.BLOCK, followed);
     }
 
     private void atomic() {
@@ -232,6 +240,7 @@ public final class TextReader {
     }
 
     private void enter(Kind kind) {
+        if (parts != null) return;
         if (kind == Kind.INLINE || kind == Kind.OUT_OF_FLOW) return;
         space = false;
         boolean emitted = out.length() > 0 && out.charAt(out.length() - 1) != '\n';
@@ -239,7 +248,8 @@ public final class TextReader {
         last = '\n';
     }
 
-    private void exit(UIElement node, Kind kind) {
+    private void exit(Kind kind, boolean followed) {
+        if (parts != null) return;
         if (kind != Kind.BLOCK && kind != Kind.PARAGRAPH) {
             if (kind == Kind.CELL) space = false;
             return;
@@ -248,7 +258,7 @@ public final class TextReader {
         last = '\n';
         // Nothing follows the last block of a document, so nothing separates it
         // Even with nothing taken yet: a range that starts at a block's end copies its line break
-        if (!sawText || !followed(node)) return;
+        if (!sawText || !followed) return;
         if (out.length() == 0 || out.charAt(out.length() - 1) != '\n') out.append('\n');
         else if (kind != Kind.PARAGRAPH) return;
         if (kind == Kind.PARAGRAPH) out.append('\n');
@@ -258,6 +268,22 @@ public final class TextReader {
     private static boolean followed(UIElement node) {
         for (UIElement at = node; at.composedParent() != null; at = at.composedParent()) {
             if (next(at) != null) return true;
+        }
+        return false;
+    }
+
+    /** Which of {@code node}'s children leads to the start, or 0. */
+    private int first(UIElement node, List<UIElement> children) {
+        if (node == from.node()) return Math.min(from.offset(), children.size());
+        for (UIElement at = from.node(); at.composedParent() != null; at = at.composedParent()) {
+            if (at.composedParent() == node) return Math.max(0, children.indexOf(at));
+        }
+        return 0;
+    }
+
+    private static boolean anyRendered(List<UIElement> nodes, int from) {
+        for (int i = from; i < nodes.size(); i++) {
+            if (rendered(nodes.get(i))) return true;
         }
         return false;
     }

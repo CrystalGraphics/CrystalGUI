@@ -479,6 +479,8 @@ public final class BoxTree {
 
     /** Boxes asked to repaint since the last pass. @see Box#requestRepaint */
     private final List<Box> repaints = new ArrayList<>();
+    private final List<List<Box>> folds = new ArrayList<>();
+    private final Set<Box> folding = Collections.newSetFromMap(new IdentityHashMap<>());
 
     void repaintRequested(Box box) {
         // An inline item's words are drawn by its container
@@ -488,7 +490,7 @@ public final class BoxTree {
 
     /**
      * A pass where only repaints were asked. Every matrix still holds, so each queued box is checked on its
-     * own and its ink, revision and retainability folded up its hosts: the box and its ancestors, not the tree.
+     * own and its ink, revision and retainability folded up its hosts: the boxes and their ancestors, not the tree.
      */
     private void composeRepaints() {
         if (root == null) {
@@ -502,11 +504,28 @@ public final class BoxTree {
             if (!box.repaintRequested || !taffy.containsNode(box.taffyId)) continue;
             settle(box);
             damageCheck(box);
-            for (Box at = box; at != null; at = at.host()) foldSubtree(at);
+            queueFold(box);
         }
+        for (int depth = folds.size() - 1; depth >= 0; depth--) {
+            List<Box> level = folds.get(depth);
+            for (int i = 0; i < level.size(); i++) foldSubtree(level.get(i));
+            level.clear();
+        }
+        folding.clear();
         CgTrace.zoneDone(UiTrace.FRAME, "layout:repaint", started);
         CgTrace.add(UiTrace.FRAME, "layout-repainted-boxes", repaints.size());
         repaints.clear();
+    }
+
+    /**
+     * Each host once, filed by its depth: folded once per box under it instead, a long page's paragraphs cost the square
+     * of their number.
+     */
+    private void queueFold(Box box) {
+        int depth = -1;
+        for (Box at = box; at != null; at = at.host()) depth++;
+        while (folds.size() <= depth) folds.add(new ArrayList<>());
+        for (Box at = box; at != null && folding.add(at); at = at.host()) folds.get(depth--).add(at);
     }
 
     /**
