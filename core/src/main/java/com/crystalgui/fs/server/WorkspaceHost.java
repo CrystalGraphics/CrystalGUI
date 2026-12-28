@@ -38,7 +38,7 @@ import com.crystalgui.fs.provider.LocalFileSystem;
  *
  * <p>Answer three questions through {@link Host} - <em>where</em> the projects are, <em>who</em> a peer
  * is, and <em>what</em> they may do - and this provides the rest: a {@link WorkspaceBinding} per
- * connection, one shared {@link WatchHub}, the change and presence fan-outs and per-peer cleanup. Every
+ * connection, one shared {@link ProjectManager}, the change and presence fan-outs and per-peer cleanup. Every
  * folder of {@link Host#root} is a project ({@link ProjectFolders}); with none at all, one called
  * {@value #DEFAULT_PROJECT_ID} is made.</p>
  *
@@ -122,9 +122,7 @@ public final class WorkspaceHost {
     private final Map<Object, WorkspaceBinding<Object>> boundPeers = new ConcurrentHashMap<>();
     private final Map<Object, CgProtocolConnection<Object>> connections = new ConcurrentHashMap<>();
 
-    private volatile WorkspaceService service;
-    private WatchHub hub;
-    /** The project whose files this process loads by name. */
+    private volatile WorkspaceService service;    /** The project whose files this process loads by name. */
     /** The asset namespace mounted for each project, and what it was mounted from. */
     private final Map<String, Path> mounted = new ConcurrentHashMap<>();
     @Nullable
@@ -175,8 +173,8 @@ public final class WorkspaceHost {
         if (live == null) return;
 
         WorkspaceBinding<Object> binding = new WorkspaceBinding<>(
-                live, hub, host.actorFor(peer), peer, CgPlainOps.INSTANCE);
-        binding.runFilesOn(files).projectsFrom(manager).installOn(connection);
+                live, manager, host.actorFor(peer), peer, CgPlainOps.INSTANCE);
+        binding.runFilesOn(files).installOn(connection);
         boundPeers.put(peer, binding);
         connections.put(peer, connection);
         CrystalGuiCore.LOGGER.info("[cgui-fs] workspace bound for {}", host.actorFor(peer).id());
@@ -201,18 +199,7 @@ public final class WorkspaceHost {
                 .setProjectFolders(folders, made -> files.onServer(() -> mount(made)));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
-        // The watcher comes with the filesystem -- one source per project root, opened as roots appear.
-        // It was assembled here, which meant anything building a service without this class got none.
-        // @see CgFileSystem#eventSource
-        hub = new WatchHub(service);
-        manager = new ProjectManager(service, host.files())
-                .onDelta((peer, delta) -> push(peer, FsMethods.PROJECT_CHANGED, FsMessages.PROJECT_DELTA, delta))
-                .onListChanged(peer -> {
-                    WorkspaceBinding<Object> binding = boundPeers.get(peer);
-                    if (binding != null) {
-                        push(peer, FsMethods.PROJECTS_CHANGED, FsMessages.PROJECTS_RESPONSE, binding.projects());
-                    }
-                });
+        manager = new ProjectManager(service, host.files());
 
         mountAll();
         service.onWritten(path -> files.onServer(() -> {
@@ -246,23 +233,11 @@ public final class WorkspaceHost {
     /**
      * One tick: deliver what changed, and say who is here.
      *
-     * <p>Called from whatever the host's tick is. The hub decides everything about the watcher -- the
-     * events, the reconcile cadence, the worker the stats run on -- once for every peer: it coalesces per
-     * path and pairs a deletion and a creation carrying one etag into a RENAME, none of which can be done
-     * per peer without doing it N times.</p>
+     * <p>Called from whatever the host's tick is.</p>
      */
     public void tick(float deltaSeconds) {
         files.deliver();
         if (manager != null) manager.update(deltaSeconds);
-        WatchHub live = hub;
-        if (live != null) {
-            try {
-                fanOut(live.update(serverActor(), deltaSeconds));
-            } catch (RuntimeException failed) {
-                CrystalGuiCore.LOGGER.error("[cgui-fs] watcher update failed: {}", failed.getMessage());
-            }
-        }
-
         // AND WHO IS HERE, on the same tick and for the same reason: presence is what stops two people
         // finding out they were both editing when the second one saves and is refused.
         fanOutPresence();
@@ -274,35 +249,6 @@ public final class WorkspaceHost {
         mountAll();
         for (Object key : new ArrayList<>(boundPeers.keySet())) {
             if (connections.get(key) == null) boundPeers.remove(key);
-        }
-    }
-
-    private <V> void push(Object peer, String method, CgCodec<V> codec, V value) {
-        CgProtocolConnection<Object> connection = connections.get(peer);
-        if (connection == null) return;
-        try {
-            connection.notify(method, new CgStateMap<>(CgPlainOps.INSTANCE, codec.encode(CgPlainOps.INSTANCE, value)));
-        } catch (RuntimeException failed) {
-            CrystalGuiCore.LOGGER.error("[cgui-fs] could not send {}: {}", method, failed.getMessage());
-        }
-    }
-
-    /** Sends each peer its own list. A peer with nothing to hear about is absent from the map. */
-    private void fanOut(Map<Object, List<FsMessages.FileChange>> byPeer) {
-        for (Map.Entry<Object, WorkspaceBinding<Object>> entry : boundPeers.entrySet()) {
-            CgProtocolConnection<Object> connection = connections.get(entry.getKey());
-            if (connection == null) continue;
-            List<FsMessages.FileChange> mine = entry.getValue().changesFor(byPeer);
-            if (mine.isEmpty()) continue;
-            try {
-                connection.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                        FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                                new FsMessages.ChangedNotification(mine))));
-            } catch (RuntimeException failed) {
-                // One player's dispatch must not stop every other player hearing about the change.
-                CrystalGuiCore.LOGGER.error("[cgui-fs] file-event dispatch failed: {}",
-                        failed.getMessage());
-            }
         }
     }
 
@@ -330,18 +276,6 @@ public final class WorkspaceHost {
         }
     }
 
-    /**
-     * An actor for the SERVER's own re-stat, which is not any one player's.
-     *
-     * <p>The hub reads a file to answer whether it moved, and reading is permission-checked — so the
-     * poll needs somebody to be. It is the server itself: a change is a fact about the disk, and whether
-     * a given player may hear about it is decided per subscription, which is what a peer's watch list
-     * already is.</p>
-     */
-    private static WorkspaceActor serverActor() {
-        return () -> "server";
-    }
-
     /** Forgets a peer. Called when its connection closes, or the maps grow for the life of the server. */
     public void forget(Object peer) {
         // PRESENCE FIRST, and it is the half that is visible to other players. A client that logs out
@@ -350,8 +284,7 @@ public final class WorkspaceHost {
         // to everybody else, for the rest of the server's life. @see WorkspacePresence#left
         WorkspaceService live = service;
         if (live != null) live.presence().left(host.actorFor(peer));
-        // AND ITS SUBSCRIPTIONS, or the hub goes on stat-ing files for a player who has gone.
-        if (hub != null) hub.forget(peer);
+        // AND ITS SUBSCRIPTIONS, or its projects stay watched for a player who has gone.
         if (manager != null) manager.forget(peer);
 
         boundPeers.remove(peer);
@@ -423,11 +356,9 @@ public final class WorkspaceHost {
         files.finish();
         boundPeers.clear();
         connections.clear();
-        // THE HANDLES FIRST. A watch is an OS handle; dropping the reference leaks one tree's worth
-        // per stop, and a reload-in-place does exactly this repeatedly.
+        // A watch is an OS handle: a reload-in-place would leak one tree's worth each time
         if (manager != null) manager.close();
         manager = null;
-        if (service != null) service.close();
         service = null;
         // Only what is still ours: another host may have taken a name since
         mounted.forEach((namespace, resources) -> {
@@ -435,7 +366,6 @@ public final class WorkspaceHost {
         });
         mounted.clear();
         registry = null;
-        hub = null;
         untilCleanup = CLEANUP_SECONDS;
     }
 }

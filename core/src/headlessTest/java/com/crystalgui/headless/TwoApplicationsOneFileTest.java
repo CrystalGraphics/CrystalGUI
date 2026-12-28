@@ -28,7 +28,8 @@ import com.crystalgui.fs.client.WorkspaceDocuments;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -69,13 +70,13 @@ public class TwoApplicationsOneFileTest {
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        WatchHub hub = new WatchHub(service);
+        ProjectManager hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE)
-                .installOn(serverSide::onRequest);
+                .installOn(serverSide);
 
         workspace = Workspace.of(clientSide);
         workspace.setStorage(new CgInMemoryConfigStorage());

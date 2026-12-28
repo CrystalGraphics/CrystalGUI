@@ -27,7 +27,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -74,7 +75,7 @@ public class EditorServiceTest {
     private CgProtocolConnection<Object> serverSide;
     private CgProtocolConnection<Object> clientSide;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
     private WorkspaceDocuments documents;
@@ -90,13 +91,13 @@ public class EditorServiceTest {
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
 
         workspace = WorkspaceClient.of(clientSide).setStorage(new CgInMemoryConfigStorage());
         kinds = new DocumentKinds();
@@ -126,14 +127,7 @@ public class EditorServiceTest {
     }
 
     private void notifyChange(CgPath path, CgFileEvent.Kind kind) {
-        Map<Object, List<FsMessages.FileChange>> byPeer =
-                hub.tick(WorkspaceActor.LOCAL, List.of(CgFileEvent.of(kind, path)));
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (!mine.isEmpty()) {
-            serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                    FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                            new FsMessages.ChangedNotification(mine))));
-        }
+        hub.update(3f);
         pump();
     }
 
@@ -336,12 +330,7 @@ public class EditorServiceTest {
         CgPath renamed = CgPath.parse("proj:src/Renamed.java");
 
         service.rename(WorkspaceActor.LOCAL, MAIN_PATH, renamed, false);
-        Map<Object, List<FsMessages.FileChange>> byPeer = Map.of("alice",
-                List.of(hub.noteRenamed(MAIN_PATH, renamed,
-                        service.stat(WorkspaceActor.LOCAL, renamed).etag())));
-        serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                        new FsMessages.ChangedNotification(byPeer.get("alice")))));
+        hub.update(3f);
         pump();
 
         assertEquals("the tab reads the DOCUMENT's address, not the one it was opened with",

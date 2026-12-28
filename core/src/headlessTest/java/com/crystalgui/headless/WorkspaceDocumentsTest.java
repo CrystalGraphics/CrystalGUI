@@ -1,5 +1,6 @@
 package com.crystalgui.headless;
 
+import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
@@ -27,7 +28,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -72,7 +74,7 @@ public class WorkspaceDocumentsTest {
     private CgProtocolConnection<Object> serverSide;
     private CgProtocolConnection<Object> clientSide;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
     private WorkspaceDocuments documents;
@@ -87,13 +89,13 @@ public class WorkspaceDocumentsTest {
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
 
         workspace = WorkspaceClient.of(clientSide).setStorage(new CgInMemoryConfigStorage());
         kinds = new DocumentKinds();
@@ -126,22 +128,19 @@ public class WorkspaceDocumentsTest {
 
     /** A whole tick, through the same coalescing and per-peer filter a real one takes. */
     private void deliverTick(List<CgFileEvent> events) {
-        Map<Object, List<FsMessages.FileChange>> byPeer = hub.tick(WorkspaceActor.LOCAL, events);
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (!mine.isEmpty()) {
-            serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                    FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                            new FsMessages.ChangedNotification(mine))));
-        }
+        hub.update(3f);
         pump();
     }
 
     /** A rename the server states as a fact, delivered to the client. */
     private void notifyRename(CgPath from, CgPath to, String etag) {
-        FsMessages.FileChange change = hub.noteRenamed(from, to, etag);
-        serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                        new FsMessages.ChangedNotification(List.of(change)))));
+        if (!exists(from) && !exists(to)) {
+            service.create(WorkspaceActor.LOCAL, from, "closed".getBytes(StandardCharsets.UTF_8));
+            hub.update(3f);
+            pump();
+        }
+        if (exists(from)) service.rename(WorkspaceActor.LOCAL, from, to, false);
+        hub.update(3f);
         pump();
     }
 
@@ -581,6 +580,8 @@ public class WorkspaceDocumentsTest {
      */
     @Test
     public void aRenameMovesTheStoresOfAFileNobodyHasOpen() {
+        workspace.follow("proj");
+        pump();
         Resource closed = file("src/Closed.java");
         workspace.history().record(closed, "was here\n".getBytes(StandardCharsets.UTF_8));
         workspace.backup().save(closed, "unsaved\n".getBytes(StandardCharsets.UTF_8), "etag-1");
@@ -653,16 +654,16 @@ public class WorkspaceDocumentsTest {
         CgReply<DocumentReference> first = documents.open(MAIN);
         pump();
         DocumentReference held = documents.reference(MAIN);
-        assertEquals(1, hub.subscriptionCount("alice"));
+        assertEquals(1, openPaths());
 
         first.result().dispose();
         pump();
-        assertEquals("a second holder keeps it open", 1, hub.subscriptionCount("alice"));
+        assertEquals("a second holder keeps it open", 1, openPaths());
 
         held.dispose();
         pump();
         assertNull(documents.get(MAIN));
-        assertEquals(0, hub.subscriptionCount("alice"));
+        assertEquals(0, openPaths());
     }
 
     /**
@@ -675,18 +676,18 @@ public class WorkspaceDocumentsTest {
     public void closingARenamedDocumentUnwatchesItToo() {
         CgReply<DocumentReference> opened = documents.open(MAIN);
         pump();
-        assertEquals(1, hub.subscriptionCount("alice"));
+        assertEquals(1, openPaths());
 
         // PERFORMED, not just announced: the re-watch subscribes to where the file now is, and the
         // server will not watch a path that does not exist.
         CgPath renamed = CgPath.parse("proj:src/Renamed.java");
         service.rename(WorkspaceActor.LOCAL, MAIN_PATH, renamed, false);
         notifyRename(MAIN_PATH, renamed, "etag-2");
-        assertEquals("still one, now on the path it moved to", 1, hub.subscriptionCount("alice"));
+        assertEquals("still one, now on the path it moved to", 1, openPaths());
 
         opened.result().dispose();
         pump();
-        assertEquals("and it goes when the document does", 0, hub.subscriptionCount("alice"));
+        assertEquals("and it goes when the document does", 0, openPaths());
     }
 
     /**
@@ -712,4 +713,18 @@ public class WorkspaceDocumentsTest {
                 "class Renamed {}",
                 document.as(TextDocumentModel.class).buffer().toString());
     }
+    /** What the client says it has open, which the others are shown. */
+    private int openPaths() {
+        return service.presence().pathsOpenBy(WorkspaceActor.LOCAL).size();
+    }
+
+    private boolean exists(CgPath path) {
+        try {
+            service.stat(WorkspaceActor.LOCAL, path);
+            return true;
+        } catch (CgFileSystemException gone) {
+            return false;
+        }
+    }
+
 }

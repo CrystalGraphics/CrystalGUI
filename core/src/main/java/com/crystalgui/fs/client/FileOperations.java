@@ -13,6 +13,7 @@ import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethod;
 import com.crystalgui.fs.protocol.FsMethods;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -88,7 +89,48 @@ public final class FileOperations {
         void announce(Resource resource, FsMessages.ChangeKind kind, String etag);
     }
 
+    /** What this client already holds, which a read is answered from and a write updates. */
+    interface Local {
+        @Nullable
+        Content cached(Resource resource);
+
+        void arrived(String version, byte[] content);
+
+        /** A write is on its way; the answer runs when it has settled. */
+        Runnable writing(Resource resource);
+
+        void written(Resource resource, String version, byte[] content);
+
+        Local NONE = new Local() {
+            @Override
+            @Nullable
+            public Content cached(Resource resource) {
+                return null;
+            }
+
+            @Override
+            public void arrived(String version, byte[] content) {
+            }
+
+            @Override
+            public Runnable writing(Resource resource) {
+                return () -> { };
+            }
+
+            @Override
+            public void written(Resource resource, String version, byte[] content) {
+            }
+        };
+    }
+
+    private final Local local;
+
     FileOperations(FsCall<?> calls, Echo echo) {
+        this(calls, echo, Local.NONE);
+    }
+
+    FileOperations(FsCall<?> calls, Echo echo, Local local) {
+        this.local = local;
         this.calls = calls;
         this.echo = echo;
     }
@@ -304,12 +346,22 @@ public final class FileOperations {
         CgPendingReply<Content> done = new CgPendingReply<>(null);
         wholeReads.put(resource, done);
         done.always(() -> wholeReads.remove(resource, done));
-        readResponse(resource)
+        // Asked even when the bytes are held: the server answers "unchanged" and sends none
+        Content known = local.cached(resource);
+        readResponse(resource, known == null ? null : known.etag())
                 .onError(done::fail)
                 .then(response -> {
+                    if (response.unchanged() && known != null) {
+                        done.resolve(known);
+                        return;
+                    }
                     CgPendingStream<byte[]> chunks = new CgPendingStream<>(null);
                     chunks.onError(done::fail)
-                            .then(pieces -> done.resolve(new Content(join(pieces), response.etag())));
+                            .then(pieces -> {
+                                byte[] whole = join(pieces);
+                                local.arrived(response.etag(), whole);
+                                done.resolve(new Content(whole, response.etag()));
+                            });
                     emitFrom(chunks, response);
                 });
         return done;
@@ -341,11 +393,6 @@ public final class FileOperations {
         return calls.coalesced("stat:" + resource, FsMethods.STAT, new FsMessages.PathRequest(resource.toString()));
     }
 
-    /** One directory's entries, the project's ignore rules already applied. */
-    public CgReply<FsMessages.ListResponse> list(Resource directory) {
-        return calls.coalesced("list:" + directory, FsMethods.LIST, new FsMessages.ListRequest(directory.toString()));
-    }
-
     /** Every project this actor may see. */
     public CgReply<FsMessages.ProjectsResponse> projects() {
         return calls.coalesced("projects", FsMethods.PROJECTS, new FsMessages.PathRequest(""));
@@ -365,14 +412,23 @@ public final class FileOperations {
      * in a conflict dialog — never a default.</p>
      */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
-        return mutate(resource, FsMethods.WRITE, op -> new FsMessages.WriteRequest(resource.toString(), content,
-                        etag == null ? "" : etag, false, true, op), FsMessages.ChangeKind.MODIFIED);
+        Runnable settled = local.writing(resource);
+        return mutate(resource, FsMethods.WRITE, op -> {
+            String upload = upload(op, content);
+            return new FsMessages.WriteRequest(resource.toString(), upload.isEmpty() ? content : new byte[0],
+                    etag == null ? "" : etag, false, true, op, upload);
+        }, FsMessages.ChangeKind.MODIFIED)
+                .then(written -> local.written(resource, written, content))
+                .always(settled);
     }
 
     /** Creates a file that must not already exist. */
     public CgReply<String> create(Resource resource, byte[] content) {
-        CgReply<String> created = mutate(resource, FsMethods.CREATE, op -> new FsMessages.WriteRequest(resource.toString(), content, "", true, false, op),
-                FsMessages.ChangeKind.CREATED);
+        CgReply<String> created = mutate(resource, FsMethods.CREATE, op -> {
+            String upload = upload(op, content);
+            return new FsMessages.WriteRequest(resource.toString(), upload.isEmpty() ? content : new byte[0],
+                    "", true, false, op, upload);
+        }, FsMessages.ChangeKind.CREATED);
         record("create " + resource.name(),
                 () -> create(resource, content),
                 () -> delete(resource));
@@ -428,6 +484,19 @@ public final class FileOperations {
      * Runs a mutation: queued behind anything else about this resource, announced, and carrying an
      * operation id so a retry after a timeout is answered rather than performed again.
      */
+    /** Sends content too large for one message ahead of its write, and names it; "" if it fits. */
+    private String upload(String op, byte[] content) {
+        if (content.length <= LARGEST_MESSAGE) return "";
+        for (int at = 0; at < content.length; at += PIECE_BYTES) {
+            byte[] piece = Arrays.copyOfRange(content, at, Math.min(content.length, at + PIECE_BYTES));
+            // A piece that fails is reported by the write, which then has no upload to take
+            calls.send(FsMethods.UPLOAD, new FsMessages.UploadChunk(op, at, piece));
+        }
+        return op;
+    }
+
+    private static final int LARGEST_MESSAGE = 256 * 1024;
+
     private <A> CgReply<String> mutate(Resource resource, FsMethod<A, FsMessages.EtagResponse> method,
                                      Function<String, A> args) {
         return mutate(resource, method, args, null);

@@ -1,5 +1,8 @@
 package com.crystalgui.fs.server;
 
+import java.util.function.BiConsumer;
+import java.io.ByteArrayOutputStream;
+import com.crystalgui.fs.ContentHash;
 import com.crystalgraphics.net.protocol.CgCall;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgCodec;
@@ -28,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
  * One connection's end of the filesystem — decode, ask the service, encode.
  *
  * <pre>{@code
- * WorkspaceBinding<T> binding = new WorkspaceBinding<>(service, hub, actor, peer, ops);
+ * WorkspaceBinding<T> binding = new WorkspaceBinding<>(service, projects, actor, peer, ops);
  * binding.installOn(connection);
  * }</pre>
  *
@@ -36,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
  * field read on the other. It also owns the three things that belong to one connection: the
  * {@link WorkspaceAudit} that records and rate-limits this actor's mutations, the
  * {@link RecentOperations} table that makes a write retried after a timeout idempotent, and this peer's
- * entry in the shared {@link WatchHub}.</p>
+ * entry in the shared {@link ProjectManager}.</p>
  *
  * <p><b>One per connection</b>, dying with it — which is what makes {@link #close} the single place a
  * disconnected peer's subscriptions and presence are dropped. A second server in one process, which a
@@ -51,7 +54,7 @@ public final class WorkspaceBinding<T> {
     public static final int CHUNK_BYTES = 64 * 1024;
 
     private final WorkspaceService service;
-    private final WatchHub hub;
+    private final ProjectManager projects;
     private final WorkspaceActor actor;
     private final Object peer;
     private final CgDynamicOps<T> ops;
@@ -73,10 +76,15 @@ public final class WorkspaceBinding<T> {
     }
 
     /** A file as the file thread found it; {@code content} is null when it isn't sent in the answer. */
-    private record Read(CgFileEntry entry, boolean unchanged, @Nullable byte[] content) {
+    private record Read(CgFileEntry entry, String version, boolean unchanged, @Nullable byte[] content) {
     }
 
-    /** Downloads one connection may have in flight. */
+    private final Map<String, ByteArrayOutputStream> uploads = new LinkedHashMap<>();
+
+    /** Bytes one connection may have uploading at once. */
+    private static final long MAX_UPLOADING = WorkspaceService.MAX_FILE_BYTES;
+
+    /** Downloads, and uploads, one connection may have in flight. */
     private static final int MAX_TRANSFERS = 16;
 
     private FileLane lane = FileLane.inline();
@@ -85,17 +93,15 @@ public final class WorkspaceBinding<T> {
     @Nullable
     private FsRefusal mismatch;
 
-    @Nullable
-    private ProjectManager manager;
+    /** Where pushes go; none for a binding installed on a registrar alone. */
+    private BiConsumer<String, T> notifier = (method, message) -> { };
 
-    /** Serves subscriptions from {@code manager}, and tells it of every change made here. */
-    public WorkspaceBinding<T> projectsFrom(ProjectManager manager) {
-        this.manager = Objects.requireNonNull(manager, "manager");
-        return this;
+    private <V> void push(String method, CgCodec<V> codec, V value) {
+        notifier.accept(method, codec.encode(ops, value));
     }
 
     private void touched(CgPath path) {
-        if (manager != null) manager.touched(path, actor.displayName());
+        projects.touched(path, actor.displayName());
     }
 
     /** Runs disk work on {@code lane} instead of where a request is handled. */
@@ -104,15 +110,15 @@ public final class WorkspaceBinding<T> {
         return this;
     }
 
-    public WorkspaceBinding(WorkspaceService service, WatchHub hub, WorkspaceActor actor,
+    public WorkspaceBinding(WorkspaceService service, ProjectManager projects, WorkspaceActor actor,
                             Object peer, CgDynamicOps<T> ops) {
-        this(service, hub, actor, peer, ops, new WorkspaceAudit());
+        this(service, projects, actor, peer, ops, new WorkspaceAudit());
     }
 
-    public WorkspaceBinding(WorkspaceService service, WatchHub hub, WorkspaceActor actor,
+    public WorkspaceBinding(WorkspaceService service, ProjectManager projects, WorkspaceActor actor,
                             Object peer, CgDynamicOps<T> ops, WorkspaceAudit audit) {
         this.service = Objects.requireNonNull(service, "service");
-        this.hub = Objects.requireNonNull(hub, "hub");
+        this.projects = Objects.requireNonNull(projects, "projects");
         this.actor = Objects.requireNonNull(actor, "actor");
         this.peer = Objects.requireNonNull(peer, "peer");
         this.ops = Objects.requireNonNull(ops, "ops");
@@ -125,6 +131,7 @@ public final class WorkspaceBinding<T> {
 
     /** Registers every method on {@code connection}. */
     public void installOn(CgProtocolConnection<T> connection) {
+        notifier = (method, message) -> connection.notify(method, new CgStateMap<>(ops, message));
         installOn(connection::onRequest);
     }
 
@@ -148,7 +155,7 @@ public final class WorkspaceBinding<T> {
         });
         router.answer(FsMethods.CAPABILITIES, request -> capabilities());
         router.file(FsMethods.PROJECTS, request -> {
-            if (manager != null) manager.listen(peer);
+            projects.listen(peer, () -> push(FsMethods.PROJECTS_CHANGED, FsMessages.PROJECTS_RESPONSE, projects()));
             // The folders are read on the file thread; who may see each is asked on the server's
             return FileTask.of(trusted::projectInfos).map(read -> projects());
         });
@@ -175,12 +182,11 @@ public final class WorkspaceBinding<T> {
 
     private void installProjects(FsRouter<T> router, WorkspaceService trusted) {
         router.file(FsMethods.SUBSCRIBE, request -> {
-            if (manager == null) throw new CgFileSystemException(CgFileError.UNKNOWN, "this server has no projects");
-            return manager.subscribe(peer, service.readable(actor, request.project()), request.epoch(),
-                    request.since());
+            return projects.subscribe(peer, service.readable(actor, request.project()), request.epoch(),
+                    request.since(), delta -> push(FsMethods.PROJECT_CHANGED, FsMessages.PROJECT_DELTA, delta));
         });
         router.answer(FsMethods.UNSUBSCRIBE, request -> {
-            if (manager != null) manager.unsubscribe(peer, request.path());
+            projects.unsubscribe(peer, request.path());
             return new FsMessages.EtagResponse("");
         });
         router.file(FsMethods.RENAME_PROJECT, request -> {
@@ -201,31 +207,22 @@ public final class WorkspaceBinding<T> {
     }
 
     private void installReading(FsRouter<T> router, WorkspaceService trusted) {
-        router.file(FsMethods.LIST, request -> {
-            CgPath path = allowed(request.path(), WorkspaceOperation.READ);
-            return FileTask.of(() -> {
-                List<FsMessages.Entry> entries = new ArrayList<>();
-                for (CgFileEntry entry : trusted.manifest(actor, path)) {
-                    entries.add(new FsMessages.Entry(entry.name(), entry.isDirectory(), entry.size(), entry.mtime()));
-                }
-                return new FsMessages.ListResponse(entries);
-            });
-        });
         router.file(FsMethods.STAT, request -> {
             CgPath path = allowed(request.path(), WorkspaceOperation.READ);
-            return FileTask.of(() -> trusted.stat(actor, path))
-                    .map(entry -> new FsMessages.StatResponse(entry.etag(), entry.isDirectory(), entry.size(),
-                            entry.mtime(), false));
+            return FileTask.of(() -> {
+                CgFileEntry entry = trusted.stat(actor, path);
+                return new FsMessages.StatResponse(trusted.version(actor, path), entry.isDirectory(), entry.size(),
+                        entry.mtime(), false);
+            });
         });
         router.file(FsMethods.READ, request -> {
             CgPath path = allowed(request.path(), WorkspaceOperation.READ);
             return FileTask.of(() -> {
                         CgFileEntry entry = trusted.stat(actor, path);
-                        boolean unchanged = !request.ifNoneMatch().isEmpty()
-                                && request.ifNoneMatch().equals(entry.etag());
-                        byte[] content = unchanged || entry.size() > INLINE_LIMIT
-                                ? null : trusted.read(actor, path).content();
-                        return new Read(entry, unchanged, content);
+                        byte[] content = entry.size() > INLINE_LIMIT ? null : trusted.read(actor, path).content();
+                        String version = content != null ? ContentHash.of(content) : trusted.version(actor, path);
+                        boolean unchanged = version.equals(request.ifNoneMatch());
+                        return new Read(entry, version, unchanged, unchanged ? null : content);
                     })
                     .map(read -> answerRead(path, read));
         });
@@ -255,30 +252,55 @@ public final class WorkspaceBinding<T> {
 
     private FsMessages.ReadResponse answerRead(CgPath path, Read read) {
         CgFileEntry entry = read.entry();
-        if (read.unchanged()) return new FsMessages.ReadResponse(entry.etag(), new byte[0], true, "", entry.size());
-        hub.watch(peer, actor, path, false);
+        if (read.unchanged()) {
+            return new FsMessages.ReadResponse(read.version(), new byte[0], true, "", entry.size());
+        }
         service.presence().opened(actor, path);
         if (read.content() != null) {
-            return new FsMessages.ReadResponse(entry.etag(), read.content(), false, "", entry.size());
+            return new FsMessages.ReadResponse(read.version(), read.content(), false, "", entry.size());
         }
         // An abandoned download is dropped for the newest ones, not held until the connection closes
         while (transfers.size() >= MAX_TRANSFERS) transfers.remove(transfers.keySet().iterator().next());
         String id = "t-" + transferIds.incrementAndGet();
         transfers.put(id, new Transfer(path, entry.etag(), entry.size()));
-        return new FsMessages.ReadResponse(entry.etag(), new byte[0], false, id, entry.size());
+        return new FsMessages.ReadResponse(read.version(), new byte[0], false, id, entry.size());
+    }
+
+    /** Takes a piece of an upload; the pieces arrive in order. */
+    private FsMessages.EtagResponse take(FsMessages.UploadChunk chunk) {
+        ByteArrayOutputStream upload = uploads.get(chunk.upload());
+        if (upload == null) {
+            while (uploads.size() >= MAX_TRANSFERS) uploads.remove(uploads.keySet().iterator().next());
+            uploads.put(chunk.upload(), upload = new ByteArrayOutputStream());
+        }
+        long held = 0;
+        for (ByteArrayOutputStream each : uploads.values()) held += each.size();
+        if (chunk.offset() != upload.size() || held + chunk.content().length > MAX_UPLOADING) {
+            uploads.remove(chunk.upload());
+            throw new CgFileSystemException(CgFileError.FILE_TOO_LARGE, "the upload was refused");
+        }
+        upload.write(chunk.content(), 0, chunk.content().length);
+        return new FsMessages.EtagResponse("");
+    }
+
+    private byte[] contentOf(FsMessages.WriteRequest request) {
+        if (request.upload().isEmpty()) return request.content();
+        ByteArrayOutputStream upload = uploads.remove(request.upload());
+        if (upload == null) {
+            throw new CgFileSystemException(CgFileError.FILE_NOT_FOUND, "no such upload: " + request.upload());
+        }
+        return upload.toByteArray();
     }
 
     private void installChanging(FsRouter<T> router, WorkspaceService trusted) {
         router.file(FsMethods.WRITE, request -> {
             CgPath path = allowed(request.path(), WorkspaceOperation.WRITE);
+            byte[] content = contentOf(request);
             return change(request.op(), () -> FileTask.of(() -> request.create()
-                            ? trusted.create(actor, path, request.content())
-                            : trusted.write(actor, path, request.content(),
+                            ? trusted.create(actor, path, content)
+                            : trusted.write(actor, path, content,
                                     request.etag().isEmpty() ? null : request.etag()))
                     .then(etag -> {
-                        hub.noteChanged(path, request.create()
-                                ? FsMessages.ChangeKind.CREATED : FsMessages.ChangeKind.MODIFIED,
-                                etag, actor.displayName(), peer);
                         service.presence().setEditing(actor, path, false);
                         touched(path);
                         audit.record(actor, WorkspaceOperation.WRITE, path);
@@ -290,7 +312,6 @@ public final class WorkspaceBinding<T> {
                 requireValidName(path);
                 return FileTask.of(() -> trusted.create(actor, path, request.content()))
                         .then(etag -> {
-                            hub.noteChanged(path, FsMessages.ChangeKind.CREATED, etag, actor.displayName(), peer);
                             touched(path);
                             audit.record(actor, WorkspaceOperation.WRITE, path);
                         });
@@ -313,8 +334,6 @@ public final class WorkspaceBinding<T> {
         router.file(FsMethods.DELETE, request -> {
             CgPath path = allowed(request.path(), WorkspaceOperation.WRITE);
             return change(request.op(), () -> {
-                // Before the file goes: the hub records what it looked like
-                hub.noteDeleted(path, actor.displayName(), peer);
                 return FileTask.of(() -> trusted.deleteToTrash(actor, path, true, null))
                         .then(trashId -> {
                             service.presence().closed(actor, path);
@@ -330,10 +349,9 @@ public final class WorkspaceBinding<T> {
                 requireValidName(to);
                 return FileTask.of(() -> {
                             trusted.rename(actor, from, to, request.overwrite());
-                            return trusted.stat(actor, to).etag();
+                            return trusted.version(actor, to);
                         })
                         .then(etag -> {
-                            hub.noteRenamed(from, to, etag, actor.displayName(), peer);
                             touched(from);
                             touched(to);
                             audit.record(actor, WorkspaceOperation.WRITE, to);
@@ -347,10 +365,9 @@ public final class WorkspaceBinding<T> {
                 requireValidName(to);
                 return FileTask.of(() -> {
                             trusted.copy(actor, from, to, request.overwrite());
-                            return trusted.stat(actor, to).etag();
+                            return trusted.version(actor, to);
                         })
                         .then(etag -> {
-                            hub.noteChanged(to, FsMessages.ChangeKind.CREATED, etag, actor.displayName(), peer);
                             touched(to);
                             audit.record(actor, WorkspaceOperation.WRITE, to);
                         });
@@ -379,8 +396,6 @@ public final class WorkspaceBinding<T> {
                             return FileTask.of(() -> trusted.restore(actor, request.path()));
                         })
                         .then(restored -> {
-                            hub.noteChanged(restored, FsMessages.ChangeKind.CREATED, null,
-                                    actor.displayName(), peer);
                             touched(restored);
                             audit.record(actor, WorkspaceOperation.WRITE, restored);
                         })
@@ -401,21 +416,15 @@ public final class WorkspaceBinding<T> {
     }
 
     private void installWatching(FsRouter<T> router, WorkspaceService trusted) {
-        router.file(FsMethods.WATCH, request -> {
-            CgPath path = allowed(request.path(), WorkspaceOperation.READ);
-            return FileTask.of(() -> trusted.stat(actor, path))
-                    .map(entry -> {
-                        hub.watch(peer, actor, path, "recursive".equals(request.op()));
-                        service.presence().opened(actor, path);
-                        return new FsMessages.EtagResponse("");
-                    });
-        });
-        router.answer(FsMethods.UNWATCH, request -> {
-            CgPath path = CgPath.parse(request.path());
-            hub.unwatch(peer, path);
-            service.presence().closed(actor, path);
+        router.answer(FsMethods.OPEN, request -> {
+            service.presence().opened(actor, allowed(request.path(), WorkspaceOperation.READ));
             return new FsMessages.EtagResponse("");
         });
+        router.answer(FsMethods.CLOSE, request -> {
+            service.presence().closed(actor, CgPath.parse(request.path()));
+            return new FsMessages.EtagResponse("");
+        });
+        router.answer(FsMethods.UPLOAD, this::take);
         router.file(FsMethods.EDITING, request -> {
             CgPath path = allowed(request.path(), WorkspaceOperation.READ);
             return FileTask.of(() -> trusted.stat(actor, path))
@@ -516,15 +525,10 @@ public final class WorkspaceBinding<T> {
         service.presence().setEditing(actor, path, dirty);
     }
 
-    /** What this peer should be told about, this tick. Empty when there is nothing. */
-    public List<FsMessages.FileChange> changesFor(Map<Object, List<FsMessages.FileChange>> byPeer) {
-        List<FsMessages.FileChange> mine = byPeer.get(peer);
-        return mine == null ? List.of() : mine;
-    }
-
     /** Everything this peer had open goes when the connection does. */
     public void close() {
-        hub.forget(peer);
+        projects.forget(peer);
+        uploads.clear();
         service.presence().left(actor);
         transfers.clear();
     }

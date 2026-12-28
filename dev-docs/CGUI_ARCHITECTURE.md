@@ -240,11 +240,12 @@ com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemExcept
   .protocol                    FsMethods, FsMessages (records with codecs), FsError, FsHello (the greeting)
   .server                      WorkspaceService (authorise, etag, cap, trash), WorkspacePermission, WorkspaceActor,
                                WorkspaceOperation, WorkspaceTrash, WorkspacePresence, WorkspaceConflictException,
-                               WorkspaceBinding (one connection's end), WatchHub (one subscription
-                               table; update() once a tick), WorkspaceAudit, RecentOperations
+                               WorkspaceBinding (one connection's end), ProjectManager (the followed
+                               projects; update() once a tick), FileLane (the file thread),
+                               WorkspaceAudit, RecentOperations
   .client                      Workspace (one per connection, on the services sequence), WorkspaceClient (one per
                                application: files(), presence(), capabilities(), health(), and the provider door
-                               UiBudget times), FileOperations, FsCall, WorkspaceDocuments, ContentProvider +
+                               UiBudget times), ProjectCopy (a followed project's tree), FileOperations, FsCall, WorkspaceDocuments, ContentProvider +
                                ContentProviders, Backup (hot exit), LocalHistory, Health
 
 com.crystalgui.html            HTML pages, nothing at its root: .tree (HtmlNode, a parsed page), .parser

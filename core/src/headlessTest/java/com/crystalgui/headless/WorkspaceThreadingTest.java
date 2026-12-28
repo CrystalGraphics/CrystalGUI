@@ -17,7 +17,7 @@ import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileSystem;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
 import com.crystalgui.fs.server.FileLane;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -71,8 +71,8 @@ public class WorkspaceThreadingTest {
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE)
-                .runFilesOn(files).installOn(serverSide::onRequest);
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE)
+                .runFilesOn(files).installOn(serverSide);
     }
 
     @After

@@ -123,20 +123,6 @@ public class FsProtocolCodecTest {
 
     // ── Listings and projects ───────────────────────────────────────────────────────────────────
 
-    @Test
-    public void aListingRoundTripsWithItsCursor() {
-        FsMessages.ListResponse sent = new FsMessages.ListResponse(List.of(
-                new FsMessages.Entry("src", true, 0, 0),
-                new FsMessages.Entry("Main.java", false, 42, 1700000000000L)), "page-2");
-        roundTrips(FsMessages.LIST_RESPONSE, sent);
-        roundTrips(FsMessages.LIST_REQUEST, new FsMessages.ListRequest("proj:src", "page-2"));
-    }
-
-    @Test
-    public void anEmptyListingRoundTrips() {
-        roundTrips(FsMessages.LIST_RESPONSE, new FsMessages.ListResponse(List.of()));
-    }
-
     /** The ignore rules travel, which is what lets the crawl and the tree agree with the server. */
     @Test
     public void aProjectCarriesItsSourceRootsAndItsExcludes() {
@@ -153,27 +139,6 @@ public class FsProtocolCodecTest {
     }
 
     // ── Notifications ───────────────────────────────────────────────────────────────────────────
-
-    /**
-     * <b>A rename is one event carrying both ends.</b> The wire had {@code modified} and
-     * {@code deleted} only, so an external rename arrived as a deletion and the client closed the tab.
-     */
-    @Test
-    public void everyChangeKindRoundTripsIncludingRenamed() {
-        FsMessages.ChangedNotification sent = new FsMessages.ChangedNotification(List.of(
-                new FsMessages.FileChange("proj:new.txt", FsMessages.ChangeKind.CREATED, "1:0"),
-                new FsMessages.FileChange("proj:a.txt", FsMessages.ChangeKind.MODIFIED, "2:9"),
-                new FsMessages.FileChange("proj:gone.txt", FsMessages.ChangeKind.DELETED, ""),
-                new FsMessages.FileChange("proj:to.txt", FsMessages.ChangeKind.RENAMED, "3:1",
-                        "proj:from.txt")));
-        FsMessages.ChangedNotification back =
-                through(FsMessages.CHANGED_NOTIFICATION, CgPlainOps.INSTANCE, sent);
-
-        assertEquals(4, back.changes().size());
-        assertEquals(FsMessages.ChangeKind.RENAMED, back.changes().get(3).kind());
-        assertEquals("proj:from.txt", back.changes().get(3).from());
-        assertEquals("", back.changes().get(0).from());
-    }
 
     /** Presence carries whether the other peer is EDITING, not merely whether it has the file open. */
     @Test
@@ -289,4 +254,13 @@ public class FsProtocolCodecTest {
         assertEquals(FsError.ALREADY_EXISTS,
                 FsError.of(CgFileError.FILE_EXISTS, "x").code());
     }
+    @Test
+    public void aDeltaRoundTrips() {
+        FsMessages.ProjectDelta sent = new FsMessages.ProjectDelta("proj", "epoch", 7, false,
+                List.of(new FsMessages.TreeEntry("src", true, 0, 0, "", ""),
+                        new FsMessages.TreeEntry("src/Main.java", false, 42, 1700000000000L, "abc", "alice")),
+                List.of(new FsMessages.Removed("gone.txt", "bob")));
+        roundTrips(FsMessages.PROJECT_DELTA, sent);
+    }
+
 }

@@ -15,7 +15,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -46,23 +47,6 @@ import static org.junit.Assert.assertTrue;
  * shape was used.</p>
  */
 public class PushIsANotificationTest {
-
-    /** An event source a test drives by hand. */
-    private static final class Scripted implements CgFileEvent.Source {
-        private final List<CgFileEvent> queued = new ArrayList<>();
-
-        @Override
-        public List<CgFileEvent> drain() {
-            List<CgFileEvent> out = new ArrayList<>(queued);
-            queued.clear();
-            return out;
-        }
-
-        @Override
-        public void close() {
-        }
-    }
-
     private static final CgPath FILE = CgPath.parse("p:a.txt");
     private static final Object PEER = new Object();
 
@@ -70,7 +54,7 @@ public class PushIsANotificationTest {
     private CgProtocolConnection<Object> serverSide;
     private CgProtocolConnection<Object> clientSide;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
     private final List<FsMessages.FileChange> heard = new ArrayList<>();
@@ -82,14 +66,13 @@ public class PushIsANotificationTest {
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("p", "P", Paths.get("/srv/p"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        service.attachEvents(new Scripted());
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, PEER, CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
         workspace = WorkspaceClient.of(clientSide);
         workspace.watch(Resource.of(FILE), false).onChanged.connect(heard::addAll);
         // SETTLED BEFORE ANY TEST LOOKS, or the greeting and the watch are still outstanding and every
@@ -113,12 +96,7 @@ public class PushIsANotificationTest {
 
     /** Sends whatever the hub found, the way the host does. */
     private void poll() {
-        Map<Object, List<FsMessages.FileChange>> byPeer = hub.poll(WorkspaceActor.LOCAL);
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (mine.isEmpty()) return;
-        serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                        new FsMessages.ChangedNotification(mine))));
+        hub.update(3f);
     }
 
     /** The change reaches the client and leaves nothing pending on the server. */

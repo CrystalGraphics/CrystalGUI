@@ -5,7 +5,6 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.project.SourceRoots;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.protocol.FsMessages;
@@ -950,26 +949,28 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         return listed == null || !listed.isEmpty() || item.equals(pendingNewParent());
     }
 
+    /** Reads a folder from this client's copy of its project, following the project the first time. */
     private void request(CgPath directory) {
         if (!requested.add(directory)) return;
         inFlight.add(directory);
-        workspace.files().list(Resource.of(directory)).then(listing -> {
+        workspace.follow(directory.project()).then(copy -> {
             inFlight.remove(directory);
-            List<FsMessages.Entry> entries = listing.entries();
-            List<CgPath> paths = new ArrayList<>(entries.size());
-            for (FsMessages.Entry entry : entries) {
-                CgPath child = directory.resolve(entry.name());
+            FsMessages.TreeEntry own = directory.isProjectRoot() ? null : copy.entry(directory.path());
+            if (!directory.isProjectRoot() && (own == null || !own.directory())) {
+                requested.remove(directory);
+                return;
+            }
+            List<CgPath> paths = new ArrayList<>();
+            for (FsMessages.TreeEntry entry : copy.children(directory.path())) {
+                CgPath child = CgPath.of(directory.project(), entry.path());
                 paths.add(child);
                 if (entry.directory()) directories.add(child);
+                else directories.remove(child);
             }
-            // Sorted AFTER every child has been recorded as a directory or not -- the comparator asks
-            // `directories`, so sorting inside the loop above would order against a set still being built.
+            // Once every child is known to be a folder or not: the comparator asks `directories`
             paths.sort(this::compare);
             children.put(directory, paths);
             indexRevision++;
-            // Whatever this listing revealed becomes the next thing to walk. Feeding the queue HERE is what
-            // makes the crawl resume for a folder that appears later -- a deeper listing, or one somebody
-            // just created -- rather than depending on a step happening to look in the right place.
             for (CgPath child : paths) {
                 if (directories.contains(child)) enqueueForIndex(child);
             }
@@ -977,16 +978,11 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             onDidLoadListing.emit(directory);
         }).onError(failed -> {
             inFlight.remove(directory);
-            // Retryable rather than latched -- the listing may have failed because the directory was
-            // being written to.
             requested.remove(directory);
             if (!failed.is(FsError.NOT_FOUND)) {
                 children.put(directory, List.of());
                 indexRevision++;
-                // Announced too. A refused listing is still an ANSWER about this directory, and a
-                // restore waiting on it has to learn that it arrived and was empty -- otherwise the one
-                // case that never resolves is the one where the folder is gone, which is exactly the
-                // case the retry budget exists for.
+                // A refusal is still an answer: a restore waiting on this folder has to hear it arrived empty
                 onDidLoadListing.emit(directory);
             }
         });

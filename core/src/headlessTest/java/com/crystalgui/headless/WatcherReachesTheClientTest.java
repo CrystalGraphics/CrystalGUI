@@ -14,7 +14,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.LocalFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -51,7 +52,7 @@ public class WatcherReachesTheClientTest {
 
     private Path root;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverSide;
@@ -67,13 +68,13 @@ public class WatcherReachesTheClientTest {
                 new WorkspaceProject(PROJECT, "Proj", root)));
         service = new WorkspaceService(projects, new LocalFileSystem(projects),
                 WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
 
         workspace = WorkspaceClient.of(clientSide);
         // THE EXPLORER'S SUBSCRIPTION, and the only one: no document is open here.
@@ -84,35 +85,24 @@ public class WatcherReachesTheClientTest {
 
     @After
     public void tearDown() {
-        service.close();
+        hub.close();
         CgProtocols.resetForTesting();
     }
 
-    /** One frame of the harness's own loop: deliver the wire, drain the watcher, fan out. */
+    /** One frame of the harness's own loop: deliver the wire, and let the projects send what changed. */
     private void pump() {
-        for (int i = 0; i < 8; i++) {
-            link[0].deliver();
-            link[1].deliver();
-            serverSide.tick();
-            clientSide.tick();
-        }
-        List<CgFileEvent> events = service.drainFileEvents();
-        if (!events.isEmpty()) fanOut(hub.tick(WorkspaceActor.LOCAL, events));
-        fanOut(hub.poll(WorkspaceActor.LOCAL));
-        for (int i = 0; i < 8; i++) {
-            link[0].deliver();
-            link[1].deliver();
-            serverSide.tick();
-            clientSide.tick();
-        }
+        deliver();
+        hub.update(0.3f);
+        deliver();
     }
 
-    private void fanOut(Map<Object, List<FsMessages.FileChange>> byPeer) {
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (mine.isEmpty()) return;
-        serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                        new FsMessages.ChangedNotification(mine))));
+    private void deliver() {
+        for (int i = 0; i < 8; i++) {
+            link[0].deliver();
+            link[1].deliver();
+            serverSide.tick();
+            clientSide.tick();
+        }
     }
 
     private boolean await(String endingIn, FsMessages.ChangeKind kind) {

@@ -586,12 +586,11 @@ public final class ConnectionTest extends CgGauntletController {
 
         if (!listingAsked) {
             listingAsked = true;
-            live.files().list(project())
-                    .then(listing -> {
+            live.follow(WorkspaceHost.DEFAULT_PROJECT_ID)
+                    .then(copy -> {
                         CrystalGuiCore.LOGGER.info("[connection] listed {} entries from the {} server",
-                                listing.entries().size(),
-                                topology().name().toLowerCase(Locale.ROOT));
-                        if (!listing.entries().isEmpty()) pass(LISTING);
+                                copy.children("").size(), topology().name().toLowerCase(Locale.ROOT));
+                        if (!copy.children("").isEmpty()) pass(LISTING);
                     })
                     .onError(failure ->
                             CrystalGuiCore.LOGGER.error("[connection] listing failed: {}", failure.code()));
@@ -655,10 +654,10 @@ public final class ConnectionTest extends CgGauntletController {
         WorkspaceClient live = workspace();
         if (live == null || !live.onHome(ConnectionTest::driveLoopAlive)) return;
         loopAskStarted = true;
-        live.files().list(project())
-                .then(listing -> {
+        live.projects()
+                .then(projects -> {
                     CrystalGuiCore.LOGGER.info("[connection] a round trip completed with the desktop UP "
-                            + "({} entries) — the game loop is still turning", listing.entries().size());
+                            + "({} projects) — the game loop is still turning", projects.size());
                     pass(LOOP_ALIVE);
                 })
                 .onError(f -> CrystalGuiCore.LOGGER.error(

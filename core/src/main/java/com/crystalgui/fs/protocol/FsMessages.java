@@ -139,8 +139,22 @@ public final class FsMessages {
 
     /** A write, conditional on the etag unless it is empty. */
     public record WriteRequest(String path, byte[] content, String etag, boolean create,
-                               boolean overwrite, String op) {
+                               boolean overwrite, String op, String upload) {
+        public WriteRequest(String path, byte[] content, String etag, boolean create, boolean overwrite,
+                            String op) {
+            this(path, content, etag, create, overwrite, op, "");
+        }
     }
+
+    /** A piece of a file too large for one message, sent before the write that names {@code upload}. */
+    public record UploadChunk(String upload, long offset, byte[] content) {
+    }
+
+    public static final CgCodec<UploadChunk> UPLOAD_CHUNK = CgCodecs.record(
+            CgCodecs.field("upload", CgCodecs.STRING, UploadChunk::upload),
+            CgCodecs.field("offset", CgCodecs.LONG, UploadChunk::offset),
+            CgCodecs.field(CONTENT, CgCodecs.BYTES, UploadChunk::content),
+            UploadChunk::new);
 
     public static final CgCodec<WriteRequest> WRITE_REQUEST = CgCodecs.record(
             CgCodecs.field(PATH, CgCodecs.STRING, WriteRequest::path),
@@ -149,6 +163,7 @@ public final class FsMessages {
             CgCodecs.optionalField("create", CgCodecs.BOOL, WriteRequest::create, false),
             CgCodecs.optionalField("overwrite", CgCodecs.BOOL, WriteRequest::overwrite, true),
             CgCodecs.optionalField(OP, CgCodecs.STRING, WriteRequest::op, ""),
+            CgCodecs.optionalField("upload", CgCodecs.STRING, WriteRequest::upload, ""),
             WriteRequest::new);
 
     /** What every mutation answers: the etag the file now holds. */
@@ -160,44 +175,6 @@ public final class FsMessages {
             EtagResponse::new);
 
     // ── Directory entries ───────────────────────────────────────────────────────────────────────
-
-    public record Entry(String name, boolean directory, long size, long mtime) {
-    }
-
-    public static final CgCodec<Entry> ENTRY = CgCodecs.record(
-            CgCodecs.field(NAME, CgCodecs.STRING, Entry::name),
-            CgCodecs.optionalField("dir", CgCodecs.BOOL, Entry::directory, false),
-            CgCodecs.optionalField("size", CgCodecs.LONG, Entry::size, 0L),
-            CgCodecs.optionalField("mtime", CgCodecs.LONG, Entry::mtime, 0L),
-            Entry::new);
-
-    /**
-     * @param cursor a continuation for the next page, or empty when this is the last.
-     *               A listing of a large directory arrives in pages rather than as one message that
-     *               may not fit — which is what the transport's reassembly cap is there to refuse
-     */
-    public record ListResponse(List<Entry> entries, String cursor) {
-        public ListResponse(List<Entry> entries) {
-            this(entries, "");
-        }
-    }
-
-    public static final CgCodec<ListResponse> LIST_RESPONSE = CgCodecs.record(
-            CgCodecs.optionalField("entries", CgCodecs.listOf(ENTRY), ListResponse::entries, List.of()),
-            CgCodecs.optionalField("cursor", CgCodecs.STRING, ListResponse::cursor, ""),
-            ListResponse::new);
-
-    /** A directory listing, paged. */
-    public record ListRequest(String path, String cursor) {
-        public ListRequest(String path) {
-            this(path, "");
-        }
-    }
-
-    public static final CgCodec<ListRequest> LIST_REQUEST = CgCodecs.record(
-            CgCodecs.field(PATH, CgCodecs.STRING, ListRequest::path),
-            CgCodecs.optionalField("cursor", CgCodecs.STRING, ListRequest::cursor, ""),
-            ListRequest::new);
 
     public record StatResponse(String etag, boolean directory, long size, long mtime,
                                boolean binary) {
@@ -316,23 +293,6 @@ public final class FsMessages {
             return new FileChange(path, kind, etag, from, who == null ? "" : who, directory);
         }
     }
-
-    public static final CgCodec<FileChange> FILE_CHANGE = CgCodecs.record(
-            CgCodecs.field(PATH, CgCodecs.STRING, FileChange::path),
-            CgCodecs.field("kind", CgCodecs.enumOf(ChangeKind.class), FileChange::kind),
-            CgCodecs.optionalField(ETAG, CgCodecs.STRING, FileChange::etag, ""),
-            CgCodecs.optionalField("from", CgCodecs.STRING, FileChange::from, ""),
-            CgCodecs.optionalField("author", CgCodecs.STRING, FileChange::author, ""),
-            CgCodecs.optionalField("directory", CgCodecs.BOOL, FileChange::directory, false),
-            FileChange::new);
-
-    /** A tick's worth of changes, coalesced. One notification, however many files moved. */
-    public record ChangedNotification(List<FileChange> changes) {
-    }
-
-    public static final CgCodec<ChangedNotification> CHANGED_NOTIFICATION = CgCodecs.record(
-            CgCodecs.optionalField("changes", CgCodecs.listOf(FILE_CHANGE), ChangedNotification::changes, List.of()),
-            ChangedNotification::new);
 
     /**
      * @param epoch the epoch of the client's copy, empty for none

@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -23,8 +22,8 @@ import java.util.function.Consumer;
  *
  * <pre>{@code
  * ProjectManager projects = new ProjectManager(service, FileLane.background());
- * projects.onDelta((peer, delta) -> send(peer, delta)).onListChanged(peer -> sendList(peer));
- * FileTask<ProjectDelta> first = projects.subscribe(peer, "notes", "", 0);
+ * projects.listen(peer, () -> sendList(peer));
+ * FileTask<ProjectDelta> first = projects.subscribe(peer, project, "", 0, delta -> send(peer, delta));
  * projects.update(seconds);   // every server tick
  * }</pre>
  *
@@ -41,8 +40,7 @@ public final class ProjectManager {
     private static final class Open {
         final ProjectSnapshot snapshot;
         CgFileEvent.Source events = CgFileEvent.Source.NONE;
-        /** The revision each subscriber was last sent. */
-        final Map<Object, Long> subscribers = new LinkedHashMap<>();
+        final Map<Object, Follower> subscribers = new LinkedHashMap<>();
         float sinceSweep;
 
         Open(ProjectSnapshot snapshot) {
@@ -50,14 +48,23 @@ public final class ProjectManager {
         }
     }
 
+    private static final class Follower {
+        /** The revision last sent. */
+        long sent;
+        final Consumer<FsMessages.ProjectDelta> push;
+
+        Follower(long sent, Consumer<FsMessages.ProjectDelta> push) {
+            this.sent = sent;
+            this.push = push;
+        }
+    }
+
     private final WorkspaceService files;
     private final FileLane lane;
     private final Map<String, Open> projects = new LinkedHashMap<>();
-    private final Set<Object> listeners = new LinkedHashSet<>();
+    private final Map<Object, Runnable> listeners = new LinkedHashMap<>();
     private final AtomicBoolean refreshing = new AtomicBoolean();
 
-    private BiConsumer<Object, FsMessages.ProjectDelta> onDelta = (peer, delta) -> { };
-    private Consumer<Object> onListChanged = peer -> { };
     private List<ProjectInfo> listed = List.of();
     private float since;
     private float unrefreshed;
@@ -67,23 +74,11 @@ public final class ProjectManager {
         this.lane = Objects.requireNonNull(lane, "lane");
     }
 
-    /** Where a change to an open project is sent; called on the server thread. */
-    public ProjectManager onDelta(BiConsumer<Object, FsMessages.ProjectDelta> send) {
-        this.onDelta = Objects.requireNonNull(send, "send");
-        return this;
-    }
-
-    /** Hears, per listening peer, that the list of projects is not what it was; on the server thread. */
-    public ProjectManager onListChanged(Consumer<Object> then) {
-        this.onListChanged = Objects.requireNonNull(then, "then");
-        return this;
-    }
-
-    /** {@code peer} has asked for the list, and is told when it changes. */
-    public void listen(Object peer) {
+    /** {@code peer} has asked for the list; {@code changed} runs on the server thread when it is not that list. */
+    public void listen(Object peer, Runnable changed) {
         lane.run(() -> {
             if (listeners.isEmpty()) listed = files.projectInfos();
-            listeners.add(peer);
+            listeners.put(peer, changed);
         });
     }
 
@@ -92,8 +87,10 @@ public final class ProjectManager {
      *
      * @param epoch the epoch of the client's copy, or {@code ""} for none
      * @param since the revision of the client's copy
+     * @param push  takes each later change, on the server thread
      */
-    FileTask<FsMessages.ProjectDelta> subscribe(Object peer, WorkspaceProject project, String epoch, long since) {
+    FileTask<FsMessages.ProjectDelta> subscribe(Object peer, WorkspaceProject project, String epoch, long since,
+                                                Consumer<FsMessages.ProjectDelta> push) {
         return FileTask.on(lane, () -> {
             Open open = projects.computeIfAbsent(project.id(),
                     id -> new Open(new ProjectSnapshot(files, project)));
@@ -103,7 +100,7 @@ public final class ProjectManager {
                 open.sinceSweep = 0f;
             }
             FsMessages.ProjectDelta first = open.snapshot.delta(epoch, since);
-            open.subscribers.put(peer, first.revision());
+            open.subscribers.put(peer, new Follower(first.revision(), push));
             return first;
         });
     }
@@ -133,7 +130,9 @@ public final class ProjectManager {
     public void touched(CgPath path, String author) {
         lane.run(() -> {
             Open open = projects.get(path.project());
-            if (open != null && !open.subscribers.isEmpty()) open.snapshot.sync(path.path(), author, true);
+            if (open == null || open.subscribers.isEmpty()) return;
+            open.snapshot.sync(path.path(), author, true);
+            send(open);
         });
     }
 
@@ -161,14 +160,18 @@ public final class ProjectManager {
             Open open = each.getValue();
             if (open.subscribers.isEmpty()) continue;
             readChanges(open, elapsed);
-            long revision = open.snapshot.revision();
-            for (Map.Entry<Object, Long> subscriber : open.subscribers.entrySet()) {
-                if (subscriber.getValue() >= revision) continue;
-                FsMessages.ProjectDelta delta = open.snapshot.delta(open.snapshot.epoch(), subscriber.getValue());
-                subscriber.setValue(revision);
-                Object peer = subscriber.getKey();
-                lane.onServer(() -> onDelta.accept(peer, delta));
-            }
+            send(open);
+        }
+    }
+
+    /** Sends each subscriber what it has not had. */
+    private void send(Open open) {
+        long revision = open.snapshot.revision();
+        for (Follower follower : open.subscribers.values()) {
+            if (follower.sent >= revision) continue;
+            FsMessages.ProjectDelta delta = open.snapshot.delta(open.snapshot.epoch(), follower.sent);
+            follower.sent = revision;
+            lane.onServer(() -> follower.push.accept(delta));
         }
     }
 
@@ -194,7 +197,7 @@ public final class ProjectManager {
         List<ProjectInfo> now = files.projectInfos();
         if (now.equals(listed)) return;
         listed = now;
-        for (Object peer : new ArrayList<>(listeners)) lane.onServer(() -> onListChanged.accept(peer));
+        for (Runnable changed : new ArrayList<>(listeners.values())) lane.onServer(changed);
     }
 
     public void close() {

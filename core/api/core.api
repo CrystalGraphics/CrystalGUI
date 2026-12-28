@@ -5888,6 +5888,7 @@ com/crystalgui/core/storage/CrystalGuiStorage
   extends java/lang/Object
   field public,static,final APPS Ljava/lang/String;
   field public,static,final BACKUPS Ljava/lang/String;
+  field public,static,final CONTENT Ljava/lang/String;
   field public,static,final EXTENSIONS Ljava/lang/String;
   field public,static,final HISTORY Ljava/lang/String;
   field public,static,final LAYOUT Lcom/crystalgraphics/platform/service/CgStorageLayout;
@@ -7805,6 +7806,13 @@ com/crystalgui/fs/CgPath
   method public,static of (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
   method public,static ofProject (Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+com/crystalgui/fs/ContentHash
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public add ([B)Lcom/crystalgui/fs/ContentHash;
+  method public value ()Ljava/lang/String;
+  method public,static of ([B)Ljava/lang/String;
 com/crystalgui/fs/Resource
   access public,final
   extends java/lang/Object
@@ -7884,7 +7892,6 @@ com/crystalgui/fs/client/FileOperations
   method public create (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
   method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
   method public delete (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
-  method public list (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public mkdir (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public projects ()Lcom/crystalgraphics/job/reply/CgReply;
   method public purge (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
@@ -7977,15 +7984,26 @@ com/crystalgui/fs/client/LocalHistory$Entry
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/client/ProjectCopy
+  access public,final
+  extends java/lang/Object
+  method public all ()Ljava/util/List;
+  method public children (Ljava/lang/String;)Ljava/util/List;
+  method public entry (Ljava/lang/String;)Lcom/crystalgui/fs/protocol/FsMessages$TreeEntry;
+  method public isReady ()Z
+  method public project ()Ljava/lang/String;
 com/crystalgui/fs/client/Workspace
   access public,final
   extends java/lang/Object
   method public client ()Lcom/crystalgui/fs/client/WorkspaceClient;
   method public client (Ljava/lang/String;)Lcom/crystalgui/fs/client/WorkspaceClient;
   method public clientCount ()I
+  method public copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
   method public dispose ()V
+  method public follow (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public greet ()V
   method public hasGreeted ()Z
+  method public projects ()Ljava/util/List;
   method public rebind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
   method public rebind (Lcom/crystalgui/fs/client/FsCall$Caller;Lcom/crystalgui/fs/client/WorkspaceClient$Subscriber;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
   method public server ()Lcom/crystalgui/fs/protocol/FsHello;
@@ -7997,15 +8015,18 @@ com/crystalgui/fs/client/Workspace
 com/crystalgui/fs/client/WorkspaceClient
   access public,final
   extends java/lang/Object
+  field public,final onDidChangeProjects Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onDidGreet Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidReconnect Lcom/crystalgui/core/signal/Signal$Action;
   implements com/crystalgui/core/dispose/Disposable
   method public backup ()Lcom/crystalgui/fs/client/Backup;
   method public capabilities ()Lcom/crystalgui/fs/client/WorkspaceClient$Capabilities;
+  method public copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
   method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
   method public dispose ()V
   method public documentKeyStrategy ()Ljava/util/function/UnaryOperator;
   method public files ()Lcom/crystalgui/fs/client/FileOperations;
+  method public follow (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public greet ()V
   method public hasGreeted ()Z
   method public health ()Lcom/crystalgui/fs/client/Health;
@@ -8280,16 +8301,11 @@ com/crystalgui/fs/protocol/FsMessages
   extends java/lang/Object
   field public,static,final CAPABILITIES_NOTIFICATION Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CAPABILITY Lcom/crystalgraphics/serialization/CgCodec;
-  field public,static,final CHANGED_NOTIFICATION Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CHUNK_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CHUNK_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final CREATE_PROJECT_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
-  field public,static,final ENTRY Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final ETAG_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
-  field public,static,final FILE_CHANGE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final HELLO_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
-  field public,static,final LIST_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
-  field public,static,final LIST_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final MOVE_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final PATH_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final PRESENCE_ENTRY Lcom/crystalgraphics/serialization/CgCodec;
@@ -8305,6 +8321,7 @@ com/crystalgui/fs/protocol/FsMessages
   field public,static,final TRASH_ENTRY Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final TRASH_LIST_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final TREE_ENTRY Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final UPLOAD_CHUNK Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final WRITE_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
 com/crystalgui/fs/protocol/FsMessages$CapabilitiesNotification
   access public,final,record
@@ -8323,14 +8340,6 @@ com/crystalgui/fs/protocol/FsMessages$ChangeKind
   field public,static,final RENAMED Lcom/crystalgui/fs/protocol/FsMessages$ChangeKind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/fs/protocol/FsMessages$ChangeKind;
   method public,static values ()[Lcom/crystalgui/fs/protocol/FsMessages$ChangeKind;
-com/crystalgui/fs/protocol/FsMessages$ChangedNotification
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/util/List;)V
-  method public changes ()Ljava/util/List;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/fs/protocol/FsMessages$ChunkRequest
   access public,final,record
   extends java/lang/Record
@@ -8357,17 +8366,6 @@ com/crystalgui/fs/protocol/FsMessages$CreateProjectRequest
   method public java ()Z
   method public js ()Z
   method public name ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/fs/protocol/FsMessages$Entry
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/lang/String;ZJJ)V
-  method public directory ()Z
-  method public mtime ()J
-  method public name ()Ljava/lang/String;
-  method public size ()J
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -8402,26 +8400,6 @@ com/crystalgui/fs/protocol/FsMessages$HelloRequest
   extends java/lang/Record
   method public <init> (I)V
   method public version ()I
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/fs/protocol/FsMessages$ListRequest
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/lang/String;)V
-  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
-  method public cursor ()Ljava/lang/String;
-  method public path ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/fs/protocol/FsMessages$ListResponse
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/util/List;)V
-  method public <init> (Ljava/util/List;Ljava/lang/String;)V
-  method public cursor ()Ljava/lang/String;
-  method public entries ()Ljava/util/List;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -8595,16 +8573,28 @@ com/crystalgui/fs/protocol/FsMessages$TreeEntry
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$UploadChunk
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;J[B)V
+  method public content ()[B
+  method public offset ()J
+  method public upload ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/fs/protocol/FsMessages$WriteRequest
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;[BLjava/lang/String;ZZLjava/lang/String;)V
+  method public <init> (Ljava/lang/String;[BLjava/lang/String;ZZLjava/lang/String;Ljava/lang/String;)V
   method public content ()[B
   method public create ()Z
   method public etag ()Ljava/lang/String;
   method public op ()Ljava/lang/String;
   method public overwrite ()Z
   method public path ()Ljava/lang/String;
+  method public upload ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -8622,7 +8612,7 @@ com/crystalgui/fs/protocol/FsMethods
   access public,final
   extends java/lang/Object
   field public,static,final CAPABILITIES Lcom/crystalgui/fs/protocol/FsMethod;
-  field public,static,final CHANGED Ljava/lang/String;
+  field public,static,final CLOSE Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final COPY Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final CREATE Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final CREATE_PROJECT Lcom/crystalgui/fs/protocol/FsMethod;
@@ -8630,8 +8620,8 @@ com/crystalgui/fs/protocol/FsMethods
   field public,static,final DELETE_PROJECT Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final EDITING Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final HELLO Lcom/crystalgui/fs/protocol/FsMethod;
-  field public,static,final LIST Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final MKDIR Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final OPEN Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final PRESENCE Ljava/lang/String;
   field public,static,final PROJECTS Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final PROJECTS_CHANGED Ljava/lang/String;
@@ -8646,8 +8636,7 @@ com/crystalgui/fs/protocol/FsMethods
   field public,static,final SUBSCRIBE Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final TRASH_LIST Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final UNSUBSCRIBE Lcom/crystalgui/fs/protocol/FsMethod;
-  field public,static,final UNWATCH Lcom/crystalgui/fs/protocol/FsMethod;
-  field public,static,final WATCH Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final UPLOAD Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final WRITE Lcom/crystalgui/fs/protocol/FsMethod;
 com/crystalgui/fs/protocol/ScriptingMode
   access public,final,enum
@@ -8727,7 +8716,6 @@ com/crystalgui/fs/provider/CgFileEvent$Source
 com/crystalgui/fs/provider/CgFileSystem
   access public,abstract,interface
   extends java/lang/Object
-  method public eventSource ()Lcom/crystalgui/fs/provider/CgFileEvent$Source;
   method public exists (Lcom/crystalgui/fs/CgPath;)Z
   method public has (Lcom/crystalgui/fs/provider/CgFileCapability;)Z
   method public read (Lcom/crystalgui/fs/CgPath;JI)[B
@@ -8764,7 +8752,6 @@ com/crystalgui/fs/provider/LocalFileSystem
   method public <init> (Lcom/crystalgui/fs/project/ProjectRegistry;JZ)V
   method public capabilities ()Ljava/util/Set;
   method public delete (Lcom/crystalgui/fs/CgPath;Z)V
-  method public eventSource ()Lcom/crystalgui/fs/provider/CgFileEvent$Source;
   method public list (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/CgPath;)V
   method public read (Lcom/crystalgui/fs/CgPath;)[B
@@ -8806,9 +8793,7 @@ com/crystalgui/fs/server/ProjectManager
   method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/FileLane;)V
   method public close ()V
   method public forget (Ljava/lang/Object;)V
-  method public listen (Ljava/lang/Object;)V
-  method public onDelta (Ljava/util/function/BiConsumer;)Lcom/crystalgui/fs/server/ProjectManager;
-  method public onListChanged (Ljava/util/function/Consumer;)Lcom/crystalgui/fs/server/ProjectManager;
+  method public listen (Ljava/lang/Object;Ljava/lang/Runnable;)V
   method public touched (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)V
   method public unsubscribe (Ljava/lang/Object;Ljava/lang/String;)V
   method public update (F)V
@@ -8832,37 +8817,6 @@ com/crystalgui/fs/server/ServerWorkspaceHost
   method public permission ()Lcom/crystalgui/fs/server/WorkspacePermission;
   method public root ()Ljava/nio/file/Path;
   method public scripting ()Lcom/crystalgui/fs/server/WorkspaceService$ScriptingPolicy;
-com/crystalgui/fs/server/WatchHub
-  access public,final
-  extends java/lang/Object
-  field public,static,final MAX_SUBSCRIPTIONS_PER_PEER I
-  field public,static,final RECONCILE_SECONDS F
-  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;)V
-  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/core/async/JobScheduler;)V
-  method public forget (Ljava/lang/Object;)V
-  method public hasStated ()Z
-  method public noteChanged (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/protocol/FsMessages$ChangeKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
-  method public noteDeleted (Lcom/crystalgui/fs/CgPath;)V
-  method public noteDeleted (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;Ljava/lang/Object;)V
-  method public noteRenamed (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Lcom/crystalgui/fs/protocol/FsMessages$FileChange;
-  method public noteRenamed (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
-  method public noteWritten (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)V
-  method public poll (Lcom/crystalgui/fs/server/WorkspaceActor;)Ljava/util/Map;
-  method public subscriptionCount (Ljava/lang/Object;)I
-  method public tick (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/util/List;)Ljava/util/Map;
-  method public unwatch (Ljava/lang/Object;Lcom/crystalgui/fs/CgPath;)V
-  method public update (Lcom/crystalgui/fs/server/WorkspaceActor;F)Ljava/util/Map;
-  method public watch (Ljava/lang/Object;Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;Z)Lcom/crystalgui/fs/server/WatchHub$Subscription;
-com/crystalgui/fs/server/WatchHub$Subscription
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgui/fs/CgPath;Z)V
-  method public covers (Lcom/crystalgui/fs/CgPath;)Z
-  method public path ()Lcom/crystalgui/fs/CgPath;
-  method public recursive ()Z
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/fs/server/WorkspaceActor
   access public,abstract,interface
   extends java/lang/Object
@@ -8900,18 +8854,16 @@ com/crystalgui/fs/server/WorkspaceBinding
   extends java/lang/Object
   field public,static,final CHUNK_BYTES I
   field public,static,final INLINE_LIMIT I
-  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/WatchHub;Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
-  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/WatchHub;Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgDynamicOps;Lcom/crystalgui/fs/server/WorkspaceAudit;)V
+  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/ProjectManager;Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
+  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/ProjectManager;Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgDynamicOps;Lcom/crystalgui/fs/server/WorkspaceAudit;)V
   method public audit ()Lcom/crystalgui/fs/server/WorkspaceAudit;
   method public capabilities ()Lcom/crystalgui/fs/protocol/FsMessages$CapabilitiesNotification;
-  method public changesFor (Ljava/util/Map;)Ljava/util/List;
   method public close ()V
   method public hello ()Lcom/crystalgui/fs/protocol/FsHello;
   method public installOn (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
   method public installOn (Lcom/crystalgui/fs/server/WorkspaceBinding$Registrar;)V
   method public presenceFor ()Lcom/crystalgui/fs/protocol/FsMessages$PresenceNotification;
   method public projects ()Lcom/crystalgui/fs/protocol/FsMessages$ProjectsResponse;
-  method public projectsFrom (Lcom/crystalgui/fs/server/ProjectManager;)Lcom/crystalgui/fs/server/WorkspaceBinding;
   method public runFilesOn (Lcom/crystalgui/fs/server/FileLane;)Lcom/crystalgui/fs/server/WorkspaceBinding;
   method public setEditing (Lcom/crystalgui/fs/CgPath;Z)V
 com/crystalgui/fs/server/WorkspaceBinding$Registrar
@@ -8981,10 +8933,8 @@ com/crystalgui/fs/server/WorkspaceService
   field public,static,final MAX_FILE_BYTES J
   method public <init> (Lcom/crystalgui/fs/project/ProjectRegistry;Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/server/WorkspacePermission;)V
   method public <init> (Lcom/crystalgui/fs/project/ProjectRegistry;Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/server/WorkspacePermission;Lcom/crystalgui/fs/server/WorkspaceTrash;)V
-  method public attachEvents (Lcom/crystalgui/fs/provider/CgFileEvent$Source;)V
   method public capabilities (Lcom/crystalgui/fs/server/WorkspaceActor;)Ljava/util/List;
   method public caseSensitive ()Z
-  method public close ()V
   method public copy (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Z)V
   method public create (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;[B)Ljava/lang/String;
   method public createProject (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;ZZ)Lcom/crystalgui/fs/project/ProjectInfo;
@@ -8992,7 +8942,6 @@ com/crystalgui/fs/server/WorkspaceService
   method public delete (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)V
   method public deleteProject (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)V
   method public deleteToTrash (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)Ljava/lang/String;
-  method public drainFileEvents ()Ljava/util/List;
   method public manifest (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)V
   method public presence ()Lcom/crystalgui/fs/server/WorkspacePresence;
@@ -9008,8 +8957,8 @@ com/crystalgui/fs/server/WorkspaceService
   method public setScriptingPolicy (Lcom/crystalgui/fs/server/WorkspaceService$ScriptingPolicy;)Lcom/crystalgui/fs/server/WorkspaceService;
   method public setWorkspaceId (Ljava/lang/String;)Lcom/crystalgui/fs/server/WorkspaceService;
   method public stat (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Lcom/crystalgui/fs/provider/CgFileEntry;
-  method public statsFor (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/util/List;)Ljava/util/function/Supplier;
   method public trashList (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)Ljava/util/List;
+  method public version (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/lang/String;
   method public workspaceId ()Ljava/lang/String;
   method public write (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;[BLjava/lang/String;)Ljava/lang/String;
 com/crystalgui/fs/server/WorkspaceService$FileContent
@@ -9039,16 +8988,6 @@ com/crystalgui/fs/server/WorkspaceService$ScriptingPolicy
   field public,static,final AUTHORIZED_ONLY Lcom/crystalgui/fs/server/WorkspaceService$ScriptingPolicy;
   field public,static,final LIVE Lcom/crystalgui/fs/server/WorkspaceService$ScriptingPolicy;
   method public,abstract modeFor (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/project/WorkspaceProject;)Lcom/crystalgui/fs/protocol/ScriptingMode;
-com/crystalgui/fs/server/WorkspaceService$Stat
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/provider/CgFileEntry;Lcom/crystalgui/fs/CgFileSystemException;)V
-  method public entry ()Lcom/crystalgui/fs/provider/CgFileEntry;
-  method public failure ()Lcom/crystalgui/fs/CgFileSystemException;
-  method public path ()Lcom/crystalgui/fs/CgPath;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/fs/server/WorkspaceTrash
   access public,abstract,interface
   extends java/lang/Object

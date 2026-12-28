@@ -1,5 +1,6 @@
 package com.crystalgui.headless;
 
+import com.crystalgui.fs.ContentHash;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
@@ -10,6 +11,7 @@ import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgraphics.job.reply.CgStream;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.ProjectCopy;
 import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectInfo;
@@ -21,7 +23,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -66,7 +69,7 @@ public class WorkspaceEndToEndTest {
     private CgProtocolConnection<Object> clientSide;
     private InMemoryFileSystem files;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
 
@@ -81,7 +84,7 @@ public class WorkspaceEndToEndTest {
                 new WorkspaceProject(new ProjectInfo("proj", "Proj", List.of("src")),
                         Paths.get("/srv/proj"), List.of(".git", "*.class"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
@@ -89,7 +92,7 @@ public class WorkspaceEndToEndTest {
 
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice",
                 CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
         workspace = WorkspaceClient.of(clientSide);
         pump();
     }
@@ -110,14 +113,7 @@ public class WorkspaceEndToEndTest {
 
     /** Drives one server tick's worth of watch notifications to the client. */
     private void notifyChanges(List<CgFileEvent> events) {
-        Map<Object, List<FsMessages.FileChange>> byPeer = hub.tick(WorkspaceActor.LOCAL, events);
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (!mine.isEmpty()) {
-            serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(
-                    CgPlainOps.INSTANCE,
-                    FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                            new FsMessages.ChangedNotification(mine))));
-        }
+        hub.update(3f);
         pump();
     }
 
@@ -407,15 +403,31 @@ public class WorkspaceEndToEndTest {
         return big.toString();
     }
 
+    /** Far past one message, so it goes up in pieces and comes down in pieces. */
     @Test
-    public void aListingCarriesItsEntries() {
-        CgReply<FsMessages.ListResponse> reply = workspace.files().list(file("src"));
+    public void aFileLargerThanOneMessageSavesAndReadsBack() {
+        byte[] large = new byte[12 * 1024 * 1024];
+        for (int i = 0; i < large.length; i++) large[i] = (byte) (i * 31 + (i >> 16));
+
+        CgReply<String> saved = workspace.files().write(file("src/Main.java"), large, null);
+        for (int i = 0; i < 100 && !saved.isDone(); i++) pump();
+        assertNotNull("refused: " + saved.error(), saved.result());
+        assertEquals(ContentHash.of(large), saved.result());
+
+        CgReply<FileOperations.Content> read = workspace.files().readWhole(file("src/Main.java"));
+        for (int i = 0; i < 100 && !read.isDone(); i++) pump();
+        assertArrayEquals(large, read.result().bytes());
+    }
+
+    @Test
+    public void aProjectCopyListsItsEntries() {
+        CgReply<ProjectCopy> reply = workspace.follow("proj");
         pump();
 
         List<String> names = new ArrayList<>();
-        for (FsMessages.Entry entry : reply.result().entries()) names.add(entry.name());
-        assertTrue(names.contains("Main.java"));
-        assertTrue(names.contains("Other.java"));
+        for (FsMessages.TreeEntry entry : reply.result().children("src")) names.add(entry.path());
+        assertTrue(names.contains("src/Main.java"));
+        assertTrue(names.contains("src/Other.java"));
     }
 
     /** <b>D22.</b> The ignore rules travel, so the client's crawl can agree with the server. */
@@ -574,15 +586,15 @@ public class WorkspaceEndToEndTest {
         WorkspaceClient.Watch two = workspace.watch(file("src"), false);
         pump();
         assertSame(one, two);
-        assertEquals(1, hub.subscriptionCount("alice"));
+        assertEquals(1, openPaths());
 
         one.dispose();
         pump();
-        assertEquals("one holder left", 1, hub.subscriptionCount("alice"));
+        assertEquals("one holder left", 1, openPaths());
 
         two.dispose();
         pump();
-        assertEquals(0, hub.subscriptionCount("alice"));
+        assertEquals(0, openPaths());
     }
 
     // ── Failures ────────────────────────────────────────────────────────────────────────────────
@@ -604,4 +616,9 @@ public class WorkspaceEndToEndTest {
         assertNull(reply.result());
         assertNotNull(reply.error());
     }
+    /** What the client says it has open, which the others are shown. */
+    private int openPaths() {
+        return service.presence().pathsOpenBy(WorkspaceActor.LOCAL).size();
+    }
+
 }

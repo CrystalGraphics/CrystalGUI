@@ -11,6 +11,7 @@ import com.crystalgui.fs.project.Excludes;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.ContentHash;
 import com.crystalgui.fs.provider.CgFileCapability;
 import com.crystalgui.fs.provider.CgFileEntry;
 import com.crystalgui.fs.provider.CgFileEvent;
@@ -85,8 +86,6 @@ public final class WorkspaceService {
         if (projects == null || files == null) throw new IllegalArgumentException();
         this.projects = projects;
         this.files = files;
-        // THE PROVIDER'S, not a host's to remember. @see CgFileSystem#eventSource
-        this.events = files == null ? CgFileEvent.Source.NONE : files.eventSource();
         this.trash = trash == null ? WorkspaceTrash.NONE : trash;
         // A host that registers projects and forgets the callback gets a workspace nobody can open,
         // rather than one everybody can.
@@ -168,29 +167,6 @@ public final class WorkspaceService {
         return visible;
     }
 
-    /**
-     * Attaches an OS-level event source — Phase 6.2.
-     *
-     * <p><b>One per project, not one per peer.</b> Every watch costs an OS handle and Linux caps them at
-     * 8,192 per user by default, so N players sharing a workspace must not mean N watchers on the same
-     * directory. It lives here for the same reason presence does: this is the one object every
-     * every connection's binding already shares.</p>
-     */
-    public void attachEvents(CgFileEvent.Source source) {
-        this.events = source == null ? CgFileEvent.Source.NONE : source;
-    }
-
-    /**
-     * Everything the filesystem has done since the last call. <b>Call once per tick, from one place.</b>
-     *
-     * <p>Draining is destructive, so a second caller would silently steal the first one's events — which
-     * is why this is on the shared service and the per-peer watchers are handed the batch rather than
-     * each asking for their own.</p>
-     */
-    public List<CgFileEvent> drainFileEvents() {
-        return events.drain();
-    }
-
     /** Changes to one project from outside this workspace; the caller closes it. */
     CgFileEvent.Source watch(String project) {
         return files.watch(projects.require(CgPath.ofProject(project)));
@@ -224,20 +200,6 @@ public final class WorkspaceService {
         CgPath root = CgPath.ofProject(id);
         authorise(actor, root, WorkspaceOperation.WRITE);
         if (folders == null || !folders.holds(id)) throw CgFileSystemException.denied(root);
-    }
-
-    private CgFileEvent.Source events = CgFileEvent.Source.NONE;
-
-    /**
-     * Releases the watch handles this service holds. <b>Call it when the workspace goes away.</b>
-     *
-     * <p>A watch is an OS handle and Linux caps them per user, so a host torn down and rebuilt — a world
-     * unloaded, a server stopped in place — leaks one tree's worth every time it happens. Nothing closed
-     * the source at all before, because nothing owned it.</p>
-     */
-    public void close() {
-        events.close();
-        events = CgFileEvent.Source.NONE;
     }
 
     /**
@@ -382,52 +344,32 @@ public final class WorkspaceService {
         }
     }
 
-    /** One path's metadata, or why there is none: exactly one of {@code entry} and {@code failure} is set. */
-    public record Stat(CgPath path, @Nullable CgFileEntry entry, @Nullable CgFileSystemException failure) {
+    /** The version of what is at {@code path}: a file's {@link ContentHash}, a folder's time stamp. */
+    public String version(WorkspaceActor actor, CgPath path) {
+        authorise(actor, path, WorkspaceOperation.READ);
+        return versionOf(path);
     }
 
-    /**
-     * Stats for many paths, authorised now and read later, on any thread.
-     *
-     * <pre>{@code
-     * Supplier<List<Stat>> reads = service.statsFor(actor, paths);   // on the thread that owns the actor
-     * executor.execute(() -> deliver(reads.get()));                   // the filesystem, anywhere
-     * }</pre>
-     *
-     * <p>Authorisation runs in this call because a permission may read host state that is only safe on
-     * its own thread (a server's operator list). The supplier touches the filesystem alone, whose
-     * {@code stat} may run on any thread. A refused path comes back as a {@link Stat} carrying the refusal.</p>
-     */
-    public Supplier<List<Stat>> statsFor(WorkspaceActor actor, List<CgPath> paths) {
-        List<CgPath> allowed = new ArrayList<>(paths.size());
-        List<Stat> refused = new ArrayList<>();
-        for (CgPath path : paths) {
-            try {
-                authorise(actor, path, WorkspaceOperation.READ);
-                allowed.add(path);
-            } catch (CgFileSystemException denied) {
-                refused.add(new Stat(path, null, denied));
-            }
+    private String versionOf(CgPath path) {
+        CgFileEntry entry = files.stat(path);
+        return entry.isDirectory() ? entry.etag() : hash(path, entry.size());
+    }
+
+    /** The {@link ContentHash} of the file at {@code path}, read a piece at a time. */
+    String hash(CgPath path, long size) {
+        ContentHash hash = new ContentHash();
+        for (long offset = 0; offset < size; ) {
+            byte[] piece = files.read(path, offset, HASH_PIECE);
+            if (piece.length == 0) break;
+            hash.add(piece);
+            offset += piece.length;
         }
-        CgFileSystem reader = files;
-        return () -> {
-            List<Stat> out = new ArrayList<>(refused);
-            for (CgPath path : allowed) {
-                try {
-                    out.add(new Stat(path, reader.stat(path), null));
-                } catch (CgFileSystemException failed) {
-                    out.add(new Stat(path, null, failed));
-                } catch (RuntimeException failed) {
-                    // Per path, so one bad path costs only its own answer rather than every other one's.
-                    out.add(new Stat(path, null,
-                            new CgFileSystemException(CgFileError.UNKNOWN, "cannot stat " + path, failed)));
-                }
-            }
-            return out;
-        };
+        return hash.value();
     }
 
-    /** A file, with the etag a later write must quote back. */
+    private static final int HASH_PIECE = 1 << 18;
+
+    /** A file, with the version a later write must quote back. */
     public FileContent read(WorkspaceActor actor, CgPath path) {
         authorise(actor, path, WorkspaceOperation.READ);
         // STAT BEFORE READ, and the etag comes from the stat. Taking it afterwards would describe the
@@ -438,7 +380,8 @@ public final class WorkspaceService {
         if (entry.size() > MAX_FILE_BYTES) {
             throw CgFileSystemException.tooLarge(path, entry.size(), MAX_FILE_BYTES);
         }
-        return new FileContent(path, files.read(path), entry.etag());
+        byte[] content = files.read(path);
+        return new FileContent(path, content, ContentHash.of(content));
     }
 
     /**
@@ -481,7 +424,7 @@ public final class WorkspaceService {
         requireUnchanged(path, expectedEtag);
         files.write(path, content, false, true);
         onWritten.accept(path);
-        return files.stat(path).etag();
+        return versionOf(path);
     }
 
     /**
@@ -496,7 +439,7 @@ public final class WorkspaceService {
      */
     private void requireUnchanged(CgPath path, String expectedEtag) {
         if (expectedEtag == null) return;
-        String actual = files.stat(path).etag();   // throws FILE_NOT_FOUND if it vanished
+        String actual = versionOf(path);   // throws FILE_NOT_FOUND if it vanished
         if (!expectedEtag.equals(actual)) {
             throw new WorkspaceConflictException(path, expectedEtag, actual);
         }
@@ -512,7 +455,7 @@ public final class WorkspaceService {
         authorise(actor, path, WorkspaceOperation.WRITE);
         files.write(path, content, true, false);
         onWritten.accept(path);
-        return files.stat(path).etag();
+        return versionOf(path);
     }
 
     public void mkdir(WorkspaceActor actor, CgPath path) {

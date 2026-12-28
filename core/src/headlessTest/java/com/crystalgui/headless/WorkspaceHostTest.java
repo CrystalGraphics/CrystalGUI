@@ -32,6 +32,7 @@ import com.crystalgraphics.util.io.CgIO;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.ProjectCopy;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.ScriptingMode;
@@ -178,12 +179,11 @@ public class WorkspaceHostTest {
         // THE SEEDED README, which is the whole reason there is one: an empty tree and a broken tree
         // look identical, so the first launch needs something in it that proves a listing crossed.
         assertTrue("a first project was made", Files.isDirectory(root.resolve(PROJECT)));
-        CgReply<FsMessages.ListResponse> listing =
-                workspace.files().list(Resource.of(CgPath.of(PROJECT, "")));
+        CgReply<ProjectCopy> listing = workspace.follow(PROJECT);
         pump();
         assertNotNull("the directory listing failed: " + listing.error(), listing.result());
         assertTrue("the README is there and the client can see it",
-                listing.result().entries().stream().anyMatch(e -> e.name().equals("README.md")));
+                listing.result().all().stream().anyMatch(e -> e.path().equals("README.md")));
     }
 
     @Test

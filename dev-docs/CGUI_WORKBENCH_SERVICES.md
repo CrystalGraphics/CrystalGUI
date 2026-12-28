@@ -58,7 +58,7 @@ scheduler.cancelAll(document);         // closing a document
 Rules:
 
 - `drain()` on the UI thread, once per frame; it returns whether anything is outstanding.
-- Off the UI thread, own a scheduler and drain it yourself (`WatchHub` is the reference): `shared()` is drained by
+- Off the UI thread, own a scheduler and drain it yourself (`FileLane` is the reference): `shared()` is drained by
   the UI frame, which a dedicated server lacks. Inside a document's sequence `shared()` is the sequence's own.
 - Never touch UI or document state from a body: return an immutable value; snapshot first.
 - `cancelAll(owner)` when a document closes.
@@ -545,16 +545,17 @@ language stack at mod init); each workspace drains the contributions into its ow
 - `read()` answers when the origin is gone: empty bytes, never a throw.
 - Registration returns a `Disposable`.
 
-### The server's watcher — `WatchHub.update`
+### The client's copy
 
 ```java
-fanOut(hub.update(serverActor, deltaSeconds));   // events, what the server did, the reconcile
+workspace.follow("notes").then(copy -> show(copy.children("")));   // no request after the first
+workspace.onDidChangeProjects.connect(() -> redraw(workspace.service().projects()));
 ```
 
-`update` drains the filesystem's events itself; nothing else may. Every `WatchHub.RECONCILE_SECONDS` it re-stats
-the watched files as a job: authorised on the calling thread, stat-ed on the pool, judged on a later `update` ahead
-of that tick's events, so a deletion can still pair into a rename. A path whose etag moved during the sweep is
-skipped.
+A file's version (`etag`) is its `ContentHash`, so a save is refused only if the bytes moved. `read` sends the
+version held and the server answers "unchanged" without the bytes. Contents over 256 KB upload in pieces.
+Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a
+creation of the same bytes are one rename.
 
 ### The document is the identity; the resource is a property of it
 

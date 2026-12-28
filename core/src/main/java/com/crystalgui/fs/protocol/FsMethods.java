@@ -1,5 +1,7 @@
 package com.crystalgui.fs.protocol;
 
+import com.crystalgui.fs.protocol.FsMessages.UploadChunk;
+import static com.crystalgui.fs.protocol.FsMessages.UPLOAD_CHUNK;
 import static com.crystalgui.fs.protocol.FsMessages.PROJECT;
 import static com.crystalgui.fs.protocol.FsMessages.PROJECT_DELTA;
 import static com.crystalgui.fs.protocol.FsMessages.SUBSCRIBE_REQUEST;
@@ -11,8 +13,6 @@ import com.crystalgui.fs.protocol.FsMessages.ChunkResponse;
 import com.crystalgui.fs.protocol.FsMessages.CreateProjectRequest;
 import com.crystalgui.fs.protocol.FsMessages.EtagResponse;
 import com.crystalgui.fs.protocol.FsMessages.HelloRequest;
-import com.crystalgui.fs.protocol.FsMessages.ListRequest;
-import com.crystalgui.fs.protocol.FsMessages.ListResponse;
 import com.crystalgui.fs.protocol.FsMessages.MoveRequest;
 import com.crystalgui.fs.protocol.FsMessages.PathRequest;
 import com.crystalgui.fs.protocol.FsMessages.ProjectEntry;
@@ -29,8 +29,6 @@ import static com.crystalgui.fs.protocol.FsMessages.CHUNK_RESPONSE;
 import static com.crystalgui.fs.protocol.FsMessages.CREATE_PROJECT_REQUEST;
 import static com.crystalgui.fs.protocol.FsMessages.ETAG_RESPONSE;
 import static com.crystalgui.fs.protocol.FsMessages.HELLO_REQUEST;
-import static com.crystalgui.fs.protocol.FsMessages.LIST_REQUEST;
-import static com.crystalgui.fs.protocol.FsMessages.LIST_RESPONSE;
 import static com.crystalgui.fs.protocol.FsMessages.MOVE_REQUEST;
 import static com.crystalgui.fs.protocol.FsMessages.PATH_REQUEST;
 import static com.crystalgui.fs.protocol.FsMessages.PROJECTS_RESPONSE;
@@ -80,10 +78,6 @@ public final class FsMethods {
     /** Makes a project; answers its entry. */
     public static final FsMethod<CreateProjectRequest, ProjectEntry> CREATE_PROJECT =
             new FsMethod<>("fs/createProject", CREATE_PROJECT_REQUEST, PROJECT);
-
-    /** Request. One directory's entries, excludes applied. */
-    public static final FsMethod<ListRequest, ListResponse> LIST =
-            new FsMethod<>("fs/list", LIST_REQUEST, LIST_RESPONSE);
 
     /** Request. A file's metadata, with the etag a write must quote back. */
     public static final FsMethod<PathRequest, StatResponse> STAT =
@@ -154,19 +148,6 @@ public final class FsMethods {
     // ── Watching ────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Request. Subscribes to a path — a file, or a directory with or without its descendants.
-     *
-     * <p>Directories are new at F3. A client could only watch files it had read, so another client's
-     * create, rename or delete in a folder you had expanded never reached you.</p>
-     */
-    public static final FsMethod<PathRequest, EtagResponse> WATCH =
-            new FsMethod<>("fs/watch", PATH_REQUEST, ETAG_RESPONSE);
-
-    /** Request. Drops a subscription. */
-    public static final FsMethod<PathRequest, EtagResponse> UNWATCH =
-            new FsMethod<>("fs/unwatch", PATH_REQUEST, ETAG_RESPONSE);
-
-    /**
      * Request. Says this client has, or no longer has, unsaved changes to a path.
      *
      * <p><b>Dirtiness is the client's to report and nobody else's</b> — it is
@@ -198,14 +179,21 @@ public final class FsMethods {
     public static final FsMethod<PathRequest, EtagResponse> DELETE_PROJECT =
             new FsMethod<>("fs/deleteProject", PATH_REQUEST, ETAG_RESPONSE);
 
+    /** This client has a file open: others are shown it. */
+    public static final FsMethod<PathRequest, EtagResponse> OPEN =
+            new FsMethod<>("fs/open", PATH_REQUEST, ETAG_RESPONSE);
+
+    public static final FsMethod<PathRequest, EtagResponse> CLOSE =
+            new FsMethod<>("fs/close", PATH_REQUEST, ETAG_RESPONSE);
+
+    public static final FsMethod<UploadChunk, EtagResponse> UPLOAD =
+            new FsMethod<>("fs/upload", UPLOAD_CHUNK, ETAG_RESPONSE);
+
     /** Pushed to a subscriber: a {@code ProjectDelta}. */
     public static final String PROJECT_CHANGED = "fs/projectChanged";
 
     /** Pushed to whoever has asked for the projects: a {@code ProjectsResponse}. */
     public static final String PROJECTS_CHANGED = "fs/projectsChanged";
-
-    /** <b>Notification.</b> Files changed. Coalesced per tick, and carries {@code renamed} as one event. */
-    public static final String CHANGED = "fs/changed";
 
     /** <b>Notification.</b> Who else has this open, and who is editing it. */
     public static final String PRESENCE = "fs/presence";

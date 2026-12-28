@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -71,7 +72,28 @@ public final class WorkspaceClient implements Disposable {
         // sequence it was made on: every callback is handed back there.
         this.home = Broadcast.sequenceHere();
         this.calls = new FsCall<>(homed(), service.ops(), health);
-        this.files = new FileOperations(calls, this::echo);
+        this.files = new FileOperations(calls, this::echo, new FileOperations.Local() {
+            @Override
+            @Nullable
+            public FileOperations.Content cached(Resource resource) {
+                return service.cached(resource);
+            }
+
+            @Override
+            public void arrived(String version, byte[] content) {
+                service.cache().put(version, content);
+            }
+
+            @Override
+            public Runnable writing(Resource resource) {
+                return service.writingTo(resource);
+            }
+
+            @Override
+            public void written(Resource resource, String version, byte[] content) {
+                service.wrote(resource, version, content);
+            }
+        });
     }
 
     /** The workspace on this connection, as a client of its own. For a test, or a caller with no desktop. */
@@ -224,6 +246,24 @@ public final class WorkspaceClient implements Disposable {
     }
 
     /** Every project this actor may see, as the server described them. */
+    /** The list of projects changed on the server; {@link Workspace#projects()} holds it. */
+    public final Signal.Action onDidChangeProjects = new Signal.Action();
+
+    /** This project's tree, kept current from now on. @see Workspace#follow */
+    public CgReply<ProjectCopy> follow(String project) {
+        CgPendingReply<ProjectCopy> mine = new CgPendingReply<>(null);
+        service.follow(project)
+                .then(copy -> post(() -> mine.resolve(copy)))
+                .onError(error -> post(() -> mine.fail(error)));
+        return mine;
+    }
+
+    /** The copy of a followed project, or null. */
+    @Nullable
+    public ProjectCopy copy(String project) {
+        return service.copy(project);
+    }
+
     public CgReply<List<FsMessages.ProjectEntry>> projects() {
         return files.projects().map(FsMessages.ProjectsResponse::projects);
     }

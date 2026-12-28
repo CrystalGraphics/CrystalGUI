@@ -9,8 +9,6 @@ import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.provider.CgFileEntry;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -32,7 +30,6 @@ final class ProjectSnapshot {
     private static final int MAX_ENTRIES = 100_000;
     /** Removals remembered; a client further behind than this is sent the whole tree. */
     private static final int MAX_REMOVALS = 4096;
-    private static final int HASH_PIECE = 1 << 18;
 
     private record Node(boolean directory, long size, long mtime, String hash, long revision, String author) {
     }
@@ -193,22 +190,7 @@ final class ProjectSnapshot {
     private String hash(String path, long size) {
         CgPath at = CgPath.of(project.id(), path);
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            long offset = 0;
-            while (offset < size) {
-                byte[] piece = files.readRange(WorkspaceActor.LOCAL, at, offset, HASH_PIECE);
-                if (piece.length == 0) break;
-                digest.update(piece);
-                offset += piece.length;
-            }
-            byte[] sum = digest.digest();
-            StringBuilder out = new StringBuilder(32);
-            for (int i = 0; i < 16; i++) {
-                out.append(Character.forDigit((sum[i] >> 4) & 0xF, 16)).append(Character.forDigit(sum[i] & 0xF, 16));
-            }
-            return out.toString();
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
+            return files.hash(at, size);
         } catch (RuntimeException unreadable) {
             CrystalGuiCore.LOGGER.debug("[cgui-fs] could not hash {}: {}", at, unreadable.getMessage());
             return "";

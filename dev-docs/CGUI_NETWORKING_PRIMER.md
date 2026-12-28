@@ -555,9 +555,10 @@ The guide to using it is `CGUI_BUILDING_UIS.md` §4.
 `WorkspaceBinding.installOn` takes a `CgProtocolConnection` (registering every method) or a bare `Registrar`
 (`CgMessageRouter::onRequest`), so a test installs onto a bare registry.
 
-The vocabulary: `fs/hello`, `fs/projects`, `fs/capabilities`, `fs/list` (paged: `{entries, cursor}`), `fs/stat`,
-`fs/read`, `fs/readChunk`, `fs/write`, `fs/writeDelta`, `fs/create`, `fs/mkdir`, `fs/rename`, `fs/copy`, `fs/delete`,
-`fs/watch`, `fs/unwatch`, `fs/changed`, `fs/presence`, `fs/trashList`, `fs/restore`, `fs/purge`.
+The vocabulary: `fs/hello`, `fs/projects`, `fs/projectsChanged`, `fs/capabilities`, `fs/subscribe`,
+`fs/projectChanged`, `fs/unsubscribe`, `fs/stat`, `fs/read`, `fs/readChunk`, `fs/upload`, `fs/write`, `fs/create`,
+`fs/mkdir`, `fs/rename`, `fs/copy`, `fs/delete`, `fs/open`, `fs/close`, `fs/editing`, `fs/presence`, `fs/trashList`,
+`fs/restore`, `fs/purge`.
 
 ## 17. Commands — a server's, through `crystalgui:app/run`
 
@@ -611,7 +612,7 @@ CgProtocols.server("workspace", CgUiWorkspaceHost::bindWorkspace);
   `<serverdir>/crystalgui/workspace` through `MinecraftServer.getFile(...)`, the game directory in single player
   because the integrated server is a server.
 - **One `WorkspaceBinding` per connection**, the actor being per player, with that peer's audit, idempotency table
-  and entry in the server's one `WatchHub`.
+  and subscriptions in the server's one `ProjectManager`.
 - **A client connection never hosts a workspace** (`if (connection.peer() == null) return;`), or single player would
   serve itself from both ends.
 
