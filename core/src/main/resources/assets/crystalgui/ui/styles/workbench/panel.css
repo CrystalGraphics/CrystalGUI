@@ -52,10 +52,18 @@ viewcontainer {
         flex-shrink: 0;
     }
 
+    .config-group-content > configurator {
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
     inspector {
     }
 
     .suggestion-rows {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
         display: flex;
         flex-direction: column;
     }

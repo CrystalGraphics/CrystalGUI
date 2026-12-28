@@ -24,6 +24,8 @@ projectfiletree {
     }
 
     .find-bar {
+        min-width: 0;
+        min-height: 0;
         box-sizing: border-box;
     }
 
@@ -37,7 +39,10 @@ projectfiletree {
 .project-tree-content,
 .project-tree {
     width: 100%;
+    min-width: 0;
+    min-height: 0;
     flex-grow: 1;
+    flex-shrink: 0;
     flex-basis: 0;
 }
 

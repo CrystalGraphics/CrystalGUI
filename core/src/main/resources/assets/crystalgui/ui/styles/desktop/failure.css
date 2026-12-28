@@ -34,6 +34,8 @@
 
 .failure-body {
     width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -45,6 +47,7 @@
     width: 54px;
     height: 54px;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding: 8px;
     outline: var(--border-width) solid var(--failure-icon-rim);
     border-radius: 50%;
@@ -57,7 +60,9 @@
 
 .failure-text {
     width: 0;
+    min-width: 0;
     flex-grow: 1;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -74,6 +79,8 @@
 
 .failure-footer {
     width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;

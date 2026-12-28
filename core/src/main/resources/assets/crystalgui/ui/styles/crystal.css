@@ -14,8 +14,6 @@
 @import "base/svg.css" layer(base);
 @import "base/layout.css" layer(base);
 @import "base/pixel-snap.css" layer(base);
-@import "base/web-widgets.css" layer(base);
-@import "base/web-apps.css" layer(base);
 
 @import "widgets/button.css" layer(widgets);
 @import "widgets/checkbox.css" layer(widgets);

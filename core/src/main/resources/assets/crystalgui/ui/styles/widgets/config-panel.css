@@ -311,7 +311,9 @@ selectcontrol {
     textfield,
     dropdown {
         width: 0;
+        min-width: 0;
         flex-grow: 1;
+        flex-shrink: 0;
         display: flex;
     }
 }
@@ -345,6 +347,7 @@ slidercontrol {
     /* It gives way, so the number beside it is never pushed out */
     slider {
         width: 0;
+        min-width: 0;
         flex-grow: 1;
         flex-shrink: 1;
 
@@ -414,6 +417,7 @@ booleancontrol {
         width: var(--config-check-size);
         height: var(--config-check-size);
         min-height: var(--config-check-size);
+        flex-shrink: 0;
     }
 
     checkbox::part(mark) {

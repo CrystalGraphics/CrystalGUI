@@ -70,6 +70,17 @@ blackboard {
     height: 0;
     flex-grow: 1;
     overflow: auto;
+
+    > configuratorgroup {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+
+    > configurator {
+        min-width: 0;
+        flex-shrink: 0;
+    }
 }
 
 mainpreview > resizer {
