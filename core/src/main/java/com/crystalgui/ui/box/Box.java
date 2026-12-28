@@ -1196,14 +1196,17 @@ public final class Box {
         return node.scrollTop();
     }
 
-    /** The scroll offset in device pixels, as composing moves what this box hosts. */
+    /**
+     * The scroll offset in device pixels, as composing moves what this box hosts: whole ones, as Chromium snaps it, so a
+     * smooth scroll moves what is drawn and never has it drawn again a fraction of a pixel over.
+     */
     float deviceScrollLeft() {
-        return node.scrollLeft() * zoom;
+        return Math.round(node.scrollLeft() * zoom);
     }
 
     /** @see #deviceScrollLeft */
     float deviceScrollTop() {
-        return node.scrollTop() * zoom;
+        return Math.round(node.scrollTop() * zoom);
     }
 
     /** Scrolls what this box hosts. Clamped to the content on the next layout read. */

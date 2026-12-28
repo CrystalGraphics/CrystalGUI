@@ -1829,6 +1829,30 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public void paintContent(CgUiPaintContext ctx, Box box) {
     }
 
+    /**
+     * The document this element shows in its box, as an {@code <iframe>} does, or null: painted by {@link #paintDocument},
+     * after {@link #paintContent}. Painted there and not in {@code paintContent}, its boxes keep what they drew from one
+     * frame to the next.
+     *
+     * <pre>{@code
+     * public UIDocument shownDocument() { return inner; }
+     *
+     * public void paintDocument(CgUiPaintContext ctx, Box box) {
+     *     ctx.canvas().save().clip(0f, 0f, box.width(), box.height());
+     *     inner.paint(ctx);
+     *     ctx.canvas().restore();
+     * }
+     * }</pre>
+     */
+    @Nullable
+    public UIDocument shownDocument() {
+        return null;
+    }
+
+    /** Draws {@link #shownDocument}, in this box's own space, and nothing else. */
+    public void paintDocument(CgUiPaintContext ctx, Box box) {
+    }
+
     /** As {@link #paintContent}, after the children and before {@code overlay}/{@code outline}. */
     public void paintDecoration(CgUiPaintContext ctx, Box box) {
     }

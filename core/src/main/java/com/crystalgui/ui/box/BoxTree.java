@@ -979,16 +979,16 @@ public final class BoxTree {
         boolean down = style.get(LayoutProperties.TOP).isAuto() && style.get(LayoutProperties.BOTTOM).isAuto();
         if (!across && !down) return;
         Box host = box.naturalHost;
-        float x = box.standX - host.node.scrollLeft() * host.zoom;
-        float y = box.standY - host.node.scrollTop() * host.zoom;
+        float x = box.standX - host.deviceScrollLeft();
+        float y = box.standY - host.deviceScrollTop();
         for (Box up = host; up != box.fixedIn; up = up.host()) {
-            x += up.x - up.host().node.scrollLeft() * up.host().zoom;
-            y += up.y - up.host().node.scrollTop() * up.host().zoom;
+            x += up.x - up.host().deviceScrollLeft();
+            y += up.y - up.host().deviceScrollTop();
         }
         // Its holder's scroll is applied as the box is composed, where it moves it
         if (!box.screenFixed) {
-            x += box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
-            y += box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
+            x += box.fixedIn.deviceScrollLeft();
+            y += box.fixedIn.deviceScrollTop();
         }
         Box holder = box.fixedIn;
         if (across) {
@@ -1626,8 +1626,8 @@ public final class BoxTree {
         // scroll doesn't either
         if (box.fixedIn != null) {
             hostWorld = box.fixedIn.localToWorld;
-            hostScrollLeft = box.screenFixed ? 0f : box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
-            hostScrollTop = box.screenFixed ? 0f : box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
+            hostScrollLeft = box.screenFixed ? 0f : box.fixedIn.deviceScrollLeft();
+            hostScrollTop = box.screenFixed ? 0f : box.fixedIn.deviceScrollTop();
             if (box.stand != null) placeStaticAxes(box);
         }
         // Layout and scroll are device pixels; a box's local space is its own CSS pixels. Its place is written in its
