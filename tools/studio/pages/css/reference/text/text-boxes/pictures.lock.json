@@ -1,34 +1,34 @@
 {
  "box-lines": {
-  "inputs": "d6d52f4db9b14be6",
-  "file": "bce6dd124806dfa3"
+  "inputs": "841d04a9b82887d8",
+  "file": "1c28047eeeacb63d"
  },
  "caret-color": {
-  "inputs": "0196d1e71a158270",
+  "inputs": "a49ae9a362a71c0f",
   "file": "d2cdf471a2d75759"
  },
  "caret-shape": {
-  "inputs": "0c7e4600e4979248",
+  "inputs": "8e6b2c57fd6c1968",
   "file": "17492bf29d11ab57"
  },
  "caret-width": {
-  "inputs": "6d8d1ba34367272a",
+  "inputs": "710a5ea69947a0d0",
   "file": "398e3f4bbfa420c2"
  },
- "selection-color": {
-  "inputs": "fd2bdbe51a1c26ff",
-  "file": "3bf0358a066d0be6"
- },
  "user-select": {
-  "inputs": "9b65bb44b69b3fdc",
-  "file": "aa7be9e4ab7bc2c6"
+  "inputs": "117e9eb62e998351",
+  "file": "e25916b24aac19bb"
+ },
+ "user-select-text": {
+  "inputs": "4700bfd70ae70b9d",
+  "file": "8dc956d3bff1e464"
  },
  "webkit-text-security": {
-  "inputs": "00099393a3f340a8",
+  "inputs": "af9f0adfd791323f",
   "file": "a71b7dd94a619752"
  },
  "where-players-type": {
-  "inputs": "4faba31c87f023cc",
-  "file": "d58173c1738358d9"
+  "inputs": "450d52542b14582f",
+  "file": "d27b07e6a3b5b271"
  }
 }
