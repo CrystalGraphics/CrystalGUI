@@ -77,6 +77,7 @@ public final class TrashPicker {
         pick.setPlaceholder(PLACEHOLDER);
         pick.setSource(QuickPickSource.of(itemsFor(entries, System.currentTimeMillis())));
         pick.onAccepted.connect(trashId -> restore(workbench, trashId));
+        pick.removeWhenHidden();
         pick.open(window);
     }
 

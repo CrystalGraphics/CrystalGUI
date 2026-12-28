@@ -200,8 +200,8 @@ public class CommandPaletteTest extends UiDocumentTestBase {
         QuickPick pick = CommandPalette.open(document);
         pick.searchField().setText("Scoped");
         pick.refresh();
-        frame();
-        frame();
+        // Unfolded: until then a row below the fold can't be clicked
+        for (int i = 0; i < 40; i++) frame();
 
         UIElement row = pick.resultList().realisedRows().get(0);
         assertNotNull("the disabled row is still listed and realised", row);
@@ -317,6 +317,7 @@ public class CommandPaletteTest extends UiDocumentTestBase {
         assertNotNull(pick.parent());
 
         pick.hide();
+        for (int i = 0; i < 30; i++) frame();
 
         assertEquals(null, pick.parent());
     }
@@ -334,8 +335,7 @@ public class CommandPaletteTest extends UiDocumentTestBase {
     public void clickingARowRunsIt() {
         document.focus().requestFocus(inner);
         QuickPick pick = CommandPalette.open(document);
-        frame();
-        frame();
+        for (int i = 0; i < 40; i++) frame();
 
         var realised = pick.resultList().realisedRows();
         assertFalse("no rows realised", realised.isEmpty());
@@ -387,8 +387,7 @@ public class CommandPaletteTest extends UiDocumentTestBase {
     public void theListIsAsTallAsItsRowsSoItNeitherCollapsesNorOverflows() {
         document.focus().requestFocus(inner);
         QuickPick pick = CommandPalette.open(document);
-        frame();
-        frame();
+        for (int i = 0; i < 40; i++) frame();
 
         var realised = pick.resultList().realisedRows();
         assertFalse("no rows were realised — the list resolved to zero height", realised.isEmpty());

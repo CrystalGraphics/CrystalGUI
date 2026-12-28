@@ -107,10 +107,9 @@ public final class CommandPalette {
         pick.setTitle(TITLE);
         pick.setSource(QuickPickSource.of(items));
         pick.onAccepted.connect(id -> registry.run(id, CommandContext.of(source)));
-        pick.onClosed.connect(() -> {
-            pick.resultList().dispose();
-            pick.removeSelf();
-        });
+        pick.onClosed.connect(() -> pick.resultList().dispose());
+        // Not at once: the sheet's way out needs it in the tree
+        pick.removeWhenHidden();
         return pick.open(window);
     }
 

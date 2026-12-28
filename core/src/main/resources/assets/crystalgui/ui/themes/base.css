@@ -570,6 +570,13 @@ theme {
     --palette-radius: var(--radius-control);
     --palette-shadow: var(--shadow-popup);
     --palette-glass: none;
+    /* How it drops in, unfolds and goes, and the light that runs once round its edge */
+    --palette-open-motion: 450ms spring(0.35);
+    --palette-unfold-motion: 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --palette-close-motion: 180ms cubic-bezier(0.4, 0, 1, 1);
+    --palette-light-motion: 900ms ease-in-out;
+    --palette-light: var(--accent);
+    --palette-light-end: light-dark(#7A4DFF, #B9A2FF);
     --palette-border: var(--border-base);
     --palette-category-fg: var(--fg-secondary);
     --palette-field-bg: var(--surface-recessed);

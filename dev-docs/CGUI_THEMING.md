@@ -700,6 +700,7 @@ Islands Dark's own colours.
 | `--palette-bg` | `var(--surface-panel)` | base.css |
 | `--palette-border` | `var(--border-base)` | base.css |
 | `--palette-category-fg` | `var(--fg-secondary)` | base.css |
+| `--palette-close-motion` | `180ms cubic-bezier(0.4, 0, 1, 1)` | base.css |
 | `--palette-field-bg` | `var(--surface-recessed)` | base.css |
 | `--palette-field-border` | `var(--border-field)` | base.css |
 | `--palette-field-focus-border` | `var(--accent)` | base.css |
@@ -712,10 +713,15 @@ Islands Dark's own colours.
 | `--palette-key-hover-fg` | `var(--fg-on-accent)` | base.css |
 | `--palette-key-sep-fg` | `var(--fg-hint)` | base.css |
 | `--palette-label-fg` | `var(--fg)` | base.css |
+| `--palette-light` | `var(--accent)` | base.css |
+| `--palette-light-end` | `light-dark(#7A4DFF, #B9A2FF)` | base.css |
+| `--palette-light-motion` | `900ms ease-in-out` | base.css |
 | `--palette-match-fg` | `var(--accent)` | base.css |
+| `--palette-open-motion` | `450ms spring(0.35)` | base.css |
 | `--palette-radius` | `var(--radius-control)` | base.css |
 | `--palette-selected-bg` | `var(--selection-bg)` | base.css |
 | `--palette-shadow` | `var(--shadow-popup)` | base.css |
+| `--palette-unfold-motion` | `350ms cubic-bezier(0.2, 0.8, 0.2, 1)` | base.css |
 | `--panel-bg` | `var(--surface-panel)` | base.css |
 | `--panel-gap` | `6px` | base.css |
 | `--panel-glass` | `none` | base.css |
