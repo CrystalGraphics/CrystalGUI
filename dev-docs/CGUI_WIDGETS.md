@@ -584,6 +584,10 @@ page.events.getGroup(CopyEvent.class).connect(event -> event.setText(event.text(
 - A widget that draws its own text takes part by implementing `SelectableText`.
 - A listener on the document sees a shadow host, not the element inside it: hit-test the pointer for the real one.
 
+The highlight is the theme's `--text-selection-bg` behind the text's own colour. An HTML page with no `::selection`
+rule of its own is highlighted as a browser does it, blue behind white letters: `--page-selection: on`, set by
+`html/html.css` and off again for a Markdown preview.
+
 ## 6b. `EmptyState` — what a vacant panel says (`widget.display`)
 
 A heading and short lines over the middle of a panel (IntelliJ's `StatusText`). It never wraps: a narrow panel clips

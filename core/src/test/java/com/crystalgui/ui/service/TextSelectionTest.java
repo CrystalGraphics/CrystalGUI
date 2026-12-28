@@ -27,7 +27,9 @@ import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.TextPlace;
+import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.html.element.HtmlHost;
 import java.util.List;
 import java.util.ArrayList;
 import com.crystalgui.ui.event.CopyEvent;
@@ -285,6 +287,35 @@ public class TextSelectionTest {
                 }
             }
         }
+    }
+
+    @Test
+    public void aPageIsHighlightedAsABrowserDoesItUnlessItSaysOtherwise() {
+        HtmlView view = new HtmlView(HtmlHost.NONE);
+        view.show(HtmlParser.document("<style>.own::selection { color: red }</style><p>page</p><p class=own>own</p>"));
+        document.append(view);
+        frame();
+        int checked = 0;
+        for (UIElement each : view.composedSubtree()) {
+            if (!(each instanceof SelectableText)) continue;
+            boolean own = each.composedParent().hasClass("own");
+            if (!own) assertEquals(0xCC0041C6, SelectionPaint.background(each));
+            else assertEquals(0, SelectionPaint.background(each));
+            checked++;
+        }
+        assertEquals(2, checked);
+    }
+
+    @Test
+    public void aPictureOfAPageTheSelectionRunsOverIsTinted() {
+        HtmlView view = new HtmlView(HtmlHost.NONE);
+        view.show(HtmlParser.document("<div>a<img src='missing.png' width='20' height='20'>b</div>"));
+        document.append(view);
+        frame();
+        document.selection().selectAll(view);
+        boolean tinted = false;
+        for (UIElement each : view.composedSubtree()) tinted |= document.selection().tints(each);
+        assertTrue(tinted);
     }
 
     @Test

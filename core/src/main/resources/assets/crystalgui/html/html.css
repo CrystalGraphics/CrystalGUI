@@ -9,6 +9,8 @@
 html {
     display: flow-root;
     font: medium "Times New Roman", serif;
+    /* Selected text is highlighted as a browser does it, where no ::selection rule says otherwise */
+    --page-selection: on;
 }
 
 /* A tag nobody knows is inline, as a span is */

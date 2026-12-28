@@ -96,3 +96,6 @@ body > * { content-visibility: auto; contain-intrinsic-size: auto 40px; }
     border: 1px solid var(--editor-fg);
     vertical-align: -0.05em;
 }
+
+/* A preview is part of the editor, and highlighted as its theme does */
+html { --page-selection: off; }
