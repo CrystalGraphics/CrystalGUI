@@ -404,6 +404,11 @@ public final class Drag implements InputMode {
 
     @Override
     public boolean pointerButton(int pressedButton, boolean pressed, float x, float y) {
+        // The other button takes it back, as Escape does, and opens no menu in the middle of it
+        if (pressed && activated && button == CgMouseCodes.LEFT_BUTTON && pressedButton == CgMouseCodes.RIGHT_BUTTON) {
+            cancel();
+            return true;
+        }
         if (pressed || pressedButton != button) return false;
         if (activated) input.markReleaseEndedDrag();
         // It never travelled, so this is a click: the release is for what is under it, and not for what held the pointer
@@ -448,6 +453,7 @@ public final class Drag implements InputMode {
             }
         }
         input.releasePointerCapture();
+        if (activated) input.forgetPress(button);
         input.send(source, new DragEvent.Cancel(source, input.pointer(), source, payload));
         listener.onDragCancel();
     }

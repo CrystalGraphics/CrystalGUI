@@ -115,6 +115,8 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private @Nullable UIElement lastFrameHover;
     /** @see #releaseEndedDrag */
     private boolean releaseEndedDrag;
+    /** @see #forgetPress */
+    private int forgottenButton = -1;
 
     /** What a drag begun here carries when that may leave the document; any thread reads it. */
     @Nullable
@@ -720,6 +722,12 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         releaseEndedDrag = true;
     }
 
+    /** A cancelled drag's: its button is still down, and letting go of it is no click on what was pressed. */
+    void forgetPress(int button) {
+        pressTarget = null;
+        forgottenButton = button;
+    }
+
     /**
      * Says this frame's hit is no longer trustworthy — what {@link #beginFrame} does every frame, and
      * what anything that changes hit-testing WITHIN a frame (a modal opening) must do for itself.
@@ -930,6 +938,10 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private boolean mouseEvent(Mouse.Event event) {
         if (event.button() >= 0 && event.button() < BUTTONS) polledButtons[event.button()] = event.state();
         releaseEndedDrag = false;
+        if (event.button() >= 0 && event.button() == forgottenButton) {
+            releaseEndedDrag = !event.state();
+            forgottenButton = -1;
+        }
         boolean moved = event.x() != position.x || event.y() != position.y;
         if (moved) hoverValid = false;
         if (moved) movedSincePress = true;

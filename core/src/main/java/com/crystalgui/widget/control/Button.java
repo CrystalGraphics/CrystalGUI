@@ -230,14 +230,17 @@ public class Button extends UIElement {
 
     /**
      * Whether a click landed on something appended to this button that takes no press of its own. What can have focus does,
-     * such as another button or a menu, and a part's press reaches here as this button's own, which isn't it either.
+     * such as another button or a menu, and a part's press reaches here as this button's own, which isn't it either. Nor does
+     * an open popup that hangs off this: it is drawn over the page, and its empty parts are its own.
      */
     private boolean isOnPlainContents(MouseEvent.Up event) {
         UIDocument document = document();
         if (document == null || !document.input().pressBeganIn(this) || document.input().releaseEndedDrag()) return false;
         UIElement at = event.getTarget() instanceof UIElement element ? element : null;
         if (at == this) return false;
-        for (; at != null && at != this; at = at.composedParent()) if (at.focusPolicy().isFocusable()) return false;
+        for (; at != null && at != this; at = at.composedParent()) {
+            if (at.focusPolicy().isFocusable() || document.isPromoted(at)) return false;
+        }
         return at == this;
     }
 
