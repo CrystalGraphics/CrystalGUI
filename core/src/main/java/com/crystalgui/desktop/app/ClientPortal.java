@@ -23,6 +23,9 @@ import com.crystalgui.ui.box.BoxTree;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.DragEvent;
+import com.crystalgui.ui.service.ExternalDrag;
+import com.crystalgui.ui.service.ForeignDrag;
 import com.crystalgui.ui.event.CompositionEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -122,6 +125,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         });
         onMouseLeave.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
+        forwardOutsideDrags();
         events.getGroup(CompositionEvent.class).connect(event -> {
             event.stopPropagation();
             appDocument.composition(event.getText(), event.getCaret());
@@ -164,6 +168,27 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         clientX = x;
         clientY = y;
         appDocument.execute(() -> client.setClientPlace(x, y));
+    }
+
+    /** Hands a drag from another program on to the application, whose document this one's cannot see into. */
+    private void forwardOutsideDrags() {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
+            if (!outside(event)) return;
+            Vector2f there = toApplication(event.getPosition().x(), event.getPosition().y());
+            if (appDocument.dragOver(event.getPayload(), there.x, there.y)) event.preventDefault();
+        });
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
+            if (!outside(event)) return;
+            Vector2f there = toApplication(event.getPosition().x(), event.getPosition().y());
+            appDocument.dragDrop(there.x, there.y);
+        });
+        events.getGroup(DragEvent.Leave.class).connect(event -> {
+            if (event.getTarget() == this && event.getSource() == ForeignDrag.SOURCE) appDocument.dragLeave();
+        });
+    }
+
+    private static boolean outside(DragEvent event) {
+        return event.getSource() == ForeignDrag.SOURCE && event.getPayload() instanceof ExternalDrag;
     }
 
     /** A point of the shell's document, in the device pixels of the application's, where the client is. */

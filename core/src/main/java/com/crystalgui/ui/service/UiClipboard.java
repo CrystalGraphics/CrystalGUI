@@ -15,6 +15,7 @@ import com.crystalgui.ui.event.UIEvent;
 
 import javax.annotation.Nullable;
 import java.nio.file.Path;
+import java.util.function.Function;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,6 +62,15 @@ public final class UiClipboard {
 
     /** The most bytes one form is read to, as Chromium's; more reads as nothing. */
     static int most = 256 << 20;
+
+    /** {@code forms}, by format, read as a {@code type}; null where none of them is one. */
+    @Nullable
+    static <T> T decode(Class<T> type, Function<String, byte[]> forms) {
+        for (TransferFormat<?> format : FORMATS) {
+            if (format.type() == type) return type.cast(format.read(forms));
+        }
+        return null;
+    }
 
     /** The process's clipboard. */
     public static UiClipboard process() {

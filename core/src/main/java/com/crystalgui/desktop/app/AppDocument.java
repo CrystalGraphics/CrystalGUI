@@ -27,6 +27,7 @@ import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.service.ForeignDrag;
 import com.crystalgui.ui.service.DragPresenter;
 import com.crystalgui.ui.service.DragPreview;
 import org.joml.Vector2f;
@@ -401,6 +402,32 @@ public final class AppDocument implements ApplicationDocument {
             if (node instanceof ClientPortal portal && portal.application() == this) return portal;
         }
         return null;
+    }
+
+    /** Whether this application's document would take the outside drag over it, as of its last move. */
+    private volatile boolean dragAccepted;
+
+    /**
+     * A drag from another program is at ({@code x}, {@code y}) of this application's document. Answers as of the move
+     * before, since the document hears this on its own thread; the system asks again while the pointer rests.
+     */
+    boolean dragOver(Object payload, float x, float y) {
+        execute(() -> {
+            ForeignDrag in = document.input().foreignDrag();
+            in.move(payload, x, y);
+            dragAccepted = in.accepted();
+        });
+        return dragAccepted;
+    }
+
+    void dragDrop(float x, float y) {
+        dragAccepted = false;
+        execute(() -> document.input().foreignDrag().drop(x, y));
+    }
+
+    void dragLeave() {
+        dragAccepted = false;
+        execute(() -> document.input().foreignDrag().leave());
     }
 
     /** The application whose document a drag of this one's is over, which hears it as a foreign drag. The shell's thread. */

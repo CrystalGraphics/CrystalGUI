@@ -1,5 +1,6 @@
 package com.crystalgui.viewport;
 
+import com.crystalgraphics.platform.input.CgDragDrop;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.render.stage.CgStageFrame;
@@ -11,6 +12,8 @@ import com.crystalgui.render.CgUiRenderer;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.canvas.CgCanvasPresenter;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.service.ExternalDrag;
+import com.crystalgui.ui.service.ForeignDrag;
 import com.crystalgui.ui.service.Input;
 
 import javax.annotation.Nullable;
@@ -64,7 +67,8 @@ import java.util.function.Supplier;
  *   <li>{@link #close} frees what the document's frames drew with; close the viewport with its document.</li>
  * </ul>
  */
-public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Keyboard {
+public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Keyboard,
+        CgDragDrop.Target {
 
     /** Records on its own sequence while the render thread presents: {@code true} unless set. */
     public static final String SEQUENCED_FLAG = "crystalgui.ui.async";
@@ -176,6 +180,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     private final String name;
     private final DocumentThread thread;
     private final UIDocument.Ownership ownership;
+    /** The outside drag over this document, read once as it came in. The host's thread. */
+    @Nullable
+    private ExternalDrag outside;
     private final Queue<CgSystemInput.Keyboard.Event> unhandledKeys = new ConcurrentLinkedQueue<>();
     private final Queue<Float> unhandledWheels = new ConcurrentLinkedQueue<>();
 
@@ -297,6 +304,40 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     }
 
     // ── The frame ───────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * A drag from another program over this document, in surface pixels: its targets hear the {@code Enter},
+     * {@code Over} and {@code Drop} of a drag of their own, with an {@code ExternalDrag} as the payload.
+     */
+    @Override
+    public int over(CgDragDrop.Incoming drag) {
+        ExternalDrag payload = outside != null ? outside : (outside = ExternalDrag.of(drag));
+        float x = drag.x(), y = drag.y();
+        return ask(() -> {
+            ForeignDrag in = document.input().foreignDrag();
+            in.move(payload, x, y);
+            return in.accepted() ? CgDragDrop.COPY : CgDragDrop.NONE;
+        });
+    }
+
+    @Override
+    public void leave() {
+        outside = null;
+        run(() -> document.input().foreignDrag().leave());
+    }
+
+    @Override
+    public int drop(CgDragDrop.Incoming drag) {
+        // Read again: some programs make the content only once it is dropped
+        ExternalDrag payload = ExternalDrag.of(drag);
+        outside = null;
+        float x = drag.x(), y = drag.y();
+        return ask(() -> {
+            ForeignDrag in = document.input().foreignDrag();
+            in.move(payload, x, y);
+            return in.drop(x, y) ? CgDragDrop.COPY : CgDragDrop.NONE;
+        });
+    }
 
     /**
      * One host frame at a GUI stage, from a renderer's turn: records the document at the stage's size where it records,
