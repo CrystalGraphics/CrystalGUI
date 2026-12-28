@@ -653,12 +653,12 @@ Islands Dark's own colours.
 | `--menu-bar-height` | `44px` | base.css |
 | `--menu-bar-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
 | `--menu-bar-open-fg` | `var(--fg)` | base.css |
-| `--menu-bg` | `var(--surface-base)` | base.css |
+| `--menu-bg` | `rgb(from var(--surface-base) r g b / 60%)` | base.css |
 | `--menu-border` | `var(--border-base)` | base.css |
 | `--menu-fg` | `var(--fg)` | base.css |
-| `--menu-glass` | `none` | base.css |
+| `--menu-glass` | `blur(15px) saturate(1.8) fallback(var(--surface-base))` | base.css |
 | `--menu-item-disabled-fg` | `var(--fg-disabled)` | base.css |
-| `--menu-item-focus-bg` | `var(--hover-bg)` | base.css |
+| `--menu-item-focus-bg` | `rgb(from var(--fg) r g b / 10%)` | base.css |
 | `--menu-mark` | `var(--fg)` | base.css |
 | `--menu-radius` | `var(--radius-control)` | base.css |
 | `--menu-separator` | `var(--menu-border)` | base.css |
@@ -1127,9 +1127,6 @@ Islands Dark's own colours.
 | `--workbench-bg` | `var(--surface-base)` | base.css |
 | `--workbench-control-hover-bg` | `var(--hover-bg)` | base.css |
 | `--workbench-control-pressed-bg` | `var(--pressed-bg)` | base.css |
-| `--workbench-menu-bg` | `rgb(from var(--surface-base) r g b / 60%)` | base.css |
-| `--workbench-menu-focus-bg` | `rgb(from var(--fg) r g b / 10%)` | base.css |
-| `--workbench-menu-glass` | `blur(20px) saturate(1.8)` | base.css |
 | `--zoom-indicator-bg` | `var(--surface-overlay)` | base.css |
 | `--zoom-indicator-border` | `var(--border-base)` | base.css |
 | `--zoom-indicator-fg` | `var(--fg)` | base.css |

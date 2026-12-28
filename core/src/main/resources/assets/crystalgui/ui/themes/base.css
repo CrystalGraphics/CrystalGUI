@@ -173,17 +173,18 @@ theme {
 
     --menu-accelerator: var(--fg-secondary);
     --menu-arrow: var(--fg-secondary);
-    --menu-bg: var(--surface-base);
+    /* Menus, dropdown lists and popovers are glass: what is behind them, blurred, under enough colour to read words on */
+    --menu-bg: rgb(from var(--surface-base) r g b / 60%);
     --menu-border: var(--border-base);
     --menu-fg: var(--fg);
     --menu-item-disabled-fg: var(--fg-disabled);
-    --menu-item-focus-bg: var(--hover-bg);
+    --menu-item-focus-bg: rgb(from var(--fg) r g b / 10%);
     --menu-mark: var(--fg);
     --menu-separator: var(--menu-border);
     --menu-radius: var(--radius-control);
     --menu-shadow: var(--shadow-popup);
-    /* A backdrop-filter, such as var(--glass), which needs a see-through --menu-bg. The same for the two below */
-    --menu-glass: none;
+    /* A backdrop-filter, or none with a solid --menu-bg. The same for the two below. fallback() is where glass can't be drawn */
+    --menu-glass: blur(15px) saturate(1.8) fallback(var(--surface-base));
 
     /* Tooltips */
     --tooltip-fg: var(--fg);
@@ -494,10 +495,6 @@ theme {
 
     /* The window it fills */
     --workbench-bg: var(--surface-base);
-    /* The Crystal Editor's menus and dropdown lists: what is behind them, blurred, under enough colour to read words on */
-    --workbench-menu-bg: rgb(from var(--surface-base) r g b / 60%);
-    --workbench-menu-glass: blur(20px) saturate(1.8);
-    --workbench-menu-focus-bg: rgb(from var(--fg) r g b / 10%);
     --workbench-control-hover-bg: var(--hover-bg);
     --workbench-control-pressed-bg: var(--pressed-bg);
     --menu-bar-height: 44px;
