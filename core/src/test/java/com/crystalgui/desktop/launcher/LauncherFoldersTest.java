@@ -163,6 +163,37 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         assertEquals("the icon did not open its application", 1, desktop.applications().running(kind("alpha")).size());
     }
 
+    /** With a folder open, a press beside it closes it and does nothing else, whatever is there and whichever button. */
+    @Test
+    public void aPressBesideAnOpenFolderOnlyClosesIt() {
+        String mine = desktop.launcherPins().groups().get(0).key();
+        for (int button : new int[] {CgMouseCodes.LEFT_BUTTON, CgMouseCodes.RIGHT_BUTTON}) {
+            for (int i = 0; i < 4; i++) {
+                launcher.openFolder("Examples", false);
+                settle();
+                UIElement[] behind = {folderOf(launcher.rowOf(kind("alpha"))), launcher.tileOf(mine), launcher.tileOf("test:beta"),
+                        launcher.pinnedArea()};
+                String what = button + " on " + i;
+                click(behind[i], i == 3 ? 0.95f : 0.1f, i == 0 ? 0.9f : 0.1f, button);
+                assertFalse(what + " left a folder open", launcher.groupPanel().isOpen());
+                assertTrue(what + " closed the launcher", launcher.isOpen());
+                assertEquals(what + " opened an application", 0, desktop.applications().running().size());
+                assertNull(what + " opened a menu", anyItem(document));
+            }
+        }
+        click(launcher.tileOf(mine), 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
+        assertTrue("what was behind it stayed dead", launcher.groupPanel().isOpen());
+    }
+
+    private static MenuItem anyItem(UIElement node) {
+        if (node instanceof MenuItem item && item.box() != null) return item;
+        for (UIElement child : node.children()) {
+            MenuItem found = anyItem(child);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
     /** Beside the icons, or on the heading: a folder can be made there, empty, and is kept and saved so. */
     @Test
     public void bothHalvesHaveAMenuOfTheirOwn() {

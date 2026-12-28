@@ -90,8 +90,10 @@ launcher {
     padding: 0 12px 24px;
     transition: opacity var(--motion-fade-fast);
 
+    /* A press beside the open folder closes it, and is not for what it lands on */
     launcher:state(group-open) & {
         opacity: 0.3;
+        pointer-events: none;
     }
 }
 
