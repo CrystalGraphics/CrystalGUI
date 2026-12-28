@@ -100,6 +100,7 @@ text { color: #f8fafc; font-size: 24px; }
 .list { box-sizing: border-box; width: 300px; padding-left: 36px; }
 .item { display: list-item; list-style-type: decimal; background: #2b2118; padding: 10px; }
 .item::marker { color: #ffd257; }
+.item text { display: inline; }
 """
 on = ".item"
 crop = ".card"
@@ -170,6 +171,7 @@ css = """
 text { color: #f8fafc; font-size: 24px; }
 .steps { display: flex; flex-direction: column; box-sizing: border-box; width: 270px; padding-left: 50px; gap: 8px; }
 .steps > * { display: list-item; background: #2b2118; padding: 2px 8px; }
+.steps text { display: inline; }
 """
 panel = [
     { css = "list-style: square;" },
