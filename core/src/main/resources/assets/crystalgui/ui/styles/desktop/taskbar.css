@@ -107,7 +107,8 @@ desktop:state(screen-over-game) > taskbar {
         overlay-tint: var(--taskbar-start-hover-tint);
     }
 
-    &:active::part(pre-icon) {
+    &:active::part(pre-icon),
+    &:state(menu-open)::part(pre-icon) {
         overlay-tint: var(--taskbar-start-pressed-tint);
     }
 }
