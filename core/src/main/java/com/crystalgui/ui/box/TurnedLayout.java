@@ -126,7 +126,8 @@ final class TurnedLayout {
             }
             TaffyStyle outer = box.bridge.style.copy();
             if (holder(box).writing != null) turn(outer, holder(box).writing);
-            outer.blockStartsRight = box.writing == null ? null : rightToLeft(box.writing);
+            // A horizontal box in a vertical one has its lines across that one's columns, stacking from its start
+            outer.blockStartsRight = box.writing != null && rightToLeft(box.writing);
             taffy.setStyle(box.proxy, outer);
         } else {
             remove(taffy, box);
