@@ -201,9 +201,10 @@ public final class ExplorerCommands {
         // re-listed, so a collapsed tree is one call.
         // Registered here rather than in a chrome-only place because the settings it shows are the
         // workbench's, and because this is where the global keymap is already being written.
-        registry.register(Command.of(PREFERENCES, "Preferences…")
+        registry.register(Command.of(PREFERENCES, "Settings…")
                 .icon(ActionIcons.SETTINGS)
                 .binding("Alt+Shift+S")
+                .menu(MenuId.MAIN_FILE, "2_settings", 10)
                 .run(context -> openPreferences(context, null))
                 // The desktop is asked before the app in its window: enabled there, it would take the key and do nothing
                 .enabledWhen(context -> workbenchFor(context) != null));

@@ -352,7 +352,7 @@ refused and counted; a client that skips its own grey-out reaches the same refus
 ### 4.5 What the player chose, and what the server remembers
 
 ```java
-/** A preference: this client's, kept with its desktop, listed under the application in Preferences. */
+/** A preference: this client's, kept with its desktop, listed under the application in Settings. */
 public static final Setting<Boolean> HINTS = Setting.bool("cguiexample.furnace.hints", "Show hints", true);
 
 /** The server's memory of a player: their last name for a furnace, saved with the world, theirs on every server. */
@@ -362,7 +362,7 @@ public static final CgNetType<CgNetObject> MEMORY = CgNetType.define("cguiexampl
 ```
 
 - **A player's preference is a setting**: declared on the kind (`.settings(HINTS)`), listed under the application in
-  Preferences, kept with that client's desktop. A page reads it where it is, `resolve(HINTS)`, walking out to whoever
+  Settings, kept with that client's desktop. A page reads it where it is, `resolve(HINTS)`, walking out to whoever
   holds it.
 - **What the server remembers of a player is a `perHolder()`, `persisted()` object**: one per player, made on first
   `MEMORY.of(player)`, saved with the world and theirs on every client they join from. Neither is the application's

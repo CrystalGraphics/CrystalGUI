@@ -43,7 +43,7 @@ called. Wiring it up was a data pass, not a feature.
 | `uibuilder.library.deleteGroup` — Delete Group | `crystalgui:actions/delete` |
 | `uibuilder.library.removeFromGroup` — Remove from Group | `crystalgui:actions/delete` |
 | `uibuilder.pasteAttributes` — Paste Attributes | `crystalgui:actions/paste` |
-| `workbench.preferences` — Preferences… | `crystalgui:actions/settings` |
+| `workbench.preferences` — Settings… | `crystalgui:actions/settings` |
 | `workbench.saveFile` — Save File | `crystalgui:actions/save` |
 
 ```java
@@ -123,10 +123,9 @@ in the table at the top of this file; this is the same set by menu, with what it
 | Menu | Rows with a mark | Of |
 |---|---|---:|
 | Edit | Undo, Redo, Cut, Copy, Paste | 15 |
-| File | Save File | 3 |
+| File | Settings…, Save File | 4 |
 | View | Reset Zoom | 11 |
 | Explorer context | Reload from Disk | 4 |
-| — (palette only) | Preferences… | |
 
 Edit at 5 marks over 15 rows, against IntelliJ's 5 over ~29: denser, because our Edit menu is
 half the length and carries the same five head rows. Every other row in every other menu stays
@@ -276,7 +275,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `explorer.restoreDeleted` | Restore Deleted File… | EXPLORER_CONTEXT |  |
 | `explorer.selectOpenedFile` | Select Opened File | — |  |
 | `workbench.configureEditorTabs` | Configure Editor Tabs… | EDITOR_GROUP_OPTIONS, EDITOR_TAB_CONTEXT |  |
-| `workbench.preferences` | Preferences… | — | `Alt+Shift+S` |
+| `workbench.preferences` | Settings… | MAIN_FILE | `Alt+Shift+S` |
 
 ### Node graph
 

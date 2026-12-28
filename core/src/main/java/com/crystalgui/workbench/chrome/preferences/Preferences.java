@@ -68,7 +68,7 @@ import javax.annotation.Nullable;
  */
 public final class Preferences {
 
-    public static final String TITLE = "Preferences";
+    public static final String TITLE = "Settings";
 
     /** The name its place and size are remembered under. */
     public static final String WINDOW_KEY = "crystalgui:preferences";
