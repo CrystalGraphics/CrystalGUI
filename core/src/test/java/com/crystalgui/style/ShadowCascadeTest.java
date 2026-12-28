@@ -39,6 +39,25 @@ public class ShadowCascadeTest extends UiDocumentTestBase {
         return element.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
     }
 
+    /** As a browser's own sheet does: a built-in widget's rules reach it in any shadow tree, on the web's values. */
+    @Test
+    public void builtInRulesReachAWidgetInAShadowTreeOnTheWebsValues() {
+        page.styles().addStylesheet(StyleSheet.DEFAULT);
+        UIElement today = new UIElement(), web = new UIElement();
+        web.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        Button unreached = new Button("a"), reached = new Button("b");
+        today.attachShadow().append(unreached);
+        web.attachShadow().append(reached);
+        page.append(today);
+        page.append(web);
+
+        page.calculateStyle(0f);
+        assertEquals("today's look is as it was", 0, colour(unreached) >>> 24);
+        assertNotEquals("the built-in button rules reach it", 0, colour(reached) >>> 24);
+        web.set(Attribute.CSS_DEFAULTS, CssDefaults.TODAY);
+        assertColour("and stop when its values change", colour(unreached), reached);
+    }
+
     private void assertColour(String why, int expected, UIElement element) {
         page.calculateStyle(0f);
         assertEquals(why, expected, colour(element));

@@ -1296,6 +1296,8 @@ public final class StyleEngine {
         long began = timed ? System.nanoTime() : 0L;
         Styleable parent = element.inheritsFrom();
         boolean switched = chooseDefaults(element, parent);
+        // Which rules reach it went with its starting values
+        if (switched && widgetInShadowTree(element)) match = true;
         StyleEnvironment above = parent == null ? top : parent.getStyle().environment();
         ResolvedTheme own = ownTheme(element);
         ResolvedTheme theme = own == null ? above.theme() : own;
@@ -1473,7 +1475,8 @@ public final class StyleEngine {
     private Match matchOf(Styleable element, ResolvedTheme theme) {
         if (treeChanged) forgetMatches();
         // A generated box matches by its owner's rules, which no two of them share by their own looks
-        if (sharing == null || element.generatedFor() != null || element.backdropOf() != null) {
+        if (sharing == null || element.generatedFor() != null || element.backdropOf() != null
+                || widgetInShadowTree(element)) {
             return match(element, theme, matcher);
         }
         SharingKey key = sharingKey(element, theme);
@@ -2201,7 +2204,8 @@ public final class StyleEngine {
         boolean themed = anyThemeHasRules();
         for (List<Styleable> level : levels) {
             for (Styleable element : level) {
-                if (!matching.contains(element) || element.generatedFor() != null) continue;
+                // A widget in a shadow tree is matched by what its starting values are, not chosen yet here
+                if (!matching.contains(element) || element.generatedFor() != null || widgetInShadowTree(element)) continue;
                 ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
                 if (distinct.putIfAbsent(sharingKey(element, theme), element) == null) in.add(theme);
             }
@@ -2493,6 +2497,11 @@ public final class StyleEngine {
             if (proximity >= 0) {
                 collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
                         index, proximity, 0);
+            } else if (root == null && sheet.getOrigin() == StyleOrigin.USER_AGENT && widgetInShadowTree(element)
+                    // What its app chose: a widget's parts are on the web's values in today's apps too
+                    && element.getStyle().webDefaultsInside()) {
+                collect(matched, matcher, naming(sheet.candidatesFor(element), element), Via.ITSELF, element, false,
+                        element, sheet, index, StyleSlot.UNSCOPED, 0);
             }
             if (root == null) continue;
             for (int i = 0; i < slots.size() && sheet.invalidation().readsSlotted(); i++) {
@@ -2524,6 +2533,26 @@ public final class StyleEngine {
             }
         }
         return matched.build(theme);
+    }
+
+    /** Whether {@code element} is a widget of the built-in styles in another element's shadow tree. */
+    private boolean widgetInShadowTree(Styleable element) {
+        return builtInStyles && element.shadowHost() != null && !element.takesOuterRules()
+                && element.namedByItsWidgetRules();
+    }
+
+    /** Those of {@code rules} that name {@code element}'s type: all that reach it in a shadow tree. */
+    private static List<StyleRule> naming(List<StyleRule> rules, Styleable element) {
+        List<StyleRule> named = new ArrayList<>();
+        for (StyleRule rule : rules) {
+            for (SimpleSelector simple : rule.selector().subject().simple()) {
+                if (simple.kind() == SimpleSelector.Kind.TYPE && element.matchesType(simple.name())) {
+                    named.add(rule);
+                    break;
+                }
+            }
+        }
+        return named;
     }
 
     /** A generated box's rules: those written for the pseudo-element on {@code origin}, and nothing else. */

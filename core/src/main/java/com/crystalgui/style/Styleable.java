@@ -224,6 +224,14 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
+    /**
+     * Whether it goes by the name its built-in rules are written for, wherever it is. In a shadow tree, those rules
+     * reach it only on the web's starting values, as a browser's own sheet does.
+     */
+    default boolean namedByItsWidgetRules() {
+        return false;
+    }
+
     /** It and everything in it, down the composed tree. */
     default Iterable<? extends Styleable> composedSubtree() {
         return Collections.singletonList(this);
