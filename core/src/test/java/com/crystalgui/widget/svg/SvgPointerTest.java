@@ -61,7 +61,7 @@ public class SvgPointerTest {
     @Test
     public void offsetsCountThroughEveryText() {
         SvgElement svg = svg("<text x='10' y='30' font-size='20'>one two</text><text x='10' y='70' font-size='20'>three</text>");
-        assertEquals(12, svg.textLength());
+        assertEquals(12, svg.readText().length());
         assertEquals("two", svg.textBetween(4, 7));
         assertEquals("two\nthr", svg.textBetween(4, 10));
         int[] word = svg.wordAt(9);
