@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.app.crystaleditor.CrystalEditor;
 import com.crystalgui.application.Application;
 import com.crystalgui.desktop.Desktop;
@@ -23,13 +24,14 @@ import java.util.List;
  * application took its place, when it first had a picture, when it was all that is left, and the longest frames.
  * {@code .launch.clip=true} captures every frame as {@code launch<n>-<nnn>} instead of timing.
  * {@code .launch.states=true}, with {@code fixedDelta}, photographs what its loading view shows as time passes, as
- * {@code launch-<theme>-<state>}: opened before and for the first time, in a dark and a light theme, and small.
+ * {@code launch-<theme>-<state>}: opened before and for the first time, in a dark and a light theme, and small. Before
+ * them, a tooltip in the editor and one on the taskbar: {@code launch-editor-tip}, {@code launch-taskbar-tip}.
  */
 final class LaunchProbe {
 
     static final boolean CLIP = Boolean.getBoolean("crystalgui.harness.desktop.launch.clip");
     static final boolean STATES = Boolean.getBoolean("crystalgui.harness.desktop.launch.states");
-    private static final int LAUNCHES = STATES ? 1 : 3, REST = 90, AFTER = STATES ? 200 : 40;
+    private static final int LAUNCHES = STATES ? 1 : 3, REST = 90, AFTER = STATES ? 360 : 40;
 
     private final Desktop desktop;
     private final DesktopApplicationHost host;
@@ -95,9 +97,16 @@ final class LaunchProbe {
             if (portal != null && portal.picture() != null && portal.picture().hasPicture()) pictured = at;
         }
         if (over < 0f && app != null && !starter && !app.hasState(WindowFrame.HANDOVER_STATE)) over = at;
-        if (STATES && over >= 0f && quiet == AFTER - 2) {
+        if (STATES && over >= 0f && quiet < AFTER - 1) {
             quiet++;
-            return "launch-as-it-closed";
+            switch (quiet) {
+                // the editor's second tool button
+                case 100 -> point(Math.round(app.box().worldX()) + 20, Math.round(app.box().worldY()) + 102);
+                case 200 -> point(924, 1046);     // Start
+                case 330 -> point(960, 300);
+                default -> { }
+            }
+            return quiet == 180 ? "launch-editor-tip" : quiet == 320 ? "launch-taskbar-tip" : quiet == AFTER - 1 ? "launch-as-it-closed" : null;
         }
         if (over >= 0f && ++quiet >= AFTER || at > 12_000f) {
             float[] sorted = new float[frames.size()];
@@ -116,6 +125,10 @@ final class LaunchProbe {
 
     private String name() {
         return String.format("launch%d-%03d", launch, frame);
+    }
+
+    private void point(int x, int y) {
+        desktop.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, -1, false, 0f, -1L));
     }
 
     private boolean stated;

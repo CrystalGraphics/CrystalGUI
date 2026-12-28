@@ -1080,14 +1080,12 @@ Islands Dark's own colours.
 | `--taskbar-indicator-hidden` | `var(--fg-disabled)` | base.css |
 | `--taskbar-start-hover-tint` | `#D4E2FF` | base.css |
 | `--taskbar-start-pressed-tint` | `#B7CDF7` | base.css |
-| `--taskbar-tooltip-bg` | `#F9F9F9` | base.css |
-| `--taskbar-tooltip-border` | `#0000001A` | base.css |
-| `--taskbar-tooltip-fg` | `#1A1A1A` | base.css |
-| `--tooltip-bg` | `light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay))` | base.css |
+| `--tooltip-bg` | `transparent` | base.css |
 | `--tooltip-border` | `var(--border-base)` | base.css |
 | `--tooltip-fg` | `var(--fg)` | base.css |
-| `--tooltip-glass` | `none` | base.css |
+| `--tooltip-glass` | `var(--menu-glass)` | base.css |
 | `--tooltip-shadow` | `none` | base.css |
+| `--tooltip-solid-bg` | `light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay))` | base.css |
 | `--tree-bg` | `transparent` | base.css |
 | `--tree-dimmed-fg` | `var(--fg-hint)` | base.css |
 | `--tree-drop-border` | `var(--accent)` | base.css |

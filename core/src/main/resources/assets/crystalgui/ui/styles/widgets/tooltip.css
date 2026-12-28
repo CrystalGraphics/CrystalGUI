@@ -42,6 +42,8 @@ tooltip {
         padding: 4px 10px 6px;
         border: var(--border-width) solid var(--tooltip-border);
         outline: none;
+        background: var(--tooltip-solid-bg);
+        backdrop-filter: none;
     }
 
     &::part(heading) {

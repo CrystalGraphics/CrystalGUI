@@ -155,7 +155,7 @@ public class Taskbar extends UIElement {
     /** How long the pointer rests on a button before its name shows: Windows' one second. */
     private static final float TOOLTIP_DELAY_SECONDS = 1f;
 
-    /** On the tooltips naming the bar's buttons, which the sheet draws light, as Windows' are. */
+    /** On the tooltips naming the bar's buttons. */
     public static final String TIP_CLASS = "taskbar-tooltip";
 
     /** A button's name after a second's rest, sitting on the bar's top edge over it, as Windows' does. */

@@ -86,9 +86,6 @@ theme {
     --motion-fade-fast: 60ms linear;
 
     /* Pieces with a look of their own in Crystal, which no main colour decides */
-    --taskbar-tooltip-bg: var(--surface-overlay);
-    --taskbar-tooltip-border: var(--border-base);
-    --taskbar-tooltip-fg: var(--fg);
     --graph-selection-ring: var(--focus-ring);
     --graph-node-hover-ring: var(--border-strong);
     --ghost-label-bg: var(--surface-overlay);

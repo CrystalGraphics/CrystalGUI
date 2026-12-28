@@ -190,10 +190,13 @@ theme {
 
     /* Tooltips */
     --tooltip-fg: var(--fg);
-    --tooltip-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
+    /* Glass, as menus are: see --menu-glass */
+    --tooltip-bg: transparent;
+    --tooltip-glass: var(--menu-glass);
+    /* One with an arrow, which is drawn in one colour, and a marker's label in a 3D scene */
+    --tooltip-solid-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
     --tooltip-border: var(--border-base);
     --tooltip-shadow: none;
-    --tooltip-glass: none;
 
     /* Dialogs */
     --dialog-bg: var(--surface-panel);
@@ -808,9 +811,6 @@ theme {
     /* The bright line along the bar's top edge, from its middle out */
     --taskbar-edge-mid: light-dark(rgb(from var(--fg) r g b / 14%), rgb(from var(--fg) r g b / 45%));
     --taskbar-focus-ring: var(--fg);
-    --taskbar-tooltip-bg: #F9F9F9;
-    --taskbar-tooltip-border: #0000001A;
-    --taskbar-tooltip-fg: #1A1A1A;
     --taskbar-entry-active-bg: light-dark(rgb(from var(--fg) r g b / 7%), rgb(from var(--fg) r g b / 20%));
     --taskbar-entry-active-hover-bg: light-dark(rgb(from var(--fg) r g b / 10%), rgb(from var(--fg) r g b / 30%));
     --taskbar-start-hover-tint: #D4E2FF;

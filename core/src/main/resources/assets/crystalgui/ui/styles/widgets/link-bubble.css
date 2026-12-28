@@ -18,6 +18,7 @@
     border-width: var(--border-width) var(--border-width) 0 0;
     border-top-right-radius: var(--radius-control);
     background: var(--tooltip-bg);
+    backdrop-filter: var(--tooltip-glass);
     opacity: 0;
     /* It goes a moment after the pointer does, so it doesn't flicker from one link to the next */
     transition: opacity 200ms linear 250ms;
