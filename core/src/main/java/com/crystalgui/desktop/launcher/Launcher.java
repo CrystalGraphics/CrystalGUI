@@ -140,6 +140,8 @@ public class Launcher extends Popover {
         empty.addClass(EMPTY_CLASS);
         page.append(empty);
         append(page);
+        ContextMenu.attach(page, Commands.process(), pressed -> hasState(SEARCHING_STATE) ? null
+                : ContextMenu.of(pinned.contains(pressed) ? MenuId.LAUNCHER_PINNED : MenuId.LAUNCHER_APPS));
 
         append(groupPanel);
         groupPanel.onClosed.connect(() -> setState(GROUP_OPEN_STATE, false));
@@ -250,10 +252,9 @@ public class Launcher extends Popover {
      */
     public void openFolder(String name, boolean naming) {
         if (hasState(SEARCHING_STATE)) search("");
-        LauncherTile from = tileIn(name);
-        if (from == null) return;
+        if (!folderList.containsKey(name)) return;
         setCurrent(null);
-        groupPanel.openFolder(from, name, naming);
+        groupPanel.openFolder(name, naming);
         setState(GROUP_OPEN_STATE, groupPanel.isOpen());
     }
 
@@ -304,14 +305,22 @@ public class Launcher extends Popover {
         return out.stream().map(ApplicationKind::id).toList();
     }
 
-    /** What an open folder grows out of: the place that holds the rest of it, or its first. */
     @Nullable
-    LauncherTile tileIn(String folder) {
-        LauncherFolder shown = folderList.get(folder);
-        if (shown == null || shown.tiles().isEmpty()) return null;
-        List<LauncherTile> tiles = shown.tiles();
-        LauncherTile last = tiles.get(tiles.size() - 1);
-        return last.isFolder() ? last : tiles.get(0);
+    LauncherFolder folderNamed(String name) {
+        return folderList.get(name);
+    }
+
+    /** The folder of All apps at a point on the surface, or null. */
+    @Nullable
+    LauncherFolder folderAt(float surfaceX, float surfaceY) {
+        if (hasState(SEARCHING_STATE) || !page.containsSurfacePoint(surfaceX, surfaceY)) return null;
+        for (LauncherFolder folder : folderList.values()) if (folder.containsSurfacePoint(surfaceX, surfaceY)) return folder;
+        return null;
+    }
+
+    /** Whether a tile is All apps' own: in one of its folders, open or not. */
+    boolean isInAllApps(LauncherTile tile) {
+        return folders.contains(tile) || groupPanel.isFolder() && groupPanel.contains(tile);
     }
 
     ApplicationRegistry applications() {
@@ -410,6 +419,7 @@ public class Launcher extends Popover {
                 ? FIRST_FOLDERS.indexOf(name) - FIRST_FOLDERS.size() : 1 + LAST_FOLDERS.indexOf(name))
                 .thenComparing(String.CASE_INSENSITIVE_ORDER));
         for (ApplicationKind kind : shown) named.computeIfAbsent(folders().folderOf(kind), name -> new ArrayList<>()).add(kind);
+        for (String made : folders().made()) named.computeIfAbsent(made, name -> new ArrayList<>());
         Map<String, LauncherFolder> before = new HashMap<>(folderList);
         folderList.clear();
         boolean seen = folders.box() != null && !before.isEmpty();
@@ -417,7 +427,7 @@ public class Launcher extends Popover {
         for (Map.Entry<String, List<ApplicationKind>> each : named.entrySet()) {
             LauncherFolder folder = before.remove(each.getKey());
             if (folder == null) {
-                folder = new LauncherFolder(this::wire, this::open);
+                folder = new LauncherFolder(this::wire, name -> openFolder(name, false));
                 if (seen) LauncherBoard.arrive(folder);
             }
             folder.show(each.getKey(), each.getValue(), applications());

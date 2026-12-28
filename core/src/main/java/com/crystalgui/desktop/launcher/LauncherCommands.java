@@ -12,16 +12,17 @@ import com.crystalgui.ui.dom.UIElement;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiPredicate;
 
 /**
- * Pinning, and arranging folders, from a menu: the way to everything {@link LauncherDrag} does without a drag, and to
- * moving an application to another folder of All apps, which has none.
+ * Pinning, and arranging folders, from a menu: the way to everything {@link LauncherDrag} does without a drag.
  *
  * <p>An application's rows are in {@link MenuId#APPLICATION}. Pin to Start is on the taskbar as well; the rest are only in
  * the launcher, where <em>Move to folder</em> means the pinned ones on the board and All apps' below it. A folder's are in
- * {@link MenuId#LAUNCHER_GROUP} and {@link MenuId#LAUNCHER_FOLDER}.</p>
+ * {@link MenuId#LAUNCHER_GROUP} and {@link MenuId#LAUNCHER_FOLDER}, and those of the space round them in
+ * {@link MenuId#LAUNCHER_PINNED} and {@link MenuId#LAUNCHER_APPS}.</p>
  */
 public final class LauncherCommands {
 
@@ -42,7 +43,11 @@ public final class LauncherCommands {
     public static final String PUT_BACK = "desktop.launcher.putBack";
     public static final String OPEN_FOLDER = "desktop.launcher.openFolder";
     public static final String RENAME_FOLDER = "desktop.launcher.renameFolder";
-    public static final String EMPTY_FOLDER = "desktop.launcher.emptyFolder";
+    public static final String DELETE_FOLDER = "desktop.launcher.deleteFolder";
+    public static final String NEW_EMPTY_FOLDER = "desktop.launcher.newEmptyFolder";
+    public static final String PUT_ALL_BACK = "desktop.launcher.putAllBack";
+    public static final String NEW_EMPTY_GROUP = "desktop.launcher.newEmptyGroup";
+    public static final String SORT_PINNED = "desktop.launcher.sortPinned";
     /** The prefix of the row that moves an application to a folder of All apps, followed by the folder's name. */
     public static final String MOVE_TO_FOLDER = "desktop.launcher.moveToFolder";
 
@@ -97,10 +102,9 @@ public final class LauncherCommands {
         registry.register(Command.of(NEW_FOLDER, "New folder")
                 .menu(MOVE_TO_FOLDER_MENU, "2_new", 0)
                 .run(context -> {
-                    Launcher launcher = launcher(context);
-                    String name = unused("New folder", launcher.folderNames());
-                    launcher.folders().move(listed(context), name);
-                    launcher.openFolder(name, true);
+                    String name = make(launcher(context));
+                    launcher(context).folders().move(listed(context), name);
+                    launcher(context).openFolder(name, true);
                 })
                 .enabledWhen(context -> listed(context) != null));
         registry.register(Command.of(PUT_BACK, "Put back")
@@ -113,9 +117,28 @@ public final class LauncherCommands {
                 (launcher, name) -> true);
         folder(registry, RENAME_FOLDER, "Rename", "crystalgui:actions/rename", "2_folder",
                 (launcher, name) -> launcher.openFolder(name, true), Launcher::isOwn);
-        folder(registry, EMPTY_FOLDER, "Put everything back", null, "2_folder", (launcher, name) -> {
-            for (String id : launcher.appsIn(name)) launcher.folders().putBack(id);
-        }, Launcher::isOwn);
+        folder(registry, DELETE_FOLDER, "Delete folder", "crystalgui:actions/delete", "3_delete",
+                (launcher, name) -> launcher.folders().delete(name), Launcher::isOwn);
+        registry.register(Command.of(NEW_EMPTY_FOLDER, "New folder")
+                .icon("crystalgui:actions/add-folder")
+                .menu(MenuId.LAUNCHER_APPS, "1_new", 0)
+                .menu(MenuId.LAUNCHER_FOLDER, "4_new", 0)
+                .run(context -> launcher(context).openFolder(make(launcher(context)), true))
+                .enabledWhen(context -> desktop(context) != null));
+        registry.register(Command.of(PUT_ALL_BACK, "Put every app back")
+                .icon("crystalgui:actions/undo")
+                .menu(MenuId.LAUNCHER_APPS, "2_back", 0)
+                .run(context -> launcher(context).folders().putAllBack())
+                .enabledWhen(context -> desktop(context) != null && !launcher(context).folders().moved().isEmpty()));
+        registry.register(Command.of(NEW_EMPTY_GROUP, "New folder")
+                .icon("crystalgui:actions/add-folder")
+                .menu(MenuId.LAUNCHER_PINNED, "1_new", 0)
+                .run(context -> launcher(context).openGroup(pins(context).newGroup(), true))
+                .enabledWhen(context -> pins(context) != null));
+        registry.register(Command.of(SORT_PINNED, "Sort by name")
+                .menu(MenuId.LAUNCHER_PINNED, "2_sort", 0)
+                .run(context -> pins(context).sort(Comparator.comparing(item -> nameOf(context, item), String.CASE_INSENSITIVE_ORDER)))
+                .enabledWhen(context -> pins(context) != null && pins(context).items().size() > 1));
 
         group(registry, OPEN_GROUP, "Open", null, "1_open", 0,
                 (context, group) -> launcher(context).openGroup(group.key(), false));
@@ -170,6 +193,19 @@ public final class LauncherCommands {
                     .run(() -> launcher.folders().move(kind, name)), "1_folders", out.size()));
         }
         return out;
+    }
+
+    /** A folder of All apps with nothing in it, and a name nothing else has. */
+    private static String make(Launcher launcher) {
+        String name = unused("New folder", launcher.folderNames());
+        launcher.folders().make(name);
+        return name;
+    }
+
+    private static String nameOf(CommandContext context, LauncherPins.Item item) {
+        if (item instanceof LauncherPins.Group group) return group.name();
+        ApplicationKind kind = desktop(context).applications().byId(item.key());
+        return kind == null ? item.key() : kind.displayName();
     }
 
     private static String unused(String name, List<String> taken) {

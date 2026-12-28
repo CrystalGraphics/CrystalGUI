@@ -78,7 +78,8 @@ final class LauncherBoard extends UIElement {
             if (item instanceof LauncherPins.Group group) {
                 for (String id : group.apps()) if (applications.byId(id) != null) apps.add(applications.byId(id));
             } else if (applications.byId(item.key()) != null) apps.add(applications.byId(item.key()));
-            if (apps.isEmpty()) continue;
+            // Not installed. An empty group is the player's, waiting to be filled
+            if (apps.isEmpty() && !(item instanceof LauncherPins.Group group && group.apps().isEmpty())) continue;
             LauncherTile tile = before.remove(item.key());
             if (tile == null) {
                 tile = new LauncherTile(LauncherTile.TILE_CLASS);

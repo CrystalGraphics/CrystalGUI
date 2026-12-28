@@ -16,6 +16,7 @@ import org.junit.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -127,7 +128,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         menu(launcher.rowOf(kind("delta")));
         choose("Move to folder", "Put back");
         assertEquals("Other", desktop.launcherFolders().folderOf(kind("delta")));
-        assertFalse("an empty folder stayed", launcher.folderNames().contains("Magic"));
+        assertTrue("the player's folder went with its last application", launcher.folderNames().contains("Magic"));
     }
 
     @Test
@@ -136,7 +137,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         settle();
         click(folderOf(launcher.rowOf(kind("delta"))), 0.5f, 0.98f, CgMouseCodes.RIGHT_BUTTON);
         assertNotNull(row("Open"));
-        assertNotNull(row("Put everything back"));
+        assertNotNull(row("Delete folder"));
         choose("Rename");
         assertTrue(document.focus().focused() instanceof TextField title && title.getText().equals("Magic"));
         launcher.refill();
@@ -144,6 +145,101 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         click(folderOf(launcher.rowOf(kind("alpha"))), 0.5f, 0.98f, CgMouseCodes.RIGHT_BUTTON);
         assertNotNull(row("Open"));
         assertNull("an application's folder can be renamed", row("Rename"));
+        assertNull("an application's folder can be deleted", row("Delete folder"));
+    }
+
+    /** Anywhere but on an icon opens the folder, and an icon opens its application. */
+    @Test
+    public void aFolderOpensWhereItHasNoIcon() {
+        for (float[] at : new float[][] {{0.75f, 0.6f}, {0.5f, 0.97f}}) {
+            click(folderOf(launcher.rowOf(kind("alpha"))), at[0], at[1], CgMouseCodes.LEFT_BUTTON);
+            assertTrue("nothing opened at " + at[1], launcher.groupPanel().isOpen());
+            assertNotNull("another folder opened", launcher.groupPanel().board().tile("test:alpha"));
+            launcher.refill();
+            settle();
+        }
+        click(launcher.rowOf(kind("alpha")), 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
+        assertFalse(launcher.groupPanel().isOpen());
+        assertEquals("the icon did not open its application", 1, desktop.applications().running(kind("alpha")).size());
+    }
+
+    /** Beside the icons, or on the heading: a folder can be made there, empty, and is kept and saved so. */
+    @Test
+    public void bothHalvesHaveAMenuOfTheirOwn() {
+        click(launcher.pinnedArea(), 0.95f, 0.1f, CgMouseCodes.RIGHT_BUTTON);
+        choose("New folder");
+        assertTrue("it did not open to be named", launcher.groupPanel().isOpen());
+        ((TextField) document.focus().focused()).setText("Later");
+        launcher.focusSearch();
+        settle();
+        LauncherPins.Group later = desktop.launcherPins().groups().get(1);
+        assertEquals("Later", later.name());
+        assertNotNull("an empty folder is not drawn", launcher.tileOf(later.key()).box());
+
+        launcher.refill();
+        settle();
+        click(launcher.pinnedArea(), 0.95f, 0.1f, CgMouseCodes.RIGHT_BUTTON);
+        choose("Sort by name");
+        assertEquals(List.of("test:beta", later.key(), desktop.launcherPins().groups().get(1).key()),
+                desktop.launcherPins().items().stream().map(LauncherPins.Item::key).toList());
+
+        click(launcher.page(), 0.5f, 0.98f, CgMouseCodes.RIGHT_BUTTON);
+        choose("New folder");
+        ((TextField) document.focus().focused()).setText("Magic");
+        launcher.focusSearch();
+        settle();
+        assertTrue("an empty folder went when it was named", launcher.groupPanel().isOpen());
+        assertTrue(launcher.folderNames().contains("Magic"));
+
+        desktop.persistTo(storage, "folders");
+        assertEquals("an empty pinned folder was not saved", "Later", desktop.launcherPins().groups().get(0).name());
+        assertEquals("an empty folder was not saved", Set.of("Magic"), desktop.launcherFolders().made());
+    }
+
+    @Test
+    public void anIconDroppedOnAFolderMovesThere() {
+        desktop.launcherFolders().make("Magic");
+        settle();
+        UIElement delta = launcher.rowOf(kind("delta")), magic = launcher.folderNamed("Magic");
+        drag(delta, magic);
+        assertTrue("nothing says it would go in", magic.hasState(LauncherTile.JOINING_STATE));
+        float[] at = middle(magic);
+        release(at[0], at[1]);
+        settle();
+        assertEquals("Magic", desktop.launcherFolders().folderOf(kind("delta")));
+        assertFalse(magic.hasState(LauncherTile.JOINING_STATE));
+        assertFalse("letting go opened the folder", launcher.groupPanel().isOpen());
+        assertFalse("it was pinned as well", desktop.launcherPins().isPinned("test:delta"));
+
+        // One on the board is the board's
+        UIElement beta = launcher.tileOf("test:beta");
+        drag(beta, magic);
+        at = middle(magic);
+        release(at[0], at[1]);
+        settle();
+        assertEquals("Other", desktop.launcherFolders().folderOf(kind("beta")));
+
+        click(magic, 0.5f, 0.97f, CgMouseCodes.RIGHT_BUTTON);
+        choose("Delete folder");
+        assertFalse(launcher.folderNames().contains("Magic"));
+        assertEquals("Other", desktop.launcherFolders().folderOf(kind("delta")));
+    }
+
+    private float[] middle(UIElement on) {
+        Box box = on.box();
+        return new float[] {box.worldX() + box.width() * 0.5f * uiScale(), box.worldY() + box.height() * 0.5f * uiScale()};
+    }
+
+    private void drag(UIElement from, UIElement to) {
+        float[] a = middle(from), b = middle(to);
+        move(a[0], a[1]);
+        frame();
+        press(a[0], a[1], CgMouseCodes.LEFT_BUTTON);
+        for (int i = 1; i <= 10; i++) {
+            move(a[0] + (b[0] - a[0]) * i / 10f, a[1] + (b[1] - a[1]) * i / 10f);
+            frame();
+        }
+        frame();
     }
 
     @Test

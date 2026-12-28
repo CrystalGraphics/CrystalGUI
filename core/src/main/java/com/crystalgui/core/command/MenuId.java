@@ -117,6 +117,12 @@ public final class MenuId {
     /** The menu of a folder of the launcher's All apps. */
     public static final MenuId LAUNCHER_FOLDER = of("launcher/folder");
 
+    /** The menu of the launcher's Pinned, from anywhere in it that is neither an application nor a folder. */
+    public static final MenuId LAUNCHER_PINNED = of("launcher/pinned");
+
+    /** The menu of the launcher's All apps, from anywhere in it that is neither an application nor a folder. */
+    public static final MenuId LAUNCHER_APPS = of("launcher/apps");
+
     /**
      * A right-click on <b>bare desktop</b> — the surface itself, not a window on it.
      *

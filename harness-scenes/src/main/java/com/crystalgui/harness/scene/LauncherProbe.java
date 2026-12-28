@@ -76,6 +76,17 @@ final class LauncherProbe {
             launcher.openFolder("Effects", true);
         });
         shot(null, () -> launcher.refill());
+        shot("empty-folder", () -> {
+            desktop.launcherFolders().make("Later");
+            launcher.openFolder("Later", true);
+        });
+        shot(null, () -> launcher.refill());
+        shot("pinned-menu", () -> {
+            move(launcher.tileOf("crystalgui:editor"), 4f, 0.5f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
         shot("folder-menu", () -> {
             // Its empty lower half: the middle is on an icon
             move(launcher.rowOf(desktop.applications().byId(lab)).parentElement(), 0.4f, 0.75f);
@@ -84,7 +95,7 @@ final class LauncherProbe {
         });
         shot(null, () -> {
             click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON);
-            desktop.launcherFolders().restore(Map.of());
+            desktop.launcherFolders().restore(Map.of(), List.of());
         });
         shot(null, () -> desktop.launcherPins().restore(ARRANGED));
         shot("hover", () -> move(launcher.tileOf(lab), 0.5f, 0.5f));

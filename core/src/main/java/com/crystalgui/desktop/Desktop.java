@@ -569,7 +569,7 @@ public class Desktop extends UIElement implements DataProvider {
         try {
             pins.restore(persistence.readPins(id));
             launcherPins.restore(persistence.readStart(id));
-            launcherFolders.restore(persistence.readFolders(id));
+            launcherFolders.restore(persistence.readFolders(id), persistence.readMadeFolders(id));
         } finally {
             restoringPins = false;
         }
@@ -641,7 +641,7 @@ public class Desktop extends UIElement implements DataProvider {
             List<SessionRecord.App> apps = new ArrayList<>();
             for (ApplicationRegistry.SessionApp app : applications().sessionApps()) apps.add(new SessionRecord.App(app.id(), app.state()));
             persistence.save(persistenceId, pendingPlacements.values(), pins.ids(),
-                    launcherPins.isArranged() ? launcherPins.items() : null, launcherFolders.moved(), apps);
+                    launcherPins.isArranged() ? launcherPins.items() : null, launcherFolders, apps);
         }
     }
 

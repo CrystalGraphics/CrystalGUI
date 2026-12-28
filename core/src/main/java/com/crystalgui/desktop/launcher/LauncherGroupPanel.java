@@ -8,6 +8,7 @@ import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -19,13 +20,13 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * An open folder: its name, to type over, and its applications. It opens over its own tile, inside the launcher, and grows
+ * An open folder: its name, to type over, and its applications. It opens over itself, inside the launcher, and grows
  * out of it. A pinned one can be arranged. One of All apps keeps its order, and its name too unless the player made it.
  *
  * <pre>{@code
  * panel.open(tile, false);
  * panel.open(tile, true);      // with its name selected
- * panel.openFolder(tile, "Tools", false);
+ * panel.openFolder("Tools", false);
  * }</pre>
  */
 final class LauncherGroupPanel extends Popover {
@@ -34,6 +35,7 @@ final class LauncherGroupPanel extends Popover {
     static final String TITLE_CLASS = "launcher-group-title";
     static final String FOLDER_TITLE_CLASS = "launcher-group-folder-title";
     static final String PAGE_CLASS = "launcher-group-page";
+    static final String EMPTY_CLASS = "launcher-group-empty";
 
     /** How close it comes to the edges of what scrolls. */
     private static final float MARGIN = 12f;
@@ -43,9 +45,11 @@ final class LauncherGroupPanel extends Popover {
     private final UIText folderTitle = new UIText("");
     private final ScrollerView page = new ScrollerView();
     private final LauncherBoard board;
+    private final UIText empty = new UIText("Drag apps onto this folder.");
 
+    /** What it grows out of. */
     @Nullable
-    private LauncherTile tile;
+    private UIElement face;
     private String key = "";
     /** The folder of All apps it shows, null when that is a pinned one. */
     @Nullable
@@ -75,6 +79,8 @@ final class LauncherGroupPanel extends Popover {
         board = new LauncherBoard(false, wire);
         page.addClass(PAGE_CLASS);
         page.append(board);
+        empty.addClass(EMPTY_CLASS);
+        page.append(empty);
         append(page);
     }
 
@@ -90,23 +96,22 @@ final class LauncherGroupPanel extends Popover {
         if (from.group() == null) return;
         key = from.group().key();
         folder = null;
-        show(from, naming);
+        show(naming);
     }
 
-    /** @param from what it grows out of: one of the folder's */
-    void openFolder(LauncherTile from, String name, boolean naming) {
+    /** Opens the folder {@code name} of All apps. */
+    void openFolder(String name, boolean naming) {
         key = "";
         folder = name;
-        show(from, naming && launcher.isOwn(name));
+        show(naming && launcher.isOwn(name));
     }
 
-    private void show(LauncherTile from, boolean naming) {
-        tile = from;
+    private void show(boolean naming) {
         boolean named = folder == null || launcher.isOwn(folder);
         title.setDisplayed(named);
         folderTitle.setDisplayed(!named);
-        refresh();
-        showFor(from, from);
+        if (!refresh()) return;
+        showFor(face, face);
         UIDocument document = document();
         if (!naming || document == null) return;
         // Once the menu it was asked from has gone: closing, that hands the keyboard back to whoever had it
@@ -124,27 +129,30 @@ final class LauncherGroupPanel extends Popover {
         return folder != null;
     }
 
-    /** Rereads its group, and closes when there is none any more. */
-    void refresh() {
+    /** Rereads its folder, and closes when there is none any more. @return whether there is */
+    boolean refresh() {
         LauncherPins.Group group = folder == null ? launcher.pins().group(key) : null;
-        List<String> apps = folder != null ? launcher.appsIn(folder) : group == null ? List.of() : group.apps();
-        if (apps.isEmpty()) {
+        LauncherTile pinned = group == null ? null : launcher.board().tile(key);
+        LauncherFolder listed = folder == null ? null : launcher.folderNamed(folder);
+        if (pinned == null && listed == null) {
             hide();
-            return;
+            return false;
         }
-        LauncherTile now = folder != null ? launcher.tileIn(folder) : launcher.board().tile(key);
-        if (now != null && (tile == null || tile.box() == null || folder == null)) tile = now;
-        String name = folder != null ? folder : group.name();
+        face = pinned != null ? pinned.face() : listed.face();
+        List<String> apps = pinned != null ? group.apps() : launcher.appsIn(folder);
+        String name = pinned != null ? group.name() : folder;
         folderTitle.setText(name);
         if (!title.isFocused()) title.setText(name);
+        empty.setDisplayed(apps.isEmpty());
         board.show(apps.stream().map(LauncherPins.App::new).toList(), launcher.applications());
+        return true;
     }
 
-    /** Over its tile's middle, as far as there is room under the search box, and growing from that point. */
+    /** Over its face's middle, as far as there is room under the search box, and growing from that point. */
     @Override
     public void reposition() {
         UIDocument document = document();
-        Box self = box(), home = launcher.page().box(), from = tile == null ? null : tile.face().box();
+        Box self = box(), home = launcher.page().box(), from = face == null ? null : face.box();
         if (!isOpen() || document == null || self == null || home == null || from == null) return;
         Vector2f corner = new Vector2f(Box.originIn(home, document.box())), middle = Box.centreIn(from, document.box());
         float left = within(middle.x - self.width() / 2f, corner.x, home.width(), self.width());

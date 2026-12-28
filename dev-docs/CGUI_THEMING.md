@@ -579,6 +579,7 @@ Islands Dark's own colours.
 | `--launcher-dragged-shadow` | `0 8px 12px #00000059` | base.css |
 | `--launcher-fg` | `var(--fg)` | base.css |
 | `--launcher-folder-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
+| `--launcher-folder-hover-bg` | `rgb(from var(--fg) r g b / 13%)` | base.css |
 | `--launcher-glass` | `blur(40px) saturate(1.25) luminosity(0.3) tint(var(--launcher-glass-tint)) noise(0.02)` | base.css |
 | `--launcher-glass-tint` | `rgb(from var(--launcher-bg) r g b / 50%)` | base.css |
 | `--launcher-group-bg` | `rgb(from var(--fg) r g b / 11%)` | base.css |

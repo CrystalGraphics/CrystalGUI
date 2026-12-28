@@ -28,7 +28,7 @@ import java.util.Arrays;
  * <ul>
  *   <li>From the board: moves it, or joins it to what it is dropped on.</li>
  *   <li>From the open group: moves it inside, or takes it out when it is dropped past the group's panel.</li>
- *   <li>From the list of every application: pins it where it is dropped.</li>
+ *   <li>From All apps: pins it where it is dropped, or moves it to the folder it is dropped on.</li>
  *   <li>Dropped anywhere else, or with Escape: it goes back.</li>
  * </ul>
  */
@@ -50,13 +50,16 @@ final class LauncherDrag {
 
     @Nullable
     private LauncherTile source;
-    /** Whether {@link #source} is one of the open group's. */
-    private boolean fromGroup;
+    /** Whether {@link #source} is one of the open group's, and one of All apps'. */
+    private boolean fromGroup, fromAllApps;
     private boolean live, swallow;
     /** Where on the ghost the pointer holds it, in the launcher's pixels. */
     private float grabX, grabY;
     @Nullable
     private LauncherBoard over;
+    /** The folder of All apps it would move to. */
+    @Nullable
+    private LauncherFolder into;
     /** The ghost on its way to where it ends, which it stays at until the next drag. */
     @Nullable
     private Animation flight;
@@ -125,6 +128,7 @@ final class LauncherDrag {
         live = true;
         swallow = true;
         fromGroup = launcher.groupPanel().contains(source);
+        fromAllApps = launcher.isInAllApps(source);
         if (flight != null) flight.cancel();
         flight = null;
         ApplicationKind kind = source.kind();
@@ -158,11 +162,21 @@ final class LauncherDrag {
             if (now != null) now.hold(source.key());
         }
         if (now != null) now.dragOver(pointer.x(), pointer.y(), source.group() != null);
+        LauncherFolder folder = now != null || inGroup || !fromAllApps || source.kind() == null ? null
+                : launcher.folderAt(pointer.x(), pointer.y());
+        into(folder != null && folder.title().equals(launcher.folders().folderOf(source.kind())) ? null : folder);
         Taskbar taskbar = launcher.desktop() == null ? null : launcher.desktop().taskbar();
         ApplicationKind kind = source.kind();
         receive(now == null && !inGroup && taskbar != null && kind != null && kind.isPinnable()
                 && !launcher.desktop().pins().isPinned(kind)
                 && taskbar.containsSurfacePoint(pointer.x(), pointer.y()) ? taskbar : null);
+    }
+
+    private void into(@Nullable LauncherFolder folder) {
+        if (into == folder) return;
+        if (into != null) into.setState(LauncherTile.JOINING_STATE, false);
+        into = folder;
+        if (folder != null) folder.setState(LauncherTile.JOINING_STATE, true);
     }
 
     private void receive(@Nullable Taskbar taskbar) {
@@ -194,6 +208,15 @@ final class LauncherDrag {
             ghost.hide();
             end();
             launcher.desktop().pins().pin(pinned);
+            return;
+        }
+        if (into != null && source != null) {
+            ApplicationKind moved = source.kind();
+            String folder = into.title();
+            if (fromGroup) launcher.groupPanel().hide();
+            end();
+            launcher.folders().move(moved, folder);
+            landIn(folder, moved);
             return;
         }
         if (over == null || source == null) {
@@ -248,6 +271,22 @@ final class LauncherDrag {
         });
     }
 
+    /** It settles on its icon in the folder it moved to, or shrinks into the rest of it. */
+    private void landIn(String folder, ApplicationKind moved) {
+        UIDocument document = launcher.document();
+        if (document == null) {
+            ghost.hide();
+            return;
+        }
+        document.scheduler().afterLayout(launcher, (delta, self) -> {
+            self.disconnect();
+            boolean shown = launcher.rowOf(moved) != null;
+            LauncherTile tile = (LauncherTile) (shown ? launcher.rowOf(moved) : launcher.folder(folder));
+            if (tile == null || tile.face().box() == null) ghost.hide();
+            else flyTo(tile.face().box(), shown ? "1" : "0.4", shown ? "0.5" : "0");
+        });
+    }
+
     private void flyTo(Box place, String scale, String opacity) {
         Box icon = carried.face().box();
         Box root = launcher.document() == null ? null : launcher.document().box();
@@ -271,6 +310,7 @@ final class LauncherDrag {
         live = false;
         gesture = null;
         receive(null);
+        into(null);
         if (over != null) over.release();
         over = null;
         source = null;

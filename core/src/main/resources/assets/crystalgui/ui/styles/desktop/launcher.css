@@ -9,7 +9,7 @@
  *         .launcher-hint              what it says with none
  *       .launcher-heading
  *       .launcher-folders             every app, in folders
- *         .launcher-folder
+ *         .launcher-folder          :state(joining) while an app is held over it
  *           .launcher-folder-box      up to four .launcher-app
  *           .launcher-folder-name
  *       .launcher-apps                what a search finds
@@ -18,6 +18,7 @@
  *       .launcher-group-title         or .launcher-group-folder-title, for a folder of All apps
  *       .launcher-group-page
  *         .launcher-board
+ *         .launcher-group-empty     what it says with none
  *     .launcher-ghost                 what is being dragged
  *
  *   .launcher-tile, .launcher-row     an app or a group: a big icon over its name, or a small one beside it
@@ -159,6 +160,22 @@ launcher {
     padding-block: 10px;
     border-radius: var(--launcher-radius);
     background: var(--launcher-folder-bg);
+    transition: background-color var(--motion-fade-fast), scale var(--motion-move-fast);
+
+    /* The whole of it opens, but for the icons */
+    .launcher-folder:hover:not(:has(.launcher-app:hover)) & {
+        background: var(--launcher-folder-hover-bg);
+    }
+
+    /* An app is held over it */
+    .launcher-folder:state(joining) & {
+        background: var(--launcher-group-joining-bg);
+        scale: 1.04;
+    }
+
+    launcher:state(dragging) .launcher-folder:not(:state(joining)) & {
+        background: var(--launcher-folder-bg);
+    }
 }
 
 .launcher-folder-name {
@@ -439,6 +456,13 @@ launcher {
 .launcher-group-page {
     min-height: 0;
     flex-shrink: 1;
+}
+
+.launcher-group-empty {
+    padding: 20px 8px 24px;
+    color: var(--launcher-hint-fg);
+    font-size: var(--font-size-label);
+    text-align: center;
 }
 
 .launcher-group-folder-title {

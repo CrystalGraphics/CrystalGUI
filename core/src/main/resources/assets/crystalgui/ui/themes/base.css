@@ -823,6 +823,7 @@ theme {
     --launcher-running: var(--accent);
     --launcher-dragged-shadow: 0 8px 12px #00000059;
     --launcher-folder-bg: rgb(from var(--fg) r g b / 8%);
+    --launcher-folder-hover-bg: rgb(from var(--fg) r g b / 13%);
     --launcher-group-bg: rgb(from var(--fg) r g b / 11%);
     --launcher-group-joining-bg: rgb(from var(--accent) r g b / 45%);
     /* More than the launcher's own: it is over icons, which would show through it as blobs */

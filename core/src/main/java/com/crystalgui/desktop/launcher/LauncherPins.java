@@ -6,6 +6,7 @@ import com.crystalgui.core.signal.Signal;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -183,6 +184,22 @@ public final class LauncherPins {
         items.add(at < 0 ? items.size() : at, group);
         onDidChange.emit();
         return group.key();
+    }
+
+    /** Adds a group with nothing in it at the end. @return its key */
+    public String newGroup() {
+        edit();
+        Group group = new Group(nextKey(), NEW_GROUP_NAME, List.of());
+        items.add(group);
+        onDidChange.emit();
+        return group.key();
+    }
+
+    /** Puts the board in order. What compares equal keeps its order. */
+    public void sort(Comparator<Item> by) {
+        edit();
+        items.sort(by);
+        onDidChange.emit();
     }
 
     /** Names a group; a blank name changes nothing. */
