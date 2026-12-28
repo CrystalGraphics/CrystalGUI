@@ -16,6 +16,7 @@ import dev.vfyjxf.taffy.style.AlignItems;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
+import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import org.joml.Matrix3f;
 import org.joml.Vector4f;
@@ -1260,6 +1261,79 @@ public final class BoxTree {
             StylePropertyRegistry.BORDER_RIGHT_COLOR, StylePropertyRegistry.BORDER_BOTTOM_COLOR,
             StylePropertyRegistry.BORDER_LEFT_COLOR, StylePropertyRegistry.OUTLINE_COLOR};
 
+    /** The insets, and what {@link #DRAWN_ONLY} has. @see #moveAlone */
+    private static final StyleProperty<?>[] PLACE_ONLY = placeOnly();
+
+    private static StyleProperty<?>[] placeOnly() {
+        StyleProperty<?>[] all = Arrays.copyOf(DRAWN_ONLY, DRAWN_ONLY.length + 4);
+        all[DRAWN_ONLY.length] = LayoutProperties.LEFT;
+        all[DRAWN_ONLY.length + 1] = LayoutProperties.TOP;
+        all[DRAWN_ONLY.length + 2] = LayoutProperties.RIGHT;
+        all[DRAWN_ONLY.length + 3] = LayoutProperties.BOTTOM;
+        return all;
+    }
+
+    /**
+     * Moves an absolutely or relatively positioned box whose insets alone changed, with nothing laid out again: a scrollbar's thumb, or
+     * what is dragged about (Blink's positioned movement, {@code LayoutBox::NeedsPositionedMovementLayout}). False, having
+     * done nothing, where a layout has to say: its size hangs on its insets, or its host's scroll range on its place.
+     */
+    private boolean moveAlone(Box box, ComputedStyle computed) {
+        Box host = box.host();
+        if (host == null || !box.read || box.mirrorRoot || box.fixedIn != null || box.proxy != null || box.writing != null
+                || host.writing != null || box.inlineRun != null || !anchors.isEmpty() || wantsOut(box)
+                || computed.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY || BoxStyle.isStatic(computed)) {
+            return false;
+        }
+        TaffyStyle style = box.bridge.style, around = host.bridge.style;
+        boolean absolute = style.position == TaffyPosition.ABSOLUTE;
+        if (style.table != null || style.itemIsTable || !host.taffyId.equals(taffy.getParent(box.taffyId))
+                || around.display != TaffyDisplay.BLOCK && around.display != TaffyDisplay.FLEX || around.holdsLegend) {
+            return false;
+        }
+        float zoom = computed.effectiveZoom();
+        TaffyRect<LengthPercentageAuto> was = style.inset, now = new TaffyRect<>(
+                ZoomedLengths.of(computed.get(LayoutProperties.LEFT), zoom), ZoomedLengths.of(computed.get(LayoutProperties.RIGHT), zoom),
+                ZoomedLengths.of(computed.get(LayoutProperties.TOP), zoom), ZoomedLengths.of(computed.get(LayoutProperties.BOTTOM), zoom));
+        Layout own = taffy.getLayout(box.taffyId), outer = taffy.getLayout(host.taffyId);
+        FloatSize of = taffy.insetBasis(box.taffyId);
+        float across = moved(was.left, was.right, now.left, now.right, absolute ? style.size.width : null, of.width);
+        float down = moved(was.top, was.bottom, now.top, now.bottom, absolute ? style.size.height : null, of.height);
+        if (Float.isNaN(across) || Float.isNaN(down)) return false;
+        float x = own.location().x + across, y = own.location().y + down;
+        // What reaches past its host is part of how far the host scrolls
+        if (!within(own, own.location().x, own.location().y, outer) || !within(own, x, y, outer)) return false;
+        box.bridge.moved(now);
+        if (across != 0f || down != 0f) {
+            taffy.setUnroundedLayout(box.taffyId, new Layout(own.order(), new FloatPoint(x, y), own.size(), own.contentSize(),
+                    own.scrollbarSize(), own.border(), own.padding(), own.margin()));
+            readOwn(box);
+        }
+        return true;
+    }
+
+    /**
+     * How far a box goes along an axis it is held to at one end, before and after; NaN where that alone doesn't say.
+     * {@code size}: its own, which must not hang on where it is; null for a relative box, whose never does.
+     */
+    private static float moved(LengthPercentageAuto start, LengthPercentageAuto end, LengthPercentageAuto newStart,
+                               LengthPercentageAuto newEnd, @Nullable TaffyDimension size, float room) {
+        if (start.equals(newStart) && end.equals(newEnd)) return 0f;
+        if (size != null && size.getType() != TaffyDimension.Type.LENGTH && size.getType() != TaffyDimension.Type.PERCENT) return Float.NaN;
+        if (end.isAuto() && newEnd.isAuto()) return at(newStart, room) - at(start, room);
+        if (start.isAuto() && newStart.isAuto()) return at(end, room) - at(newEnd, room);
+        return Float.NaN;
+    }
+
+    private static float at(LengthPercentageAuto inset, float room) {
+        return inset.isLength() || inset.isPercent() ? inset.resolveToOption(room) : Float.NaN;
+    }
+
+    private static boolean within(Layout box, float x, float y, Layout host) {
+        float wide = Math.max(box.size().width, box.contentSize().width), tall = Math.max(box.size().height, box.contentSize().height);
+        return x >= 0f && y >= 0f && x + wide <= host.size().width + 0.01f && y + tall <= host.size().height + 0.01f;
+    }
+
     /**
      * Brings {@code box}'s applied style up to its computed one, then its children's. {@code changedOnly} stops at
      * a box whose style did not move: its children's answers are keyed on its, so they hold too unless they
@@ -1272,7 +1346,8 @@ public final class BoxTree {
         // computed style alone would leave a freshly promoted popup in flow.
         boolean hosted = box.hostOverride != null;
         if (computed != box.appliedStyle && hosted == box.appliedHosted && box.appliedStyle != null
-                && ComputedStyle.sameExcept(box.appliedStyle, computed, DRAWN_ONLY)) {
+                && (ComputedStyle.sameExcept(box.appliedStyle, computed, DRAWN_ONLY)
+                || !hosted && ComputedStyle.sameExcept(box.appliedStyle, computed, PLACE_ONLY) && moveAlone(box, computed))) {
             // Nothing layout reads moved, so what it wrote and its pins stand
             box.appliedStyle = computed;
             // A transform makes a box the one its fixed descendants are laid out in
