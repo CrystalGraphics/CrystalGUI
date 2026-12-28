@@ -59,6 +59,27 @@ public class AttributeSelectorTest {
     }
 
     @Test
+    public void theIdIsAnAttributeToo() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c, .d { width: 10px; height: 5px; }"
+                + " .c[id] { width: 20px; } .c[ID^=slot] { width: 30px; } .c[id=hud] + .d { width: 40px; }"));
+        UIElement card = new UIElement().addClass("c"), beside = new UIElement().addClass("d");
+        document.append(card).append(beside);
+        document.update(100f, 100f);
+        assertEquals(10f, card.box().width(), 0.5f);
+
+        card.setId("hud");
+        document.update(100f, 100f);
+        assertEquals(20f, card.box().width(), 0.5f);
+        assertEquals(40f, beside.box().width(), 0.5f);
+
+        card.setId("slot-1");
+        document.update(100f, 100f);
+        assertEquals(30f, card.box().width(), 0.5f);
+        assertEquals(10f, beside.box().width(), 0.5f);
+    }
+
+    @Test
     public void theClassAttributeIsTheClassesInTheOrderAdded() {
         UIDocument document = new UIDocument();
         document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; }"

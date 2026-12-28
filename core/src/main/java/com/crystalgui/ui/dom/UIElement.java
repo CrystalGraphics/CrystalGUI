@@ -750,6 +750,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (engine != null) {
                 markBeside(engine, engine.reachOfId(had));
                 markBeside(engine, engine.reachOfId(value));
+                besideAttribute("id");
             }
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
@@ -938,7 +939,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     @Nullable
     public String attributeText(String name) {
-        // Not a declared attribute: the classes, in the order they were added
+        // Neither is a declared attribute: the id, and the classes in the order they were added
+        if (name.equals("id")) return id.isEmpty() ? null : id;
         if (name.equals("class")) return classes.isEmpty() ? null : String.join(" ", classes);
         Attribute<?> key = Attribute.named(name);
         if (key == null) return null;
