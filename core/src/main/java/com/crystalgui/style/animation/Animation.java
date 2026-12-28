@@ -63,6 +63,10 @@ public final class Animation {
     private String id = "";
     private boolean persisted;
     private boolean finishSent, cancelSent;
+    /** {@link #finish} owes {@link #onFinish} its call, though a seek moves it off the end before the next frame. */
+    private boolean finishOwed;
+    /** Cancelled because its element left the document, so a {@link #cancel} is still to be heard. */
+    private boolean orphaned;
     private boolean removeSent;
     private CompletableFuture<Animation> finished = new CompletableFuture<>();
     /** Resolved once nothing is pending; a new one for each play or pause that waits for a frame. */
@@ -356,6 +360,7 @@ public final class Animation {
             cancelSent = false;
         }
         engine.seek(element, one, (long) (ms * 1e6));
+        unfinish();
         readyIfSettled();
     }
 
@@ -365,7 +370,8 @@ public final class Animation {
      */
     @Nullable
     public Double startTime() {
-        if (one.cancelled || one.pausedAt >= 0 || one.playPending) return null;
+        if (one.cancelled || one.pausedAt >= 0 || one.playPending && !one.aborting) return null;
+        if (one.rate == 0) return engine().now() / 1e6;
         return engine().now() / 1e6 - engine().runNanos(one) / 1e6 / one.rate;
     }
 
@@ -380,8 +386,10 @@ public final class Animation {
      */
     public void startTime(@Nullable Double ms) {
         if (early(() -> startTime(ms))) return;
+        if (ms == null && one.cancelled) return;
         engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
         cancelSent = false;
+        unfinish();
         readyIfSettled();
     }
 
@@ -389,13 +397,20 @@ public final class Animation {
         return one.rate;
     }
 
-    /** Plays faster ({@code 2}), slower, or backwards ({@code -1}); the time it is at stays. */
+    /**
+     * Plays faster ({@code 2}), slower, or backwards ({@code -1}); the time it is at stays. At {@code 0} it is running
+     * and stands still.
+     */
     public void playbackRate(double rate) {
-        if (rate == 0 || Double.isNaN(rate) || Double.isInfinite(rate)) {
-            throw new IllegalArgumentException("playbackRate " + rate + ": pause() holds an animation");
+        if (Double.isNaN(rate) || Double.isInfinite(rate)) {
+            throw new IllegalArgumentException("playbackRate " + rate + " is not a finite number");
         }
-        if (engine == null) one.rate = rate;
-        else engine.rate(element, one, rate);
+        if (engine == null) {
+            one.rate = rate;
+            return;
+        }
+        engine.rate(element, one, rate);
+        unfinish();
     }
 
     /**
@@ -403,8 +418,8 @@ public final class Animation {
      * {@link #playbackRate()} reports the old rate and {@link #pending()} is true until then.
      */
     public void updatePlaybackRate(double rate) {
-        if (rate == 0 || Double.isNaN(rate) || Double.isInfinite(rate)) {
-            throw new IllegalArgumentException("playbackRate " + rate + ": pause() holds an animation");
+        if (Double.isNaN(rate) || Double.isInfinite(rate)) {
+            throw new IllegalArgumentException("playbackRate " + rate + " is not a finite number");
         }
         if (early(() -> updatePlaybackRate(rate))) return;
         engine().pendingRate(element, one, rate);
@@ -415,15 +430,21 @@ public final class Animation {
         if (waitsForDocument) return waitsPaused ? PlayState.PAUSED : PlayState.RUNNING;
         if (one.cancelled) return PlayState.IDLE;
         if (one.pausePending) return PlayState.PAUSED;
-        if (one.playPending) return PlayState.RUNNING;
-        if (one.pausedAt >= 0) return PlayState.PAUSED;
+        // A play still pending is finished where it has nowhere to go
+        if (!one.playPending && one.pausedAt >= 0) return PlayState.PAUSED;
         return reachedEnd() ? PlayState.FINISHED : PlayState.RUNNING;
+    }
+
+    /** The rate it is about to have: {@link #updatePlaybackRate}'s until it is taken. */
+    private double effectiveRate() {
+        return Double.isNaN(one.pendingRate) ? one.rate : one.pendingRate;
     }
 
     private boolean reachedEnd() {
         long end = AnimationEngine.endNanos(one);
         long time = timeNanos();
-        return one.rate > 0 ? end != Long.MAX_VALUE && time >= end : one.rate < 0 && time <= 0;
+        double rate = effectiveRate();
+        return rate > 0 ? end != Long.MAX_VALUE && time >= end : rate < 0 && time <= 0;
     }
 
     /**
@@ -449,19 +470,28 @@ public final class Animation {
             return;
         }
         AnimationEngine engine = engine();
-        if (one.cancelled) {
+        double rate = effectiveRate();
+        long end = AnimationEngine.endNanos(one);
+        boolean idle = one.cancelled;
+        long at = idle ? 0 : timeNanos();
+        // Outside what it plays, in the direction it is to go: from the other end
+        boolean rewind = rate > 0 ? !idle && (at < 0 || end != Long.MAX_VALUE && at >= end)
+                : rate < 0 && (idle || at <= 0 || end != Long.MAX_VALUE && at > end);
+        if (rewind && rate < 0 && end == Long.MAX_VALUE) {
+            throw new IllegalStateException("an animation that repeats for ever has no end to play back from");
+        }
+        if (idle) {
             engine.restart(element, one);
             cancelSent = false;
-            renewReady();
-            return;
         }
-        long end = AnimationEngine.endNanos(one);
-        boolean seeked = true;
-        if (reachedEnd()) engine.seek(element, one, one.rate > 0 ? 0 : end);
-        // Played backwards from its start, or from past its end: from its end
-        else if (one.rate < 0 && (timeNanos() <= 0 || end != Long.MAX_VALUE && timeNanos() > end)) engine.seek(element, one, end);
-        else seeked = false;
-        engine.resume(element, one, seeked);
+        if (rewind) engine.seek(element, one, rate > 0 ? 0 : end);
+        // Run past its end it is held there, so a new direction starts from the end and not from the clock's time
+        else if (!idle && at != engine.runNanos(one)) engine.seek(element, one, at);
+        engine.resume(element, one, rewind);
+        if (finished.isDone() && !reachedEnd()) {
+            finished = new CompletableFuture<>();
+            finishSent = false;
+        }
         renewReady();
     }
 
@@ -479,6 +509,19 @@ public final class Animation {
         renewReady();
     }
 
+    /** A new finished promise where a change took it off its end. */
+    private void unfinish() {
+        if (one.cancelled || !finished.isDone() || reachedEnd()) return;
+        finished = new CompletableFuture<>();
+        finishSent = false;
+    }
+
+    /** The engine dropped it because its element left the document. */
+    void orphaned() {
+        cancelledByEngine();
+        orphaned = true;
+    }
+
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
     public void cancel() {
         if (askedEarly != null) askedEarly.clear();
@@ -486,8 +529,13 @@ public final class Animation {
             waitsForDocument = false;
             cancelledByEngine();
         }
-        if (one.cancelled) return;
-        engine().cancel(element, one);
+        if (one.cancelled) {
+            if (!orphaned) return;
+            cancelSent = false;
+        } else {
+            engine().cancel(element, one);
+        }
+        orphaned = false;
         cancelledByEngine();
     }
 
@@ -519,8 +567,10 @@ public final class Animation {
     /** Seeks to the end (the start, played backwards); an animation without an end cannot. */
     public void finish() {
         long end = AnimationEngine.endNanos(one);
-        if (one.rate > 0 && end == Long.MAX_VALUE) {
-            throw new IllegalStateException("an animation that repeats for ever has no end to finish at");
+        double rate = effectiveRate();
+        if (rate == 0 || rate > 0 && end == Long.MAX_VALUE) {
+            throw new IllegalStateException(rate == 0 ? "an animation at a rate of 0 never finishes"
+                    : "an animation that repeats for ever has no end to finish at");
         }
         if (early(this::finish)) return;
         AnimationEngine engine = engine();
@@ -528,15 +578,29 @@ public final class Animation {
             engine.restart(element, one);
             cancelSent = false;
         }
-        engine.seek(element, one, one.rate > 0 ? end : 0);
+        engine.applyPendingRate(one);
+        engine.seek(element, one, rate > 0 ? end : 0);
         engine.resumeNow(element, one);
+        // The stage settles now; the listeners hear at the next frame
+        finished.complete(this);
+        finishSent = finishOwed = true;
         readyIfSettled();
     }
 
-    /** Plays it the other way, from where it is. */
+    /** Plays it the other way, from where it is: the new rate is taken at the next frame. */
     public void reverse() {
-        playbackRate(-one.rate);
-        play();
+        if (early(this::reverse)) return;
+        if (one.spec.timeline().kind() == AnimationTimeline.Kind.NONE) {
+            throw new IllegalStateException("an animation with no timeline cannot be reversed");
+        }
+        double was = one.pendingRate;
+        one.pendingRate = -effectiveRate();
+        try {
+            play();
+        } catch (IllegalStateException e) {
+            one.pendingRate = was;
+            throw e;
+        }
     }
 
     /** Keeps it after a later animation would have replaced it. */
@@ -576,6 +640,11 @@ public final class Animation {
             if (one.cancelled) return;
             // What a listener sought to has been heard of
             updatedAt = timeNanos();
+        }
+        if (finishOwed) {
+            finishOwed = false;
+            onFinish.emit(this);
+            if (one.cancelled) return;
         }
         boolean over = reachedEnd() && one.pausedAt < 0;
         if (over && !finishSent) {
