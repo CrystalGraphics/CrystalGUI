@@ -1005,9 +1005,11 @@ public final class BoxTree {
         Box host = box.naturalHost;
         float x = box.standX - host.deviceScrollLeft();
         float y = box.standY - host.deviceScrollTop();
-        for (Box up = host; up != box.fixedIn; up = up.host()) {
-            x += up.x - up.host().deviceScrollLeft();
-            y += up.y - up.host().deviceScrollTop();
+        // By placedIn(), since a box on the way may itself be held elsewhere and counted from there
+        for (Box up = host; up != null && up != box.fixedIn; up = up.placedIn()) {
+            Box in = up.placedIn();
+            x += up.x - (up.screenFixed ? 0f : in.deviceScrollLeft());
+            y += up.y - (up.screenFixed ? 0f : in.deviceScrollTop());
         }
         // Its holder's scroll is applied as the box is composed, where it moves it
         if (!box.screenFixed) {
