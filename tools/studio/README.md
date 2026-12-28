@@ -154,7 +154,7 @@ which is drawn over the game itself.
 ## Where a shot is taken
 
 **Shot by shot, and Minecraft only where it has to be.** A shot that says it needs the game (a game widget in its stage
-or CSS, a command, a game screen, `world = true`) goes to Minecraft. Every other shot is tried on the harness, which is
+or CSS, a command, a game screen, `world = true`, or `app = ""` with steps on the `desktop` itself, such as Start) goes to Minecraft. Every other shot is tried on the harness, which is
 far quicker. On a page whose mods use game widgets, a card that turns out to have an item, entity, block or fluid
 inside its crop (or fails) is taken again in Minecraft. So a close-up of a checkbox on a page with item rewards stays on
 the harness, and a picture's panels can come from both. `STUDIO_GAME=minecraft` takes everything in Minecraft.
