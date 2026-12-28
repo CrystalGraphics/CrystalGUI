@@ -202,12 +202,6 @@ css/css-flexbox/flexbox_generated-nested-flex.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_generated.html
   every element is where Chrome puts it
-css/css-flexbox/flexbox_rowspan-overflow-automatic.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_rowspan-overflow.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_rowspan.html
-  every element is where Chrome puts it
 css/css-flexbox/flexbox_stf-fixpos.html
   every element is where Chrome puts it
 css/css-flexbox/height-percentage-with-dynamic-container-size.html
