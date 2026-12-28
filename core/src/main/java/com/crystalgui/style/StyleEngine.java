@@ -2498,7 +2498,8 @@ public final class StyleEngine {
                 collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
                         index, proximity, 0);
             } else if (root == null && sheet.getOrigin() == StyleOrigin.USER_AGENT && widgetInShadowTree(element)
-                    && element.getStyle().webDefaults()) {
+                    // What its app chose: a widget's parts are on the web's values in today's apps too
+                    && element.getStyle().webDefaultsInside()) {
                 collect(matched, matcher, naming(sheet.candidatesFor(element), element), Via.ITSELF, element, false,
                         element, sheet, index, StyleSlot.UNSCOPED, 0);
             }
