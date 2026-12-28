@@ -1022,6 +1022,20 @@ public final class Box {
         return new Vector2f(writing == WritingMode.SIDEWAYS_LR ? height() - y : y, leftwards ? width() - x : x);
     }
 
+    /** Where a point of line space is in a vertical box: {@link #inLines} undone. */
+    public Vector2f fromLines(float x, float y) {
+        if (writing == null) return new Vector2f(x, y);
+        if (writing == WritingMode.SIDEWAYS_LR) return new Vector2f(y, height() - x);
+        boolean leftwards = writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
+        return new Vector2f(leftwards ? width() - y : y, x);
+    }
+
+    /** Turns {@code canvas} to line space, for content of one line; the caller saves and restores it. */
+    public void turn(CgCanvas canvas) {
+        if (writing == WritingMode.SIDEWAYS_LR) canvas.translate(0f, height()).rotate(-90f);
+        else if (writing != null) canvas.translate(width(), 0f).rotate(90f);
+    }
+
     /**
      * Draws a vertical box's lines, which are laid out horizontal: turned a quarter, so {@code draw} works in line
      * space, x along a line and y across the lines, {@code height()} by {@code width()}.
@@ -1035,8 +1049,7 @@ public final class Box {
      */
     public void drawTurned(CgCanvas canvas, float top, CgTextLayout layout, Runnable draw) {
         canvas.save();
-        if (writing == WritingMode.SIDEWAYS_LR) canvas.translate(0f, height()).rotate(-90f);
-        else canvas.translate(width(), 0f).rotate(90f);
+        turn(canvas);
         float[] lines = layout.baked().lineHeight();
         if (writing != WritingMode.VERTICAL_LR) {
             draw.run();
