@@ -65,19 +65,22 @@ body > * { content-visibility: auto; contain-intrinsic-size: auto 40px; }
 
 /* ---- a block of code, and its button */
 
-.code { display: block; position: relative; }
+/* The block's own margins, which its box would keep in: it is laid out apart from what is around it */
+.code { display: block; position: relative; margin: 16px 0; }
+.code > pre { margin: 0; }
+/* A letter's size, in the padding's corner, as IntelliJ's: over none of the code */
 .copy {
     display: block;
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    background: url("crystalgui:ui/icons/actions/copy.svg") center / 16px 16px no-repeat var(--surface-raised);
+    top: 1px;
+    left: 1px;
+    width: 1em;
+    height: 1em;
+    font-size: 0.85em;
+    background: var(--markdown-info);
+    mask: url("crystalgui:ui/icons/actions/copy.svg") center / contain no-repeat;
     opacity: 0;
     cursor: pointer;
 }
 .code:hover > .copy { opacity: 1; }
-.copy:hover { background-color: var(--hover-bg); }
-.copy:active { background-color: var(--pressed-bg); }
+.copy:hover { background: var(--editor-fg); }
