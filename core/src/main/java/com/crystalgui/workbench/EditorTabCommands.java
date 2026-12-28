@@ -58,19 +58,21 @@ public final class EditorTabCommands {
 
         registry.register(Command.of(COPY_PATH, "Copy Path")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "2_copy", 10)
-                .run(context -> ExplorerCommands.copyPath(pathOf(context), false))
-                .enabledWhen(context -> pathOf(context) != null));
+                .menu(MenuId.EDITOR_COPY_SPECIAL.at("1_path", 10).shownWhen(EditorTabCommands::hasFile))
+                .run(context -> ExplorerCommands.copyPath(fileOf(context), false))
+                .enabledWhen(EditorTabCommands::hasFile));
 
         registry.register(Command.of(COPY_RELATIVE_PATH, "Copy Relative Path")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "2_copy", 20)
-                .run(context -> ExplorerCommands.copyPath(pathOf(context), true))
-                .enabledWhen(context -> pathOf(context) != null));
+                .menu(MenuId.EDITOR_COPY_SPECIAL.at("1_path", 20).shownWhen(EditorTabCommands::hasFile))
+                .run(context -> ExplorerCommands.copyPath(fileOf(context), true))
+                .enabledWhen(EditorTabCommands::hasFile));
 
         registry.register(Command.of(RENAME_FILE, "Rename File…")
                 .icon(ActionIcons.RENAME)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "5_file", 10)
                 .run(context -> {
-                    CgPath path = pathOf(context);
+                    CgPath path = fileOf(context);
                     Workbench workbench = context.data().get(Workbench.WORKBENCH);
                     if (path == null || workbench == null) return;
                     // THE TAB FOLLOWS: a renamed document moves its tab in place. @see DocumentTabs#followDocuments
@@ -80,12 +82,17 @@ public final class EditorTabCommands {
                         }
                     });
                 })
-                .enabledWhen(context -> pathOf(context) != null));
+                .enabledWhen(EditorTabCommands::hasFile));
     }
 
-    /** The project file the tab shows, or null for anything that is not one. */
+    /** Whether {@link #fileOf} answers one: what a row about the file in an editor's right-click menu is shown for. */
+    public static boolean hasFile(CommandContext context) {
+        return fileOf(context) != null;
+    }
+
+    /** The project file in the tab a command is about, or null for anything that is not one. @see DockTab#of */
     @Nullable
-    private static CgPath pathOf(CommandContext context) {
+    public static CgPath fileOf(CommandContext context) {
         DockTab tab = DockTab.of(context);
         Resource resource = tab == null ? null : DocumentTabs.viewedResource(tab.panel());
         return resource == null ? null : resource.asPath();

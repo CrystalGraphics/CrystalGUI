@@ -37,6 +37,8 @@ public final class EmojiCommands {
         registry.register(Command.of(EMOJI, "Emoji…")
                 .binding("Mod+E")
                 .menu(MenuId.MAIN_EDIT, "3_insert", 10)
+                .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 50)
+                        .shownWhen(context -> context.data().get(UiDataKeys.EMOJI_PICKER) != null))
                 .enabledWhereData(data -> data.get(UiDataKeys.EMOJI_PICKER) != null)
                 .runWithData(data -> {
                     EmojiPicker picker = data.get(UiDataKeys.EMOJI_PICKER);

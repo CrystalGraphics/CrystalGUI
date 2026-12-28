@@ -269,7 +269,9 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         // different way to start a script than the keybinding and the palette.
         panel.onRerunRequested.connect(script -> installed.rerun(workbench, script));
 
-        installed.menu = RunMenu.register(registry, workbench, runtimes, sessions, script -> installed.rerun(workbench, script));
+        installed.menu = RunMenu.register(registry, workbench, runtimes, sessions,
+                path -> installed.isRunnable(workbench, path),
+                script -> installed.rerun(workbench, script));
         installed.saves = workbench.documents().onDidSave.connect(document -> installed.saved(workbench, document.resource()));
 
         installed.target(workbench);
@@ -340,6 +342,8 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         registry.register(Command.of(CHOOSE_TARGET, "Choose a Script...")
                 .binding("Alt+Shift+F10")
                 .menu(MenuId.MAIN_RUN, "1_run", 40)
+                .menu(RunMenu.MORE.at("1_choose", 10)
+                        .shownWhen(context -> RunMenu.scriptOf(context, path -> isRunnable(workbench, path)) != null))
                 .enabledWhen(context -> bar.hasScripts())
                 .run(bar::chooseAny));
         lifetime.add(() -> registry.unregister(CHOOSE_TARGET));
@@ -362,12 +366,17 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         return path == null ? null : Resource.of(path);
     }
 
+    /** Whether a language here runs {@code path}, and this workbench may. */
+    private boolean isRunnable(WorkbenchContext workbench, CgPath path) {
+        return runtimes.forFile(path.name()) != null && scriptingMode(workbench, path).allowsLocalRun();
+    }
+
     /** Whether there is something to run, and this workbench may run it here. */
     private boolean canRun(WorkbenchContext workbench) {
         Resource script = subject(workbench);
         CgPath path = script == null ? null : script.asPath();
         return path != null && (target.chosen() != null || workbench.activeEditor() != null)
-                && runtimes.forFile(path.name()) != null && scriptingMode(workbench, path).allowsLocalRun();
+                && isRunnable(workbench, path);
     }
 
     /** What Run would run while it's running, else the script started last. */

@@ -177,9 +177,10 @@ public final class Commands {
         if (placed != null) {
             for (Placed row : placed) {
                 Command command = row.command();
-                if (!command.isShown(context)) continue;
+                if (!command.isShown(context) || !row.placement().isShown(context)) continue;
                 entries.add(new MenuEntry.Item(command, row.placement().group(), row.placement().order(),
-                        command.isEnabled(context), command.isCheckable(), command.isToggled(context)));
+                        command.isEnabled(context), command.isCheckable(), command.isToggled(context),
+                        row.placement().titleFor(context)));
             }
         }
 

@@ -193,7 +193,7 @@ public final class RunPanels {
      * {@code MenuId} design exists to buy.</p>
      */
     static void attachContextMenu(Commands registry, RunPanel panel) {
-        ContextMenu.attach(panel.view().element(), registry, element -> ContextMenu.builder()
+        panel.view().element().setContextMenu(ContextMenu.builder()
                 .item(EditorCommands.PREFIX + "copy")
                 .item(EditorCommands.PREFIX + "selectAll")
                 .contributions(ConsoleCommands.CONTEXT));

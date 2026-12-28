@@ -109,7 +109,7 @@ public final class MenuBuilder {
             return () -> menu.addSubmenu(nested.title(), built);
         }
         MenuEntry.Item item = (MenuEntry.Item) entry;
-        return () -> row(menu, registry, source, item.command().getId(), null, item.enabled(),
+        return () -> row(menu, registry, source, item.command().getId(), item.title(), item.enabled(),
                 item.checkable(), item.checked(), item.command());
     }
 

@@ -2,6 +2,7 @@ package com.crystalgui.language.run.view;
 
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
+import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
@@ -10,11 +11,13 @@ import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
 import com.crystalgui.core.settings.SettingsLayer;
 import com.crystalgui.core.settings.SettingsRegistry;
+import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.language.run.RunSessions;
 import com.crystalgui.language.run.ScriptCommands;
 import com.crystalgui.language.run.ScriptRuntimes;
 import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.workbench.EditorTabCommands;
 import com.crystalgui.workbench.WorkbenchContext;
 
 import javax.annotation.Nullable;
@@ -22,6 +25,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * The menu bar's Run menu, past {@link ScriptCommands}' own Run and Stop: running a script again, the ones run lately,
@@ -57,6 +61,15 @@ public final class RunMenu {
     /** On its row, whose icon has a disabled one of its own. */
     static final String RERUN_CLASS = "script-rerun";
 
+    /** Runs the file in the editor you are in, whatever the title bar's script is, as IntelliJ's Ctrl+Shift+F10. */
+    public static final String RUN_FILE = "script.runFile";
+
+    /** Stops the file in the editor you are in. */
+    public static final String STOP_FILE = "script.stopFile";
+
+    /** {@code More Run Options}, in the right-click menu of a script. */
+    public static final MenuId MORE = MenuId.of("editor/context/run").nestedIn(MenuId.EDITOR_CONTEXT, "More Run Options", "5_run", 30);
+
     /** Runs a script again each time it's saved, once it has been run. */
     public static final Setting<Boolean> RERUN_ON_SAVE = Setting.bool("run.rerunOnSave", "Rerun on save", false)
             .description("Runs a script again each time you save it, once you've run it. A window it opened is replaced where "
@@ -69,12 +82,41 @@ public final class RunMenu {
     }
 
     /**
+     * @param runnable whether a file is a script this workbench may run
      * @param rerun runs one script again, opening it first if it has been closed
      * @return withdraws all of it
      */
     static Disposable register(Commands registry, WorkbenchContext workbench, ScriptRuntimes runtimes, RunSessions sessions,
-                               Consumer<Resource> rerun) {
+                               Predicate<CgPath> runnable, Consumer<Resource> rerun) {
         SettingsRegistry.get().register(RERUN_ON_SAVE);
+        Predicate<CommandContext> onScript = context -> scriptOf(context, runnable) != null;
+        Predicate<CommandContext> onRunning = context -> {
+            Resource script = scriptOf(context, runnable);
+            return script != null && sessions.isActive(script);
+        };
+
+        registry.register(Command.of(RUN_FILE, "Run File in Editor")
+                .icon(ActionIcons.PLAY, ScriptCommands.RUN_CLASS)
+                .toggledWhen(onRunning)
+                .whenToggled(ActionIcons.RERUN, "Rerun File in Editor")
+                .binding("Mod+Shift+F10")
+                .menu(MenuId.EDITOR_CONTEXT.at("5_run", 10).shownWhen(onScript).titled(context ->
+                        ScriptCommands.named(onRunning.test(context) ? "Rerun" : "Run", scriptOf(context, runnable))))
+                .enabledWhen(onScript)
+                .run(context -> {
+                    Resource script = scriptOf(context, runnable);
+                    if (script != null) rerun.accept(script);
+                }));
+
+        registry.register(Command.of(STOP_FILE, "Stop File in Editor")
+                .icon(ActionIcons.STOP, ScriptCommands.STOP_CLASS)
+                .menu(MenuId.EDITOR_CONTEXT.at("5_run", 20).shownWhen(onRunning)
+                        .titled(context -> ScriptCommands.named("Stop", scriptOf(context, runnable))))
+                .enabledWhen(onRunning)
+                .run(context -> {
+                    Resource script = scriptOf(context, runnable);
+                    if (script != null) runtimes.stop(script);
+                }));
 
         registry.register(Command.of(RERUN, "Rerun")
                 .labelFrom(context -> ScriptCommands.named("Rerun", last(sessions)))
@@ -94,6 +136,7 @@ public final class RunMenu {
         registry.register(Command.of(RERUN_ON_SAVE_ID, "Rerun on Save")
                 .menu(MenuId.MAIN_RUN, "3_save", 10)
                 .menu(ScriptCommands.TITLE_BAR, "1_save", 10)
+                .menu(MORE.at("2_save", 10).shownWhen(onScript))
                 .toggledWhen(context -> workbench.resolve(RERUN_ON_SAVE))
                 .run(context -> {
                     Settings settings = context.data().get(UiDataKeys.SETTINGS_HOST);
@@ -105,13 +148,21 @@ public final class RunMenu {
                 .icon("crystalgui:panels/run")
                 .menu(MenuId.MAIN_RUN, "4_output", 10)
                 .menu(ScriptCommands.TITLE_BAR, "2_show", 20)
+                .menu(MORE.at("3_output", 10).shownWhen(onScript))
                 .run(context -> workbench.showPanel(RunPanels.RUN_TYPE)));
 
         Disposable recent = registry.contributeMenu(MenuId.MAIN_RUN_RECENT, (menu, context) -> recent(sessions, rerun));
         return () -> {
             recent.dispose();
-            for (String id : new String[] {RERUN, STOP_ALL, RERUN_ON_SAVE_ID, SHOW_PANEL}) registry.unregister(id);
+            for (String id : new String[] {RUN_FILE, STOP_FILE, RERUN, STOP_ALL, RERUN_ON_SAVE_ID, SHOW_PANEL}) registry.unregister(id);
         };
+    }
+
+    /** The script in the editor a command is about, or null when it isn't one that can run here. */
+    @Nullable
+    static Resource scriptOf(CommandContext context, Predicate<CgPath> runnable) {
+        CgPath file = EditorTabCommands.fileOf(context);
+        return file != null && runnable.test(file) ? Resource.of(file) : null;
     }
 
     @Nullable

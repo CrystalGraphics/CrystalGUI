@@ -11,6 +11,8 @@ import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.markdown.edit.MarkdownCommands;
 import com.crystalgui.text.TextPoint;
+import com.crystalgui.text.lang.CodeActionProvider;
+import com.crystalgui.text.lang.Resolver;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.ui.input.keymap.Keymap;
@@ -130,6 +132,17 @@ public final class EditorCommands {
         return null;
     }
 
+    /** Something is selected, which is when a right-click offers Cut and Copy: with nothing, both act on the whole line. */
+    private static final Predicate<CommandContext> HAS_SELECTION = when(TextEditor::hasSelection);
+
+    /** Something behind the text knows where a name or a link leads. */
+    private static final Predicate<CommandContext> RESOLVES =
+            when(editor -> editor.languageServices() != null && editor.languageServices().resolver() != Resolver.NONE);
+
+    /** A language engine is behind the text, so names have documentation and code has actions. */
+    private static final Predicate<CommandContext> UNDERSTOOD =
+            when(editor -> editor.languageServices() != null && editor.languageServices().codeActions() != CodeActionProvider.NONE);
+
     /** Registers every editor command. Idempotent — re-registering the same ids is a no-op. */
     /**
      * Registers into {@link Commands#global()}.
@@ -215,6 +228,7 @@ public final class EditorCommands {
         registry.register(editorCommand(GO_TO_LINE, "Go To Line…")
                 .binding("Mod+G")
                 .menu(MenuId.MAIN_VIEW, "1_appearance", 20)
+                .menu(MenuId.EDITOR_GO_TO.at("2_place", 10).titled("Line…"))
                 .run(on(editor -> InputDialog.ask(editor, "Go To Line", "[Line][:column]", "",
                         typed -> goTo(editor, typed)))));
 
@@ -226,6 +240,7 @@ public final class EditorCommands {
         registry.register(editorCommand(GO_TO_DEFINITION, "Go To Declaration")
                 .binding("Mod+B")
                 .menu(MenuId.MAIN_VIEW, "1_appearance", 10)
+                .menu(MenuId.EDITOR_GO_TO.at("1_symbol", 10).titled("Declaration").shownWhen(RESOLVES))
                 .run(on(TextEditor::goToDefinition)));
 
         // NAMED FOR THE FEATURE, not for the trigger. Hovering is a setting on this popup rather than a
@@ -234,6 +249,7 @@ public final class EditorCommands {
         registry.register(editorCommand(QUICK_DOCUMENTATION, "Quick Documentation")
                 .binding("Mod+Q")
                 .menu(MenuId.MAIN_VIEW, "1_appearance", 30)
+                .menu(MenuId.EDITOR_CONTEXT.at("3_navigate", 20).shownWhen(UNDERSTOOD))
                 .run(on(TextEditor::showQuickDocumentation)));
 
         // ALT+ENTER, which is IntelliJ's and is deliberately not Mod+. VS Code puts code actions on
@@ -241,7 +257,10 @@ public final class EditorCommands {
         // precisely so bindings like this one can exist, while Ctrl+Enter it has to keep.
         registry.register(editorCommand(SHOW_CODE_ACTIONS, "Show Context Actions")
                 .binding("Alt+Enter")
+                .icon(ActionIcons.INTENTION_BULB)
                 .menu(MenuId.MAIN_VIEW, "1_appearance", 40)
+                .menu(MenuId.EDITOR_CONTEXT.at("1_actions", 10)
+                        .shownWhen(UNDERSTOOD.or(when(editor -> !editor.diagnosticsAt(editor.getCaret()).isEmpty()))))
                 .run(on(editor -> editor.showCodeActionsAt(editor.getCaret()))));
 
         // ── Multi-caret ─────────────────────────────────────────────────────────────────────────
@@ -309,11 +328,15 @@ public final class EditorCommands {
         // unselected line did nothing whatever, which reads as the editor ignoring the key rather than as
         // a disabled command. @see TextEditor#selectionOrTouchedLines
         registry.register(editorCommand(PREFIX + "copy", "Copy")
+                .icon(ActionIcons.COPY)
+                .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 20).shownWhen(HAS_SELECTION))
                 .run(on(editor -> {
                     String copied = editor.selectionOrTouchedLines();
                     CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
                 })));
         registry.register(Command.of(PREFIX + "cut", "Cut")
+                .icon(ActionIcons.CUT)
+                .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 10).shownWhen(HAS_SELECTION.and(whenEditable())))
                 .run(on(editor -> {
                     String copied = editor.selectionOrTouchedLines();
                     CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
@@ -326,6 +349,8 @@ public final class EditorCommands {
                 // always a line under the caret -- so what remains is nowhere to cut FROM.
                 .enabledWhen(when(editor -> !editor.isReadOnly())));
         registry.register(Command.of(PREFIX + "paste", "Paste")
+                .icon(ActionIcons.PASTE)
+                .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 30).shownWhen(whenEditable()))
                 .run(on(editor -> {
                     // A LINE COMES BACK AS A LINE. @see TextEditor#pasteAtCaret
                     CgHostThread.CLIENT.call(CgClipboard::get).then(pasted -> {
@@ -384,10 +409,11 @@ public final class EditorCommands {
         // stopping at the last one -- makes the most common gesture (keep pressing until the file is
         // clean) end at a dead key that gives no feedback.
         registry.register(Command.of(PREFIX + "nextProblem", "Next Problem")
+                .menu(MenuId.EDITOR_GO_TO, "3_problems", 10)
                 .run(on(TextEditor::goToNextProblem))
                 .enabledWhen(when(editor -> !editor.diagnostics().isEmpty())));
         registry.register(Command.of(PREFIX + "previousProblem", "Previous Problem")
-                .run(on(TextEditor::goToPreviousProblem))
+                .menu(MenuId.EDITOR_GO_TO, "3_problems", 20)
                 .run(on(TextEditor::goToPreviousProblem))
                 .enabledWhen(when(editor -> !editor.diagnostics().isEmpty())));
 
@@ -417,20 +443,26 @@ public final class EditorCommands {
         // FOLDING. Not undoable either, and for the same reason: which blocks are closed is how you are
         // looking at the file, not what the file says.
         registry.register(editorCommand(PREFIX + "fold", "Fold")
+                .menu(MenuId.EDITOR_FOLDING, "1_here", 10)
                 .run(on(TextEditor::fold)));
         registry.register(editorCommand(PREFIX + "unfold", "Unfold")
+                .menu(MenuId.EDITOR_FOLDING, "1_here", 20)
                 .run(on(TextEditor::unfold)));
         registry.register(editorCommand(PREFIX + "foldRecursively", "Fold Recursively")
+                .menu(MenuId.EDITOR_FOLDING, "1_here", 30)
                 .run(on(TextEditor::foldRecursively)));
         registry.register(editorCommand(PREFIX + "foldAll", "Fold All")
                 .menu(MenuId.MAIN_VIEW, "4_folding", 10)
+                .menu(MenuId.EDITOR_FOLDING, "2_all", 10)
                 .run(on(TextEditor::foldAll)));
         registry.register(editorCommand(PREFIX + "unfoldAll", "Unfold All")
                 .menu(MenuId.MAIN_VIEW, "4_folding", 20)
+                .menu(MenuId.EDITOR_FOLDING, "2_all", 20)
                 .run(on(TextEditor::unfoldAll)));
         for (int level = 1; level <= 7; level++) {
             final int foldLevel = level;
             registry.register(editorCommand(PREFIX + "foldLevel" + level, "Fold Level " + level)
+                    .menu(MenuId.EDITOR_FOLDING_LEVEL.at("1_level", level).titled("Level " + level))
                     .run(on(editor -> editor.foldLevel(foldLevel))));
         }
     }

@@ -1,5 +1,7 @@
 package com.crystalgui.core.command;
 
+import javax.annotation.Nullable;
+
 /**
  * One row of a menu, resolved against a context — VS Code's {@code MenuItemAction} /
  * {@code SubmenuItemAction} pair.
@@ -33,9 +35,14 @@ public sealed interface MenuEntry permits MenuEntry.Item, MenuEntry.Submenu {
      * @param enabled   {@link Command#isEnabled} against the context this was resolved for
      * @param checkable whether to draw a checkmark column at all — {@link Command#isCheckable()}
      * @param checked   which way the checkmark points, meaningless unless {@code checkable}
+     * @param title     the label this menu gives the row, null for the command's own
      */
     record Item(Command command, String group, int order,
-                boolean enabled, boolean checkable, boolean checked) implements MenuEntry {
+                boolean enabled, boolean checkable, boolean checked, @Nullable String title) implements MenuEntry {
+
+        public Item(Command command, String group, int order, boolean enabled, boolean checkable, boolean checked) {
+            this(command, group, order, enabled, checkable, checked, null);
+        }
 
         /** A plain, enabled, uncheckable row — what most callers building an entry by hand want. */
         public static Item of(Command command, String group, int order) {

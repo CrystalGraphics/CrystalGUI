@@ -81,6 +81,7 @@ public final class DockCommands {
                 .binding("Mod+Backslash")
                 .menu(MenuId.MAIN_WINDOW, "1_panes", 10)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "3_split", 10)
+                .menu(MenuId.EDITOR_OPEN_IN.at("2_split", 10).shownWhen(DockCommands::hasTab))
                 .run(context -> split(context, DockDropZone.SPLIT_RIGHT, false))
                 .enabledWhen(DockCommands::hasTab));
 
@@ -93,6 +94,7 @@ public final class DockCommands {
                 .binding("Mod+Shift+Backslash")
                 .menu(MenuId.MAIN_WINDOW, "1_panes", 20)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "3_split", 30)
+                .menu(MenuId.EDITOR_OPEN_IN.at("2_split", 20).shownWhen(DockCommands::hasTab))
                 .run(context -> split(context, DockDropZone.SPLIT_DOWN, false))
                 .enabledWhen(DockCommands::hasTab));
 
@@ -108,6 +110,8 @@ public final class DockCommands {
 
         registry.register(Command.of(OPEN_IN_OPPOSITE, "Open in Opposite Group")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "3_split", 60)
+                .menu(MenuId.EDITOR_OPEN_IN.at("2_split", 30).titled("Opposite Group")
+                        .shownWhen(context -> oppositeOf(DockTab.of(context)) != null))
                 .run(context -> toOpposite(context, false))
                 .enabledWhen(context -> oppositeOf(DockTab.of(context)) != null));
 
@@ -145,6 +149,7 @@ public final class DockCommands {
         registry.register(Command.of(OPEN_IN_NEW_WINDOW, "Open Tab in New Window")
                 .binding("Shift+F4")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "4_window", 10)
+                .menu(MenuId.EDITOR_OPEN_IN.at("1_place", 20).titled("New Window").shownWhen(DockCommands::hasTab))
                 .run(context -> {
                     DockTab tab = DockTab.of(context);
                     if (tab != null) tab.area().openInNewWindow(tab.panel());

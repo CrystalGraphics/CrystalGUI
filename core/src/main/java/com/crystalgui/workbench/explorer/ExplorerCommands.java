@@ -22,6 +22,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.InputDialog;
 
+import com.crystalgui.workbench.EditorTabCommands;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.WorkbenchSettings;
 import com.crystalgui.workbench.search.GoToFile;
@@ -216,14 +217,26 @@ public final class ExplorerCommands {
                 .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(SELECT_OPENED_FILE, "Select Opened File")
-                // IntelliJ's locate button: expands to the active file, selects it and scrolls it in.
+                .menu(MenuId.EDITOR_OPEN_IN.at("1_place", 10).titled("Project Panel").shownWhen(EditorTabCommands::hasFile))
+                // IntelliJ's locate button: expands to the active file, selects it and scrolls it in, opening the panel
+                // first when it's closed.
                 .run(context -> {
                     Workbench workbench = workbenchFor(context);
+                    if (workbench == null) return;
+                    CgPath file = workbench.activeFilePath();
                     ProjectFileTree tree = treeFor(context);
-                    if (workbench != null && tree != null) tree.reveal(workbench.activeFilePath());
+                    if (tree != null) {
+                        tree.reveal(file);
+                        return;
+                    }
+                    workbench.showPanel(Workbench.PROJECT_TYPE);
+                    // Its tree joins the document with the next layout
+                    workbench.document().scheduler().after(workbench, 0.05f, () -> {
+                        ProjectFileTree opened = CommandContext.of(context.source()).data().get(ProjectFileTree.PROJECT_TREE);
+                        if (opened != null) opened.reveal(file);
+                    });
                 })
-                .enabledWhen(context -> workbenchFor(context) != null && treeFor(context) != null
-                        && workbenchFor(context).activeFilePath() != null));
+                .enabledWhen(context -> workbenchFor(context) != null && workbenchFor(context).activeFilePath() != null));
 
         registry.register(Command.of(FIND_IN_TREE, "Find in Project View")
                 // ELEMENT-SCOPED, bound on the tree rather than declared globally: Ctrl+F means Find in
@@ -250,6 +263,7 @@ public final class ExplorerCommands {
                 // "Open" in the menu and "Go to File…" in the palette is the label-override case
                 // ContextMenu.item(id, label) already exists for.
                 .menu(MenuId.MAIN_FILE, "2_open", 10)
+                .menu(MenuId.EDITOR_GO_TO.at("2_place", 20).titled("File…").shownWhen(context -> workbenchFor(context) != null))
                 .run(context -> {
                     Workbench workbench = workbenchFor(context);
                     UIDocument window = workbench == null ? null : workbench.document();

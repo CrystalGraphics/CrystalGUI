@@ -273,7 +273,12 @@ public final class Command {
      * widget contribute to a menu it does not own, instead of reaching the method that builds it.</p>
      */
     public Command menu(MenuId menu, String group, int order) {
-        menus.add(new MenuId.Placement(menu, group, order));
+        return menu(menu.at(group, order));
+    }
+
+    /** As {@link #menu(MenuId, String, int)}, with a label or a condition of that menu's own. @see MenuId.Placement */
+    public Command menu(MenuId.Placement placement) {
+        menus.add(placement);
         return this;
     }
 

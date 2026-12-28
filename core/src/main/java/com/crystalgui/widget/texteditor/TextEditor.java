@@ -7,7 +7,7 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.widget.overlay.ContextMenu;
-import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgui.core.command.MenuId;
 import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
@@ -175,11 +175,20 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         EmojiCommands.register();
     }
 
-    /** Right-click: the clipboard, then the emoji picker. */
-    private static final ContextMenu MENU = ContextMenu.builder()
-            .item(ClipboardCommands.CUT).item(ClipboardCommands.COPY).item(ClipboardCommands.PASTE)
-            .separator()
-            .item(EmojiCommands.EMOJI);
+    private ContextMenu contextMenu = ContextMenu.of(MenuId.EDITOR_CONTEXT);
+
+    /**
+     * What a right-click opens instead of {@link MenuId#EDITOR_CONTEXT}, for an editor that isn't one to its user, such as
+     * a console.
+     *
+     * <pre>{@code
+     * editor.setContextMenu(ContextMenu.builder().item("editor.copy").contributions(MY_CONSOLE_MENU));
+     * }</pre>
+     */
+    public TextEditor setContextMenu(ContextMenu menu) {
+        this.contextMenu = menu;
+        return this;
+    }
 
     /**
      * The editor's chords, on the editor.
@@ -846,7 +855,6 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // (the lines, the caret, the selection bands below), never to the widget itself. ListView made
         // exactly this mistake once already.
         setFocusPolicy(FocusPolicy.CLICK);
-        ContextMenu.attach(this, Commands.process(), pressed -> MENU);
 
         currentLine.addClass(CURRENT_LINE_CLASS);
         currentLine.setHitTest(false);
@@ -879,6 +887,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         projections.rebuild(buffer.document());
 
         installInput();
+        // AFTER the presses above: the menu is about the caret they put under the pointer
+        ContextMenu.attach(this, Commands.process(), pressed -> contextMenu);
     }
 
     // ── Document ────────────────────────────────────────────────────────────────────────────────
@@ -1570,6 +1580,16 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // and for the same reason.
             if (event.getTarget() != this && !(event.getTarget() instanceof UISlot)) return;
             int offset = offsetAt(event.getPosition().x(), event.getPosition().y());
+            // A RIGHT PRESS KEEPS A SELECTION IT LANDS ON, for its menu to cut or copy, and moves the caret anywhere else.
+            // IntelliJ's and VS Code's rule
+            if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) {
+                langFeatures.hover().cancel();
+                if (selections.all().stream().noneMatch(at -> !at.isEmpty() && offset >= at.start() && offset <= at.end())) {
+                    setCaret(offset);
+                }
+                requestFocusHere();
+                return;
+            }
             // Click count drives GRANULARITY, and the granularity is remembered for the whole drag --
             // see dragGranularity. 1 = character, 2 = word, 3 = line, as in VS Code's mouse handler.
             int clicks = Math.min(3, Math.max(1, event.getDetail()));

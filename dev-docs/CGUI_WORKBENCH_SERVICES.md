@@ -285,6 +285,13 @@ ContextMenu.of(MenuId.EXPLORER_CONTEXT)      // the whole menu
   group boundaries.
 - A submenu is its own `MenuId`, nested with `nestedIn(parent, title, group, order)`, so anyone can add to it.
 - `ContextMenu` dims disabled items rather than dropping them; a submenu with nothing contributed is dropped.
+- One menu can word a row its own way or leave it out, while the command's other menus keep it (VS Code's `when` on a menu item):
+  `.menu(MenuId.EDITOR_GO_TO.at("1_symbol", 10).titled("Declaration").shownWhen(context -> ...))`. `Command.shownWhen` is for
+  every menu at once.
+- **A text editor's right-click menu is `MenuId.EDITOR_CONTEXT`**, with `EDITOR_COPY_SPECIAL`, `EDITOR_GO_TO`, `EDITOR_FOLDING` and
+  `EDITOR_OPEN_IN` nested in it. It opens on every `TextEditor`, so a row about a file is `shownWhen(EditorTabCommands::hasFile)`, and
+  `EditorTabCommands.fileOf(context)` is the file. An editor used as something else, such as a console, has its own:
+  `editor.setContextMenu(ContextMenu.builder()...)`.
 - A picker is not a menu: a fixed data set its owner defines (a mesh list) stays hand-built.
 
 ## Service events
