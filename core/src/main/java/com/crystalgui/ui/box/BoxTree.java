@@ -1609,6 +1609,7 @@ public final class BoxTree {
         box.border = border;
         box.padding = padding;
         box.margin = margin;
+        box.cutByCollapse = taffy.cutByCollapse(box.taffyId);
     }
 
     /**
