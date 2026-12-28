@@ -79,6 +79,7 @@ menu.jump-list:state(rising) {
 .window-preview-row {
     position: absolute;
     z-index: 100;
+    display: flex;
     flex-direction: row;
     gap: 8px;
     padding: 8px;
@@ -87,6 +88,7 @@ menu.jump-list:state(rising) {
 /* No width: WindowPreview writes the thumbnail's */
 .window-preview-header {
     height: 32px;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -106,6 +108,7 @@ menu.jump-list:state(rising) {
 .window-preview-title {
     width: 0;
     min-width: 0;
+    min-height: 0;
     flex-grow: 1;
     flex-shrink: 1;
     color: var(--preview-fg);
@@ -141,6 +144,8 @@ menu.jump-list:state(rising) {
 
 /* The picture of a window, here and in the window switcher, which gives it its size */
 .window-thumbnail {
+    display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
 }

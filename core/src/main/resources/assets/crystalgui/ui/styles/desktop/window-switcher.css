@@ -17,12 +17,15 @@
     z-index: 200;
     width: 100%;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
 }
 
 .window-switcher-panel {
     max-width: 80%;
+    display: flex;
     flex-flow: row wrap;
     justify-content: center;
     align-items: flex-start;
@@ -75,6 +78,7 @@
 
 .window-switcher-header {
     height: 32px;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -92,6 +96,7 @@
 .window-switcher-title {
     width: 0;
     min-width: 0;
+    min-height: 0;
     flex-grow: 1;
     flex-shrink: 1;
     color: var(--switcher-fg);

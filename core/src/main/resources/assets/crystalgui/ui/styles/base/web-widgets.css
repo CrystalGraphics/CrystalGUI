@@ -13,7 +13,6 @@ itemview,
 itemslot,
 entityview,
 labelview,
-windowicon,
 surface,
 graphview,
 graphnode,
@@ -51,8 +50,6 @@ buildersurface {
 symbolicon::part(static-mark),
 symbolicon::part(final-mark),
 symbolicon::part(runnable-mark),
-windowicon::part(monogram),
-windowicon::part(item),
 itemview::part(icon),
 itemview::part(overlay),
 itemview::part(chance),
@@ -170,8 +167,6 @@ texteditor .editor-fold-placeholder {
     flex-shrink: 0;
 }
 
-windowicon::part(monogram),
-windowicon::part(item),
 symbolicon::part(static-mark),
 symbolicon::part(final-mark),
 symbolicon::part(runnable-mark),
