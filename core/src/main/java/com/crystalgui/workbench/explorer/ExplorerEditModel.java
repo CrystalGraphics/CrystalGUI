@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.workbench.ProjectImport;
@@ -261,6 +262,23 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
     @Override
     public boolean takesForeign() {
         return true;
+    }
+
+    @Override
+    public boolean canDropForeign(Object payload, CgPath folder) {
+        return mayWrite(folder) && (TransferData.find(payload, TransferFiles.class) != null
+                || TransferData.find(payload, TransferPicture.class) != null);
+    }
+
+    @Override
+    public void dropForeign(Object payload, Target<CgPath> into) {
+        TransferFiles files = TransferData.find(payload, TransferFiles.class);
+        if (files != null) {
+            ProjectImport.files(workbench, files.files(), into.parent(), added -> { });
+            return;
+        }
+        TransferPicture picture = TransferData.find(payload, TransferPicture.class);
+        if (picture != null) ProjectImport.picture(workbench, picture, into.parent(), path -> { });
     }
 
     @Override

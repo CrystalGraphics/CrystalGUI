@@ -588,7 +588,7 @@ picturecontrol {
         box-sizing: border-box;
         background: var(--config-field-bg);
         border: var(--border-width) solid var(--config-field-border);
-        border-radius: var(--radius, 4px);
+        border-radius: var(--radius-control);
     }
 
     > .picture-frame > .picture-thumbnail {

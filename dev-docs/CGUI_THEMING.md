@@ -1089,6 +1089,7 @@ Islands Dark's own colours.
 | `--tooltip-solid-bg` | `light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay))` | base.css |
 | `--tree-bg` | `transparent` | base.css |
 | `--tree-dimmed-fg` | `var(--fg-hint)` | base.css |
+| `--tree-drop-bg` | `var(--accent-soft)` | base.css |
 | `--tree-drop-border` | `var(--accent)` | base.css |
 | `--tree-editor-bg` | `var(--surface-recessed)` | base.css |
 | `--tree-editor-border` | `var(--accent)` | base.css |

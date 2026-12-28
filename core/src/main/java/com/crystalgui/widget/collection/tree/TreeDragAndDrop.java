@@ -2,6 +2,7 @@ package com.crystalgui.widget.collection.tree;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.annotation.Nullable;
@@ -54,6 +55,9 @@ final class TreeDragAndDrop<T> {
 
     /** On the row a drop would land after. */
     static final String DROP_AFTER_STATE = "drop-after";
+
+    /** On each row inside the folder a drop goes into, in an unordered tree. */
+    static final String DROP_WITHIN_STATE = "drop-within";
 
     /** On a tree's ghost: a row's icon and label in one capsule, where a rail button's ghost is a chip. */
     static final String ROW_GHOST_CLASS = "row-ghost";
@@ -266,7 +270,7 @@ final class TreeDragAndDrop<T> {
         int mine = ++generation;
         window.scheduler().every(editing.tree(), (delta, self) -> {
             if (mine != generation) { self.disconnect(); return; }
-            if (window.input().mode(Drag.class) == null) {
+            if (window.input().mode(Drag.class) == null && !window.input().foreignDrag().active()) {
                 stopHovering();
                 mark(null);
                 { self.disconnect(); return; }
@@ -352,7 +356,7 @@ final class TreeDragAndDrop<T> {
         TreeEditModel<T> model = editing.model();
         if (model == null) return null;
         UIElement row = editing.rowElementFor(hit);
-        if (row == null) return belowTheRows(model, x, y);
+        if (row == null) return model.isOrdered() ? belowTheRows(model, x, y) : intoTheOnlyRoot(model);
         T item = editing.itemForRow(row);
         Box box = row.box();
         if (item == null || box == null) return null;
@@ -367,6 +371,29 @@ final class TreeDragAndDrop<T> {
      * means that, and at the end of the tree there was no row to say it and so no drop at all. Its own bottom
      * quarter stays its parent's last child; X steps further out from here as it does on the row.</p>
      */
+    /** Empty space in an unordered tree with one root is that root: the whole tree is where a drop lands. */
+    @Nullable
+    private Spot<T> intoTheOnlyRoot(TreeEditModel<T> model) {
+        TreeView<T> tree = editing.tree();
+        T root = null;
+        for (int i = 0; i < tree.getModel().size(); i++) {
+            TreeRow<T> row = tree.rowAt(i);
+            if (row == null || row.depth() != 0) continue;
+            if (root != null) return null;
+            root = row.item();
+        }
+        return root == null || !model.isContainer(root) ? null
+                : new Spot<>(tree, DROP_INTO_STATE, new TreeEditModel.Target<>(root, -1));
+    }
+
+    /** The row of the folder itself, so a file under the pointer marks the folder a drop would land in. */
+    private UIElement rowShowing(T folder, UIElement otherwise) {
+        for (UIElement row : editing.tree().realisedRows().values()) {
+            if (folder.equals(editing.itemForRow(row))) return row;
+        }
+        return otherwise;
+    }
+
     @Nullable
     private Spot<T> belowTheRows(TreeEditModel<T> model, float x, float y) {
         if (!model.isOrdered()) return null;
@@ -401,7 +428,8 @@ final class TreeDragAndDrop<T> {
         boolean container = model.isContainer(item);
         if (!model.isOrdered()) {
             T into = container || parent == null ? item : parent;
-            return new Spot<>(row, DROP_INTO_STATE, new TreeEditModel.Target<>(into, -1));
+            return new Spot<>(into.equals(item) ? row : rowShowing(into, row), DROP_INTO_STATE,
+                    new TreeEditModel.Target<>(into, -1));
         }
         if (parent == null) return new Spot<>(row, DROP_INTO_STATE, new TreeEditModel.Target<>(item, -1));
         int index = model.indexOf(item);
@@ -471,6 +499,20 @@ final class TreeDragAndDrop<T> {
      * <p>Held rather than re-derived: the row to take it off may have scrolled out, or been recycled to show
      * another item, by the time the pointer moves on.</p>
      */
+    private void markWithin(@Nullable UIElement folder) {
+        TreeView<T> tree = editing.tree();
+        TreeEditModel<T> model = editing.model();
+        int from = folder == null || model == null || model.isOrdered() ? -1 : tree.indexOfRowElement(folder);
+        int to = from;
+        if (from >= 0) {
+            int depth = depthOf(folder);
+            for (TreeRow<T> next = tree.rowAt(to + 1); next != null && next.depth() > depth; next = tree.rowAt(to + 1)) to++;
+        }
+        for (Map.Entry<Integer, ? extends UIElement> row : tree.realisedRows().entrySet()) {
+            row.getValue().setState(DROP_WITHIN_STATE, row.getKey() > from && row.getKey() <= to);
+        }
+    }
+
     private void mark(@Nullable Spot<T> spot) {
         UIElement row = spot == null ? null : spot.row();
         String mark = spot == null ? null : spot.mark();
@@ -485,6 +527,7 @@ final class TreeDragAndDrop<T> {
         markedRow = row;
         markedState = mark;
         markedLevel = level;
+        markWithin(DROP_INTO_STATE.equals(mark) && level < 0 ? row : null);
         if (row == null || mark == null) return;
         row.setState(mark, true);
         // THE LINE STARTS WHERE THE DROP LANDS, at the indent of its level: "last child" and "after the group" are
