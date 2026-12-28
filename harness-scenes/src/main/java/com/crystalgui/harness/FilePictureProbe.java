@@ -32,7 +32,7 @@ import java.util.List;
  * that link in it. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
  * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble,
- * and {@code .zoomText=true} the text, for its own. A page is waited for, with the stylesheets and pictures of a big one.
+ * {@code .zoomText=true} the text, for its own, and {@code .fold=16} folds the block at that row. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
@@ -144,6 +144,8 @@ public final class FilePictureProbe {
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());
+        int fold = Integer.getInteger("crystalgui.harness.desktop.filePicture.fold", -1);
+        if (text != null && fold >= 0) text.toggleFoldAt(fold);
         String word = shots.get(at).word();
         if (text != null && word != null) {
             text.setCaret(Math.max(0, text.getText().indexOf(word)));
