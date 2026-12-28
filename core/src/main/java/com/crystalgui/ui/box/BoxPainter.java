@@ -1227,6 +1227,7 @@ public final class BoxPainter {
                     Math.max(0f, box.height() - edge.top - edge.bottom));
         }
         canvas.translate(-box.deviceScrollLeft() / box.zoom(), -box.deviceScrollTop() / box.zoom());
+        paintSelected(box, ctx);
         for (InlineLayout.Run run : box.inlineRuns) {
             InlineLayout.Drawn drawn = box.tree.inline.drawn(box.tree.taffy, run);
             if (drawn == null) continue;
@@ -1249,6 +1250,19 @@ public final class BoxPainter {
             }
         }
         canvas.restore();
+    }
+
+    /** Under the words of a paragraph, what each of its texts has selected. */
+    private static void paintSelected(Box box, CgUiPaintContext ctx) {
+        box.tree.inline.lines(box, hit -> {
+            TextLine line = (TextLine) hit;
+            for (TextLine.Piece piece : line.pieces()) {
+                if (!(piece.node() instanceof UIText text) || text.selectionEnd() <= text.selectionStart()) continue;
+                int color = text.computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+                line.spans(text, text.selectionStart(), text.selectionEnd(),
+                        (x0, x1) -> ctx.canvas().fill(x0, line.y(), x1 - x0, line.height(), color));
+            }
+        });
     }
 
     /**

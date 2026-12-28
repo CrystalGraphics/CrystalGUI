@@ -10,6 +10,10 @@ import com.crystalgraphics.svg.SvgBounds;
 import java.util.function.BooleanSupplier;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.ui.box.TextHit;
+import com.crystalgui.ui.box.TextLine;
+import com.crystalgui.ui.dom.TextPlace;
+import java.util.function.Consumer;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.ShadowRoot;
@@ -19,9 +23,7 @@ import java.util.Map;
 import java.util.IdentityHashMap;
 import org.joml.Matrix4f;
 import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.style.property.visual.UserSelect;
-import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.ClipboardCommands;
@@ -106,7 +108,7 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  *   <li>With no {@code viewBox}, one unit is one pixel, from the box's top-left.</li>
  * </ul>
  */
-public final class SvgElement extends UIElement implements Measurable, DataProvider, SelectableText {
+public final class SvgElement extends UIElement implements Measurable, SelectableText, TextLine.Lines {
 
     public static final Name NAME = Name.of("svg");
 
@@ -345,7 +347,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         if (at < 0) return this;
         int to = at + Math.max(0, count);
         UIDocument ui = document();
-        if (ui != null) ui.selection().set(this, at, this, to);
+        if (ui != null) ui.selection().set(TextPlace.of(this, at), TextPlace.of(this, Math.min(to, selection.length())));
         else showSelection(at, to);
         return this;
     }
@@ -353,12 +355,12 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     /** Selects nothing. */
     public SvgElement deselectAll() {
         UIDocument ui = document();
-        if (ui != null && ui.selection().startsIn(this)) ui.selection().clear();
+        if (ui != null && ui.selection().isIn(this)) ui.selection().clear();
         else showSelection(0, 0);
         return this;
     }
 
-    /** A press drags the shape it is on, or the drawing a player may move, or selects the text it is on. */
+    /** A press drags the shape it is on, or the drawing a player may move; on text, the document's selection has it. */
     private void pressed(MouseEvent.Down event) {
         if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
         Box box = box();
@@ -367,35 +369,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         UIElement on = hit != null && hit.host() instanceof UIElement twin ? twin : this;
         if (dragShape(event, hit, on)) return;
         if (camera.players() && camera.zoom() > 1f) camera.grab(event, on);
-        else pressText(event, hit);
-    }
-
-    /** A press on a character begins a selection, unless {@code user-select} says otherwise. */
-    private void pressText(MouseEvent.Down event, @Nullable SvgNode hit) {
-        if (!(hit instanceof SvgText) || !(hit.host() instanceof UIElement element)) return;
-        UIDocument ui = document();
-        UserSelect select = element.computedStyle().get(StylePropertyRegistry.USER_SELECT);
-        if (ui != null && select != UserSelect.NONE) ui.selection().press(this, event);
     }
 
     @Override
-    public boolean selectsText() {
-        // An svg's text is selectable unless it says not, as on the web
-        return computedStyle().get(StylePropertyRegistry.USER_SELECT) != UserSelect.NONE && selection.length() > 0;
-    }
-
-    @Override
-    public int textLength() {
-        return selection.length();
-    }
-
-    @Override
-    public int caretAt(float surfaceX, float surfaceY) {
-        Box box = box();
-        if (box == null) return 0;
-        Vector2f local = toLocal(surfaceX, surfaceY);
-        float[] at = inViewBox(box, local.x, local.y);
-        return selection.caretAt(at[0], at[1]);
+    public String readText() {
+        return selection.characters();
     }
 
     @Override
@@ -404,14 +382,46 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     }
 
     @Override
-    public void showSelection(int from, int to) {
-        selection.show(from, to);
-        repaint();
+    public boolean isBlock() {
+        return true;
     }
 
     @Override
     public int[] wordAt(int offset) {
         return selection.wordAt(offset);
+    }
+
+    @Override
+    public void showSelection(int from, int to) {
+        selection.show(from, to);
+        repaint();
+    }
+
+    /** Its texts are one thing to be nearest to, by the character nearest the point. */
+    @Override
+    public void textLines(Box box, Consumer<TextHit> out) {
+        if (selection.length() == 0) return;
+        out.accept(new TextHit() {
+            @Override
+            public float distance(float x, float y) {
+                float[] at = inViewBox(box, x, y);
+                SvgSelection.Near near = selection.near(at[0], at[1]);
+                if (near == null) return Float.MAX_VALUE;
+                float scale = fitted(box.contentBoxWidth(), box.contentBoxHeight(), 0f, 0f)[2];
+                return near.down() * scale * 10000f + near.across() * scale;
+            }
+
+            @Override
+            public TextPlace placeAt(float x, float y) {
+                float[] at = inViewBox(box, x, y);
+                SvgSelection.Near near = selection.near(at[0], at[1]);
+                if (near == null || near.text().host() instanceof UIElement element
+                        && UserSelect.used(element) == UserSelect.NONE) {
+                    return null;
+                }
+                return TextPlace.of(SvgElement.this, near.offset());
+            }
+        });
     }
 
     /**
@@ -449,12 +459,6 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         FloatRect border = box.border(), padding = box.padding();
         return SvgHit.shapeAt(document, x - border.left - padding.left, y - border.top - padding.top,
                 box.contentBoxWidth(), box.contentBoxHeight());
-    }
-
-    @Override
-    public Object getData(DataKey<?> key) {
-        UIDocument ui = document();
-        return key == UiDataKeys.CLIPBOARD && ui != null && ui.selection().startsIn(this) ? ui.selection().clipboard() : null;
     }
 
     @Override

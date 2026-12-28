@@ -14,7 +14,7 @@ mode pushed onto a stack rather than another `if` at the top of the key handler.
 | `FrameScheduler` | the document's frame callbacks, each OWNED by a node and stopped by its `Connection`: `every`, `afterLayout` for anything positioned from measured geometry, `nextFrame`, and `after`/`repeat` timers on the document's time. A value that moves in Java, not in style, is an `AnimatedValue` (`style/animation`) on that same time |
 | `Lifecycle` | freeze / thaw / destroy — a frozen subtree keeps its scroll, its text and its listeners |
 | `Dismiss` | the popover stack, light dismiss, close watchers, Escape |
-| `TextSelection` | the one text selection across `SelectableText` elements (`user-select`), its drag and copy |
+| `TextSelection` | the one text selection, from one `ui.dom.TextPlace` to another: its presses and drags, copy, and which `SelectableText` draws what. Places are found in `ui.box.TextLine`s and copied by `ui.dom.TextReader`, both held to Chrome by `TextSelectionConformanceTest` |
 
 ### Three-phase dispatch
 

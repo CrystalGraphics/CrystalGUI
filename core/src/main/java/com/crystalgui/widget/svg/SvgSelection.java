@@ -40,14 +40,45 @@ final class SvgSelection {
         return length;
     }
 
-    /** The offset of the caret nearest the point, in viewBox units. */
-    int caretAt(float x, float y) {
+    /** One character for each that offsets count, for their number: a ligature's first. */
+    String characters() {
         gather();
-        Caret found = nearest(x, y);
-        if (found == null) return 0;
+        StringBuilder out = new StringBuilder();
+        for (int t = 0; t < texts.size(); t++) {
+            for (SvgTextLayout.Glyph glyph : glyphs(t)) out.append(glyph.text().isEmpty() ? ' ' : glyph.text().charAt(0));
+        }
+        return out.toString();
+    }
+
+    /** The caret nearest a point: its offset, its text, and how far the point is from that character. */
+    record Near(int offset, SvgText text, float across, float down) {
+    }
+
+    @Nullable
+    Near near(float x, float y) {
+        gather();
+        Near found = null;
+        float best = Float.MAX_VALUE;
         int before = 0;
-        for (int t = 0; t < found.text(); t++) before += glyphs(t).size();
-        return before + found.at();
+        for (int t = 0; t < texts.size(); t++) {
+            float[] at = SvgGeometry.fromDocument(texts.get(t), x, y);
+            List<SvgTextLayout.Glyph> glyphs = glyphs(t);
+            for (SvgTextLayout.Glyph g : glyphs) {
+                float cos = (float) Math.cos(g.rotate()), sin = (float) Math.sin(g.rotate());
+                float dx = at[0] - g.x(), dy = at[1] - g.y();
+                float along = dx * cos + dy * sin, off = dy * cos - dx * sin - (g.top() + g.height() / 2f);
+                float middle = (g.left() + g.width() / 2f) * g.scale();
+                float across = Math.max(0f, Math.abs(along - middle) - g.width() * g.scale() / 2f);
+                float down = Math.max(0f, Math.abs(off) - g.height() / 2f);
+                float away = down * 10000f + Math.abs(along - middle);
+                if (away < best) {
+                    best = away;
+                    found = new Near(before + g.index() + (along > middle ? 1 : 0), texts.get(t), across, down);
+                }
+            }
+            before += glyphs.size();
+        }
+        return found;
     }
 
     /** The characters from one offset to another. */
@@ -189,25 +220,4 @@ final class SvgSelection {
         return SvgTextLayout.of(texts.get(text), SvgNode::svgStyle, box == null ? 0f : box[2], box == null ? 0f : box[3]);
     }
 
-    /** The caret by the character nearest the point, its own line preferred. */
-    @Nullable
-    private Caret nearest(float x, float y) {
-        Caret found = null;
-        float best = Float.MAX_VALUE;
-        for (int t = 0; t < texts.size(); t++) {
-            float[] at = SvgGeometry.fromDocument(texts.get(t), x, y);
-            for (SvgTextLayout.Glyph g : glyphs(t)) {
-                float cos = (float) Math.cos(g.rotate()), sin = (float) Math.sin(g.rotate());
-                float dx = at[0] - g.x(), dy = at[1] - g.y();
-                float along = dx * cos + dy * sin, across = dy * cos - dx * sin - (g.top() + g.height() / 2f);
-                float middle = (g.left() + g.width() / 2f) * g.scale();
-                float away = Math.abs(along - middle) + 4f * Math.max(0f, Math.abs(across) - g.height() / 2f);
-                if (away < best) {
-                    best = away;
-                    found = new Caret(t, g.index() + (along > middle ? 1 : 0));
-                }
-            }
-        }
-        return found;
-    }
 }

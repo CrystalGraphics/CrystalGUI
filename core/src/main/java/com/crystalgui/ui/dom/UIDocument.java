@@ -130,6 +130,8 @@ public final class UIDocument extends UIElement {
         // The engine hands what Chromium's rule allows to the compositor that presents this document, if one does
         styles.animations().compositor(this::compositesMotion,
                 () -> timeline().paused() ? 0 : timeline().playbackRate());
+        // Made now, not when first asked for: it hears the presses that begin a selection
+        selection = new TextSelection(this);
     }
 
     /** Whether a compositor presents this document's frames and plays its promoted animations. */
@@ -485,12 +487,10 @@ public final class UIDocument extends UIElement {
     }
 
     /** One focus owner, one traversal, one inertness predicate — over focus navigation scopes. */
-    @Nullable
-    private TextSelection selection;
+    private final TextSelection selection;
 
     /** The text a player has selected in this document. */
     public TextSelection selection() {
-        if (selection == null) selection = new TextSelection(this);
         return selection;
     }
 

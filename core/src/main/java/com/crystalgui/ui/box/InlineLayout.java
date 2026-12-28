@@ -34,6 +34,8 @@ import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgraphics.text.layout.CgTextHits;
+import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.table.TableDisplay;
@@ -54,6 +56,7 @@ import dev.vfyjxf.taffy.tree.NodeId;
 import dev.vfyjxf.taffy.tree.TaffyTree;
 
 import java.util.ArrayList;
+import java.util.function.Consumer;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -104,6 +107,8 @@ final class InlineLayout {
         private boolean shares;
         private float[] placed = NO_FLOATS;
         private String text = "";
+        /** Where each element's words fell in {@link #text}. */
+        private final List<TextLine.Piece> pieces = new ArrayList<>();
         /** The text that draws the paragraph; null in a run of boxes alone, which has none to draw. */
         private InlineText lead;
         /** {@code line-height} in CSS pixels, 0 for {@code normal}. */
@@ -749,6 +754,7 @@ final class InlineLayout {
         InlineText lead = null;
         run.styles.clear();
         run.rubies.clear();
+        run.pieces.clear();
         run.starts = new int[run.parts.size() + 1];
         for (int i = 0; i < run.parts.size(); i++) {
             Part part = run.parts.get(i);
@@ -773,6 +779,11 @@ final class InlineLayout {
                 }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, part.drop(),
                         web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item), spans);
+                if (content instanceof TextPlace.Text words) {
+                    String read = words.readText();
+                    run.pieces.add(new TextLine.Piece(item.node, text.length() + content.inlineOffset(last == ' ' || last == '\n'),
+                            read.length()));
+                }
                 text.append(piece);
             } else {
                 CgInlineBox held;
@@ -1147,12 +1158,43 @@ final class InlineLayout {
         return null;
     }
 
+    /** Where line {@code line} starts across, in the leaf's CSS pixels, and how far down its column moves it. */
+    private static float[] lineCorner(Run run, Flowed flowed, int line, float leafWidth) {
+        CgTextLayout laid = flowed.text();
+        float height = laid.baked().lineHeight()[line], width = 0f;
+        for (CgShapedRun shaped : laid.lines().get(line)) width += shaped.totalAdvance();
+        Columns columns = flowed.columns();
+        float x = lineStart(run.container, columns != null ? columns.width()
+                : leafWidth - flowed.shape().right(line * height, height), width);
+        if (columns == null) return new float[] { x, 0f };
+        int column = line / columns.each();
+        return new float[] { x + column * (columns.width() + columns.gap()), column * columns.tall() };
+    }
+
+    /** The lines of {@code box}'s runs, in its CSS pixels. */
+    void lines(Box box, Consumer<TextHit> out) {
+        float zoom = box.zoom;
+        for (Run run : box.inlineRuns) {
+            Layout leaf = box.tree.taffy.getLayout(run.leaf);
+            Flowed flowed = flow(run, leaf.size().width / zoom);
+            CgTextLayout laid = flowed.text();
+            if (laid == null || run.pieces.isEmpty()) continue;
+            float top = leaf.location().y / zoom - (flowed.columns() == null ? trim(run, laid, true) : 0f);
+            for (int line = 0; line < laid.lines().size(); line++) {
+                float[] corner = lineCorner(run, flowed, line, leaf.size().width / zoom);
+                float height = laid.baked().lineHeight()[line];
+                out.accept(new TextLine(box, leaf.location().x / zoom + corner[0], top - corner[1], height,
+                        CgTextHits.of(laid, line, run.text), run.pieces));
+                top += height;
+            }
+        }
+    }
+
     private void place(TaffyTree taffy, Run run) {
         Layout leaf = taffy.getLayout(run.leaf);
         float zoom = run.container.zoom;
         Flowed flowed = flow(run, leaf.size().width / zoom);
         CgTextLayout laid = flowed.text();
-        CgLineShape shape = flowed.shape();
         // Where each part lies on each line it reaches: left, top, right, bottom in the leaf's CSS pixels
         List<TreeMap<Integer, float[]>> rects = new ArrayList<>();
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
@@ -1160,18 +1202,9 @@ final class InlineLayout {
         float lineTop = laid == null ? 0f : half - trim(run, laid, true);
         for (int line = 0; laid != null && line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
-            float height = laid.baked().lineHeight()[line], ascent = laid.baked().lineAscent()[line], width = 0f;
-            for (CgShapedRun shaped : runs) width += shaped.totalAdvance();
-            Columns columns = flowed.columns();
-            float x = lineStart(run.container, columns != null ? columns.width()
-                    : leaf.size().width / zoom - shape.right(line * height, height), width);
-            float rise = 0f;
-            if (columns != null) {
-                int column = line / columns.each();
-                x += column * (columns.width() + columns.gap());
-                rise = column * columns.tall();
-            }
-            float top = lineTop - rise;
+            float height = laid.baked().lineHeight()[line], ascent = laid.baked().lineAscent()[line];
+            float[] corner = lineCorner(run, flowed, line, leaf.size().width / zoom);
+            float x = corner[0], top = lineTop - corner[1];
             int paragraph = laid.baked().lineTextStart()[line];
             for (int r = 0; r < runs.size(); r++) {
                 CgShapedRun shaped = runs.get(r);

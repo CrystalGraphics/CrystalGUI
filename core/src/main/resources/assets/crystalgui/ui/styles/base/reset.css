@@ -12,6 +12,13 @@
     /* Unlike a browser: long words break, and Java's spaces and newlines are kept */
     overflow-wrap: break-word;
     white-space-collapse: preserve;
+    /* An app's words are dragged over, not read out of. One that is read says `user-select: text` */
+    user-select: none;
+}
+
+/* A page's are read, and a selection that starts in it stays in it */
+htmlview {
+    user-select: contain;
 }
 
 * {

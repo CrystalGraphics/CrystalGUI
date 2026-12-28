@@ -88,7 +88,7 @@ public class TextSelectionTest {
     }
 
     @Test
-    public void aLabelThatDoesNotSayIsNotSelected() {
+    public void anAppsLabelThatDoesNotSayIsNotSelected() {
         panel.removeClass("pick");
         frame();
         drag(at(first, 0.5f, 4f), at(second, 40f, 4f));

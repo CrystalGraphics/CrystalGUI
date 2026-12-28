@@ -1,39 +1,47 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgui.ui.input.FocusPolicy;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.annotation.Nullable;
-
-import org.joml.Vector2f;
-
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.ui.box.TextLine;
+import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.ui.dom.TextBlock;
+import com.crystalgui.ui.dom.TextPlace;
+import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
+import org.joml.Vector2f;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The one text selection of a document: from a caret in one {@link SelectableText} to a caret in the same or another,
- * with everything drawn between them. A drag makes it, the copy command takes it.
+ * The one text selection of a document, as a browser has it: from one {@link TextPlace} to another. A press puts a
+ * caret, a second takes the word and a third the paragraph; a drag goes on in the same units; Shift extends; Ctrl+C
+ * copies.
  *
  * <pre>{@code
- * // Text is selectable where CSS says: .lore { user-select: text; }
- * String taken = document.selection().text();   // a line for each element
+ * // Text is selectable where CSS says: a page's is; an app's is with .lore { user-select: text; }
+ * document.selection().text();               // what Ctrl+C takes
+ * document.selection().selectAll(panel);     // an element and what it holds
+ * document.selection().set(from, to);
  * document.selection().clear();
  * }</pre>
  *
  * <ul>
- *   <li>Order is the order of the box tree, so what is not rendered is never part of it.</li>
- *   <li>{@code user-select: all} takes its element whole on one press; {@code contain} keeps a drag inside it.</li>
+ *   <li>{@code user-select: contain} keeps a selection that starts in an element inside it; {@code all} takes the
+ *       element whole; a press on {@code none} leaves the selection as it is.</li>
+ *   <li>A press something else drags with (a scrollbar, a slider) selects nothing.</li>
  * </ul>
  */
 public final class TextSelection {
@@ -41,167 +49,274 @@ public final class TextSelection {
     /** How far a press may wander and still be a click. */
     private static final float STILL_PX = 2f;
 
+    private enum Unit { CHARACTER, WORD, PARAGRAPH }
+
     private final UIDocument document;
     @Nullable
-    private SelectableText anchor, focus;
-    private int anchorAt, focusAt;
+    private TextPlace anchor, focus;
+    /** What the press that began it took, which a drag never gives back: a word without its spaces. */
+    private TextPlace[] pressed;
+    private Unit unit = Unit.CHARACTER;
+    @Nullable
+    private UIElement scope;
     /** What currently draws a part of it. */
     private final List<SelectableText> shown = new ArrayList<>();
 
     public TextSelection(UIDocument document) {
         this.document = document;
         ClipboardCommands.register();
-        // A press anywhere else ends it; a selectable element's own listener then begins another
-        document.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
-            if (event.getButtonId() == CgMouseCodes.LEFT_BUTTON) clear();
-        }, true, false);
+        document.keymap().bind("Mod+C", ClipboardCommands.COPY);
+        document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && !isEmpty() ? clipboard : null);
+        // Last to hear a press, so what drags with it has said so
+        document.events.getGroup(MouseEvent.Down.class).connect(this::press);
     }
 
-    /** A left press on {@code on}: a caret, or a word on the second press and everything on the third; a drag extends. */
-    public void press(SelectableText on, MouseEvent.Down event) {
-        if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || !on.selectsText()) return;
-        UIElement element = on.element();
-        UserSelect select = element.computedStyle().get(StylePropertyRegistry.USER_SELECT);
-        // Focus first: what was focused losing it may clear, and the copy command goes to the focused element
-        element.setFocusPolicy(FocusPolicy.CLICK);
-        document.focus().requestPointerFocus(element);
-        float x = event.getPosition().x(), y = event.getPosition().y();
-        if (select == UserSelect.ALL || event.getDetail() > 2) {
-            set(on, 0, on, on.textLength());
-        } else if (event.getDetail() == 2) {
-            int[] word = on.wordAt(on.caretAt(x, y));
-            set(on, word[0], on, word[1]);
-        } else {
-            int at = on.caretAt(x, y);
-            set(on, at, on, at);
+    private void press(MouseEvent.Down event) {
+        if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || event.isDefaultPrevented()
+                || document.input().mode(Drag.class) != null) {
+            return;
         }
-        if (select == UserSelect.ALL) return;
-        // A word or the whole, taken by a second or third press, stays until the pointer leaves where it was pressed
-        boolean whole = event.getDetail() > 1;
+        float x = event.getPosition().x(), y = event.getPosition().y();
+        Box hit = document.box() == null ? null : document.box().hitTest(x, y);
+        if (hit == null || control(hit.node())) return;
+        if (UserSelect.used(hit.node()) == UserSelect.NONE) {
+            // An app's empty space drops the selection. A `none` of an element's own keeps it, and so does a menu
+            if (UserSelect.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
+            return;
+        }
+        UIElement within = scopeOf(hit.node());
+        TextPlace at = placeAt(within, x, y);
+        if (at == null) {
+            clear();
+            return;
+        }
+        int held = document.input().modifiers();
+        if (!begin(at, event.getDetail(), CgModifiers.hasShift(held), CgModifiers.hasAlt(held))) return;
+        scope = within;
+        UIElement source = hit.node();
         boolean[] moved = {false};
         // Until it has moved a little it's a click, which whatever the text is in may be waiting for
-        Drag.start(element, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
-            Box box = element.box();
+        Drag.start(source, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
+            Box box = source.box();
             moved[0] |= Math.abs(dx) + Math.abs(dy) > STILL_PX;
-            if (box == null || anchor != on || whole && !moved[0]) return;
+            // A word or a paragraph stays as taken until the pointer leaves where it was pressed
+            if (box == null || unit != Unit.CHARACTER && !moved[0]) return;
             // A drag answers in the source's own space
-            Vector2f at = Transform2D.apply(box.localToWorld(), toX, toY);
-            drag(select == UserSelect.CONTAIN ? on : null, at.x(), at.y());
+            Vector2f to = Transform2D.apply(box.localToWorld(), toX, toY);
+            TextPlace there = placeAt(within, to.x(), to.y());
+            if (there != null) extend(there);
         });
     }
 
-    /** Moves the far end to the caret nearest the point: within {@code only}, or in whatever text is nearest. */
-    private void drag(@Nullable SelectableText only, float x, float y) {
-        SelectableText nearest = only;
-        float best = Float.MAX_VALUE;
-        if (nearest == null) {
-            for (SelectableText each : all()) {
-                float away = away(each.element(), x, y);
-                if (away < best) {
-                    best = away;
-                    nearest = each;
-                }
-            }
+    /**
+     * What a press at {@code at} does: {@code clicks} of them in a row, {@code shift} extending what there is. False
+     * where a browser starts nothing there, and a drag from it selects nothing.
+     */
+    public boolean begin(TextPlace at, int clicks, boolean shift, boolean alt) {
+        UserSelect used = UserSelect.used(at.node());
+        // A press on a link is the link's, to follow or to drag; Alt selects its words
+        if (used == UserSelect.NONE || !alt && link(at.node()) != null) return false;
+        if (shift && anchor != null) {
+            unit = Unit.CHARACTER;
+            pressed = new TextPlace[] {anchor, anchor};
+            extend(at);
+            return true;
         }
-        if (nearest != null) set(anchor, anchorAt, nearest, nearest.caretAt(x, y));
+        unit = clicks >= 3 ? Unit.PARAGRAPH : clicks == 2 ? Unit.WORD : Unit.CHARACTER;
+        TextPlace[] taken = unit(at, true);
+        pressed = unit(at, false);
+        set(taken[0], taken[1]);
+        return true;
     }
 
-    /** How far the point is from the element's box, a line above or below counting for more than the same across. */
-    private static float away(UIElement element, float x, float y) {
-        Box box = element.box();
-        if (box == null) return Float.MAX_VALUE;
-        Vector2f at = element.toLocal(x, y);
-        float across = Math.max(0f, Math.max(-at.x(), at.x() - box.width()));
-        float down = Math.max(0f, Math.max(-at.y(), at.y() - box.height()));
-        return across + 4f * down;
+    /** A drag to {@code at}, after {@link #begin}: in the units it began with, never less than it began with. */
+    public void extend(TextPlace at) {
+        // What is taken whole stays as taken, as in Chrome
+        if (pressed == null || all(pressed[0].node()) != null) return;
+        TextPlace[] there = unit(at, false);
+        if (there[0].compareTo(pressed[0]) >= 0) {
+            set(pressed[0], there[1].compareTo(pressed[1]) >= 0 ? there[1] : pressed[1]);
+        } else {
+            set(pressed[1], there[0]);
+        }
     }
 
-    /** Selects from a caret to another; either order. */
-    public void set(SelectableText from, int fromAt, SelectableText to, int toAt) {
+    /** The two ends of what a press at {@code at} takes in the current unit. */
+    private TextPlace[] unit(TextPlace at, boolean spaces) {
+        UIElement whole = all(at.node());
+        if (whole != null) {
+            return new TextPlace[] {TextPlace.of(whole, 0), TextPlace.of(whole, whole.composedChildren().size())};
+        }
+        if (unit == Unit.WORD) return TextBlock.of(at).word(at, spaces);
+        if (unit == Unit.PARAGRAPH) return TextBlock.of(at).paragraph(at);
+        return new TextPlace[] {at, at};
+    }
+
+    /** Selects from {@code from}, where it began, to {@code to}, either before the other. */
+    public void set(TextPlace from, TextPlace to) {
         anchor = from;
-        anchorAt = fromAt;
         focus = to;
-        focusAt = toAt;
         show();
+    }
+
+    /** Selects all {@code element} holds. */
+    public void selectAll(UIElement element) {
+        set(TextPlace.of(element, 0), TextPlace.of(element, element.composedChildren().size()));
     }
 
     public void clear() {
         anchor = focus = null;
+        pressed = null;
         show();
     }
 
     public boolean isEmpty() {
-        return anchor == null || anchor == focus && anchorAt == focusAt;
+        return anchor == null || anchor.equals(focus) || !anchor.node().isConnected() || !focus.node().isConnected();
     }
 
-    /** Whether it starts in {@code on}: that element holds the focus and answers the copy command. */
-    public boolean startsIn(SelectableText on) {
-        return anchor == on && !isEmpty();
+    /** Where it began, and where it was taken to; null with none. */
+    @Nullable
+    public TextPlace anchor() {
+        return anchor;
     }
 
-    /** The selected characters, a line for each element. */
+    @Nullable
+    public TextPlace focus() {
+        return focus;
+    }
+
+    /** Whether any of it is in {@code element}. */
+    public boolean isIn(SelectableText element) {
+        return shown.contains(element);
+    }
+
+    /** What a browser would copy of it. */
     public String text() {
-        StringBuilder out = new StringBuilder();
-        for (Part part : parts()) {
-            if (out.length() > 0) out.append('\n');
-            out.append(part.on.textBetween(part.from, part.to));
-        }
-        return out.toString();
+        if (isEmpty()) return "";
+        boolean forward = anchor.compareTo(focus) <= 0;
+        return TextReader.read(forward ? anchor : focus, forward ? focus : anchor);
     }
 
-    private record Part(SelectableText on, int from, int to) {
-    }
-
-    /** What each element holds of it, in order. */
-    private List<Part> parts() {
-        if (isEmpty()) return List.of();
-        List<SelectableText> all = anchor == focus ? List.of(anchor) : all();
-        int a = all.indexOf(anchor), f = all.indexOf(focus);
-        if (a < 0 || f < 0) return List.of();
-        boolean forward = a < f || a == f && anchorAt <= focusAt;
-        int first = forward ? a : f, last = forward ? f : a;
-        int start = forward ? anchorAt : focusAt, end = forward ? focusAt : anchorAt;
-        List<Part> parts = new ArrayList<>(last - first + 1);
-        for (int i = first; i <= last; i++) {
-            SelectableText on = all.get(i);
-            int length = on.textLength();
-            int from = i == first ? Math.min(start, length) : 0, to = i == last ? Math.min(end, length) : length;
-            if (to > from) parts.add(new Part(on, from, to));
-        }
-        return parts;
-    }
+    // ── Where it is drawn ────────────────────────────────────────────────────
 
     private void show() {
-        List<Part> parts = parts();
-        for (SelectableText each : shown) {
-            boolean still = false;
-            for (Part part : parts) still |= part.on == each;
-            if (!still) each.showSelection(0, 0);
-        }
+        List<SelectableText> before = new ArrayList<>(shown);
         shown.clear();
-        for (Part part : parts) {
-            part.on.showSelection(part.from, part.to);
-            shown.add(part.on);
+        if (!isEmpty()) {
+            boolean forward = anchor.compareTo(focus) <= 0;
+            TextReader.texts(forward ? anchor : focus, forward ? focus : anchor, (node, from, to) -> {
+                if (node instanceof SelectableText text && UserSelect.used(node) != UserSelect.NONE) {
+                    text.showSelection(from, to);
+                    shown.add(text);
+                }
+            });
+        }
+        for (SelectableText each : before) {
+            if (!shown.contains(each)) each.showSelection(0, 0);
         }
     }
 
-    private List<SelectableText> all() {
-        List<SelectableText> out = new ArrayList<>();
-        collect(document.box(), out);
-        return out;
+    // ── Where a point is ─────────────────────────────────────────────────────
+
+    /** The caret place nearest a surface point among the selectable lines of {@code within}; null with none. */
+    @Nullable
+    public TextPlace placeAt(UIElement within, float x, float y) {
+        Box box = within.box();
+        if (box == null) return null;
+        Nearest nearest = new Nearest(x, y);
+        nearest.search(box);
+        return nearest.place;
     }
 
-    private static void collect(@Nullable Box box, List<SelectableText> out) {
-        if (box == null) return;
-        if (box.node() instanceof SelectableText text && text.selectsText()) out.add(text);
-        for (Box child : box.children()) collect(child, out);
+    private static final class Nearest {
+        private final float x, y;
+        private float best = Float.MAX_VALUE;
+        @Nullable
+        private TextPlace place;
+
+        Nearest(float x, float y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        void search(Box box) {
+            UIElement node = box.node();
+            if (node.generatedFor() == null && distance(box) < best && UserSelect.used(node) != UserSelect.NONE) {
+                lines(box);
+            }
+            for (Box child : box.children()) search(child);
+        }
+
+        private void lines(Box box) {
+            Vector2f at = box.node().toLocal(x, y);
+            if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
+            Vector2f in = box.inLines(at.x(), at.y());
+            TextLine.of(box, line -> {
+                float away = line.distance(in.x(), in.y());
+                if (away >= best) return;
+                TextPlace found = line.placeAt(in.x(), in.y());
+                if (found == null || UserSelect.used(found.node()) == UserSelect.NONE) return;
+                best = away;
+                place = found;
+            });
+        }
+
+        /** No line of a box is nearer than the box, measured as a line is. */
+        private float distance(Box box) {
+            Vector2f at = box.node().toLocal(x, y);
+            float down = Math.max(0f, Math.max(-at.y(), at.y() - box.height()));
+            float across = Math.max(0f, Math.max(-at.x(), at.x() - box.width()));
+            return down * 10000f + across;
+        }
+    }
+
+    private boolean inTopLayer(UIElement node) {
+        for (UIElement at = node; at != null; at = at.composedParent()) {
+            if (document.isPromoted(at)) return true;
+        }
+        return false;
+    }
+
+    /** The nearest ancestor that keeps a selection in it, or the document. */
+    private UIElement scopeOf(UIElement node) {
+        for (UIElement at = node; at != null; at = at.composedParent()) {
+            if (at.computedStyle().get(StylePropertyRegistry.USER_SELECT) == UserSelect.CONTAIN) return at;
+        }
+        return document;
+    }
+
+    /** The outermost element that {@code node} is taken with, or null. */
+    @Nullable
+    private static UIElement all(UIElement node) {
+        UIElement found = null;
+        for (UIElement at = node; at != null && UserSelect.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
+        return found;
+    }
+
+    @Nullable
+    private static UIElement link(UIElement node) {
+        for (UIElement at = node; at != null; at = at.composedParent()) {
+            if (at instanceof HtmlTag html && html.html().tag().equals("a") && html.html().has("href")) return at;
+        }
+        return null;
+    }
+
+    /** Whether a press on {@code node} is for a control of a page, and starts no selection. */
+    private static boolean control(UIElement node) {
+        for (UIElement at = node; at != null; at = at.composedParent()) {
+            if (!(at instanceof HtmlTag html)) continue;
+            switch (html.html().tag()) {
+                case "button", "input", "select", "textarea" -> {
+                    return true;
+                }
+                default -> {
+                }
+            }
+        }
+        return false;
     }
 
     /** Copy alone: selected text is read, never written. */
-    public ClipboardActions clipboard() {
-        return clipboard;
-    }
-
     private final ClipboardActions clipboard = new ClipboardActions() {
         @Override
         public boolean canCut() {

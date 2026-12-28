@@ -10,7 +10,8 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
-import com.crystalgui.ui.dom.TextPlace;
+import com.crystalgui.ui.box.TextHit;
+import com.crystalgui.ui.box.TextLine;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
@@ -60,6 +61,7 @@ import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.text.CgTextDecoration;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.text.layout.CgTextHits;
+import java.util.function.Consumer;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
@@ -157,7 +159,7 @@ import javax.annotation.Nullable;
  * family)} verbatim whenever nothing needs a span — no highlight resolves to anything, no decoration,
  * no synthetic face — which is every label in the engine that is not code or a search result.</p>
  */
-public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider, InlineText, TextPlace.Text {
+public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, InlineText, TextLine.Lines {
 
     public static final Name NAME = Name.of("text");
 
@@ -295,10 +297,6 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     public UIText(@Nullable String initialText) {
         super(NAME);
-        events.getGroup(MouseEvent.Down.class).connect(event -> {
-            UIDocument ui = document();
-            if (ui != null && selectsText()) ui.selection().press(this, event);
-        });
         text.set(initialText == null ? "" : initialText);
         setHasText(!text.get().isEmpty());
         text.changed.connect((from, to) -> {
@@ -408,6 +406,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     @Override
     public String readText() {
         return unsized() ? "" : ownContent(true);
+    }
+
+    @Override
+    public int inlineOffset(boolean afterSpace) {
+        content();
+        String piece = lead + ownContent(true) + trail;
+        return lead.length() - (inlineContent(afterSpace).length() < piece.length() ? 1 : 0);
     }
 
     @Override
@@ -1660,23 +1665,6 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private int selectedFrom, selectedTo;
 
     @Override
-    public boolean selectsText() {
-        UserSelect select = computedStyle().get(StylePropertyRegistry.USER_SELECT);
-        // `auto` is not selectable here: a game's labels are dragged over, not read out of
-        return select != UserSelect.AUTO && select != UserSelect.NONE;
-    }
-
-    @Override
-    public int textLength() {
-        return ownContent().length();
-    }
-
-    @Override
-    public String textBetween(int from, int to) {
-        return ownContent().substring(from, to);
-    }
-
-    @Override
     public void showSelection(int from, int to) {
         if (from == selectedFrom && to == selectedTo) return;
         selectedFrom = from;
@@ -1684,51 +1672,51 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         repaint();
     }
 
+    /** What is selected of {@link #readText()}; the end not past the start where nothing is. */
+    public int selectionStart() {
+        return selectedFrom;
+    }
+
+    public int selectionEnd() {
+        return selectedTo;
+    }
+
+    /** A label's own lines; in a paragraph the container has them. */
     @Override
-    public int caretAt(float surfaceX, float surfaceY) {
-        var local = toLocal(surfaceX, surfaceY);
-        Box box = box();
-        if (box == null || content().isEmpty()) return 0;
+    public void textLines(Box box, Consumer<TextHit> out) {
+        // In a line with its siblings, the container has the words
+        if (box.isInline() || content().isEmpty() || ListSymbol.of(this) != null) return;
         float room = lineRoom(box);
         float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
-        List<List<CgShapedRun>> lines = layout.lines();
-        if (lines.isEmpty()) return 0;
-        Vector2f point = box.inLines(local.x(), local.y());
+        var general = getStyle().getGeneralGroup();
+        boolean vertical = box.writing() != null;
+        float width = vertical ? box.height() : box.width(), height = vertical ? box.width() : box.height();
         FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
-        float y = point.y - border.top - padding.top - lineShift(box, layout);
-        if (y < 0f) return 0;
-        int line = lineAt(layout, y);
-        if (line >= lines.size()) return textLength();
-        float x = point.x - border.left - padding.left - balancedShift(room, wrapAt) - lineStart(layout, line, room);
-        return own(CgTextHits.of(layout, line, content()).caretAt(x));
+        float x = border.left + padding.left + general.textOffsetX().resolve(width) + balancedShift(room, wrapAt);
+        float y = border.top + padding.top + general.textOffsetY().resolve(height) + lineShift(box, layout);
+        lines(box, layout, x, y, wraps() ? wrapAt : room, out::accept);
     }
 
-    /** An offset into what is drawn as one into the text, generated content being none of it. */
-    private int own(int drawn) {
-        return Math.max(0, Math.min(textLength(), drawn - lead.length()));
-    }
-
-    private void paintSelection(CgUiPaintContext ctx, CgTextLayout layout, float contentX, float contentY, float contentWidth) {
-        if (selectedTo <= selectedFrom || layout.lines().isEmpty()) return;
-        int from = selectedFrom + lead.length(), to = selectedTo + lead.length();
-        int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+    private void lines(Box box, CgTextLayout layout, float x, float y, float width, Consumer<TextLine> out) {
+        String content = content(), read = readText();
+        // The words before any of this text's own are generated; a space the box's content trimmed is before them
+        int at = lead.length() - (read.startsWith(" ") && !content.startsWith(" ", lead.length()) ? 1 : 0);
+        List<TextLine.Piece> pieces = List.of(new TextLine.Piece(this, at, read.length()));
         float[] heights = layout.baked().lineHeight();
-        String content = content();
-        float y = contentY;
         for (int line = 0; line < layout.lines().size(); line++) {
-            float x = contentX + lineStart(layout, line, contentWidth), top = y, height = heights[line];
-            CgTextHits.of(layout, line, content).spans(from, to,
-                    (x0, x1) -> ctx.canvas().fill(x + x0, top, x1 - x0, height, color));
-            y += height;
+            out.accept(new TextLine(box, x + lineStart(layout, line, width), y, heights[line],
+                    CgTextHits.of(layout, line, content), pieces));
+            y += heights[line];
         }
     }
 
-    @Override
-    @Nullable
-    public Object getData(DataKey<?> key) {
-        UIDocument ui = document();
-        return key == UiDataKeys.CLIPBOARD && ui != null && ui.selection().startsIn(this) ? ui.selection().clipboard() : null;
+    private void paintSelection(CgUiPaintContext ctx, Box box, CgTextLayout layout, float contentX, float contentY,
+                                float contentWidth) {
+        if (selectedTo <= selectedFrom) return;
+        int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+        lines(box, layout, contentX, contentY, contentWidth, line -> line.spans(this, selectedFrom, selectedTo,
+                (x0, x1) -> ctx.canvas().fill(x0, line.y(), x1 - x0, line.height(), color)));
     }
 
     /** {@link #offsetAt} from a point in surface pixels. */
@@ -1852,7 +1840,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private void paintWords(CgUiPaintContext ctx, Box box, CgFontFamily family, CgTextLayout layout, float contentX,
                             float contentY, float contentWidth, float leftover) {
         var general = getStyle().getGeneralGroup();
-        paintSelection(ctx, layout, contentX, contentY, contentWidth);
+        paintSelection(ctx, box, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * leadingFraction();
 

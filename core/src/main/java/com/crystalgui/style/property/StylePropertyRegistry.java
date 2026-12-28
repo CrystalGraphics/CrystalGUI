@@ -936,9 +936,9 @@ public class StylePropertyRegistry {
     // CSS `scroll-behavior`. Purely a paint/animation concern, so no Taffy listener.
     public static final StyleProperty<ScrollBehavior> SCROLL_BEHAVIOR =
             create("scroll-behavior", ScrollBehavior.class, ScrollBehavior.AUTO);
-    /** CSS {@code user-select}. Inherited, so {@code auto} means what is around says. @see UserSelect */
+    /** CSS {@code user-select}. Not inherited: {@code auto} takes from what holds it. @see UserSelect#used */
     public static final StyleProperty<UserSelect> USER_SELECT =
-            create("user-select", UserSelect.class, UserSelect.AUTO).setInheritable(true);
+            create("user-select", UserSelect.class, UserSelect.AUTO);
     // CSS `overscroll-behavior`: whether a scroll view at its end chains the wheel outward. Read by ScrollerView.
     // `overscroll-behavior` sets the two. `chain` is CSS's newer word for `auto`.
     public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_X =

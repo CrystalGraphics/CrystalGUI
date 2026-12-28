@@ -357,7 +357,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // A PRESS BACK IN THE FIELD CLOSES ITS PICKER: light dismiss spares the widget it was opened for
             if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
             int index = indexAt(localX);
-            UserSelect select = computedStyle().get(StylePropertyRegistry.USER_SELECT);
+            UserSelect select = UserSelect.editable(this);
             if (select == UserSelect.ALL) {
                 selectAll();
                 return;
