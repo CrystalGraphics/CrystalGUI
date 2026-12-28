@@ -1,7 +1,7 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgui.app.bank.BankExample;
-import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.api.texture.CgTextures;
@@ -117,7 +117,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.page.ScriptedPage;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import org.joml.Vector2f;
 
 
@@ -270,7 +270,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public void init(HarnessContext ctx) {
-        // In Preferences beside the shipped themes: what one made of variables alone can change
+        // In Settings beside the shipped themes: what one made of variables alone can change
         if (ThemeRegistry.get("harness:phosphor") == null) ThemeRegistry.registerTheme("harness:phosphor");
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
@@ -405,7 +405,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // The bank, an application from a server's files, on its fixture: no server behind it
         if (Boolean.getBoolean("crystalgui.harness.desktop.bank") || BANK_CANVAS) {
             // THE PROBE'S RUN IS ITS OWN: the server's scripts allowed for it, as a player who said yes
-            if (BANK_CANVAS) Preferences.update(p -> p.with(ScriptedPage.CONSENT_PREFIX + BankExample.NAMESPACE, "allow"));
+            if (BANK_CANVAS) UserSettings.update(p -> p.with(ScriptedPage.CONSENT_PREFIX + BankExample.NAMESPACE, "allow"));
             Application bank = BankExample.openFixture(desktop.applications(), CgUiScreen.workspace());
             if (BANK_CANVAS && bank != null) bankCanvas = new BankCanvasProbe(desktop.applications(), bank);
         }
@@ -1038,8 +1038,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
                 for (int i = 0; i < all.size(); i++) if (all.get(i).id().equals(themes.activeThemeId())) at = i;
                 String next = all.get((at + 1) % all.size()).id();
                 // As the player chooses it, and written to no file: a measurement changes nobody's desktop.
-                PreferencesStore.detachForTesting();
-                Preferences.update(p -> p.with(Preferences.THEME, next));
+                UserSettingsStore.detachForTesting();
+                UserSettings.update(p -> p.with(UserSettings.THEME, next));
             }
 
             @Override

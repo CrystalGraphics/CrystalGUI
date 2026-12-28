@@ -1,4 +1,4 @@
-package com.crystalgui.workbench.chrome.preferences;
+package com.crystalgui.workbench.chrome.settings;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -20,8 +20,8 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.workbench.WorkbenchSettings;
 
-/** Preferences is a window of its own over the editor's, with its pages in it. */
-public class PreferencesOpenTest extends UiDocumentTestBase {
+/** Settings is a window of its own over the editor's, with its pages in it. */
+public class SettingsWindowTest extends UiDocumentTestBase {
 
     @Test
     public void itIsAWindowTheEditorOwns() {
@@ -35,25 +35,25 @@ public class PreferencesOpenTest extends UiDocumentTestBase {
         settle();
         FloatSpace floats = FloatSpace.onDesktop(desktop, null, editor);
 
-        Preferences preferences = new Preferences(new Settings());
-        preferences.show(floats, null);
+        SettingsWindow settings = new SettingsWindow(new Settings());
+        settings.show(floats, null);
         settle();
-        AppWindow window = preferences.window();
+        AppWindow window = settings.window();
         WindowBounds bounds = window.bounds(0, 0);
         assertSame(editor.frame(), window.frame().ownerWindow());
-        assertEquals(Preferences.WIDTH, bounds.width(), 0.5f);
-        assertEquals(Preferences.HEIGHT, bounds.height(), 0.5f);
+        assertEquals(SettingsWindow.WIDTH, bounds.width(), 0.5f);
+        assertEquals(SettingsWindow.HEIGHT, bounds.height(), 0.5f);
         assertEquals("in the middle of the editor", 900f, bounds.left() + bounds.width() / 2f, 1f);
-        assertEquals("filled by its pages", bounds.width(), preferences.navigator().box().width(), 4f);
-        assertFalse("its first page has settings", preferences.shownSettings().isEmpty());
+        assertEquals("filled by its pages", bounds.width(), settings.navigator().box().width(), 4f);
+        assertFalse("its first page has settings", settings.shownSettings().isEmpty());
 
-        preferences.show(floats, WorkbenchSettings.EDITOR_TABS_PAGE);
+        settings.show(floats, WorkbenchSettings.EDITOR_TABS_PAGE);
         settle();
-        assertEquals("shown again, the same window comes forward", window, preferences.window());
+        assertEquals("shown again, the same window comes forward", window, settings.window());
 
         document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event('\0', CgKeyCodes.KEY_ESCAPE, true, false, 1L));
         settle();
-        assertNull("Escape closes it", preferences.window());
+        assertNull("Escape closes it", settings.window());
     }
 
     private void settle() {

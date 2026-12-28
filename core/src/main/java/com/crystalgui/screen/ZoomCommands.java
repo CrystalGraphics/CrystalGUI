@@ -3,7 +3,7 @@ package com.crystalgui.screen;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import java.util.function.Consumer;
@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
  * Commands.process().run(ZoomCommands.ZOOM_IN, context);   // what Ctrl + does, from a palette or a menu
  * }</pre>
  *
- * <p>Disabled outside an application's document: the desktop's own scale is a preference, not a zoom.</p>
+ * <p>Disabled outside an application's document: the desktop's own scale is a setting, not a zoom.</p>
  */
 public final class ZoomCommands {
 
@@ -43,21 +43,21 @@ public final class ZoomCommands {
                 .run(context -> withApp(context, UiScale::zoomIn))
                 .enabledWhen(context -> {
                     String app = appOf(context);
-                    return app != null && Preferences.current().zoom(app) < UiScale.ZOOM_STEPS[UiScale.ZOOM_STEPS.length - 1];
+                    return app != null && UserSettings.current().zoom(app) < UiScale.ZOOM_STEPS[UiScale.ZOOM_STEPS.length - 1];
                 }));
         registry.register(Command.of(ZOOM_OUT, "Zoom Out")
                 .binding("Mod+Minus", "Mod+Subtract", "Mod+WheelDown")
                 .run(context -> withApp(context, UiScale::zoomOut))
                 .enabledWhen(context -> {
                     String app = appOf(context);
-                    return app != null && Preferences.current().zoom(app) > UiScale.ZOOM_STEPS[0];
+                    return app != null && UserSettings.current().zoom(app) > UiScale.ZOOM_STEPS[0];
                 }));
         registry.register(Command.of(ZOOM_RESET, "Reset Zoom")
                 .binding("Mod+0", "Mod+Numpad0")
                 .run(context -> withApp(context, UiScale::resetZoom))
                 .enabledWhen(context -> {
                     String app = appOf(context);
-                    return app != null && Preferences.current().zoom(app) != 1f;
+                    return app != null && UserSettings.current().zoom(app) != 1f;
                 }));
     }
 

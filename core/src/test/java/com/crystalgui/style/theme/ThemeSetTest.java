@@ -2,7 +2,7 @@ package com.crystalgui.style.theme;
 
 import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.UiSequence;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.variable.VariableTable;
@@ -33,13 +33,13 @@ public class ThemeSetTest {
 
     @Before
     public void clean() {
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettings.update(p -> p.withAll(Map.of()));
         themes.resetForTesting();
     }
 
     @After
     public void leaveNothing() {
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettings.update(p -> p.withAll(Map.of()));
         themes.resetForTesting();
     }
 
@@ -49,7 +49,7 @@ public class ThemeSetTest {
 
     @Test
     public void aChoiceMadeInADocumentIsBuiltOnceAndTheSheetsStayAsTheyAre() throws Exception {
-        themes.followPreferences();
+        themes.followUserSettings();
         StyleSheet app = StyleSheet.parse("a { color: var(--accent, #123456); }");
         StyleEngine engine = new StyleEngine(List::of);
         themes.installInto(engine);
@@ -59,7 +59,7 @@ public class ThemeSetTest {
         UiSequence asker = UiSequence.create("theme-asker");
         CountDownLatch asked = new CountDownLatch(1);
         asker.execute(() -> {
-            Preferences.update(p -> p.with(Preferences.THEME, "crystalgui:crystal-light"));
+            UserSettings.update(p -> p.with(UserSettings.THEME, "crystalgui:crystal-light"));
             asked.countDown();
         });
         assertTrue(asked.await(5, TimeUnit.SECONDS));

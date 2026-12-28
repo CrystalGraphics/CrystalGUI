@@ -723,7 +723,7 @@ public final class RunPanel extends UIElement {
 
         // THE BUFFER SIZE, PULLED. Settings resolve outward through the tree, so this cannot be applied
         // at install time -- the panel is not attached yet and would resolve nothing but the default.
-        // Reading it per frame also means a change in the Preferences window lands without this panel
+        // Reading it per frame also means a change in the Settings window lands without this panel
         // subscribing to a Settings instance it would have to be handed. Guarded, because setBudgetKb on
         // an unchanged value is still a write. @see ConsoleSettings
         RunConsole target = console;

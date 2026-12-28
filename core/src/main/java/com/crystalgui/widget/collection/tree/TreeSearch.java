@@ -1,7 +1,7 @@
 package com.crystalgui.widget.collection.tree;
 
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.workbench.chrome.preferences.NavigatorView;
+import com.crystalgui.workbench.chrome.settings.NavigatorView;
 import com.crystalgui.core.collection.tree.FilteredTreeSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 
@@ -947,7 +947,7 @@ public final class TreeSearch<T> {
         // Filtering REMOVES what does not belong; saying it again in grey about what is left is a second,
         // weaker statement that mostly reads as "disabled". It is not even reliably true: a matching node
         // keeps its whole subtree unfiltered (FilteredTreeSource says so outright), so a filtered
-        // Preferences tree greyed out `Code Style` purely for sitting under a category that matched --
+        // Settings tree greyed out `Code Style` purely for sitting under a category that matched --
         // which looked like the font colour changing at random rather than like an answer.
         //
         // In Highlight mode the tree is complete and untouched, and "this row is irrelevant" is the only
@@ -979,7 +979,7 @@ public final class TreeSearch<T> {
      * <p>In <b>Filter</b> mode the tree <em>is</em> the result set: everything left is there because it
      * matched or because it contains something that did. A match sitting inside a collapsed branch is
      * therefore not "hidden", it is <em>missing</em> — the filter did its work and then showed you nothing.
-     * That is exactly what Preferences did with {@code gene}: it kept {@code Editor}, because
+     * That is exactly what Settings did with {@code gene}: it kept {@code Editor}, because
      * {@code Editor ▸ General} matched, and drew one collapsed row and "no matches here". The count agreed,
      * because the count can only see visible rows. VS Code's tree filter auto-expands for this reason and
      * IntelliJ's settings search does the same.</p>

@@ -56,7 +56,7 @@ import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
-import com.crystalgui.workbench.chrome.preferences.Preferences;
+import com.crystalgui.workbench.chrome.settings.SettingsWindow;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
 import com.crystalgui.workbench.chrome.status.StatusBarView;
 import com.crystalgui.workbench.decoration.FileDecoration;
@@ -1210,13 +1210,13 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     }
 
     @Nullable
-    private Preferences preferences;
+    private SettingsWindow settingsWindow;
 
-    /** Opens its Preferences window over {@code settings}, or brings it forward, on {@code page} when there is one. */
-    public Preferences showPreferences(Settings settings, @Nullable String page) {
-        if (preferences == null || preferences.settings() != settings) preferences = new Preferences(settings);
-        preferences.show(toolWindowManager().floats(document(), this), page);
-        return preferences;
+    /** Opens its Settings window over {@code settings}, or brings it forward, on {@code page} when there is one. */
+    public SettingsWindow showSettings(Settings settings, @Nullable String page) {
+        if (settingsWindow == null || settingsWindow.settings() != settings) settingsWindow = new SettingsWindow(settings);
+        settingsWindow.show(toolWindowManager().floats(document(), this), page);
+        return settingsWindow;
     }
 
     /**

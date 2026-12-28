@@ -43,7 +43,7 @@ called. Wiring it up was a data pass, not a feature.
 | `uibuilder.library.deleteGroup` — Delete Group | `crystalgui:actions/delete` |
 | `uibuilder.library.removeFromGroup` — Remove from Group | `crystalgui:actions/delete` |
 | `uibuilder.pasteAttributes` — Paste Attributes | `crystalgui:actions/paste` |
-| `workbench.preferences` — Settings… | `crystalgui:actions/settings` |
+| `workbench.settings` — Settings… | `crystalgui:actions/settings` |
 | `workbench.saveFile` — Save File | `crystalgui:actions/save` |
 
 ```java
@@ -275,7 +275,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `explorer.restoreDeleted` | Restore Deleted File… | EXPLORER_CONTEXT |  |
 | `explorer.selectOpenedFile` | Select Opened File | — |  |
 | `workbench.configureEditorTabs` | Configure Editor Tabs… | EDITOR_GROUP_OPTIONS, EDITOR_TAB_CONTEXT |  |
-| `workbench.preferences` | Settings… | MAIN_FILE | `Alt+Shift+S` |
+| `workbench.settings` | Settings… | MAIN_FILE | `Alt+Shift+S` |
 
 ### Node graph
 

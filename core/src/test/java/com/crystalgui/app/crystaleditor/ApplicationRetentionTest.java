@@ -47,7 +47,7 @@ import com.crystalgui.widget.config.inspector.InspectorRegistry;
  * green tests in isolation, two failures in the suite"</i>. Both halves of that are answered here. The
  * heap is the subject rather than the obstacle, because a leak is what is being measured; and the
  * colours are untouched because the theme is installed from {@code connected()} and from
- * {@code loadPreferences}, neither of which a construct-and-dispose reaches — the retention chain is
+ * {@code loadSettings}, neither of which a construct-and-dispose reaches — the retention chain is
  * wired in two <em>constructors</em>, which is exactly what makes it reachable without a window.</p>
  *
  * <h3>What it counts</h3>

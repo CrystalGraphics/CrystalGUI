@@ -43,7 +43,7 @@ import java.util.function.Consumer;
  * }</pre>
  *
  * <ul>
- *   <li>Storage is scoped by the kind's id, so two applications keep separate sessions and preferences. It is not
+ *   <li>Storage is scoped by the kind's id, so two applications keep separate sessions and settings. It is not
  *       scoped to a workspace: ask {@code app.runtime().workspaceStore(identity)} once the server has greeted.</li>
  *   <li>What to open is not handed in: the registry calls {@link Application#open} once the application is built.</li>
  *   <li>Keep nothing in {@link #cache()} you cannot regenerate.</li>

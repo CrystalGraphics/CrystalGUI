@@ -96,7 +96,7 @@ public final class ThemeRegistry {
     private static boolean listedRegistered;
 
     /**
-     * Registers every theme and scheme a {@link CrystalGuiPlugin} listed, once. {@link UiThemeManager#followPreferences}
+     * Registers every theme and scheme a {@link CrystalGuiPlugin} listed, once. {@link UiThemeManager#followUserSettings}
      * calls it, so a host doesn't have to; a file that is missing or refused is logged, and the rest still register.
      */
     public static synchronized void registerListed() {

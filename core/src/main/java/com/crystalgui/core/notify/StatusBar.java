@@ -70,7 +70,7 @@ public final class StatusBar {
      * something had to enumerate the bar.</p>
      *
      * <p>By id rather than by accessor, so the choice survives the entry: the caret readout is registered
-     * afresh every time a document is activated, and a preference that died with the tab would have to be
+     * afresh every time a document is activated, and a setting that died with the tab would have to be
      * made again on every file. Which is also why it is a set of ids and not a flag on the entry.</p>
      *
      * <p>Not persisted yet — the same honest limit as notification suppression, and for the same reason.</p>

@@ -24,7 +24,7 @@ import com.crystalgui.application.state.Replica;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.property.Property;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -101,7 +101,7 @@ public final class ScriptedPage implements Page {
             return;
         }
         if (server != null) {
-            String answer = Preferences.current().raw(CONSENT_PREFIX + server);
+            String answer = UserSettings.current().raw(CONSENT_PREFIX + server);
             if ("deny".equals(answer)) {
                 skipped(server + "'s scripts are off, as you chose; the page shows without them");
                 return;
@@ -148,7 +148,7 @@ public final class ScriptedPage implements Page {
     }
 
     private void answer(String server, String answer) {
-        Preferences.update(p -> p.with(CONSENT_PREFIX + server, answer));
+        UserSettings.update(p -> p.with(CONSENT_PREFIX + server, answer));
         if ("allow".equals(answer)) {
             UIDocument doc = root.document();
             if (doc != null) doc.execute(this::start);

@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Puts exactly these themes in force: no file, no base table, no preferences.
+ * Puts exactly these themes in force: no file, no base table, no settings.
  *
  * <pre>{@code
  * UiTheme dark = TestThemes.theme("t:dark", "dark", "theme { --c: #111111; }");

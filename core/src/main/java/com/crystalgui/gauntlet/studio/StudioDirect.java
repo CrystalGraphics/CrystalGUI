@@ -68,7 +68,7 @@ final class StudioDirect {
         UIDocument document = new UIDocument();
         UiThemeManager themes = UiThemeManager.getInstance();
         themes.installInto(document.styles());
-        themes.followPreferences();
+        themes.followUserSettings();
         document.addClass(CgUiScreen.ROOT_CLASS);
         if (shot.has("sheets")) {
             for (Map.Entry<String, JsonElement> sheet : shot.getAsJsonObject("sheets").entrySet()) {

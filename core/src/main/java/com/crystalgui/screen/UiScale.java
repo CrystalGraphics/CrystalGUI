@@ -5,7 +5,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgDisplayScale;
 import com.crystalgui.core.async.Broadcast;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIDocument;
 import java.util.Collections;
@@ -78,7 +78,7 @@ public final class UiScale {
 
     /** The desktop's scale: what its frames, taskbar and menus draw at. */
     public static float desktop() {
-        return capped(screen() * Preferences.current().desktopScale());
+        return capped(screen() * UserSettings.current().desktopScale());
     }
 
     /**
@@ -91,7 +91,7 @@ public final class UiScale {
 
     /** {@code app}'s page zoom, within {@link #MIN_ZOOM} and {@link #MAX_ZOOM}. */
     public static float zoom(String app) {
-        return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Preferences.current().zoom(app)));
+        return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, UserSettings.current().zoom(app)));
     }
 
     /**
@@ -122,10 +122,10 @@ public final class UiScale {
     public static Connection bind(UIDocument document, @Nullable String app) {
         if (app != null) APPS.put(document, app);
         document.execute(() -> apply(document, app));
-        Connection preferences = Preferences.PUBLISHED.changes().subscribe(document::execute, () -> apply(document, app));
+        Connection settings = UserSettings.PUBLISHED.changes().subscribe(document::execute, () -> apply(document, app));
         Connection screen = SCREEN_MOVED.subscribe(document::execute, () -> apply(document, app));
         return () -> {
-            preferences.disconnect();
+            settings.disconnect();
             screen.disconnect();
         };
     }
@@ -159,7 +159,7 @@ public final class UiScale {
 
     /** {@code app}'s zoom back to 1. */
     public static void resetZoom(String app) {
-        Preferences.update(p -> p.withZoom(app, 1f));
+        UserSettings.update(p -> p.withZoom(app, 1f));
     }
 
     // Half a percent: a stored zoom is a whole percent, so 1/3 comes back as 0.33
@@ -176,7 +176,7 @@ public final class UiScale {
     }
 
     private static void step(String app, int direction) {
-        Preferences.update(p -> p.withZoom(app, stepFrom(p.zoom(app), direction)));
+        UserSettings.update(p -> p.withZoom(app, stepFrom(p.zoom(app), direction)));
     }
 
     private static void apply(UIDocument document, @Nullable String app) {

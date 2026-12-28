@@ -3,7 +3,7 @@ package com.crystalgui.style.theme;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.UiSequence;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -21,10 +21,10 @@ import java.util.Map;
  * // A host, for each document it builds: the sheets, and what the player chose
  * UiThemeManager themes = UiThemeManager.getInstance();
  * themes.installInto(document.styles());
- * themes.followPreferences();
+ * themes.followUserSettings();
  *
  * // What the player chooses, kept and put in force by the line above
- * Preferences.update(p -> p.with(Preferences.THEME, "mymod:midnight"));
+ * UserSettings.update(p -> p.with(UserSettings.THEME, "mymod:midnight"));
  *
  * // A theme for one element and everything in it, whatever the player chose
  * board.setTheme("mymod:midnight");
@@ -142,7 +142,7 @@ public final class UiThemeManager {
     }
 
     /**
-     * Puts in force what the player chose in {@link Preferences}, now and whenever they choose again: the theme, the
+     * Puts in force what the player chose in {@link UserSettings}, now and whenever they choose again: the theme, the
      * scheme and their own values for theme variables. A host calls it for each document, before the document's first
      * frame; only the first call starts following.
      *
@@ -155,19 +155,19 @@ public final class UiThemeManager {
      *       sequence; called from any other thread, before.</li>
      * </ul>
      */
-    public void followPreferences() {
+    public void followUserSettings() {
         ThemeRegistry.registerBuiltins();
         ThemeRegistry.registerListed();
         synchronized (this) {
             if (following == null) {
-                following = Preferences.PUBLISHED.changes().subscribe(UiSequence.services(), () -> publish(false));
+                following = UserSettings.PUBLISHED.changes().subscribe(UiSequence.services(), () -> publish(false));
             }
         }
         publish(false);
     }
 
     /**
-     * Stops following the preferences and publishes no theme of the player's. Nothing calls this by itself: the
+     * Stops following the settings and publishes no theme of the player's. Nothing calls this by itself: the
      * player's theme is process-wide, so a test that applies one changes what every later test in the JVM resolves
      * {@code var(--x, fallback)} to, and a fixture that asserts on style resets it.
      */
@@ -242,7 +242,7 @@ public final class UiThemeManager {
         });
     }
 
-    /** Publishes the registry, the preferences and the base table as they are now, if any is different. */
+    /** Publishes the registry, the settings and the base table as they are now, if any is different. */
     private void publishNow() {
         Map<String, UiTheme> registered = ThemeRegistry.snapshot();
         if (base == null && !registered.isEmpty()) base = readBase(Map.of());
@@ -251,7 +251,7 @@ public final class UiThemeManager {
             ThemeSet.PUBLISHED.update(was -> was.with(registered, under, null, null, Map.of()));
             return;
         }
-        Preferences chosen = Preferences.PUBLISHED.latest().value();
+        UserSettings chosen = UserSettings.PUBLISHED.latest().value();
         UiTheme chosenTheme = theme.pick(chosen.theme());
         UiTheme chosenScheme = scheme.pick(chosen.scheme());
         Map<String, String> overrides = Map.copyOf(chosen.tokenOverrides());

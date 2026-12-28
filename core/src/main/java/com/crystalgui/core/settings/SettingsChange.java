@@ -18,7 +18,7 @@ package com.crystalgui.core.settings;
  * <p>{@link #affects} is what lets a listener answer "is this mine?" in one comparison instead.</p>
  *
  * @param key   the setting id that changed
- * @param layer the layer written to, so a listener can tell a document edit from a preference change
+ * @param layer the layer written to, so a listener can tell a document edit from a setting change
  */
 public record SettingsChange(String key, SettingsLayer layer) {
 

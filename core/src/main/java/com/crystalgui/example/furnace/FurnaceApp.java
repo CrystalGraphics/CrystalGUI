@@ -43,7 +43,7 @@ public final class FurnaceApp {
     // ── What the player chose, and what the server remembers of them ────────────────────────────
 
     // docs:begin memory
-    /** A preference: this client's, kept with its desktop, listed under the application in Preferences. */
+    /** A setting: this client's, kept with its desktop, listed under the application in Settings. */
     public static final Setting<Boolean> HINTS = Setting.bool("cguiexample.furnace.hints", "Show hints", true);
 
     /** The server's memory of a player: their last name for a furnace, saved with the world, theirs on every server. */

@@ -9,7 +9,7 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 1. [Which kind of UI do I want?](#1-which-kind-of-ui-do-i-want)
 2. [A client-only UI](#2-a-client-only-ui)
 3. [Styling](#3-styling)
-4. [An application](#4-an-application): its state, pages, asking the server, preferences, slots, sizes, closing, testing
+4. [An application](#4-an-application): its state, pages, asking the server, settings, slots, sizes, closing, testing
 4b. [A UI the client has no code for](#4b-a-ui-the-client-has-no-code-for)
 4c. [Reading and changing the game](#4c-reading-and-changing-the-game)
 5. [Remembering things](#5-remembering-things)

@@ -114,7 +114,7 @@ public final class TextFileKind {
                     workbench.opener.routeDefinitionsOf(created);
                     // Here rather than only from WorkbenchSettings.apply: a document opened after the
                     // settings were installed would otherwise get the widget's own defaults, so folding
-                    // and tab size would apply to the files that happened to be open when a preference
+                    // and tab size would apply to the files that happened to be open when a setting
                     // was last changed and to no others -- which reads as the setting working
                     // intermittently.
                     WorkbenchSettings.applyTo(workbench, created);

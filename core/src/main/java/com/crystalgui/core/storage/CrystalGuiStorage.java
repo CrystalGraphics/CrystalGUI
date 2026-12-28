@@ -14,7 +14,7 @@ import java.nio.file.Path;
  * Path world  = CrystalGuiStorage.projectsIn(worldDir);        // …/crystalgui/projects           the user's files
  *
  * // under workspace-config, each placed by the desktop:
- * //   apps/<application>/      an application's preferences
+ * //   apps/<application>/      an application's settings
  * //   projects/<workspace>/    one workspace's session and backups (BACKUPS, HISTORY inside)
  * //   extensions/<extension>/  what a user made with an extension, shared by every application
  * }</pre>
@@ -29,7 +29,7 @@ public final class CrystalGuiStorage {
     /** {@code crystalgui/} under any base. */
     public static final CgStorageLayout LAYOUT = CgStorageLayout.of("crystalgui");
 
-    /** CrystalGUI's durable tree under its root: the workspace's preferences, sessions, backups and history. */
+    /** CrystalGUI's durable tree under its root: the workspace's settings, sessions, backups and history. */
     public static final String WORKSPACE_CONFIG = "workspace-config";
 
     /** The workspaces themselves, the user's own files. */

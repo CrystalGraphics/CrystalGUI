@@ -21,7 +21,7 @@ import com.crystalgui.workbench.extension.ProjectExtension;
  * <b>Crystal Editor, as a manifest</b> - the IDE-shaped product this repository ships.
  *
  * <p>Which is all a product is once there is an engine underneath it: an id, a name, an icon, the files
- * it opens, and the list of features it enables. The workbench, the window, the preferences, the
+ * it opens, and the list of features it enables. The workbench, the window, the settings, the
  * session, the status line and the initial focus are all {@link WorkbenchApplication}'s.</p>
  *
  * <p>Nothing installs this - {@link com.crystalgui.app.Applications} declares it as a service, and a

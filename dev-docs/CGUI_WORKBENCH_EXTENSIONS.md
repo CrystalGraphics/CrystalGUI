@@ -706,7 +706,7 @@ An instance is shown, hidden or destroyed, the same in every host, and hears `sh
 
 - Hidden, it runs no frame and lays nothing out; work of its own outside its document (a world tick) follows
   `hidden()` and `shown()`, and a clock it keeps is never handed the hidden time.
-- A screen hidden longer than the player's idle time (15 minutes, `Preferences.IDLE_RESET`) opens at its start again,
+- A screen hidden longer than the player's idle time (15 minutes, `UserSettings.IDLE_RESET`) opens at its start again,
   unless `screen(s -> s.neverTimesOut())`; nothing else resets it, not a change of world, server or dimension.
   `app.reset()` is the author's own, and `Application.reset()` is told either way.
 - Hidden instances share the desktop's one cap (8): past it, the least recently used is evicted and rebuilt from its

@@ -211,7 +211,7 @@ python tools/style/compare.py before after
 ```
 
 **Phosphor** (`harness-scenes`, `assets/harness/ui/themes/phosphor.css`) is a square green terminal made of variables alone.
-Choose it in the desktop scene's Preferences. Anything round, blue or blurred in it is something a theme can't reach yet:
+Choose it in the desktop scene's Settings. Anything round, blue or blurred in it is something a theme can't reach yet:
 
 ```bash
 ./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-desktop"

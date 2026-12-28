@@ -25,7 +25,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.notify.NotificationService;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ClientPortal;
@@ -614,7 +614,7 @@ public final class StudioPlayer {
         float scale = (float) number(first.shot, "scale", UiScale.screen());
         batch.then("set the scale", () -> {
             if (Math.abs(UiScale.desktop() - scale) >= 0.01f) {
-                Preferences.update(p -> p.withDesktopScale(scale / UiScale.screen()));
+                UserSettings.update(p -> p.withDesktopScale(scale / UiScale.screen()));
             }
             return true;
         });

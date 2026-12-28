@@ -426,7 +426,7 @@ already established CG/CGUI wires."*
 | **A server's Java is source compiled on the client**, refused unless every type and member it names is on `ServerJava.POLICY`, and safe in every member that leaves reachable; never bytes | a reach the allowlist does not list runs, or bytes no scan read are loaded |
 | **A script's stop is a per-call budget, never the thread's interrupt**, and a handler typed `Throwable` or `Error` is refused | the application's own thread is interrupted, or a script swallows its stop |
 | **No method of a script object runs but through `PageScripts.Loaded.invoke`** (a painter inside the call that asked for it) | a script's `hashCode` or `toString` runs outside its budget |
-| **Consent is asked by the engine's own notice**, never by a document, and kept in `Preferences` (`scripts.server.<namespace>`) | a server's page imitates the consent and records a yes |
+| **Consent is asked by the engine's own notice**, never by a document, and kept in `UserSettings` (`scripts.server.<namespace>`) | a server's page imitates the consent and records a yes |
 | **A built-in that walks or makes memory in one native step is checked before it runs** (`Checked`); a lazy string flattened in one step is caught only as the call returns, after its one allocation | one call fills the heap or holds the thread with no instruction counted |
 
 ## Building, packaging and the loaders

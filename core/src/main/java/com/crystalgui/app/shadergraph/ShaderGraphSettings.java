@@ -39,7 +39,7 @@ public final class ShaderGraphSettings {
      *
      * <p>Explicit, like every command set in this engine: nothing here registers itself, because a
      * registry that quietly acquired declarations nobody asked for surprises anything that walks it —
-     * and a preferences panel is precisely such a thing. Idempotent, since registering replaces.</p>
+     * and a settings panel is precisely such a thing. Idempotent, since registering replaces.</p>
      */
     public static void register() {
         SettingsRegistry.get().register(BLEND_MODE);

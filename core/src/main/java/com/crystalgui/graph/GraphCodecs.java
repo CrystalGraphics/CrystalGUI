@@ -80,9 +80,9 @@ public final class GraphCodecs {
                     .optionalList("nodes", NODE, new ArrayList<>(input.nodes()))
                     .optionalList("edges", EDGE, input.edges())
                     .optionalList("props", PROPERTY, input.properties());
-            // The DOCUMENT layer alone. The others come from different FILES -- a user's preferences and
+            // The DOCUMENT layer alone. The others come from different FILES -- a user's settings and
             // a project's overrides -- and writing those in here would mean opening this graph elsewhere
-            // silently re-applied someone else's preferences as if the document had asked for them.
+            // silently re-applied someone else's settings as if the document had asked for them.
             //
             // Omitted when empty rather than written as an empty map: a document is content-addressed, so
             // "absent" and "present but empty" must not be two encodings of one graph.

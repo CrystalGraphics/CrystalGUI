@@ -486,7 +486,7 @@ Its emoji are drawn in its `font-family`, so a rule on `popover:state(emoji-pick
 On the rail, a line sets the player's two categories and the packs' off from Discord's.
 A pack's icon is rounded, and the footer says which pack a pack emoji is from, its icon at the right.
 
-**What it remembers** (`EmojiMemory`, in `emoji.json` beside the preferences): favourites, uses and the skin tone.
+**What it remembers** (`EmojiMemory`, in `emoji.json` beside the settings): favourites, uses and the skin tone.
 
 - **Favourites** is the first category, in the order added, at most 250.
 - **Frequently Used** is next, at most 42, ranked as Discord's: an emoji's total uses times how lately its last ten were
@@ -1011,7 +1011,7 @@ per wire. Stroke width is clamped against zoom so a wire never vanishes zoomed o
 `headercontrol`) · `cgui-new-gallery` → config kit
 
 Blender's `layout.prop`, drawn as Unity's inspector. A `ConfigDescriptor` says what a field is, a `Property` where its
-value lives, and a form builds the control and binds it: an inspector tab, a preferences page, a tuning window and a
+value lives, and a form builds the control and binds it: an inspector tab, a settings page, a tuning window and a
 tool's toolbar page alike.
 
 ```java

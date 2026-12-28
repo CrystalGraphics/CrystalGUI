@@ -79,7 +79,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         for (List<CgPath> listing : children.values()) listing.sort(this::compare);
         dirty = true;
         // AND SAID OUT LOUD, because the view that draws this order is not the one that set it: the
-        // preference is applied by the workbench and the tree is a panel that may not even be enabled.
+        // setting is applied by the workbench and the tree is a panel that may not even be enabled.
         onDidInvalidate.emit();
         return this;
     }

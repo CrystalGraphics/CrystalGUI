@@ -19,7 +19,7 @@ import static org.junit.Assert.assertTrue;
  * and both were missing:</p>
  *
  * <ul>
- *   <li>the launch wired the preferences and the session record and <b>not</b>
+ *   <li>the launch wired the settings and the session record and <b>not</b>
  *       {@code Workspace.setStorage}, so {@code backup()} answered null on every host and nothing was
  *       ever written — taking {@code LocalHistory}, and with it the conflict dialog's merge base.</li>
  *   <li>the session restore never called {@code restoreUnsavedWork}, so nothing offered it back.</li>
@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  * are still true. It exhausted the heap — which W0's {@code ApplicationRetentionTest} now measures on
  * purpose — and it shifted the computed colours {@code ConfigKitTest} asserts, because installing a
  * theme substitutes variables into the shipped {@code StyleSheet.DEFAULT} in place. That second one bit
- * again the day an application started loading preferences unconditionally, and the fixture that does
+ * again the day an application started loading settings unconditionally, and the fixture that does
  * build one has to reset the theme manager afterwards. Constructing an application to check that one
  * line survives is the wrong instrument; a reference in the constant pool is the real question, and it
  * is the same one {@code ExecutionNeedsNoGrammarTest} and {@code ModeStackTest} ask.</p>

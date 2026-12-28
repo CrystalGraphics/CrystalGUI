@@ -5,7 +5,7 @@ import com.crystalgui.core.settings.SettingsScope;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.workbench.preview.PreviewLayout;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
 import com.crystalgui.core.settings.SettingsCategory;
@@ -39,7 +39,7 @@ import java.util.Map;
  *
  * <h3>Everything declared here reaches a real call</h3>
  *
- * <p>A setting that changes nothing is worse than a missing one: it appears in the preferences window,
+ * <p>A setting that changes nothing is worse than a missing one: it appears in the settings window,
  * invites being set, and does nothing — with no way to tell that from a bug. {@link #install} is the whole
  * of the wiring, and it is deliberately in the same file as the declarations so the two cannot drift.</p>
  *
@@ -118,7 +118,7 @@ public final class WorkbenchSettings {
 
     // ── Editor tabs ─────────────────────────────────────────────────────────────────────────────
 
-    /** Editor ▸ Editor Tabs in the preferences window. */
+    /** Editor ▸ Editor Tabs in the settings window. */
     public static final String EDITOR_TABS_PAGE = "editor.tabs";
 
     public static final String TABS_SCROLL = "Scroll the tabs panel";
@@ -171,7 +171,7 @@ public final class WorkbenchSettings {
         host(workbench, workbench).set(EDITED_AT, setting, value);
     }
 
-    /** Where a preference is written and heard from: the application's, or {@code scope}'s own with none. */
+    /** Where a setting is written and heard from: the application's, or {@code scope}'s own with none. */
     public static Settings host(UIElement in, SettingsScope scope) {
         Settings host = DataContext.from(in).get(UiDataKeys.SETTINGS_HOST);
         return host == null ? scope.settings() : host;
@@ -196,20 +196,20 @@ public final class WorkbenchSettings {
     /**
      * The UI theme, which restyles everything but an editor's text. Beside {@link #EDITOR_SCHEME}, as IntelliJ has the
      * two: any theme goes with any scheme. Each is kept as its id and shown by its name, and every registered one is
-     * offered. The whole desktop's, so {@link UiThemeManager#followPreferences} puts it in force, not a workbench.
+     * offered. The whole desktop's, so {@link UiThemeManager#followUserSettings} puts it in force, not a workbench.
      */
-    public static final Setting<String> UI_THEME = Setting.select(Preferences.THEME, "Theme",
+    public static final Setting<String> UI_THEME = Setting.select(UserSettings.THEME, "Theme",
                     () -> choices(ThemeRegistry.themes()), UiThemeManager.DEFAULT_THEME)
             .description("The UI theme — panels, buttons, trees, every surface but the editor's text.");
 
     /** The editor colour scheme. @see #UI_THEME */
-    public static final Setting<String> EDITOR_SCHEME = Setting.select(Preferences.SCHEME, "Editor color scheme",
+    public static final Setting<String> EDITOR_SCHEME = Setting.select(UserSettings.SCHEME, "Editor color scheme",
                     () -> choices(ThemeRegistry.schemes()), UiThemeManager.DEFAULT_SCHEME)
             .description("Colors inside the editor: syntax, selection, gutter, guides. "
                     + "Independent of the UI theme.");
 
     /** The desktop's scale, as the operating system's display setting is written. */
-    public static final Setting<String> DESKTOP_SCALE = Setting.select(Preferences.DESKTOP_SCALE, "Scale",
+    public static final Setting<String> DESKTOP_SCALE = Setting.select(UserSettings.DESKTOP_SCALE, "Scale",
                     List.of("75%", "100%", "125%", "150%", "175%", "200%", "250%", "300%"), "100%")
             .description("The size of everything on the desktop, on top of the display's own scaling. "
                     + "An application's zoom (Ctrl + and Ctrl −, Ctrl 0 to reset) multiplies it.");
@@ -340,18 +340,18 @@ public final class WorkbenchSettings {
      * Applies every declaration to {@code workbench}, now and whenever one changes.
      *
      * <p>Listens on the scope that <em>holds</em> the values rather than on the workbench's own store:
-     * settings resolve outward, so a change made at the window (which is where the preferences window
+     * settings resolve outward, so a change made at the window (which is where the settings window
      * writes) would never be heard by a listener attached to the workbench itself.</p>
      */
     public static void install(Workbench workbench, Settings settings) {
         declare();
         apply(workbench);
         settings.onChanged.connect(change -> apply(workbench));
-        // A desktop-wide preference changed in another application reaches this workbench the same way. Weakly held:
+        // A desktop-wide setting changed in another application reaches this workbench the same way. Weakly held:
         // the broadcast outlives every workbench.
         WeakReference<Workbench> weak = new WeakReference<>(workbench);
         Connection[] held = new Connection[1];
-        held[0] = Preferences.PUBLISHED.changes().subscribe(() -> {
+        held[0] = UserSettings.PUBLISHED.changes().subscribe(() -> {
             Workbench live = weak.get();
             if (live == null) held[0].disconnect();
             else apply(live);
@@ -364,10 +364,10 @@ public final class WorkbenchSettings {
         UiThemeManager themes = UiThemeManager.getInstance();
         UIDocument window = workbench.document();
         if (window != null) themes.installInto(window.styles());
-        themes.followPreferences();
+        themes.followUserSettings();
 
         // AUTO-REVEAL IS NOT PUSHED ANY MORE. It was written onto the engine through a setter, so the
-        // engine held a field for a panel it may not have; the explorer resolves the preference at the
+        // engine held a field for a panel it may not have; the explorer resolves the setting at the
         // moment it reveals, where it cannot go stale. @see ProjectExtension
         // THE ORDER IS THE MODEL'S and setting it invalidates, which ANNOUNCES -- so the panel
         // showing the listing redraws itself and this no longer names a widget.
@@ -388,6 +388,6 @@ public final class WorkbenchSettings {
         editor.setCaretBlinkSeconds(workbench.resolve(CARET_BLINK).floatValue());
     }
 
-    /** Where the preferences window writes. Not the document layer, which is undoable and per-graph. */
+    /** Where the settings window writes. Not the document layer, which is undoable and per-graph. */
     public static final SettingsLayer EDITED_AT = SettingsLayer.USER;
 }

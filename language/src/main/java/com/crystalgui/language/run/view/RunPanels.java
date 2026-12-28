@@ -158,7 +158,7 @@ public final class RunPanels {
             console.forget(script.name());
         });
 
-        // THE CONSOLE'S OWN PREFERENCES. Declared here rather than from ScriptWorkbench because a host
+        // THE CONSOLE'S OWN SETTINGS. Declared here rather than from ScriptWorkbench because a host
         // that shows a console somebody else fills still wants to size its buffer.
         ConsoleSettings.declare();
 

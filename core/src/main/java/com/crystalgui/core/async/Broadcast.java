@@ -82,7 +82,7 @@ public final class Broadcast<T> {
      * subscribes, such as a document built on another thread.
      *
      * <pre>{@code
-     * Connection follow = Preferences.PUBLISHED.changes().subscribe(document::execute, () -> apply(document));
+     * Connection follow = UserSettings.PUBLISHED.changes().subscribe(document::execute, () -> apply(document));
      * }</pre>
      */
     public Connection subscribe(Executor where, Runnable listener) {

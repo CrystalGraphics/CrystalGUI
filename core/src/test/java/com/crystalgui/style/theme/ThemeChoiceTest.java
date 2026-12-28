@@ -3,7 +3,7 @@ package com.crystalgui.style.theme;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.config.ConfigDescriptor;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
 import com.crystalgui.widget.config.SettingsConfigurator;
@@ -44,7 +44,7 @@ public class ThemeChoiceTest {
 
     @Before
     public void clean() {
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettings.update(p -> p.withAll(Map.of()));
         themes.resetForTesting();
         ThemeRegistry.resetForTesting();
         CgIO.mount("themetest", folder.getRoot().toPath());
@@ -53,7 +53,7 @@ public class ThemeChoiceTest {
     @After
     public void leaveNothing() {
         CgIO.unmount("themetest");
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettings.update(p -> p.withAll(Map.of()));
         themes.resetForTesting();
         ThemeRegistry.resetForTesting();
     }
@@ -63,14 +63,14 @@ public class ThemeChoiceTest {
     @Test
     public void aSavedChoiceIsInForceAsSoonAsTheHostFollows() {
         choose(LIGHT);
-        themes.followPreferences();
+        themes.followUserSettings();
         assertEquals(LIGHT, themes.activeThemeId());
         assertEquals(UiThemeManager.DEFAULT_SCHEME, themes.activeSchemeId());
     }
 
     @Test
     public void choosingAgainSwitchesAndResettingReturnsTheDefault() {
-        themes.followPreferences();
+        themes.followUserSettings();
         assertEquals(DARK, themes.activeThemeId());
         choose(LIGHT);
         awaitTheme(LIGHT);
@@ -81,7 +81,7 @@ public class ThemeChoiceTest {
     @Test
     public void aPluginsListedThemeIsInForceFromTheFirstFrame() {
         choose("listedtest:listed");
-        themes.followPreferences();
+        themes.followUserSettings();
         assertEquals("listedtest:listed", themes.activeThemeId());
         assertEquals("#123456", value("--fg"));
         assertSame("its scheme too", UiTheme.Role.SCHEME, ThemeRegistry.get("listedtest:listed-scheme").role());
@@ -90,7 +90,7 @@ public class ThemeChoiceTest {
     @Test
     public void aChoiceRegisteredLateIsShownThen() {
         choose(MINE);
-        themes.followPreferences();
+        themes.followUserSettings();
         assertEquals("the default meanwhile", DARK, themes.activeThemeId());
         assertTrue(ThemeRegistry.registerSource(theme("Mine", MINE, DARK, "#111111")));
         awaitTheme(MINE);
@@ -98,8 +98,8 @@ public class ThemeChoiceTest {
 
     @Test
     public void thePlayersOwnValuesFollowAndStayThroughASwitch() {
-        themes.followPreferences();
-        Preferences.update(p -> p.withTokenOverride("accent", "#FF00AA"));
+        themes.followUserSettings();
+        UserSettings.update(p -> p.withTokenOverride("accent", "#FF00AA"));
         awaitValue("--accent", "#FF00AA");
         choose(LIGHT);
         awaitTheme(LIGHT);
@@ -136,7 +136,7 @@ public class ThemeChoiceTest {
         assertTrue(ThemeRegistry.registerTheme("themetest:parent"));
         assertTrue(ThemeRegistry.registerTheme("themetest:mine"));
         choose(MINE);
-        themes.followPreferences();
+        themes.followUserSettings();
         assertEquals("#111111", value("--fg"));
 
         write("ui/themes/parent.css", theme("Parent", "themetest:parent", DARK, "#222222"));
@@ -153,7 +153,7 @@ public class ThemeChoiceTest {
     public void aFileThatWasNeverRightIsRegisteredOnceItIsCorrected() throws IOException {
         write("ui/themes/mine.css", "/* @theme Mine\n * @id " + MINE + " */");
         choose(MINE);
-        themes.followPreferences();
+        themes.followUserSettings();
         assertFalse("it has no @kind", ThemeRegistry.registerTheme("themetest:mine"));
 
         write("ui/themes/mine.css", theme("Mine", MINE, DARK, "#333333"));
@@ -170,8 +170,8 @@ public class ThemeChoiceTest {
         assertTrue(ThemeRegistry.registerTheme("themetest:mine"));
         assertTrue(ThemeRegistry.registerScheme("themetest:mine"));
         choose(MINE);
-        Preferences.update(p -> p.with(Preferences.SCHEME, "themetest:ink"));
-        themes.followPreferences();
+        UserSettings.update(p -> p.with(UserSettings.SCHEME, "themetest:ink"));
+        themes.followUserSettings();
 
         write("ui/themes/mine.css", theme("Mine", MINE, DARK, "#222222"));
         write("ui/schemes/mine.css", String.format(scheme, "#555555"));
@@ -195,11 +195,11 @@ public class ThemeChoiceTest {
     public void aReloadThatReachesNothingInForceChangesNothingThere() throws IOException {
         write("ui/themes/mine.css", theme("Mine", MINE, DARK, "#111111"));
         assertTrue(ThemeRegistry.registerTheme("themetest:mine"));
-        themes.followPreferences();
+        themes.followUserSettings();
         settle();
         ResolvedTheme before = ThemeSet.current().player();
         assertTrue(themes.reload("themetest:ui/themes/mine.css"));
-        Preferences.update(p -> p.withZoom("test:app", 1.5f));
+        UserSettings.update(p -> p.withZoom("test:app", 1.5f));
         settle();
         assertSame(before, ThemeSet.current().player());
     }
@@ -218,7 +218,7 @@ public class ThemeChoiceTest {
     }
 
     private static void choose(String id) {
-        Preferences.update(p -> p.with(Preferences.THEME, id));
+        UserSettings.update(p -> p.with(UserSettings.THEME, id));
     }
 
     private static String value(String token) {

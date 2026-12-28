@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import java.util.List;
 import java.util.Map;
 import org.junit.After;
@@ -22,7 +22,7 @@ public class NotificationServiceTest {
 
     @Before
     public void setUp() {
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettings.update(p -> p.withAll(Map.of()));
         service = new NotificationService();
         focus = null;
         NotificationService.install(service, () -> service, () -> focus);
@@ -30,7 +30,7 @@ public class NotificationServiceTest {
 
     @After
     public void tearDown() {
-        Preferences.update(p -> p.withAll(Map.of()));
+        UserSettings.update(p -> p.withAll(Map.of()));
     }
 
     /** A producer with no desktop in hand posts through {@code Notifications}; the focused application is its source. */
@@ -78,7 +78,7 @@ public class NotificationServiceTest {
         assertEquals("the ordinary one stays in the list", 2, service.history().size());
     }
 
-    /** "Never show again" and a group's display are the user's, desktop-wide: they live in the preferences. */
+    /** "Never show again" and a group's display are the user's, desktop-wide: they live in the settings. */
     @Test
     public void whatTheUserSilencedHoldsForTheWholeDesktop() {
         NotificationService other = new NotificationService();
@@ -86,7 +86,7 @@ public class NotificationServiceTest {
 
         assertTrue("another service on the same desktop sees it", other.isSuppressed("hint.once"));
         assertTrue("and it is a preference, so it is saved with them",
-                Preferences.current().raw("notifications.silenced.hint.once") != null);
+                UserSettings.current().raw("notifications.silenced.hint.once") != null);
         assertEquals(List.of("hint.once"), other.suppressed());
 
         service.groups().setDisplay("chatty", NotificationDisplay.NONE);

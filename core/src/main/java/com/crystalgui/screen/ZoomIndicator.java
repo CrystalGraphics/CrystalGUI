@@ -1,6 +1,6 @@
 package com.crystalgui.screen;
 
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIDocument;
@@ -88,9 +88,9 @@ final class ZoomIndicator {
             if (was != null) was.remove(panel);
             host.append(panel);
         }
-        label.setText(Preferences.percent(Preferences.current().zoom(app)));
+        label.setText(UserSettings.percent(UserSettings.current().zoom(app)));
         // The page's own measures, for a sheet to place this by: it doesn't zoom with them
-        panel.setVariable(PAGE_ZOOM, String.valueOf(Preferences.current().zoom(app)));
+        panel.setVariable(PAGE_ZOOM, String.valueOf(UserSettings.current().zoom(app)));
         panel.setState(SHOWN, true);
         panel.setHitTest(true);
         hold();

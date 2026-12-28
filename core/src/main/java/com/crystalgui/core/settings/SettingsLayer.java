@@ -9,13 +9,13 @@ package com.crystalgui.core.settings;
  * <h3>What was substituted, and why</h3>
  * <p>VS Code composes {@code default &lt; policy &lt; application &lt; user &lt; userLocal &lt;
  * userRemote &lt; workspace &lt; folder &lt; memory}. Four of those describe a remote-development
- * product — a local and a remote half of the same user's preferences, plus an enterprise policy layer —
+ * product — a local and a remote half of the same user's settings, plus an enterprise policy layer —
  * and mean nothing here. What we have that VS Code does not is a <b>document</b>: a shader graph carries
  * its own render queue the way a {@code .ts} file does not carry its own tab size.</p>
  *
  * <h3>Exactly one layer is undoable, and that is the whole document/view line</h3>
  * <p>{@link #DOCUMENT} is document state — a reload must give it back — so writes to it go through
- * {@link SetSettingEdit}. Every other layer is a preference or a session toggle, and putting those on an
+ * {@link SetSettingEdit}. Every other layer is the user's choice or a session toggle, and putting those on an
  * undo stack would mean Ctrl+Z changed your font size instead of undoing your work. This is the same
  * boundary {@code GraphSelection} and the editor's folding both already draw, applied to settings.</p>
  *
@@ -32,7 +32,7 @@ public enum SettingsLayer {
      */
     DEFAULT,
 
-    /** The user's own preferences, across every project. */
+    /** The user's own settings, across every project. */
     USER,
 
     /** Per-project overrides. */

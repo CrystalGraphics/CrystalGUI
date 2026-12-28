@@ -2,7 +2,7 @@ package com.crystalgui.widget.composite.emoji;
 
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.storage.config.CgLocalConfigStorage;
-import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.core.settings.UserSettingsStore;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -24,7 +24,7 @@ public class EmojiMemoryTest {
     @Before
     @After
     public void forget() {
-        PreferencesStore.detachForTesting();
+        UserSettingsStore.detachForTesting();
         EmojiMemory.forgetForTesting();
     }
 
@@ -66,7 +66,7 @@ public class EmojiMemoryTest {
 
     @Test
     public void aStorageKeepsItAll() {
-        PreferencesStore.attach(new CgLocalConfigStorage(folder.getRoot().toPath()));
+        UserSettingsStore.attach(new CgLocalConfigStorage(folder.getRoot().toPath()));
         EmojiMemory.setSkinTone(4);
         EmojiMemory.setFavourite("<pack:kek>", true);
         EmojiMemory.setFavourite("b", true);

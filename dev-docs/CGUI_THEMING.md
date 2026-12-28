@@ -94,19 +94,19 @@ theme {
 - List it in your `CrystalGuiPlugin`: `add.theme("mymod:my-theme")` reads `assets/mymod/ui/themes/my-theme.css`
   on the client, before the first document's first frame (`add.scheme` for `ui/schemes/`). A theme that only exists
   once the game runs, such as one in a resource pack or one a player writes, is registered then with
-  `ThemeRegistry.registerTheme("mymod:my-theme")`. Every registered theme is in the Preferences dropdown, whenever it
+  `ThemeRegistry.registerTheme("mymod:my-theme")`. Every registered theme is in the Settings dropdown, whenever it
   was registered.
 
 ### Which theme is in force
 
-**The player's, from `Preferences`**, where a theme and a scheme are kept as their ids. Every document a host builds
-has it from its first frame (`UiThemeManager.followPreferences`), with no workbench open.
+**The player's, from `UserSettings`**, where a theme and a scheme are kept as their ids. Every document a host builds
+has it from its first frame (`UiThemeManager.followUserSettings`), with no workbench open.
 
 | | What shows |
 |---|---|
 | The player chose nothing | Crystal Dark and Islands Dark |
 | They chose a theme that is not registered yet | as if they chose nothing, until it is registered |
-| They choose a theme | that one: `Preferences.update(p -> p.with(Preferences.THEME, id))`, kept |
+| They choose a theme | that one: `UserSettings.update(p -> p.with(UserSettings.THEME, id))`, kept |
 
 Only the player changes the theme of the whole game. A mod themes what is its own:
 

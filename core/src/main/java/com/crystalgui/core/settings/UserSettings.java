@@ -16,30 +16,30 @@ import javax.annotation.Nullable;
 /**
  * What the user chose for the whole desktop, whichever application they chose it in: the theme and the editor scheme,
  * token overrides, the UI scale, the language and the keymap. One immutable value, published; the desktop's shell
- * persists it ({@link PreferencesStore}).
+ * persists it ({@link UserSettingsStore}).
  *
  * <pre>{@code
  * // Anyone, any thread
- * float desktop = Preferences.current().desktopScale();      // a document's scale is UiScale's, not this
+ * float desktop = UserSettings.current().desktopScale();      // a document's scale is UiScale's, not this
  *
- * // An application's settings page: writing a desktop-wide setting is writing the preference
+ * // An application's settings page: writing a desktop-wide setting writes it here
  * settings.set(SettingsLayer.USER, WorkbenchSettings.UI_THEME, "crystalgui:crystal-light");
  *
  * // Directly
- * Preferences.update(p -> p.withDesktopScale(1.5f).withZoom("crystalgui:editor", 1.25f));
+ * UserSettings.update(p -> p.withDesktopScale(1.5f).withZoom("crystalgui:editor", 1.25f));
  *
  * // A document hears every change on its own sequence
- * Preferences.PUBLISHED.changes().subscribe(() -> document.invalidateStyle());
+ * UserSettings.PUBLISHED.changes().subscribe(() -> document.invalidateStyle());
  * }</pre>
  *
  * <p>It is the bottom of every document's settings chain: a {@link Settings} resolves a desktop-wide key
  * ({@link #declare}) from here and from no layer of its own, so a change made in one application is the value in
- * every other. Application preferences stay the application's, in its own document's settings.</p>
+ * every other. Application settings stay the application's, in its own document's settings.</p>
  *
  * <p>Easy to get wrong: a key is desktop-wide only once it is {@linkplain #declare declared}; an undeclared key
  * written to a {@code Settings} stays in that document's layer.</p>
  */
-public final class Preferences {
+public final class UserSettings {
 
     public static final String THEME = "appearance.theme";
     public static final String SCHEME = "appearance.editorScheme";
@@ -55,8 +55,8 @@ public final class Preferences {
     private static final String KEYMAP_PREFIX = "keymap.";
     private static final String NOTIFICATIONS_PREFIX = "notifications.";
 
-    /** The published preferences. */
-    public static final Published<Preferences> PUBLISHED = Published.of("preferences", new Preferences(Map.of()));
+    /** The published settings. */
+    public static final Published<UserSettings> PUBLISHED = Published.of("user-settings", new UserSettings(Map.of()));
 
     private static final Set<String> DESKTOP_WIDE = ConcurrentHashMap.newKeySet();
 
@@ -70,20 +70,20 @@ public final class Preferences {
 
     private final Map<String, String> values;
 
-    private Preferences(Map<String, String> values) {
+    private UserSettings(Map<String, String> values) {
         this.values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
     }
 
-    /** The preferences this thread reads: its frame's pin, else the latest. */
-    public static Preferences current() {
+    /** The settings this thread reads: its frame's pin, else the latest. */
+    public static UserSettings current() {
         return PUBLISHED.current();
     }
 
-    /** Builds and publishes the next preferences. Returning the same instance changes nothing. */
-    public static Preferences update(UnaryOperator<Preferences> change) {
-        Preferences before = PUBLISHED.latest().value();
-        Preferences next = PUBLISHED.update(change);
-        if (next != before) PreferencesStore.save(next);
+    /** Builds and publishes the next settings. Returning the same instance changes nothing. */
+    public static UserSettings update(UnaryOperator<UserSettings> change) {
+        UserSettings before = PUBLISHED.latest().value();
+        UserSettings next = PUBLISHED.update(change);
+        if (next != before) UserSettingsStore.save(next);
         return next;
     }
 
@@ -92,7 +92,7 @@ public final class Preferences {
         DESKTOP_WIDE.add(key);
     }
 
-    /** Whether {@code key} is a desktop-wide preference. */
+    /** Whether {@code key} is a desktop-wide setting. */
     public static boolean isDesktopWide(String key) {
         return DESKTOP_WIDE.contains(key) || key.startsWith(OVERRIDE_PREFIX) || key.startsWith(KEYMAP_PREFIX)
                 || key.startsWith(NOTIFICATIONS_PREFIX) || key.startsWith(ZOOM_PREFIX);
@@ -197,27 +197,27 @@ public final class Preferences {
 
     // ── The next generation ─────────────────────────────────────────────────────────────────────
 
-    /** These preferences with {@code key} set to {@code value}, or removed when null. This one when nothing moves. */
-    public Preferences with(String key, @Nullable String value) {
+    /** These settings with {@code key} set to {@code value}, or removed when null. This one when nothing moves. */
+    public UserSettings with(String key, @Nullable String value) {
         if (Objects.equals(values.get(key), value)) return this;
         Map<String, String> next = new LinkedHashMap<>(values);
         if (value == null) next.remove(key);
         else next.put(key, value);
-        return new Preferences(next);
+        return new UserSettings(next);
     }
 
-    /** These preferences with exactly {@code all}: what a load from disk publishes. */
-    public Preferences withAll(Map<String, String> all) {
-        return values.equals(all) ? this : new Preferences(all);
+    /** These settings with exactly {@code all}: what a load from disk publishes. */
+    public UserSettings withAll(Map<String, String> all) {
+        return values.equals(all) ? this : new UserSettings(all);
     }
 
     /** The desktop's scale; 1 is stored as no entry. */
-    public Preferences withDesktopScale(float scale) {
+    public UserSettings withDesktopScale(float scale) {
         return with(DESKTOP_SCALE, scale == 1f ? null : percent(scale));
     }
 
     /** {@code app}'s zoom; 1 is stored as no entry, so the file lists only the applications someone zoomed. */
-    public Preferences withZoom(String app, float zoom) {
+    public UserSettings withZoom(String app, float zoom) {
         return with(ZOOM_PREFIX + app, zoom == 1f ? null : percent(zoom));
     }
 
@@ -240,17 +240,17 @@ public final class Preferences {
         return Math.round(scale * 100f) + "%";
     }
 
-    public Preferences withLocale(@Nullable Locale locale) {
+    public UserSettings withLocale(@Nullable Locale locale) {
         return with(LOCALE, locale == null ? null : locale.toLanguageTag());
     }
 
-    public Preferences withTokenOverride(String token, @Nullable String css) {
+    public UserSettings withTokenOverride(String token, @Nullable String css) {
         String name = token.startsWith("--") ? token.substring(2) : token;
         return with(OVERRIDE_PREFIX + name, css);
     }
 
     /** The user's chords for {@code commandId}; an empty list unbinds it, null returns it to its declared ones. */
-    public Preferences withKeys(String commandId, @Nullable List<String> chords) {
+    public UserSettings withKeys(String commandId, @Nullable List<String> chords) {
         return with(KEYMAP_PREFIX + commandId, chords == null ? null : String.join(";", chords));
     }
 }

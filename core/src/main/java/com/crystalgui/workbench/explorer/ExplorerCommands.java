@@ -90,10 +90,10 @@ public final class ExplorerCommands {
     /** Opens the tree's search box. Ctrl+F, which is what everybody presses. */
     public static final String FIND_IN_TREE = "explorer.find";
 
-    /** The preferences window. VS Code's Ctrl+, — IntelliJ uses Ctrl+Alt+S, which is less universal. */
-    public static final String PREFERENCES = "workbench.preferences";
+    /** The settings window. VS Code's Ctrl+, — IntelliJ uses Ctrl+Alt+S, which is less universal. */
+    public static final String SETTINGS = "workbench.settings";
 
-    /** The preferences window, on its Editor Tabs page. */
+    /** The settings window, on its Editor Tabs page. */
     public static final String CONFIGURE_EDITOR_TABS = "workbench.configureEditorTabs";
 
     private ExplorerCommands() {
@@ -201,18 +201,18 @@ public final class ExplorerCommands {
         // re-listed, so a collapsed tree is one call.
         // Registered here rather than in a chrome-only place because the settings it shows are the
         // workbench's, and because this is where the global keymap is already being written.
-        registry.register(Command.of(PREFERENCES, "Settings…")
+        registry.register(Command.of(SETTINGS, "Settings…")
                 .icon(ActionIcons.SETTINGS)
                 .binding("Alt+Shift+S")
                 .menu(MenuId.MAIN_FILE, "2_settings", 10)
-                .run(context -> openPreferences(context, null))
+                .run(context -> openSettings(context, null))
                 // The desktop is asked before the app in its window: enabled there, it would take the key and do nothing
                 .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(CONFIGURE_EDITOR_TABS, "Configure Editor Tabs…")
                 .menu(MenuId.EDITOR_GROUP_OPTIONS, "9_configure", 10)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "4_window", 20)
-                .run(context -> openPreferences(context, WorkbenchSettings.EDITOR_TABS_PAGE))
+                .run(context -> openSettings(context, WorkbenchSettings.EDITOR_TABS_PAGE))
                 .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(SELECT_OPENED_FILE, "Select Opened File")
@@ -645,8 +645,8 @@ public final class ExplorerCommands {
         return List.of(NEW_FILE, NEW_FOLDER, COPY_PATH, COPY_RELATIVE_PATH, REFRESH, GO_TO_FILE, SELECT_OPENED_FILE);
     }
 
-    /** The preferences window, on {@code page} or the first. */
-    private static void openPreferences(CommandContext context, @Nullable String page) {
+    /** The settings window, on {@code page} or the first. */
+    private static void openSettings(CommandContext context, @Nullable String page) {
         Workbench workbench = workbenchFor(context);
         if (workbench == null) return;
         // THE STORE THE APPLICATION SAYS IT LISTENS ON -- asked, not derived.
@@ -662,11 +662,11 @@ public final class ExplorerCommands {
         // inside. What never happened is the notification: `WorkbenchSettings.install`
         // subscribes to the editor's store, which nothing had written to, so `apply` never
         // ran. Picking a theme stored the choice, changed nothing on screen, and lost it on
-        // restart, because `savePreferences` writes the editor store's user layer.
+        // restart, because `saveSettings` writes the editor store's user layer.
         //
         // Invisible in the harness, whose scene is `new UIDocument(Ui.of(editor))` -- there the
         // editor IS the root element and the two expressions are the same object.
         Settings host = context.data().get(UiDataKeys.SETTINGS_HOST);
-        workbench.showPreferences(host != null ? host : workbench.document().settings(), page);
+        workbench.showSettings(host != null ? host : workbench.document().settings(), page);
     }
 }

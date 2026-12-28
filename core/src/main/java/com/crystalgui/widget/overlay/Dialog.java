@@ -658,7 +658,7 @@ public class Dialog extends UIElement {
      * very frame the box first exists — and a property whose old value belonged to an element that was
      * not laid out has nothing to interpolate from. It snapped, every time, however the sheet was
      * written. This is CSS's {@code @starting-style} problem and this is the same answer
-     * {@code Preferences.centre} and {@code InputDialog}'s prompt already reached for their own
+     * {@code SettingsWindow.centre} and {@code InputDialog}'s prompt already reached for their own
      * placement: be laid out, invisibly, for exactly one frame.</p>
      *
      * <p>Post-layout, so it lands on a frame where the box is real; one-shot, and it re-checks that the

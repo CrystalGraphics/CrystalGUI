@@ -110,7 +110,7 @@ dependencies {
     //     java.lang.NoSuchMethodError: com.google.gson.JsonParser.parseString(...)
     //       at com.crystalgui.core.settings.SettingsCodec.fromJson
     //
-    // It only fired once a preferences file existed for loadPreferences to read, which is why several
+    // It only fired once a settings file existed for loadSettings to read, which is why several
     // clean launches preceded it. Compiling against 2.2.4 makes javac pick `new JsonParser().parse(...)`
     // -- deprecated in modern gson, present in every version -- so tests and the harness are unaffected.
     //

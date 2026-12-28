@@ -1,6 +1,6 @@
-/* Preferences: pages of settings, with a tree of them down the side. Laid out as IntelliJ's.
+/* Settings: pages of settings, with a tree of them down the side. Laid out as IntelliJ's.
  *
- *   window.preferences-window      desktop/editor-window.css
+ *   window.settings-window         desktop/editor-window.css
  *     navigatorview
  *       .nav-sidebar
  *         .nav-search              a find-bar: editor/find-bar.css
@@ -12,9 +12,9 @@
  *           breadcrumbs
  *           .nav-back, .nav-forward
  *         pagestack
- *           .preferences-panel     a page's settings: widgets/config-panel.css
- *           .preferences-links     a page with no settings of its own
- *             .preferences-link    one of the pages inside it
+ *           .settings-panel        a page's settings: widgets/config-panel.css
+ *           .settings-links        a page with no settings of its own
+ *             .settings-link       one of the pages inside it
  *
  * A theme sets --nav-*.
  */
@@ -205,12 +205,12 @@ navigatorview > splitview > .split-divider {
 .nav-back { overlay: icon("crystalgui:actions/back"); }
 .nav-forward { overlay: icon("crystalgui:actions/forward"); }
 
-.preferences-links {
+.settings-links {
     align-items: flex-start;
     padding-left: 24px;
 }
 
-.preferences-link {
+.settings-link {
     min-width: 0;
     height: 22px;
     min-height: 0;

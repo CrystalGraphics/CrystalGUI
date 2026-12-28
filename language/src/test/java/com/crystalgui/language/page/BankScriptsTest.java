@@ -24,7 +24,7 @@ import com.crystalgui.application.page.ScriptCanvas;
 import com.crystalgui.application.page.ScriptedPage;
 import com.crystalgui.application.session.AppTestRig;
 import com.crystalgui.core.notify.Notification;
-import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.settings.UserSettings;
 import com.crystalgui.language.java.JavaLanguage;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.control.Button;
@@ -60,7 +60,7 @@ public class BankScriptsTest {
     @After
     public void tearDown() {
         if (rig != null) rig.close();
-        Preferences.update(p -> p.with(CONSENT, null));
+        UserSettings.update(p -> p.with(CONSENT, null));
     }
 
     private Application open(BankExample.Account account, String page) {
@@ -86,7 +86,7 @@ public class BankScriptsTest {
 
     @Test
     public void theInterestCalculatorRunsInJavaScript() {
-        Preferences.update(p -> p.with(CONSENT, "allow"));
+        UserSettings.update(p -> p.with(CONSENT, "allow"));
         BankExample.Account account = new BankExample.Account();
         account.gold = 40;
         Application app = open(account, "");
@@ -105,7 +105,7 @@ public class BankScriptsTest {
 
     @Test
     public void theChartIsDrawnInJavaWhenItsDataChanges() {
-        Preferences.update(p -> p.with(CONSENT, "allow"));
+        UserSettings.update(p -> p.with(CONSENT, "allow"));
         BankExample.Account account = new BankExample.Account();
         account.history.add("+50");
         account.history.add("-10");
@@ -120,7 +120,7 @@ public class BankScriptsTest {
 
     @Test
     public void aPlayerWhoDeclinedSeesThePageWithoutItsScriptAndIsTold() {
-        Preferences.update(p -> p.with(CONSENT, "deny"));
+        UserSettings.update(p -> p.with(CONSENT, "deny"));
         Application app = open(new BankExample.Account(), "");
         assertEquals("no script ran", "", text(rig.client(0).documentOf(app), "interest"));
         assertTrue(rig.client(0).notices().toString(), noticed("scripts are off"));
@@ -137,7 +137,7 @@ public class BankScriptsTest {
         Notification asked = ask;
         rig.client(0).run(app, () -> asked.actions().get(0).run().run());
         rig.tick(4);
-        assertEquals("allow", Preferences.current().raw(CONSENT));
+        assertEquals("allow", UserSettings.current().raw(CONSENT));
         assertEquals("Interest a year: 0 gold", text(doc, "interest"));
     }
 }

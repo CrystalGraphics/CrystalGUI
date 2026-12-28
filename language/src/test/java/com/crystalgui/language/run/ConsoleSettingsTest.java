@@ -13,7 +13,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * {@link ConsoleSettings} — a module contributing its own Preferences rows.
+ * {@link ConsoleSettings} — a module contributing its own Settings rows.
  *
  * <p>What is worth pinning is not the values but the <b>reach</b>: {@code WorkbenchSettings} lives in
  * {@code core} and cannot name a console it has never heard of, so if a declaration made from
@@ -58,7 +58,7 @@ public class ConsoleSettingsTest {
      * <b>The default is the console's own, not a number written twice.</b>
      *
      * <p>Two spellings of one default is the hazard: bump {@code DEFAULT_BUDGET_KB} and the console
-     * changes while the Preferences row goes on offering the old value as its reset.
+     * changes while the Settings row goes on offering the old value as its reset.
      */
     @Test
     public void theDefaultIsTheConsolesOwn() {
