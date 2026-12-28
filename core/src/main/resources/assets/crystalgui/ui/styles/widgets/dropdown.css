@@ -68,11 +68,16 @@ menu:state(options)::part(scroller) {
     max-height: 308px;
 }
 
+menu:state(options)::part(items) {
+    gap: 4px;
+}
+
 dropdown::part(option) {
     min-height: 26px;
     display: flex;
     justify-content: flex-start;
     align-items: center;
+    margin: 0 8px 0 4px;
     padding: 2px 16px 2px 8px;
     border-radius: 0;
     background: transparent;

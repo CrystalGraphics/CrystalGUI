@@ -642,7 +642,7 @@ Islands Dark's own colours.
 | `--mc-slot-shade` | `#373737` | base.css |
 | `--mc-white` | `#FFFFFF` | base.css |
 | `--mc-yellow` | `#FFFF55` | base.css |
-| `--menu-accelerator` | `var(--fg-hint)` | base.css |
+| `--menu-accelerator` | `var(--fg-secondary)` | base.css |
 | `--menu-arrow` | `var(--fg-secondary)` | base.css |
 | `--menu-bar-bg` | `var(--surface-base)` | base.css |
 | `--menu-bar-burger-fg` | `var(--menu-bar-fg)` | base.css |
