@@ -371,6 +371,7 @@ stylechip {
     min-height: var(--config-control-height);
     flex-direction: row;
     flex-grow: 1;
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 10px;
@@ -391,6 +392,7 @@ stylechip {
     min-width: 56px;
     max-width: 56px;
     flex-shrink: 0;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -126,6 +126,7 @@ previewcard {
     width: 144px;
     flex-direction: column;
     flex-shrink: 0;
+    position: relative;
     align-items: center;
     gap: 4px;
     padding: 6px;
@@ -153,6 +154,7 @@ previewcard {
     height: 104px;
     flex-shrink: 0;
     box-sizing: border-box;
+    position: relative;
     display: flex;
     flex-direction: column;
     border: var(--border-width) solid var(--border-base);

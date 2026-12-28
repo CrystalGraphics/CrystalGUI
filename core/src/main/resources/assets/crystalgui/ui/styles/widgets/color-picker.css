@@ -55,6 +55,7 @@ colorselector {
         min-height: 146px;
         flex-grow: 1;
         flex-shrink: 0;
+        position: relative;
         display: flex;
         flex-direction: column;
         justify-content: center;

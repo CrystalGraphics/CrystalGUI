@@ -19,6 +19,7 @@ taskbar {
     width: 100%;
     min-height: var(--taskbar-height);
     box-sizing: border-box;
+    position: relative;
     display: flex;
     flex-direction: row;
     flex-shrink: 0;
@@ -129,6 +130,7 @@ desktop:state(screen-over-game) > taskbar {
 .taskbar-entry {
     min-width: 0;
     flex-shrink: 1;
+    position: relative;
     gap: 0;
     padding: 0 12px;
     color: var(--taskbar-entry-fg);

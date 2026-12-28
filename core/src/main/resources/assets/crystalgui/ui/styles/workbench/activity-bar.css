@@ -56,6 +56,7 @@ activitybar {
 }
 
 .activity-bar-item {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;

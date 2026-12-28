@@ -140,6 +140,7 @@ popover:state(emoji-picker) {
         width: 40px;
         height: 40px;
         flex-shrink: 0;
+        position: relative;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -211,6 +212,7 @@ popover:state(emoji-picker) {
         height: 0;
         min-height: 0;
         flex-grow: 1;
+        position: relative;
         overflow: hidden;
     }
 

@@ -50,6 +50,7 @@ configurator.sample-form > .config-value > :state(config-control) { min-width: 0
 .sample-notch {
     width: 18px;
     height: 10px;
+    position: relative;
     margin-top: 4px;
 }
 

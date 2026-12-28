@@ -97,6 +97,7 @@ blackboard {
     height: 0;
     flex-direction: column;
     flex-grow: 1;
+    position: relative;
     display: flex;
     align-items: start;
     gap: 8px;
