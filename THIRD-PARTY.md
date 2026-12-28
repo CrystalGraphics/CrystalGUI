@@ -276,6 +276,9 @@ shadow roots, sanitizer or incremental parsing.
 in `core/src/headlessTest/resources/com/crystalgui/html/html5lib-tests.zip` are html5lib-tests' (MIT) and
 web-platform-tests' (BSD-3-Clause), unchanged; they aren't in any jar.
 
+The HTML in `core/src/test/resources/conformance/copy.json` is from web-platform-tests' `innerText` tests
+(BSD-3-Clause), beside what Chrome copied from each; it isn't in any jar.
+
 ## The HTML Standard — what each tag looks like (BSD-3-Clause)
 
 `assets/crystalgui/html/html.css` and `core/src/main/java/com/crystalgui/html/element/HtmlHints.java` follow the
