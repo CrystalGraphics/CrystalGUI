@@ -275,7 +275,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
         ui.afterFrames(frame -> afterDesktop(ctx, frame));
-        if (!PICTURE.isEmpty()) world = CgRenderStage.HUD.register(1000, this::drawPicture);
+        if (!PICTURE.equals("none")) world = CgRenderStage.HUD.register(1000, this::drawPicture);
         ui.openAtStart(() -> build(ctx));
         document = CgUiScreen.document();
         viewport = CgUiScreen.viewport();
@@ -287,8 +287,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         document = CgUiScreen.document();
         desktop = Desktop.of(document);
         if (LAUNCHER) return;       // the bare desktop, and what its launcher opens
-        if (!PICTURE.isEmpty()) {
-            openEditorWindow();
+        if (!windows()) {
+            if (EDITOR_AT <= 0) openEditorWindow();
             return;
         }
 
@@ -411,12 +411,15 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         }
         // A SIZE THIS SCENE CHOOSES, over whatever the arrangement record says: the whole exercise here
         // is watching the editor share a desktop, so it starts small enough to see the other windows.
-        // Over a picture it is alone, and stays where it was left.
-        if (PICTURE.isEmpty()) DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
+        // Alone, it stays where it was left.
+        if (windows()) DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
     }
 
-    /** {@code -Dcrystalgui.harness.desktop.picture=<image>}: this picture for a world, and only the editor open. */
-    private static final String PICTURE = System.getProperty("crystalgui.harness.desktop.picture", "");
+    /** {@code -Dcrystalgui.harness.desktop.windows=true}: the Welcome and Geometry windows too, as the runs that drive them have. */
+    private static boolean windows() {
+        return Boolean.getBoolean("crystalgui.harness.desktop.windows")
+                || BASELINE || FOLLOW_SHOT || MINIMISE_SHOT || MOTION_CLIPS || NODES_SHOT || PRESENT_AGAIN || PROFILER_SHOT;
+    }
 
     private CgRenderStage.Registration world;
 
@@ -934,6 +937,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
      * opened. Prints {@code [baseline]} lines, writes {@code baseline.txt} and exits. @see DesktopBaselineProbe
      */
     private static final boolean BASELINE = Boolean.getBoolean("crystalgui.harness.desktop.baseline");
+
+    /** {@code -Dcrystalgui.harness.desktop.picture=<image>}: what is behind the desktop, a garden in Minecraft unless named; {@code none} is an empty world. */
+    private static final String PICTURE = System.getProperty("crystalgui.harness.desktop.picture",
+            BASELINE ? "none" : "harness:textures/moon-gate.webp");
     /** The large file the baseline opens, generated in the scratch project on first use. */
     private static final String BASELINE_FILE = "src/BaselineLarge.java";
     private static final int BASELINE_FILE_METHODS = 2000;
