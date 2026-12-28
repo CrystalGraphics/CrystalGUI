@@ -25,6 +25,7 @@ import com.crystalgraphics.api.text.CgHyphens;
 import com.crystalgui.style.property.visual.text.Hyphenate;
 import com.crystalgui.style.property.visual.text.TextBoxEdge;
 import com.crystalgui.style.property.visual.text.TextBoxTrim;
+import com.crystalgui.style.property.visual.text.TextCombineUpright;
 import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.VerticalAlign;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -835,6 +836,8 @@ public class StylePropertyRegistry {
             create("vertical-align", VerticalAlign.class, VerticalAlign.BASELINE,
                     raw -> new FontRelativeValue<>(raw, VerticalAlign::parse)).setWriter(VerticalAlign::toString)
                     .setAllowTransition(true).setInterpolator(VerticalAlign::interpolate);
+    public static final StyleProperty<TextCombineUpright> TEXT_COMBINE_UPRIGHT =
+            create("text-combine-upright", TextCombineUpright.class, TextCombineUpright.NONE).setInheritable(true);
     public static final StyleProperty<TextBoxTrim> TEXT_BOX_TRIM =
             create("text-box-trim", TextBoxTrim.class, TextBoxTrim.NONE);
     public static final StyleProperty<TextBoxEdge> TEXT_BOX_EDGE =

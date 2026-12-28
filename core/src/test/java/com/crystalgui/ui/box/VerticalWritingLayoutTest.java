@@ -4,9 +4,11 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.widget.text.UIText;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class VerticalWritingLayoutTest extends UiDocumentTestBase {
 
@@ -68,6 +70,20 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         assertEquals("0,0 20x80", rect(box));
         assertEquals("0,40 20x40", rect(second));
         assertEquals("20,0 20x40", rect(next));
+    }
+
+    @Test
+    public void combinedTextTakesOneEmOfItsLine() {
+        document.styles().addStylesheet(StyleSheet.parse(".v { display: block; writing-mode: vertical-rl; height: 100px; "
+                + "font-size: 20px; } .v text { font-size: 20px; } .day { display: inline; text-combine-upright: all; }"));
+        UIElement vertical = element(document, "v");
+        UIText day = new UIText("1234");
+        day.addClass("day");
+        vertical.append(day);
+        document.update(800f, 600f);
+        Box box = day.box();
+        assertEquals(20f, box.width(), 0.5f);
+        assertTrue(box.height() >= 20f && box.height() < 40f);
     }
 
     @Test

@@ -351,7 +351,8 @@ final class InlineLayout {
     }
 
     private static boolean atomic(Box box) {
-        return !(box.node instanceof InlineText) || floated(box) || box.node instanceof UIText text && text.isListSymbol();
+        return !(box.node instanceof InlineText) || floated(box)
+                || box.node instanceof UIText text && (text.isListSymbol() || text.combined());
     }
 
     /** Whether {@code box} is an inline element whose children flow in its own line, as a {@code <strong>} does. */

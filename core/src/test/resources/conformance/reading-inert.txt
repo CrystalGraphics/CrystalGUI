@@ -35,7 +35,6 @@ shape-image-threshold
 shape-margin
 shape-outside
 speak
-text-combine-upright
 text-decoration-skip-spaces
 text-fit
 text-rendering
