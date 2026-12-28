@@ -5,7 +5,6 @@ import com.crystalgraphics.render.scene.renderer.CgSceneRenderer;
 import com.crystalgraphics.render.view.CgView;
 import com.crystalgraphics.render.scene.component.CgMeshComponent;
 import com.crystalgraphics.render.scene.CgScene;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.mesh.CgMesh;
 import com.crystalgraphics.api.mesh.CgMeshShapes;
@@ -26,6 +25,7 @@ import com.crystalgraphics.vfx.look.CgVfxLayout;
 import com.crystalgraphics.vfx.look.CgVfxParam;
 import com.crystalgraphics.vfx.look.CgVfxSchema;
 import com.crystalgraphics.vfx.look.CgVfxValues;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.ui.dom.Attribute;
@@ -518,7 +518,7 @@ public class VfxLab extends UIElement {
             count++;
         }
         String copied = out.toString();
-        CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+        UiClipboard.process().setText(copied);
         tell("Copied " + count + " values");
     }
 

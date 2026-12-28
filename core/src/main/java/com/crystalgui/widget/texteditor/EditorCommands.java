@@ -1,7 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.data.CommandTarget;
 import com.crystalgui.core.command.ClipboardCommands;
@@ -331,19 +330,17 @@ public final class EditorCommands {
                 .icon(ActionIcons.COPY)
                 .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 20).shownWhen(HAS_SELECTION))
                 .run(on(editor -> {
-                    String copied = editor.selectionOrTouchedLines();
-                    CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+                    UiClipboard.process().copy(editor, editor.selectionOrTouchedLines());
                 })));
         registry.register(Command.of(PREFIX + "cut", "Cut")
                 .icon(ActionIcons.CUT)
                 .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 10).shownWhen(HAS_SELECTION.and(whenEditable())))
                 .run(on(editor -> {
-                    String copied = editor.selectionOrTouchedLines();
-                    CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-                    // The line, not a collapsed selection: deleteSelections would remove nothing at all
-                    // when there is none, so the text would be on the clipboard and still on screen.
-                    if (editor.hasSelection()) editor.deleteSelections();
-                    else editor.deleteLines();
+                    UiClipboard.process().cut(editor, editor.selectionOrTouchedLines(), () -> {
+                        // The line, not a collapsed selection: deleteSelections would remove nothing when there is none
+                        if (editor.hasSelection()) editor.deleteSelections();
+                        else editor.deleteLines();
+                    });
                 }))
                 // Only one condition left. "Nothing to cut" is no longer a state this can be in -- there is
                 // always a line under the caret -- so what remains is nowhere to cut FROM.
@@ -353,9 +350,7 @@ public final class EditorCommands {
                 .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 30).shownWhen(whenEditable()))
                 .run(on(editor -> {
                     // A LINE COMES BACK AS A LINE. @see TextEditor#pasteAtCaret
-                    CgHostThread.CLIENT.call(CgClipboard::get).then(pasted -> {
-                        if (!pasted.isEmpty()) editor.pasteAtCaret(pasted);
-                    });
+                    UiClipboard.process().paste(editor, editor::pasteAtCaret);
                 }))
                 .enabledWhen(whenEditable()));
 

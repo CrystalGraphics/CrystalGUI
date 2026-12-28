@@ -588,6 +588,26 @@ The highlight is the theme's `--text-selection-bg` behind the text's own colour.
 rule of its own is highlighted as a browser does it, blue behind white letters: `--page-selection: on`, set by
 `html/html.css` and off again for a Markdown preview.
 
+### Copy and paste (`ui.service.UiClipboard`)
+
+Text, HTML and files cross to other programs; any other type stays in the app unless a `TransferFormat` is registered
+for it. A widget's cut, copy and paste go through the clipboard so that listeners and providers get a say:
+
+```java
+UiClipboard.process().copy(this, selected());                      // a CopyEvent first
+UiClipboard.process().cut(this, selected(), this::deleteSelection); // a CutEvent first
+UiClipboard.process().paste(this, this::insert);                   // PasteEvent, providers, then the text
+
+UiClipboard.process().put(TransferData.of(new TransferHtml("<b>Five</b>"), "Five"));
+UiClipboard.process().read(TransferFiles.class).then(files -> { if (files != null) add(files.files()); });
+
+TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.files())).on(chat);
+```
+
+- A provider on an element takes what is pasted on it or inside it, instead of the widget's own paste.
+- Never call `CgClipboard` from a widget: the listeners and providers are skipped, and it is the wrong thread.
+- How much reaches other programs depends on the host's toolkit; one that only carries text keeps the text form.
+
 ## 6b. `EmptyState` — what a vacant panel says (`widget.display`)
 
 A heading and short lines over the middle of a panel (IntelliJ's `StatusText`). It never wraps: a narrow panel clips

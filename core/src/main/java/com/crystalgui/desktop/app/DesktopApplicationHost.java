@@ -12,8 +12,7 @@ import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationDocument;
@@ -688,7 +687,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
             for (int i = first; i < last; i++) shown.append(lines[i]).append('\n');
             if (lines.length > last) shown.append("... ").append(lines.length - last).append(" more");
             FailureWindow.openReport(desktop, kind, kind.displayName(), report.title(), shown.toString(), List.of(
-                    new FailureWindow.Action("Copy", () -> CgHostThread.CLIENT.run(() -> CgClipboard.set(text))),
+                    new FailureWindow.Action("Copy", () -> UiClipboard.process().setText(text)),
                     new FailureWindow.Action("Close", () -> { })));
         });
     }

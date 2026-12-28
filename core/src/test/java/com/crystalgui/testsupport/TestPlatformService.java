@@ -5,6 +5,11 @@ import com.crystalgraphics.platform.CgPlatformService;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgInput;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
 
@@ -36,10 +41,27 @@ public final class TestPlatformService implements CgPlatformService {
     /** Nothing held but {@link #holdModifiers}; three buttons; the engine's own codes. */
     public static final CgInput.Host STUB_DEVICES = holding(() -> modifiers, button -> false);
 
-    /** An in-memory clipboard. */
+    private static final Map<String, byte[]> FORMS = new LinkedHashMap<>();
+    private static long copies;
+
+    /** An in-memory clipboard, by format as a desktop's is. */
     public static final CgClipboard.Host MEMORY_CLIPBOARD = new CgClipboard.Host() {
         @Override public String get() { return clipboard; }
-        @Override public void set(String text) { clipboard = text == null ? "" : text; }
+        @Override public void set(String text) {
+            Map<String, byte[]> forms = new LinkedHashMap<>();
+            if (text != null && !text.isEmpty()) forms.put(CgClipboard.TEXT, text.getBytes(StandardCharsets.UTF_8));
+            write(forms);
+        }
+        @Override public List<String> formats() { return new ArrayList<>(FORMS.keySet()); }
+        @Override public byte[] read(String format) { return FORMS.get(format); }
+        @Override public void write(Map<String, byte[]> forms) {
+            FORMS.clear();
+            FORMS.putAll(forms);
+            byte[] text = forms.get(CgClipboard.TEXT);
+            clipboard = text == null ? "" : new String(text, StandardCharsets.UTF_8);
+            copies++;
+        }
+        @Override public long sequence() { return copies; }
     };
 
     private TestPlatformService() {
@@ -72,7 +94,7 @@ public final class TestPlatformService implements CgPlatformService {
     /** Registers the bundle and resets the keyboard, mouse and clipboard. */
     public static TestPlatformService install() {
         modifiers = 0;
-        clipboard = "";
+        MEMORY_CLIPBOARD.set("");
         CgPlatform.register(INSTANCE);
         CgPlatform.provide(CgInput.HOST, STUB_DEVICES);
         CgPlatform.provide(CgClipboard.HOST, MEMORY_CLIPBOARD);

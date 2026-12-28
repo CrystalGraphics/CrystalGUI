@@ -2,8 +2,7 @@ package com.crystalgui.workbench.preview;
 
 import com.crystalgraphics.image.CgImagePlayback;
 import com.crystalgraphics.image.CgImageTimeline;
-import com.crystalgraphics.platform.input.CgClipboard;
-import com.crystalgraphics.job.CgHostThread;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
@@ -70,7 +69,7 @@ public final class PictureCommands {
                 .icon(ActionIcons.PIXEL_GRID).toggledWhen(when(PictureCanvas::isGridShown)).menu(MENU, "2_show", 10));
         registry.register(on(COPY_SIZE, "Copy Size", canvas -> {
             String size = sizeOf(canvas);
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(size));
+            UiClipboard.process().setText(size);
         }).icon(ActionIcons.COPY).menu(MENU, "4_copy", 0));
 
         registry.register(on(PLAY, "Play", canvas -> {

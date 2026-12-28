@@ -3,6 +3,7 @@ package com.crystalgui.widget.control;
 import com.crystalgraphics.api.text.CgDecorationStyle;
 import java.util.Set;
 import java.util.EnumSet;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
@@ -39,8 +40,6 @@ import com.crystalgui.core.command.Commands;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontMetrics;
 import com.crystalgraphics.api.emoji.CgEmojiPacks;
@@ -1152,19 +1151,15 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         @Override public boolean canCut() { return isEnabled() && hasSelection(); }
         @Override public void cut() {
             if (!hasSelection()) return;
-            String copied = getSelectedText();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-            deleteSelectionOr(0);
+            UiClipboard.process().cut(TextField.this, getSelectedText(), () -> deleteSelectionOr(0));
         }
         @Override public boolean canCopy() { return hasSelection(); }
         @Override public void copy() {
-            if (!hasSelection()) return;
-            String copied = getSelectedText();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            if (hasSelection()) UiClipboard.process().copy(TextField.this, getSelectedText());
         }
         @Override public boolean canPaste() { return isEnabled(); }
         @Override public void paste() {
-            CgHostThread.CLIENT.call(CgClipboard::get).then(pasted -> {
+            UiClipboard.process().paste(TextField.this, pasted -> {
                 StringBuilder kept = new StringBuilder(pasted.length());
                 for (int i = 0; i < pasted.length(); i++) {
                     char c = pasted.charAt(i);

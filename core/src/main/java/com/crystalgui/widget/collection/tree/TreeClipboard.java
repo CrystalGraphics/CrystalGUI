@@ -1,7 +1,6 @@
 package com.crystalgui.widget.collection.tree;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.UiClipboard;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +33,7 @@ public final class TreeClipboard<T> {
         items.clear();
         items.addAll(held);
         mode = intent;
-        if (!items.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(text));
+        if (!items.isEmpty()) UiClipboard.process().setText(text);
     }
 
     public boolean isEmpty() {

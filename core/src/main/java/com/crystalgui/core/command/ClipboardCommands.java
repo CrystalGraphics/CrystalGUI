@@ -1,7 +1,6 @@
 package com.crystalgui.core.command;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.PageLink;
 import com.crystalgui.core.data.ClipboardActions;
@@ -90,7 +89,7 @@ public final class ClipboardCommands {
                 .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)
                 .runWithData(data -> {
                     PageLink link = data.get(UiDataKeys.LINK);
-                    if (link != null) CgHostThread.CLIENT.run(() -> CgClipboard.set(link.address()));
+                    if (link != null) UiClipboard.process().setText(link.address());
                 }));
     }
 

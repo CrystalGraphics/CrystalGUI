@@ -1,7 +1,5 @@
 package com.crystalgui.app.frameprofiler;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.trace.CgFrameImages;
@@ -10,6 +8,7 @@ import com.crystalgraphics.trace.CgGpuTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.trace.CgTraceAggregate;
 import com.crystalgraphics.trace.CgTraceLog;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.trace.TraceFiles;
@@ -549,7 +548,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
                     range == null ? Long.MIN_VALUE : range.fromIndex(),
                     range == null ? Long.MAX_VALUE : range.toIndex());
             String path = file.toAbsolutePath().toString();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(path));
+            UiClipboard.process().setText(path);
             exportNote.setText("Saved " + (range == null ? "every frame held" : range.label())
                     + " to " + path + "  (path copied)");
             compare.refreshTraces();

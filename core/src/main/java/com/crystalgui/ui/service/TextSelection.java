@@ -1,7 +1,5 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -674,10 +672,7 @@ public final class TextSelection {
         public void copy() {
             if (isEmpty()) return;
             UIElement first = (anchor.compareTo(focus) <= 0 ? anchor : focus).node();
-            CopyEvent event = new CopyEvent(first, text());
-            document.input().send(first, event);
-            String copied = event.text();
-            if (!event.isDefaultPrevented() && !copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            UiClipboard.process().copy(first, text());
         }
 
         @Override

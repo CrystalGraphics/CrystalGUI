@@ -3,54 +3,100 @@ package com.crystalgui.ui.service;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.CopyEvent;
+import com.crystalgui.ui.event.CutEvent;
+import com.crystalgui.ui.event.PasteEvent;
+import com.crystalgui.ui.event.UIEvent;
+
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
- * What was last copied, as the form-rich {@link TransferData}, with its text written through to the system clipboard.
- * One per process, because the system clipboard is: a fragment copied in one application pastes into another.
+ * The clipboard the UI copies to and pastes from: what was copied here in every form it has, written through to the
+ * system's, and what other programs copied, read back as Java types. One per process, as the system's is.
  *
  * <pre>{@code
- * // Copy: every form the source has; its text reaches other programs
- * UiClipboard.process().put(TransferData.of(fragment, json));
+ * // Copy: text, or every form the source has at once
+ * UiClipboard.process().setText("Five fangs");
+ * UiClipboard.process().put(TransferData.of(new TransferHtml("<b>Five</b> fangs"), "Five fangs"));
  *
- * // Paste: the rich form, unless another program has copied since
- * UiClipboard.process().read(GraphDocument.class).then(clip -> { if (clip != null) paste(clip); });
- *
- * // Enablement, asked every frame by a menu: what this process holds
- * boolean can = UiClipboard.process().has(GraphDocument.class);
+ * // Paste: whoever copied it, as the type asked for, or null
+ * UiClipboard.process().read(TransferFiles.class).then(files -> { if (files != null) add(files.files()); });
  * }</pre>
  *
- * <p>A paste reads the rich form only while the system text is still what we wrote; another program's copy since then
- * wins, and the rich form is then not offered ({@code read} answers null). A rich form with no text is never
- * contradicted, since the system has nothing of ours to compare. The system text is read on the host's client thread,
- * so {@code read} answers a reply; {@link #has} is optimistic, as it cannot ask.</p>
+ * <p>A widget's own cut, copy and paste go through {@link #cut}, {@link #copy} and {@link #paste}, which let listeners
+ * and {@link TransferProvider}s step in first:</p>
  *
- * <p>Easy to get wrong: {@code put(null)} keeps what was copied, so copying nothing does not discard a copy.</p>
+ * <pre>{@code
+ * UiClipboard.process().copy(this, selected());
+ * UiClipboard.process().cut(this, selected(), this::deleteSelection);
+ * UiClipboard.process().paste(this, this::insert);
+ * }</pre>
+ *
+ * <ul>
+ *   <li>A typed value with no registered {@link TransferFormat} stays inside this process, and is offered only while
+ *       the system still holds what was written with it.</li>
+ *   <li>{@code put(null)} keeps what was copied, so copying nothing does not discard a copy.</li>
+ *   <li>The system's clipboard is read on the host's client thread, so {@link #read} answers a reply.</li>
+ * </ul>
  */
 public final class UiClipboard {
 
     private static final UiClipboard PROCESS = new UiClipboard();
+    // Threads: a mod may register while a document pastes
+    private static final List<TransferFormat<?>> FORMATS = new CopyOnWriteArrayList<>(TransferFormats.builtIn());
 
     /** The process's clipboard. */
     public static UiClipboard process() {
         return PROCESS;
     }
 
-    @Nullable
-    private volatile TransferData held;
-    @Nullable
-    private volatile String wrote;
-
-    /** Replaces what is held and writes its text form through. Null is ignored. */
-    public void put(@Nullable TransferData data) {
-        if (data == null) return;
-        String text = data.text();
-        wrote = text;
-        held = data;
-        if (text != null) CgHostThread.CLIENT.run(() -> CgClipboard.set(text));
+    /** Adds a type to what is carried to and from other programs. */
+    public static void register(TransferFormat<?> format) {
+        FORMATS.add(format);
     }
 
-    /** What the process holds as a {@code type}, not yet checked against the system's text; null when none. */
+    @Nullable
+    private volatile TransferData held;
+    /** The text written with {@link #held}, and the system's number after: both absent where nothing was written. */
+    @Nullable
+    private volatile String wrote;
+    private volatile long wroteAt = -1;
+    private volatile boolean written;
+
+    /** Replaces what is held and writes its forms through. Null is ignored. */
+    public void put(@Nullable TransferData data) {
+        if (data == null) return;
+        Map<String, byte[]> forms = new LinkedHashMap<>();
+        for (TransferFormat<?> format : FORMATS) write(format, data, forms);
+        held = data;
+        wrote = data.text();
+        written = !forms.isEmpty();
+        wroteAt = -1;
+        if (forms.isEmpty()) return;
+        CgHostThread.CLIENT.run(() -> {
+            CgClipboard.write(forms);
+            wroteAt = CgClipboard.sequence();
+        });
+    }
+
+    /** {@link #put} for text alone. */
+    public void setText(String text) {
+        put(TransferData.of(text));
+    }
+
+    private static <T> void write(TransferFormat<T> format, TransferData data, Map<String, byte[]> forms) {
+        T value = data.as(format.type());
+        if (value != null) format.write(value, forms);
+    }
+
+    /** What the process holds as a {@code type}, not yet checked against the system's; null when none. */
     @Nullable
     public <T> T peek(Class<T> type) {
         TransferData data = held;
@@ -62,24 +108,101 @@ public final class UiClipboard {
         return peek(type) != null;
     }
 
-    /** What is held, as a {@code type}, once checked against the system text; null when none, or superseded. */
+    /** What is on the clipboard as a {@code type}, copied here or elsewhere; null where it is none. */
     public <T> CgReply<T> read(Class<T> type) {
-        TransferData data = held;
-        String ours = wrote;
-        T form = data == null ? null : data.as(type);
-        if (form == null || ours == null || !CgHostThread.CLIENT.isAvailable()) return CgReply.of(form);
-        return CgHostThread.CLIENT.call(CgClipboard::get)
-                .map(system -> system.isEmpty() || same(system, ours) ? form : null);
+        if (!CgHostThread.CLIENT.isAvailable()) return CgReply.of(peek(type));
+        return CgHostThread.CLIENT.call(() -> readNow(type));
+    }
+
+    /** On the client thread. */
+    @Nullable
+    private <T> T readNow(Class<T> type) {
+        T ours = peek(type);
+        // A value with nothing written beside it can't be told from the system's, so it stands
+        if (ours != null && (!written || stillOurs())) return ours;
+        for (TransferFormat<?> format : FORMATS) {
+            if (format.type() == type) return type.cast(format.read(CgClipboard::read));
+        }
+        return null;
+    }
+
+    private boolean stillOurs() {
+        long now = CgClipboard.sequence();
+        if (now >= 0 && wroteAt >= 0) return now == wroteAt;
+        String text = wrote;
+        if (text == null) return true;
+        String system = CgClipboard.get();
+        return system.isEmpty() || system.replace("\r\n", "\n").equals(text.replace("\r\n", "\n"));
+    }
+
+    /** Copies {@code text} as {@code source}'s own copy: a {@link CopyEvent} may change it or stop it. */
+    public void copy(UIElement source, String text) {
+        CopyEvent event = new CopyEvent(source, text);
+        send(source, event);
+        if (!event.isDefaultPrevented() && !event.text().isEmpty()) setText(event.text());
+    }
+
+    /** As {@link #copy} with a {@link CutEvent}, then {@code remove}; a listener that stops it keeps the text. */
+    public void cut(UIElement source, String text, Runnable remove) {
+        CutEvent event = new CutEvent(source, text);
+        send(source, event);
+        if (event.isDefaultPrevented()) return;
+        if (!event.text().isEmpty()) setText(event.text());
+        remove.run();
+    }
+
+    /**
+     * Pastes on {@code target}: a {@link PasteEvent} first, then the best {@link TransferProvider} offered, and
+     * otherwise {@code asText} with the clipboard's text, if it has any.
+     */
+    public void paste(UIElement target, Consumer<String> asText) {
+        if (!CgHostThread.CLIENT.isAvailable()) {
+            pasted(target, Collections.emptyList(), false, asText);
+            return;
+        }
+        CgHostThread.CLIENT.call(() -> new Snapshot(CgClipboard.formats(), held != null && (!written || stillOurs())))
+                .then(found -> pasted(target, found.formats(), found.ours(), asText));
+    }
+
+    private record Snapshot(List<String> formats, boolean ours) {
+    }
+
+    private void pasted(UIElement target, List<String> formats, boolean ours, Consumer<String> asText) {
+        PasteEvent event = new PasteEvent(target, type -> ours && has(type) || offers(formats, type));
+        send(target, event);
+        if (event.isDefaultPrevented()) return;
+        TransferProvider<?> provider = event.offered();
+        if (provider != null) {
+            take(provider);
+            return;
+        }
+        read(String.class).then(text -> {
+            if (text != null && !text.isEmpty()) asText.accept(text);
+        });
+    }
+
+    private static boolean offers(List<String> formats, Class<?> type) {
+        for (TransferFormat<?> format : FORMATS) {
+            if (format.type() == type && !Collections.disjoint(format.formats(), formats)) return true;
+        }
+        return false;
+    }
+
+    private <T> void take(TransferProvider<T> provider) {
+        read(provider.type()).then(value -> {
+            if (value != null) provider.take().accept(value);
+        });
+    }
+
+    private static void send(UIElement target, UIEvent event) {
+        if (target.document() != null) target.document().input().send(target, event);
     }
 
     /** Forgets what is held. For a test, which shares the process. */
     public void clear() {
         held = null;
         wrote = null;
-    }
-
-    /** Systems rewrite line ends on the way through. */
-    private static boolean same(String system, String ours) {
-        return system.replace("\r\n", "\n").equals(ours.replace("\r\n", "\n"));
+        written = false;
+        wroteAt = -1;
     }
 }

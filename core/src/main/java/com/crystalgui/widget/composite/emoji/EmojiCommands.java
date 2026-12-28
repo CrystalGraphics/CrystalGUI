@@ -1,7 +1,6 @@
 package com.crystalgui.widget.composite.emoji;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
@@ -67,7 +66,7 @@ public final class EmojiCommands {
                 .enabledWhereData(data -> data.get(UiDataKeys.EMOJI) != null)
                 .runWithData(data -> {
                     String emoji = data.get(UiDataKeys.EMOJI);
-                    if (emoji != null) CgHostThread.CLIENT.run(() -> CgClipboard.set(emoji));
+                    if (emoji != null) UiClipboard.process().setText(emoji);
                 }));
     }
 }

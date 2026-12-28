@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -11,8 +12,6 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgui.ui.dom.UIElement;
 import org.joml.Vector3f;
 import org.joml.Vector2f;
@@ -7057,9 +7056,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void cut() {
-            String copied = getSelectedText();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-            deleteSelections();
+            UiClipboard.process().cut(TextEditor.this, getSelectedText(), () -> deleteSelections());
         }
 
         @Override
@@ -7069,8 +7066,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void copy() {
-            String copied = getSelectedText();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            UiClipboard.process().copy(TextEditor.this, getSelectedText());
         }
 
         @Override
@@ -7082,8 +7078,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void paste() {
-            CgHostThread.CLIENT.call(CgClipboard::get).then(pending -> {
-                if (pending.isEmpty() || isReadOnly()) return;
+            UiClipboard.process().paste(TextEditor.this, pending -> {
+                if (isReadOnly()) return;
                 // RE-INDENTED TO WHERE IT LANDS, so a method copied out of one class arrives at the new
                 // one's depth. A shift and not a reformat -- see TypeOperations.reindentForPaste.
                 if (byRules(rules -> rules.pasted(buffer.document(), selections.primary(), pending))) return;
