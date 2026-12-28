@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.cursor.CursorPicture;
@@ -503,7 +504,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         while (at instanceof UISlot) at = at.composedParent();
         if (at != null && at.consumesTextInput()) return Cursor.TEXT;
         // As a browser: over text that can be selected too
-        return at instanceof TextPlace.Text && UserSelect.used(at) != UserSelect.NONE ? Cursor.TEXT : Cursor.DEFAULT;
+        return at instanceof TextPlace.Text && UserSelects.used(at) != UserSelect.NONE ? Cursor.TEXT : Cursor.DEFAULT;
     }
 
     /** The picture presented in place of {@link #currentCursor}'s, or null. */

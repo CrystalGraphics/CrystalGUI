@@ -37,6 +37,11 @@ tabview {
         > .tab-rail {
             display: flex;
             align-items: flex-end;
+
+            /* A rail that scrolls keeps each tab its own width */
+            > tab {
+                flex-shrink: 0;
+            }
         }
 
         > .tab-indicator {

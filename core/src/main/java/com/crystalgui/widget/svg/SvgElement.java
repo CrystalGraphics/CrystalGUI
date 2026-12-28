@@ -1,5 +1,6 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgraphics.svg.style.SvgBasicStyleSource;
@@ -417,7 +418,7 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
                 float[] at = inViewBox(box, x, y);
                 SvgSelection.Near near = selection.near(at[0], at[1]);
                 if (near == null || near.text().host() instanceof UIElement element
-                        && UserSelect.used(element) == UserSelect.NONE) {
+                        && UserSelects.used(element) == UserSelect.NONE) {
                     return null;
                 }
                 return TextPlace.of(SvgElement.this, near.offset());

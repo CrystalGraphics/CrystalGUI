@@ -32,6 +32,7 @@ runpanel {
     height: 0;
     flex-direction: column;
     flex-grow: 1;
+    display: flex;
     overflow: hidden;
 
     .split-pane {
@@ -42,6 +43,7 @@ runpanel {
 .run-notice {
     width: 100%;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding-left: 12px;
     padding-right: 12px;
     color: var(--run-notice-fg);
@@ -52,9 +54,9 @@ runpanel {
 .run-body {
     width: 100%;
     height: 0;
-    display: flex;
     flex-direction: row;
     flex-grow: 1;
+    display: flex;
     overflow: hidden;
 
     > splitview {
@@ -69,10 +71,10 @@ runpanel {
 .run-toolbar {
     width: 100%;
     height: var(--panel-header-height);
-    display: flex;
-    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     align-items: center;
     padding-left: 4px;
 }
@@ -82,6 +84,8 @@ runpanel {
     height: 100%;
     flex-direction: column;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     align-items: center;
     padding-top: 4px;
 }
@@ -100,6 +104,7 @@ runpanel {
     min-width: 0;
     min-height: 0;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding: 6px;
     background: none;
     overlay-origin: content-box;
@@ -152,6 +157,7 @@ runpanel {
     width: 100%;
     min-width: 300px;
     height: 100%;
+    display: flex;
     flex-direction: column;
     background: var(--run-rail-bg);
 }
@@ -161,6 +167,7 @@ runrail {
     height: 0;
     flex-direction: column;
     flex-grow: 1;
+    display: flex;
     overflow: hidden;
 
     listview {
@@ -276,6 +283,7 @@ runrail {
     height: 40px;
     min-height: 0;
     flex-shrink: 0;
+    box-sizing: border-box;
     border: var(--border-width) solid var(--accent);
     background: var(--field-bg);
     color: var(--field-fg);

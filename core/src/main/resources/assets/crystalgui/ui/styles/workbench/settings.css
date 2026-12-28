@@ -30,6 +30,9 @@ navigatorview {
     --config-padding-x: 0px;
     --config-panel-bg: transparent;
 
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     background: var(--nav-bg);
     color: var(--nav-fg);
 
@@ -52,6 +55,28 @@ navigatorview {
         min-width: 200px;
         max-width: 100%;
         flex-grow: 0;
+        flex-shrink: 0;
+    }
+
+    .settings-panel > configurator {
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
+    .nav-header > breadcrumbs {
+        display: flex;
+    }
+
+    .nav-sidebar > treeview {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+
+    .find-bar {
+        min-width: 0;
+        min-height: 0;
+        box-sizing: border-box;
     }
 }
 
@@ -59,6 +84,7 @@ navigatorview,
 navigatorview > splitview {
     width: 100%;
     height: 100%;
+    flex-shrink: 0;
 }
 
 /* A line one pixel wide against the tree, with room beside it to grab */
@@ -77,6 +103,12 @@ navigatorview > splitview > .split-divider {
 .nav-sidebar {
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
     padding-top: 8px;
 
@@ -103,6 +135,7 @@ navigatorview > splitview > .split-divider {
 
 .nav-search {
     width: 100%;
+    box-sizing: border-box;
     padding: 0 8px;
     border-bottom-width: 0;
     background: transparent;
@@ -137,6 +170,8 @@ navigatorview > splitview > .split-divider {
 /* As wide as its text: NavigatorView measures these to size the sidebar */
 .nav-label {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     color: var(--nav-fg);
 }
 
@@ -145,19 +180,29 @@ navigatorview > splitview > .split-divider {
 .nav-detail {
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
     padding: 8px 16px 12px 10px;
 
     pagestack {
         width: 100%;
         height: 0;
+        min-width: 0;
+        min-height: 0;
         flex-grow: 1;
+        flex-shrink: 0;
     }
 }
 
 .nav-header {
     width: 100%;
     height: 28px;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -165,7 +210,9 @@ navigatorview > splitview > .split-divider {
 
     breadcrumbs {
         width: 0;
+        min-width: 0;
         flex-grow: 1;
+        flex-shrink: 0;
     }
 
     .breadcrumb-item {
@@ -186,6 +233,7 @@ navigatorview > splitview > .split-divider {
     min-width: 0;
     min-height: 0;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding: 4px;
     background: transparent;
     overlay-origin: content-box;
@@ -206,6 +254,8 @@ navigatorview > splitview > .split-divider {
 .nav-forward { overlay: icon("crystalgui:actions/forward"); }
 
 .settings-links {
+    display: flex;
+    flex-direction: column;
     align-items: flex-start;
     padding-left: 24px;
 }

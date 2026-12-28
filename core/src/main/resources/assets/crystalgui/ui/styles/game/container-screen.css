@@ -8,6 +8,8 @@
  */
 
 .game-screen.container-screen {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 }
@@ -16,10 +18,16 @@
 .container-panel { will-change: transform; }
 
 .player-inventory {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
 
     &::part(row),
-    &::part(hotbar) { flex-direction: row; }
+    &::part(hotbar) {
+        flex-direction: row;
+        display: flex;
+    }
 
     &::part(hotbar) { margin-top: 4px; }
 }

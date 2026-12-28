@@ -112,15 +112,16 @@ quickpick {
     flex-direction: column;
     flex-grow: 1;
     flex-shrink: 1;
+    display: flex;
     overflow: hidden;
 }
 
 .quick-pick-header {
     min-height: var(--panel-header-height);
-    display: flex;
-    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     align-items: center;
     padding: 0 8px 0 16px;
 }
@@ -228,9 +229,9 @@ quickpick {
 }
 
 .quick-pick-keys {
-    display: flex;
     flex-direction: row;
     flex-shrink: 0;
+    display: flex;
     align-items: center;
     gap: 6px;
 }
@@ -238,10 +239,10 @@ quickpick {
 .quick-pick-key {
     min-width: 32px;
     height: 32px;
-    display: flex;
-    box-sizing: border-box;
     flex-direction: row;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     justify-content: center;
     align-items: center;
     padding-left: 10px;

@@ -16,6 +16,9 @@
 
 completionpopup {
     z-index: 900;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     resize: both;
     padding: 4px;
@@ -24,7 +27,11 @@ completionpopup {
 
     /* CompletionPopup.ROW_HEIGHT is the same number */
     .completion-row {
+        position-scheme: none;
         height: 32px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         padding-left: 8px;
@@ -55,6 +62,8 @@ completionpopup {
        ten times the next or more */
     .completion-label {
         flex-shrink: 100;
+        display: flex;
+        flex-direction: column;
         color: var(--completion-label);
         font-weight: bold;
 
@@ -69,11 +78,16 @@ completionpopup {
 
     .completion-params {
         flex-shrink: 1000;
+        display: flex;
+        flex-direction: column;
         color: var(--completion-params);
     }
 
     .completion-detail {
+        min-height: 0;
         flex-shrink: 1;
+        display: flex;
+        flex-direction: column;
         color: var(--completion-detail);
     }
 
@@ -87,6 +101,9 @@ completionpopup {
 
     .completion-hint {
         height: 32px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         padding-left: 12px;
@@ -95,6 +112,8 @@ completionpopup {
     }
 
     .completion-hint-text {
+        display: flex;
+        flex-direction: column;
         color: var(--completion-hint);
         font-size: var(--font-size-label);
     }
@@ -112,5 +131,10 @@ completionpopup {
             background-color: var(--completion-options-hover-bg);
             color: var(--completion-label);
         }
+    }
+
+    &::part(popover-content) {
+        display: flex;
+        flex-direction: column;
     }
 }

@@ -60,6 +60,7 @@ diffview {
 .diff-pane-title {
     width: 100%;
     height: 32px;
+    box-sizing: border-box;
     padding-left: 8px;
     padding-bottom: 4px;
     color: var(--fg-secondary);
@@ -80,7 +81,10 @@ diffview {
 /* ── In a text editor ────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .editor-diff-band {
+    position-scheme: none;
     z-index: -2;
+    display: flex;
+    flex-direction: column;
 
     &:state(added) { background-color: var(--diff-added-bg); }
     &:state(removed) { background-color: var(--diff-removed-bg); }
@@ -88,7 +92,10 @@ diffview {
 }
 
 .editor-diff-mark {
+    position-scheme: none;
     z-index: -1;
+    display: flex;
+    flex-direction: column;
 }
 
 .editor-diff-mark,
@@ -99,7 +106,10 @@ diffview {
 }
 
 .editor-diff-chevron {
+    position-scheme: none;
     z-index: 6;
+    display: flex;
+    flex-direction: column;
     background: icon("crystalgui:actions/move-right");
     color: var(--fg-secondary);
 }

@@ -10,6 +10,7 @@
 itemslot {
     width: 18px;
     height: 18px;
+    position: relative;
     border: 1px solid;
     border-color: var(--mc-slot-shade) var(--mc-slot-light) var(--mc-slot-light) var(--mc-slot-shade);
     background: var(--mc-slot-fill);
@@ -21,6 +22,7 @@ itemslot {
         left: 0;
         width: 16px;
         height: 16px;
+        box-sizing: border-box;
     }
 
     &:hover::part(highlight) { background: var(--mc-slot-highlight); }

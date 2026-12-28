@@ -36,10 +36,14 @@ dialog.paste-attributes {
 
 .paste-header {
     width: 100%;
+    display: flex;
+    flex-direction: column;
     gap: 4px;
 }
 
 .paste-line {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 12px;
 }
@@ -68,12 +72,15 @@ dialog.paste-attributes {
     min-height: 0;
     flex-grow: 1;
     flex-shrink: 1;
+    box-sizing: border-box;
     padding-inline: 12px;
 }
 
 .paste-group,
 .paste-item,
 .paste-remember {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
 }
 
@@ -84,6 +91,7 @@ dialog.paste-attributes {
 
 .paste-section {
     min-width: 100%;
+    box-sizing: border-box;
     row-gap: 14px;
     margin-bottom: 8px;
     padding: 12px 12px 12px 36px;
@@ -110,6 +118,8 @@ dialog.paste-attributes {
 
 .paste-actions {
     width: 100%;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: space-between;
     margin-top: 12px;
@@ -120,6 +130,8 @@ dialog.paste-attributes {
 }
 
 .paste-buttons {
+    display: flex;
+    flex-direction: column;
     gap: 12px;
 
     > button {

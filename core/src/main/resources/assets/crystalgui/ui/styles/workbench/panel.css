@@ -22,12 +22,70 @@ viewcontainer {
     border-radius: var(--radius-panel);
     background: var(--panel-bg);
     backdrop-filter: var(--panel-glass);
+
+    .problems-tab > text {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .panel-header-actions {
+        min-width: 0;
+        min-height: 0;
+        box-sizing: border-box;
+        display: flex;
+    }
+
+    .panel-header-trailing {
+        min-width: 0;
+        min-height: 0;
+        box-sizing: border-box;
+        display: flex;
+    }
+
+    .panel-body > emptystate {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+
+    .tab-rail {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+
+    .config-group-content > configurator {
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
+    inspector {
+    }
+
+    .suggestion-rows {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .panel-body {
+    position: relative;
     width: 100%;
     height: 0;
+    min-width: 0;
+    min-height: 0;
     flex-grow: 1;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
 }
 
@@ -35,6 +93,7 @@ viewcontainer {
 .panel-content {
     width: 100%;
     height: 0;
+    display: flex;
     flex-direction: column;
     flex-grow: 1;
 }
@@ -52,6 +111,8 @@ dockgroup > tabview > .tab-panes {
 
 .panel-header {
     min-height: var(--panel-header-height);
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -62,6 +123,8 @@ dockgroup > tabview > .tab-panes {
 .panel-header-title {
     flex-grow: 0;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     color: var(--panel-header-fg);
     font-size: var(--font-size-body);
     font-weight: bold;
@@ -102,6 +165,7 @@ dockgroup .tab-strip-actions button:state(action) {
     /* A button's own is taller */
     min-height: 0;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding: 4px;
     border-radius: var(--radius-control);
     background: transparent;

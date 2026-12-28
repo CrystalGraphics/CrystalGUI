@@ -7,4 +7,16 @@ application > .application-content {
     flex-basis: 0;
 }
 
-application { height: 100%; }
+application {
+    height: 100%;
+
+    .application-content {
+        display: flex;
+        flex-direction: column;
+
+        > workbench {
+            display: flex;
+            flex-direction: column;
+        }
+    }
+}

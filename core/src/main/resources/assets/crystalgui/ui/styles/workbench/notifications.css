@@ -31,6 +31,8 @@ notificationcard {
     width: 100%;
     flex-direction: column;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     gap: 8px;
     padding: 10px;
     border-radius: var(--radius-control);
@@ -43,6 +45,7 @@ notificationcard {
 
 .notification-head {
     width: 100%;
+    display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: 8px;
@@ -52,6 +55,8 @@ notificationcard {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     overlay-size: contain;
 
     &.severity-info {
@@ -72,7 +77,10 @@ notificationcard {
 
 .notification-title {
     min-width: 0;
+    min-height: 0;
     flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
     color: var(--notification-title-fg);
     font-size: var(--font-size-small);
     font-weight: bold;
@@ -80,6 +88,8 @@ notificationcard {
 
 .notification-time {
     flex-shrink: 0;
+    box-sizing: border-box;
+    flex-direction: column;
     padding-right: 8px;
     color: var(--notification-time-fg);
     font-size: 12px;
@@ -89,6 +99,8 @@ notificationcard {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     margin-left: 8px;
     border-radius: var(--radius-small);
     overlay: shape("cross");
@@ -108,6 +120,9 @@ notificationcard {
 
 .notification-detail {
     width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     margin-top: 4px;
     margin-bottom: 6px;
     color: var(--notification-detail-fg);
@@ -119,9 +134,9 @@ notificationcard {
 }
 
 .notification-actions {
-    display: flex;
     flex-direction: row;
     flex-shrink: 0;
+    display: flex;
     gap: 24px;
 }
 
@@ -148,9 +163,9 @@ notificationcard {
 }
 
 .notification-source {
-    display: flex;
     flex-direction: row;
     flex-shrink: 0;
+    display: flex;
     align-items: center;
     gap: 8px;
     margin-left: 12px;
@@ -176,9 +191,15 @@ notificationballoons {
     right: 16px;
     bottom: 16px;
     width: 360px;
+    flex-shrink: 0;
+    display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 12px;
+
+    .balloon {
+        display: flex;
+    }
 }
 
 /* NotificationBalloons keeps a balloon until its fade out has played */
@@ -213,7 +234,11 @@ notificationcard.balloon {
 /* ── The panel ───────────────────────────────────────────────────────── */
 
 notificationsview {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
+    min-width: 0;
+    min-height: 0;
     flex-grow: 1;
     padding: 12px;
     background: var(--notifications-bg);
@@ -224,6 +249,8 @@ notificationsview {
 }
 
 .notifications-head {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -232,8 +259,11 @@ notificationsview {
 
 .notifications-title {
     min-width: 0;
+    min-height: 0;
     flex-grow: 1;
     flex-shrink: 1;
+    display: flex;
+    flex-direction: column;
     color: var(--notifications-title-fg);
     font-size: var(--font-size-caption);
     white-space: pre;
@@ -242,6 +272,8 @@ notificationsview {
 
 .notifications-clear {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     color: var(--notifications-link-fg);
     font-size: var(--font-size-caption);
 
@@ -253,13 +285,34 @@ notificationsview {
 .notifications-list {
     width: 100%;
     height: 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
     flex-direction: column;
     flex-grow: 1;
     gap: 12px;
 }
 
 .notifications-empty {
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 16px;
     color: var(--notifications-empty-fg);
     font-size: var(--font-size-caption);
+}
+
+/* A card's message can be selected and copied, and a drag stays in the card; the rest of it is chrome */
+notificationcard {
+    user-select: contain;
+}
+
+.notification-icon,
+.notification-time,
+.notification-close,
+.notification-source,
+.notification-actions {
+    user-select: none;
 }

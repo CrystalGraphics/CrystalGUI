@@ -22,27 +22,46 @@
 
 problemspanel {
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     background: var(--problems-bg);
 
     > .find-bar {
         flex-shrink: 0;
+        box-sizing: border-box;
+    }
+
+    .filetype-shadergraph {
+        display: flex;
+        flex-direction: column;
     }
 }
 
 .problems-body {
+    min-width: 0;
+    min-height: 0;
     /* 0px high before it grows, or a panel of no set height takes the content's height */
     flex: 1 1 0;
     height: 0;
+    display: flex;
     flex-direction: row;
 }
 
 .problems-content {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
     flex: 1 1 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
 }
 
 /* ── Tabs ────────────────────────────────────────────────────────────── */
 
 .problems-tabs {
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -51,6 +70,8 @@ problemspanel {
 }
 
 .problems-tab {
+    box-sizing: border-box;
+    display: flex;
     gap: 8px;
     font-size: var(--font-size-caption);
 
@@ -61,6 +82,8 @@ problemspanel {
 
 .problems-tab-count {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     color: var(--problems-tab-count-fg);
     font-size: var(--font-size-caption);
 }
@@ -70,6 +93,9 @@ problemspanel {
 .problems-toolbar {
     width: 48px;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 12px;
     padding-top: 8px;
@@ -116,18 +142,28 @@ problemspanel {
 
 .problems-list {
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
     padding-top: 8px;
 }
 
 .problems-empty {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 16px;
     color: var(--problems-empty-fg);
 }
 
 .problem-row {
     width: 100%;
-    display: flex;
     box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 12px;
@@ -155,6 +191,8 @@ problemspanel {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     overlay-size: contain;
 
     &.severity-info {
@@ -175,7 +213,10 @@ problemspanel {
 
 .problem-message {
     min-width: 0;
+    min-height: 0;
     flex-shrink: 1;
+    display: flex;
+    flex-direction: column;
     color: var(--problems-message-fg);
     font-size: var(--font-size-caption);
     white-space: pre;
@@ -189,6 +230,8 @@ problemspanel {
 
 .problem-line {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     margin-left: -6px;
     color: var(--problems-line-fg);
     font-size: var(--font-size-caption);
@@ -196,6 +239,9 @@ problemspanel {
 
 .problem-count {
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding-left: 12px;
     color: var(--problems-count-fg);
     font-size: var(--font-size-caption);

@@ -65,6 +65,27 @@ symbolicon:state(class):state(abstract), ::part(pre-icon):state(class):state(abs
 ::part(final-mark) { background: icon("crystalgui:symbols/final-mark"); }
 ::part(runnable-mark) { background: icon("crystalgui:symbols/runnable-mark"); }
 
+symbolicon {
+    position-scheme: none;
+    display: flex;
+    flex-direction: column;
+
+    &::part(static-mark) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(final-mark) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::part(runnable-mark) {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
 /* In the corner, with a thin gap round it cut out of the icon: 100% is the dot's edge */
 ::part(running-mark) {
     position: absolute;

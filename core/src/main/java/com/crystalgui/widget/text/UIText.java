@@ -308,6 +308,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             // a composite's label dirties the COMPOSITE, whose contract carries the text, rather than a
             // node no peer has heard of.
             notifyStateChanged();
+            UIDocument shownIn = document();
+            if (shownIn != null) shownIn.textChanged();
         });
     }
 

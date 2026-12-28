@@ -12,14 +12,23 @@ import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.element.HtmlTag;
+import com.crystalgui.html.parser.HtmlParser;
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.box.SelectionPaint;
+import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -148,6 +157,120 @@ public class TextSelectionTest {
         frame();
         mouse(at(first, 6f, first.box().height() / 2f), -1, false);
         assertEquals(Cursor.DEFAULT, document.input().currentCursor());
+    }
+
+    @Test
+    public void aRightPressOffersSelectAllForWhatIsUnderIt() {
+        Vector2f word = at(first, 4f, first.box().height() / 2f);
+        mouse(word, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(word, CgMouseCodes.RIGHT_BUTTON, false);
+        ClipboardActions actions = DataContext.from(first).get(UiDataKeys.CLIPBOARD);
+        assertTrue(actions.canSelectPage());
+        assertTrue("nothing is selected yet", !actions.canCopy());
+        actions.selectPage();
+        assertEquals("alpha beta\ngamma\ndelta", document.selection().text().trim());
+    }
+
+    @Test
+    public void aDragHeldBelowWhatScrollsBringsTheRestInAndTakesIt() {
+        document.styles().addStylesheet(StyleSheet.parse(".list { user-select: text; flex-direction: column;"
+                + " width: 200px; height: 60px; overflow: auto; }"));
+        UIElement list = new UIElement();
+        list.addClass("list");
+        for (int i = 0; i < 30; i++) list.append(new UIText("line " + i));
+        document.remove(panel);
+        document.append(list);
+        frame();
+        UIElement top = list.composedChildren().get(0);
+        mouse(at(top, 1f, top.box().height() / 2f), CgMouseCodes.LEFT_BUTTON, true);
+        Vector2f below = at(list, 100f, list.box().height() + 40f);
+        mouse(below, -1, false);
+        for (int i = 0; i < 120; i++) frame();
+        mouse(below, CgMouseCodes.LEFT_BUTTON, false);
+        assertEquals(list.box().maxScrollTop(), list.box().scrollTop(), 1f);
+        assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void aRightPressOnALinkInAPreviewIsAboutTheLink() {
+        HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p><a href='https://example.com/'>the link</a></p>"));
+        view.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; width: 200px; height: 120px; }"));
+        document.remove(panel);
+        document.append(view);
+        frame();
+        frame();
+        UIElement link = null;
+        for (UIElement each : view.composedSubtree()) if (each instanceof HtmlTag tag && tag.html().tag().equals("a")) link = each;
+        Vector2f on = at(link, link.box().width() / 2f, link.box().height() / 2f);
+        mouse(on, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(on, CgMouseCodes.RIGHT_BUTTON, false);
+        assertEquals("https://example.com/", DataContext.from(view).get(UiDataKeys.LINK).address());
+    }
+
+    @Test
+    public void itStaysOnItsWordsWhileThePageIsTypedInto() {
+        HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p>one two three</p><p>four</p>"));
+        view.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; width: 200px; height: 200px; }"));
+        document.remove(panel);
+        document.append(view);
+        frame();
+        UIElement words = null;
+        for (UIElement each : view.composedSubtree()) {
+            if (each instanceof UIText text && text.readText().startsWith("one") && words == null) words = text;
+        }
+        document.selection().set(TextPlace.of(words, 4), TextPlace.of(words, 7));
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>and one two three</p><p>four</p>"));
+        frame();
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>and one two three</p><p>four</p>"));
+        frame();
+        assertEquals("two", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>and one tXwo three</p><p>four</p>"));
+        frame();
+        assertEquals("tXwo", document.selection().text());
+        view.update(HtmlParser.document("<p>new</p><p>four</p>"));
+        frame();
+        assertTrue(document.selection().text(), document.selection().isEmpty());
+    }
+
+    @Test
+    public void blocksLeftOutForBeingFarAwayAreStillCopied() {
+        document.styles().addStylesheet(StyleSheet.parse(".list { user-select: contain; flex-direction: column;"
+                + " width: 200px; height: 60px; overflow: auto; }"
+                + " .far { content-visibility: auto; contain-intrinsic-size: auto 20px; height: 20px; }"));
+        UIElement list = new UIElement();
+        list.addClass("list");
+        for (int i = 0; i < 30; i++) {
+            UIElement row = new UIElement();
+            row.addClass("far");
+            row.append(new UIText("line " + i));
+            list.append(row);
+        }
+        document.remove(panel);
+        document.append(list);
+        frame();
+        frame();
+        document.selection().selectAll(list);
+        assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void aPageHearsTheCopyAndCanChangeIt() {
+        int[] changes = {0};
+        document.selection().onChanged.connect(() -> changes[0]++);
+        document.selection().selectAll(panel);
+        document.selection().selectAll(panel);
+        assertEquals(1, changes[0]);
+        String[] heard = {null};
+        panel.events.getGroup(CopyEvent.class).connect(event -> {
+            heard[0] = event.text();
+            event.preventDefault();
+        });
+        DataContext.from(first).get(UiDataKeys.CLIPBOARD).copy();
+        assertEquals(document.selection().text(), heard[0]);
     }
 
     @Test

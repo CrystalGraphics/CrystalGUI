@@ -1,5 +1,6 @@
 package com.crystalgui.html.element;
 
+import com.crystalgui.core.data.PageLink;
 import com.crystalgui.html.element.form.HtmlBar;
 import com.crystalgui.html.element.form.HtmlInput;
 import com.crystalgui.html.element.media.HtmlImage;
@@ -229,9 +230,23 @@ public final class HtmlElementFactory {
     }
 
     private void link(HtmlElement link) {
+        link.link = new PageLink() {
+            @Override
+            public String address() {
+                String address = link.attribute("href");
+                return address == null ? "" : address;
+            }
+
+            @Override
+            public void open() {
+                host.open(address());
+            }
+        };
         link.events.getGroup(MouseEvent.Up.class).connect(event -> {
             String address = link.attribute("href");
             if (address == null || event.getButtonId() != 0 || !event.isWasPressTarget()) return;
+            // A drag that selected words of the link is not a click on it
+            if (link.document().input().releaseEndedDrag()) return;
             host.open(address);
             event.stopPropagation();
         });

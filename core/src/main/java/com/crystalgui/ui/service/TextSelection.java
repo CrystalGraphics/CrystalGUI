@@ -5,9 +5,15 @@ import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.PageLink;
+import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.core.signal.Signal;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.UserSelect;
@@ -19,8 +25,11 @@ import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.widget.surface.EdgePan;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
@@ -40,6 +49,9 @@ import java.util.HashSet;
  * document.selection().selectAll(panel);     // an element and what it holds
  * document.selection().set(from, to);
  * document.selection().clear();
+ * document.selection().onChanged.connect(this::showQuoteButton);
+ * // What is copied can be changed, or refused, by a listener on the page
+ * page.events.getGroup(CopyEvent.class).connect(event -> event.setText(event.text() + "\n\nFrom the wiki"));
  * }</pre>
  *
  * <ul>
@@ -49,6 +61,16 @@ import java.util.HashSet;
  * </ul>
  */
 public final class TextSelection {
+
+    /** Either end moved, or there is no selection any more. */
+    public final Signal.Action onChanged = new Signal.Action();
+
+    private static final ContextMenu MENU = ContextMenu.builder()
+            .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
+    private static final ContextMenu LINK_MENU = ContextMenu.builder()
+            .item(ClipboardCommands.OPEN_LINK).item(ClipboardCommands.COPY_LINK)
+            .separator()
+            .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
 
     /** How far a press may wander and still be a click. */
     private static final float STILL_PX = 2f;
@@ -67,6 +89,9 @@ public final class TextSelection {
     /** What the press that began it took, which a drag never gives back: a word without its spaces. */
     private TextPlace[] pressed;
     private Unit unit = Unit.CHARACTER;
+    /** How each end stood when it was set, to follow it through a change of the page. */
+    private End anchorWas, focusWas;
+    private boolean changing;
     /** What currently draws a part of it. */
     private final List<SelectableText> shown = new ArrayList<>();
     private Set<UIElement> pictures = new HashSet<>();
@@ -75,10 +100,40 @@ public final class TextSelection {
         this.document = document;
         ClipboardCommands.register();
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
-        document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && !isEmpty() ? clipboard : null);
+        document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && anchor != null ? clipboard : null);
+        document.addDataProvider(key -> key == UiDataKeys.LINK ? menuLink : null);
+        ContextMenu.attach(document, Commands.process(), this::menuFor);
+        document.addStructureListener(where -> pageChanged());
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
         }, false, true);
+    }
+
+    /** The link the open menu is about. */
+    @Nullable
+    private PageLink menuLink;
+
+    /** The menu of a right press over selectable text, or a page; null elsewhere, and on a field, which has its own. */
+    @Nullable
+    private ContextMenu menuFor(UIElement target) {
+        // A listener on the document is told the shadow host, and the menu is about what is under the pointer
+        ReadOnlyVec2f pointer = document.input().pointer();
+        Box hit = pointer == null || document.box() == null ? null : document.box().hitTest(pointer.x(), pointer.y());
+        UIElement under = hit == null ? target : hit.node();
+        if (UserSelects.used(under) == UserSelect.NONE) return null;
+        menuLink = null;
+        for (UIElement at = under; at != null; at = at.composedParent()) {
+            if (at.consumesTextInput()) return null;
+            if (menuLink == null && at instanceof DataProvider data) menuLink = (PageLink) data.getData(UiDataKeys.LINK);
+        }
+        UIElement page = scopeOf(under);
+        if (!(under instanceof TextPlace.Text) && page == document) return null;
+        // So Select All means the page under the pointer
+        if (anchor == null || !anchor.node().isConnected() || scopeOf(anchor.node()) != page) {
+            TextPlace here = TextPlace.of(under, 0);
+            set(here, here);
+        }
+        return menuLink != null ? LINK_MENU : MENU;
     }
 
     /** Shift with the arrows, Home and End, and Ctrl+A, once nothing under the focus has taken them. */
@@ -91,7 +146,7 @@ public final class TextSelection {
         }
         boolean ctrl = CgModifiers.hasCtrl(held);
         if (ctrl && !CgModifiers.hasShift(held) && key == CgKeyCodes.KEY_A) {
-            selectAll();
+            selectPage();
             return true;
         }
         if (!CgModifiers.hasShift(held) || CgModifiers.hasAlt(held)) return false;
@@ -146,7 +201,7 @@ public final class TextSelection {
     }
 
     /** Selects all of the page the selection is in: what keeps it, or the document. */
-    public void selectAll() {
+    public void selectPage() {
         if (anchor != null && anchor.node().isConnected()) selectAll(scopeOf(anchor.node()));
     }
 
@@ -159,9 +214,9 @@ public final class TextSelection {
         float x = event.getPosition().x(), y = event.getPosition().y();
         Box hit = document.box() == null ? null : document.box().hitTest(x, y);
         if (hit == null || control(hit.node())) return;
-        if (UserSelect.used(hit.node()) == UserSelect.NONE) {
+        if (UserSelects.used(hit.node()) == UserSelect.NONE) {
             // An app's empty space drops the selection. A `none` of an element's own keeps it, and so does a menu
-            if (UserSelect.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
+            if (UserSelects.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();
             return;
         }
         UIElement within = scopeOf(hit.node());
@@ -175,7 +230,7 @@ public final class TextSelection {
         UIElement source = hit.node();
         boolean[] moved = {false};
         // Until it has moved a little it's a click, which whatever the text is in may be waiting for
-        Drag.start(source, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
+        Drag drag = Drag.start(source, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
             Box box = source.box();
             moved[0] |= Math.abs(dx) + Math.abs(dy) > STILL_PX;
             // A word or a paragraph stays as taken until the pointer leaves where it was pressed
@@ -185,6 +240,28 @@ public final class TextSelection {
             TextPlace there = placeAt(within, to.x(), to.y());
             if (there != null) extend(there);
         });
+        document.scheduler().every(source, (delta, self) -> {
+            if (document.input().mode(Drag.class) != drag) self.disconnect();
+            else if (moved[0]) scrollAtEdges(source, within, delta * 30f);
+        });
+    }
+
+    /** Held near the edge of what scrolls, or past it, a drag scrolls it and takes what comes into view. */
+    private void scrollAtEdges(UIElement source, UIElement within, float share) {
+        ReadOnlyVec2f pointer = document.input().pointer();
+        if (pointer == null) return;
+        for (Box box = source.box(); box != null; box = box.placedIn()) {
+            if (!box.isScrollContainer() || !box.allowsUserScrolling()) continue;
+            Vector2f local = box.node().toLocal(pointer.x(), pointer.y());
+            float[] step = EdgePan.step(local.x, local.y, box.width(), box.height(), EdgePan.BAND);
+            float left = Math.max(box.minScrollLeft(), Math.min(box.scrollLeft() - step[0] * share, box.maxScrollLeft()));
+            float top = Math.max(0f, Math.min(box.scrollTop() - step[1] * share, box.maxScrollTop()));
+            if (left == box.scrollLeft() && top == box.scrollTop()) continue;
+            box.setScroll(left, top);
+            TextPlace there = placeAt(within, pointer.x(), pointer.y());
+            if (there != null) extend(there);
+            return;
+        }
     }
 
     /**
@@ -192,7 +269,7 @@ public final class TextSelection {
      * where a browser starts nothing there, and a drag from it selects nothing.
      */
     public boolean begin(TextPlace at, int clicks, boolean shift, boolean alt) {
-        UserSelect used = UserSelect.used(at.node());
+        UserSelect used = UserSelects.used(at.node());
         // A press on a link is the link's, to follow or to drag; Alt selects its words
         if (used == UserSelect.NONE || !alt && link(at.node()) != null) return false;
         if (shift && anchor != null) {
@@ -233,10 +310,70 @@ public final class TextSelection {
 
     /** Selects from {@code from}, where it began, to {@code to}, either before the other. */
     public void set(TextPlace from, TextPlace to) {
+        boolean moved = !from.equals(anchor) || !to.equals(focus);
         anchor = from;
         focus = to;
+        anchorWas = End.of(from);
+        focusWas = End.of(to);
         column = Float.NaN;
         show();
+        if (moved) onChanged.emit();
+    }
+
+    /**
+     * The page was edited under it: once the edit is over, its ends move as a DOM range's do. Told by the document;
+     * nothing else needs to call it.
+     */
+    public void pageChanged() {
+        if (anchor == null || changing) return;
+        changing = true;
+        document.scheduler().nextFrame(document, () -> {
+            changing = false;
+            if (anchor == null) return;
+            TextPlace from = anchorWas.now(anchor), to = focusWas.now(focus);
+            // A drag in progress goes on from where the press now is
+            if (pressed != null && !(from.equals(anchor) && to.equals(focus))) pressed = new TextPlace[] {from, from};
+            set(from, to);
+        });
+    }
+
+    /** An end's text and its ancestors, each with its index in the one above. */
+    private record End(String text, List<UIElement> path, List<Integer> indices) {
+
+        static End of(TextPlace at) {
+            List<UIElement> path = new ArrayList<>();
+            List<Integer> indices = new ArrayList<>();
+            for (UIElement node = at.node(); node != null; node = node.composedParent()) {
+                UIElement above = node.composedParent();
+                path.add(node);
+                indices.add(above == null ? 0 : above.composedChildren().indexOf(node));
+            }
+            return new End(at.node() instanceof TextPlace.Text words ? words.readText() : null, path, indices);
+        }
+
+        TextPlace now(TextPlace at) {
+            // Taken out: it moves to where what was taken stood, in the first ancestor still here
+            for (int i = 0; i < path.size(); i++) {
+                if (!path.get(i).isConnected()) continue;
+                if (i == 0) break;
+                UIElement still = path.get(i);
+                return TextPlace.of(still, Math.min(indices.get(i - 1), still.composedChildren().size()));
+            }
+            if (!(at.node() instanceof TextPlace.Text words)) {
+                return TextPlace.of(at.node(), Math.min(at.offset(), at.node().composedChildren().size()));
+            }
+            return TextPlace.of(at.node(), moved(at.offset(), text, words.readText()));
+        }
+
+        /** Where an offset into {@code was} is in {@code now}, taking what changed to be one stretch of it. */
+        private static int moved(int offset, String was, String now) {
+            if (was == null || was.equals(now)) return Math.min(offset, now.length());
+            int most = Math.min(was.length(), now.length()), head = 0, tail = 0;
+            while (head < most && was.charAt(head) == now.charAt(head)) head++;
+            while (tail < most - head && was.charAt(was.length() - 1 - tail) == now.charAt(now.length() - 1 - tail)) tail++;
+            if (offset <= head) return offset;
+            return offset >= was.length() - tail ? offset + now.length() - was.length() : head;
+        }
     }
 
     /** Selects all {@code element} holds. */
@@ -245,9 +382,11 @@ public final class TextSelection {
     }
 
     public void clear() {
+        boolean had = anchor != null;
         anchor = focus = null;
         pressed = null;
         show();
+        if (had) onChanged.emit();
     }
 
     public boolean isEmpty() {
@@ -308,7 +447,7 @@ public final class TextSelection {
             TextReader.texts(forward ? anchor : focus, forward ? focus : anchor, new TextReader.Part() {
                 @Override
                 public void take(UIElement node, int from, int to) {
-                    if (node instanceof SelectableText text && UserSelect.used(node) != UserSelect.NONE) {
+                    if (node instanceof SelectableText text && UserSelects.used(node) != UserSelect.NONE) {
                         text.showSelection(from, to);
                         shown.add(text);
                     }
@@ -316,7 +455,7 @@ public final class TextSelection {
 
                 @Override
                 public void picture(UIElement node) {
-                    if (UserSelect.used(node) != UserSelect.NONE) tinted.add(node);
+                    if (UserSelects.used(node) != UserSelect.NONE) tinted.add(node);
                 }
             });
         }
@@ -357,7 +496,7 @@ public final class TextSelection {
 
         void search(Box box) {
             UIElement node = box.node();
-            if (node.generatedFor() == null && distance(box) < best && UserSelect.used(node) != UserSelect.NONE) {
+            if (node.generatedFor() == null && distance(box) < best && UserSelects.used(node) != UserSelect.NONE) {
                 lines(box);
             }
             for (Box child : box.children()) search(child);
@@ -371,7 +510,7 @@ public final class TextSelection {
                 float away = line.distance(in.x(), in.y());
                 if (away >= best) return;
                 TextPlace found = line.placeAt(in.x(), in.y());
-                if (found == null || UserSelect.used(found.node()) == UserSelect.NONE) return;
+                if (found == null || UserSelects.used(found.node()) == UserSelect.NONE) return;
                 best = away;
                 place = found;
             });
@@ -405,7 +544,7 @@ public final class TextSelection {
     @Nullable
     private static UIElement all(UIElement node) {
         UIElement found = null;
-        for (UIElement at = node; at != null && UserSelect.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
+        for (UIElement at = node; at != null && UserSelects.used(at) == UserSelect.ALL; at = at.composedParent()) found = at;
         return found;
     }
 
@@ -450,8 +589,12 @@ public final class TextSelection {
 
         @Override
         public void copy() {
-            String copied = text();
-            if (!copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            if (isEmpty()) return;
+            UIElement first = (anchor.compareTo(focus) <= 0 ? anchor : focus).node();
+            CopyEvent event = new CopyEvent(first, text());
+            document.input().send(first, event);
+            String copied = event.text();
+            if (!event.isDefaultPrevented() && !copied.isEmpty()) CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
         }
 
         @Override
@@ -461,6 +604,16 @@ public final class TextSelection {
 
         @Override
         public void paste() {
+        }
+
+        @Override
+        public boolean canSelectPage() {
+            return anchor != null;
+        }
+
+        @Override
+        public void selectPage() {
+            TextSelection.this.selectPage();
         }
     };
 }

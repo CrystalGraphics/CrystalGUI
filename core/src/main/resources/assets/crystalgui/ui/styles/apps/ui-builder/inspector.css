@@ -35,6 +35,9 @@
 /* ── Rows ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 configurator {
+    box-sizing: border-box;
+    display: flex;
+
     &:state(inactive) > .config-label {
         color: var(--fg-disabled);
     }
@@ -60,6 +63,7 @@ configurator {
 
 .box-model-layer {
     min-width: auto;
+    display: flex;
     flex-direction: column;
     align-items: center;
     padding: 2px 8px 4px;
@@ -185,6 +189,7 @@ configurator {
 .style-target-action {
     height: 34px;
     min-height: 34px;
+    box-sizing: border-box;
     padding-inline: 10px;
     background: var(--config-field-bg);
     color: var(--fg-secondary);
@@ -198,6 +203,7 @@ configurator {
 /* ── Declarations ──────────────────────────────────────────────────────────────────────────────────────── */
 
 configurator.style-row {
+    display: flex;
     align-items: flex-start;
     padding-right: var(--config-padding-x);
 
@@ -251,6 +257,7 @@ configurator.style-row {
     /* A colour's row matches the chips beside it */
     colorcontrol {
         height: var(--config-control-height);
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: 10px;
@@ -280,6 +287,8 @@ configurator.style-row {
     width: 32px;
     height: 32px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     margin-top: 2px;
@@ -358,6 +367,8 @@ stylechip {
     min-height: var(--config-control-height);
     flex-direction: row;
     flex-grow: 1;
+    position: relative;
+    display: flex;
     align-items: flex-start;
     gap: 10px;
     cursor: pointer;
@@ -377,6 +388,9 @@ stylechip {
     min-width: 56px;
     max-width: 56px;
     flex-shrink: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     margin-top: 2px;
@@ -392,6 +406,7 @@ stylechip {
 .style-chip-value {
     flex-direction: column;
     flex-grow: 1;
+    display: flex;
     padding: 5px 0;
 }
 

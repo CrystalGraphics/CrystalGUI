@@ -495,6 +495,11 @@ public final class UIDocument extends UIElement {
         return selection;
     }
 
+    /** A text's words changed, so what holds offsets into them moves with them. */
+    public void textChanged() {
+        if (selection != null) selection.pageChanged();
+    }
+
     public Focus focus() {
         if (focus == null) focus = new Focus(this);
         return focus;

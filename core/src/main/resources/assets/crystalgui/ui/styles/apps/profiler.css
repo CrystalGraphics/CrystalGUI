@@ -29,12 +29,33 @@ frameprofiler {
     width: 100%;
     height: 100%;
     flex-direction: column;
+    position: relative;
     gap: 12px;
     padding: 16px;
     background: var(--profiler-timeline-bg);
     color: var(--profiler-metric-fg);
     font-family: var(--font-ui);
     font-size: var(--font-size-title);
+
+    .profiler-preview > frameimage {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .split-pane > flamechart {
+        box-sizing: border-box;
+        display: flex;
+    }
+
+    .profiler-export-note {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .profiler-toolbar > channelscontrol {
+        box-sizing: border-box;
+        display: flex;
+    }
 }
 
 /* ── Toolbar ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -43,6 +64,8 @@ frameprofiler {
     width: 100%;
     min-width: 0;
     height: 52px;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -91,6 +114,9 @@ frameprofiler {
 }
 
 .profiler-stats {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     font-family: var(--font-mono);
     font-size: var(--font-size-body);
     text-align: right;
@@ -110,6 +136,8 @@ framestrip {
     height: 144px;
     min-height: 64px;
     flex-shrink: 1;
+    display: flex;
+    flex-direction: column;
     color: var(--profiler-bar-good);
     font-family: var(--font-mono);
     font-size: var(--font-size-label);
@@ -118,6 +146,8 @@ framestrip {
 framescrollbar {
     height: 24px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     margin-top: -8px;
     color: var(--profiler-scroll-thumb);
 }
@@ -126,6 +156,9 @@ framescrollbar {
     position: absolute;
     width: 400px;
     height: 276px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 8px;
@@ -147,6 +180,8 @@ screentab frameimage {
     width: 100%;
     min-width: 0;
     height: 64px;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -174,6 +209,12 @@ screentab frameimage {
 
 /* A number that hasn't arrived, which isn't zero: the GPU's come one to three frames late */
 .profiler-absent {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     color: var(--profiler-pending);
     font-family: var(--font-mono);
     font-size: var(--font-size-title);
@@ -181,6 +222,8 @@ screentab frameimage {
 }
 
 .profiler-caption {
+    display: flex;
+    flex-direction: column;
     margin-left: 16px;
     color: var(--profiler-caption-fg);
     font-size: var(--font-size-body);
@@ -212,6 +255,8 @@ screentab frameimage {
     width: 100%;
     min-width: 0;
     height: 40px;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -269,11 +314,20 @@ flamechart {
     overflow: scroll;
     border-radius: var(--radius-panel);
     background: var(--profiler-panel-bg);
+
+    .flame-empty {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .flame-detail {
     height: 32px;
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding-left: 128px;
     color: var(--profiler-metric-fg);
     font-family: var(--font-mono);
@@ -299,6 +353,7 @@ flamechart {
 .flame-label {
     width: 112px;
     flex-shrink: 0;
+    box-sizing: border-box;
     padding-top: 6px;
     color: var(--profiler-caption-fg);
     font-family: var(--font-mono);
@@ -310,6 +365,8 @@ flamechart {
 timelineruler {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     color: var(--profiler-caption-fg);
     font-family: var(--font-mono);
     font-size: var(--font-size-label);
@@ -318,10 +375,17 @@ timelineruler {
 spantrack {
     width: 0;
     flex-grow: 1;
+    display: flex;
+    flex-direction: column;
     border-color: var(--profiler-zone-ring);
     color: var(--profiler-zone-text);
     font-family: var(--font-mono);
     font-size: var(--font-size-body);
+
+    .span-row {
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 /* ── What the tabs share ─────────────────────────────────────────────────────────────────────────────────────────── */
@@ -346,6 +410,7 @@ bufferstab,
 animationstab {
     width: 100%;
     height: 100%;
+    display: flex;
     flex-direction: column;
     font-size: var(--font-size-title);
 
@@ -400,6 +465,7 @@ animationstab {
     width: 100%;
     min-width: 0;
     height: 100%;
+    display: flex;
     flex-direction: column;
 }
 
@@ -448,8 +514,16 @@ animationstab {
     text-align: right;
 }
 
-.call-cost { width: 144px; }
-.chain-figure { width: 160px; }
+.call-cost {
+    width: 144px;
+    display: flex;
+    flex-direction: column;
+}
+.chain-figure {
+    width: 160px;
+    display: flex;
+    flex-direction: column;
+}
 
 .chain-row:state(wait) .chain-name { color: var(--profiler-caption-fg); }
 .chain-row:state(stall) :is(.chain-name, .chain-figure) { color: var(--profiler-hint-code-fg); }
@@ -460,14 +534,24 @@ animationstab {
  */
 
 counterstab {
+    box-sizing: border-box;
+    display: flex;
     padding-top: 12px;
     padding-bottom: 12px;
+
+    > scrollerview {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
 }
 
 countertrack {
     width: 100%;
     height: 68px;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     margin-bottom: 6px;
     border-color: var(--profiler-playhead);
     border-radius: var(--radius-control);
@@ -490,6 +574,8 @@ countertrack {
 
 .hint-row {
     width: 100%;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 16px;
@@ -535,6 +621,7 @@ countertrack {
 .hint-link {
     height: 40px;
     min-height: 0;
+    box-sizing: border-box;
     padding-left: 12px;
     padding-right: 12px;
     background: none;
@@ -551,10 +638,23 @@ countertrack {
  *   .compare-cell                           :state(worse), :state(better)
  */
 
-comparetab { gap: 8px; }
+comparetab {
+    display: flex; 
+    gap: 8px; 
+    .table-header-cell > text {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+}
 
 .compare-bar {
     width: 100%;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
@@ -569,6 +669,8 @@ comparetab { gap: 8px; }
 }
 
 .compare-side {
+    display: flex;
+    flex-direction: column;
     margin-right: 16px;
     color: var(--profiler-metric-fg);
     font-family: var(--font-mono);
@@ -577,6 +679,9 @@ comparetab { gap: 8px; }
 
 .compare-summary {
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding-left: 8px;
     color: var(--profiler-heading-fg);
     font-family: var(--font-mono);
@@ -589,20 +694,34 @@ comparetab { gap: 8px; }
 /* ── Screen and buffers ──────────────────────────────────────────────────────────────────────────────────────────── */
 
 screentab {
+    box-sizing: border-box;
+    display: flex;
     gap: 12px;
     padding: 12px;
+
+    > frameimage {
+        display: flex;
+        flex-direction: column;
+    }
 }
 
 .screen-caption {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     color: var(--profiler-caption-fg);
     font-size: var(--font-size-title);
 }
 
-bufferstab .buffers-elements { flex-grow: 2; }
+bufferstab .buffers-elements {
+    flex-grow: 2;
+}
 
 .buffers-status {
     flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     padding: 8px 12px;
     color: var(--profiler-caption-fg);
     font-size: var(--font-size-title);
@@ -628,6 +747,8 @@ bufferstab .buffers-elements { flex-grow: 2; }
 }
 
 .animation-targets {
+    box-sizing: border-box;
+    display: flex;
     gap: 8px;
     padding: 8px 12px 0;
 
@@ -639,12 +760,16 @@ bufferstab .buffers-elements { flex-grow: 2; }
 }
 
 .animation-toolbar {
+    box-sizing: border-box;
+    display: flex;
     align-items: center;
     gap: 12px;
     padding: 12px;
 }
 
 .animation-count {
+    display: flex;
+    flex-direction: column;
     margin-left: 12px;
     color: var(--profiler-caption-fg);
     font-size: var(--font-size-body);
@@ -652,6 +777,8 @@ bufferstab .buffers-elements { flex-grow: 2; }
 
 .animation-row {
     width: 100%;
+    box-sizing: border-box;
+    display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 12px 16px;
@@ -692,6 +819,8 @@ channelscontrol {
         height: 48px;
         min-height: 0;
         max-width: 400px;
+        flex-shrink: 0;
+        box-sizing: border-box;
         padding-left: 18px;
         padding-right: 18px;
         border-radius: var(--radius-control);
@@ -722,6 +851,7 @@ profilersettings {
     height: 0;
     flex-direction: column;
     flex-grow: 1;
+    display: flex;
     gap: 16px;
     font-size: var(--font-size-title);
 
@@ -775,6 +905,7 @@ profilersettings {
     min-width: 0;
     flex-direction: column;
     flex-grow: 1;
+    display: flex;
     gap: 4px;
 }
 
@@ -789,4 +920,74 @@ profilersettings {
     font-size: var(--font-size-body);
     white-space: pre;
     text-overflow: ellipsis;
+}
+
+animationstab .animations-empty {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+bufferstab .table-header-cell > text {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+chainstab .chains-empty {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+zonestab .table-header-cell > text {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+animationstab {
+    > scrollerview {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+}
+
+calltreetab {
+    .call-title {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .call-heading {
+        box-sizing: border-box;
+        display: flex;
+    }
+}
+
+chainstab {
+    .chain-name {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chain-heading {
+        box-sizing: border-box;
+        display: flex;
+    }
+}
+
+hintstab {
+    > scrollerview {
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
 }
