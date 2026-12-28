@@ -17958,10 +17958,12 @@ com/crystalgui/style/sheet/PageDeclarations
 com/crystalgui/style/sheet/PositionTryRule
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/visual/anchor/PositionArea;[F)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/visual/anchor/PositionArea;[FLjava/util/Map;)V
   method public area ()Lcom/crystalgui/style/property/visual/anchor/PositionArea;
+  method public laysOut ()Z
   method public margin ()[F
   method public name ()Ljava/lang/String;
+  method public values ()Ljava/util/Map;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -20577,6 +20579,7 @@ com/crystalgui/ui/box/Box
   method public drawTurned (Lcom/crystalgraphics/api/canvas/CgCanvas;FLcom/crystalgraphics/api/text/CgTextLayout;Ljava/lang/Runnable;)V
   method public fadedNode (J)I
   method public fadesOnCompositor ()Z
+  method public fromLines (FF)Lorg/joml/Vector2f;
   method public gridColumns ()Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public gridRows ()Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public hasBackdrop ()Z
@@ -20648,6 +20651,7 @@ com/crystalgui/ui/box/Box
   method public transformOriginY ()Ljava/lang/Float;
   method public tree ()Lcom/crystalgui/ui/box/BoxTree;
   method public trimsText (Z)Z
+  method public turn (Lcom/crystalgraphics/api/canvas/CgCanvas;)V
   method public visitInHitOrder (Ljava/util/function/Predicate;Ljava/util/function/Consumer;)V
   method public width ()F
   method public willChangeTransform ()Z
