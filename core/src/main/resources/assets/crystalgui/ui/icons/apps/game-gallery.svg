@@ -2,26 +2,30 @@
   <title>Game Gallery</title>
   <defs>
     <linearGradient id="game-gallery-tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFB347"/><stop offset="1" stop-color="#D1495B"/>
+      <stop offset="0" stop-color="#33373F"/><stop offset="1" stop-color="#0E1013"/>
     </linearGradient>
     <radialGradient id="game-gallery-light" cx="0.25" cy="0.15" r="0.8">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.4"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="game-gallery-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2B3A67"/><stop offset="1" stop-color="#6A7FC1"/>
+    <radialGradient id="gg-glow" gradientUnits="userSpaceOnUse" cx="32" cy="32" r="29">
+      <stop offset="0" stop-color="#35F29A" stop-opacity="0.6"/><stop offset="0.55" stop-color="#17C671" stop-opacity="0.25"/><stop offset="1" stop-color="#17C671" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gg-table" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8CFFC4"/><stop offset="0.5" stop-color="#2BDD88"/><stop offset="1" stop-color="#0FA860"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#game-gallery-tile)"/>
   <rect width="64" height="64" rx="14" fill="url(#game-gallery-light)"/>
-  <!-- A framed picture, and the one behind it -->
-  <rect x="17" y="9.5" width="36" height="36" rx="4" fill="#FFFFFF" fill-opacity="0.4" transform="rotate(8 35 27.5)"/>
-  <rect x="11" y="15" width="40" height="40" rx="4.5" fill="#6B1F2E" fill-opacity="0.3" transform="translate(1 2)"/>
-  <rect x="11" y="15" width="40" height="40" rx="4.5" fill="#FFFFFF"/>
-  <rect x="14.5" y="18.5" width="33" height="33" rx="2" fill="url(#game-gallery-sky)"/>
-  <!-- A block of grass -->
-  <polygon points="31,22.5 43,29 31,35.5 19,29" fill="#8FD14F"/>
-  <polygon points="19,29 31,35.5 31,48.5 19,42" fill="#8A5A35"/>
-  <polygon points="43,29 31,35.5 31,48.5 43,42" fill="#6B4226"/>
-  <polygon points="19,29 31,35.5 31,39.5 28,37.2 28,39 25,37.4 25,35.4 22,34.6 22,35.6 19,33" fill="#6FB53A"/>
-  <polygon points="43,29 31,35.5 31,39.5 34,37.2 34,38.2 37,36.6 37,35.4 40,34.6 40,35 43,33" fill="#5A9A2C"/>
+  <circle cx="32" cy="32" r="29" fill="url(#gg-glow)"/>
+  <polygon points="26,11 38,11 35.5,18.5 28.5,18.5" fill="#D9FFE9"/>
+  <polygon points="38,11 47,21 40,24 35.5,18.5" fill="#8DF5BD"/>
+  <polygon points="47,21 47,43 40,40 40,24" fill="#2FD07F"/>
+  <polygon points="47,43 38,53 35.5,45.5 40,40" fill="#12A861"/>
+  <polygon points="38,53 26,53 28.5,45.5 35.5,45.5" fill="#0B7F4A"/>
+  <polygon points="26,53 17,43 24,40 28.5,45.5" fill="#0F9156"/>
+  <polygon points="17,43 17,21 24,24 24,40" fill="#33D486"/>
+  <polygon points="17,21 26,11 28.5,18.5 24,24" fill="#A6FACD"/>
+  <polygon points="28.5,18.5 35.5,18.5 40,24 40,40 35.5,45.5 28.5,45.5 24,40 24,24" fill="url(#gg-table)"/>
+  <polygon points="28.5,18.5 33,18.5 24,33 24,24" fill="#FFFFFF" fill-opacity="0.5"/>
+  <polygon points="24,37 35.5,18.5 37.2,20.6 24,41" fill="#FFFFFF" fill-opacity="0.22"/>
 </svg>

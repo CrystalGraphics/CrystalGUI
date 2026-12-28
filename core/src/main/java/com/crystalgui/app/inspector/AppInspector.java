@@ -29,7 +29,7 @@ public final class AppInspector {
     public static final String ID = "crystalgui:app-inspector";
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Application Inspector")
-            .icon("crystalgui:apps/app-inspector").pinnedToStart("Tools")
+            .icon("crystalgui:apps/app-inspector")
             .keywords("inspector", "applications", "state", "network", "replica")
             .window(w -> w.size(520, 420)).content(InspectorView::new).build();
 

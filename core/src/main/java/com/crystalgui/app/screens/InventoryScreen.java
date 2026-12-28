@@ -1,7 +1,6 @@
 package com.crystalgui.app.screens;
 
 
-import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.label.CgLabelPicture;
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -52,7 +51,7 @@ public final class InventoryScreen {
     private static final StyleSheet SHEET = StyleSheet.parse(sheet());
 
     /** What it is: an application shown as a screen at the game's GUI scale, over the player's own menu. */
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Inventory").icon(CgItemStack.of("minecraft:chest", 1))
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Inventory").icon("crystalgui:apps/inventory")
             .presents(Presentation.SCREEN).screen(s -> s.gameScale().closedBy(CgKeyCodes.KEY_E).destroyOnClose())
             .window(w -> w.size(176, 166)).content(app -> page()).build();
 

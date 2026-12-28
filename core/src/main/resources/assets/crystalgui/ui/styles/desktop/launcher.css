@@ -52,14 +52,25 @@ launcher {
     }
 
     > searchfield {
-        height: 48px;
+        height: 44px;
         flex-shrink: 0;
-        gap: 8px;
-        padding-inline: 12px;
+        gap: 12px;
+        margin-bottom: 4px;
+        padding-inline: 16px;
+        border-radius: var(--launcher-search-radius);
+        /* It has the keyboard all the time, so a ring would say nothing */
         outline-color: var(--launcher-search-border);
-        /* It has the keyboard all the time, so a ring would say nothing: a line, as Windows' boxes have */
-        background: linear-gradient(var(--launcher-search-focus-line), var(--launcher-search-focus-line)) bottom / 100% 2px no-repeat,
-                    var(--launcher-search-bg);
+        background: var(--launcher-search-bg);
+
+        &::part(icon) {
+            margin: 0;
+            overlay: icon("crystalgui:apps/search");
+        }
+
+        &::part(clear),
+        &::part(field)::placeholder {
+            color: var(--launcher-hint-fg);
+        }
     }
 }
 

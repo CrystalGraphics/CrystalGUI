@@ -313,7 +313,11 @@
  },
  "apps-game-gallery": {
   "inputs": "760b051d33fe7080",
-  "file": "0406dcdb2d4e7228"
+  "file": "795068343d0975af"
+ },
+ "apps-inventory": {
+  "inputs": "6ea48b309a332469",
+  "file": "8c47d0b1343f23f8"
  },
  "apps-launcher": {
   "inputs": "edb4416c6d8a7ad7",
@@ -322,6 +326,10 @@
  "apps-monogram": {
   "inputs": "54c7ad2d60831f9f",
   "file": "d11bbdeadd7d9223"
+ },
+ "apps-search": {
+  "inputs": "8a4f682830318da9",
+  "file": "b9bee4b7e18b9668"
  },
  "apps-vfx-lab": {
   "inputs": "81dc3b68a471dc0f",

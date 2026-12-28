@@ -106,6 +106,8 @@ public class Launcher extends Popover {
         fitsRoom(true);
 
         search.setPlaceholder("Search apps");
+        // A drag or an open group's name takes the keyboard for a moment
+        search.field().setPlaceholderShownUnfocused(true);
         search.onQueryChanged.connect(this::refilter);
         search.field().onSubmit.connect(query -> openCurrent());
         search.field().claimKeys((key, typed, modifiers) -> modifiers == 0 && moves(key));
