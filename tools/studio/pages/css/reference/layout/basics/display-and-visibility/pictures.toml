@@ -147,6 +147,7 @@ css = """
 .scene { box-sizing: border-box; width: 560px; }
 .line { display: flex; gap: 40px; align-items: flex-start; }
 .hold { width: 190px; }
+.f { display: flex; flex-direction: column; }
 .bk { display: block; }
 .m { margin: 20px; }
 """
@@ -195,7 +196,7 @@ css = """
 .blue { flex-shrink: 0; background: #5b8fd6; }
 .green { flex-shrink: 0; background: #5fae7f; }
 .pink { background: #d9728f; }
-.pair { background: #9a7fd1; padding: 8px; gap: 6px; }
+.pair { display: flex; flex-direction: column; background: #9a7fd1; padding: 8px; gap: 6px; }
 .gone { display: contents; }
 """
 panel = [{ label = "", first = "" }]

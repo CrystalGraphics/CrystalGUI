@@ -55,7 +55,7 @@ panel = [
 .shade { position: absolute; inset: 0; z-index: 1; border-radius: 18px; background: rgb(0 0 0 / 62%); }
 .dialog { display: flex; flex-direction: column;
     position: absolute; left: 16px; right: 16px; top: 66px; z-index: 2; align-items: center; padding: 20px 8px; border-radius: 16px; background: #f1f5f9; }
-.dialog text { color: #1e293b; font-size: 17px; font-weight: bold; }
+.dialog text { white-space: pre; color: #1e293b; font-size: 17px; font-weight: bold; }
 """ },
     { label = "a sale ribbon", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "item", children = [{ kind = "text", class = "e", text = "🏹" }, { class = "tag", children = [{ kind = "text", text = "-50%" }] }] }] }] }, rules = """
 .item { display: flex; flex-direction: column;
