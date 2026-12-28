@@ -100,7 +100,7 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
     private void key(TextSelection selection, String key, String held) {
         boolean ctrl = held.startsWith("ctrl");
         if (key.equals("a")) {
-            selection.selectAll();
+            selection.selectPage();
             return;
         }
         boolean forward = key.equals("ArrowRight") || key.equals("ArrowDown") || key.equals("End");

@@ -6,6 +6,7 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.html.element.HtmlTag;
@@ -21,6 +22,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.widget.overlay.ContextMenu;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
@@ -50,6 +52,13 @@ import java.util.HashSet;
  */
 public final class TextSelection {
 
+    private static final ContextMenu MENU = ContextMenu.builder()
+            .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
+    private static final ContextMenu LINK_MENU = ContextMenu.builder()
+            .item(ClipboardCommands.OPEN_LINK).item(ClipboardCommands.COPY_LINK)
+            .separator()
+            .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
+
     /** How far a press may wander and still be a click. */
     private static final float STILL_PX = 2f;
 
@@ -75,10 +84,28 @@ public final class TextSelection {
         this.document = document;
         ClipboardCommands.register();
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
-        document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && !isEmpty() ? clipboard : null);
+        document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && anchor != null ? clipboard : null);
+        ContextMenu.attach(document, Commands.process(), this::menuFor);
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
         }, false, true);
+    }
+
+    /** The menu of a right press over selectable text, or a page; null elsewhere, and on a field, which has its own. */
+    @Nullable
+    private ContextMenu menuFor(UIElement target) {
+        if (UserSelect.used(target) == UserSelect.NONE || target.consumesTextInput()) return null;
+        UIElement page = scopeOf(target);
+        if (!(target instanceof TextPlace.Text) && page == document) return null;
+        // So Select All means the page under the pointer
+        if (anchor == null || !anchor.node().isConnected() || scopeOf(anchor.node()) != page) {
+            TextPlace here = TextPlace.of(target, 0);
+            set(here, here);
+        }
+        for (UIElement at = target; at != null; at = at.composedParent()) {
+            if (link(at) != null) return LINK_MENU;
+        }
+        return MENU;
     }
 
     /** Shift with the arrows, Home and End, and Ctrl+A, once nothing under the focus has taken them. */
@@ -91,7 +118,7 @@ public final class TextSelection {
         }
         boolean ctrl = CgModifiers.hasCtrl(held);
         if (ctrl && !CgModifiers.hasShift(held) && key == CgKeyCodes.KEY_A) {
-            selectAll();
+            selectPage();
             return true;
         }
         if (!CgModifiers.hasShift(held) || CgModifiers.hasAlt(held)) return false;
@@ -146,7 +173,7 @@ public final class TextSelection {
     }
 
     /** Selects all of the page the selection is in: what keeps it, or the document. */
-    public void selectAll() {
+    public void selectPage() {
         if (anchor != null && anchor.node().isConnected()) selectAll(scopeOf(anchor.node()));
     }
 
@@ -461,6 +488,16 @@ public final class TextSelection {
 
         @Override
         public void paste() {
+        }
+
+        @Override
+        public boolean canSelectPage() {
+            return anchor != null;
+        }
+
+        @Override
+        public void selectPage() {
+            TextSelection.this.selectPage();
         }
     };
 }

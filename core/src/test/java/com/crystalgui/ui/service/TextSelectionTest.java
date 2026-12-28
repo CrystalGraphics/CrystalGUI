@@ -12,12 +12,15 @@ import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.box.SelectionPaint;
+import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
@@ -148,6 +151,18 @@ public class TextSelectionTest {
         frame();
         mouse(at(first, 6f, first.box().height() / 2f), -1, false);
         assertEquals(Cursor.DEFAULT, document.input().currentCursor());
+    }
+
+    @Test
+    public void aRightPressOffersSelectAllForWhatIsUnderIt() {
+        Vector2f word = at(first, 4f, first.box().height() / 2f);
+        mouse(word, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(word, CgMouseCodes.RIGHT_BUTTON, false);
+        ClipboardActions actions = DataContext.from(first).get(UiDataKeys.CLIPBOARD);
+        assertTrue(actions.canSelectPage());
+        assertTrue("nothing is selected yet", !actions.canCopy());
+        actions.selectPage();
+        assertEquals("alpha beta\ngamma\ndelta", document.selection().text().trim());
     }
 
     @Test
