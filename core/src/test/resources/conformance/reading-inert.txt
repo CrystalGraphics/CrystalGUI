@@ -31,7 +31,6 @@ orphans
 overscroll-container-type
 print-color-adjust
 scroll-axis-lock
-shape-image-threshold
 speak
 text-decoration-skip-spaces
 text-fit

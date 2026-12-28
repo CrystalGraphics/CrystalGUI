@@ -1,23 +1,33 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgraphics.api.paint.gradient.CgGradient;
 import com.crystalgraphics.api.text.CgLineShape;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgui.style.property.visual.image.ImageKinds;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
- * CSS {@code shape-outside} and {@code shape-margin}: what a float takes of each line beside it, as thin cuts. Other
- * floats still go round its margin box. Shapes and boxes only; an image or gradient leaves the margin box.
+ * CSS {@code shape-outside}, {@code shape-margin} and {@code shape-image-threshold}: what a float takes of each line
+ * beside it, as thin cuts. Other floats still go round its margin box. Shapes, boxes and the linear, radial and conic
+ * gradients; a picture leaves the margin box.
  */
 final class FloatShape {
 
     /** How finely a shape is followed, in CSS pixels. */
     private static final float BAND = 1f;
     private static final int CORNER = 16;
+
+    /** The leftmost and rightmost of a shape between two heights of the box, in {@code into}; false where none reaches. */
+    private interface Spans {
+        boolean between(float top, float bottom, float[] into);
+    }
 
     private FloatShape() {
     }
@@ -35,25 +45,30 @@ final class FloatShape {
         ComputedStyle style = box.node.computedStyle();
         String written = style.get(WebCompat.SHAPE_OUTSIDE);
         if (written.equals("none")) return false;
-        ClipPath shape = ClipPath.parse(written);
-        if (shape == null || shape == ClipPath.NONE) return false;
-        if (shape.box() == null) shape = shape.in(ClipPath.GeometryBox.MARGIN_BOX);
         LengthPercent apart = LengthPercent.parse(style.get(WebCompat.SHAPE_MARGIN));
         float margin = apart == null ? 0f : Math.max(0f, apart.resolve(across));
-        float[] points;
-        int[] ends;
-        ClipPath.Outlines outlines = ClipGeometry.outlines(shape, box);
-        if (outlines != null) {
-            points = outlines.points();
-            ends = outlines.ends();
+        Spans spans;
+        ClipPath shape = ClipPath.parse(written);
+        if (shape == null) {
+            CgGradient paint = gradient(box, written);
+            if (paint == null) return false;
+            spans = opaque(box, paint, threshold(style.get(WebCompat.SHAPE_IMAGE_THRESHOLD)));
         } else {
-            float[] rect = new float[ClipGeometry.RECT];
-            ClipGeometry.rect(shape, box, rect);
-            // A rounded rectangle grows by its margin exactly
-            if (rect[2] <= 0f || rect[3] <= 0f) return true;
-            points = outline(rect, margin);
-            ends = new int[]{points.length};
-            margin = 0f;
+            if (shape == ClipPath.NONE) return false;
+            if (shape.box() == null) shape = shape.in(ClipPath.GeometryBox.MARGIN_BOX);
+            ClipPath.Outlines outlines = ClipGeometry.outlines(shape, box);
+            if (outlines != null) {
+                spans = (top, bottom, into) -> spans(outlines.points(), outlines.ends(), top, bottom, into);
+            } else {
+                float[] rect = new float[ClipGeometry.RECT];
+                ClipGeometry.rect(shape, box, rect);
+                if (rect[2] <= 0f || rect[3] <= 0f) return true;
+                // A rounded rectangle grows by its margin exactly
+                float[] points = outline(rect, margin);
+                int[] ends = {points.length};
+                margin = 0f;
+                spans = (top, bottom, into) -> spans(points, ends, top, bottom, into);
+            }
         }
         FloatRect own = box.margin();
         float[] span = new float[2];
@@ -62,7 +77,7 @@ final class FloatShape {
             float next = Float.NaN;
             if (at < height) {
                 float top = at - own.top, under = Math.min(height, at + BAND) - own.top;
-                if (spans(points, ends, top - margin, under + margin, span)) {
+                if (spans.between(top - margin, under + margin, span)) {
                     // The float area stops at the margin box
                     float left = Math.max(0f, span[0] - margin + own.left);
                     float to = Math.min(width, span[1] + margin + own.left);
@@ -78,6 +93,63 @@ final class FloatShape {
             }
             if (at >= height) return true;
         }
+    }
+
+    @Nullable
+    private static CgGradient gradient(Box box, String css) {
+        if (!css.contains("gradient(") || !(ImageKinds.parse(css) instanceof CgUiImage.Gradient image)) return null;
+        CgGradient paint = image.paint(box.contentBoxWidth(), box.contentBoxHeight());
+        CgGradient.Shape shape = paint.shape();
+        return paint.isComplete() && (shape == CgGradient.Shape.LINEAR || shape == CgGradient.Shape.RADIAL
+                || shape == CgGradient.Shape.CONIC) ? paint : null;
+    }
+
+    private static float threshold(String written) {
+        LengthPercent value = LengthPercent.parse(written);
+        if (value != null && written.endsWith("%")) return Math.max(0f, Math.min(1f, value.resolve(1f)));
+        try {
+            return Math.max(0f, Math.min(1f, Float.parseFloat(written)));
+        } catch (NumberFormatException e) {
+            return 0f;
+        }
+    }
+
+    /** Where a gradient over the content box is more opaque than {@code threshold}, a sample to a pixel. */
+    private static Spans opaque(Box box, CgGradient paint, float threshold) {
+        FloatRect border = box.border(), padding = box.padding();
+        float left = border.left + padding.left, top = border.top + padding.top;
+        float width = box.contentBoxWidth(), height = box.contentBoxHeight();
+        int cut = Math.round(threshold * 255f);
+        return (from, to, into) -> {
+            into[0] = Float.MAX_VALUE;
+            into[1] = -Float.MAX_VALUE;
+            float first = Math.max(0f, from - top), last = Math.min(height, to - top);
+            for (float y = first + 0.5f; y < last; y += 1f) {
+                for (float x = 0.5f; x < width; x += 1f) {
+                    if (paint.colorAt(along(paint, x, y, width, height)) >>> 24 <= cut) continue;
+                    into[0] = Math.min(into[0], left + x - 0.5f);
+                    into[1] = Math.max(into[1], left + x + 0.5f);
+                }
+            }
+            return into[1] >= into[0];
+        };
+    }
+
+    /** How far along its stops a gradient is at {@code (x, y)} of a {@code width x height} box. */
+    private static float along(CgGradient paint, float x, float y, float width, float height) {
+        float a = paint.geometry(0), b = paint.geometry(1), c = paint.geometry(2), d = paint.geometry(3);
+        return switch (paint.shape()) {
+            case RADIAL -> (float) Math.hypot((x - a * width) / (c * width), (y - b * height) / (d * height));
+            case CONIC -> {
+                double turns = (Math.atan2(x - a * width, b * height - y) - Math.toRadians(c)) / (Math.PI * 2.0);
+                yield (float) (turns - Math.floor(turns));
+            }
+            default -> {
+                double radians = Math.toRadians(a), sin = Math.sin(radians), cos = Math.cos(radians);
+                double line = Math.abs(width * sin) + Math.abs(height * cos);
+                yield (float) (((x - width / 2f) * sin - (y - height / 2f) * cos) / line + 0.5);
+            }
+        };
     }
 
     /** The leftmost and rightmost of the outlines between two heights, in {@code into}; false where none reaches. */

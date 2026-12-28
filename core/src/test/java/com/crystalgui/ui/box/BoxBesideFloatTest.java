@@ -66,6 +66,11 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
                 + "shape-margin: 5px; }"));
         document.update(W, H);
         assertEquals("a circle grown by its margin", 44f, items[1].box().x(), 1f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".float { shape-margin: 0px; shape-image-threshold: 0.5; "
+                + "shape-outside: linear-gradient(to right, black 60px, transparent 60px); }"));
+        document.update(W, H);
+        assertEquals("where a gradient is opaque", 60f, items[1].box().x(), 1f);
     }
 
     /** A float of an earlier block pushes later blocks' lines aside, until they are past it. */
