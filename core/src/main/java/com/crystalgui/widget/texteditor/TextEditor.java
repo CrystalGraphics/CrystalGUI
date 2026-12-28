@@ -1,5 +1,12 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.ui.service.TransferProvider;
+import com.crystalgui.ui.service.TransferHtml;
+import com.crystalgui.ui.service.TransferPicture;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.ForeignDrag;
+import com.crystalgui.ui.event.DragEvent;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
@@ -1554,6 +1561,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // Safe to widen: these handlers read `event.getPosition()`, which is surface pixels and says
         // nothing about what was hit, and the Down handler ends by stopping propagation -- so a control
         // INSIDE the editor that wants its own press still takes it first and this never sees it.
+        installDrops();
         events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
@@ -2163,6 +2171,40 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             return content + Math.max(0f, viewportHeight() - lineHeight());
         }
         return content + horizontalBarThickness();
+    }
+
+    /**
+     * Takes a drag as text, at the pointer: anything from another program, and a drag of this one's with Shift held,
+     * which without it is left to whatever opens it.
+     */
+    private void installDrops() {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
+            boolean takes = takesAsText(event);
+            setState(TransferProvider.DROP_STATE, takes);
+            if (!takes) return;
+            setCaret(offsetAt(event.getPosition().x(), event.getPosition().y()));
+            event.preventDefault();
+        });
+        events.getGroup(DragEvent.Leave.class).connect(event -> {
+            if (event.getTarget() == this) setState(TransferProvider.DROP_STATE, false);
+        });
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
+            setState(TransferProvider.DROP_STATE, false);
+            if (!takesAsText(event) || event.isDefaultPrevented()) return;
+            event.preventDefault();
+            requestFocusHere();
+            setCaret(offsetAt(event.getPosition().x(), event.getPosition().y()));
+            UiClipboard.process().drop(this, event.getPayload(), this::pasteAtCaret);
+        });
+    }
+
+    private boolean takesAsText(DragEvent event) {
+        if (isReadOnly()) return false;
+        if (event.getSource() != ForeignDrag.SOURCE && !CgModifiers.hasShift(Input.modifiersNow())) return false;
+        Object payload = event.getPayload();
+        return TransferData.find(payload, String.class) != null || TransferData.find(payload, TransferFiles.class) != null
+                || TransferData.find(payload, TransferPicture.class) != null
+                || TransferData.find(payload, TransferHtml.class) != null;
     }
 
     /** Document offset nearest a point in this element's own space. */

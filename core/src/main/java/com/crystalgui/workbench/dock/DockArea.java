@@ -1819,6 +1819,11 @@ public class DockArea extends UIElement implements MinimumSize {
         events.getGroup(DragEvent.Over.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
             if (payload == null) return;
+            // Taken by what is under the pointer, as an editor takes a file with Shift held
+            if (event.isDefaultPrevented()) {
+                clearPreview();
+                return;
+            }
             if (!updatePreview(payload, event.getPosition().x(), event.getPosition().y())) {
                 clearPreview();
                 return;
@@ -1835,7 +1840,10 @@ public class DockArea extends UIElement implements MinimumSize {
             DockDragPayload payload = payloadOf(event.getPayload());
             resolvedDrag = null;
             resolvedPayload = null;
-            if (payload == null) return;
+            if (payload == null || event.isDefaultPrevented()) {
+                clearPreview();
+                return;
+            }
             if (previewZone == null) {
                 clearPreview();
                 return;

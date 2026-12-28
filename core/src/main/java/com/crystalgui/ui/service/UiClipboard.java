@@ -241,6 +241,34 @@ public final class UiClipboard {
         take(provider, () -> { });
     }
 
+    /**
+     * Writes a drag's {@code payload} on {@code target} as a paste of it would: the best {@link TransferProvider}
+     * offered, and otherwise {@code asText} with its text, or the paths of its files.
+     */
+    public void drop(UIElement target, Object payload, Consumer<String> asText) {
+        PasteEvent event = new PasteEvent(target, type -> TransferData.find(payload, type) != null);
+        send(target, event);
+        if (event.isDefaultPrevented()) return;
+        TransferProvider<?> provider = event.offered();
+        if (provider != null) {
+            give(provider, payload);
+            return;
+        }
+        String text = TransferData.find(payload, String.class);
+        TransferFiles files = TransferData.find(payload, TransferFiles.class);
+        if (text != null && !text.isEmpty()) asText.accept(text);
+        else if (files != null) asText.accept(paths(files));
+    }
+
+    private static <T> void give(TransferProvider<T> provider, Object payload) {
+        T value = TransferData.find(payload, provider.type());
+        if (value != null) provider.take().accept(value);
+    }
+
+    private static String paths(TransferFiles files) {
+        return files.files().stream().map(Path::toString).collect(Collectors.joining("\n"));
+    }
+
     /** Pastes as text alone: the clipboard's, or the paths of its files. No provider is asked. */
     public void pasteText(Consumer<String> asText) {
         text(asText);
@@ -277,7 +305,7 @@ public final class UiClipboard {
             }
             read(TransferFiles.class).then(files -> {
                 if (files == null) return;
-                asText.accept(files.files().stream().map(Path::toString).collect(Collectors.joining("\n")));
+                asText.accept(paths(files));
             });
         });
     }

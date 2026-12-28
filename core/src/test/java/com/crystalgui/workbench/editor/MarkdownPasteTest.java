@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.fs.Resource;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.testsupport.TestPlatformService;
@@ -67,5 +68,12 @@ public class MarkdownPasteTest {
         assertEquals("[the den](https://x.org/a)", MarkdownPaste.linked("the den", "https://x.org/a\n"));
         assertEquals("more words", MarkdownPaste.linked("the den", "more words"));
         assertEquals("https://y.org", MarkdownPaste.linked("https://x.org", "https://y.org"));
+    }
+    @Test
+    public void aDraggedProjectFileIsLinkedFromTheFolderOfThisOne() {
+        CgPath folder = CgPath.of("wolves", "docs/guide");
+        assertEquals("![wolf](<../../art/big wolf/wolf.png>)\n[notes](notes.md)", MarkdownPaste.links(List.of(
+                Resource.of(CgPath.of("wolves", "art/big wolf/wolf.png")),
+                Resource.of(CgPath.of("wolves", "docs/guide/notes.md"))), folder));
     }
 }

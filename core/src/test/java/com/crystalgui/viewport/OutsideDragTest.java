@@ -1,5 +1,7 @@
 package com.crystalgui.viewport;
 
+import static org.junit.Assert.assertTrue;
+import com.crystalgui.widget.texteditor.TextEditor;
 import static org.junit.Assert.assertEquals;
 
 import java.nio.charset.StandardCharsets;
@@ -57,5 +59,19 @@ public class OutsideDragTest extends UiDocumentTestBase {
         assertEquals(CgDragDrop.COPY, viewport.over(files(20, 20)));
         assertEquals(CgDragDrop.COPY, viewport.drop(files(20, 20)));
         assertEquals(List.of("big wolf.png"), taken);
+    }
+    @Test
+    public void anEditorWritesAnOutsideDropWhereItLands() {
+        TextEditor editor = new TextEditor();
+        editor.layout(l -> l.width(300).height(100));
+        editor.setText("first\nsecond");
+        document.append(editor);
+        frame();
+        CgUiViewport viewport = CgUiViewport.open(document, CgUiViewport.Threading.INLINE, "drag-test");
+
+        assertEquals(CgDragDrop.COPY, viewport.over(files(280, 8)));
+        assertEquals(CgDragDrop.COPY, viewport.drop(files(280, 8)));
+        assertTrue(editor.getText(), editor.getText().startsWith("first"));
+        assertTrue(editor.getText(), editor.getText().contains("big wolf.png\nsecond"));
     }
 }

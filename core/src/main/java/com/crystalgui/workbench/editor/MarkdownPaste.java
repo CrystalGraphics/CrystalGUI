@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.fs.Resource;
+import com.crystalgui.document.DraggedResources;
+import java.util.stream.Collectors;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.core.async.JobScheduler;
@@ -44,6 +47,12 @@ final class MarkdownPaste {
         if (folder == null) return;
         editor.events.getGroup(PasteEvent.class).connect(event -> {
             if (editor.isReadOnly() || fenced(editor)) return;
+            // A file of a project, dragged here from its tree: linked from where this one is, never copied
+            if (event.has(DraggedResources.class)) {
+                event.offer(TransferProvider.of(DraggedResources.class, "Link", dragged ->
+                        editor.pasteAtCaret(links(dragged.resources(), folder))));
+                return;
+            }
             if (event.has(TransferHtml.class)) {
                 // A titled link over a selection links the selection, as its address alone would
                 String selected = editor.hasSelection() && event.has(String.class) ? editor.selectionOrTouchedLines() : null;
@@ -114,19 +123,40 @@ final class MarkdownPaste {
         return "[" + selected.replace("[", "\\[").replace("]", "\\]") + "](" + address + ")";
     }
 
-    /** A link to each, a picture's shown in place. */
-    static String links(List<CgPath> paths) {
+    /** {@link #links} to resources wherever they are, as addresses from {@code folder}. */
+    static String links(List<Resource> resources, CgPath folder) {
         StringBuilder links = new StringBuilder();
-        for (CgPath path : paths) {
-            String name = path.name();
-            int dot = name.lastIndexOf('.');
-            boolean picture = dot > 0 && PICTURES.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+        for (Resource resource : resources) {
             if (links.length() > 0) links.append('\n');
-            if (picture) links.append('!');
-            // Angle brackets carry a name with spaces or brackets in it
-            String address = name.indexOf(' ') < 0 && name.indexOf('(') < 0 && name.indexOf(')') < 0 ? name : "<" + name + ">";
-            links.append('[').append(dot > 0 ? name.substring(0, dot) : name).append("](").append(address).append(')');
+            links.append(resource.isProject() ? link(resource.name(), relative(folder, resource.asPath()))
+                    : link(resource.name(), resource.toString()));
         }
         return links.toString();
     }
+
+    private static String relative(CgPath folder, CgPath file) {
+        if (!folder.project().equals(file.project())) return file.toString();
+        String[] from = folder.path().isEmpty() ? new String[0] : folder.path().split("/");
+        String[] to = file.path().split("/");
+        int shared = 0;
+        while (shared < from.length && shared < to.length - 1 && from[shared].equals(to[shared])) shared++;
+        StringBuilder path = new StringBuilder();
+        for (int up = shared; up < from.length; up++) path.append("../");
+        for (int down = shared; down < to.length; down++) path.append(to[down]).append(down < to.length - 1 ? "/" : "");
+        return path.toString();
+    }
+
+    /** A link to each, a picture's shown in place. */
+    static String links(List<CgPath> paths) {
+        return paths.stream().map(path -> link(path.name(), path.name())).collect(Collectors.joining("\n"));
+    }
+
+    private static String link(String name, String address) {
+        int dot = name.lastIndexOf('.');
+        boolean picture = dot > 0 && PICTURES.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+        // Angle brackets carry a name with spaces or brackets in it
+        if (address.indexOf(' ') >= 0 || address.indexOf('(') >= 0 || address.indexOf(')') >= 0) address = "<" + address + ">";
+        return (picture ? "![" : "[") + (dot > 0 ? name.substring(0, dot) : name) + "](" + address + ")";
+    }
+
 }
