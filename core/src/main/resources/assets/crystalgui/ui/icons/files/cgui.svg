@@ -1,27 +1,21 @@
-<!-- CrystalGUI UI document (.cgui): a page in CrystalGUI's logo colours with the logo's C and gem, and a UI badge. -->
+<!-- CrystalGUI UI document (.cgui): a page in CrystalGUI's logo colours, with the logo's C and gem. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E9C88"/><stop offset=".38" stop-color="#0B5F5A"/><stop offset=".75" stop-color="#3F1D60"/><stop offset="1" stop-color="#93386E"/></linearGradient>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4FBE9"/><stop offset=".5" stop-color="#8FCFC6"/><stop offset="1" stop-color="#D58AC0"/></linearGradient>
-    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FE3BE"/><stop offset=".38" stop-color="#0F8F82"/><stop offset=".75" stop-color="#5B2A86"/><stop offset="1" stop-color="#F472B6"/></linearGradient>
-    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="16" y1="14" x2="50" y2="60"><stop offset="0" stop-color="#F2FFFB"/><stop offset="1" stop-color="#CFF5EC"/></linearGradient>
     <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="17" y1="15" x2="33" y2="32"><stop offset="0" stop-color="#E6FFF7"/><stop offset=".5" stop-color="#BFEFE6"/><stop offset="1" stop-color="#F745A7"/></linearGradient>
-    <!-- Leaves a clear gap round the badge -->
-    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><rect x="20" y="35" width="44" height="27" rx="8" fill="#000"/></mask>
   </defs>
-  <g mask="url(#gap)">
-    <path d="M15 5.25H37.5L50.75 18.5V57A1.75 1.75 0 0 1 49 58.75H15A1.75 1.75 0 0 1 13.25 57V7A1.75 1.75 0 0 1 15 5.25Z" fill="url(#page)" stroke="url(#edge)" stroke-width="2.5"/>
-    <path d="M37 5V16.5A2.5 2.5 0 0 0 39.5 19H51Z" fill="#BFEFE6"/>
+  <path d="M15 5.25H37.5L50.75 18.5V57A1.75 1.75 0 0 1 49 58.75H15A1.75 1.75 0 0 1 13.25 57V7A1.75 1.75 0 0 1 15 5.25Z" fill="url(#page)" stroke="url(#edge)" stroke-width="2.5"/>
+  <path d="M37 5V16.5A2.5 2.5 0 0 0 39.5 19H51Z" fill="#BFEFE6"/>
+  <g transform="translate(-.58 7.6) scale(1.2)">
+    <path d="M29.91 18.25A6.9 6.9 0 1 0 28.44 29.39" fill="none" stroke="url(#c)" stroke-width="4.2"/>
+    <g transform="translate(27.6 23.4) scale(.62) translate(-37.18 -31.22)" stroke-width=".15">
+      <path d="M40.56 31.22L43.27 35.9H37.18Z" fill="#FFF0FA" stroke="#FFF0FA"/>
+      <path d="M40.56 31.22H50.7L48 35.9H43.27Z" fill="#FFCCEB" stroke="#FFCCEB"/>
+      <path d="M50.7 31.22L54.08 35.9H48Z" fill="#FFA3DA" stroke="#FFA3DA"/>
+      <path d="M37.18 35.9H43.27L45.63 49.42Z" fill="#FFCCEB" stroke="#FFCCEB"/>
+      <path d="M43.27 35.9H48L45.63 49.42Z" fill="#FFA3DA" stroke="#FFA3DA"/>
+      <path d="M48 35.9H54.08L45.63 49.42Z" fill="#F06AB8" stroke="#F06AB8"/>
+    </g>
   </g>
-  <path d="M29.91 18.25A6.9 6.9 0 1 0 28.44 29.39" fill="none" stroke="url(#c)" stroke-width="4.2"/>
-  <g transform="translate(27.6 23.4) scale(.62) translate(-37.18 -31.22)" stroke-width=".15">
-    <path d="M40.56 31.22L43.27 35.9H37.18Z" fill="#FFF0FA" stroke="#FFF0FA"/>
-    <path d="M40.56 31.22H50.7L48 35.9H43.27Z" fill="#FFCCEB" stroke="#FFCCEB"/>
-    <path d="M50.7 31.22L54.08 35.9H48Z" fill="#FFA3DA" stroke="#FFA3DA"/>
-    <path d="M37.18 35.9H43.27L45.63 49.42Z" fill="#FFCCEB" stroke="#FFCCEB"/>
-    <path d="M43.27 35.9H48L45.63 49.42Z" fill="#FFA3DA" stroke="#FFA3DA"/>
-    <path d="M48 35.9H54.08L45.63 49.42Z" fill="#F06AB8" stroke="#F06AB8"/>
-  </g>
-  <rect x="22" y="37" width="40" height="23" rx="6" fill="url(#badge)"/>
-  <path d="M34.8 43.2V49.5A4.1 4.1 0 0 0 43 49.5V43.2M50 43.2V55.6" fill="none" stroke="url(#ink)" stroke-width="4"/>
 </svg>
