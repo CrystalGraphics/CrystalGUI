@@ -1429,8 +1429,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }
      * }</pre>
      *
-     * <p>It counts only where those rules reach: an element going by that name, outside another widget's shadow
-     * tree, in a document that has the built-in styles. A subclass with a name of its own, or a widget another is
+     * <p>It counts only where those rules reach: an element going by that name, in a document that has the built-in
+     * styles, and, inside another element's shadow tree, only on the web's starting values. A subclass with a name of its own, or a widget another is
      * made from, keeps what is around it.</p>
      */
     @Nullable
@@ -1440,8 +1440,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     public final boolean reachedByItsWidgetRules() {
+        return namedByItsWidgetRules() && !isPart();
+    }
+
+    @Override
+    public final boolean namedByItsWidgetRules() {
         Name written = webDefaultsFor();
-        return written != null && !isPart() && written.equals(name());
+        return written != null && written.equals(name());
     }
 
     /** A type selector may spell a default-namespace kind bare: {@code button} matches {@code crystalgui:button}. */
