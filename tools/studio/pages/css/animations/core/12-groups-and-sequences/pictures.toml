@@ -80,8 +80,8 @@ css = '''
 .two { display: flex; flex-direction: column; width: 866px; gap: 14px; }
 .ch { display: flex; flex-direction: column; width: 866px; height: 232px; border-radius: 16px; background: #1a1f2b; }
 .ch * { position: absolute; }
-.fr { border-radius: 12px; border: 2px dashed #ffd257; }
-.gr { border-radius: 10px; border: 2px solid #7ec4ff; background: #7ec4ff18; }
+.fr { box-sizing: border-box; border-radius: 12px; border: 2px dashed #ffd257; }
+.gr { box-sizing: border-box; border-radius: 10px; border: 2px solid #7ec4ff; background: #7ec4ff18; }
 .b { border-radius: 6px; }
 .b text { left: 10px; top: 3px; font-size: 14px; font-weight: bold; color: #10141d; white-space: nowrap; }
 .r { background: #ff7a5c; } .n { background: #7fe0a8; } .y { background: #ffd257; }

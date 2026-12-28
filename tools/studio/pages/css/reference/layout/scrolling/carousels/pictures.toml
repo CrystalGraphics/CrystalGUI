@@ -34,7 +34,7 @@ panel = [
 .t {
     box-sizing: border-box; display: flex;
     width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #1d2431; scroll-snap-type: x mandatory; scroll-marker-group: after; }
-.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.t::scroll-marker-group { display: flex; gap: 9px; justify-content: center; }
 .s { display: flex; flex-direction: column;
     width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
@@ -47,7 +47,7 @@ panel = [
 .t {
     box-sizing: border-box; display: flex;
     width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a3f22; scroll-snap-type: x mandatory; scroll-marker-group: after; }
-.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.t::scroll-marker-group { display: flex; gap: 9px; justify-content: center; }
 .s { display: flex; flex-direction: column;
     width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
@@ -61,7 +61,7 @@ panel = [
 .t {
     box-sizing: border-box; display: flex;
     width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #2f4a3a; scroll-snap-type: x mandatory; scroll-marker-group: after; }
-.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.t::scroll-marker-group { display: flex; gap: 9px; justify-content: center; }
 .s { display: flex; flex-direction: column;
     width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
@@ -74,7 +74,7 @@ panel = [
 .t {
     box-sizing: border-box; display: flex;
     width: 226px; height: 160px; flex-direction: row; overflow: hidden; border-radius: 20px; background: #4a2b45; scroll-snap-type: x mandatory; scroll-marker-group: after; }
-.t::scroll-marker-group { gap: 9px; justify-content: center; }
+.t::scroll-marker-group { display: flex; gap: 9px; justify-content: center; }
 .s { display: flex; flex-direction: column;
     width: 226px; height: 160px; flex-shrink: 0; align-items: center; justify-content: center; scroll-snap-align: start; }
 .s text { font-size: 19px; }
@@ -103,7 +103,7 @@ css = """
     width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
 .slide text { color: #1b140c; font-size: 34px; }
 .s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
-.track::scroll-marker-group {
+.track::scroll-marker-group { display: flex;
     gap: 8px; height: 22px; align-items: center; justify-content: center; }
 .slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
 .slide::scroll-marker:target-current { background-color: #ffffff; }
@@ -141,7 +141,7 @@ css = """
     width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
 .slide text { color: #1b140c; font-size: 34px; }
 .s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
-.track::scroll-marker-group {
+.track::scroll-marker-group { display: flex;
     gap: 8px; height: 22px; align-items: center; justify-content: center; }
 .slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
 .slide::scroll-marker:target-current { background-color: #ffffff; }
@@ -218,7 +218,7 @@ css = """
     width: 270px; height: 140px; flex-shrink: 0; scroll-snap-align: start; align-items: center; justify-content: center; }
 .slide text { color: #1b140c; font-size: 34px; }
 .s0 { background: #d9a93f; } .s1 { background: #5b8fd6; } .s2 { background: #d9728f; } .s3 { background: #5fae7f; }
-.track::scroll-marker-group {
+.track::scroll-marker-group { display: flex;
     gap: 8px; height: 22px; align-items: center; justify-content: center; }
 .slide::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 6px; background-color: #64748b; }
 .slide::scroll-marker:target-current { background-color: #ffffff; }

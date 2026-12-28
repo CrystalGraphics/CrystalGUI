@@ -159,8 +159,8 @@ panel = [
     { on = ".accept", css = "border-radius: 0;", crop = ".panel .accept" },
     { on = ".accept", css = "background: none;", crop = ".panel .accept" },
     # A plain button in a frame as big as an Accept button, so every panel is the same size
-    { label = "a plain button, as it is", crop = ".frame", stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
-    { on = "button", css = "padding: 0;", crop = ".frame", stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
+    { label = "a plain button, as it is", crop = ".frame", stage = { class = "frame", style = { display = "flex", "flex-direction" = "column", "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
+    { on = "button", css = "padding: 0;", crop = ".frame", stage = { class = "frame", style = { display = "flex", "flex-direction" = "column", "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
     { on = ".accept:focus-visible", css = "outline: none;", crop = ".panel .accept", do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"], ["key", "tab"]] },
 ]
 
@@ -180,7 +180,7 @@ do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"]]
 name = "row-gap"
 label_rule = true
 # A frame of a fixed size, so both panels are the same size whatever the gap
-stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "200px", height = "48px", "justify-content" = "center" }, children = [{ class = "row", children = [{ kind = "button", text = "Accept" }, { kind = "button", text = "Decline" }] }] }
+stage = { class = "frame", style = { display = "flex", "flex-direction" = "column", "margin-left" = "24px", "margin-top" = "24px", width = "200px", height = "48px", "justify-content" = "center" }, children = [{ class = "row", children = [{ kind = "button", text = "Accept" }, { kind = "button", text = "Decline" }] }] }
 crop = ".frame"
 around = 12
 cursor = false

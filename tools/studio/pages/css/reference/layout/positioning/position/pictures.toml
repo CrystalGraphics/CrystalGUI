@@ -58,7 +58,7 @@ panel = [
 .game { display: flex; flex-direction: column;
     width: 256px; height: 196px; position: relative; align-items: center; justify-content: center; border-radius: 18px; background: #2f4a3a; }
 .e { font-size: 96px; }
-.toast { display: flex; flex-direction: column;
+.toast { box-sizing: border-box; display: flex; flex-direction: column;
     position: absolute; left: 14px; right: 14px; bottom: 14px; align-items: center; padding: 12px; border-radius: 14px; background: #3f8f5f; }
 .toast text { font-size: 17px; font-weight: bold; }
 """ },
@@ -81,7 +81,7 @@ css = """
 .line { display: flex; flex-direction: row; align-items: flex-start; gap: 22px; }
 .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .frame { box-sizing: border-box; position: relative; border: 2px dashed #7f8da5; padding: 4px; }
-.item { display: flex; flex-direction: column;
+.item { position: relative; display: flex; flex-direction: column;
     background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
 .item text { color: #1b140c; font-size: 18px; }
 .blue { background: #5b8fd6; }
@@ -124,7 +124,7 @@ css = """
 .violet { background: #9a7fd1; }
 .scene { box-sizing: border-box; width: 720px; }
 .line { display: flex; gap: 26px; }
-.card { display: flex; flex-direction: column;
+.card { position: relative; display: flex; flex-direction: column;
     width: 150px; height: 110px; align-items: center; justify-content: center; }
 .body { color: #cbd5e1; font-size: 18px; }
 .badge {
@@ -165,7 +165,7 @@ css = """
 .violet { background: #9a7fd1; }
 .scene { box-sizing: border-box; width: 720px; }
 .line { display: flex; gap: 28px; }
-.card { display: flex; flex-direction: column;
+.card { position: relative; display: flex; flex-direction: column;
     width: 140px; height: 110px; align-items: center; justify-content: center; }
 .body { color: #cbd5e1; font-size: 18px; }
 .tag { display: flex; flex-direction: column; background: #d9728f; padding: 4px 10px; align-items: center; }
@@ -248,7 +248,7 @@ css = """
     display: flex; flex-direction: column; box-sizing: border-box; width: 150px; height: 100px; padding: 0; }
 .ghost, .mover { box-sizing: border-box; width: 56px; height: 34px; }
 .ghost { box-sizing: border-box; position: absolute; left: 45px; top: 31px; border: 2px dashed #cbd5e1; }
-.mover { display: flex; flex-direction: column;
+.mover { position: relative; display: flex; flex-direction: column;
     margin-left: 45px; margin-top: 31px; background: #d9a93f; opacity: 0.9; align-items: center; justify-content: center; }
 .mover text { color: #1b140c; font-size: 18px; }
 .n0 { top: 20px; } .n1 { left: 40px; } .n2 { bottom: 20px; } .n3 { right: 40px; }

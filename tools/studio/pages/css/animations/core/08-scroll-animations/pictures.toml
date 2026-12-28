@@ -62,9 +62,9 @@ css = '''
 @keyframes p1 { from, 6% { scale: 1.05; } 26%, 74% { scale: 0.82; } 94%, to { scale: 1.05; } }
 @keyframes p2 { from, 6% { scale: 0.82; } 26% { scale: 1.05; } 46%, 54% { scale: 0.82; } 74% { scale: 1.05; } 94%, to { scale: 0.82; } }
 @keyframes p3 { from, 26% { scale: 0.82; } 46%, 54% { scale: 1.05; } 74%, to { scale: 0.82; } }
-.p1 { animation: p1 6s ease-in-out infinite; background: linear-gradient(160deg, #ff8b5e, #a02f62); }
-.p2 { animation: p2 6s ease-in-out infinite; background: linear-gradient(160deg, #46c2ff, #3a3f9c); }
-.p3 { animation: p3 6s ease-in-out infinite; background: linear-gradient(160deg, #67cf94, #1f5e52); }
+.p1 { flex-shrink: 0; animation: p1 6s ease-in-out infinite; background: linear-gradient(160deg, #ff8b5e, #a02f62); }
+.p2 { flex-shrink: 0; animation: p2 6s ease-in-out infinite; background: linear-gradient(160deg, #46c2ff, #3a3f9c); }
+.p3 { flex-shrink: 0; animation: p3 6s ease-in-out infinite; background: linear-gradient(160deg, #67cf94, #1f5e52); }
 .hs { position: relative; display: flex; flex-direction: column; background: #eef1f8; color: #26304a; }
 .hs .pg { box-sizing: border-box; display: flex; flex-direction: column; padding: 24px 24px 24px 64px; gap: 38px; }
 .rail { position: absolute; left: 40px; top: 30px; width: 4px; height: 266px; background: #d3daea; }

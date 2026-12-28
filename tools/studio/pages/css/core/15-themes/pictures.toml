@@ -273,7 +273,7 @@ do = [["click", "switch"], ["away"]]
 
 [[picture]]
 name = "crystal-themes"
-stage = { class = "controls", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px" }, children = [
+stage = { class = "controls", style = { display = "flex", "flex-direction" = "column", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px" }, children = [
     { kind = "button", text = "Accept" },
     { kind = "checkbox", state = { checked = true } },
     { kind = "switch" },

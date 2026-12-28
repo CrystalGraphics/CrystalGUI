@@ -168,7 +168,7 @@ before_deleting = true
 
 [[picture]]
 name = "scrollbar"
-stage = { class = "lists", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "flex-direction" = "row", gap = "24px" }, children = [
+stage = { class = "lists", style = { display = "flex", "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "flex-direction" = "row", gap = "24px" }, children = [
     { kind = "scrollerview", class = "studio-scoped", style = { width = "180px", height = "120px" }, children = [
         { kind = "text", text = "Feed the wolves" }, { kind = "text", text = "Find the lost wolf" }, { kind = "text", text = "Build a den" },
         { kind = "text", text = "Hunt for food" }, { kind = "text", text = "Find a mate" }, { kind = "text", text = "Howl at the moon" },

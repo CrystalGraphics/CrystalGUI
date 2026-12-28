@@ -128,7 +128,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { display: flex; flex-direction: column;
     width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene {
+.scene { flex-shrink: 0;
     box-sizing: border-box; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
 .cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
@@ -192,8 +192,8 @@ css = """
 .item { display: flex; flex-direction: column;
     background: #d9a93f; align-items: center; justify-content: center; flex-grow: 1; }
 .item text { color: #1b140c; font-size: 24px; }
-.blue { background: #5b8fd6; }
-.green { background: #5fae7f; }
+.blue { flex-shrink: 0; background: #5b8fd6; }
+.green { flex-shrink: 0; background: #5fae7f; }
 .pink { background: #d9728f; }
 .pair { background: #9a7fd1; padding: 8px; gap: 6px; }
 .gone { display: contents; }

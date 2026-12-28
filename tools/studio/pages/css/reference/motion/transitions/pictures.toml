@@ -280,7 +280,7 @@ css = """
 .track { box-sizing: border-box; width: 300px; height: 150px; padding: 10px 14px; background: #22262d; }
 .card { display: flex; flex-direction: column;
     width: 140px; height: 0; overflow: hidden; background: #3b475c; border-radius: 8px; }
-.row { box-sizing: border-box; height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
+.row { flex-shrink: 0; box-sizing: border-box; height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
 .track:hover .card { height: auto; }
 """
 crop = ".track"
@@ -297,7 +297,7 @@ css = """
 .track { box-sizing: border-box; width: 300px; height: 170px; padding: 10px 14px; background: #22262d; }
 .card { display: flex; flex-direction: column;
     width: 140px; height: 0; overflow: hidden; background: #3b475c; border-radius: 8px; transition: height 0.5s; }
-.row { box-sizing: border-box; height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
+.row { flex-shrink: 0; box-sizing: border-box; height: 28px; margin: 4px; border-radius: 6px; background: #d9a93f; }
 """
 crop = ".track"
 columns = 1

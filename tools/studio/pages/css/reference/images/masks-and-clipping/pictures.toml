@@ -21,7 +21,7 @@ css = """
     flex-direction: column;
     box-sizing: border-box; display: flex;
     width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { display: flex; flex-direction: column;
+.card { position: relative; display: flex; flex-direction: column;
     background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "card"
@@ -31,7 +31,7 @@ crop = ".scene"
 
 [setups]
 compared = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -41,7 +41,7 @@ compared = """
 }
 """
 card = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -77,7 +77,7 @@ cornered = """
 }
 """
 masked = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -87,7 +87,7 @@ masked = """
 }
 """
 masked-layers = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -99,7 +99,7 @@ masked-layers = """
 }
 """
 shapes = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -108,7 +108,7 @@ shapes = """
 }
 """
 masked-box = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -122,7 +122,7 @@ masked-box = """
 }
 """
 heart = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -135,7 +135,7 @@ heart = """
 }
 """
 small-heart = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -147,7 +147,7 @@ small-heart = """
 }
 """
 opening = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -162,7 +162,7 @@ opening = """
 }
 """
 cutting = """
-.card {
+.card { position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;

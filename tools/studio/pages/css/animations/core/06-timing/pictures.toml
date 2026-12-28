@@ -188,7 +188,7 @@ css = '''
     flex-direction: row; align-items: center; gap: 18px; width: 340px; height: 120px; padding: 18px; border-radius: 18px; background: #1f2534; }
 .art { display: flex; box-sizing: border-box;
     width: 84px; height: 84px; border-radius: 12px; align-items: flex-end; justify-content: center; flex-direction: row; gap: 7px; padding: 14px; background: linear-gradient(160deg, #8a63d8, #e0567f); }
-.bar { box-sizing: border-box;
+.bar { flex-shrink: 0; box-sizing: border-box;
     width: 9px; height: 56px; border-radius: 4px; background: #ffffff; transform-origin: bottom center; animation: dance 0.9s ease-in-out infinite alternate; }
 @keyframes dance { from { scale: 1 0.2; } 40% { scale: 1 0.7; } 60% { scale: 1 0.4; } to { scale: 1 1; } }
 .off .bar:nth-child(2) { animation-delay: -0.5s; }
