@@ -608,6 +608,28 @@ TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.f
 - Never call `CgClipboard` from a widget: the listeners and providers are skipped, and it is the wrong thread.
 - How much reaches other programs depends on the host's toolkit; one that only carries text keeps the text form.
 
+### Drops
+
+A provider taken with `on(...)` answers a drag as well as a paste, and marks the element `:state(drop-target)` while
+one it would take is over it. For anything else, `DragEvent.Over` accepts with `preventDefault()` and `Drop` takes it:
+
+```java
+TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.files())).on(chat);   // paste and drop
+
+field.events.getGroup(DragEvent.Drop.class).connect(event -> {
+    if (event.isDefaultPrevented()) return;                        // something inside took it
+    event.preventDefault();
+    UiClipboard.process().drop(field, event.getPayload(), field::insert);   // providers, then the text
+});
+```
+
+- A drag from another program is an ordinary `DragEvent` whose payload is an `ExternalDrag`; read it with
+  `TransferData.find(payload, TransferFiles.class)` as you would any payload.
+- It arrives only on a host with a desktop library (`CgDragDrop`); elsewhere nothing is dragged in.
+- A `TextEditor` writes what comes from outside; a drag from the app itself needs Shift, and is otherwise left to
+  whatever opens it.
+- `TextField`, `TextEditor`, the project tree and the config kit's picture and file fields take drops already.
+
 ## 6b. `EmptyState` — what a vacant panel says (`widget.display`)
 
 A heading and short lines over the middle of a panel (IntelliJ's `StatusText`). It never wraps: a narrow panel clips
