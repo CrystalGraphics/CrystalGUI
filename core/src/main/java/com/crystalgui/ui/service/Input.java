@@ -14,7 +14,9 @@ import com.crystalgraphics.platform.input.CgSystemInput.Keyboard;
 import com.crystalgraphics.platform.input.CgSystemInput.Mouse;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UISlot;
 import com.crystalgui.ui.dom.UIElement;
@@ -473,7 +475,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     }
 
     /**
-     * The spec's {@code auto} rule: {@code text} over an editable node, {@code default} otherwise.
+     * The spec's {@code auto} rule: {@code text} over an editable node or selectable text, {@code default} otherwise.
      * {@code cursor} is inheritable, so the cascade has already answered what a nested node shows.
      */
     private static Cursor resolveCursor(@Nullable UIElement hovered) {
@@ -499,7 +501,9 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         // is the control. So the resolution was correct exactly when it was asked about the right node.
         UIElement at = hovered;
         while (at instanceof UISlot) at = at.composedParent();
-        return at != null && at.consumesTextInput() ? Cursor.TEXT : Cursor.DEFAULT;
+        if (at != null && at.consumesTextInput()) return Cursor.TEXT;
+        // As a browser: over text that can be selected too
+        return at instanceof TextPlace.Text && UserSelect.used(at) != UserSelect.NONE ? Cursor.TEXT : Cursor.DEFAULT;
     }
 
     /** The picture presented in place of {@link #currentCursor}'s, or null. */

@@ -53,4 +53,11 @@ public interface ClipboardActions {
     boolean canPaste();
 
     void paste();
+
+    default boolean canSelectPage() {
+        return false;
+    }
+
+    default void selectPage() {
+    }
 }

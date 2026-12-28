@@ -29,11 +29,21 @@ public final class TextBlock {
     }
 
     public static TextBlock of(TextPlace at) {
-        UIElement block = at.node();
-        while (block.composedParent() != null && TextReader.inline(block)) block = block.composedParent();
-        TextBlock out = new TextBlock(block);
-        out.gather(block);
+        TextBlock out = new TextBlock(blockOf(at.node()));
+        out.gather(out.block);
         return out;
+    }
+
+    /** The element whose text {@link #of} gathers for a place in {@code node}. */
+    public static UIElement blockOf(UIElement node) {
+        UIElement block = node;
+        while (block.composedParent() != null && TextReader.inline(block)) block = block.composedParent();
+        return block;
+    }
+
+    /** The block's words as one string, with {@code \n} where a line is broken. */
+    public String text() {
+        return text.toString();
     }
 
     private void gather(UIElement node) {
@@ -90,7 +100,8 @@ public final class TextBlock {
         return new TextPlace[] {start(from), end};
     }
 
-    private int offset(TextPlace at) {
+    /** Where {@code at} is in {@link #text}. */
+    public int offset(TextPlace at) {
         for (Segment segment : segments) {
             if (segment.node == at.node()) return segment.start + Math.min(segment.length, at.offset());
         }
@@ -98,7 +109,7 @@ public final class TextBlock {
     }
 
     /** The place before the character at {@code offset}. */
-    private TextPlace start(int offset) {
+    public TextPlace start(int offset) {
         Segment found = null;
         for (Segment segment : segments) {
             found = segment;
@@ -109,7 +120,7 @@ public final class TextBlock {
     }
 
     /** The place after the character before {@code offset}. */
-    private TextPlace end(int offset) {
+    public TextPlace end(int offset) {
         Segment found = null;
         for (Segment segment : segments) {
             if (found != null && offset <= segment.start) break;

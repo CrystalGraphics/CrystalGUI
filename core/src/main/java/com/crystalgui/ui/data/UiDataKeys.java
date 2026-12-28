@@ -1,5 +1,6 @@
 package com.crystalgui.ui.data;
 
+import com.crystalgui.core.data.PageLink;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.core.notify.StatusBar;
 import com.crystalgui.core.data.ClipboardActions;
@@ -73,6 +74,9 @@ public final class UiDataKeys {
      */
     public static final DataKey<ClipboardActions> CLIPBOARD =
             DataKey.create("clipboard", ClipboardActions.class);
+
+    /** The link at this position. */
+    public static final DataKey<PageLink> LINK = DataKey.create("link", PageLink.class);
 
     /** The emoji picker for the text at this position, where emoji may be typed: what {@code Mod+E} and Emoji… open. */
     public static final DataKey<EmojiPicker> EMOJI_PICKER =

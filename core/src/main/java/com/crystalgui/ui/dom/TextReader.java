@@ -52,6 +52,8 @@ public final class TextReader {
     public static String read(TextPlace from, TextPlace to) {
         UIElement common = from.node();
         while (common.composedParent() != null && !holds(common, to.node())) common = common.composedParent();
+        // From the block, so what comes before decides whether a space at the start collapses
+        while (common.composedParent() != null && inline(common)) common = common.composedParent();
         TextReader reader = new TextReader(from, to);
         reader.walk(common);
         return reader.out.toString();
@@ -166,7 +168,10 @@ public final class TextReader {
     private void text(UIElement node, String text) {
         int start = 0, end = text.length();
         if (!started) {
-            if (node != from.node()) return;
+            if (node != from.node()) {
+                if (!text.isEmpty()) last = text.charAt(text.length() - 1);
+                return;
+            }
             started = true;
             start = Math.min(end, from.offset());
         }
@@ -242,8 +247,9 @@ public final class TextReader {
         space = false;
         last = '\n';
         // Nothing follows the last block of a document, so nothing separates it
-        if (!sawText || out.length() == 0 || !followed(node)) return;
-        if (out.charAt(out.length() - 1) != '\n') out.append('\n');
+        // Even with nothing taken yet: a range that starts at a block's end copies its line break
+        if (!sawText || !followed(node)) return;
+        if (out.length() == 0 || out.charAt(out.length() - 1) != '\n') out.append('\n');
         else if (kind != Kind.PARAGRAPH) return;
         if (kind == Kind.PARAGRAPH) out.append('\n');
     }

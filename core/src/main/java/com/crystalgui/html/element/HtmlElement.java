@@ -1,6 +1,10 @@
 package com.crystalgui.html.element;
 
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.PageLink;
 import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.compat.WebCompat;
@@ -18,7 +22,7 @@ import java.util.Locale;
  * cell.attribute("class", "total");       // .total { ... } matches it from now on
  * }</pre>
  */
-public class HtmlElement extends UIElement implements HtmlTag {
+public class HtmlElement extends UIElement implements HtmlTag, DataProvider {
 
     private static final int MOST_COLUMNS = 1000, MOST_ROWS = 65534;
 
@@ -27,6 +31,16 @@ public class HtmlElement extends UIElement implements HtmlTag {
     protected HtmlElement(HtmlNode node) {
         super(HtmlAttributes.name(node.name()));
         html = new HtmlAttributes(this, node);
+    }
+
+    /** What a menu opens and copies, on a link. */
+    @Nullable
+    PageLink link;
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        return key == UiDataKeys.LINK && link != null && attribute("href") != null ? link : null;
     }
 
     @Override

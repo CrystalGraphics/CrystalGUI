@@ -1,6 +1,9 @@
 package com.crystalgui.core.command;
 
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgui.core.data.DataContext;
+import com.crystalgui.core.data.PageLink;
 import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.ui.data.UiDataKeys;
 
@@ -29,6 +32,9 @@ public final class ClipboardCommands {
     public static final String CUT = "edit.cut";
     public static final String COPY = "edit.copy";
     public static final String PASTE = "edit.paste";
+    public static final String SELECT_ALL = "edit.selectAll";
+    public static final String OPEN_LINK = "link.open";
+    public static final String COPY_LINK = "link.copy";
 
     /** Registers into {@link Commands#global()}. Idempotent. */
     public static void register() {
@@ -36,6 +42,7 @@ public final class ClipboardCommands {
     }
 
     private static void declare(Commands registry) {
+        declareMore(registry);
         registry.register(Command.of(CUT, "Cut")
                 .icon(ActionIcons.CUT)
                 .menu(MenuId.MAIN_EDIT, "2_clipboard", 10)
@@ -63,6 +70,27 @@ public final class ClipboardCommands {
                 .runWithData(data -> {
                     ClipboardActions actions = data.get(UiDataKeys.CLIPBOARD);
                     if (actions != null && actions.canPaste()) actions.paste();
+                }));
+    }
+
+    private static void declareMore(Commands registry) {
+        registry.register(Command.of(SELECT_ALL, "Select All")
+                .enabledWhereData(where(ClipboardActions::canSelectPage))
+                .runWithData(data -> {
+                    ClipboardActions actions = data.get(UiDataKeys.CLIPBOARD);
+                    if (actions != null && actions.canSelectPage()) actions.selectPage();
+                }));
+        registry.register(Command.of(OPEN_LINK, "Open Link")
+                .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)
+                .runWithData(data -> {
+                    PageLink link = data.get(UiDataKeys.LINK);
+                    if (link != null) link.open();
+                }));
+        registry.register(Command.of(COPY_LINK, "Copy Link Address")
+                .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)
+                .runWithData(data -> {
+                    PageLink link = data.get(UiDataKeys.LINK);
+                    if (link != null) CgHostThread.CLIENT.run(() -> CgClipboard.set(link.address()));
                 }));
     }
 
