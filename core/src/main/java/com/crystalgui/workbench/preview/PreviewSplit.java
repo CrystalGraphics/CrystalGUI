@@ -2,6 +2,7 @@ package com.crystalgui.workbench.preview;
 
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.workbench.dock.panel.ContributedContent;
+import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -84,8 +85,12 @@ public final class PreviewSplit implements DocumentEditor {
         return layout;
     }
 
-    /** What a button does: this tab changes, and files opened after it start the same. */
+    /** What a button does: this tab changes, and files opened after it start the same. Both, chosen again, turns them. */
     public void choose(PreviewLayout next) {
+        if (next == PreviewLayout.BOTH && layout == next) {
+            setStacked(!isStacked());
+            return;
+        }
         apply(next);
         chosen.accept(next);
     }
@@ -103,6 +108,7 @@ public final class PreviewSplit implements DocumentEditor {
 
     private void stack(boolean stacked) {
         root.setOrientation(stacked ? SplitView.Orientation.VERTICAL : SplitView.Orientation.HORIZONTAL);
+        buttons.get(PreviewLayout.BOTH.ordinal()).icon(stacked ? ActionIcons.PREVIEW_BELOW : PreviewLayout.BOTH.icon());
     }
 
     /** Brings the text back beside a preview shown alone, for something that is about to show a place in it. */
