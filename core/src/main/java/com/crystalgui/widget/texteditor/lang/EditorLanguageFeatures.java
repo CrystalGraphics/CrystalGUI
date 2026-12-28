@@ -344,6 +344,8 @@ public final class EditorLanguageFeatures {
 
         long asking = CgTrace.stamp(UiTrace.FLOW);
         boolean asked = resolveAt(LANE_DOC, offset, symbol -> {
+            // A STRING, A NUMBER OR A CALL'S RESULT has a type for completion to read, and nothing to say here
+            if (symbol.name().isEmpty()) return;
             UIDocument live = editor.document();
             if (live == null || !wanted.getAsBoolean()) return;
             ensureDocPopup();

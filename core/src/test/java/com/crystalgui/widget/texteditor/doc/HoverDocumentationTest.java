@@ -56,6 +56,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
 
         /** Set to model an unresolved name — the shape a "did you mean" fix is offered for. */
         private boolean answerNothing;
+        private String name = "beta";
         private DeclarationSite site;
         private String docs;
 
@@ -69,7 +70,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
             asks++;
             lastOffset = offset;
             answer.accept(answerNothing ? Versioned.of(version, null)
-                    : Versioned.of(version, new SymbolInfo("beta", SymbolKind.FIELD,
+                    : Versioned.of(version, new SymbolInfo(name, SymbolKind.FIELD,
                             TypeRef.of("int"), "com.example.Host", docs, Set.of(), site)));
         }
 
@@ -167,6 +168,15 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         hoverOver(6, PAST_THE_DELAY);
         assertTrue("resting on a word should open the box", popupOpen());
         assertEquals("beta", editor.documentationPopup().shownSymbol().name());
+    }
+
+    /** A string or a number has a type and no name: the engine answers it for completion, and there is nothing to read. */
+    @Test
+    public void aLiteralOpensNothing() {
+        resolver.name = "";
+        hoverOver(6, PAST_THE_DELAY);
+        assertEquals("it was asked", 1, resolver.asks);
+        assertFalse(popupOpen());
     }
 
     /**
