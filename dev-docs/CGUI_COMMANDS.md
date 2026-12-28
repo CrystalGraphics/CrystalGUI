@@ -190,6 +190,8 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `editor.moveLineUp` | Move Line Up | — | `Alt+Up` |
 | `editor.nextProblem` | Next Problem | EDITOR_GO_TO | `F2`, `F8` |
 | `editor.paste` | Paste | EDITOR_CONTEXT | `Mod+V` |
+| `editor.pasteAs` | Paste As… | EDITOR_CONTEXT |  |
+| `editor.pastePlain` | Paste as Plain Text | EDITOR_CONTEXT | `Mod+Shift+V` |
 | `editor.previousProblem` | Previous Problem | EDITOR_GO_TO | `Shift+F2`, `Shift+F8` |
 | `editor.quickDocumentation` | Quick Documentation | MAIN_VIEW, EDITOR_CONTEXT | `Mod+Q` |
 | `editor.replace` | Replace… | MAIN_EDIT | `Mod+R` |

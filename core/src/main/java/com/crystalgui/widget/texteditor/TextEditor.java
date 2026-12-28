@@ -7119,7 +7119,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void paste() {
-            UiClipboard.process().paste(TextEditor.this, pending -> {
+            pasting.paste(pending -> {
                 if (isReadOnly()) return;
                 // RE-INDENTED TO WHERE IT LANDS, so a method copied out of one class arrives at the new
                 // one's depth. A shift and not a reformat -- see TypeOperations.reindentForPaste.
@@ -7129,6 +7129,26 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             });
         }
     };
+
+    private final EditorPaste pasting = new EditorPaste(this);
+
+    /**
+     * Pastes as {@code Mod+V} does: what an element offers for the clipboard, with a button for the other ways, or the
+     * text at the caret.
+     */
+    public void paste() {
+        if (!isReadOnly()) pasting.paste(this::pasteAtCaret);
+    }
+
+    /** Pastes the clipboard's text, whatever else it holds. */
+    public void pastePlain() {
+        if (!isReadOnly()) pasting.pastePlain(this::pasteAtCaret);
+    }
+
+    /** Asks how to paste, then does. */
+    public void pasteAs() {
+        if (!isReadOnly()) pasting.pasteAs(this::pasteAtCaret);
+    }
 
     /**
      * Routes {@link UiDataKeys#UNDO_STACK} through the same walk everything else uses.

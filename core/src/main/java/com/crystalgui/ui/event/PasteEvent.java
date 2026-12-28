@@ -6,6 +6,7 @@ import com.crystalgui.ui.service.UiClipboard;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -49,6 +50,11 @@ public final class PasteEvent extends UIEvent {
     /** Offers to take this. @see TransferProvider#on */
     public void offer(TransferProvider<?> provider) {
         offers.add(provider);
+    }
+
+    /** Every offer, innermost element first. */
+    public List<TransferProvider<?>> offers() {
+        return Collections.unmodifiableList(offers);
     }
 
     /** The innermost element's offer, or null. */

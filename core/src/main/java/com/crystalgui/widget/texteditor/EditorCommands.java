@@ -350,8 +350,16 @@ public final class EditorCommands {
                 .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 30).shownWhen(whenEditable()))
                 .run(on(editor -> {
                     // A LINE COMES BACK AS A LINE. @see TextEditor#pasteAtCaret
-                    UiClipboard.process().paste(editor, editor::pasteAtCaret);
+                    editor.paste();
                 }))
+                .enabledWhen(whenEditable()));
+        registry.register(Command.of(PREFIX + "pastePlain", "Paste as Plain Text")
+                .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 31).shownWhen(whenEditable()))
+                .run(on(TextEditor::pastePlain))
+                .enabledWhen(whenEditable()));
+        registry.register(Command.of(PREFIX + "pasteAs", "Paste As…")
+                .menu(MenuId.EDITOR_CONTEXT.at("2_clipboard", 32).shownWhen(whenEditable()))
+                .run(on(TextEditor::pasteAs))
                 .enabledWhen(whenEditable()));
 
         // ── Search ──────────────────────────────────────────────────────────────────────────────
@@ -508,6 +516,7 @@ public final class EditorCommands {
         keymap.bind("Mod+C", PREFIX + "copy");
         keymap.bind("Mod+X", PREFIX + "cut");
         keymap.bind("Mod+V", PREFIX + "paste");
+        keymap.bind("Mod+Shift+V", PREFIX + "pastePlain");
 
         // ELEMENT-SCOPED, on the editor. Ctrl+F means Find in a tree too, and the resolver walks outward
         // from focus -- so whichever of them holds the caret answers, and neither takes it from the other.

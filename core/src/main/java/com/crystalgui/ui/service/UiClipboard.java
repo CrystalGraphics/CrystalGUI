@@ -207,6 +207,35 @@ public final class UiClipboard {
                 .then(found -> pasted(target, found.formats(), found.ours(), own));
     }
 
+    /**
+     * The ways of pasting offered on {@code target}, innermost first, for a menu or a button. Empty where nothing is
+     * offered; not answered where a {@link PasteEvent} listener takes the paste itself. {@link #take} applies one.
+     */
+    public void offers(UIElement target, Consumer<List<TransferProvider<?>>> found) {
+        if (!CgHostThread.CLIENT.isAvailable()) {
+            offers(target, Collections.emptyList(), false, found);
+            return;
+        }
+        CgHostThread.CLIENT.call(() -> new Snapshot(CgClipboard.formats(), held != null && (!written || stillOurs())))
+                .then(now -> offers(target, now.formats(), now.ours(), found));
+    }
+
+    private void offers(UIElement target, List<String> formats, boolean ours, Consumer<List<TransferProvider<?>>> found) {
+        PasteEvent event = new PasteEvent(target, type -> ours && has(type) || offers(formats, type));
+        send(target, event);
+        if (!event.isDefaultPrevented()) found.accept(event.offers());
+    }
+
+    /** Applies one of {@link #offers}, once its form of the clipboard is read. */
+    public void take(TransferProvider<?> provider) {
+        take(provider, () -> { });
+    }
+
+    /** Pastes as text alone: the clipboard's, or the paths of its files. No provider is asked. */
+    public void pasteText(Consumer<String> asText) {
+        text(asText);
+    }
+
     /** Empties the clipboard if it still holds {@code value}, as a cut does once it has been pasted. */
     public void discard(Object value) {
         TransferData data = held;
