@@ -2265,6 +2265,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 : paddingLeftOrZero();
     }
 
+    /** Where the line between the gutter and the code is: just outside the gutter, which would cover it. */
+    public float gutterEdgeLeft() {
+        return gutterOnRight ? Math.max(0f, gutterLeft() - 1f) : textOriginX() - codeLeftPad();
+    }
+
     /**
      * The margin between the gutter's edge and the first character.
      *
@@ -4993,7 +4998,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private List<String> pushedFontFamily;
 
     /**
-     * Starts the horizontal scrollbar after the gutter rather than under it.
+     * Keeps the horizontal scrollbar beside the gutter and its line rather than under them.
      *
      * <p>The gutter is pinned and does not scroll horizontally, so a bar running beneath it offers to
      * scroll something that will not move.</p>
@@ -5010,8 +5015,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (!gutterVisible) return;
         UIElement bar = horizontalScrollerElement();
         if (bar == null) return;
-        final float left = paddingLeft() + gutterWidth();
-        final float width = Math.max(0f, clientWidthOrZero() - left - verticalBarThickness());
+        // The gutter's line is a child, placed from inside the padding; the bar is placed from outside it
+        final float line = paddingLeft() + gutterEdgeLeft();
+        final float left = gutterOnRight ? verticalBarThickness() : line + GutterEdgePart.WIDTH;
+        final float right = gutterOnRight ? line : clientWidthOrZero() - verticalBarThickness();
+        final float width = Math.max(0f, right - left);
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(), l -> l.left(left).width(width));
     }
 

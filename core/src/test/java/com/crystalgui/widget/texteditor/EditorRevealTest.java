@@ -136,6 +136,22 @@ public class EditorRevealTest extends EditorTestBase {
                 Box.originIn(caret, page).x + caret.width() <= Box.originIn(down, page).x + 0.5f);
     }
 
+    /** The gutter doesn't scroll sideways, so the bar begins after the line beside it, or ends before it in a mirrored one. */
+    @Test
+    public void theHorizontalBarStaysOffTheGutter() {
+        for (boolean mirrored : new boolean[]{false, true}) {
+            TextEditor made = build((longLine() + "\n").repeat(60));
+            made.layout(l -> l.paddingLeft(2f));
+            made.setGutterOnRight(mirrored);
+            settle();
+            Box page = made.box(), bar = made.horizontalScroller().box();
+            Box edge = made.querySelector("." + TextEditor.GUTTER_EDGE_CLASS).box();
+            float from = Box.originIn(bar, page).x, line = Box.originIn(edge, page).x;
+            if (mirrored) assertEquals("ends at the line", line, from + bar.width(), 0.01f);
+            else assertEquals("begins after the line", line + edge.width(), from, 0.01f);
+        }
+    }
+
     /** Settles, and lets a smooth scroll arrive: a second of the document's time. */
     private void arrive() {
         settle();

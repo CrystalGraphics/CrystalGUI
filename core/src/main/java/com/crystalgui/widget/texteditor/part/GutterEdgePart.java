@@ -19,6 +19,8 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  */
 public final class GutterEdgePart extends EditorViewPart {
 
+    public static final float WIDTH = 2f;
+
     private final DecorationPool pool;
 
     public GutterEdgePart(TextEditor editor) {
@@ -44,18 +46,11 @@ public final class GutterEdgePart extends EditorViewPart {
         // `textOriginX - codeLeftPad` put it at the editor's far left instead -- a rule down the outside
         // of the pane with nothing on either side of it, while the gutter it belongs to had no border at
         // all and read as floating text.
-        // ONE PIXEL CLEAR OF THE GUTTER, not on its boundary. Unmirrored the edge lands just PAST the
-        // gutter's box, so nothing covers it; mirrored, `gutterLeft()` is the first pixel the gutter
-        // itself paints -- and the gutter has an opaque background at z-index 6, so the rule was drawn
-        // every frame and painted over every frame. Invisible for a reason that has nothing to do with
-        // where it was told to go.
-        final float left = editor.isGutterOnRight()
-                ? Math.max(0f, editor.gutterLeft() - 1f)
-                : editor.textOriginX() - editor.codeLeftPad();
+        final float left = editor.gutterEdgeLeft();
         final float height = editor.viewportHeight();
         StyleGroup.defaultPipeline(edge.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
-                        .left(left).top(0f).width(2f).height(height));
+                        .left(left).top(0f).width(WIDTH).height(height));
         pool.endPass();
     }
 }
