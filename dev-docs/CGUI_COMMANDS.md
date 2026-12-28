@@ -439,8 +439,10 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `edit.cut` | Cut | MAIN_EDIT |  |
 | `edit.paste` | Paste | MAIN_EDIT |  |
 | `edit.selectAll` | Select All |  |  |
+| `image.copy` | Copy Image |  |  |
 | `link.copy` | Copy Link Address |  |  |
 | `link.open` | Open Link |  |  |
+| `picture.copyImage` | Copy Image |  |  |
 
 ### Workbench application
 

@@ -66,6 +66,10 @@ public final class TextSelection {
 
     private static final ContextMenu MENU = ContextMenu.builder()
             .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
+    private static final ContextMenu PICTURE_MENU = ContextMenu.builder()
+            .item(ClipboardCommands.COPY_IMAGE)
+            .separator()
+            .item(ClipboardCommands.COPY).item(ClipboardCommands.SELECT_ALL);
     private static final ContextMenu LINK_MENU = ContextMenu.builder()
             .item(ClipboardCommands.OPEN_LINK).item(ClipboardCommands.COPY_LINK)
             .separator()
@@ -103,6 +107,7 @@ public final class TextSelection {
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
         document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && anchor != null ? clipboard : null);
         document.addDataProvider(key -> key == UiDataKeys.LINK ? menuLink : null);
+        document.addDataProvider(key -> key == UiDataKeys.PICTURE_ADDRESS ? menuPicture : null);
         ContextMenu.attach(document, Commands.process(), this::menuFor);
         document.addStructureListener(where -> pageChanged());
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
@@ -113,6 +118,9 @@ public final class TextSelection {
     /** The link the open menu is about. */
     @Nullable
     private PageLink menuLink;
+    /** The address of the picture the open menu is about. */
+    @Nullable
+    private String menuPicture;
 
     /** The menu of a right press over selectable text, or a page; null elsewhere, and on a field, which has its own. */
     @Nullable
@@ -123,9 +131,11 @@ public final class TextSelection {
         UIElement under = hit == null ? target : hit.node();
         if (UserSelects.used(under) == UserSelect.NONE) return null;
         menuLink = null;
+        menuPicture = null;
         for (UIElement at = under; at != null; at = at.composedParent()) {
             if (at.consumesTextInput()) return null;
             if (menuLink == null && at instanceof DataProvider data) menuLink = (PageLink) data.getData(UiDataKeys.LINK);
+            if (menuPicture == null && at instanceof DataProvider data) menuPicture = (String) data.getData(UiDataKeys.PICTURE_ADDRESS);
         }
         UIElement page = scopeOf(under);
         if (!(under instanceof TextPlace.Text) && page == document) return null;
@@ -134,7 +144,8 @@ public final class TextSelection {
             TextPlace here = TextPlace.of(under, 0);
             set(here, here);
         }
-        return menuLink != null ? LINK_MENU : MENU;
+        if (menuLink != null) return LINK_MENU;
+        return menuPicture != null ? PICTURE_MENU : MENU;
     }
 
     /** Shift with the arrows, Home and End, and Ctrl+A, once nothing under the focus has taken them. */

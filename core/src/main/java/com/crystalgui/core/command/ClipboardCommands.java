@@ -33,6 +33,8 @@ public final class ClipboardCommands {
     public static final String PASTE = "edit.paste";
     public static final String SELECT_ALL = "edit.selectAll";
     public static final String OPEN_LINK = "link.open";
+    /** Copies the picture under {@code UiDataKeys.PICTURE_ADDRESS}. */
+    public static final String COPY_IMAGE = "image.copy";
     public static final String COPY_LINK = "link.copy";
 
     /** Registers into {@link Commands#global()}. Idempotent. */
@@ -78,6 +80,13 @@ public final class ClipboardCommands {
                 .runWithData(data -> {
                     ClipboardActions actions = data.get(UiDataKeys.CLIPBOARD);
                     if (actions != null && actions.canSelectPage()) actions.selectPage();
+                }));
+        registry.register(Command.of(COPY_IMAGE, "Copy Image")
+                .icon(ActionIcons.COPY)
+                .enabledWhereData(data -> data.get(UiDataKeys.PICTURE_ADDRESS) != null)
+                .runWithData(data -> {
+                    String address = data.get(UiDataKeys.PICTURE_ADDRESS);
+                    if (address != null) UiClipboard.process().copyImage(address);
                 }));
         registry.register(Command.of(OPEN_LINK, "Open Link")
                 .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)

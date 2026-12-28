@@ -1,6 +1,10 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgraphics.image.CgImages;
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.job.CgJobKey;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgui.core.async.JobScheduler;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgui.ui.dom.UIElement;
@@ -144,6 +148,15 @@ public final class UiClipboard {
         if (text == null) return true;
         String system = CgClipboard.get();
         return system.isEmpty() || system.replace("\r\n", "\n").equals(text.replace("\r\n", "\n"));
+    }
+
+    /** Copies the picture at {@code address}, a resource id, a file or a {@code data:} URL, once read. */
+    public void copyImage(String address) {
+        JobScheduler.shared()
+                .job(CgJobKey.of(this, "image"), CgJobLane.INTERACTIVE,
+                        context -> TransferPicture.ofFile(CgImages.read(address)).prepare())
+                .onDone(picture -> put(TransferData.of(picture)))
+                .submit();
     }
 
     /** Copies {@code text} as {@code source}'s own copy: a {@link CopyEvent} may change it or stop it. */
