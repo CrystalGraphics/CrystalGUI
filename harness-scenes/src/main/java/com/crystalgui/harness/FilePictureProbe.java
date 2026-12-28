@@ -7,6 +7,9 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.screen.ZoomCommands;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.workbench.region.DockRegion;
 import com.crystalgui.workbench.view.ViewContainer;
@@ -27,7 +30,7 @@ import java.util.List;
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
  * A shot that names a word shows its documentation. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
- * it that share of the window and puts the pointer on it. A page is waited for, with the stylesheets and pictures of a big one.
+ * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
@@ -111,6 +114,10 @@ public final class FilePictureProbe {
     }
 
     private void settle() {
+        if (Boolean.getBoolean("crystalgui.harness.desktop.filePicture.zoomIn")) {
+            application.document().scheduler().after(workbench.regions().root(), 1.5,
+                    () -> Commands.process().run(ZoomCommands.ZOOM_IN, CommandContext.of(workbench.regions().root())));
+        }
         if (OPTIONS != null) {
             for (UIElement each : application.document().composedSubtree()) {
                 if (!(each instanceof ViewContainer panel) || !panel.containerId().equals(OPTIONS)) continue;

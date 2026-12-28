@@ -1,19 +1,19 @@
-/* The bubble that shows an app's zoom, as Chrome's does, at the bottom of its window, where an app has
- * fewer buttons for it to cover.
+/* The bubble that shows an app's zoom, as Chrome's does, at the top right of its window.
  *
- *   .zoom-indicator          :state(shown)
+ *   .zoom-indicator          :state(shown), and its app's class, as a window has: .app-crystalgui-editor
  *     .zoom-percent
  *     button.zoom-step       out, then in
  *     button.zoom-reset
  *
+ * It keeps its size while the page zooms. Java gives it the page's zoom as --page-zoom.
  * A theme sets --zoom-indicator-*.
  */
 
 .zoom-indicator {
+    --page-zoom: 1;
     position: absolute;
-    left: 50%;
-    bottom: 56px;
-    translate: -50% 0;
+    top: 8px;
+    right: 12px;
     z-index: 1000;
     display: flex;
     flex-direction: row;
@@ -30,6 +30,12 @@
     &:state(shown) {
         opacity: 1;
     }
+}
+
+/* In the editor, clear of the buttons: under the tabs, beside the side bar */
+.zoom-indicator.app-crystalgui-editor {
+    top: calc(var(--panel-header-height) * var(--page-zoom) + 12px);
+    right: calc(var(--activity-bar-width) * var(--page-zoom) + 16px);
 }
 
 .zoom-percent {

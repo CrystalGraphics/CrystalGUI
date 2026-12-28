@@ -2,6 +2,7 @@ package com.crystalgui.screen;
 
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.app.ClientRoot;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -26,6 +27,8 @@ final class ZoomIndicator {
 
     private static final Map<UIDocument, ZoomIndicator> SHOWN_IN = Collections.synchronizedMap(new WeakHashMap<>());
 
+    private static final String PAGE_ZOOM = "--page-zoom";
+
     private final UIDocument document;
     private final String app;
     // The window's chrome, not its content: at the device's scale whatever the zoom it shows, as a browser's bubble
@@ -43,6 +46,7 @@ final class ZoomIndicator {
         this.document = document;
         this.app = app;
         panel.addClass(CLASS);
+        panel.addClass(WindowFrame.applicationClass(app));
         label.addClass("zoom-percent");
         label.setHitTest(false);
         panel.append(label,
@@ -85,6 +89,8 @@ final class ZoomIndicator {
             host.append(panel);
         }
         label.setText(Preferences.percent(Preferences.current().zoom(app)));
+        // The page's own measures, for a sheet to place this by: it doesn't zoom with them
+        panel.setVariable(PAGE_ZOOM, String.valueOf(Preferences.current().zoom(app)));
         panel.setState(SHOWN, true);
         panel.setHitTest(true);
         hold();
