@@ -450,7 +450,7 @@ public final class EditorLanguageFeatures {
             // ONCE, at construction, because it is the popup's own lifetime and not a per-show fact --
             // unlike the code language beside it, which follows the editor and is refreshed every time.
             docPopup.onLinkActivated.connect(this::followDocumentationLink);
-            LinkBubble goes = new LinkBubble().atTop();
+            LinkBubble goes = new LinkBubble().overPopups();
             editor.textViewport().append(goes);   // which stays put as the text scrolls
             docPopup.onLinkHovered.connect(target -> goes.show(target == null ? null : nameOf(target)));
             docPopup.onClosed.connect(() -> goes.show(null));

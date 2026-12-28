@@ -141,6 +141,12 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         document.frame(0.016f, 800, 600);
         assertTrue(goes.isShown());
         assertEquals("java.util.List", goes.text());
+        document.frame(0.016f, 800, 600);
+        List<UIElement> raised = new ArrayList<>(document.promotedNodes());
+        assertTrue("drawn above the popup", raised.indexOf(goes) > raised.indexOf(popup));
+        Box at = goes.box(), home = goes.parentElement().box();
+        assertEquals("in the editor's corner", home.worldX(), at.worldX(), 0.5f);
+        assertEquals(home.worldY() + home.height(), at.worldY() + at.height(), 0.5f);
 
         press(x, y);
         document.frame(0.016f, 800, 600);
