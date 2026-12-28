@@ -23,7 +23,8 @@ import java.util.Map;
  * {@code -Dcrystalgui.harness.desktop.launcher=true}: the launcher in each of its states, driven by real pointer and key
  * events and captured: {@code launcher-home}, {@code -hover}, {@code -keyboard}, {@code -search}, {@code -no-match},
  * {@code -reorder}, {@code -joining}, {@code -group}, {@code -menu}, {@code -empty}, {@code -many} and a light and a plain
- * theme's. Then the run ends.
+ * theme's, and the desktop's menus: {@code -desktop-menu}, {@code -taskbar-menu} and
+ * {@code -taskbar-button-menu}. Then the run ends.
  *
  * <p>With {@code .launcher.clip=true} it is every frame of opening it, dragging an application onto another and opening the
  * group they make, as {@code launcher-<nnn>}. Nothing is saved: the desktop's record is in memory for the run.</p>
@@ -72,6 +73,7 @@ final class LauncherProbe {
             move(desktop.taskbar(), 0.1f, 0.5f);
             release();
         });
+        desktopMenus("");
         shot("home", () -> desktop.taskbar().start().toggle());
         shot("folder", () -> click(launcher.folder("Examples"), CgMouseCodes.LEFT_BUTTON));
         shot(null, () -> launcher.refill());
@@ -169,7 +171,41 @@ final class LauncherProbe {
                 launcher.refill();
                 launcher.openGroup(desktop.launcherPins().groups().get(0).key(), false);
             });
+            shot(null, () -> launcher.refill());
+            shot(name + "-menu", () -> click(launcher.tileOf(editor), CgMouseCodes.RIGHT_BUTTON));
+            shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+            shot(name + "-view-menu", () -> click(launcher.querySelector("." + Launcher.VIEW_CLASS), CgMouseCodes.LEFT_BUTTON));
+            shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+            shot(null, () -> desktop.taskbar().start().toggle());
+            desktopMenus(name + "-");
+            shot(null, () -> desktop.taskbar().start().toggle());
         }
+    }
+
+    /** The desktop's own menu, and a taskbar button's, with the launcher closed. */
+    private void desktopMenus(String prefix) {
+        shot(prefix + "desktop-menu", () -> {
+            move(desktop, 0.02f, 0.3f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        ApplicationKind editor = desktop.applications().byId("crystalgui:editor");
+        shot(null, () -> {
+            key(CgKeyCodes.KEY_ESCAPE);
+            desktop.pins().pin(editor);
+        });
+        shot(prefix + "taskbar-menu", () -> {
+            move(desktop.taskbar(), 0.1f, 0.5f);
+            send(CgMouseCodes.RIGHT_BUTTON, true);
+            send(CgMouseCodes.RIGHT_BUTTON, false);
+        });
+        shot(null, () -> key(CgKeyCodes.KEY_ESCAPE));
+        // By now the button has slid in, and takes presses again
+        shot(prefix + "taskbar-button-menu", () -> click(desktop.taskbar().pinEntryFor(editor), CgMouseCodes.RIGHT_BUTTON));
+        shot(null, () -> {
+            key(CgKeyCodes.KEY_ESCAPE);
+            desktop.pins().unpin(editor);
+        });
     }
 
     private void clip() {
