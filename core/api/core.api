@@ -8919,7 +8919,6 @@ com/crystalgui/fs/server/WorkspaceHost
   access public,final
   extends java/lang/Object
   field public,static,final DEFAULT_EXCLUDES Ljava/util/List;
-  field public,static,final DEFAULT_PROJECT_ID Ljava/lang/String;
   method public <init> (Lcom/crystalgui/fs/server/WorkspaceHost$Host;)V
   method public <init> (Ljava/util/List;Lcom/crystalgui/fs/server/WorkspaceHost$Host;)V
   method public boundPeerCount ()I
@@ -9139,6 +9138,13 @@ com/crystalgui/gauntlet/GalleryTest
   access public,final
   extends com/crystalgui/gauntlet/DesktopRun
   method public <init> (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/app/gallery/Gallery;Ljava/util/function/Function;)V
+com/crystalgui/gauntlet/GauntletProject
+  access public,final
+  extends java/lang/Object
+  field public,static,final ID Ljava/lang/String;
+  field public,static,final README Ljava/lang/String;
+  method public,static ensure (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/lang/Runnable;)V
+  method public,static openEditor ()V
 com/crystalgui/gauntlet/HostSwitchTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
@@ -11803,6 +11809,7 @@ com/crystalgui/screen/CgUiScreen
   method public,static onKeyLeft (Ljava/util/function/Predicate;)Ljava/lang/Runnable;
   method public,static open ()V
   method public,static openApplication ()V
+  method public,static openApplication (Ljava/util/List;)V
   method public,static openBehindLoadingScreen ()V
   method public,static preload ()V
   method public,static presentedFrames ()J
@@ -28128,8 +28135,6 @@ com/crystalgui/workbench/Workbench
   method protected registerCommands (Lcom/crystalgui/core/command/Commands;)V
   method public <init> (Lcom/crystalgui/fs/client/Project;)V
   method public <init> (Lcom/crystalgui/fs/client/Project;Ljava/util/List;)V
-  method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;)V
-  method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)V
   method public activeDocument ()Lcom/crystalgui/document/Document;
   method public activeEditor ()Lcom/crystalgui/widget/texteditor/TextEditor;
   method public activeFilePath ()Lcom/crystalgui/fs/CgPath;
@@ -28350,7 +28355,9 @@ com/crystalgui/workbench/app/WorkbenchApplication
   method public shown ()V
   method public workbench ()Lcom/crystalgui/workbench/Workbench;
   method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
+  method public,static identityFor (Lcom/crystalgui/fs/client/WorkspaceClient;)Ljava/lang/String;
   method public,static of (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
+  method public,static projectOf (Ljava/util/List;)Ljava/lang/String;
 com/crystalgui/workbench/app/WorkbenchApplication$Builder
   access public,final
   extends java/lang/Object
@@ -29865,6 +29872,39 @@ com/crystalgui/workbench/preview/PreviewSplit
   method public view ()Lcom/crystalgui/ui/dom/UIElement;
   method public writeViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public,static around (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/workbench/preview/PreviewSplit;
+com/crystalgui/workbench/projects/NewProjectDialog
+  access public,final
+  extends java/lang/Object
+  field public,static,final CLASS Ljava/lang/String;
+  method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/Collection;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/projects/NewProjectDialog;
+com/crystalgui/workbench/projects/ProjectIcon
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CLASS Ljava/lang/String;
+  method public <init> (Ljava/lang/String;I)V
+com/crystalgui/workbench/projects/RecentProjects
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgraphics/storage/config/CgConfigStorage;)V
+  method public ids ()Ljava/util/List;
+  method public opened (Ljava/lang/String;)V
+com/crystalgui/workbench/projects/WelcomeApplication
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/application/Application
+  method public <init> (Lcom/crystalgui/application/AppContext;)V
+  method public claims (Lcom/crystalgui/fs/Resource;)Z
+  method public content ()Lcom/crystalgui/ui/dom/UIElement;
+  method public dispose ()V
+  method public shown ()V
+com/crystalgui/workbench/projects/WelcomeView
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CLASS Ljava/lang/String;
+  field public,static,final NEW_CLASS Ljava/lang/String;
+  field public,static,final ROW_CLASS Ljava/lang/String;
+  method public <init> (Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
+  method public show (Ljava/util/List;Ljava/util/function/Predicate;)V
 com/crystalgui/workbench/region/DockRegion
   access public,final,enum
   extends java/lang/Enum

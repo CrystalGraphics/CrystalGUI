@@ -39,8 +39,7 @@ import com.crystalgui.fs.provider.LocalFileSystem;
  * <p>Answer three questions through {@link Host} - <em>where</em> the projects are, <em>who</em> a peer
  * is, and <em>what</em> they may do - and this provides the rest: a {@link WorkspaceBinding} per
  * connection, one shared {@link ProjectManager}, the change and presence fan-outs and per-peer cleanup. Every
- * folder of {@link Host#root} is a project ({@link ProjectFolders}); with none at all, one called
- * {@value #DEFAULT_PROJECT_ID} is made.</p>
+ * folder of {@link Host#root} is a project ({@link ProjectFolders}); none is made until somebody asks.</p>
  *
  * <pre>{@code
  * WorkspaceHost host = new WorkspaceHost(myHost);
@@ -129,17 +128,6 @@ public final class WorkspaceHost {
     private volatile ProjectRegistry registry;
     private float untilCleanup = CLEANUP_SECONDS;
 
-    /**
-     * The id for a host that serves <b>one</b> workspace project, which is every host today.
-     *
-     * <p>It is part of a saved {@code Resource} — a project path keeps its exact text — so two hosts
-     * answering it differently means a document saved on one does not resolve on the other. They did:
-     * {@code minecraft.workspace} on 1.7.10 and {@code workspace} on 1.20.x, each internally consistent
-     * and so invisible to every test. A record naming the old id is discarded rather than migrated,
-     * which is this project's standing policy for an arrangement nobody chose.</p>
-     */
-    public static final String DEFAULT_PROJECT_ID = "workspace";
-
     public WorkspaceHost(Host host) {
         this(DEFAULT_EXCLUDES, host);
     }
@@ -190,7 +178,6 @@ public final class WorkspaceHost {
         ProjectFolders folders = new ProjectFolders(root, excludes);
         ProjectRegistry projects = new ProjectRegistry().register(folders);
         for (ProjectProvider provider : host.providers()) projects.register(provider);
-        if (projects.all().isEmpty()) seed(folders);
         registry = projects;
         service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission(),
                 new DiskTrash(root.resolve(".crystalgui/trash")))
@@ -297,12 +284,6 @@ public final class WorkspaceHost {
     }
 
     /**
-     * Creates the workspace directory, and a README the first time.
-     *
-     * <p>An empty file tree and a broken file tree look identical, which is the whole reason for the
-     * README: the first launch needs something in it that proves a listing crossed the wire.</p>
-     */
-    /**
      * A stable name for this workspace — <b>read once, written once, never derived from the path</b>.
      *
      * <p>Kept in {@code .crystalgui/workspace.id} under the root, so it survives the directory being
@@ -331,23 +312,6 @@ public final class WorkspaceHost {
             CrystalGuiCore.LOGGER.warn("[cgui-fs] could not keep a workspace id at {}; clients will key "
                     + "their records on the project list instead", file, couldNotKeepIt);
             return "";
-        }
-    }
-
-    /** A world or server with no project gets one, so the editor has something to open. */
-    private static void seed(ProjectFolders folders) {
-        try {
-            WorkspaceProject made = folders.create("Workspace", false, false);
-            Files.write(made.root().resolve("README.md"), Arrays.asList(
-                    "# CrystalGUI workspace",
-                    "",
-                    "This directory lives on the SERVER. The editor reaches it over the same",
-                    "protocol a remote workspace uses -- the client holds no filesystem handle.",
-                    "",
-                    "In single-player that server is the integrated one, which is why there is only",
-                    "one code path and no special case."), StandardCharsets.UTF_8);
-        } catch (IOException | CgFileSystemException failed) {
-            CrystalGuiCore.LOGGER.warn("Could not make the first project", failed);
         }
     }
 

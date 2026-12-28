@@ -1,5 +1,6 @@
 package com.crystalgui.app.crystaleditor;
 
+import com.crystalgui.workbench.projects.WelcomeApplication;
 import com.crystalgui.fs.client.WorkspaceClient;
 
 import java.util.List;
@@ -103,6 +104,7 @@ public final class CrystalEditor {
             // THE LOGO IS THE NAME: the caption carries the icon, and the taskbar and switcher read the title.
             .window(win -> win.untitled())
             .launch(context -> {
+                if (WorkbenchApplication.projectOf(context.launchedWith()) == null) return new WelcomeApplication(context);
                 WorkbenchApplication editor = WorkbenchApplication.of(context).with(EXTENSIONS).start();
                 editor.addClass(EDITOR_CLASS);
                 return editor;

@@ -63,7 +63,7 @@ public class WorkspaceHostTest {
     @Rule
     public final TemporaryFolder folder = new TemporaryFolder();
 
-    private static final String PROJECT = WorkspaceHost.DEFAULT_PROJECT_ID;
+    private static final String PROJECT = "workspace";
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd;
@@ -154,6 +154,13 @@ public class WorkspaceHostTest {
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
     }
 
+    /** A projects folder holding {@link #PROJECT}. */
+    private Path oneProject() throws IOException {
+        Path root = folder.getRoot().toPath().resolve("crystalgui/projects");
+        Files.createDirectories(root.resolve(PROJECT));
+        return root;
+    }
+
     private void pump() {
         for (int i = 0; i < 8; i++) {
             link[0].deliver();
@@ -165,7 +172,9 @@ public class WorkspaceHostTest {
 
     @Test
     public void aClientListsWhatTheServerIsServing() throws IOException {
-        Path root = folder.getRoot().toPath().resolve("crystalgui/workspace");
+        Path root = folder.getRoot().toPath().resolve("crystalgui/projects");
+        Files.createDirectories(root.resolve(PROJECT));
+        Files.write(root.resolve(PROJECT).resolve("README.md"), "# Here".getBytes(StandardCharsets.UTF_8));
         serve(root);
 
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
@@ -176,14 +185,24 @@ public class WorkspaceHostTest {
         assertEquals("one project, the one this host serves", 1, projects.result().size());
         assertEquals(PROJECT, projects.result().get(0).id());
 
-        // THE SEEDED README, which is the whole reason there is one: an empty tree and a broken tree
-        // look identical, so the first launch needs something in it that proves a listing crossed.
-        assertTrue("a first project was made", Files.isDirectory(root.resolve(PROJECT)));
         CgReply<ProjectCopy> listing = workspace.follow(PROJECT);
         pump();
         assertNotNull("the directory listing failed: " + listing.error(), listing.result());
         assertTrue("the README is there and the client can see it",
                 listing.result().all().stream().anyMatch(e -> e.path().equals("README.md")));
+    }
+
+    /** A new world has no project: the editor asks for one. */
+    @Test
+    public void nothingIsMadeUntilSomebodyAsks() throws IOException {
+        Path projects = folder.getRoot().toPath();
+        serve(projects);
+        WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
+
+        CgReply<List<FsMessages.ProjectEntry>> listed = workspace.projects();
+        pump();
+        assertTrue(listed.result().isEmpty());
+        assertFalse(Files.exists(projects.resolve(PROJECT)));
     }
 
     @Test
@@ -327,7 +346,7 @@ public class WorkspaceHostTest {
     @Test
     public void aServerSaysWhetherItsFilesMayBeRunInAClientsJvm() throws IOException {
         scripting = WorkspaceService.ScriptingPolicy.AUTHORIZED_ONLY;
-        serve(folder.getRoot().toPath().resolve("crystalgui/workspace"));
+        serve(oneProject());
 
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
         workspace.greet();
@@ -345,7 +364,7 @@ public class WorkspaceHostTest {
     /** ...and the default is what every host meant before there was a question to ask. */
     @Test
     public void aWorkspaceNobodyHasSpokenForRunsLocally() throws IOException {
-        serve(folder.getRoot().toPath().resolve("crystalgui/workspace"));
+        serve(oneProject());
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
         workspace.greet();
         pump();

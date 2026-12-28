@@ -80,7 +80,7 @@ public class WorkbenchExtensionsTest {
      */
     @Test
     public void aShippedExtensionIsActiveOnAPlainWorkbench() {
-        Workbench workbench = new Workbench(workspace);
+        Workbench workbench = new Workbench(workspace.project(PROJECT));
         try {
             assertNotNull("the Notes kind is registered on a workbench nobody configured",
                     workbench.kinds().byId(NotesKind.ID));
@@ -111,7 +111,7 @@ public class WorkbenchExtensionsTest {
     /**
      * <b>W6.5's whole claim: an engine with no extensions is not an IDE.</b>
      *
-     * <p>{@code new Workbench(workspace)} used to ship Project, Problems and Notifications whether an
+     * <p>{@code new Workbench(workspace.project(PROJECT))} used to ship Project, Problems and Notifications whether an
      * application asked or not, so a graph-only product got an empty Problems panel and a file tree it
      * had no use for. Nothing could make this assertion before: the registrations were three calls in
      * the constructor.</p>
@@ -121,7 +121,7 @@ public class WorkbenchExtensionsTest {
      */
     @Test
     public void aWorkbenchThatEnablesNothingHasNoPanelsAndStillOpensAFile() {
-        Workbench workbench = new Workbench(workspace, List.of());
+        Workbench workbench = new Workbench(workspace.project(PROJECT), List.of());
         try {
             assertEquals("an engine that enables no extensions registered a tool window anyway",
                     List.of(), workbench.panels().descriptors().stream()
@@ -158,7 +158,7 @@ public class WorkbenchExtensionsTest {
             }
         });
 
-        Workbench workbench = new Workbench(workspace);
+        Workbench workbench = new Workbench(workspace.project(PROJECT));
         assertFalse("nothing is withdrawn while the workbench is alive", released.get());
         workbench.dispose();
         assertTrue("the handle activate() returned was disposed with the workbench", released.get());
@@ -181,7 +181,7 @@ public class WorkbenchExtensionsTest {
             }
         });
 
-        Workbench workbench = new Workbench(workspace);
+        Workbench workbench = new Workbench(workspace.project(PROJECT));
         try {
             assertNotNull("an extension was activated", seen.get());
             assertEquals("...against this workbench", workspace, seen.get().workspace());
@@ -226,7 +226,7 @@ public class WorkbenchExtensionsTest {
             }
         });
 
-        Workbench workbench = new Workbench(workspace);
+        Workbench workbench = new Workbench(workspace.project(PROJECT));
         try {
             assertTrue("the one after it still ran", laterOne.get());
             assertNotNull("and the workbench is built", workbench.kinds().byId(NotesKind.ID));

@@ -79,7 +79,7 @@ public class SheetVariablesTest extends UiDocumentTestBase {
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         workspace = WorkspaceClient.of(clientEnd);
-        workbench = new Workbench(workspace);
+        workbench = new Workbench(workspace.project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

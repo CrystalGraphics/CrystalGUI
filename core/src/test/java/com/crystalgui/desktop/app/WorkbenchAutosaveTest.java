@@ -47,7 +47,7 @@ import com.crystalgui.workbench.app.WorkbenchApplication;
 public class WorkbenchAutosaveTest {
 
     private static final ApplicationKind KIND = ApplicationKind.define("test:autosave").title("Autosave").multiInstance().needs(WorkspaceClient.class)
-            .launch(context -> WorkbenchApplication.of(context).start()).build();
+            .launch(context -> WorkbenchApplication.of(context).project("scratch").start()).build();
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd, clientEnd;

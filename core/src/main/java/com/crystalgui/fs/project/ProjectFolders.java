@@ -41,6 +41,14 @@ public final class ProjectFolders implements ProjectProvider {
     /** How many icon colours there are; {@link ProjectInfo#color()} is below this. */
     public static final int COLORS = 9;
 
+    private static final String JAVA_STARTER = "public class Main {\n"
+            + "    public static void main(String[] args) {\n"
+            + "        System.out.println(\"Hello from Java\");\n"
+            + "    }\n"
+            + "}\n";
+
+    private static final String JS_STARTER = "console.log(\"Hello from JavaScript\");\n";
+
     private static final int MAX_ID = 64;
 
     private final Path base;
@@ -87,8 +95,8 @@ public final class ProjectFolders implements ProjectProvider {
     }
 
     /**
-     * Makes a project: its folder, {@code project.json} and {@code src/main/resources}, with
-     * {@code src/main/java} and {@code src/main/js} as asked.
+     * Makes a project: its folder, {@code project.json} and {@code src/main/resources}, with a runnable
+     * {@code src/main/java/Main.java} and {@code src/main/js/Main.js} as asked.
      *
      * @throws CgFileSystemException {@code INVALID_PATH} for a name with nothing usable in it,
      *         {@code FILE_EXISTS} when the folder is there already
@@ -105,14 +113,19 @@ public final class ProjectFolders implements ProjectProvider {
         manifest.addProperty("color", folders().size() % COLORS);
         try {
             Files.createDirectories(folder.resolve(SourceRoots.RESOURCES));
-            if (java) Files.createDirectories(folder.resolve(SourceRoots.JAVA));
-            if (js) Files.createDirectories(folder.resolve(SourceRoots.JS));
+            if (java) starter(folder.resolve(SourceRoots.JAVA), "Main.java", JAVA_STARTER);
+            if (js) starter(folder.resolve(SourceRoots.JS), "Main.js", JS_STARTER);
             Files.write(folder.resolve(MANIFEST), manifest.toString().getBytes(StandardCharsets.UTF_8));
         } catch (IOException failed) {
             throw new CgFileSystemException(CgFileError.UNKNOWN, "could not create " + id + ": " + failed.getMessage());
         }
         created++;
         return read(folder);
+    }
+
+    private static void starter(Path directory, String file, String source) throws IOException {
+        Files.createDirectories(directory);
+        Files.write(directory.resolve(file), source.getBytes(StandardCharsets.UTF_8));
     }
 
     /** Whether {@code id} is one of the folders here. */

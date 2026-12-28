@@ -394,9 +394,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         //
         // Beside the scratch workspace, never inside it: a session record is private and must not become
         // part of a project a resource pack ships. The dock scene keeps its own for the same reason.
-        editor = (WorkbenchApplication) desktop.applications().launch(CrystalEditor.KIND,
-                CgUiScreen.workspace());
-        if (editor == null) return;
+        // -Dcrystalgui.harness.desktop.welcome=true: the editor with no project, as a player first meets it
+        List<Resource> open = Boolean.getBoolean("crystalgui.harness.desktop.welcome") ? List.of()
+                : List.of(Resource.of(CgPath.ofProject(HarnessServer.PROJECT_ID)));
+        Application launched = desktop.applications().launch(CrystalEditor.KIND, CgUiScreen.workspace(), open);
+        if (!(launched instanceof WorkbenchApplication)) return;
+        editor = (WorkbenchApplication) launched;
         if (GRAPH_COST) graphCost = graphCostProbe();
         if (HOVER_SWEEP) hoverSweep = hoverSweepProbe();
         if (EMOJI_SCROLL) emojiScroll = emojiScrollProbe();

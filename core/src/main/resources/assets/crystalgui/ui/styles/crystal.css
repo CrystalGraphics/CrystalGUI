@@ -103,6 +103,7 @@
 @import "apps/app-inspector.css" layer(apps);
 @import "apps/vfx-lab.css" layer(apps);
 @import "apps/cues.css" layer(apps);
+@import "apps/projects.css" layer(apps);
 @import "apps/gallery.css" layer(apps);
 
 @import "desktop/desktop.css" layer(desktop);

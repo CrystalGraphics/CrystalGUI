@@ -1,0 +1,193 @@
+/*
+ * Projects: choosing one and making one.
+ *
+ *   .welcome-view               the view, centring its column
+ *     .welcome-column           the title, the search and the list
+ *       .welcome-head           "Projects" and New Project
+ *       .welcome-list
+ *         .welcome-row          a button: .project-icon, .welcome-who, .welcome-open
+ *     .welcome-empty            in the column's place with no project
+ *   .project-icon               initials on .project-color-0 to -8
+ *   dialog.new-project
+ *     .new-project-line         a label and its fields
+ *     .new-project-note         where it will be made, or :state(error) why it cannot be
+ *     .new-project-actions
+ */
+
+.welcome-view {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    padding: 40px 16px 0;
+    background: var(--surface-base);
+    color: var(--fg);
+}
+
+.welcome-column {
+    width: 100%;
+    max-width: 760px;
+    height: 0;
+    flex-grow: 1;
+    gap: 16px;
+}
+
+.welcome-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.welcome-title {
+    padding-bottom: 2px;
+    font-size: var(--font-size-heading);
+    font-weight: 600;
+}
+
+button.welcome-new,
+button.new-project-create {
+    padding: 8px 20px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--fg-on-accent);
+}
+
+/* The one field on the screen, sized to the button above it */
+.welcome-column > textfield {
+    min-height: 24px;
+    padding-left: 8px;
+}
+
+.welcome-list {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+button.welcome-row {
+    width: 100%;
+    padding: 10px 14px;
+    border-color: transparent;
+    background: transparent;
+    text-align: left;
+
+    &::part(button-content) {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+    }
+
+    &:hover {
+        background: var(--hover-bg);
+    }
+
+    &:focus-visible {
+        background: var(--accent-soft);
+    }
+}
+
+.welcome-who {
+    width: 0;
+    flex-grow: 1;
+    gap: 4px;
+}
+
+.welcome-name,
+.welcome-where {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.welcome-where,
+.welcome-note {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-small);
+}
+
+.welcome-open {
+    padding: 2px 10px;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-pill);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+.welcome-empty {
+    height: 0;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.project-icon {
+    --project-icon-fg: #FFFFFF;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--project-from), var(--project-to));
+    color: var(--project-icon-fg);
+    font-family: var(--font-mono);
+    font-weight: 600;
+
+    &.project-color-0 { --project-from: #CE443C; --project-to: #E77E41; }
+    &.project-color-1 { --project-from: #E27237; --project-to: #E8A83E; }
+    &.project-color-2 { --project-from: #3BA55C; --project-to: #6CCB6B; }
+    &.project-color-3 { --project-from: #2DBCAD; --project-to: #35D6A4; }
+    &.project-color-4 { --project-from: #3895E1; --project-to: #51C5EA; }
+    &.project-color-5 { --project-from: #4A6FD8; --project-to: #6C93F5; }
+    &.project-color-6 { --project-from: #7854AD; --project-to: #897AE6; }
+    &.project-color-7 { --project-from: #8F4593; --project-to: #B572E3; }
+    &.project-color-8 { --project-from: #C24B7A; --project-to: #E87AA4; }
+}
+
+dialog.new-project {
+    width: 640px;
+}
+
+.new-project-line {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 6px 0;
+
+    & textfield {
+        width: 0;
+        flex-grow: 1;
+    }
+
+    & textfield:state(error) {
+        border-color: var(--error);
+    }
+}
+
+.new-project-label {
+    width: 110px;
+    padding-bottom: 2px;
+    color: var(--fg-secondary);
+}
+
+.new-project-note {
+    margin-left: 126px;
+    padding-bottom: 6px;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-small);
+
+    &:state(error) {
+        color: var(--error);
+    }
+}
+
+.new-project-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 14px;
+
+    & button {
+        padding: 8px 20px;
+    }
+}

@@ -32,7 +32,7 @@ final class ResourceKeys {
                 + resource.name().replaceAll("[^A-Za-z0-9._-]", "_");
     }
 
-    /** 64-bit FNV-1a — the hash {@code WorkbenchApplication.hashOfProjects} uses, for the same reason. */
+    /** 64-bit FNV-1a: stable across runs, and prints without a sign. */
     private static long fnv1a(String text) {
         long hash = 0xcbf29ce484222325L;
         for (int i = 0; i < text.length(); i++) hash = (hash ^ text.charAt(i)) * 0x100000001b3L;

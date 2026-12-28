@@ -1,5 +1,7 @@
 package com.crystalgui.app.crystaleditor;
 
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.CgPath;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
@@ -280,7 +282,8 @@ public class ApplicationRetentionTest {
 
     /** One launch of the shipped manifest, refused loudly rather than answering null into an NPE. */
     private Application launch() {
-        Application launched = desktop.applications().launch(CrystalEditor.KIND, workspace, storage);
+        Application launched = desktop.applications().launch(CrystalEditor.KIND, workspace, storage, null,
+                List.of(Resource.of(CgPath.ofProject(PROJECT))));
         if (launched == null) throw new AssertionError("the editor manifest refused to launch");
         return launched;
     }

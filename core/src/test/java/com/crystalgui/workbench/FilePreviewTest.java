@@ -121,7 +121,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE).installOn(serverEnd);
-        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

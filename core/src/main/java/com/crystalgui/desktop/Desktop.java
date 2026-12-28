@@ -496,7 +496,9 @@ public class Desktop extends UIElement implements DataProvider {
             // ITS STARTER'S, NOT THE RECORD'S: the starter opened at the record, and a resize or maximise made while it
             // loaded is the newer word. The record is spent, or it would apply to the next window under this key.
             if (frame.key() != null) pendingPlacements.remove(frame.key());
-            takeGeometry(frame, starter);
+            // Unsized where it was replaced before the desktop was ever laid out
+            if (starter.isSized() || starter.isMaximized()) takeGeometry(frame, starter);
+            else windowManager.sizeByDefault(frame);
         } else if (!applyPersistedGeometry(frame) && !frame.isSized() && frame.isApplicationMain()) {
             windowManager.sizeByDefault(frame);
         }

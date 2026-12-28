@@ -569,7 +569,7 @@ creation of the same bytes are one rename.
 
 ```java
 Workbench workbench = new Workbench(workspace.project("quest-board"));
-WorkbenchApplication.of(context).project(workspace.project("quest-board")).with(extensions).start();
+WorkbenchApplication.of(context).project("quest-board").with(extensions).start();
 ```
 
 One window a project: an application kind declared `windowPerResource()` is launched with a project's
@@ -582,7 +582,27 @@ desktop.applications().launch(CrystalEditor.KIND, workspace, List.of(Resource.of
 Each keeps its own arrangement and restores only its own unsaved files.
 
 `workspace.project(id)` needs no listing first, so a window can be restored by id. Its tree, index,
-watches and saved session are that project's alone.
+watches and saved session are that project's alone. There is no workbench over no project: the builder takes it
+from `project(id)` or from the resource the launch was given, and refuses to build with neither.
+
+### No project yet: the welcome screen
+
+A kind launched with no project shows `WelcomeApplication` in the window a project's editor would have had:
+every project, most recently opened first, and New Project. Choosing one launches the kind with that
+project's root and closes the welcome window. Nothing makes a project until somebody asks, on a server either.
+
+```java
+.windowPerResource()
+.launch(context -> WorkbenchApplication.projectOf(context.launchedWith()) == null
+        ? new WelcomeApplication(context)
+        : WorkbenchApplication.of(context).with(EXTENSIONS).start())
+```
+
+| | |
+|---|---|
+| Open a project from a command or a tool | `CgUiScreen.openApplication(List.of(Resource.of(CgPath.ofProject(id))))` opens the screen on it |
+| Which were opened last | `new RecentProjects(store).ids()`, kept by the client per workspace (`WorkbenchApplication.identityFor`) |
+| Make one in code | `workspace.createProject(name, java, javaScript)` writes the chosen starters and `src/main/resources/` |
 
 ### What a project declares
 
@@ -976,7 +996,7 @@ is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 | A player's preference is a `Setting`, not storage | the kind declares it (`.settings(HINTS)`) and Settings lists it under the application; a page reads it with `resolve(HINTS)`. What the server remembers of a player is a `perHolder()`, `persisted()` networked object (`CGUI_BUILDING_UIS.md` §4.5) |
 | Server state and server commands are the runtime's, not the workbench's | an application's replicas, sessions and `.commands(c -> c.server(...))` live in `application` and reach a workbench through `ApplicationRuntime` (`commands()`) and `ServerPanels` (§ Tabs over a server's state); a workbench never opens a session of its own |
 | `cache/` is disposable | `AppContext.cache()` is `crystalgui/cache/apps/<id>/`; deleting it loses nothing. Only `CrystalGuiStorage` spells the tree |
-| A session is keyed by (application id, workspace identity) | the identity is the server's `workspaceId`, or a hash of the sorted project ids |
+| A session is keyed by (application id, project) under its workspace's store | the workspace is the server's `workspaceId` (`identityFor`), `local` where it gives none |
 | An id nothing contributed is a logged absence | `crystalgui:scripting` is simply missing on a host with no engine band |
 | A `Workbench` built directly activates every extension | only an application filters |
 | The window knows its application | `WindowFrame.setApplication(kind)`; the taskbar groups by it |
@@ -1002,7 +1022,7 @@ public final class NotesKind implements WorkbenchExtension {
 
 - One class per feature; keep the declaration a `static final` so a launcher can read it without activating.
 - The engine's own panels (Project, Problems, Notifications, Presence, the Inspector) are extensions too:
-  `new Workbench(workspace, List.of())` has no tool windows.
+  `new Workbench(workspace.project(id), List.of())` has no tool windows.
 - A line in the jar's `CrystalGuiPlugin` (`add.workbenchExtension(MyFeature::new)`) says the jar has the feature; a manifest's
   `with(...)` enables it. `WorkbenchExtensions.contribute(extension)` is for one built at run time.
 - An extension is written against `WorkbenchContext`, never `Workbench` (`LayeringTest`).

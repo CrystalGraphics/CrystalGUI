@@ -103,7 +103,7 @@ public class LoadedTabReplacesItsPlaceholderTest extends UiDocumentTestBase {
         new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
-        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

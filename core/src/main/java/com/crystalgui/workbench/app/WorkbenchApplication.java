@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.app;
 
-import com.crystalgui.fs.client.Project;
+import com.crystalgui.workbench.projects.RecentProjects;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppWindows;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -211,7 +211,7 @@ public class WorkbenchApplication extends UIElement
 
         /**
          * The one project this window is over. Launching with a project's root,
-         * {@code Resource.of(CgPath.of(id, ""))}, says the same; with neither, it shows every project.
+         * {@code Resource.of(CgPath.of(id, ""))}, says the same; one of the two is required.
          */
         public Builder project(String id) {
             this.project = id;
@@ -237,9 +237,11 @@ public class WorkbenchApplication extends UIElement
         setFocusPolicy(FocusPolicy.NONE);
 
         String project = builder.project != null ? builder.project : projectOf(context.launchedWith());
-        this.workbench = project == null
-                ? new Workbench(workspace, builder.extensions)
-                : new Workbench(workspace.project(project), builder.extensions);
+        if (project == null) {
+            throw new IllegalStateException(context.kind().id() + " has no project: give the builder one, or launch"
+                    + " with a project's root");
+        }
+        this.workbench = new Workbench(workspace.project(project), builder.extensions);
         // BOTH CHANNELS INTO ONE LINE. A notification is an event and wins the line when it arrives; the
         // ambient text is what is left showing between them.
         lifetime.add(context.notifications().onDidChange.subscribe(event -> {
@@ -321,26 +323,25 @@ public class WorkbenchApplication extends UIElement
         workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
     }
 
-    /** Whether {@code resource} is the root of the project this window is over. */
+    /** Whether {@code resource} is this window's to show: anything but another project's. */
     @Override
     public boolean claims(Resource resource) {
-        Project over = workbench.project();
-        return over != null && over.id().equals(projectOf(List.of(resource)));
+        String id = projectOf(List.of(resource));
+        return id == null || workbench.project().id().equals(id);
     }
 
-    /** The project whose root is first of {@code resources}, or null. */
+    /** The project the first of {@code resources} is in, or null. */
     @Nullable
-    private static String projectOf(List<Resource> resources) {
+    public static String projectOf(List<Resource> resources) {
         if (resources.isEmpty() || !resources.get(0).isProject()) return null;
-        CgPath path = resources.get(0).asPath();
-        return path.segments().isEmpty() ? path.project() : null;
+        return resources.get(0).asPath().project();
     }
 
     @Override
     public boolean open(Resource resource) {
         if (resource == null) return false;
-        // The window's own project is already what it shows
-        if (!claims(resource)) workbench.open(resource);
+        // A project's root is what the window already shows
+        if (!resource.isProject() || !resource.asPath().segments().isEmpty()) workbench.open(resource);
         context.runtime().host().activate(this);
         return true;
     }
@@ -553,10 +554,10 @@ public class WorkbenchApplication extends UIElement
         // directory of its own, so a client that has joined ten servers keeps ten sets of unsaved work
         // rather than one shared pile -- and the record inside it is named after the APPLICATION,
         // because the directory has already said which workspace this is.
-        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace, roots));
+        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace));
         // A project's window keeps its own arrangement; the unsaved work beside it is the workspace's
-        String project = workbench.project() == null ? null : workbench.project().id();
-        sessionKey = project == null ? kind.id() : kind.id() + "." + project;
+        String project = workbench.project().id();
+        sessionKey = kind.id() + "." + project;
         // BACKUPS AND HISTORY TOO, and not before now: the desktop's connection binding used to set a store
         // here that every workspace shared.
         // The greeting files them itself where the desktop knows how (Workspace#useStores); this is the fallback.
@@ -564,19 +565,16 @@ public class WorkbenchApplication extends UIElement
         session.useStorage(mine);
         // REMEMBERED EVEN WHEN THE RESTORE IS DECLINED. Turning session restore off means "do not put
         // the last arrangement back", never "stop recording this one".
-        if (workbench.resolve(WorkbenchSettings.RESTORE_SESSION) && !session.restore(sessionKey)) {
-            // D23: one record written under the old per-project name, read once. Without it every user
-            // loses one arrangement on the day the key changes, for ten lines.
-            if (project == null) session.restore(legacyKeyFor(roots));
-        }
+        if (workbench.resolve(WorkbenchSettings.RESTORE_SESSION)) session.restore(sessionKey);
         // UNSAVED WORK IS NOT PART OF "the last arrangement", and is not gated on wanting it back.
         // "Do not reopen my tabs" is a setting about a layout; "throw away what I never saved" is
         // not the same sentence, and reading one as the other loses somebody's work silently.
         // SUBSCRIBED BEFORE THE RESTORE, or the first document is put back before anything is
         // listening -- the restore is asynchronous per file but the subscription is not.
         lifetime.add(workbench.editors().onDidRestoreUnsavedWork.connect(this::announceRestored));
+        new RecentProjects(mine).opened(project);
         workbench.editors().restoreUnsavedWork(
-                resource -> project == null || !resource.isProject() || resource.asPath().project().equals(project));
+                resource -> !resource.isProject() || resource.asPath().project().equals(project));
         watchArrangement();
     }
 
@@ -667,39 +665,12 @@ public class WorkbenchApplication extends UIElement
     }
 
     /**
-     * Which workspace this is — the name of the directory its state lives in.
-     *
-     * <p>The {@code workspaceId} the server greets with; a server that has never heard of the field
-     * falls back to a hash of the sorted project ids it listed, which is VS Code's multi-root workspace
-     * id computed the same way for the same reason.</p>
+     * Which workspace this is: the name of the directory its arrangement, unsaved work and recent projects live in.
+     * The id the server greets with, or one name for a server that gives none.
      */
-    static String identityFor(WorkspaceClient workspace, List<CgPath> roots) {
+    public static String identityFor(WorkspaceClient workspace) {
         String identity = workspace.server().workspaceId();
-        return identity.isEmpty() ? hashOfProjects(roots) : identity;
-    }
-
-    /** What the record was called when a client named it after the one project it held a constant for. */
-    private static String legacyKeyFor(List<CgPath> roots) {
-        return roots.get(0).project();
-    }
-
-    private static String hashOfProjects(List<CgPath> roots) {
-        List<String> ids = new ArrayList<>();
-        for (CgPath root : roots) {
-            if (!ids.contains(root.project())) ids.add(root.project());
-        }
-        ids.sort(null);
-        // FNV-1a over the sorted ids: stable across runs, which `String.hashCode` on a joined list also
-        // is -- but a signed int printed with a minus sign makes an ugly file name, and this is what the
-        // identity is FOR.
-        long hash = 0xcbf29ce484222325L;
-        for (String id : ids) {
-            for (int i = 0; i < id.length(); i++) {
-                hash = (hash ^ id.charAt(i)) * 0x100000001b3L;
-            }
-            hash = (hash ^ '/') * 0x100000001b3L;
-        }
-        return Long.toHexString(hash).toLowerCase(Locale.ROOT);
+        return identity.isEmpty() ? "local" : identity;
     }
 
     // ── Layout ──────────────────────────────────────────────────────────────────────────────────

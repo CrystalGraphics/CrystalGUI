@@ -80,7 +80,7 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         // EVERY EXTENSION, because the subject is one of them and how it is wired is the question.
-        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

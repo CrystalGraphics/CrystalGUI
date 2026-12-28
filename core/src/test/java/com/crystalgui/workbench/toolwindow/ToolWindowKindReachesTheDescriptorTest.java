@@ -71,7 +71,7 @@ public class ToolWindowKindReachesTheDescriptorTest {
 
         WorkspaceClient workspace = WorkspaceClient.of(clientEnd);
         // NO EXTENSIONS: this is about what registration carries, not about what ships.
-        workbench = new Workbench(workspace, List.of());
+        workbench = new Workbench(workspace.project(PROJECT), List.of());
     }
 
     @After

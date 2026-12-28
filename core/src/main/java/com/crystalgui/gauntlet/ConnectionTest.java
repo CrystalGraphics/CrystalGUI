@@ -45,7 +45,6 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
-import com.crystalgui.fs.server.WorkspaceHost;
 
 /**
  * <b>Everything that needs a real connection, checked over one.</b>
@@ -569,7 +568,7 @@ public final class ConnectionTest extends CgGauntletController {
     }
 
     private static Resource project() {
-        return Resource.of(CgPath.ofProject(WorkspaceHost.DEFAULT_PROJECT_ID));
+        return Resource.of(CgPath.ofProject(GauntletProject.ID));
     }
 
     /**
@@ -586,14 +585,14 @@ public final class ConnectionTest extends CgGauntletController {
 
         if (!listingAsked) {
             listingAsked = true;
-            live.follow(WorkspaceHost.DEFAULT_PROJECT_ID)
+            GauntletProject.ensure(live, () -> live.follow(GauntletProject.ID)
                     .then(copy -> {
                         CrystalGuiCore.LOGGER.info("[connection] listed {} entries from the {} server",
                                 copy.children("").size(), topology().name().toLowerCase(Locale.ROOT));
                         if (!copy.children("").isEmpty()) pass(LISTING);
                     })
                     .onError(failure ->
-                            CrystalGuiCore.LOGGER.error("[connection] listing failed: {}", failure.code()));
+                            CrystalGuiCore.LOGGER.error("[connection] listing failed: {}", failure.code())));
             return;
         }
         if (!done(LISTING) || writeStarted) return;
@@ -602,7 +601,7 @@ public final class ConnectionTest extends CgGauntletController {
         // is the whole point: the server re-stats before it writes, so a file that moved underneath
         // this client is refused rather than clobbered.
         writeStarted = true;
-        Resource readme = Resource.of(CgPath.of(WorkspaceHost.DEFAULT_PROJECT_ID, "README.md"));
+        Resource readme = Resource.of(CgPath.of(GauntletProject.ID, "README.md"));
         live.files().readWhole(readme)
                 .onError(f -> CrystalGuiCore.LOGGER.error("[connection] README read failed: {}", f.code()))
                 .then(first -> {
@@ -688,7 +687,7 @@ public final class ConnectionTest extends CgGauntletController {
     }
 
     private static void writerStep(WorkspaceClient live) {
-        Resource shared = Resource.of(CgPath.of(WorkspaceHost.DEFAULT_PROJECT_ID, SHARED_FILE));
+        Resource shared = Resource.of(CgPath.of(GauntletProject.ID, SHARED_FILE));
 
         if (!writerCreated) {
             if (writerCreating) return;

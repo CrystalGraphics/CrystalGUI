@@ -235,7 +235,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     // (keyed per writer, replaced rather than accumulated). See com.crystalgui.core.notify.
 
     public final WorkspaceClient workspace;
-    @Nullable private final Project project;
+    private final Project project;
 
     /** Who this workbench is to the process-wide registries: what it contributes leaves when it is disposed. */
     private final Owner owner = Owner.of("workbench");
@@ -699,35 +699,20 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         this(project, null);
     }
 
+    /** What this workbench shows. */
+    public Project project() {
+        return project;
+    }
+
     /**
      * @param extensionIds the extensions this workbench enables, in the order named, or null for
      *                     everything contributed. An application's manifest is what names them, which is
      *                     how two applications on one desktop enable different sets
      */
     public Workbench(Project project, @Nullable List<String> extensionIds) {
-        this(project.workspace(), project, extensionIds);
-    }
-
-    /** Every project the workspace lists, in one tree. */
-    public Workbench(WorkspaceClient workspace) {
-        this(workspace, null, null);
-    }
-
-    public Workbench(WorkspaceClient workspace, @Nullable List<String> extensionIds) {
-        this(workspace, null, extensionIds);
-    }
-
-    /** What this workbench shows, or null for every project of the workspace. */
-    @Nullable
-    public Project project() {
-        return project;
-    }
-
-    private Workbench(WorkspaceClient workspace, @Nullable Project project, @Nullable List<String> extensionIds) {
         super(NAME);
-        if (workspace == null) throw new IllegalArgumentException("A Workbench needs a workspace");
-        this.workspace = workspace;
         this.project = project;
+        this.workspace = project.workspace();
         this.files = workspace.files();
         this.documents = new WorkspaceDocuments(workspace, kinds);
         this.editors = new EditorService(workspace, documents, kinds);
@@ -736,7 +721,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // SNAPSHOTS, not live views. Everything below is read from the ANALYSIS thread, inside a compile,
         // while the UI thread is mutating the tree's listing maps and the open-document map. @see #refreshProjectIndexInputs
         this.sheetVariables = new SheetVariables(this, projectSources::indexOf);
-        this.projectListing = new WorkspaceTreeSource(workspace, project == null ? null : project.id());
+        this.projectListing = new WorkspaceTreeSource(workspace, project.id());
         // PROBLEMS AS A DECORATION. Everything for this already existed -- the weights, the
         // `.decoration-error` classes, the tree's own resolve-and-apply -- and nothing read Markers.
         //

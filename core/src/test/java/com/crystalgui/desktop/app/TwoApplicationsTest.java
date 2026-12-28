@@ -81,18 +81,18 @@ public class TwoApplicationsTest {
     private static final ApplicationKind GRAPHS_ONLY = ApplicationKind.define("test:graphs").title("Graphs").multiInstance().needs(WorkspaceClient.class)
             .icon("crystalgui:symbols/package")
             .opens(DocumentKind.FilePatterns.extension("shadergraph"))
-            .launch(context -> WorkbenchApplication.of(context)
+            .launch(context -> WorkbenchApplication.of(context).project(PROJECT)
                     .with("crystalgui:shadergraph")
                     .start()).build();
 
     /** A type nothing else on the classpath claims. @see #openWithIsAnsweredFromTheManifestBeforeAnythingIsLaunched */
     private static final ApplicationKind ONLY_MINE = ApplicationKind.define("test:only-mine").title("Only Mine").multiInstance().needs(WorkspaceClient.class)
             .opens(DocumentKind.FilePatterns.extension("twoapps"))
-            .launch(context -> WorkbenchApplication.of(context).start()).build();
+            .launch(context -> WorkbenchApplication.of(context).project(PROJECT).start()).build();
 
     /** A third with no features at all — the counter-control for "did the list do anything". */
     private static final ApplicationKind BARE = ApplicationKind.define("test:bare").title("Bare").multiInstance().needs(WorkspaceClient.class)
-            .launch(context -> WorkbenchApplication.of(context).start()).build();
+            .launch(context -> WorkbenchApplication.of(context).project(PROJECT).start()).build();
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd;
@@ -288,7 +288,7 @@ public class TwoApplicationsTest {
     @Test
     public void aSecondLaunchOfASingleInstanceApplicationActivatesTheFirst() {
         ApplicationKind single = ApplicationKind.define("test:single").title("Single").needs(WorkspaceClient.class)
-                .launch(context -> WorkbenchApplication.of(context).start()).build();
+                .launch(context -> WorkbenchApplication.of(context).project(PROJECT).start()).build();
         WorkbenchApplication first = launch(single);
         Application again = desktop.applications().launch(single, workspace, storage);
 

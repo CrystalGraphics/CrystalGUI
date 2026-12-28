@@ -105,7 +105,7 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
 
         // THE PRODUCT'S OWN LIST, not just the builder's id: the panel came up empty in the running
         // editor while a minimal fixture passed, and the only difference left was what else is on.
-        workbench = new Workbench(WorkspaceClient.of(clientEnd), CrystalEditor.EXTENSIONS);
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT), CrystalEditor.EXTENSIONS);
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

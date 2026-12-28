@@ -57,7 +57,7 @@ public class ContributedContentTest extends UiTestBase {
         new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
-        workbench = new Workbench(WorkspaceClient.of(clientEnd), List.of());
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT), List.of());
         workbench.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document = new UIDocument();
         document.styles().addStylesheet(StyleSheet.DEFAULT);

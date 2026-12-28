@@ -109,7 +109,7 @@ public class ClosingKeepsViewStateTest extends UiDocumentTestBase {
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         WorkspaceClient workspace = WorkspaceClient.of(clientEnd);
-        workbench = new Workbench(workspace);
+        workbench = new Workbench(workspace.project(PROJECT));
         workbench.kinds().contribute(workbench.owner(), DocumentKind.of("test:probe", "Probe")
                 .files(DocumentKind.FilePatterns.extension("probe"))
                 .model(bytes -> new BytesDocumentModel(bytes))
