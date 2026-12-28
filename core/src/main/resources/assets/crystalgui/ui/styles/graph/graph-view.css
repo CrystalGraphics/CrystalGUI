@@ -1,7 +1,7 @@
 /* Graph view: the canvas a graph's nodes lie on, and what floats over it.
  *
  *   graphview
- *     nodewirelayer                 the wires; selection-color is a selected one's
+ *     nodewirelayer                 the wires; --graph-wire-selected is a selected one's
  *     graphnode ...                 graph-node.css
  *     .port-editor                  the value of an input with no wire, beside its node
  *       .port-editor-label          X
@@ -17,7 +17,7 @@
 graphview {
     background: var(--graph-canvas);
 
-    nodewirelayer { selection-color: var(--graph-selection-ring); }
+    nodewirelayer { --graph-wire-selected: var(--graph-selection-ring); }
 
     .surface-marquee {
         border: var(--border-width) solid var(--graph-marquee-border);

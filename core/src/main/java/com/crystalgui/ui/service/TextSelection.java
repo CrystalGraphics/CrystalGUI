@@ -67,11 +67,10 @@ public final class TextSelection {
         ClipboardCommands.register();
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
         document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && !isEmpty() ? clipboard : null);
-        // Last to hear a press, so what drags with it has said so
-        document.events.getGroup(MouseEvent.Down.class).connect(this::press);
     }
 
-    private void press(MouseEvent.Down event) {
+    /** A press, once it is dispatched: what drags with it has said so by now. */
+    void press(MouseEvent.Down event) {
         if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || event.isDefaultPrevented()
                 || document.input().mode(Drag.class) != null) {
             return;
@@ -198,6 +197,20 @@ public final class TextSelection {
     }
 
     // ── Where it is drawn ────────────────────────────────────────────────────
+
+    private boolean recolouring;
+
+    /** Some highlight rule changed: what shows any of the selection is drawn again, once the pass is over. */
+    public void coloursChanged() {
+        if (shown.isEmpty() || recolouring) return;
+        recolouring = true;
+        document.scheduler().nextFrame(document, () -> {
+            recolouring = false;
+            for (SelectableText each : shown) {
+                if (each instanceof UIElement element) element.repaint();
+            }
+        });
+    }
 
     private void show() {
         List<SelectableText> before = new ArrayList<>(shown);

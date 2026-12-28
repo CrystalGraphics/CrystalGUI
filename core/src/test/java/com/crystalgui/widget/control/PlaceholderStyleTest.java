@@ -1,9 +1,11 @@
 package com.crystalgui.widget.control;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -23,7 +25,7 @@ public class PlaceholderStyleTest extends UiDocumentTestBase {
         assertEquals(0xFFFFFFFF, (int) field.computedStyle().get(StylePropertyRegistry.COLOR));
     }
 
-    /** {@code ::selection} colours the highlight; without a rule it is {@code selection-color}. */
+    /** {@code ::selection} colours the highlight; without a rule it is the theme's. */
     @Test
     public void theSelectionTakesItsColour() {
         document.styles().addStylesheet(StyleSheet.parse(".red::selection { background-color: #ff0000; }"));
@@ -33,7 +35,8 @@ public class PlaceholderStyleTest extends UiDocumentTestBase {
         document.append(plain);
         document.append(red);
         frame();
-        assertEquals(0xFF123456, plain.selectionFill(0xFF123456));
-        assertEquals(0xFFFF0000, red.selectionFill(0xFF123456));
+        assertEquals(SelectionPaint.background(plain), plain.selectionFill());
+        assertNotEquals(0xFFFF0000, plain.selectionFill());
+        assertEquals(0xFFFF0000, red.selectionFill());
     }
 }

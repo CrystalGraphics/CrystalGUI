@@ -328,10 +328,6 @@ configurator.style-row {
     padding: 12px 0 8px 12px;
     cursor: pointer;
 
-    text {
-        selection-color: transparent;
-    }
-
     &:hover > .style-add-label {
         color: var(--accent);
     }

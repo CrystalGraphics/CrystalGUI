@@ -1015,6 +1015,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     @Override
+    public void variablesChanged() {
+        repaint();
+    }
+
+    @Override
+    public void highlightStylesChanged() {
+        // ::selection is drawn by the text below, not by the element the rule matched
+        UIDocument document = document();
+        if (document != null) document.selection().coloursChanged();
+    }
+
+    @Override
     public void generatedContentChanged() {
         if (!generatesBoxes() || document == null) return;
         generatedBefore = generate(generatedBefore, GeneratedContent.BEFORE);

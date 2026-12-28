@@ -38,6 +38,9 @@ public interface InlineText {
      */
     void inlineDraw(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, List<Shadowed> shadows);
 
+    /** The same words at the same place in one colour and nothing else: the selected ones, under a clip. */
+    void inlineDrawSolid(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, int argb);
+
     /** What this element's own {@code text-shadow} casts; empty for none. */
     ShadowList inlineShadow();
 

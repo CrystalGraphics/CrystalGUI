@@ -1,12 +1,12 @@
 package com.crystalgui.widget.graph;
 
+import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.InkOverflow;
-import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.canvas.WorldRect;
 import org.joml.Vector2f;
@@ -399,12 +399,11 @@ public class NodeWireLayer extends UIElement {
      * broke that argument: the node's ring is {@code var(--graph-selection-ring)} now, so a theme
      * that moves it would leave a constant-coloured wire announcing selection in a different colour
      * than the ring — the exact mismatch this colour exists to avoid. The hook is
-     * {@code selection-color} on this layer's own {@code nodewirelayer} rule in graph-view.css, which
+     * {@code --graph-wire-selected} on this layer's own {@code nodewirelayer} rule in graph-view.css, which
      * routes through the same token; the fallback covers a graph running without its sheet.</p>
      */
     private int selectedWireColor() {
-        return getStyle().getGeneralGroup()
-                .getValue(StylePropertyRegistry.SELECTION_COLOR)
-                .orElse(0xFF44C0FF);
+        Integer themed = ColorValue.parseCssColor(variable("--graph-wire-selected"));
+        return themed != null ? themed : 0xFF44C0FF;
     }
 }

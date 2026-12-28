@@ -11,6 +11,7 @@ import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.ui.box.TextHit;
+import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.box.TextLine;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
@@ -210,6 +211,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** As when a scheme's colours are edited: the ranges stay, and what they are drawn with does not. */
     @Override
     public void highlightStylesChanged() {
+        super.highlightStylesChanged();
         if (!highlights.entries().isEmpty()) invalidateShaping();
     }
 
@@ -1711,10 +1713,28 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         }
     }
 
+    /** The selected letters again in {@code ::selection}'s {@code color}, where it has one. */
+    private void paintSelectedInk(CgUiPaintContext ctx, Box box, CgTextLayout layout, float linesX, float x, float linesY,
+                                  float y, float width) {
+        if (selectedTo <= selectedFrom) return;
+        int ink = SelectionPaint.color(this);
+        if (ink == 0) return;
+        lines(box, layout, linesX, linesY, width, line -> line.spans(this, selectedFrom, selectedTo, (x0, x1) -> {
+            ctx.canvas().save().clip(x0, line.y(), x1 - x0, line.height());
+            inlineDrawSolid(ctx, layout, x, y, ink);
+            ctx.canvas().restore();
+        }));
+    }
+
+    @Override
+    public void inlineDrawSolid(CgUiPaintContext ctx, CgTextLayout paragraph, float x, float y, int argb) {
+        ctx.canvas().textDraw().layout(paragraph).family(resolveFamily()).at(x, onPixel(ctx, y)).solid(argb).submit();
+    }
+
     private void paintSelection(CgUiPaintContext ctx, Box box, CgTextLayout layout, float contentX, float contentY,
                                 float contentWidth) {
         if (selectedTo <= selectedFrom) return;
-        int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+        int color = SelectionPaint.background(this);
         lines(box, layout, contentX, contentY, contentWidth, line -> line.spans(this, selectedFrom, selectedTo,
                 (x0, x1) -> ctx.canvas().fill(x0, line.y(), x1 - x0, line.height(), color)));
     }
@@ -1842,6 +1862,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         var general = getStyle().getGeneralGroup();
         paintSelection(ctx, box, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
+        float unshifted = contentX;
         contentX += leftover * leadingFraction();
 
         if (layout.lines().isEmpty() || content().isEmpty()) return;
@@ -1873,6 +1894,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         try {
             ctx.spanBehind(draw);
             draw.submit();
+            paintSelectedInk(ctx, box, layout, unshifted, contentX, contentY, contentY + halfLeading, contentWidth);
             paintEmphasis(ctx, layout, family, contentX, contentY + halfLeading);
         } finally {
             if (clip) ctx.canvas().restore();

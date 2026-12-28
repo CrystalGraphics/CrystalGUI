@@ -201,7 +201,7 @@ final class DeclarationList extends UIElement {
             return;
         }
         // A COLOR STARTS AT THE ELEMENT'S OWN: most color properties' initial is transparent, and declaring
-        // `caret-color: #00000000` hides the caret and `selection-color` a selection.
+        // `caret-color: #00000000` hides the caret.
         StyleProperty<?> property = StyleFields.propertyOf(name);
         if ((property instanceof ColorProperty || property instanceof StyleColorProperty) && node != null) {
             Integer color = node.getStyle().computed().get(StylePropertyRegistry.COLOR);

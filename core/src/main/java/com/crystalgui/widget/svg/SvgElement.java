@@ -10,6 +10,7 @@ import com.crystalgraphics.svg.SvgBounds;
 import java.util.function.BooleanSupplier;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.box.TextHit;
 import com.crystalgui.ui.box.TextLine;
 import com.crystalgui.ui.dom.TextPlace;
@@ -1035,7 +1036,7 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
             }
             SvgPainter painter = new SvgPainter(canvas, document);
             if (!selection.isEmpty()) {
-                int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
+                int color = SelectionPaint.background(this);
                 painter.underText(text -> selection.paint(canvas, text, color));
             }
             painter.paint(border.left + padding.left, border.top + padding.top, width, height);

@@ -10,8 +10,10 @@ import org.junit.Test;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.text.PageWords;
+import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
@@ -58,6 +60,18 @@ public class TextSelectionTest {
         mouse(from, CgMouseCodes.LEFT_BUTTON, true);
         mouse(to, -1, false);
         mouse(to, CgMouseCodes.LEFT_BUTTON, false);
+    }
+
+    @Test
+    public void itsColourIsTheThemesAndGreyWhereTheWindowIsBehind() {
+        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+        document.setState("window-behind", true);
+        frame();
+        assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
+    }
+
+    private int colour(String token) {
+        return ColorValue.parseCssColor(first.variable(token));
     }
 
     @Test

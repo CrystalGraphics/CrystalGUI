@@ -85,6 +85,11 @@ window {
 }
 
 /* The page has a backdrop-filter of its own, so only the title bar keeps the window's */
+/* A window behind another keeps what it has selected, in grey */
+window:not(:state(active)) {
+    --text-selection-bg: var(--selection-inactive-bg);
+}
+
 window:state(page-glass) {
     background: none;
 
