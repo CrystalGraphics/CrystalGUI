@@ -263,6 +263,10 @@ public final class RowEditing<T> {
                 cancel();
                 event.stopPropagation();
             }
+            // Enter ends the edit. Let through, it is Enter on the list's focused row as well: a folder folds, a file opens
+            if (event.getKeyCode() == CgKeyCodes.KEY_RETURN || event.getKeyCode() == CgKeyCodes.KEY_NUMPADENTER) {
+                event.stopPropagation();
+            }
         });
     }
 
