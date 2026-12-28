@@ -211,6 +211,10 @@ documentationpopup {
         &:hover .documentation-footer-go {
             color: var(--link);
         }
+
+        &:hover .documentation-footer-text {
+            text-decoration-line: underline;
+        }
     }
 
     .documentation-footer-icon {
