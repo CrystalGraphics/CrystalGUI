@@ -43,7 +43,7 @@ public final class ContextMenu {
 
     /** One row: a command id, a separator, a submenu, or everything contributed to a {@link MenuId}. */
     private sealed interface Entry
-            permits CommandEntry, SeparatorEntry, SubmenuEntry, ContributedEntry {
+            permits CommandEntry, SeparatorEntry, SubmenuEntry, ContributedEntry, RowsEntry {
     }
 
     /** Expanded at build time from whatever is registered against {@code menu}. */
@@ -57,6 +57,9 @@ public final class ContextMenu {
     }
 
     private record SubmenuEntry(String label, ContextMenu menu) implements Entry {
+    }
+
+    private record RowsEntry(Consumer<Menu> add) implements Entry {
     }
 
     private final List<Entry> entries = new ArrayList<>();
@@ -138,6 +141,20 @@ public final class ContextMenu {
         return this;
     }
 
+    /**
+     * Rows added to the menu by hand as it is built, for ones that act on something other than what the menu is for.
+     *
+     * <pre>{@code
+     * ContextMenu.builder().rows(menu -> button.addTo(menu)).separator().contributions(MENU);
+     * }</pre>
+     *
+     * <p>{@code add} has to add at least one row.</p>
+     */
+    public ContextMenu rows(Consumer<Menu> add) {
+        entries.add(new RowsEntry(add));
+        return this;
+    }
+
     // ── Building ────────────────────────────────────────────────────────────────────────────────
 
     /**
@@ -175,6 +192,9 @@ public final class ContextMenu {
                 if (pendingSeparator && !added) menu.removeLastSeparator();
             } else if (entry instanceof SubmenuEntry sub) {
                 menu.addSubmenu(sub.label(), sub.menu().build(registry, source));
+                added = true;
+            } else if (entry instanceof RowsEntry rows) {
+                rows.add().accept(menu);
                 added = true;
             } else {
                 CommandEntry command = (CommandEntry) entry;

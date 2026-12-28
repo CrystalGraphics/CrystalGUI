@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.view;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
@@ -178,6 +181,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         // then had the focus dragged straight back into the panel: the caret was in the right place
         // and the keyboard was not, which reads as the navigation not having worked at all.
         setFocusPolicy(FocusPolicy.CLICK);
+        onConnected(() -> document().scheduler().afterLayout(this, seconds -> fitActions()));
     }
 
     public String containerId() {
@@ -225,7 +229,8 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
                 }
             }
             if (only instanceof TitleActionsContributor actions) {
-                for (ActionButton button : actions.titleActions()) titleActions.append(button);
+                this.actions = List.copyOf(actions.titleActions());
+                for (ActionButton button : this.actions) titleActions.append(button);
                 viewOptions = actions.optionsMenu();
             }
             // THE VIEW IS WHAT ITS OPTIONS ARE ABOUT, and it sits inside this container, so View Mode still
@@ -250,6 +255,9 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
 
     /** Takes the previous view's header controls off, so a container that swaps views does not keep them. */
     private void clearContributedHeader() {
+        for (ActionButton action : overflow) action.setDisplayed(true);
+        overflow = List.of();
+        actions = List.of();
         titleActions.removeAll();
         viewOptions = null;
         if (contributed == null) return;
@@ -257,9 +265,48 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         contributed = null;
     }
 
-    /** The ⋮ menu: the view's options, then the tool window's own. */
+    /** The view's actions. An open menu is among {@link #titleActions}'s children too, beside its button. */
+    private List<ActionButton> actions = List.of();
+
+    /** The actions the title line has no room for, in order: at the top of the ⋮ menu meanwhile. */
+    private List<ActionButton> overflow = List.of();
+
+    /** After layout: the title comes first, and the last actions go into ⋮ until the rest fit beside it. */
+    private void fitActions() {
+        Box line = header.box(), row = trailing.box(), held = titleActions.box();
+        if (actions.isEmpty() || line == null || row == null) return;
+        int fit = actions.size();
+        // A window's title bar that holds them has its own room
+        if (trailing.parentElement() == header) {
+            // ⋮ is as wide as each of them, and never hidden
+            float each = options.box() == null ? 0f : options.box().width();
+            if (each <= 0f) return;
+            float gap = header.computedStyle().get(LayoutProperties.COLUMN_GAP).resolveOrZero(line.width());
+            float taken = line.padding().left + line.padding().right + titleWidth() + gap
+                    + row.width() - (held == null ? 0f : held.width());
+            Box more = contributed == null ? null : contributed.box();
+            if (more != null) taken += more.width() + gap;
+            fit = Math.max(0, Math.min(fit, (int) ((line.width() - taken) / each)));
+        }
+        if (actions.size() - fit == overflow.size()) return;
+        List<ActionButton> now = List.copyOf(actions.subList(fit, actions.size()));
+        document().scheduler().nextFrame(this, () -> {
+            overflow = now;
+            for (ActionButton action : actions) action.setDisplayed(!now.contains(action));
+        });
+    }
+
+    /** The title whole, not as it is cut. */
+    private float titleWidth() {
+        return title.measure(new Measurable.Constraints(Float.NaN, Float.NaN, Float.NaN, Float.NaN,
+                Measurable.Fit.MAX_CONTENT, Measurable.Fit.MAX_CONTENT)).width();
+    }
+
+    /** The ⋮ menu: the actions with no room, the view's options, then the tool window's own. */
     private ContextMenu optionsMenu() {
         ContextMenu menu = ContextMenu.builder();
+        for (ActionButton action : overflow) menu.rows(action::addTo);
+        if (!overflow.isEmpty()) menu.separator();
         if (viewOptions != null) menu.contributions(viewOptions).separator();
         return menu.contributions(MenuId.TOOL_WINDOW_OPTIONS);
     }
