@@ -52,6 +52,8 @@ public class MarkdownPasteTest {
     @Test
     public void anAddressPastedOverASelectionLinksIt() throws InterruptedException {
         assertEquals("see [the den](https://x.org)", paste(TransferData.of("https://x.org"), "see the den", 4, 11));
+        assertEquals("see [the den](https://x.org)", paste(TransferData.of(
+                new TransferHtml("<a href=\"https://x.org\">Wolves</a>"), "https://x.org"), "see the den", 4, 11));
     }
 
     @Test

@@ -1,5 +1,8 @@
 package com.crystalgui.core.command;
 
+import com.crystalgui.ui.service.TransferHtml;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.dom.PageHtml;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.PageLink;
@@ -98,8 +101,19 @@ public final class ClipboardCommands {
                 .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)
                 .runWithData(data -> {
                     PageLink link = data.get(UiDataKeys.LINK);
-                    if (link != null) UiClipboard.process().setText(link.address());
+                    if (link != null) copy(link);
                 }));
+    }
+
+    /** The address, and beside it the titled link for a program that keeps formatting. */
+    private static void copy(PageLink link) {
+        String address = link.address(), title = link.title();
+        if (title.isEmpty() || title.equals(address) || !address.contains(":")) {
+            UiClipboard.process().setText(address);
+            return;
+        }
+        String html = "<a href=\"" + PageHtml.escape(address) + "\">" + PageHtml.escape(title) + "</a>";
+        UiClipboard.process().put(TransferData.of(new TransferHtml(html), address));
     }
 
     /** Greyed when nothing here provides a clipboard at all, which is an honest answer rather than a

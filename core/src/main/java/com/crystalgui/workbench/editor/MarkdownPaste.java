@@ -45,7 +45,16 @@ final class MarkdownPaste {
         editor.events.getGroup(PasteEvent.class).connect(event -> {
             if (editor.isReadOnly() || fenced(editor)) return;
             if (event.has(TransferHtml.class)) {
-                event.offer(TransferProvider.of(TransferHtml.class, "Paste as Markdown", html -> formatted(editor, html)));
+                // A titled link over a selection links the selection, as its address alone would
+                String selected = editor.hasSelection() && event.has(String.class) ? editor.selectionOrTouchedLines() : null;
+                event.offer(TransferProvider.of(TransferHtml.class, "Paste as Markdown", html -> {
+                    if (selected == null) formatted(editor, html);
+                    else UiClipboard.process().read(String.class).then(text -> {
+                        String link = text == null ? null : linked(selected, text);
+                        if (link == null || link.equals(text)) formatted(editor, html);
+                        else editor.pasteAtCaret(link);
+                    });
+                }));
                 return;
             }
             if (event.has(String.class)) {

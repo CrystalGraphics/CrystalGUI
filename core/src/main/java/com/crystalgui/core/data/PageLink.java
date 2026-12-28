@@ -13,5 +13,10 @@ public interface PageLink {
     /** As it is written in the page. */
     String address();
 
+    /** The words the link is on; empty where it has none. */
+    default String title() {
+        return "";
+    }
+
     void open();
 }
