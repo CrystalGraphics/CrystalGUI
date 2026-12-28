@@ -181,6 +181,8 @@ public final class AnimationEngine {
         double pendingRate = Double.NaN;
         /** Sought or given a start since it last played: past its end it shows that time, not its end (the web's did-seek). */
         boolean sought;
+        /** The time last sought, which is held where it lies past an end. */
+        long soughtTo;
         /**
          * The group above it, whose transformed time is its time: Web Animations Level 2. Null for an animation of its
          * own, and for a group's root, which holds the clock.
@@ -522,10 +524,11 @@ public final class AnimationEngine {
      */
     long timeNanos(Running one) {
         long at = cur(one, ref(one));
-        if (one.pausedAt >= 0 || one.playPending || one.sought || one.rate == 0) return at;
-        if (one.rate < 0) return Math.max(at, 0);
+        if (one.pausedAt >= 0 || one.playPending || one.rate == 0) return at;
+        if (one.rate < 0) return Math.max(at, one.sought ? Math.min(0, one.soughtTo) : 0);
         long end = endNanos(one);
-        return end != Long.MAX_VALUE && at > end ? end : at;
+        if (end == Long.MAX_VALUE) return at;
+        return Math.min(at, one.sought ? Math.max(end, one.soughtTo) : end);
     }
 
     /** Its time on its clock, never held: what its start time is worked out from. */
@@ -549,6 +552,7 @@ public final class AnimationEngine {
 
     void seek(Styleable element, Running one, long nanos) {
         one.sought = true;
+        one.soughtTo = nanos;
         // A pause waiting for its frame is done now, held at the time sought: the web's setting the current time
         if (one.pausePending) {
             applyPendingRate(one);
@@ -558,6 +562,11 @@ public final class AnimationEngine {
         // A play waiting for its frame holds the time sought, and starts from it
         if (one.playPending && one.pausedAt < 0) one.pausedAt = time.getAsLong();
         anchor(one, ref(one), nanos);
+        // One taken off for being over is back to be sampled
+        if (one.replaced && !one.cancelled && !one.spec.forwards()) {
+            one.ended = false;
+            reinstate(element, one);
+        }
         stale(element, one);
     }
 
@@ -595,7 +604,10 @@ public final class AnimationEngine {
             one.playPending = true;
             one.aborting = false;
         }
-        if (one.replaced || one.cancelled) reinstate(element, one);
+        if (one.replaced || one.cancelled) {
+            one.ended = false;
+            reinstate(element, one);
+        }
         stale(element, one);
     }
 
@@ -629,6 +641,7 @@ public final class AnimationEngine {
         } else {
             one.start = nanos;
             one.pausedAt = -1;
+            one.soughtTo = cur(one, time.getAsLong());
         }
         if (one.cancelled) {
             one.cancelled = false;
@@ -673,7 +686,10 @@ public final class AnimationEngine {
     void rate(Styleable element, Running one, double rate) {
         long at = timeNanos(one);
         one.rate = rate;
+        one.pendingRate = Double.NaN;
         anchor(one, ref(one), at);
+        one.sought = true;
+        one.soughtTo = at;
         stale(element, one);
     }
 
@@ -1516,14 +1532,14 @@ public final class AnimationEngine {
             Running one = gone.transitions.get(i);
             one.cancelled = true;
             element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
-            if (one.handle != null) one.handle.cancelledByEngine();
+            if (one.handle != null) one.handle.orphaned();
         }
         gone.transitions.clear();
         for (int i = 0; i < gone.running.size(); i++) {
             Running one = gone.running.get(i);
             cancelled(element, one);
             one.cancelled = true;
-            if (one.handle != null) one.handle.cancelledByEngine();
+            if (one.handle != null) one.handle.orphaned();
         }
         gone.running.clear();
         gone.parked.clear();

@@ -40,8 +40,8 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>Every case starts on a new document whose clock only moves by {@link #frame}.</li>
  *   <li>Where a case passes a null target only to have no element, pass {@link #createDiv}: a Java animation's
  *       document is its target's.</li>
- *   <li>A script animation has no finish or cancel listeners here: a case that watches for those events waits on
- *       {@code finished()}.</li>
+ *   <li>{@code onfinish} and {@code oncancel} are {@code onFinish} and {@code onCancel}.</li>
+ *   <li>A case Java's types cannot express, such as assigning {@code null} to a {@code double}, is left out by name.</li>
  *   <li>{@code waitForAnimationFrames(n)} is {@code frames(n)}; an awaited promise is a {@code frame} and a check that
  *       the stage is done.</li>
  * </ul>
@@ -60,6 +60,8 @@ abstract class WaapiPage {
 
     final String path;
     final List<Case> cases = new ArrayList<>();
+    /** The cases Java cannot express. */
+    final List<String> leftOut = new ArrayList<>();
     UIDocument document;
     private long now;
 
@@ -69,6 +71,10 @@ abstract class WaapiPage {
 
     final void test(String name, Body body) {
         cases.add(new Case(name, body));
+    }
+
+    final void leaveOut(String name) {
+        leftOut.add(name);
     }
 
     /** A new document, a frame old. */

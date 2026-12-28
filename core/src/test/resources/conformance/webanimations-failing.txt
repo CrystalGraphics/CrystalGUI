@@ -1,2 +1,0 @@
-web-animations/timing-model/animations/canceling-an-animation.html
-  Canceling an animation should fire cancel event on orphaned element

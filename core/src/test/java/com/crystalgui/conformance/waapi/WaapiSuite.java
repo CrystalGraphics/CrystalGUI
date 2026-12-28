@@ -12,8 +12,10 @@ public final class WaapiSuite {
 
     public static void play(Score score) {
         List<WaapiPage> pages = List.of(new PlayStates(), new CancelingAnAnimation(), new FinishingAnAnimation(),
-                new PlayingAnAnimation(), new PausingAnAnimation(), new ReversingAnAnimation());
+                new PlayingAnAnimation(), new PausingAnAnimation(), new ReversingAnAnimation(), new SettingTheCurrentTime(), new SettingThePlaybackRate(),
+                new TheCurrentTime(), new UpdatingTheFinishedState());
         for (WaapiPage page : pages) {
+            page.leftOut.forEach(each -> score.leaveOut("Java's types can't express it"));
             for (WaapiPage.Case each : page.cases) {
                 score.check(page.path, each.name(), () -> {
                     page.fresh();

@@ -63,6 +63,10 @@ public final class Animation {
     private String id = "";
     private boolean persisted;
     private boolean finishSent, cancelSent;
+    /** {@link #finish} owes {@link #onFinish} its call, though a seek moves it off the end before the next frame. */
+    private boolean finishOwed;
+    /** Cancelled because its element left the document, so a {@link #cancel} is still to be heard. */
+    private boolean orphaned;
     private boolean removeSent;
     private CompletableFuture<Animation> finished = new CompletableFuture<>();
     /** Resolved once nothing is pending; a new one for each play or pause that waits for a frame. */
@@ -356,6 +360,7 @@ public final class Animation {
             cancelSent = false;
         }
         engine.seek(element, one, (long) (ms * 1e6));
+        unfinish();
         readyIfSettled();
     }
 
@@ -381,8 +386,10 @@ public final class Animation {
      */
     public void startTime(@Nullable Double ms) {
         if (early(() -> startTime(ms))) return;
+        if (ms == null && one.cancelled) return;
         engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
         cancelSent = false;
+        unfinish();
         readyIfSettled();
     }
 
@@ -398,8 +405,12 @@ public final class Animation {
         if (Double.isNaN(rate) || Double.isInfinite(rate)) {
             throw new IllegalArgumentException("playbackRate " + rate + " is not a finite number");
         }
-        if (engine == null) one.rate = rate;
-        else engine.rate(element, one, rate);
+        if (engine == null) {
+            one.rate = rate;
+            return;
+        }
+        engine.rate(element, one, rate);
+        unfinish();
     }
 
     /**
@@ -498,6 +509,19 @@ public final class Animation {
         renewReady();
     }
 
+    /** A new finished promise where a change took it off its end. */
+    private void unfinish() {
+        if (one.cancelled || !finished.isDone() || reachedEnd()) return;
+        finished = new CompletableFuture<>();
+        finishSent = false;
+    }
+
+    /** The engine dropped it because its element left the document. */
+    void orphaned() {
+        cancelledByEngine();
+        orphaned = true;
+    }
+
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
     public void cancel() {
         if (askedEarly != null) askedEarly.clear();
@@ -505,8 +529,13 @@ public final class Animation {
             waitsForDocument = false;
             cancelledByEngine();
         }
-        if (one.cancelled) return;
-        engine().cancel(element, one);
+        if (one.cancelled) {
+            if (!orphaned) return;
+            cancelSent = false;
+        } else {
+            engine().cancel(element, one);
+        }
+        orphaned = false;
         cancelledByEngine();
     }
 
@@ -554,6 +583,7 @@ public final class Animation {
         engine.resumeNow(element, one);
         // The stage settles now; the listeners hear at the next frame
         finished.complete(this);
+        finishSent = finishOwed = true;
         readyIfSettled();
     }
 
@@ -610,6 +640,11 @@ public final class Animation {
             if (one.cancelled) return;
             // What a listener sought to has been heard of
             updatedAt = timeNanos();
+        }
+        if (finishOwed) {
+            finishOwed = false;
+            onFinish.emit(this);
+            if (one.cancelled) return;
         }
         boolean over = reachedEnd() && one.pausedAt < 0;
         if (over && !finishSent) {
