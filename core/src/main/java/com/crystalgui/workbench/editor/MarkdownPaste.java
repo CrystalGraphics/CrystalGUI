@@ -128,10 +128,14 @@ final class MarkdownPaste {
         StringBuilder links = new StringBuilder();
         for (Resource resource : resources) {
             if (links.length() > 0) links.append('\n');
-            links.append(resource.isProject() ? link(resource.name(), relative(folder, resource.asPath()))
-                    : link(resource.name(), resource.toString()));
+            links.append(link(resource.name(), address(folder, resource)));
         }
         return links.toString();
+    }
+
+    /** How a file of {@code folder} refers to {@code resource}. */
+    static String address(CgPath folder, Resource resource) {
+        return resource.isProject() ? relative(folder, resource.asPath()) : resource.toString();
     }
 
     private static String relative(CgPath folder, CgPath file) {

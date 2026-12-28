@@ -91,6 +91,9 @@ public final class TextFileKind {
                     if (model.language() == Language.MARKDOWN && document.resource().asPath() != null) {
                         MarkdownPaste.attach(created, workbench, document.resource().asPath());
                     }
+                    if (model.language() == Language.CSS && document.resource().asPath() != null) {
+                        CssPaste.attach(created, workbench, document.resource().asPath());
+                    }
                     created.setHoverCards(new PictureHover(workbench, document.resource()));
                     // WRITABLE ONLY IF THE RESOURCE IS. A decompiled class is read-only because its
                     // provider says so, and asking the workbench.workspace is what lets one kind serve both.

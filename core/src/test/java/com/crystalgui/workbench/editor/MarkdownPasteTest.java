@@ -76,4 +76,9 @@ public class MarkdownPasteTest {
                 Resource.of(CgPath.of("wolves", "art/big wolf/wolf.png")),
                 Resource.of(CgPath.of("wolves", "docs/guide/notes.md"))), folder));
     }
+    @Test
+    public void aStyleSheetTakesAProjectFileAsAUrlFromItsFolder() {
+        assertEquals("url(\"../art/wolf.png\")", CssPaste.urls(List.of(
+                Resource.of(CgPath.of("wolves", "art/wolf.png"))), CgPath.of("wolves", "styles")));
+    }
 }

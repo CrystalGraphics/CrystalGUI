@@ -623,6 +623,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** Where a box selection was started, or -1. @see #applyColumnSelection */
     private int columnAnchor = -1;
 
+    /** A drag this editor would write is over it. */
+    private boolean dropping;
+
     /** Last pointer position in this element's space, for autoscroll while dragging. */
     private float pointerX, pointerY;
 
@@ -2181,15 +2184,20 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         events.getGroup(DragEvent.Over.class).connect(event -> {
             boolean takes = takesAsText(event);
             setState(TransferProvider.DROP_STATE, takes);
+            dropping = takes;
+            rememberPointer(event.getPosition().x(), event.getPosition().y());
             if (!takes) return;
             setCaret(offsetAt(event.getPosition().x(), event.getPosition().y()));
             event.preventDefault();
         });
         events.getGroup(DragEvent.Leave.class).connect(event -> {
-            if (event.getTarget() == this) setState(TransferProvider.DROP_STATE, false);
+            if (event.getTarget() != this) return;
+            setState(TransferProvider.DROP_STATE, false);
+            dropping = false;
         });
         events.getGroup(DragEvent.Drop.class).connect(event -> {
             setState(TransferProvider.DROP_STATE, false);
+            dropping = false;
             if (!takesAsText(event) || event.isDefaultPrevented()) return;
             event.preventDefault();
             requestFocusHere();
@@ -3983,17 +3991,21 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * unresponsive near the edge and uncontrollable far from it.</p>
      */
     private void autoScrollDuringDrag(float deltaSeconds) {
-        if (!selecting) return;
+        if (!selecting && !dropping) return;
         float viewport = viewportHeight();
+        // A drop's pointer cannot leave the editor, so its caret scrolls from a band inside each end
+        float band = dropping ? Math.min(24f, viewport / 4f) : 0f;
         float outside = 0f;
-        if (pointerY < 0f) outside = pointerY;
-        else if (pointerY > viewport) outside = pointerY - viewport;
+        if (pointerY < band) outside = pointerY - band;
+        else if (pointerY > viewport - band) outside = pointerY - viewport + band;
         if (outside == 0f) return;
 
         // Roughly a line per 10px outside per second, which is about what VS Code feels like.
         float step = Math.signum(outside) * Math.min(Math.abs(outside), 200f) * deltaSeconds * 1.5f;
         setScrollNow(scrollLeft(), scrollTop() + step);
-        extendDragTo(offsetAtLocal(pointerX, Math.max(0f, Math.min(pointerY, viewport))));
+        int under = offsetAtLocal(pointerX, Math.max(0f, Math.min(pointerY, viewport)));
+        if (dropping) setCaret(under);
+        else extendDragTo(under);
     }
 
     // ── Input-method composition ────────────────────────────────────────────────────────────────
