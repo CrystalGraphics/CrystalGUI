@@ -87,6 +87,28 @@ public class HtmlViewTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aRuleForSvgReachesTheDrawings() {
+        show("<div><svg viewBox='0 0 100 20'><path d='M0 0h9v9z'/></svg></div>", "div svg { width: 50px; height: 40px } path { fill: #00ff00 }");
+        UIElement drawing = tag("div").children().get(0);
+        assertEquals(50f, drawing.box().width(), 0.1f);
+        assertEquals(40f, drawing.box().height(), 0.1f);
+    }
+
+    /** A ratio's height is one that percentages are of, and only content that shows makes the box taller. */
+    @Test
+    public void aRatioGivesAHeight() {
+        for (String display : new String[] {"block", "flex", "grid"}) {
+            show("<section><p></p></section>", "section { margin-right: 240px; aspect-ratio: 16 / 8; display: " + display
+                    + "; overflow: hidden } p { margin: 0; width: 10px; height: 50% }");
+            float wide = tag("section").box().width(), tall = tag("section").box().height();
+            assertEquals(display, wide / 2f, tall, 0.1f);
+            assertEquals(display, tall / 2f, tag("p").box().height(), 0.1f);
+            show("<section><p></p></section>", "section { margin-right: 240px; aspect-ratio: 16 / 8; display: " + display + "; overflow: visible } p { margin: 0; width: 10px; height: 300px }");
+            assertEquals(display + " grows with it", 300f, tag("section").box().height(), 0.1f);
+        }
+    }
+
+    @Test
     public void anAttributesStyleIsWeakerThanAnyRule() {
         show("<table bgcolor=#112233><tr><td width=80 bgcolor=lime style='height: 50px'>A", "td { background-color: #445566 }");
         assertEquals(0xFF445566, (int) tag("td").computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));

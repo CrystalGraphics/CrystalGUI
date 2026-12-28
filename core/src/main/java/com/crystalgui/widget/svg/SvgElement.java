@@ -1061,6 +1061,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return SVG_NAMESPACED.contains(tag) ? Name.of("svg", tag) : Name.of(tag.toLowerCase(Locale.ROOT));
     }
 
+    /** The type a drawing's {@code tag} has, as {@code namespace:name}: {@code crystalgui:path}, {@code svg:text}. */
+    public static String typeOf(String tag) {
+        return nameOf(tag).toString();
+    }
+
     /** Shows the {@code <title>} of what the pointer is on; made with the first title. */
     @Nullable
     private Tooltip titles;
