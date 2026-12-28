@@ -252,6 +252,10 @@ tab,
         flex-shrink: 0;
         margin-left: 6px;
         padding: 0;
+        /* A button's own rules reach it on the web's values: nothing of theirs shows here */
+        align-items: normal;
+        justify-content: normal;
+        border-radius: 0;
         background: transparent;
         overlay: shape("cross");
         color: var(--tab-close-fg);
