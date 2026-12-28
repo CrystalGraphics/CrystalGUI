@@ -596,6 +596,34 @@ public final class ApplicationKind {
         }
     }
 
+    /** Set on a thread {@link #watching} runs work on, and on those it starts. */
+    private static final InheritableThreadLocal<Consumer<CgReply<ApplicationView>>> WATCHER = new InheritableThreadLocal<>();
+
+    /**
+     * Runs {@code work}, telling {@code opening} of each application it opens, as it asks for it: for knowing what a
+     * script has open, to close it with the script.
+     *
+     * <pre>{@code
+     * ApplicationKind.watching(opening -> opening.then(view -> opened.add(view.application())),
+     *         () -> runtime.runAsync(script, bindings, onFailure));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Holds for the threads {@code work} starts too, as {@link #quietly} does, and is told on the one that opens.</li>
+     *   <li>The reply fails when the application couldn't open.</li>
+     * </ul>
+     */
+    public static void watching(Consumer<CgReply<ApplicationView>> opening, Runnable work) {
+        Consumer<CgReply<ApplicationView>> before = WATCHER.get();
+        WATCHER.set(opening);
+        try {
+            work.run();
+        } finally {
+            if (before == null) WATCHER.remove();
+            else WATCHER.set(before);
+        }
+    }
+
     /** An open of a kind, until {@link #show()}. */
     public static final class Opening {
         private final ApplicationKind kind;
@@ -631,6 +659,8 @@ public final class ApplicationKind {
         public CgReply<ApplicationView> show() {
             Presentation where = as;
             CgPendingReply<ApplicationView> reply = new CgPendingReply<>(null);
+            Consumer<CgReply<ApplicationView>> watcher = WATCHER.get();
+            if (watcher != null) watcher.accept(reply);
             ApplicationRuntime here = ApplicationRuntime.current();
             if (here != null) {
                 here.host().execute(() -> openOn(here, where, reply));

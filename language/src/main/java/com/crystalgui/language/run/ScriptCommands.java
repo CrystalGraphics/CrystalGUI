@@ -45,6 +45,9 @@ public final class ScriptCommands {
     /** On a menu row that runs or stops a script, whose icon is green or red only while it can. */
     public static final String RUN_CLASS = "script-start", STOP_CLASS = "script-stop";
 
+    /** The menu at the end of the title bar's run section. */
+    public static final MenuId TITLE_BAR = MenuId.of("run/title-bar");
+
     private ScriptCommands() {
     }
 
@@ -159,8 +162,8 @@ public final class ScriptCommands {
                         // ASYNC, ALWAYS. Running on the UI thread would mean a script with a slow loop
                         // freezes the frame that is meant to offer the Stop button -- so the one
                         // affordance that could rescue the situation is the one that cannot be reached.
-                        // THE RUNTIME THAT COMPILED IT, not "the" runtime -- there is one per language.
-                        compiled.runtime().runAsync(compiled,
+                        // ON THE RUNTIME THAT COMPILED IT, not "the" runtime -- there is one per language.
+                        runtimes.start(compiled,
                                 bindings == null ? Map.of() : bindings.get(), onFailure);
                     } catch (Throwable failed) {
                         if (onFailure != null) onFailure.accept(compiled.ref(), failed);

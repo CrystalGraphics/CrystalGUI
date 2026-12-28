@@ -79,6 +79,7 @@ public final class RunDecorations implements FileDecorationProvider {
         // THE HANDLER COUNT IS THE WHOLE POINT of the live state -- "waiting" says nothing about
         // whether anything will ever fire again, and the number is the only thing that does.
         int handlers = session.handlers();
+        if (handlers == 0) return "Running, with a window open";
         return handlers == 1 ? "Live — 1 handler" : "Live — " + handlers + " handlers";
     }
 

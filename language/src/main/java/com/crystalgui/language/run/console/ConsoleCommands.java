@@ -4,6 +4,7 @@ import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
+import com.crystalgui.language.run.ScriptCommands;
 import com.crystalgui.language.run.view.RunPanel;
 import com.crystalgui.language.run.ScriptCommands;
 
@@ -70,6 +71,7 @@ public final class ConsoleCommands {
                 .icon(ActionIcons.DELETE)
                 .menu(CONTEXT, "2_transcript", 10)
                 .menu(MenuId.MAIN_RUN, "4_output", 20)
+                .menu(ScriptCommands.TITLE_BAR, "3_output", 10)
                 // THE SAME QUESTION THE BUTTON ASKS, from the same method -- a menu row that greys on a
                 // different rule from the button beside it is two answers to one question.
                 .enabledWhen(context -> panel.hasOutput())

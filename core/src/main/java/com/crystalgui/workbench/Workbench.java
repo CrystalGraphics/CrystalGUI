@@ -171,6 +171,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** @deprecated the panel is {@code ProblemsExtension} now. @see ProblemsExtension#TYPE */
     @Deprecated
     public static final String PROBLEMS_TYPE = ProblemsExtension.TYPE;
+
+    /** On {@link #titleActions()}. */
+    public static final String TITLE_ACTIONS_CLASS = "workbench-title-actions";
     /** The notification history — IntelliJ's own tool window, on the auxiliary rail beside the bell. */
     /** @deprecated the panel is {@code NotificationsExtension} now; this names its id for callers
      * that have not moved. @see NotificationsExtension#TYPE */
@@ -1035,6 +1038,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // because a badge is a fact about a CONTAINER and both rails already listen for it -- so a tool
 
         // BEFORE content, which is the whole of what puts it at the top -- see the field.
+        titleActions.addClass(TITLE_ACTIONS_CLASS);
         append(menuBar);
         MainMenuCommands.install(menuBar);
         // The two menu sections that cannot be registered ahead of time. Wired here because this is where
@@ -1114,6 +1118,20 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** The main menu bar. @see MenuBarView */
     public MenuBarView menuBar() {
         return menuBar;
+    }
+
+    /** What extensions put at the end of the title bar. @see #addToTitleBar */
+    private final UIElement titleActions = new UIElement();
+
+    /** The row a window hosts in its caption. @see WindowChrome#captionActions */
+    public UIElement titleActions() {
+        return titleActions;
+    }
+
+    @Override
+    public Disposable addToTitleBar(UIElement actions) {
+        titleActions.append(actions);
+        return actions::removeSelf;
     }
 
     /** The recently-opened files. @see RecentFiles */

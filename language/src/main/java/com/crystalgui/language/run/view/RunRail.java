@@ -257,6 +257,7 @@ public final class RunRail extends UIElement {
         if (session == null) return "Never run";
         if (session.state() == RunState.LIVE) {
             int handlers = session.handlers();
+            if (handlers == 0) return "Running, with a window open";
             return "Live (" + handlers + (handlers == 1 ? " handler)" : " handlers)");
         }
         String name = session.state().name();

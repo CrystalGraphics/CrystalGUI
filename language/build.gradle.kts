@@ -186,6 +186,8 @@ dependencies {
     compileOnly("com.crystalgraphics:platform:1.0.0")
     // CrystalGraphics' jobs and replies (`CgJob`, `CgReply`), which core's async API is typed in.
     compileOnly("com.crystalgraphics:core:1.0.0")
+    // What a workbench keeps an extension's session as is a gson type. At core's pin, and for core's reason.
+    compileOnly("com.google.code.gson:gson:2.2.4")
 
     // LOG4J, AT CORE'S PIN AND FOR CORE'S REASON. `CrystalGuiCore.LOGGER` is typed
     // org.apache.logging.log4j.Logger, so naming it needs the API here even though the field is core's.

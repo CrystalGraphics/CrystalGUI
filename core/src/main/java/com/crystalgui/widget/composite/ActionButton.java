@@ -317,7 +317,7 @@ public class ActionButton extends Button {
         KeyChord chord = null;
         if (commandId != null) {
             Command command = registry.get(commandId);
-            label = command == null ? commandId : showingToggled ? toggledLabel : command.getLabel();
+            label = command == null ? commandId : showingToggled ? toggledLabel : command.labelFor(CommandContext.of(source()));
             chord = Keymap.acceleratorFor(source(), commandId);
         }
         String detail = description;

@@ -8,7 +8,6 @@ import com.crystalgui.document.DocumentState;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.fs.client.ContentProvider;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.text.PathText;
@@ -292,10 +291,7 @@ public final class DocumentTabs {
     @Nullable
     private SymbolInfo symbolFor(DockPanelRef panel) {
         Resource resource = viewedResource(panel);
-        if (resource == null) return null;
-        ContentProvider provider = workbench.workspace.providerFor(resource);
-        SymbolInfo symbol = provider == null ? null : provider.symbolOf(resource);
-        return symbol == null || symbol.kind() == null ? null : symbol;
+        return resource == null ? null : workbench.workspace.symbolOf(resource);
     }
 
     /**

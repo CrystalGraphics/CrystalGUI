@@ -8,9 +8,12 @@ import javax.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.LongSupplier;
 
 /**
@@ -88,7 +91,15 @@ public final class RunSessions {
         }
     }
 
+    /** A script that was renamed: from, to. */
+    public final Signal.Pair<Resource, Resource> onDidRetarget = new Signal.Pair<Resource, Resource>().anyThread();
+
     private final Map<Resource, Session> sessions = new LinkedHashMap<>();
+
+    /** How many applications each script has open. */
+    private final Map<Resource, Integer> windows = new HashMap<>();
+    /** Scripts whose applications have all been closed since they ran. */
+    private final Set<Resource> closed = new HashSet<>();
 
     /**
      * Bumped whenever the map actually changes — what lets a per-frame reader skip a snapshot.
@@ -135,18 +146,56 @@ public final class RunSessions {
     public void set(Resource script, RunState state, int handlers) {
         if (script == null || state == null) return;
         synchronized (this) {
+            // ITS WINDOW IS STILL OPEN: what it made is running, though its own code has returned
+            if (state == RunState.FINISHED && windows.containsKey(script)) state = RunState.LIVE;
+            if (state == RunState.RUNNING) closed.remove(script);
             Session previous = sessions.get(script);
             long now = clock.getAsLong();
             // THE CLOCK STARTS WHEN THE RUN DOES, not when the script was compiled -- and it SURVIVES a
             // transition between two active states, so a one-shot that registers handlers and becomes
             // LIVE keeps counting from when it began rather than restarting at the handover.
-            long started = previous != null && previous.isActive() ? previous.startedNanos() : now;
+            // A RUN OF ONE THAT IS LIVE is a new one, which replaces it.
+            boolean goesOn = previous != null && previous.isActive()
+                    && !(state == RunState.RUNNING && previous.state() == RunState.LIVE);
+            long started = goesOn ? previous.startedNanos() : now;
             Session updated = new Session(state, Math.max(0, handlers), started, now);
             if (updated.sameStateAs(previous)) return;
             sessions.put(script, updated);
             version++;
         }
         onDidChange.emit(script);
+    }
+
+    /**
+     * {@code script} has opened an application, which keeps it {@link RunState#LIVE} once its code has returned.
+     * Call {@link #closed} once for each.
+     */
+    public void opened(Resource script) {
+        synchronized (this) {
+            windows.merge(script, 1, Integer::sum);
+        }
+    }
+
+    /** One of {@code script}'s applications is gone. The last one's going finishes it. */
+    public void closed(Resource script) {
+        synchronized (this) {
+            Integer open = windows.get(script);
+            if (open == null) return;
+            if (open > 1) {
+                windows.put(script, open - 1);
+                return;
+            }
+            windows.remove(script);
+            closed.add(script);
+            Session session = sessions.get(script);
+            if (session == null || session.state() != RunState.LIVE) return;
+        }
+        set(script, RunState.FINISHED);
+    }
+
+    /** Whether everything {@code script} opened when it last ran has been closed: someone is done with it. */
+    public synchronized boolean closedItsWindows(Resource script) {
+        return closed.contains(script);
     }
 
     @Nullable
@@ -271,8 +320,12 @@ public final class RunSessions {
             moved = sessions.remove(from);
             if (moved == null) return;
             sessions.put(to, moved);
+            Integer open = windows.remove(from);
+            if (open != null) windows.put(to, open);
+            if (closed.remove(from)) closed.add(to);
             version++;
         }
+        onDidRetarget.emit(from, to);
         onDidChange.emit(to);
     }
 

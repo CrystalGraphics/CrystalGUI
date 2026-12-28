@@ -3,7 +3,6 @@ package com.crystalgui.workbench.explorer;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.fs.client.ContentProvider;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.StyleGroup;
@@ -276,11 +275,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
      */
     @Nullable
     private SymbolInfo declaredIn(CgPath file) {
-        Resource resource = Resource.of(file);
-        ContentProvider provider = tree.workspace().providerFor(resource);
-        if (provider == null) return null;
-        SymbolInfo symbol = provider.symbolOf(resource);
-        return symbol == null || symbol.kind() == null ? null : symbol;
+        return tree.workspace().symbolOf(Resource.of(file));
     }
 
     /** One tooltip per template, attached once. @see #createTemplate */

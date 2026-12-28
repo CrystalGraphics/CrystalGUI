@@ -1,6 +1,10 @@
 package com.crystalgui.widget.display;
 
 import com.crystalgui.fs.project.SourceRoots;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.ui.dom.Attribute;
@@ -254,6 +258,38 @@ public class SymbolIcon extends UIElement {
         runnableMark.setDisplayed(false);
         return this;
     }
+
+    /**
+     * Draws a file as the file tree, the tabs and the breadcrumbs do: what it declares, such as a class with its run
+     * mark, or its type's icon while nobody knows.
+     *
+     * <pre>{@code
+     * menu.addItem(file.name()).setPreIcon(new SymbolIcon().showFile(file.name(), workspace.symbolOf(file)));
+     * }</pre>
+     */
+    public SymbolIcon showFile(String fileName, @Nullable SymbolInfo declared) {
+        FileIconTheme theme = FileIconTheme.getDefault();
+        String type = null;
+        CgUiImage picture = null;
+        if (declared != null && declared.kind() != null) {
+            show(declared.kind(), declared.modifiers());
+        } else {
+            showNothing();
+            type = theme.classFor(fileName, false);
+            picture = theme.imageFor(fileName, false, false);
+        }
+        if (fileType != null) removeClass(fileType);
+        fileType = type;
+        if (type != null) addClass(type);
+        CgUiImage drawn = picture == null ? CgUiImage.NONE : picture;
+        // DEFAULT, so a theme's rule for the type's class wins
+        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.overlay(drawn));
+        return this;
+    }
+
+    /** The class {@link #showFile} gave it. */
+    @Nullable
+    private String fileType;
 
     private void showKind(@Nullable String state) {
         if (Objects.equals(state, kindState)) return;

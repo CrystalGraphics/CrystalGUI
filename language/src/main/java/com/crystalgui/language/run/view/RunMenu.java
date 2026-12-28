@@ -2,7 +2,6 @@ package com.crystalgui.language.run.view;
 
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
-import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
@@ -91,6 +90,7 @@ public final class RunMenu {
 
         registry.register(Command.of(RERUN_ON_SAVE_ID, "Rerun on Save")
                 .menu(MenuId.MAIN_RUN, "3_save", 10)
+                .menu(ScriptCommands.TITLE_BAR, "1_save", 10)
                 .toggledWhen(context -> workbench.resolve(RERUN_ON_SAVE))
                 .run(context -> {
                     Settings settings = context.data().get(UiDataKeys.SETTINGS_HOST);
@@ -101,6 +101,7 @@ public final class RunMenu {
         registry.register(Command.of(SHOW_PANEL, "Show Run Panel")
                 .icon("crystalgui:panels/run")
                 .menu(MenuId.MAIN_RUN, "4_output", 10)
+                .menu(ScriptCommands.TITLE_BAR, "2_show", 20)
                 .run(context -> workbench.showPanel(RunPanels.RUN_TYPE)));
 
         Disposable recent = registry.contributeMenu(MenuId.MAIN_RUN_RECENT, (menu, context) -> recent(sessions, rerun));

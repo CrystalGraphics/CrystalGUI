@@ -26,12 +26,10 @@ import com.crystalgui.core.collection.list.SelectionMode;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
-import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.text.TextRange;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -743,8 +741,7 @@ public class QuickPick extends Popover {
 
             boolean hasKind = item.kind() != null;
             show(row.icon, hasKind);
-            row.icon.show(item.kind(), item.isAbstract()
-                    ? Collections.singleton(SymbolModifier.ABSTRACT) : Collections.emptySet());
+            row.icon.show(item.kind(), item.modifiers());
 
             // KIND WINS. Both being set is a caller's mistake rather than a state to render, and drawing
             // both would be two glyphs where the sheet has spaced one.

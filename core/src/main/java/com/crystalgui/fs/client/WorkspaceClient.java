@@ -5,6 +5,7 @@ import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.signal.Signal;
@@ -163,6 +164,14 @@ public final class WorkspaceClient implements Disposable {
     @Nullable
     public ContentProvider providerFor(Resource resource) {
         return service.providerFor(resource);
+    }
+
+    /** What {@code file} declares, such as a class that can run, or null while nobody knows: it may not be read yet. */
+    @Nullable
+    public SymbolInfo symbolOf(Resource file) {
+        ContentProvider provider = providerFor(file);
+        SymbolInfo symbol = provider == null ? null : provider.symbolOf(file);
+        return symbol == null || symbol.kind() == null ? null : symbol;
     }
 
     /** Every registered provider, for a caller that must subscribe to all of them. */

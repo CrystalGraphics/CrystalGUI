@@ -253,6 +253,21 @@ public interface WorkbenchContext extends SettingsScope {
     WorkbenchContext contribute(DocumentKind kind, String... extensions);
 
     /**
+     * Puts {@code actions} at the end of the title bar, before the window's own buttons, as IntelliJ has its run
+     * section. What is added first is leftmost.
+     *
+     * <pre>{@code
+     * Disposable run = workbench.addToTitleBar(runBar);        // withdraw it with the rest of your extension
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It is drawn in the caption, so {@code runBar} zooms with the application and its menus open over the page.</li>
+     *   <li>A window can be narrow: hide what isn't needed with a {@code @media (max-width)} rule.</li>
+     * </ul>
+     */
+    Disposable addToTitleBar(UIElement actions);
+
+    /**
      * Adds a tool window from one declaration. @see ToolWindowKind
      *
      * <p>Here rather than on {@code toolWindowManager()} — which is where the plan put it — because a

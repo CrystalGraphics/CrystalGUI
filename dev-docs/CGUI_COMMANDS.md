@@ -483,6 +483,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 | `script.rerunOnSave` | Rerun on Save ⃰ | MAIN_RUN |  |
 | `script.run` | Run | MAIN_RUN | `Shift+F10` |
 | `script.showPanel` | Show Run Panel | MAIN_RUN |  |
+| `script.showTarget` | Show in Editor | run/title-bar |  |
 | `script.stop` | Stop | MAIN_RUN | `Mod+F2` |
 | `script.stopAll` | Stop All | MAIN_RUN |  |
 

@@ -2,8 +2,11 @@ package com.crystalgui.core.collection.pick;
 
 import com.crystalgui.core.collection.pick.QuickPickEntry;
 import com.crystalgui.text.lang.SymbolKind;
+import com.crystalgui.text.lang.SymbolModifier;
 
 import javax.annotation.Nullable;
+
+import java.util.Set;
 
 /**
  * One row in a {@link QuickPick} — an id to hand back, text to match, and text to show.
@@ -89,14 +92,14 @@ import javax.annotation.Nullable;
  * — the same arrangement {@code enabled} already has.</p>
  *
  * @param kind        optional symbol kind; drives the row's glyph, absent for a row that is not a symbol
- * @param isAbstract  refines {@code kind} — an abstract class draws differently, it is not a kind of its own
+ * @param modifiers   refines {@code kind}: an abstract class draws differently, and one that can run has a run mark
  * @param iconName    optional {@code "ns:name"} icon for a row that is not a symbol. Ignored when
  *                    {@code kind} is set, so the two can never both draw
  * @param contextual  whether this row is available because of where the picker was opened. Ranking only
  */
 public record QuickPickItem(String id, String label, @Nullable String description,
                             @Nullable String category, @Nullable String accelerator, boolean enabled,
-                            @Nullable SymbolKind kind, boolean isAbstract, @Nullable String iconName,
+                            @Nullable SymbolKind kind, Set<SymbolModifier> modifiers, @Nullable String iconName,
                             boolean contextual) {
 
     public QuickPickItem {
@@ -109,20 +112,24 @@ public record QuickPickItem(String id, String label, @Nullable String descriptio
     public QuickPickItem(String id, String label, @Nullable String description,
                          @Nullable String category, @Nullable String accelerator, boolean enabled,
                          @Nullable SymbolKind kind, boolean isAbstract, @Nullable String iconName) {
-        this(id, label, description, category, accelerator, enabled, kind, isAbstract, iconName, false);
+        this(id, label, description, category, accelerator, enabled, kind, abstractOnly(isAbstract), iconName, false);
     }
 
     /** The shape every caller before symbols existed used, unchanged. */
     public QuickPickItem(String id, String label, @Nullable String category,
                          @Nullable String accelerator, boolean enabled) {
-        this(id, label, null, category, accelerator, enabled, null, false, null, false);
+        this(id, label, null, category, accelerator, enabled, null, Set.of(), null, false);
     }
 
     /** Enabled by default — a source that never sets it gets rows that all work, which is the common case
      * for anything that is not a command. */
     public QuickPickItem(String id, String label, @Nullable String category,
                          @Nullable String accelerator) {
-        this(id, label, null, category, accelerator, true, null, false, null, false);
+        this(id, label, null, category, accelerator, true, null, Set.of(), null, false);
+    }
+
+    private static Set<SymbolModifier> abstractOnly(boolean isAbstract) {
+        return isAbstract ? Set.of(SymbolModifier.ABSTRACT) : Set.of();
     }
 
     public static QuickPickItem of(String id, String label) {
@@ -141,35 +148,35 @@ public record QuickPickItem(String id, String label, @Nullable String descriptio
     // order-sensitive builder on a shared type is a trap for whoever writes the next caller.
 
     public QuickPickItem withAccelerator(@Nullable String accelerator) {
-        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, isAbstract,
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
                 iconName, contextual);
     }
 
     public QuickPickItem withEnabled(boolean enabled) {
-        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, isAbstract,
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
                 iconName, contextual);
     }
 
     public QuickPickItem withDescription(@Nullable String description) {
-        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, isAbstract,
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
                 iconName, contextual);
     }
 
     /** @see com.crystalgui.ui.elements.SymbolIcon */
-    public QuickPickItem withKind(@Nullable SymbolKind kind, boolean isAbstract) {
-        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, isAbstract,
+    public QuickPickItem withKind(@Nullable SymbolKind kind, Set<SymbolModifier> modifiers) {
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
                 iconName, contextual);
     }
 
     /** @see #iconName */
     public QuickPickItem withIconName(@Nullable String iconName) {
-        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, isAbstract,
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
                 iconName, contextual);
     }
 
     /** @see #contextual */
     public QuickPickItem withContextual(boolean contextual) {
-        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, isAbstract,
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
                 iconName, contextual);
     }
 

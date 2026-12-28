@@ -361,6 +361,24 @@ compile.dispose();   // withdrawing is disposing the handle
 - Severity is on the notification, not in the text. The history is bounded.
 - Nothing is displayed by default: the application mounts the views.
 
+### The title bar — `WorkbenchContext.addToTitleBar`
+
+What an extension puts at the end of the title bar, before the window's own buttons, as the language mod's run section:
+
+```java
+Disposable run = workbench.addToTitleBar(runBar);       // the first added is leftmost
+```
+
+- The row is drawn in the window's caption, so it zooms with the application, and a menu it opens is over the page.
+- A window can be narrow: hide what isn't needed with a `@media (max-width: ...)` rule. `.run-bar` in `run.css` hides its
+  name first.
+- Another module adds a row to the run section's own menu with `Command.menu(ScriptCommands.TITLE_BAR, group, order)`.
+
+### What a script opened — `ApplicationKind.watching`
+
+`ApplicationKind.watching(opening, work)` tells `opening` of each application that `work` opens, on the threads it starts
+too. `ScriptRuntimes.start` uses it, so a script is `LIVE` until its windows are closed, and stopping it closes them.
+
 ### Alignment — which end of the bar an item sits at
 
 ```java

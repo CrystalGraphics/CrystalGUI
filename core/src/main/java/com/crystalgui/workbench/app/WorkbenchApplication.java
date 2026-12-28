@@ -405,6 +405,13 @@ public class WorkbenchApplication extends UIElement
         return workbench.menuBar();
     }
 
+    /** What its extensions put beside the window's buttons. @see com.crystalgui.workbench.WorkbenchContext#addToTitleBar */
+    @Override
+    @Nullable
+    public UIElement captionActions() {
+        return workbench.titleActions();
+    }
+
     // ── Focus ───────────────────────────────────────────────────────────────────────────────────
 
     /**

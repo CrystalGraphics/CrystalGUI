@@ -18,6 +18,12 @@ symbolicon,
     margin-right: 8px;
 }
 
+/* A menu's is as large as its other icons, so that words line up */
+menu:state(has-icons) menuitem::part(pre-icon):state(symbol) {
+    width: 20px;
+    height: 20px;
+}
+
 /* Not nested above: `&` can't stand for a part, so a tab's icon would get none of these */
 symbolicon:is(:state(method), :state(function)), ::part(pre-icon):is(:state(method), :state(function)) { background: icon("crystalgui:symbols/method"); }
 symbolicon:state(constructor), ::part(pre-icon):state(constructor) { background: icon("crystalgui:symbols/constructor"); }
