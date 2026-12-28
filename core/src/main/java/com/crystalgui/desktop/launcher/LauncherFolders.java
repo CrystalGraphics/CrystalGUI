@@ -11,8 +11,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Which folder of the launcher's <em>All apps</em> each application is in: the one it names
- * ({@link ApplicationKind.Builder#startFolder}), until the player moves it.
+ * How the player arranged the launcher's <em>All apps</em>: the {@link LauncherView} it is in, and which folder each
+ * application is in, the one it names ({@link ApplicationKind.Builder#startFolder}) until it is moved. Players see these
+ * folders as categories, and only the pinned ones as folders.
  *
  * <pre>{@code
  * LauncherFolders folders = desktop.launcherFolders();
@@ -21,6 +22,7 @@ import java.util.Set;
  * folders.rename("Magic", "Wizardry");           // everything the player moved to it follows
  * folders.delete("Wizardry");                    // and everything goes back where it said it belongs
  * folders.putBack(SPELLS.id());
+ * folders.show(LauncherView.LIST);               // no folders at all, from A to Z
  * }</pre>
  *
  * <ul>
@@ -30,11 +32,22 @@ import java.util.Set;
  */
 public final class LauncherFolders {
 
-    /** An application moved, or a folder was made, renamed or deleted. */
+    /** An application moved, or a folder was made, renamed or deleted, or the view is another. */
     public final Signal.Action onDidChange = new Signal.Action();
 
     private final Map<String, String> moved = new LinkedHashMap<>();
     private final Set<String> made = new LinkedHashSet<>();
+    private LauncherView view = LauncherView.CATEGORY;
+
+    public LauncherView view() {
+        return view;
+    }
+
+    public void show(LauncherView next) {
+        if (view == next) return;
+        view = next;
+        onDidChange.emit();
+    }
 
     public String folderOf(ApplicationKind kind) {
         return moved.getOrDefault(kind.id(), kind.startFolder());
@@ -96,7 +109,8 @@ public final class LauncherFolders {
     }
 
     /** Replaces everything with what was saved. */
-    public void restore(Map<String, String> saved, Collection<String> folders) {
+    public void restore(Map<String, String> saved, Collection<String> folders, LauncherView shown) {
+        view = shown;
         moved.clear();
         made.clear();
         for (String folder : folders) if (!folder.isBlank()) made.add(folder);

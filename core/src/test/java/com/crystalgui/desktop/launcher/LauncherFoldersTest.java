@@ -10,6 +10,7 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.Dropdown;
 import com.crystalgui.widget.overlay.MenuItem;
 import org.junit.Before;
 import org.junit.Test;
@@ -108,8 +109,8 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
     @Test
     public void anApplicationMovesToAFolderOfThePlayers() {
         menu(launcher.rowOf(kind("delta")));
-        choose("Move to folder", "New folder");
-        assertEquals("New folder", desktop.launcherFolders().folderOf(kind("delta")));
+        choose("Move to category", "New category");
+        assertEquals("New category", desktop.launcherFolders().folderOf(kind("delta")));
         assertTrue("it did not open to be named", launcher.groupPanel().isOpen());
         TextField title = (TextField) document.focus().focused();
         title.setText("Magic");
@@ -126,7 +127,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         launcher.refill();
         settle();
         menu(launcher.rowOf(kind("delta")));
-        choose("Move to folder", "Put back");
+        choose("Move to category", "Put back");
         assertEquals("Other", desktop.launcherFolders().folderOf(kind("delta")));
         assertTrue("the player's folder went with its last application", launcher.folderNames().contains("Magic"));
     }
@@ -137,7 +138,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         settle();
         click(folderOf(launcher.rowOf(kind("delta"))), 0.5f, 0.98f, CgMouseCodes.RIGHT_BUTTON);
         assertNotNull(row("Open"));
-        assertNotNull(row("Delete folder"));
+        assertNotNull(row("Delete category"));
         choose("Rename");
         assertTrue(document.focus().focused() instanceof TextField title && title.getText().equals("Magic"));
         launcher.refill();
@@ -145,7 +146,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         click(folderOf(launcher.rowOf(kind("alpha"))), 0.5f, 0.98f, CgMouseCodes.RIGHT_BUTTON);
         assertNotNull(row("Open"));
         assertNull("an application's folder can be renamed", row("Rename"));
-        assertNull("an application's folder can be deleted", row("Delete folder"));
+        assertNull("an application's folder can be deleted", row("Delete category"));
     }
 
     /** Anywhere but on an icon opens the folder, and an icon opens its application. */
@@ -161,6 +162,55 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         click(launcher.rowOf(kind("alpha")), 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
         assertFalse(launcher.groupPanel().isOpen());
         assertEquals("the icon did not open its application", 1, desktop.applications().running(kind("alpha")).size());
+    }
+
+    /** From A to Z there are no folders, so nothing about them is offered, and an icon can still be pinned. */
+    @Test
+    public void allAppsCanBeFromAToZ() {
+        Dropdown choice = (Dropdown) launcher.querySelector("." + Launcher.VIEW_CLASS);
+        for (LauncherView view : new LauncherView[] {LauncherView.GRID, LauncherView.LIST}) {
+            click(choice, 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
+            click(choice.getMenu().getItems().get(view.ordinal()), 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
+            assertEquals(view, desktop.launcherFolders().view());
+            assertTrue("choosing a view closed the launcher", launcher.isOpen());
+            assertEquals("the keyboard stayed on the choice", launcher.searchField().field(), document.focus().focused());
+            UIElement alpha = launcher.rowOf(kind("alpha")), beta = launcher.rowOf(kind("beta")), gamma = launcher.rowOf(kind("gamma"));
+            assertEquals(view == LauncherView.GRID, alpha.hasClass(Launcher.TILE_CLASS));
+            float[] a = middle(alpha), b = middle(beta), g = middle(gamma);
+            assertTrue("not from A to Z", a[1] < b[1] && b[1] < g[1]);
+            assertEquals(view, new SessionRecord(null, storage).readLauncherView("folders"));
+
+            menu(alpha);
+            assertNotNull(row("Pin to taskbar"));
+            assertNull("a folder nobody sees is offered", row("Move to category"));
+            click(launcher.searchField(), 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
+            launcher.search("alph");
+            settle();
+            assertNotNull(launcher.rowOf(kind("alpha")).box());
+            assertNull("what is from A to Z is under what the search found", gamma.box());
+            launcher.search("");
+            settle();
+            assertNotNull(launcher.rowOf(kind("gamma")).box());
+        }
+        desktop.persistTo(storage, "folders");
+        settle();
+        assertEquals("it was not read back", LauncherView.LIST, desktop.launcherFolders().view());
+        click(launcher.querySelector("." + Launcher.LETTER_CLASS), 0.98f, 0.5f, CgMouseCodes.RIGHT_BUTTON);
+        assertNull(row("New category"));
+        choose("View", "Category");
+        settle();
+        assertNotNull("the folders did not come back", folderOf(launcher.rowOf(kind("alpha"))).box());
+    }
+
+    @Test
+    public void anotherViewGlidesToItsHeight() {
+        float from = launcher.page().box().height();
+        desktop.launcherFolders().show(LauncherView.LIST);
+        frame(0.001f);
+        frame(0.001f);
+        assertEquals("it jumped", from, launcher.page().box().height(), 8f);
+        settle();
+        assertTrue("it did not grow from " + from + ": " + launcher.page().box().height(), launcher.page().box().height() > from + 20f);
     }
 
     /** With a folder open, a press beside it closes it and does nothing else, whatever is there and whichever button. */
@@ -194,6 +244,13 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         return null;
     }
 
+    /** Typing goes on searching after a press on nothing. */
+    @Test
+    public void aPressOnNothingLeavesTheKeyboardSearching() {
+        click(launcher.page(), 0.98f, 0.98f, CgMouseCodes.LEFT_BUTTON);
+        assertEquals(launcher.searchField().field(), document.focus().focused());
+    }
+
     /** Beside the icons, or on the heading: a folder can be made there, empty, and is kept and saved so. */
     @Test
     public void bothHalvesHaveAMenuOfTheirOwn() {
@@ -215,7 +272,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
                 desktop.launcherPins().items().stream().map(LauncherPins.Item::key).toList());
 
         click(launcher.page(), 0.5f, 0.98f, CgMouseCodes.RIGHT_BUTTON);
-        choose("New folder");
+        choose("New category");
         ((TextField) document.focus().focused()).setText("Magic");
         launcher.focusSearch();
         settle();
@@ -251,7 +308,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         assertEquals("Other", desktop.launcherFolders().folderOf(kind("beta")));
 
         click(magic, 0.5f, 0.97f, CgMouseCodes.RIGHT_BUTTON);
-        choose("Delete folder");
+        choose("Delete category");
         assertFalse(launcher.folderNames().contains("Magic"));
         assertEquals("Other", desktop.launcherFolders().folderOf(kind("delta")));
     }
@@ -295,7 +352,7 @@ public class LauncherFoldersTest extends UiDocumentTestBase {
         choose("Mine");
         assertEquals("Mine", desktop.launcherPins().groupOf("test:beta").name());
         menu(launcher.rowOf(kind("beta")));
-        choose("Move to folder");
+        choose("Move to category");
         assertNotNull(row("Tools"));
         assertNull(row("Mine"));
         assertNull("nothing to put back", row("Put back"));

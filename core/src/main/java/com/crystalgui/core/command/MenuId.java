@@ -123,6 +123,9 @@ public final class MenuId {
     /** The menu of the launcher's All apps, from anywhere in it that is neither an application nor a folder. */
     public static final MenuId LAUNCHER_APPS = of("launcher/apps");
 
+    /** The ways the launcher's All apps can be shown, one ticked. */
+    public static final MenuId LAUNCHER_VIEW = of("launcher/view");
+
     /**
      * A right-click on <b>bare desktop</b> — the surface itself, not a window on it.
      *

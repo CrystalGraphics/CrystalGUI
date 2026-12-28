@@ -6,6 +6,7 @@ import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.launcher.LauncherFolders;
 import com.crystalgui.desktop.launcher.LauncherPins;
+import com.crystalgui.desktop.launcher.LauncherView;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
 import com.crystalgui.desktop.window.WindowRegistry;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -58,6 +59,7 @@ public final class SessionRecord {
     private static final String KEY_FOLDERS = "folders";
     private static final String KEY_FOLDER = "folder";
     private static final String KEY_MADE_FOLDERS = "madeFolders";
+    private static final String KEY_VIEW = "launcherView";
     private static final String KEY_NAME = "name";
     private static final String KEY_KEY = "key";
     private static final String KEY_LEFT = "left";
@@ -107,7 +109,7 @@ public final class SessionRecord {
      *                next save would lose its size for good
      * @param pins    the pinned application ids, in the bar's order
      * @param start   what is pinned in the launcher, or null while the player has not arranged it
-     * @param folders the launcher's folders: what the player moved, and what they made
+     * @param folders the launcher's folders: what the player moved and made, and the view they are in
      * @param apps    the running applications and their state
      */
     public void save(String desktopId, Collection<Placement> waiting, List<String> pins,
@@ -135,7 +137,7 @@ public final class SessionRecord {
         }
         return CgFiles.JSON.toText(Saved.CODEC, new Saved(VERSION, windows, mru, List.copyOf(pins),
                 Start.of(start), folders.moved().entrySet().stream().map(e -> new Moved(e.getKey(), e.getValue())).toList(),
-                List.copyOf(folders.made()), List.copyOf(apps)));
+                List.copyOf(folders.made()), folders.view().id(), List.copyOf(apps)));
     }
 
     /** A running application at the time of the record, and the state it last gave to {@code saveState}; empty for none. */
@@ -187,7 +189,7 @@ public final class SessionRecord {
 
     /** The whole file. */
     private record Saved(int version, List<Placement> windows, List<String> mru, List<String> pins, Start start,
-                         List<Moved> folders, List<String> madeFolders, List<App> apps) {
+                         List<Moved> folders, List<String> madeFolders, String view, List<App> apps) {
 
         private static final CgCodec<String> MRU_ENTRY = CgCodecs.record(
                 CgCodecs.fieldOr(KEY_KEY, CgCodecs.STRING, (String key) -> key, ""), (String key) -> key);
@@ -201,6 +203,7 @@ public final class SessionRecord {
                 CgCodecs.optionalField(KEY_START, Start.CODEC, Saved::start, Start.UNTOUCHED),
                 CgCodecs.optionalField(KEY_FOLDERS, CgCodecs.listOf(Moved.CODEC), Saved::folders, List.of()),
                 CgCodecs.optionalField(KEY_MADE_FOLDERS, CgCodecs.listOf(CgCodecs.STRING), Saved::madeFolders, List.of()),
+                CgCodecs.optionalField(KEY_VIEW, CgCodecs.STRING, Saved::view, LauncherView.CATEGORY.id()),
                 CgCodecs.fieldOr(KEY_APPS, CgCodecs.listOf(App.CODEC), Saved::apps, List.of()),
                 Saved::new);
 
@@ -211,7 +214,7 @@ public final class SessionRecord {
                 doubled.add(new Placement(p.key(), p.left() * 2f, p.top() * 2f, p.width() * 2f, p.height() * 2f,
                         p.maximized(), p.hidden(), p.app()));
             }
-            return new Saved(VERSION, doubled, mru, pins, start, folders, madeFolders, apps);
+            return new Saved(VERSION, doubled, mru, pins, start, folders, madeFolders, view, apps);
         }
     }
 
@@ -375,6 +378,12 @@ public final class SessionRecord {
     public List<String> readMadeFolders(String desktopId) {
         Saved saved = saved(desktopId);
         return saved == null ? List.of() : saved.madeFolders();
+    }
+
+    /** The view the launcher's All apps is in. */
+    public LauncherView readLauncherView(String desktopId) {
+        Saved saved = saved(desktopId);
+        return saved == null ? LauncherView.CATEGORY : LauncherView.of(saved.view());
     }
 
     /** The record's codecs made and the JSON reader loaded, by a read of an empty record: {@code CgUiStart}'s worker. */

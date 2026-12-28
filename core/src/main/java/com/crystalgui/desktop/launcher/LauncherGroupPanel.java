@@ -45,7 +45,7 @@ final class LauncherGroupPanel extends Popover {
     private final UIText folderTitle = new UIText("");
     private final ScrollerView page = new ScrollerView();
     private final LauncherBoard board;
-    private final UIText empty = new UIText("Drag apps onto this folder.");
+    private final UIText empty = new UIText("");
 
     /** What it grows out of. */
     @Nullable
@@ -143,6 +143,7 @@ final class LauncherGroupPanel extends Popover {
         String name = pinned != null ? group.name() : folder;
         folderTitle.setText(name);
         if (!title.isFocused()) title.setText(name);
+        empty.setText(folder == null ? "Drag apps onto this folder." : "Drag apps onto this category.");
         empty.setDisplayed(apps.isEmpty());
         board.show(apps.stream().map(LauncherPins.App::new).toList(), launcher.applications());
         return true;

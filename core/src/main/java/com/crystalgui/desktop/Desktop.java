@@ -569,7 +569,8 @@ public class Desktop extends UIElement implements DataProvider {
         try {
             pins.restore(persistence.readPins(id));
             launcherPins.restore(persistence.readStart(id));
-            launcherFolders.restore(persistence.readFolders(id), persistence.readMadeFolders(id));
+            launcherFolders.restore(persistence.readFolders(id), persistence.readMadeFolders(id),
+                    persistence.readLauncherView(id));
         } finally {
             restoringPins = false;
         }
@@ -1152,7 +1153,7 @@ public class Desktop extends UIElement implements DataProvider {
         return launcherPins;
     }
 
-    /** Which folder of the launcher's All apps each application is in, saved with the arrangement. @see LauncherFolders */
+    /** The view the launcher's All apps is in and which folder each application is in, saved with the arrangement. @see LauncherFolders */
     public LauncherFolders launcherFolders() {
         return launcherFolders;
     }

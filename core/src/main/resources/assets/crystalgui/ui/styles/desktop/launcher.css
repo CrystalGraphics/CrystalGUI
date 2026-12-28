@@ -7,11 +7,15 @@
  *         .launcher-heading
  *         .launcher-board             the pinned tiles
  *         .launcher-hint              what it says with none
- *       .launcher-heading
+ *       .launcher-all-head
+ *         .launcher-heading
+ *         .launcher-view              the dropdown that picks one of the next two
  *       .launcher-folders             every app, in folders
  *         .launcher-folder          :state(joining) while an app is held over it
  *           .launcher-folder-box      up to four .launcher-app
  *           .launcher-folder-name
+ *       .launcher-letters             every app from A to Z
+ *         .launcher-letter            over a .launcher-board of tiles, or a column of rows
  *       .launcher-apps                what a search finds
  *       .launcher-empty               what it says when that's nothing
  *     .launcher-group                 an open group, over its tile. :state(leaving) while its app is dragged out
@@ -109,6 +113,70 @@ launcher {
     }
 }
 
+/* The view is chosen beside the heading of what it changes, as Windows has it */
+.launcher-all-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block: 20px 8px;
+
+    > .launcher-heading {
+        margin-block: 0;
+    }
+
+    launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-view {
+    --dropdown-option-size: var(--font-size-small);
+    --dropdown-tick: flex;
+    height: 28px;
+    gap: 4px;
+    padding: 0 6px 0 10px;
+    border: none;
+    border-radius: var(--launcher-tile-radius);
+    background: none;
+    color: var(--launcher-fg);
+    font-size: var(--font-size-small);
+
+    &::part(label)::before {
+        content: "View: ";
+    }
+
+    /* While its list is open too, since the focus is on a row of it */
+    &:hover,
+    &:focus-within {
+        background: var(--launcher-tile-hover-bg);
+    }
+
+    &:active {
+        background: var(--launcher-tile-pressed-bg);
+    }
+
+    /* It has no border to colour */
+    &:focus-visible {
+        outline: var(--border-width) solid var(--accent);
+    }
+
+    /* As the launcher's menus */
+    &::part(menu) {
+        padding: 4px;
+        border-radius: var(--menu-radius);
+    }
+
+    &::part(option) {
+        min-height: 32px;
+        padding: 2px 20px 2px 6px;
+        border-radius: var(--radius-small);
+    }
+
+    &::part(option):focus {
+        background: var(--menu-item-focus-bg);
+    }
+}
+
 /* Back while a search's app is dragged, so there is somewhere to pin it */
 .launcher-pinned {
     launcher:state(searching):not(:state(dragging)) & {
@@ -183,6 +251,26 @@ launcher {
 .launcher-folder-name {
     max-width: 100%;
     font-size: var(--font-size-small);
+}
+
+/* Every app from A to Z */
+.launcher-letters {
+    padding-bottom: 8px;
+
+    launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-letter {
+    padding: 12px 12px 4px;
+    color: var(--launcher-hint-fg);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+
+    &:first-child {
+        padding-top: 0;
+    }
 }
 
 /* What a search finds */

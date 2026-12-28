@@ -10,6 +10,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherPins;
+import com.crystalgui.desktop.launcher.LauncherView;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -67,6 +68,14 @@ final class LauncherProbe {
         shot("home", () -> desktop.taskbar().start().toggle());
         shot("folder", () -> click(launcher.folder("Examples"), CgMouseCodes.LEFT_BUTTON));
         shot(null, () -> launcher.refill());
+        for (LauncherView view : new LauncherView[] {LauncherView.GRID, LauncherView.LIST}) {
+            shot("view-" + view.id(), () -> desktop.launcherFolders().show(view));
+        }
+        shot("view-menu", () -> click(launcher.querySelector("." + Launcher.VIEW_CLASS), CgMouseCodes.LEFT_BUTTON));
+        shot(null, () -> {
+            click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON);
+            desktop.launcherFolders().show(LauncherView.CATEGORY);
+        });
         shot("app-menu", () -> click(launcher.rowOf(desktop.applications().byId(lab)), CgMouseCodes.RIGHT_BUTTON));
         shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
         shot("own-folder", () -> {
@@ -95,7 +104,7 @@ final class LauncherProbe {
         });
         shot(null, () -> {
             click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON);
-            desktop.launcherFolders().restore(Map.of(), List.of());
+            desktop.launcherFolders().restore(Map.of(), List.of(), LauncherView.CATEGORY);
         });
         shot(null, () -> desktop.launcherPins().restore(ARRANGED));
         shot("hover", () -> move(launcher.tileOf(lab), 0.5f, 0.5f));
