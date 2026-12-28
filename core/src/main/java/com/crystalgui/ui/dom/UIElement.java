@@ -144,6 +144,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private final Set<String> classes = new LinkedHashSet<>();
     private final Set<String> classesView = Collections.unmodifiableSet(classes);
     private final Map<Attribute<?>, Object> attributes = new HashMap<>();
+    /** {@link Attribute#SCROLL_EXEMPT}, which composing and painting ask of every box. */
+    private boolean scrollExempt;
 
 
     private float scrollLeft;
@@ -953,6 +955,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         try {
             if (Objects.equals(value, key.initial())) attributes.remove(key);
             else attributes.put(key, value);
+            if (key == Attribute.SCROLL_EXEMPT) scrollExempt = get(Attribute.SCROLL_EXEMPT);
             if (key == Attribute.SLOT) {
                 slotsChanged(parent);
                 structureChanged();
@@ -2739,7 +2742,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     public final boolean isScrollExempt() {
-        return get(Attribute.SCROLL_EXEMPT);
+        return scrollExempt;
     }
 
     // ── Class helpers ────────────────────────────────────────────────────────

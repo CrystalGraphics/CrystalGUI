@@ -126,7 +126,7 @@ final class InlineLayout {
      * @param drop how far down the {@code vertical-align} of the inline elements around it moves it, in CSS pixels
      */
     private record Part(Box box, float before, float after, String open, String close, float drop,
-                        @Nullable RubyLayout.Column column) {
+                        @Nullable RubyLayout.Column column, boolean atomic) {
 
         /** The node the line measures and places. */
         NodeId node() {
@@ -370,7 +370,7 @@ final class InlineLayout {
         }
         boolean ruby = box.rubyColumns != null && !box.rubyColumns.isEmpty() && RubyLayout.is(box) && !floated(box);
         if (!ruby && !opens(box)) {
-            out.add(new Part(box, before, after, open, close, drop, null));
+            out.add(new Part(box, before, after, open, close, drop, null, atomic(box)));
             return;
         }
         drop += drop(box);
@@ -381,7 +381,7 @@ final class InlineLayout {
             boolean first = i == 0, last = i == n - 1;
             if (ruby) {
                 out.add(new Part(box, first ? before + left : 0f, last ? after + right : 0f, first ? open : "",
-                        last ? close : "", drop, box.rubyColumns.get(i)));
+                        last ? close : "", drop, box.rubyColumns.get(i), atomic(box)));
                 continue;
             }
             collect(box.hosted.get(i), first ? before + left : 0f, last ? after + right : 0f,
@@ -1006,7 +1006,7 @@ final class InlineLayout {
     }
 
     private static boolean unmeasured(TaffyTree taffy, Part part) {
-        if (!atomic(part.box())) return false;
+        if (!part.atomic()) return false;
         if (taffy.isDirty(part.node())) return true;
         for (Box item : part.boxes()) {
             if (!item.read) return true;

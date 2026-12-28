@@ -437,6 +437,7 @@ public final class BoxTree {
         long composed = CgTrace.stamp(UiTrace.FRAME);
         composedBoxes = 0;
         compose(root, SURFACE, 0f, 0f, false, false);
+        settling++;
         CgTrace.zoneDone(UiTrace.FRAME, "layout:compose", composed);
         CgTrace.add(UiTrace.FRAME, "layout-composed-boxes", composedBoxes);
         transformsDirty = false;
@@ -496,6 +497,7 @@ public final class BoxTree {
             Box box = repaints.get(i);
             // A second request for the same box finds its flag already taken; a destroyed box has no node here.
             if (!box.repaintRequested || !taffy.containsNode(box.taffyId)) continue;
+            settle(box);
             damageCheck(box);
             for (Box at = box; at != null; at = at.host()) foldSubtree(at);
         }
@@ -1575,12 +1577,27 @@ public final class BoxTree {
             box.subtreeChanged = false;
             return;
         }
+        boolean inside = !box.descendantComposeDirty;
         box.composeDirty = false;
         box.descendantComposeDirty = false;
         composedBoxes++;
-        if (force && !(carried && flat && carry(box, hostWorld, hostScrollLeft, hostScrollTop))) {
-            composeMatrix(box, hostWorld, hostScrollLeft, hostScrollTop);
+        if (force) {
+            Matrix4f was = composeWas.set(box.localToWorld);
+            boolean moved = carried && flat && carry(box, hostWorld, hostScrollLeft, hostScrollTop);
+            if (!moved) composeMatrix(box, hostWorld, hostScrollLeft, hostScrollTop);
+            // All of it goes where it goes: only those something looks at are moved. A page's scroll moves thousands
+            else if (lazy && inside && box.carriesAll && !box.repaintRequested && onlyMoved(was, box.localToWorld)) {
+                float x = was.m30(), y = was.m31();
+                damageCheck(box);
+                shiftInk(box, box.localToWorld.m30() - x, box.localToWorld.m31() - y);
+                box.owes = !box.hosted.isEmpty();
+                box.subtreeChanged = true;
+                return;
+            }
         }
+        // Forced, each is composed again below, whatever it was owed
+        if (force) box.owes = false;
+        else push(box);
         int hosted = box.hosted.size();
         if (hosted > 0) {
             float left = box.deviceScrollLeft(), top = box.deviceScrollTop();
@@ -1589,6 +1606,64 @@ public final class BoxTree {
             for (int ci = 0; ci < hosted; ci++) compose(box.hosted.get(ci), box.localToWorld, left, top, force, flatInside);
         }
         composeInk(box);
+    }
+
+    /** {@link #compose}'s scratch, read before it goes down. */
+    private final Matrix4f composeWas = new Matrix4f();
+
+    /** Whether {@code now} is {@code was} moved in the plane, so that all placed through it moved as far. */
+    private static boolean onlyMoved(Matrix4f was, Matrix4f now) {
+        return now.m03() == 0f && now.m13() == 0f && now.m33() == 1f && was.m03() == 0f && was.m13() == 0f && was.m33() == 1f
+                && was.m00() == now.m00() && was.m01() == now.m01() && was.m10() == now.m10() && was.m11() == now.m11()
+                && was.m02() == now.m02() && was.m12() == now.m12() && was.m20() == now.m20() && was.m21() == now.m21()
+                && was.m22() == now.m22() && was.m32() == now.m32();
+    }
+
+    /** One for each walk that may have left some boxes owed a move. */
+    private long settling;
+
+    /** Whether a subtree that only follows its host is moved when it is looked at. Off for a test to compare with. */
+    boolean lazy = true;
+
+    /**
+     * Brings {@code box} to where it is, from the hosts above it that were moved and not what is in them. Everything that
+     * reads a box's world or its ink does it first; after a pass it costs one comparison.
+     */
+    void settle(Box box) {
+        if (box.settledIn == settling) return;
+        Box host = box.host();
+        if (host != null) {
+            settle(host);
+            push(host);
+        }
+        box.settledIn = settling;
+    }
+
+    /** Moves what {@code box} hosts, which it was owed, and leaves the same owed to each of them. */
+    private void push(Box box) {
+        if (!box.owes) return;
+        box.owes = false;
+        float left = box.deviceScrollLeft(), top = box.deviceScrollTop();
+        for (int ci = 0; ci < box.hosted.size(); ci++) {
+            Box child = box.hosted.get(ci);
+            float x = child.localToWorld.m30(), y = child.localToWorld.m31();
+            place(child, box.localToWorld, box.zoom, child.node.isScrollExempt() ? 0f : left, child.node.isScrollExempt() ? 0f : top);
+            child.wasM30 = child.localToWorld.m30();
+            child.wasM31 = child.localToWorld.m31();
+            shiftInk(child, child.wasM30 - x, child.wasM31 - y);
+            child.owes = !child.hosted.isEmpty();
+        }
+    }
+
+    private static void shiftInk(Box box, float dx, float dy) {
+        box.inkX0 += dx;
+        box.inkX1 += dx;
+        box.inkY0 += dy;
+        box.inkY1 += dy;
+        box.sourceX0 += dx;
+        box.sourceX1 += dx;
+        box.sourceY0 += dy;
+        box.sourceY1 += dy;
     }
 
     /**
@@ -1602,13 +1677,16 @@ public final class BoxTree {
         }
         if (box.node.isScrollExempt()) hostScrollLeft = hostScrollTop = 0f;
         Box host = box.host();
-        float hostZoom = host == null ? 1f : host.zoom;
+        place(box, hostWorld, host == null ? 1f : host.zoom, hostScrollLeft, hostScrollTop);
+        return true;
+    }
+
+    private static void place(Box box, Matrix4f hostWorld, float hostZoom, float hostScrollLeft, float hostScrollTop) {
         box.composedLocalX = (box.x + box.stickyX - hostScrollLeft) / hostZoom;
         box.composedLocalY = (box.y + box.stickyY - hostScrollTop) / hostZoom;
         box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
         if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
         box.localToWorld.invert(box.worldToLocal);
-        return true;
     }
 
     /** {@code box}'s world matrix and its inverse, from its host's and its own position, scroll and transform. */
@@ -1788,10 +1866,11 @@ public final class BoxTree {
 
     /** Ink bounds, revision and retainability of {@code box} from its own and its children's. */
     private void foldSubtree(Box box) {
+        push(box);
         composeInkBounds(box);
 
         long inner = Math.max(box.contentRevision, box.hostedRevision);
-        boolean retainable = box.selfRetainable;
+        boolean retainable = box.selfRetainable, carriesAll = true;
         boolean backdrop = box.selfBackdrop;
         boolean filtered = backdrop(box) && !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
         boolean blends = false;
@@ -1800,11 +1879,14 @@ public final class BoxTree {
             blends |= child.blends || child.blendsWithin && !child.isolates;
             inner = Math.max(inner, Math.max(child.placeRevision, child.innerRevision));
             retainable &= child.retainable;
+            carriesAll &= child.plain && child.carriesAll;
             // Glass inside a filter sees nothing behind this box
             backdrop |= child.hasBackdrop && !filtered;
         }
         box.innerRevision = inner;
         box.retainable = retainable;
+        box.carriesAll = carriesAll && !box.spatial && !box.preserves3d()
+                && box.node.computedStyle().get(StylePropertyRegistry.PERSPECTIVE) <= 0f;
         box.hasBackdrop = backdrop;
         box.blendsWithin = blends;
     }
@@ -1883,6 +1965,7 @@ public final class BoxTree {
         box.wasM30 = m.m30();
         box.wasM31 = m.m31();
 
+        box.plain = !box.transformed && !box.spatial && !box.sticky && !box.mirrorRoot && box.fixedIn == null;
         // A fixed box is not part of what a scroll above it moves, so nothing replays it as though it were
         box.selfRetainable = !box.node.paintsDynamically() && box.fixedIn == null;
         if (same) return true;
@@ -1958,6 +2041,7 @@ public final class BoxTree {
      * it is turned, where {@link Box#inkX0() its ink} bounds it as it stands. Found again only once something in it changed.
      */
     void restInk(Box box, float[] out) {
+        settle(box);
         if (box.restInkRevision != box.innerRevision) {
             inkIn(box, new Matrix4f(box.localToWorld).invert(), out);
             box.restInkX0 = out[0];
@@ -1976,6 +2060,7 @@ public final class BoxTree {
 
     /** {@link #composeInkBounds}'s answer in the space {@code toSpace} takes the world to, for a whole subtree. */
     private void inkIn(Box box, Matrix4f toSpace, float[] out) {
+        push(box);
         Matrix4f m = inkPose.set(toSpace).mul(box.localToWorld);
         aabb(m, box.localInkL, box.localInkT, box.localInkR, box.localInkB, out);
         float x0 = out[0], y0 = out[1], x1 = out[2], y1 = out[3];
