@@ -35,6 +35,7 @@ tabview {
         }
 
         > .tab-rail {
+            display: flex;
             align-items: flex-end;
         }
 
@@ -147,6 +148,7 @@ tabview:state(wrap) > .tab-strip > .tab-rail {
 
 tabview:is(:state(left), :state(right)) > .tab-strip {
     > .tab-rail {
+        display: flex;
         align-items: stretch;
     }
 

@@ -12,6 +12,7 @@
     bottom: 0;
     z-index: 3;
     max-width: 40%;
+    box-sizing: border-box;
     padding: 4px 10px 5px;
     border: var(--border-width) solid var(--tooltip-border);
     border-width: var(--border-width) var(--border-width) 0 0;
@@ -31,6 +32,7 @@
     &:state(aside) {
         left: auto;
         right: 0;
+        box-sizing: border-box;
         border-width: var(--border-width) 0 0 var(--border-width);
         border-top-left-radius: var(--radius-control);
         border-top-right-radius: 0;

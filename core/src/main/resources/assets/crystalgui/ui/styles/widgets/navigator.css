@@ -19,6 +19,7 @@
     flex-direction: column;
     height: 0;
     flex-grow: 1;
+    display: flex;
 }
 
 .navigator-pages {

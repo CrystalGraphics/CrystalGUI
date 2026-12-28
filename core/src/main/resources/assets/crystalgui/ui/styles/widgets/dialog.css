@@ -78,6 +78,7 @@ dialog {
             min-height: 0;
             flex-shrink: 0;
             align-self: stretch;
+            box-sizing: border-box;
             padding: 4px 8px;
             border-radius: 0;
             background: transparent;
@@ -126,6 +127,7 @@ dialog {
 
 .dialog-actions {
     width: 100%;
+    display: flex;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
