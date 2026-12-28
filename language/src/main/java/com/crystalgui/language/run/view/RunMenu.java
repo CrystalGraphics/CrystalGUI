@@ -1,5 +1,6 @@
 package com.crystalgui.language.run.view;
 
+import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -75,6 +76,7 @@ public final class RunMenu {
 
         registry.register(Command.of(RERUN, "Rerun")
                 .labelFrom(context -> ScriptCommands.named("Rerun", last(sessions)))
+                .icon(ActionIcons.RESTART)
                 .menu(MenuId.MAIN_RUN, "1_run", 20)
                 .enabledWhen(context -> !sessions.isEmpty())
                 .run(context -> {
@@ -97,6 +99,7 @@ public final class RunMenu {
                 }));
 
         registry.register(Command.of(SHOW_PANEL, "Show Run Panel")
+                .icon("crystalgui:panels/run")
                 .menu(MenuId.MAIN_RUN, "4_output", 10)
                 .run(context -> workbench.showPanel(RunPanels.RUN_TYPE)));
 

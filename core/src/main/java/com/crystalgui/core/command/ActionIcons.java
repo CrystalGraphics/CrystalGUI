@@ -107,6 +107,8 @@ public final class ActionIcons {
     public static final String PREVIEW_BELOW = ACTION + "preview-below";
     public static final String PLAY = ACTION + "play";
     public static final String PAUSE = ACTION + "pause";
+    public static final String STOP = ACTION + "stop";
+    public static final String RESTART = ACTION + "restart";
     public static final String FROM_START = ACTION + "from-start";
     public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
     public static final String NEXT_FRAME = ACTION + "next-frame";

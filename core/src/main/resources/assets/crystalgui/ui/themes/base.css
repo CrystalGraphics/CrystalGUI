@@ -652,6 +652,7 @@ theme {
     --run-action-hover-bg: var(--hover-bg);
     --run-action-hover-fg: var(--fg);
     --run-gutter-fg: light-dark(#208A3C, #57965C);
+    --run-stop-fg: light-dark(#DB3B4B, #DB5C5C);
     --run-link-fg: var(--link);
     --run-live-fg: var(--success-icon);
     --run-boundary-fg: var(--accent);

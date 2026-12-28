@@ -67,6 +67,7 @@ public final class ConsoleCommands {
      */
     public static void register(Commands registry, RunPanel panel) {
         registry.register(Command.of(CLEAR, "Clear Output")
+                .icon(ActionIcons.DELETE)
                 .menu(CONTEXT, "2_transcript", 10)
                 .menu(MenuId.MAIN_RUN, "4_output", 20)
                 // THE SAME QUESTION THE BUTTON ASKS, from the same method -- a menu row that greys on a

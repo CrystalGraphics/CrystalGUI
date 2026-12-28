@@ -821,6 +821,7 @@ Islands Dark's own colours.
 | `--run-rail-selected-bg` | `var(--selection-bg)` | base.css |
 | `--run-rail-stopped` | `var(--warning-icon)` | base.css |
 | `--run-rail-time-fg` | `var(--fg-hint)` | base.css |
+| `--run-stop-fg` | `light-dark(#DB3B4B, #DB5C5C)` | base.css |
 | `--sample-block-bg` | `var(--surface-editor)` | base.css |
 | `--sample-block-border` | `var(--border-strong)` | base.css |
 | `--sample-line-fg` | `var(--fg-hint)` | base.css |

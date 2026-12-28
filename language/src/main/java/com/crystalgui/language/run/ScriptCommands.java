@@ -1,5 +1,6 @@
 package com.crystalgui.language.run;
 
+import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -40,6 +41,9 @@ public final class ScriptCommands {
 
     public static final String RUN = "script.run";
     public static final String STOP = "script.stop";
+
+    /** On a menu row that runs or stops a script, whose icon is green or red while it can. */
+    public static final String RUN_CLASS = "script-start", STOP_CLASS = "script-stop";
 
     private ScriptCommands() {
     }
@@ -137,6 +141,7 @@ public final class ScriptCommands {
         // a stylesheet reload — a binding that silently loses to an existing one is worse than none.
         registry.register(Command.of(RUN, "Run")
                 .labelFrom(context -> named("Run", source.canRunCurrent() ? source.current() : null))
+                .icon(ActionIcons.PLAY, RUN_CLASS)
                 .binding("Shift+F10")
                 .menu(MenuId.MAIN_RUN, "1_run", 10)
                 // A run of a named script is never dimmed by what happens to be in front
@@ -164,6 +169,7 @@ public final class ScriptCommands {
 
         registry.register(Command.of(STOP, "Stop")
                 .labelFrom(context -> named("Stop", source.stoppable()))
+                .icon(ActionIcons.STOP, STOP_CLASS)
                 .binding("Mod+F2")
                 .menu(MenuId.MAIN_RUN, "2_stop", 10)
                 .enabledWhen(context -> runtimes.isAnyRunning())

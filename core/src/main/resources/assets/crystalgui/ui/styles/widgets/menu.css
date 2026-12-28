@@ -160,6 +160,10 @@ menu:state(has-icons) menuitem {
     }
 }
 
+menuitem:disabled::part(pre-icon) {
+    color: var(--menu-item-disabled-fg);
+}
+
 /* An icon that stands for a kind of element takes the kind's colour: GlyphRole */
 menuitem {
     &.glyph-layout::part(pre-icon)     { color: var(--kind-glyph-layout); }

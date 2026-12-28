@@ -275,3 +275,13 @@ runrail {
     font-family: var(--font-mono);
     font-size: var(--font-size-body);
 }
+
+/* ── The Run menu ────────────────────────────────────────────────────────────────── */
+
+menuitem.script-start:not(:disabled)::part(pre-icon) {
+    color: var(--run-gutter-fg);
+}
+
+menuitem.script-stop:not(:disabled)::part(pre-icon) {
+    color: var(--run-stop-fg);
+}
