@@ -20,24 +20,6 @@ css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
   every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-horz.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-flexbox-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-grid-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-items.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-lr-table-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-flexbox-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-grid-item.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-items.html
-  every element is where Chrome puts it
-css/css-flexbox/align-items-baseline-column-vert-rl-table-item.html
-  every element is where Chrome puts it
 css/css-flexbox/align-items-baseline-column-vert.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-baseline-row-vert.html
@@ -57,8 +39,6 @@ css/css-flexbox/align-items-baseline-vert-rl-column-horz-table-item.html
 css/css-flexbox/align-self-016.html
   every element is where Chrome puts it
 css/css-flexbox/align-self-baseline-with-flex-wrap.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-001.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-002.html
   every element is where Chrome puts it
