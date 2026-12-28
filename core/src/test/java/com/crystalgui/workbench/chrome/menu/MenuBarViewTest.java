@@ -687,6 +687,28 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         assertTrue("the reveal asked again", titleAt(2).isEnabled());
     }
 
+    /** An optional menu's title is left out while nothing fills it, and is there once something does. */
+    @Test
+    public void anOptionalMenuIsLeftOutWhileItIsEmpty() {
+        MenuId run = MenuId.of("bar/run/" + counter++);
+        bar.addOptionalMenu(run, "&Run");
+        frame();
+        assertEquals("left out", 0f, widthOf(titleAt(2)), 0f);
+
+        String[] file = {"Orrery.js"};
+        registry.register(Command.of("r.run", "Run").menu(run, "1_run", 10)
+                .labelFrom(c -> file[0] == null ? null : "Run '" + file[0] + "'").run(c -> { }));
+        bar.setCollapsed(true);
+        frame();
+        rawPress(burger());
+        frame();
+        assertTrue("there once it has a row", widthOf(titleAt(2)) > 0f);
+
+        assertEquals("Run 'Orrery.js'", MenuBuilder.build(run, registry, root).getItems().get(0).getText());
+        file[0] = null;
+        assertEquals("Run", MenuBuilder.build(run, registry, root).getItems().get(0).getText());
+    }
+
     /**
      * <b>A bar is a burger unless its host says otherwise.</b>
      *

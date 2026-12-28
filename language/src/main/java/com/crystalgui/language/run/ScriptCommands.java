@@ -3,6 +3,7 @@ package com.crystalgui.language.run;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuId;
 import com.crystalgui.fs.Resource;
 
 import javax.annotation.Nullable;
@@ -26,8 +27,7 @@ import java.util.function.Supplier;
  * <p>There is no {@code java.run} and {@code js.run}: Shift+F10 means "run what is in front of me" in
  * any language, and a menu row per language would be a menu that grows a row every time a runtime is
  * added. So the source hands back a {@link ScriptRuntime.Compiled}, which knows the runtime that made
- * it, and Run asks that runtime. Stop asks all of them, because "stop whatever is running" is the only
- * meaning Stop has ever had.</p>
+ * it, and Run asks that runtime. Stop names the script it stops, one a language, and asks that language's.</p>
  *
  * <h3>Stop is enabled only while something is running, and that is not decoration</h3>
  *
@@ -86,6 +86,23 @@ public final class ScriptCommands {
                                   java.util.function.Consumer<ScriptRuntime.Compiled> onReady) {
             onReady.accept(compile(script));
         }
+
+        /** Whether "whatever is current" can be run, which is what dims Run. */
+        default boolean canRunCurrent() {
+            return true;
+        }
+
+        /** The file "whatever is current" is, for Run to name. Null for one with no name. */
+        @Nullable
+        default Resource current() {
+            return null;
+        }
+
+        /** The script Stop stops, for it to name. Null stops whatever is running. */
+        @Nullable
+        default Resource stoppable() {
+            return null;
+        }
     }
 
     /**
@@ -118,8 +135,12 @@ public final class ScriptCommands {
         // IntelliJ's own accelerators, because a Run button people have to find in a palette is a Run
         // button nobody uses. Shift+F10 and Mod+F2 also avoid Mod+R, which the harness already takes for
         // a stylesheet reload — a binding that silently loses to an existing one is worse than none.
-        registry.register(Command.of(RUN, "Run Script")
+        registry.register(Command.of(RUN, "Run")
+                .labelFrom(context -> named("Run", source.canRunCurrent() ? source.current() : null))
                 .binding("Shift+F10")
+                .menu(MenuId.MAIN_RUN, "1_run", 10)
+                // A run of a named script is never dimmed by what happens to be in front
+                .enabledWhen(context -> subjectOf(context) != null || source.canRunCurrent())
                 .run(context -> source.compileAsync(subjectOf(context), compiled -> {
                     if (compiled == null || !compiled.successful()) return;
                     // AFTER the compile check, so a file that did not build does not summon an empty
@@ -141,10 +162,18 @@ public final class ScriptCommands {
                     }
                 })));
 
-        registry.register(Command.of(STOP, "Stop Script")
+        registry.register(Command.of(STOP, "Stop")
+                .labelFrom(context -> named("Stop", source.stoppable()))
                 .binding("Mod+F2")
+                .menu(MenuId.MAIN_RUN, "2_stop", 10)
                 .enabledWhen(context -> runtimes.isAnyRunning())
-                .run(runtimes::stopAll));
+                .run(() -> runtimes.stop(source.stoppable())));
+    }
+
+    /** {@code Run 'Orrery.js'}, or null, the plain verb, with nothing to name. */
+    @Nullable
+    public static String named(String verb, @Nullable Resource script) {
+        return script == null ? null : verb + " '" + script.name() + "'";
     }
 
     /** Both commands against a single runtime — a test, or a host with exactly one language. */

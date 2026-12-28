@@ -151,7 +151,7 @@ public final class CommandPalette {
         for (Command command : registry.all()) {
             KeyChord chord = accelerators.get(command.getId());
             boolean enabled = command.isEnabled(here);
-            QuickPickItem item = new QuickPickItem(command.getId(), command.getLabel(),
+            QuickPickItem item = new QuickPickItem(command.getId(), command.labelFor(here),
                     categoryOf(command.getId()), chord == null ? null : chord.toString(), enabled)
                     .withIconName(command.iconFor(here));
             // ENABLED HERE AND NOT THERE -- the narrowest true statement, and it is only ever read among

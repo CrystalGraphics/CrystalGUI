@@ -334,6 +334,17 @@ public final class DesktopApplicationHost implements ApplicationHost {
     }
 
     @Override
+    public void quietly(ApplicationKind kind, @Nullable Application before, Runnable open) {
+        desktop.openNextQuietly(kind.id(), before == null ? null : windowOf(before));
+        try {
+            open.run();
+        } finally {
+            // Its window is up by now, unless its server is still being asked for its state
+            if (kind.states().isEmpty()) desktop.openNextAsUsual(kind.id());
+        }
+    }
+
+    @Override
     public void close(Application application) {
         ApplicationFrame frame = frameOf(application);
         if (frame != null) frame.close();

@@ -173,6 +173,13 @@ public final class MenuId {
             of("main/view/toolwindows").nestedIn(MAIN_VIEW, "Tool Windows", "2_toolwindows", 0);
 
 
+    /** Run — the scripts, from whoever can run one. Left out of the bar while nobody contributes to it. */
+    public static final MenuId MAIN_RUN = of("main/run");
+
+    /** {@code Run ▸ Recent} — the scripts run since the workbench opened, newest first. */
+    public static final MenuId MAIN_RUN_RECENT =
+            of("main/run/recent").nestedIn(MAIN_RUN, "Recent", "1_run", 30);
+
     /** Window — panes, and the computed list of open editors. */
     public static final MenuId MAIN_WINDOW = of("main/window");
 

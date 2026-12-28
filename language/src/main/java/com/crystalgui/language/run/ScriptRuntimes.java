@@ -1,5 +1,6 @@
 package com.crystalgui.language.run;
 
+import com.crystalgui.fs.Resource;
 import com.crystalgui.language.run.console.ConsoleFilter;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.text.syntax.LanguageRegistry;
@@ -148,6 +149,12 @@ public final class ScriptRuntimes implements Closeable {
             if (runtime.isRunning()) return true;
         }
         return false;
+    }
+
+    /** Stops the run of {@code script}'s language, which has one at a time; every run for null. Whether there was one. */
+    public boolean stop(@Nullable Resource script) {
+        ScriptRuntime runtime = script == null ? null : forFile(script.name());
+        return runtime == null ? stopAll() : runtime.stop();
     }
 
     /** Stops every live run. Returns whether there was anything to stop. */

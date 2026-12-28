@@ -962,6 +962,24 @@ lifetime.add(workbench.eachTextEditor((editor, file) -> editor.setGutterMarks(so
 - A sheet draws a mark by its state: `.editor-gutter-mark:state(run)`.
 - A language says where its files start in `ScriptRuntime.starts()`, and gets its arrows from that.
 
+### The Run menu, and running quietly
+
+`MenuId.MAIN_RUN` is the menu bar's Run menu, filled by the language mod's `RunMenu`. It's an *optional* menu
+(`MenuBarView.addOptionalMenu`): left out of the bar while nothing contributes to it. A row names what it's about with
+`Command.labelFrom`, asked each time a menu or the palette opens.
+
+```java
+registry.register(Command.of("mymod.deploy", "Deploy")
+        .labelFrom(context -> file == null ? null : "Deploy '" + file.name() + "'")      // null: the plain label
+        .menu(MenuId.MAIN_RUN, "5_deploy", 10).run(this::deploy));
+
+ApplicationKind.quietly(() -> runtime.runAsync(script, bindings, onFailure));             // what Rerun on Save does
+```
+
+An application `run()` from inside `quietly`, or from a thread it starts, takes the place, depth and taskbar button of the
+window it replaces, and the focus only if that one had it. A kind with server state is asked of its server first, and still
+opens that way when the answer comes.
+
 ### `Inspector` — one inspector, any subject
 
 ```java

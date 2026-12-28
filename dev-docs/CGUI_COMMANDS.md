@@ -388,7 +388,7 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 
 | Id | Label | Menus | Keys |
 |---|---|---|---|
-| `console.clear` | Clear All | CONTEXT |  |
+| `console.clear` | Clear Output | CONTEXT, MAIN_RUN |  |
 | `console.removeScript` | Remove | RAIL_CONTEXT |  |
 | `console.scrollToEnd` | Scroll to End | CONTEXT |  |
 | `console.toggleSoftWrap` | Soft-Wrap ⃰ | CONTEXT |  |
@@ -475,12 +475,16 @@ are bound; the 89 external sites are the older idiom the `binding` javadoc warns
 
 ### Scripts — run and stop
 
-<sub>`language/run` · 2</sub>
+<sub>`language/run` · 6</sub>
 
 | Id | Label | Menus | Keys |
 |---|---|---|---|
-| `script.run` | Run Script | — | `Shift+F10` |
-| `script.stop` | Stop Script | — | `Mod+F2` |
+| `script.rerun` | Rerun | MAIN_RUN |  |
+| `script.rerunOnSave` | Rerun on Save ⃰ | MAIN_RUN |  |
+| `script.run` | Run | MAIN_RUN | `Shift+F10` |
+| `script.showPanel` | Show Run Panel | MAIN_RUN |  |
+| `script.stop` | Stop | MAIN_RUN | `Mod+F2` |
+| `script.stopAll` | Stop All | MAIN_RUN |  |
 
 ### Problems
 

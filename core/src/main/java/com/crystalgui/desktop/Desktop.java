@@ -429,9 +429,59 @@ public class Desktop extends UIElement implements DataProvider {
         }
     }
 
+    /** How an application's next main window opens when it isn't to come forward. @see #openNextQuietly */
+    private record QuietOpen(@Nullable WindowFrame before, boolean active, boolean hidden, int stackOrder) {
+    }
+
+    private final Map<String, QuietOpen> quietOpens = new HashMap<>();
+
+    /**
+     * The next main window of the application {@code applicationId} opens without coming forward. Where it replaces
+     * {@code before}, it takes that window's size, its place, its depth in the stack and its taskbar button, and the focus
+     * only if that one has it; with none before it, it opens behind the others and asks for attention.
+     *
+     * <pre>{@code
+     * desktop.openNextQuietly(kind.id(), old);
+     * applications.open(kind, workspace, Presentation.WINDOW);      // old closed, the new one where it was
+     * desktop.openNextAsUsual(kind.id());                           // in case none opened
+     * }</pre>
+     *
+     * <p>Call it while {@code before} is still open.</p>
+     */
+    public void openNextQuietly(String applicationId, @Nullable WindowFrame before) {
+        boolean open = before != null && before.desktop() == this;
+        quietOpens.put(applicationId, !open ? new QuietOpen(null, false, false, 0)
+                : new QuietOpen(before, windowManager.activeWindow() == before,
+                        before.state() == WindowState.HIDDEN || before.isMinimizing(), before.stackOrder()));
+    }
+
+    /** @see #openNextQuietly */
+    public void openNextAsUsual(String applicationId) {
+        quietOpens.remove(applicationId);
+    }
+
+    /** {@code frame}, attached, where the window it replaces was. */
+    private void takePlace(WindowFrame frame, QuietOpen quiet) {
+        WindowFrame before = quiet.before();
+        if (frame.key() != null) pendingPlacements.remove(frame.key());
+        takeGeometry(frame, before);
+        Taskbar bar = taskbar();
+        if (bar != null) bar.takePlace(frame, before);
+        if (quiet.hidden()) frame.hide();
+        else if (quiet.active()) windowManager.activate(frame, true);
+        else frame.setStackOrder(quiet.stackOrder());
+    }
+
     private <T extends WindowFrame> T attach(T frame, boolean activate) {
         windowManager.registry().opened(frame);
         windows.append(frame);
+        QuietOpen quiet = frame.isApplicationMain() && frame.application() != null
+                ? quietOpens.remove(frame.application().id()) : null;
+        if (quiet != null && quiet.before() != null) {
+            takePlace(frame, quiet);
+            return frame;
+        }
+        if (quiet != null) activate = false;
         // BEFORE the animation and the activation below: a window restored from a record should open AT
         // the size and place it is meant to be, not fly in at a default and jump. @see #persistTo
         // AN APPLICATION'S STARTING WINDOW GIVES WAY to its main window: the same place, already open, no second flight

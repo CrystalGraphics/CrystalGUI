@@ -1,5 +1,6 @@
 package com.crystalgui.language.run.view;
 
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import com.crystalgui.workbench.WorkbenchContext;
 import com.crystalgui.workbench.extension.WorkbenchExtension;
@@ -218,7 +219,23 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
                     @Override
                     public void compileAsync(Resource script,
                                              java.util.function.Consumer<ScriptRuntime.Compiled> onReady) {
-                        installed.compileForAsync(workbench, script, onReady);
+                        installed.compileForAsync(workbench, script, false, onReady);
+                    }
+
+                    @Override
+                    public boolean canRunCurrent() {
+                        return installed.canRun(workbench);
+                    }
+
+                    @Override
+                    public Resource current() {
+                        CgPath path = workbench.activeFilePath();
+                        return path == null ? null : Resource.of(path);
+                    }
+
+                    @Override
+                    public Resource stoppable() {
+                        return installed.stoppable(workbench);
                     }
                 },
                 ScriptBindings::values,
@@ -235,11 +252,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         // this codebase has already paid for.
         ConsoleCommands.register(registry, panel);
         RunPanels.attachContextMenu(registry, panel);
-        // THE SUBJECT IS ACCEPTED AND NOT YET USED, which is honest rather than lazy: each runtime holds
-        // exactly one live run, so "stop that one" and "stop whatever is running" are the same request
-        // and pretending otherwise would be a second code path nothing exercises. The signal carries it
-        // so the day a second run can be live, this line is the only one that has to change.
-        panel.onStopRequested.connect(script -> runtimes.stopAll());
+        panel.onStopRequested.connect(runtimes::stop);
         // A SCRIPT THAT STOPS TO ASK A QUESTION MUST BE ABLE TO ASK IT. The input row IS the prompt --
         // §9.5.9's own argument for having no label and no empty state -- and a prompt behind a closed
         // panel is not one: the script simply stops, with nothing anywhere saying why.
@@ -248,6 +261,9 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         // exists at all: a Run button wired straight to ScriptRuntime.runAsync would be a second, subtly
         // different way to start a script than the keybinding and the palette.
         panel.onRerunRequested.connect(script -> installed.rerun(workbench, script));
+
+        installed.menu = RunMenu.register(registry, workbench, runtimes, sessions, script -> installed.rerun(workbench, script));
+        installed.saves = workbench.documents().onDidSave.connect(document -> installed.saved(workbench, document.resource()));
 
         installed.starts = workbench.eachTextEditor((editor, file) -> installed.markStarts(workbench, editor, file));
 
@@ -284,6 +300,47 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
     }
 
     @Nullable private Disposable starts;
+    @Nullable private Disposable menu;
+    @Nullable private Connection saves;
+
+    /** Whether what is in front is a script this workbench may run here. */
+    private boolean canRun(WorkbenchContext workbench) {
+        CgPath path = workbench.activeFilePath();
+        return path != null && workbench.activeEditor() != null && runtimes.forFile(path.name()) != null
+                && scriptingMode(workbench, path).allowsLocalRun();
+    }
+
+    /** The script in front while it's running, else the one started last. */
+    @Nullable
+    private Resource stoppable(WorkbenchContext workbench) {
+        CgPath path = workbench.activeFilePath();
+        Resource inFront = path == null ? null : Resource.of(path);
+        if (inFront != null && sessions.isActive(inFront)) return inFront;
+        for (Resource script : sessions.scripts()) {
+            if (sessions.isActive(script)) return script;
+        }
+        return null;
+    }
+
+    /** @see RunMenu#RERUN_ON_SAVE */
+    private void saved(WorkbenchContext workbench, Resource file) {
+        RunState last = sessions.stateOf(file);
+        if (last == null || last == RunState.STOPPED || !workbench.resolve(RunMenu.RERUN_ON_SAVE)) return;
+        CgPath path = file.asPath();
+        if (path == null || !scriptingMode(workbench, path).allowsLocalRun() || workbench.editorFor(path) == null) return;
+        // QUIETLY, all of it: a save in the middle of a thought is no reason to raise a panel, a window or a notification
+        // about code that doesn't compile yet, which the editor already marks.
+        compileForAsync(workbench, file, true, compiled -> {
+            if (compiled == null) return;
+            ApplicationKind.quietly(() -> {
+                try {
+                    compiled.runtime().runAsync(compiled, ScriptBindings.values(), this::report);
+                } catch (Throwable failed) {
+                    report(compiled.ref(), failed);
+                }
+            });
+        });
+    }
 
     /** Puts a run arrow beside each row of a project's file that its language starts from. */
     private void markStarts(WorkbenchContext workbench, TextEditor editor, Resource file) {
@@ -463,7 +520,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
      * <p>{@code onDone} runs on the UI thread during {@code drain()}, which is what lets the refusal
      * notification and the console below stay where they are.</p>
      */
-    private void compileForAsync(WorkbenchContext workbench, @Nullable Resource script,
+    private void compileForAsync(WorkbenchContext workbench, @Nullable Resource script, boolean quietly,
                                  java.util.function.Consumer<ScriptRuntime.Compiled> onReady) {
         Snapshot snapshot = snapshotFor(workbench, script);
         if (snapshot == null) {
@@ -474,7 +531,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
                 .<ScriptRuntime.Compiled>job(compileKey, CgJobLane.LATENCY,
                         context -> snapshot.runtime.compileScript(
                                 snapshot.name, snapshot.source, snapshot.bindings))
-                .onDone(compiled -> onReady.accept(finish(snapshot, compiled)))
+                .onDone(compiled -> onReady.accept(finish(snapshot, compiled, quietly)))
                 .submit();
     }
 
@@ -513,7 +570,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
      */
     private static boolean mayRunHere(WorkbenchContext workbench, @Nullable CgPath path) {
         if (path == null) return true;
-        ScriptingMode mode = workbench.workspace().capabilities().scriptingMode(Resource.of(path));
+        ScriptingMode mode = scriptingMode(workbench, path);
         if (mode.allowsLocalRun()) return true;
         Notifications.show(Notification.warning("Run: " + path.name() + " may not be run here")
                 .withDetail(mode == ScriptingMode.AUTHORIZED
@@ -521,6 +578,10 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
                                 + "compiled here will execute."
                         : "No server speaks for this project while you are connected to another one."));
         return false;
+    }
+
+    private static ScriptingMode scriptingMode(WorkbenchContext workbench, CgPath path) {
+        return workbench.workspace().capabilities().scriptingMode(Resource.of(path));
     }
 
     /** The UI-thread half of a run: which file, which runtime, and what it says right now. */
@@ -572,10 +633,10 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
 
     /** The UI-thread half again: refuse with a reason, or name the file the run came from. */
     @Nullable
-    private ScriptRuntime.Compiled finish(Snapshot snapshot, @Nullable ScriptRuntime.Compiled compiled) {
+    private ScriptRuntime.Compiled finish(Snapshot snapshot, @Nullable ScriptRuntime.Compiled compiled, boolean quietly) {
         if (compiled == null) return null;
         if (!compiled.successful()) {
-            refuse(snapshot.name, compiled);
+            if (!quietly) refuse(snapshot.name, compiled);
             return null;
         }
         return snapshot.path == null ? compiled : compiled.withSource(Resource.of(snapshot.path));
@@ -713,6 +774,8 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
     @Override
     public void close() throws IOException {
         if (starts != null) starts.dispose();
+        if (menu != null) menu.dispose();
+        if (saves != null) saves.disconnect();
         ScriptCommands.unregister(registry);
         ConsoleCommands.unregister(registry);
         MappingCommands.unregister(registry);

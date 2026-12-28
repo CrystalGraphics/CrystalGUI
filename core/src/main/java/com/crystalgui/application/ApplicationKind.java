@@ -566,7 +566,34 @@ public final class ApplicationKind {
     public CgReply<ApplicationView> run() {
         Opening opening = new Opening(this);
         opening.lists = true;
+        opening.quiet = QUIET.get() != null;
         return opening.show();
+    }
+
+    /** Set on a thread {@link #quietly} runs work on, and on those it starts. */
+    private static final InheritableThreadLocal<Boolean> QUIET = new InheritableThreadLocal<>();
+
+    /**
+     * Runs {@code work} so that an application it {@link #run}s stays out of the way: its window takes the place of the
+     * one it replaces, or opens behind the others, and never takes the keyboard from the window being typed in.
+     *
+     * <pre>{@code
+     * ApplicationKind.quietly(() -> runtime.runAsync(script, bindings, onFailure));      // a script run again on a save
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Holds for the threads {@code work} starts too, so a script run on its own thread keeps it.</li>
+     *   <li>{@link #open()} isn't changed: it was asked for.</li>
+     * </ul>
+     */
+    public static void quietly(Runnable work) {
+        Boolean before = QUIET.get();
+        QUIET.set(Boolean.TRUE);
+        try {
+            work.run();
+        } finally {
+            if (before == null) QUIET.remove();
+        }
     }
 
     /** An open of a kind, until {@link #show()}. */
@@ -577,6 +604,8 @@ public final class ApplicationKind {
         private Object at;
         /** Whether it is listed first, {@link ApplicationKind#run}. */
         private boolean lists;
+        /** @see ApplicationKind#quietly */
+        private boolean quiet;
 
         Opening(ApplicationKind kind) {
             this.kind = kind;
@@ -620,6 +649,15 @@ public final class ApplicationKind {
 
         /** The host's thread: opens it, and the reply hears of any failure, so a caller is never left waiting. */
         private void openOn(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
+            if (!quiet) {
+                openNow(runtime, where, reply);
+                return;
+            }
+            List<Application> before = runtime.applications().running(kind);
+            runtime.host().quietly(kind, before.isEmpty() ? null : before.get(0), () -> openNow(runtime, where, reply));
+        }
+
+        private void openNow(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
             if (lists) {
                 try {
                     runtime.applications().installRun(kind);
