@@ -15,6 +15,10 @@ import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.element.HtmlTag;
+import com.crystalgui.html.parser.HtmlParser;
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.TestPlatformService;
@@ -183,6 +187,23 @@ public class TextSelectionTest {
         mouse(below, CgMouseCodes.LEFT_BUTTON, false);
         assertEquals(list.box().maxScrollTop(), list.box().scrollTop(), 1f);
         assertTrue(document.selection().text(), document.selection().text().trim().endsWith("line 29"));
+    }
+
+    @Test
+    public void aRightPressOnALinkInAPreviewIsAboutTheLink() {
+        HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p><a href='https://example.com/'>the link</a></p>"));
+        view.addClass("page");
+        document.styles().addStylesheet(StyleSheet.parse(".page { user-select: contain; width: 200px; height: 120px; }"));
+        document.remove(panel);
+        document.append(view);
+        frame();
+        frame();
+        UIElement link = null;
+        for (UIElement each : view.composedSubtree()) if (each instanceof HtmlTag tag && tag.html().tag().equals("a")) link = each;
+        Vector2f on = at(link, link.box().width() / 2f, link.box().height() / 2f);
+        mouse(on, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(on, CgMouseCodes.RIGHT_BUTTON, false);
+        assertEquals("https://example.com/", DataContext.from(view).get(UiDataKeys.LINK).address());
     }
 
     @Test

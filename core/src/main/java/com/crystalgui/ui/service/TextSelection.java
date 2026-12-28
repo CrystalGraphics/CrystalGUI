@@ -8,6 +8,8 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.PageLink;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.html.element.HtmlTag;
@@ -87,27 +89,38 @@ public final class TextSelection {
         ClipboardCommands.register();
         document.keymap().bind("Mod+C", ClipboardCommands.COPY);
         document.addDataProvider(key -> key == UiDataKeys.CLIPBOARD && anchor != null ? clipboard : null);
+        document.addDataProvider(key -> key == UiDataKeys.LINK ? menuLink : null);
         ContextMenu.attach(document, Commands.process(), this::menuFor);
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
         }, false, true);
     }
 
+    /** The link the open menu is about. */
+    @Nullable
+    private PageLink menuLink;
+
     /** The menu of a right press over selectable text, or a page; null elsewhere, and on a field, which has its own. */
     @Nullable
     private ContextMenu menuFor(UIElement target) {
-        if (UserSelect.used(target) == UserSelect.NONE || target.consumesTextInput()) return null;
-        UIElement page = scopeOf(target);
-        if (!(target instanceof TextPlace.Text) && page == document) return null;
+        // A listener on the document is told the shadow host, and the menu is about what is under the pointer
+        ReadOnlyVec2f pointer = document.input().pointer();
+        Box hit = pointer == null || document.box() == null ? null : document.box().hitTest(pointer.x(), pointer.y());
+        UIElement under = hit == null ? target : hit.node();
+        if (UserSelect.used(under) == UserSelect.NONE) return null;
+        menuLink = null;
+        for (UIElement at = under; at != null; at = at.composedParent()) {
+            if (at.consumesTextInput()) return null;
+            if (menuLink == null && at instanceof DataProvider data) menuLink = (PageLink) data.getData(UiDataKeys.LINK);
+        }
+        UIElement page = scopeOf(under);
+        if (!(under instanceof TextPlace.Text) && page == document) return null;
         // So Select All means the page under the pointer
         if (anchor == null || !anchor.node().isConnected() || scopeOf(anchor.node()) != page) {
-            TextPlace here = TextPlace.of(target, 0);
+            TextPlace here = TextPlace.of(under, 0);
             set(here, here);
         }
-        for (UIElement at = target; at != null; at = at.composedParent()) {
-            if (link(at) != null) return LINK_MENU;
-        }
-        return MENU;
+        return menuLink != null ? LINK_MENU : MENU;
     }
 
     /** Shift with the arrows, Home and End, and Ctrl+A, once nothing under the focus has taken them. */
