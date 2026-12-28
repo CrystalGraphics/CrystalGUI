@@ -13,6 +13,7 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.screen.ZoomCommands;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
+import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.workbench.chrome.menu.MenuBarView;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
 import com.crystalgui.workbench.region.DockRegion;
@@ -37,7 +38,7 @@ import java.util.List;
  * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
  * it that share of the window and puts the pointer on it. {@code .zoomIn=true} zooms in a step, for the zoom's bubble,
  * {@code .zoomText=true} the text, for its own, and {@code .fold=16} folds the block at that row.
- * {@code .menu=main/view} opens that menu of the menu bar.
+ * {@code .menu=main/view} opens that menu of the menu bar, with the pointer on its second row.
  * {@code .palette=true} photographs the command palette coming and going, a tenth as fast, and prints its first run at full speed.
  * {@code .run=true} runs the file, a script, and waits for what it opens. A page is waited for, with the stylesheets and pictures of a big one.
  */
@@ -184,7 +185,18 @@ public final class FilePictureProbe {
         String menu = System.getProperty("crystalgui.harness.desktop.filePicture.menu");
         if (menu != null) {
             for (UIElement each : application.document().composedSubtree()) {
-                if (each instanceof MenuBarView bar) application.document().scheduler().after(bar, 1f, () -> bar.open(MenuId.of(menu)));
+                if (each instanceof MenuBarView bar) application.document().scheduler().after(bar, 1f, () -> {
+                    bar.open(MenuId.of(menu));
+                    bar.document().scheduler().after(bar, 0.5f, () -> {
+                        for (UIElement row : application.document().composedSubtree()) {
+                            if (!(row instanceof MenuItem) || row.box() == null) continue;
+                            Vector2f p = Transform2D.apply(row.box().localToWorld(), 60f, row.box().height() * 1.5f);
+                            application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) p.x, (int) p.y, 0, 0,
+                                    CgMouseCodes.NONE, false, 0f, System.currentTimeMillis()));
+                            return;
+                        }
+                    });
+                });
             }
         }
         TextEditor text = workbench.editorFor(shots.get(at).file());

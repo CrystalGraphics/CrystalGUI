@@ -17,6 +17,14 @@
  * A theme sets --workbench-*, --region-drop-* and --panel-gap.
  */
 
+/* What opens over the Crystal Editor is glass. A menu is put on the app's root, beside its page, and there the theme's own
+ * --menu-bg would win */
+:root:has(.crystal-editor) :is(menu, popover, dropdown) {
+    --menu-bg: var(--workbench-menu-bg);
+    --menu-glass: var(--workbench-menu-glass);
+    --menu-item-focus-bg: var(--workbench-menu-focus-bg);
+}
+
 workbench {
     width: 100%;
     flex-grow: 1;

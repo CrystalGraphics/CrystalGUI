@@ -101,6 +101,10 @@ menuitem {
         white-space: pre;
     }
 
+    &:disabled::part(post-icon) {
+        color: var(--menu-item-disabled-fg);
+    }
+
     &:state(has-submenu) {
         padding-right: 10px;
     }

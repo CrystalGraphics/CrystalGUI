@@ -494,6 +494,10 @@ theme {
 
     /* The window it fills */
     --workbench-bg: var(--surface-base);
+    /* The Crystal Editor's menus and dropdown lists: what is behind them, blurred, under enough colour to read words on */
+    --workbench-menu-bg: rgb(from var(--surface-base) r g b / 60%);
+    --workbench-menu-glass: blur(20px) saturate(1.8);
+    --workbench-menu-focus-bg: rgb(from var(--fg) r g b / 10%);
     --workbench-control-hover-bg: var(--hover-bg);
     --workbench-control-pressed-bg: var(--pressed-bg);
     --menu-bar-height: 44px;
