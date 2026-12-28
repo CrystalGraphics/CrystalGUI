@@ -82,7 +82,7 @@
 /* Glass while it loads, then solid once its page is in (adopted) */
 .app-crystalgui-editor {
     > .window-title-bar {
-        min-height: 44px;
+        min-height: calc(44px * var(--window-caption-zoom));
         transition: background-color var(--motion-fade);
     }
 

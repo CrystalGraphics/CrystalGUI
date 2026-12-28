@@ -18,6 +18,7 @@ import org.junit.Test;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -114,6 +115,68 @@ public class ClientPortalTest {
         assertFalse(frame.hasState(WindowFrame.PAGE_GLASS_STATE));
         assertFalse("the sheet's decides again", frame.getStyle().containsCandidate(StylePropertyRegistry.BACKDROP_FILTER,
                 slot -> slot.origin() == StyleOrigin.INLINE));
+    }
+
+    /** An app with a bar of its own in the title bar, as an editor's menu, which zooms with it. */
+    private static final class Barred extends UIElement implements WindowChrome {
+
+        final UIElement bar = new UIElement().layout(l -> l.width(100f).height(30f));
+
+        @Override
+        public UIElement captionChrome() {
+            return bar;
+        }
+    }
+
+    @Test
+    public void aTitleBarTheAppUsesZoomsWithItButNeverBelowItsSize() {
+        desktop.document().styles().addStylesheet(StyleSheet.DEFAULT);
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET));
+        Barred page = new Barred();
+        AppWindow window = AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own"));
+        WindowFrame frame = window.frame();
+        window.setContent(page);
+        UIElement icon = frame.titleBar().children().get(0), close = frame.controls();
+        float[] at100 = null;
+        for (float zoom : new float[] {1f, 2f, 0.33f}) {
+            applicationDocument.styles().setZoom(1f, zoom);
+            for (int i = 0; i < 3; i++) commit();
+            ClientPortal bar = barOf(frame);
+            float shown = Math.max(1f, zoom);
+            assertEquals("room for all of it at " + zoom, 100f * shown, device(bar), 0.5f);
+            assertEquals("drawn that large at " + zoom, 100f * shown, device(page.bar), 0.5f);
+            float[] now = {frame.titleBar().box().height(), device(icon), device(close)};
+            if (at100 == null) at100 = now;
+            assertEquals("its height at " + zoom, at100[0] * shown, now[0], 0.5f);
+            assertEquals("its picture at " + zoom, at100[1] * shown, now[1], 0.5f);
+            assertEquals("the window's buttons keep their size at " + zoom, at100[2], now[2], 0.5f);
+        }
+    }
+
+    /** One whose title bar holds nothing of the app's is the desktop's, whatever the app's zoom. */
+    @Test
+    public void aPlainTitleBarNeverZooms() {
+        desktop.document().styles().addStylesheet(StyleSheet.DEFAULT);
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET));
+        WindowFrame frame = AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own").content(new UIElement())).frame();
+        commit();
+        float before = frame.titleBar().box().height();
+        applicationDocument.styles().setZoom(1f, 2f);
+        for (int i = 0; i < 3; i++) commit();
+        assertEquals(before, frame.titleBar().box().height(), 0f);
+    }
+
+    private static float device(UIElement node) {
+        return node.box().width() * node.box().zoom();
+    }
+
+    private static ClientPortal barOf(UIElement in) {
+        for (UIElement each : in.children()) {
+            if (each instanceof ClientPortal portal && portal.caption()) return portal;
+            ClientPortal found = barOf(each);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private void commit() {

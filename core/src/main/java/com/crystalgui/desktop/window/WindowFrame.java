@@ -106,6 +106,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** The drag handle, and everything drawn in it. */
     public static final String TITLE_BAR_CLASS = "window-title-bar";
+
+    /**
+     * How much larger the title bar is, as its app is zoomed: set where the app has something of its own in it, such as
+     * a menu bar. The window's buttons keep their size.
+     */
+    public static final String CAPTION_ZOOM = "--window-caption-zoom";
     /** The window's title text. */
     public static final String TITLE_CLASS = "window-title";
     /** The button strip at the trailing end of the title bar. */

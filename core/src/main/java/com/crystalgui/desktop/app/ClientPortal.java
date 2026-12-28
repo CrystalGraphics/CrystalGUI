@@ -67,9 +67,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         this.caption = caption;
         if (caption) {
             layout(l -> l.width(0f).height(0f));
-            client.captionOf((width, height) -> {
+            client.captionOf((width, height, zoom) -> {
                 UIDocument shell = document();
-                if (shell != null) shell.execute(() -> layout(l -> l.width(width).height(height)));
+                if (shell != null) shell.execute(() -> {
+                    layout(l -> l.width(width).height(height));
+                    WindowFrame frame = frame();
+                    if (frame != null) frame.setVariable(WindowFrame.CAPTION_ZOOM, String.valueOf(zoom));
+                });
             });
         } else {
             layout(l -> l.widthPercent(100f).height(0f).flexGrow(1f));
@@ -149,15 +153,20 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         CgBackdropFilter now = client.glass();
         if (caption || now.equals(shownGlass)) return;
         shownGlass = now;
-        WindowFrame frame = null;
-        for (UIElement node = composedParent(); node != null && frame == null; node = node.composedParent()) {
-            if (node instanceof WindowFrame found) frame = found;
-        }
+        WindowFrame frame = frame();
         UIElement pane = frame != null ? frame : this;
         boolean any = now != CgBackdropFilter.NONE;
         if (any) StyleGroup.inlinePipeline(pane.getStyle().getGeneralGroup(), g -> g.backdropFilter(now));
         else pane.getStyle().removeCandidates(StylePropertyRegistry.BACKDROP_FILTER, slot -> slot.origin() == StyleOrigin.INLINE);
         if (frame != null) frame.setState(WindowFrame.PAGE_GLASS_STATE, any);
+    }
+
+    @Nullable
+    private WindowFrame frame() {
+        for (UIElement node = composedParent(); node != null; node = node.composedParent()) {
+            if (node instanceof WindowFrame found) return found;
+        }
+        return null;
     }
 
     /** Whether this shows a window's caption rather than its content. */
@@ -172,10 +181,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     @Nullable
     ClientPortal windowContent() {
         if (!caption) return this;
-        for (UIElement node = composedParent(); node != null; node = node.composedParent()) {
-            if (node instanceof WindowFrame frame) return contentIn(frame.content());
-        }
-        return null;
+        WindowFrame frame = frame();
+        return frame == null ? null : contentIn(frame.content());
     }
 
     @Nullable
