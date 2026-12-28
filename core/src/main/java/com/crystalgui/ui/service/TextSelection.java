@@ -574,10 +574,11 @@ public final class TextSelection {
 
         void search(Box box) {
             UIElement node = box.node();
+            // What is inside first, which then wins a tie with the line around it
+            for (Box child : box.children()) search(child);
             if (node.generatedFor() == null && distance(box) < best && UserSelects.used(node) != UserSelect.NONE) {
                 lines(box);
             }
-            for (Box child : box.children()) search(child);
         }
 
         private void lines(Box box) {
@@ -585,7 +586,11 @@ public final class TextSelection {
             if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
             Vector2f in = box.inLines(at.x(), at.y());
             TextLine.of(box, line -> {
-                float away = line.distance(in.x(), in.y());
+                // An inline box, such as a button, is as wide in the line round it as its border box, and so are its own
+                float away = box.isInline() && line instanceof TextLine text
+                        ? Math.max(0f, Math.max(text.y() - in.y(), in.y() - (text.y() + text.height()))) * 10000f
+                        + Math.max(0f, Math.max(-at.x(), at.x() - box.width()))
+                        : line.distance(in.x(), in.y());
                 if (away >= best) return;
                 TextPlace found = line.placeAt(in.x(), in.y());
                 if (found == null || UserSelects.used(found.node()) == UserSelect.NONE) return;

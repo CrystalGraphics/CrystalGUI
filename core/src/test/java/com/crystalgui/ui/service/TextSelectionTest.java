@@ -95,6 +95,58 @@ public class TextSelectionTest {
         assertEquals(0xFFFF0000, SelectionPaint.color(first));
     }
 
+    private HtmlView page(String html) {
+        document.removeAll();
+        HtmlView view = new HtmlView(HtmlHost.NONE);
+        view.show(HtmlParser.document(html));
+        document.append(view);
+        frame();
+        return view;
+    }
+
+    private UIElement byId(HtmlView view, String id) {
+        for (UIElement each : view.composedSubtree()) {
+            if (id.equals(each.id())) return each;
+        }
+        throw new AssertionError("no #" + id);
+    }
+
+    private String draggedAcross(UIElement element) {
+        document.selection().clear();
+        float middle = element.box().height() / 2;
+        drag(at(element, 2, middle), at(element, element.box().width() - 2, middle));
+        return document.selection().text();
+    }
+
+    // web-platform-tests css-ui/user-select-button.html
+    @Test
+    public void aButtonsWordsAreSelectedFromOutsideItAndNeverFromInside() {
+        HtmlView view = page("<style>.ust { user-select: text } .usn { user-select: none } div { width: 90px }</style>"
+                + "<div id=auto>A<button id=b1>button</button></div>"
+                + "<div id=text class=ust>A<button id=b2>button</button></div>"
+                + "<div id=none class=usn>A<button id=b3>button</button></div>");
+        assertEquals("", draggedAcross(byId(view, "b1")));
+        assertEquals("Abutton", draggedAcross(byId(view, "auto")));
+        assertEquals("", draggedAcross(byId(view, "b2")));
+        assertEquals("Abutton", draggedAcross(byId(view, "text")));
+        assertEquals("", draggedAcross(byId(view, "b3")));
+        assertEquals("", draggedAcross(byId(view, "none")));
+    }
+
+    // web-platform-tests css-ui/user-select-001.html
+    @Test
+    public void aWordInTextInsideAnUnselectableRootIsSelectedByTwoPresses() {
+        HtmlView view = page("<style>:root { user-select: none }</style>"
+                + "<span style='user-select: text'><div>Let's select this <b id=target>word</b></div></span>");
+        UIElement target = byId(view, "target");
+        Vector2f middle = at(target, target.box().width() / 2, target.box().height() / 2);
+        for (int i = 0; i < 2; i++) {
+            mouse(middle, CgMouseCodes.LEFT_BUTTON, true);
+            mouse(middle, CgMouseCodes.LEFT_BUTTON, false);
+        }
+        assertEquals("word", document.selection().text());
+    }
+
     private int colour(String token) {
         return ColorValue.parseCssColor(first.variable(token));
     }
