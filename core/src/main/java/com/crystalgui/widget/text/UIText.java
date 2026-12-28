@@ -10,6 +10,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
@@ -58,6 +59,7 @@ import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.text.CgTextDecoration;
 import com.crystalgraphics.api.text.CgTextLayout;
+import com.crystalgraphics.text.layout.CgTextHits;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
@@ -155,7 +157,7 @@ import javax.annotation.Nullable;
  * family)} verbatim whenever nothing needs a span — no highlight resolves to anything, no decoration,
  * no synthetic face — which is every label in the engine that is not code or a search result.</p>
  */
-public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider, InlineText {
+public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider, InlineText, TextPlace.Text {
 
     public static final Name NAME = Name.of("text");
 
@@ -401,6 +403,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             inked = symbol.width(metrics.getAscender(), getStyle().getGeneralGroup().fontSize(), ListSymbol.inside(this));
         }
         return new Size(inked, Math.max(0f, laid.totalHeight() - trimStart(metrics) - trimEnd(metrics)));
+    }
+
+    @Override
+    public String readText() {
+        return unsized() ? "" : ownContent(true);
     }
 
     @Override
@@ -1218,7 +1225,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         for (int i = 0; i < layout.lines().size(); i++) {
             List<CgShapedRun> line = layout.lines().get(i);
             if (line.isEmpty() || starts[i] == starts[i + 1]) continue;
-            int paragraph = paragraphStart(layout.lines(), i);
+            int paragraph = baked.lineTextStart()[i];
             float pen = baked.penX()[starts[i]] - line.get(0).offsetsX()[0];
             float baseline = baked.penY()[starts[i]] - line.get(0).offsetsY()[0];
             for (CgShapedRun run : line) {
@@ -1323,24 +1330,6 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             i += Character.charCount(c);
         }
         return Arrays.copyOf(out, bytes + 1);
-    }
-
-    /**
-     * Where line {@code index}'s paragraph starts in the text: a run counts from its own paragraph, so what a newline
-     * ends has to be added back.
-     */
-    private int paragraphStart(List<List<CgShapedRun>> lines, int index) {
-        String content = content();
-        int start = 0;
-        for (int i = 1; i <= index; i++) {
-            List<CgShapedRun> line = lines.get(i);
-            // a paragraph's first line starts at 0 within it; an empty line is a paragraph of its own
-            if (!line.isEmpty() && line.get(0).sourceStart() != 0) continue;
-            int newline = content.indexOf('\n', start);
-            if (newline < 0) break;
-            start = newline + 1;
-        }
-        return start;
     }
 
     /** How far one line of a layout starts from the content box's left, for what is placed beside the glyphs. */
@@ -1647,47 +1636,23 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float contentY = border.top + padding.top + lineShift(box, layout);
         float y = point.y - contentY;
         if (y < 0f) return -1;
-        float lineHeight = layout.totalHeight() / lines.size();
-        int lineIndex = (int) (y / Math.max(1f, lineHeight));
-        if (lineIndex < 0 || lineIndex >= lines.size()) return -1;
-
-        float x = point.x - contentX - lineStart(layout, lineIndex, room);
-        if (x < 0f) return -1;
-        float at = 0f;
-        for (CgShapedRun run : lines.get(lineIndex)) {
-            if (x < at + run.totalAdvance()) {
-                // Into the element's own text: a point on generated content is on none of it
-                int offset = paragraphStart(lines, lineIndex) + offsetInRun(run, x - at) - lead.length();
-                return offset < 0 || offset >= ownContent().length() ? -1 : writtenOffset(offset);
-            }
-            at += run.totalAdvance();
-        }
-        return -1;
+        int line = lineAt(layout, y);
+        if (line >= lines.size()) return -1;
+        int letter = CgTextHits.of(layout, line, content()).letterAt(point.x - contentX - lineStart(layout, line, room));
+        // Into the element's own text: a point on generated content is on none of it
+        int offset = letter - lead.length();
+        return letter < 0 || offset < 0 || offset >= ownContent().length() ? -1 : writtenOffset(offset);
     }
 
-    /**
-     * The character under {@code x}, measured from the run's own start.
-     *
-     * <p>Not the run's start: a run is every character in one font and one style, so a line with no
-     * highlights is ONE run and answering its start put every point on the line at character 0. By the
-     * glyph under {@code x} when the run is one glyph per character, which is plain text; proportionally
-     * across the run otherwise (ligatures, clusters), which is never worse than the start.</p>
-     */
-    private static int offsetInRun(CgShapedRun run, float x) {
-        int chars = run.sourceEnd() - run.sourceStart();
-        if (chars <= 1) return run.sourceStart();
-        float[] advances = run.advancesX();
-        if (advances != null && advances.length == chars) {
-            float edge = 0f;
-            for (int glyph = 0; glyph < advances.length; glyph++) {
-                edge += advances[glyph];
-                if (x < edge) return run.sourceStart() + (run.rtl() ? chars - 1 - glyph : glyph);
-            }
-            return run.sourceEnd() - 1;
+    /** The line {@code y} below the first one's top falls in, or the count of them where it is below all. */
+    private static int lineAt(CgTextLayout layout, float y) {
+        float[] heights = layout.baked().lineHeight();
+        int line = 0;
+        for (float bottom = 0f; line < layout.lines().size(); line++) {
+            bottom += heights[line];
+            if (y < bottom) break;
         }
-        float share = run.totalAdvance() <= 0f ? 0f : Math.max(0f, Math.min(1f, x / run.totalAdvance()));
-        int within = Math.min(chars - 1, (int) (share * chars));
-        return run.sourceStart() + (run.rtl() ? chars - 1 - within : within);
+        return line;
     }
 
     // ── Selection: opt-in, `user-select: text` ───────────────────────────────
@@ -1733,21 +1698,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
         float y = point.y - border.top - padding.top - lineShift(box, layout);
         if (y < 0f) return 0;
-        int line = (int) (y / Math.max(1f, layout.totalHeight() / lines.size()));
+        int line = lineAt(layout, y);
         if (line >= lines.size()) return textLength();
         float x = point.x - border.left - padding.left - balancedShift(room, wrapAt) - lineStart(layout, line, room);
-        int start = paragraphStart(lines, line), caret = start;
-        float edge = 0f;
-        for (CgShapedRun run : lines.get(line)) {
-            for (int glyph = 0, n = run.glyphIds().length; glyph < n; glyph++) {
-                int character = start + characterOf(run, glyph);
-                float advance = run.advancesX()[glyph];
-                if (x < edge + advance / 2f) return own(run.rtl() ? character + 1 : character);
-                edge += advance;
-                caret = run.rtl() ? character : character + 1;
-            }
-        }
-        return own(caret);
+        return own(CgTextHits.of(layout, line, content()).caretAt(x));
     }
 
     /** An offset into what is drawn as one into the text, generated content being none of it. */
@@ -1755,37 +1709,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return Math.max(0, Math.min(textLength(), drawn - lead.length()));
     }
 
-    /** The character a glyph stands for: its own where a run has a glyph a character, else its share of the run. */
-    private static int characterOf(CgShapedRun run, int glyph) {
-        int chars = run.sourceEnd() - run.sourceStart(), glyphs = run.glyphIds().length;
-        int within = glyphs == chars ? glyph : (int) ((long) glyph * chars / Math.max(1, glyphs));
-        return run.sourceStart() + (run.rtl() ? chars - 1 - within : within);
-    }
-
     private void paintSelection(CgUiPaintContext ctx, CgTextLayout layout, float contentX, float contentY, float contentWidth) {
         if (selectedTo <= selectedFrom || layout.lines().isEmpty()) return;
         int from = selectedFrom + lead.length(), to = selectedTo + lead.length();
         int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
-        List<List<CgShapedRun>> lines = layout.lines();
-        float height = layout.totalHeight() / lines.size();
-        for (int line = 0; line < lines.size(); line++) {
-            float x = contentX + lineStart(layout, line, contentWidth), band = 0f, bandAt = x;
-            int start = paragraphStart(lines, line);
-            for (CgShapedRun run : lines.get(line)) {
-                for (int glyph = 0, n = run.glyphIds().length; glyph < n; glyph++) {
-                    int character = start + characterOf(run, glyph);
-                    float advance = run.advancesX()[glyph];
-                    if (character >= from && character < to) {
-                        if (band == 0f) bandAt = x;
-                        band += advance;
-                    } else if (band > 0f) {
-                        ctx.canvas().fill(bandAt, contentY + line * height, band, height, color);
-                        band = 0f;
-                    }
-                    x += advance;
-                }
-            }
-            if (band > 0f) ctx.canvas().fill(bandAt, contentY + line * height, band, height, color);
+        float[] heights = layout.baked().lineHeight();
+        String content = content();
+        float y = contentY;
+        for (int line = 0; line < layout.lines().size(); line++) {
+            float x = contentX + lineStart(layout, line, contentWidth), top = y, height = heights[line];
+            CgTextHits.of(layout, line, content).spans(from, to,
+                    (x0, x1) -> ctx.canvas().fill(x + x0, top, x1 - x0, height, color));
+            y += height;
         }
     }
 
@@ -2067,7 +2002,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             HighlightStyle pending = null;
             float pendingX = x;
             float pendingWidth = 0f;
-            int paragraph = paragraphStart(lines, index);
+            int paragraph = layout.baked().lineTextStart()[index];
             for (CgShapedRun run : line) {
                 int at = paragraph + run.sourceStart();
                 // The run's FIRST character decides, because a run cannot span two highlights: the

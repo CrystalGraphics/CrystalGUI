@@ -1158,8 +1158,6 @@ final class InlineLayout {
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
         float half = laid == null ? 0f : halfLeading(run, laid);
         float lineTop = laid == null ? 0f : half - trim(run, laid, true);
-        int paragraph = 0, reached = 0;
-        boolean emptied = false;
         for (int line = 0; laid != null && line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
             float height = laid.baked().lineHeight()[line], ascent = laid.baked().lineAscent()[line], width = 0f;
@@ -1174,19 +1172,7 @@ final class InlineLayout {
                 rise = column * columns.tall();
             }
             float top = lineTop - rise;
-            // Offsets are within a paragraph, and no line says which. One that starts over, follows one that got to
-            // its newline, or is empty is the next: two one-run paragraphs both start at 0
-            int newline = run.text.indexOf('\n', paragraph), lowest = Integer.MAX_VALUE, highest = 0;
-            for (CgShapedRun shaped : runs) {
-                lowest = Math.min(lowest, shaped.sourceStart());
-                highest = Math.max(highest, shaped.inlineBox() == null ? shaped.sourceEnd() : shaped.sourceStart() + 1);
-            }
-            if (line > 0 && newline >= 0
-                    && (emptied || runs.isEmpty() || paragraph + reached >= newline || lowest < reached)) {
-                paragraph = newline + 1;
-            }
-            emptied = runs.isEmpty();
-            reached = highest;
+            int paragraph = laid.baked().lineTextStart()[line];
             for (int r = 0; r < runs.size(); r++) {
                 CgShapedRun shaped = runs.get(r);
                 int at = paragraph + shaped.sourceStart(), item = 0;
