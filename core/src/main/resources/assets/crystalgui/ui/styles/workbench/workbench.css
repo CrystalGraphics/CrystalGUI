@@ -77,6 +77,56 @@ regionhost {
     min-height: var(--panel-min-height);
 }
 
+/* ── In a small window, or a page zoomed in ─────────────────────────── */
+
+/* What doesn't fit gives way inside it, so the page never scrolls as a whole */
+.crystal-editor {
+    overflow: clip;
+}
+
+/* A panel there is no room for folds away: WorkbenchRegions */
+@media (max-width: 800px) {
+    workbench {
+        --radius-panel: 10px;
+    }
+
+    regionhost:is(:state(sidebar), :state(auxiliary)) {
+        min-width: 170px;
+    }
+}
+
+@media (max-width: 520px) {
+    .workbench-dock,
+    dockgroup {
+        min-width: 100px;
+    }
+
+    dockgroup > tabview > .tab-strip > .tab-strip-fade {
+        width: 12px;
+    }
+
+    viewcontainer > .panel-body,
+    .panel-body tabview > .tab-panes,
+    dockgroup > tabview > .tab-panes {
+        padding: 0 1px 1px;
+    }
+}
+
+@media (max-height: 240px) {
+    workbench {
+        --panel-header-height: 36px;
+        --panel-min-height: 0;
+    }
+
+    dockgroup {
+        min-height: 0;
+    }
+
+    regionhost:state(panel) {
+        min-height: 72px;
+    }
+}
+
 /* The gap between two panels is what you drag to resize them */
 workbench splitview {
     > .split-divider,

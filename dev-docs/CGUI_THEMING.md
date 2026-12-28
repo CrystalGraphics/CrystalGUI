@@ -578,6 +578,7 @@ Islands Dark's own colours.
 | `--launcher-border` | `light-dark(#0000001F, rgb(from var(--fg) r g b / 14%))` | base.css |
 | `--launcher-dragged-shadow` | `0 8px 12px #00000059` | base.css |
 | `--launcher-fg` | `var(--fg)` | base.css |
+| `--launcher-folder-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
 | `--launcher-glass` | `blur(40px) saturate(1.25) luminosity(0.3) tint(var(--launcher-glass-tint)) noise(0.02)` | base.css |
 | `--launcher-glass-tint` | `rgb(from var(--launcher-bg) r g b / 50%)` | base.css |
 | `--launcher-group-bg` | `rgb(from var(--fg) r g b / 11%)` | base.css |
@@ -1085,7 +1086,7 @@ Islands Dark's own colours.
 | `--window-close-hover-bg` | `var(--error)` | base.css |
 | `--window-close-hover-fg` | `var(--fg-on-accent)` | base.css |
 | `--window-close-motion` | `var(--motion-leave)` | base.css |
-| `--window-control-hover-bg` | `var(--pressed-bg)` | base.css |
+| `--window-control-hover-bg` | `rgb(from var(--fg) r g b / 14%)` | base.css |
 | `--window-control-hover-fg` | `var(--fg)` | base.css |
 | `--window-fg` | `var(--fg)` | base.css |
 | `--window-glass` | `var(--glass)` | base.css |

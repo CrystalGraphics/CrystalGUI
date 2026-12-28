@@ -185,6 +185,11 @@ public final class ToolWindowManager {
         return showingSideOf(regions.host(regionOf(typeId)), typeId) != null;
     }
 
+    /** Whether it is open and there is room for it: a small window folds its panels away, and they stay open. */
+    public boolean isPanelShown(String typeId) {
+        return isPanelOpen(typeId) && (typeOf(typeId).isWindowed() || regions.isShown(regionOf(typeId)));
+    }
+
     /**
      * Shows a tool window, or hides it if it is already showing — what a stripe button does.
      *
@@ -195,7 +200,9 @@ public final class ToolWindowManager {
      * @return whether it is open <em>after</em> this call
      */
     public boolean togglePanel(String typeId) {
-        return isPanelOpen(typeId) ? hidePanel(typeId) : showPanel(typeId);
+        if (isPanelShown(typeId)) return hidePanel(typeId);
+        if (!typeOf(typeId).isWindowed()) regions.unfold(regionOf(typeId));   // asked for, so on screen however little room there is
+        return showPanel(typeId);
     }
 
     /**
@@ -319,6 +326,7 @@ public final class ToolWindowManager {
         }
         host.setSideWeight(placementOf(typeId).sideWeight());
         host.show(side, typeId, container);
+        if (focus && regions.isFolded(region)) regions.unfold(region);
         regions.sync();
         toolWindows.put(placementOf(typeId).withVisible(true));
 

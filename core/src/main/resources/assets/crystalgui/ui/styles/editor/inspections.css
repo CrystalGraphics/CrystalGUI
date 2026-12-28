@@ -2,7 +2,7 @@
  *
  *   .editor-squiggle              under the text, :state(error | warning | information)
  *   scroller::part(error-stripe)  a mark in the scrollbar, with the same states
- *   .inspection                   the count, :state(clean | warnings | errors)
+ *   .inspection                   the count, :state(clean | warnings | errors), and :state(covering) while text is under it
  *     .inspection-count           one for each kind: .severity-error, .severity-warning, .severity-info
  *       .inspection-icon  .inspection-number
  *     .inspection-ok              the tick, when there are no problems
@@ -41,6 +41,16 @@ texteditor {
         flex-direction: row;
         align-items: center;
         padding: 4px 8px 4px 12px;
+        border-radius: var(--radius-control);
+
+        /* Over text: the tick goes, and what counts problems hides the text behind it */
+        &:state(covering) {
+            background: var(--editor-bg);
+        }
+
+        &:state(covering):state(clean) {
+            opacity: 0;
+        }
     }
 
     .inspection-count {

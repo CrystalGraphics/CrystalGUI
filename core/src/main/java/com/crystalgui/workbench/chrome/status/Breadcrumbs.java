@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.chrome.status;
 
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.core.signal.Signal;
@@ -93,9 +94,20 @@ public class Breadcrumbs extends UIElement {
     private final List<UIText> segments = new ArrayList<>();
     private final List<UIElement> separators = new ArrayList<>();
     private List<String> trail = new ArrayList<>();
+    private List<Crumb> shown = List.of();
+    /** Stands for the levels {@link #fit} left out. */
+    private final UIText left = new UIText("…");
+    /** The first level on show: the ones before it are left out. */
+    private int from;
+    /** How wide the trail is from each level on; empty until it has been laid out whole. */
+    private float[] widths = {};
 
     public Breadcrumbs() {
         super(NAME);
+        left.addClass(SEGMENT_CLASS);
+        left.setHitTest(false);
+        left.setDisplayed(false);
+        append(left);
         for (int i = 0; i < MAX_SEGMENTS; i++) {
             if (i > 0) {
                 // A SHAPE, not the character "›". That was U+203A hard-coded here, which is wrong twice
@@ -157,6 +169,11 @@ public class Breadcrumbs extends UIElement {
     public Breadcrumbs setCrumbs(List<Crumb> newTrail) {
         List<Crumb> shown = new ArrayList<>(newTrail);
         while (shown.size() > MAX_SEGMENTS) shown.remove(0);
+        if (!shown.equals(this.shown)) {
+            this.shown = shown;
+            from = 0;
+            widths = new float[0];
+        }
         List<String> texts = new ArrayList<>(shown.size());
         for (Crumb crumb : shown) texts.add(crumb.text());
         this.trail = texts;
@@ -164,7 +181,7 @@ public class Breadcrumbs extends UIElement {
         for (int i = 0; i < MAX_SEGMENTS; i++) {
             UIText segment = segments.get(i);
             SymbolIcon icon = icons.get(i);
-            boolean visible = i < shown.size();
+            boolean visible = i < shown.size() && i >= from;
             segment.setDisplayed(visible);
             if (!visible) {
                 icon.setDisplayed(false);
@@ -207,9 +224,40 @@ public class Breadcrumbs extends UIElement {
                     iconClass.startsWith(NODEROLE_PREFIX) ? iconClass : "");
         }
         for (int i = 0; i < separators.size(); i++) {
-            separators.get(i).setDisplayed(i + 1 < shown.size());
+            separators.get(i).setDisplayed(i + 1 < shown.size() && i >= from);
         }
+        left.setDisplayed(from > 0);
         return this;
+    }
+
+    /**
+     * Leaves out levels from the start until the rest is at most {@code room} wide: the file you are in is the last to
+     * go. After layout, each frame.
+     */
+    void fit(float room) {
+        if (from == 0) measure();
+        if (widths.length == 0) return;
+        int first = 0;
+        while (first < widths.length - 1 && widths[first] + (first > 0 ? LEFT_WIDTH : 0f) > room) first++;
+        if (first == from) return;
+        from = first;
+        document().scheduler().nextFrame(this, () -> setCrumbs(shown));
+    }
+
+    /** About what the "…" and its gap take. */
+    private static final float LEFT_WIDTH = 24f;
+
+    private void measure() {
+        Box last = shown.isEmpty() ? null : segments.get(shown.size() - 1).box();
+        if (last == null) return;
+        float end = last.x() + last.width();
+        float[] now = new float[shown.size()];
+        for (int i = 0; i < now.length; i++) {
+            Box start = icons.get(i).isDisplayed() ? icons.get(i).box() : segments.get(i).box();
+            if (start == null) return;
+            now[i] = end - start.x();
+        }
+        widths = now;
     }
 
     public List<String> trail() {

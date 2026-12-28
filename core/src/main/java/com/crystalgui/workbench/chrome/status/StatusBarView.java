@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.chrome.status;
 
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -131,6 +132,7 @@ public class StatusBarView extends UIElement {
         this.model = model;
         whileConnected(() -> model.onDidChange.connect(this::refresh));
         onConnected(this::refresh);
+        onConnected(() -> document().scheduler().afterLayout(this, seconds -> fitTrail()));
         // NOT markAsInternal(). Whether this part is internal to its host is the host's decision — the
         // shell adds it with addInternalChild — and stamping it here would recurse over a subtree whose
         // own slots are added and removed publicly, which removeChild silently refuses.
@@ -183,6 +185,20 @@ public class StatusBarView extends UIElement {
             hideMenu.showAt(at.x(), at.y(), null);
         });
     }
+
+    /** The trail has what the bar's other items leave. */
+    private void fitTrail() {
+        Box bar = box(), right = rightGroup.box(), left = leftGroup.box(), trail = breadcrumbs.box();
+        if (bar == null || right == null || left == null || trail == null) return;
+        float others = 0f;   // measured, as the left group may be cut to its own share
+        for (UIElement each : leftGroup.children()) {
+            if (each != breadcrumbs && each.box() != null) others += each.box().width() + left.x();
+        }
+        breadcrumbs.fit(right.x() - left.x() - others - TRAIL_GAP);
+    }
+
+    /** Between the trail and what is at the right. */
+    private static final float TRAIL_GAP = 16f;
 
     /** One checkable row per registered entry, hidden ones included — or there is no way back. */
     private void populateHideMenu() {

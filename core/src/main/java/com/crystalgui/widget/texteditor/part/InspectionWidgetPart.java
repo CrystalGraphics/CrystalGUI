@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.part;
 
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.text.diagnostic.DiagnosticSet;
 import com.crystalgui.text.diagnostic.DiagnosticSeverity;
@@ -93,6 +94,24 @@ public final class InspectionWidgetPart extends EditorViewPart {
         // the stripe mark's, there is nothing to read back -- the part simply stops writing them.
         StyleGroup.defaultPipeline(panel.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE));
+        panel.setState(COVERING_STATE, covers(lastViewLine));
+    }
+
+    /** On the panel while text is under it. */
+    static final String COVERING_STATE = "covering";
+
+    /** Whether one of the lines beside it is long enough to reach it. */
+    private boolean covers(int lastViewLine) {
+        Box box = panel.box();
+        if (box == null) return false;
+        float from = box.x() - editor.textOriginX() + editor.scrollLeft();
+        int first = Math.max(0, (int) ((editor.scrollTop() + box.y()) / editor.lineHeight()));
+        int last = Math.min(lastViewLine, (int) ((editor.scrollTop() + box.y() + box.height()) / editor.lineHeight()));
+        for (int line = first; line <= last; line++) {
+            int length = editor.viewLineEndOffset(line) - editor.viewLineStartOffset(line);
+            if (length > 0 && editor.xOfView(line, length) > from) return true;
+        }
+        return false;
     }
 
     /**

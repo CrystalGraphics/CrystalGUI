@@ -31,10 +31,23 @@ statusbarview {
     }
 }
 
+/* In the editor's window the light behind the panels goes on under it */
+.crystal-editor statusbarview {
+    background: none;
+}
+
+.status-bar-left {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.status-bar-right {
+    flex-shrink: 0;
+}
+
 .status-bar-left,
 .status-bar-right {
     flex-direction: row;
-    flex-shrink: 0;
     align-items: center;
     gap: 24px;
 }
@@ -43,6 +56,27 @@ statusbarview {
     min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
+}
+
+/* ── In a small window, or a page zoomed in ─────────────────────────── */
+
+@media (max-width: 800px) {
+    statusbarview {
+        padding-right: 12px;
+    }
+}
+
+@media (max-height: 240px) {
+    statusbarview {
+        height: 32px;
+    }
+}
+
+/* The file's own lines need it more */
+@media (max-height: 180px) {
+    statusbarview {
+        display: none;
+    }
 }
 
 .status-bar-item {

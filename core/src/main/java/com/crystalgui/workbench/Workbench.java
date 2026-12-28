@@ -1061,6 +1061,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         regions = new WorkbenchRegions(dock);
         toolWindowManager = new ToolWindowManager(regions, registry);
         content.append(regions.root());
+        regions.onDidFold.connect(() -> {
+            for (StripeView stripe : stripes()) stripe.refresh();
+        });
         // AFTER the regions, so the row reads left rail | regions | right rail. Order here is the only
         // thing that puts the right-hand stripe on the right: it is an ordinary flex child, not something
         // positioned, and both rails carry the same fixed width.
