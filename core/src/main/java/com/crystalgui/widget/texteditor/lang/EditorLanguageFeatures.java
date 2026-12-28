@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.lang;
 
+import com.crystalgui.html.view.LinkBubble;
 import com.crystalgui.html.view.WebLink;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgraphics.trace.CgTrace;
@@ -449,6 +450,10 @@ public final class EditorLanguageFeatures {
             // ONCE, at construction, because it is the popup's own lifetime and not a per-show fact --
             // unlike the code language beside it, which follows the editor and is refreshed every time.
             docPopup.onLinkActivated.connect(this::followDocumentationLink);
+            LinkBubble goes = new LinkBubble().atTop();
+            editor.textViewport().append(goes);   // which stays put as the text scrolls
+            docPopup.onLinkHovered.connect(target -> goes.show(target == null ? null : nameOf(target)));
+            docPopup.onClosed.connect(() -> goes.show(null));
         }
         docPopup.setCodeLanguage(editor.language());
         return docPopup;
@@ -480,8 +485,7 @@ public final class EditorLanguageFeatures {
             return;
         }
         if (editor.languageServices() == null) return;
-        int scheme = target.indexOf(':');
-        String name = scheme < 0 ? target : target.substring(scheme + 1);
+        String name = nameOf(target);
         if (name.isEmpty()) return;
 
         // NOWHERE NEW. The comment that used to sit here said "where the popup already is, not where
@@ -503,6 +507,11 @@ public final class EditorLanguageFeatures {
                     if (!popup.isOpen()) return;
                     popup.navigateTo(answer.value());
                 });
+    }
+
+    /** What a documentation link names: a web page's address, or a name in the code without its language's scheme. */
+    private static String nameOf(String target) {
+        return WebLink.of(target) != null ? target : target.substring(target.indexOf(':') + 1);
     }
 
     /** Closes the documentation popup if it is open. */

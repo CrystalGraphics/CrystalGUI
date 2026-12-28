@@ -18,7 +18,7 @@ import javax.annotation.Nullable;
  * A comment's documentation as a page: the HTML a language engine makes of it, with its samples coloured.
  *
  * <pre>{@code
- * DocumentationView body = new DocumentationView(address -> resolver.describe(address, this::show));
+ * DocumentationView body = new DocumentationView(address -> resolver.describe(address, this::show), bubble::show);
  * body.setCodeLanguage(Language.JAVA);
  * body.show("Bring <b>five</b> fangs.<pre>pack.add(fang);</pre>");
  * }</pre>
@@ -30,8 +30,11 @@ final class DocumentationView extends HtmlView {
     @Nullable
     private Language language;
 
-    /** @param follow given the address of a link that is clicked */
-    DocumentationView(Consumer<String> follow) {
+    /**
+     * @param follow given the address of a link that is clicked
+     * @param over   given the address of the link the pointer is on, and null once it is on none
+     */
+    DocumentationView(Consumer<String> follow, Consumer<String> over) {
         super(new HtmlHost() {
             /** A comment's pictures are beside pages nobody made: what they are called is shown. */
             @Override
@@ -43,6 +46,11 @@ final class DocumentationView extends HtmlView {
             @Override
             public void open(String address) {
                 follow.accept(address);
+            }
+
+            @Override
+            public void over(@Nullable String address) {
+                over.accept(address);
             }
         });
         addStylesheet(StyleSheetRegistry.file(LOOK, css -> sheet(css, LOOK)));
