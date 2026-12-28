@@ -313,6 +313,12 @@ A code block's copy button and its tooltip follow its `copy-button.css` and `cop
 `widget/texteditor/part/CodeAreasPart.java` its `MarkdownBackgroundRenderer.kt` — Copyright 2000–2026 JetBrains s.r.o. and
 contributors. **Modified**: in Java, over this engine's own Markdown parser and editor. The colours are its schemes'.
 
+## Chromium — the text a selection copies (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/ui/dom/TextReader.java` follows the newline, tab and space rules of Blink's
+`core/editing/iterators/text_iterator.cc`. Copyright Apple Inc. and The Chromium Authors, licensed BSD-3-Clause.
+**Modified**: in Java, over this engine's composed tree and computed style.
+
 ## Chromium — a link's address (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/html/view/LinkBubble.java` and `ui/styles/widgets/link-bubble.css` follow

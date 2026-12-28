@@ -10,6 +10,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
@@ -156,7 +157,7 @@ import javax.annotation.Nullable;
  * family)} verbatim whenever nothing needs a span — no highlight resolves to anything, no decoration,
  * no synthetic face — which is every label in the engine that is not code or a search result.</p>
  */
-public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider, InlineText {
+public final class UIText extends UIElement implements Measurable, GeneratedBox, SelectableText, DataProvider, InlineText, TextPlace.Text {
 
     public static final Name NAME = Name.of("text");
 
@@ -402,6 +403,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             inked = symbol.width(metrics.getAscender(), getStyle().getGeneralGroup().fontSize(), ListSymbol.inside(this));
         }
         return new Size(inked, Math.max(0f, laid.totalHeight() - trimStart(metrics) - trimEnd(metrics)));
+    }
+
+    @Override
+    public String readText() {
+        return unsized() ? "" : ownContent(true);
     }
 
     @Override
