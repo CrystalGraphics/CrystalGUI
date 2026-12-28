@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.UiClipboard;
+import java.util.function.Consumer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -246,6 +249,23 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             text.append(path);
         }
         return text.toString();
+    }
+
+    @Override
+    public void copiedOut(List<CgPath> paths, Consumer<Object> add) {
+        ExplorerFiles.export(workbench, tree, paths, add);
+    }
+
+    @Override
+    public boolean takesForeign() {
+        return true;
+    }
+
+    @Override
+    public void pasteForeign(Target<CgPath> into) {
+        UiClipboard.process().read(TransferFiles.class).then(files -> {
+            if (files != null) ExplorerFiles.importInto(workbench, tree, files.files(), into.parent());
+        });
     }
 
     /** Unknown is yes: a stale answer that greys a command is worse than a refusal the server explains. */

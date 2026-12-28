@@ -18,6 +18,8 @@ import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.collection.list.RowEditing;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.ContextMenu;
@@ -28,9 +30,7 @@ import com.crystalgui.widget.overlay.ContextMenu;
  * to files, for any tree.
  *
  * <pre>{@code
- * private static final TreeClipboard<Node> CLIPBOARD = new TreeClipboard<>();
- *
- * editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh, CLIPBOARD);
+ * editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh);
  * editing.setModel(new NodeModel());                              // performs the verbs; see TreeEditModel
  * editing.attachContextMenu(Commands.process(), () -> ContextMenu.of(NODE_MENU));
  * TreeEditing.contributeMenu(Commands.process(), NODE_MENU); // once: its six rows in that menu
@@ -48,6 +48,8 @@ import com.crystalgui.widget.overlay.ContextMenu;
  *   <li>Every verb acts on the selection, outermost items only, in tree order. With no model set every verb is
  *       disabled.</li>
  *   <li>A cut is performed at paste; until then its rows carry {@link #CUT_STATE}.</li>
+ *   <li>Cut and Copy go to {@link UiClipboard}, so they paste into any tree of the same
+ *       {@link TreeEditModel#clipboardKind}, their text into anything, and the model may add more.</li>
  *   <li>A row drag shows the row's icon and label as its ghost, drawn by the host.</li>
  * </ul>
  */
@@ -66,8 +68,6 @@ public final class TreeEditing<T> {
 
     private final Runnable rebuild;
 
-    private final TreeClipboard<T> clipboard;
-
     private final RowEditing<T> rows;
 
     private final TreeDragAndDrop<T> dragAndDrop;
@@ -78,14 +78,11 @@ public final class TreeEditing<T> {
     /**
      * @param itemForRow the item a realised row element shows now, or null
      * @param rebuild    rebinds the visible rows; deferred where an edit can begin from a handler on a row
-     * @param clipboard  shared by every tree of this kind, so a cut in one pastes in another
      */
-    public TreeEditing(TreeView<T> tree, Function<UIElement, T> itemForRow, Runnable rebuild,
-                       TreeClipboard<T> clipboard) {
+    public TreeEditing(TreeView<T> tree, Function<UIElement, T> itemForRow, Runnable rebuild) {
         this.tree = Objects.requireNonNull(tree, "tree");
         this.itemForRow = Objects.requireNonNull(itemForRow, "itemForRow");
         this.rebuild = Objects.requireNonNull(rebuild, "rebuild");
-        this.clipboard = Objects.requireNonNull(clipboard, "clipboard");
         this.rows = new RowEditing<>(tree, itemForRow, rebuild);
         this.dragAndDrop = new TreeDragAndDrop<>(this);
         TreeEditCommands.register();
@@ -113,10 +110,6 @@ public final class TreeEditing<T> {
     /** The in-row field rename runs through — also what a consumer names a new entry with. */
     public RowEditing<T> rows() {
         return rows;
-    }
-
-    public TreeClipboard<T> clipboard() {
-        return clipboard;
     }
 
     // ── The selection ────────────────────────────────────────────────────────────────────────────
@@ -151,13 +144,17 @@ public final class TreeEditing<T> {
 
     // ── The verbs ────────────────────────────────────────────────────────────────────────────────
 
+    /** What a cut or copy of a tree puts on the clipboard for trees of the same kind. */
+    private record Held(Object kind, List<?> items, boolean cut) {
+    }
+
     public boolean canCut() {
         return allEditable(selection());
     }
 
     /** Holds the selection to be moved by the next paste, and dims its rows. */
     public void cut() {
-        put(TreeClipboard.Mode.CUT);
+        put(true);
     }
 
     public boolean canCopy() {
@@ -165,22 +162,39 @@ public final class TreeEditing<T> {
     }
 
     public void copy() {
-        put(TreeClipboard.Mode.COPY);
+        put(false);
     }
 
-    private void put(TreeClipboard.Mode mode) {
+    private void put(boolean cut) {
         TreeEditModel<T> m = model;
         List<T> selected = selection();
         if (m == null || !allEditable(selected)) return;
-        clipboard.put(selected, mode, m.clipboardText(selected));
+        Held held = new Held(m.clipboardKind(), List.copyOf(selected), cut);
+        String text = m.clipboardText(selected);
+        UiClipboard.process().put(TransferData.of(held, text));
+        // Added only while the clipboard is still this copy: the model may take a while
+        m.copiedOut(selected, form -> UiClipboard.process().read(Held.class).then(now -> {
+            if (now == held) UiClipboard.process().put(TransferData.of(held, text, form));
+        }));
         rebuild.run();
+    }
+
+    /** Null unless {@code held} is this kind of tree's. */
+    @SuppressWarnings("unchecked")
+    @Nullable
+    private List<T> itemsOf(@Nullable Held held) {
+        TreeEditModel<T> m = model;
+        return m == null || held == null || !held.kind().equals(m.clipboardKind()) ? null : (List<T>) held.items();
     }
 
     public boolean canPaste() {
         TreeEditModel<T> m = model;
-        if (m == null || clipboard.isEmpty()) return false;
+        if (m == null) return false;
         TreeEditModel.Target<T> target = m.pasteTarget(selection());
-        return target != null && m.canDrop(clipboard.items(), target.parent());
+        if (target == null) return false;
+        List<T> held = itemsOf(UiClipboard.process().peek(Held.class));
+        return held != null && m.canDrop(held, target.parent())
+                || m.takesForeign() && m.canDrop(List.of(), target.parent());
     }
 
     /** Moves what a cut holds, or copies what a copy holds, to where the selection says. */
@@ -188,11 +202,21 @@ public final class TreeEditing<T> {
         TreeEditModel<T> m = model;
         if (!canPaste() || m == null) return;
         TreeEditModel.Target<T> target = m.pasteTarget(selection());
-        boolean moving = clipboard.mode() == TreeClipboard.Mode.CUT;
-        List<T> held = clipboard.consumeIfCut();
-        if (moving) m.move(held, target);
-        else m.copy(held, target);
-        rebuild.run();
+        UiClipboard.process().pasteOr(tree, () -> UiClipboard.process().read(Held.class).then(held -> {
+            List<T> items = itemsOf(held);
+            if (items == null) {
+                if (m.takesForeign()) m.pasteForeign(target);
+                return;
+            }
+            if (!m.canDrop(items, target.parent())) return;
+            if (held.cut()) {
+                UiClipboard.process().discard(held);
+                m.move(items, target);
+            } else {
+                m.copy(items, target);
+            }
+            rebuild.run();
+        }));
     }
 
     public boolean canDuplicate() {
@@ -306,7 +330,9 @@ public final class TreeEditing<T> {
     /** Puts a row's state in line with {@code item}, from every {@code bind}: the rename field, and the cut mark. */
     public void bindRow(UIElement row, UIElement label, TextField field, T item) {
         rows.apply(row, label, field, item);
-        boolean cut = clipboard.isCut(item);
+        Held held = UiClipboard.process().peek(Held.class);
+        List<T> items = itemsOf(held);
+        boolean cut = items != null && held.cut() && items.contains(item);
         if (cut != row.hasState(CUT_STATE)) {
             row.setState(CUT_STATE, cut);
         }

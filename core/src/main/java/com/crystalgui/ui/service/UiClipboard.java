@@ -10,12 +10,14 @@ import com.crystalgui.ui.event.PasteEvent;
 import com.crystalgui.ui.event.UIEvent;
 
 import javax.annotation.Nullable;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * The clipboard the UI copies to and pastes from: what was copied here in every form it has, written through to the
@@ -162,32 +164,55 @@ public final class UiClipboard {
 
     /**
      * Pastes on {@code target}: a {@link PasteEvent} first, then the best {@link TransferProvider} offered, and
-     * otherwise {@code asText} with the clipboard's text, if it has any.
+     * otherwise {@code asText} with the clipboard's text, or the paths of its files, if it has either.
      */
     public void paste(UIElement target, Consumer<String> asText) {
+        pasteOr(target, () -> text(asText));
+    }
+
+    /** {@link #paste} for a target whose own paste is not text. */
+    public void pasteOr(UIElement target, Runnable own) {
         if (!CgHostThread.CLIENT.isAvailable()) {
-            pasted(target, Collections.emptyList(), false, asText);
+            pasted(target, Collections.emptyList(), false, own);
             return;
         }
         CgHostThread.CLIENT.call(() -> new Snapshot(CgClipboard.formats(), held != null && (!written || stillOurs())))
-                .then(found -> pasted(target, found.formats(), found.ours(), asText));
+                .then(found -> pasted(target, found.formats(), found.ours(), own));
+    }
+
+    /** Empties the clipboard if it still holds {@code value}, as a cut does once it has been pasted. */
+    public void discard(Object value) {
+        TransferData data = held;
+        if (data == null || data.as(value.getClass()) != value) return;
+        CgHostThread.CLIENT.run(() -> {
+            if (held != data) return;
+            if (written && stillOurs()) CgClipboard.write(Collections.emptyMap());
+            clear();
+        });
     }
 
     private record Snapshot(List<String> formats, boolean ours) {
     }
 
-    private void pasted(UIElement target, List<String> formats, boolean ours, Consumer<String> asText) {
+    private void pasted(UIElement target, List<String> formats, boolean ours, Runnable own) {
         PasteEvent event = new PasteEvent(target, type -> ours && has(type) || offers(formats, type));
         send(target, event);
         if (event.isDefaultPrevented()) return;
         TransferProvider<?> provider = event.offered();
-        if (provider != null) take(provider, () -> text(asText));
-        else text(asText);
+        if (provider != null) take(provider, own);
+        else own.run();
     }
 
     private void text(Consumer<String> asText) {
         read(String.class).then(text -> {
-            if (text != null && !text.isEmpty()) asText.accept(text);
+            if (text != null && !text.isEmpty()) {
+                asText.accept(text);
+                return;
+            }
+            read(TransferFiles.class).then(files -> {
+                if (files == null) return;
+                asText.accept(files.files().stream().map(Path::toString).collect(Collectors.joining("\n")));
+            });
         });
     }
 

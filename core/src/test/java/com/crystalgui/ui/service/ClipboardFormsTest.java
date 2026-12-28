@@ -119,6 +119,17 @@ public class ClipboardFormsTest extends UiTestBase {
     }
 
     @Test
+    public void filesPasteAsTheirPathsWhereOnlyTextGoes() {
+        Path one = Paths.get("one.txt").toAbsolutePath(), two = Paths.get("two.txt").toAbsolutePath();
+        clipboard.put(TransferData.of(TransferFiles.copied(one, two)));
+        List<String> pasted = new ArrayList<>();
+
+        clipboard.paste(field, pasted::add);
+
+        assertEquals(List.of(one + "\n" + two), pasted);
+    }
+
+    @Test
     public void aListenerCanStopAPasteAndACut() {
         copiedElsewhere(CgClipboard.TEXT, "kept");
         page.events.getGroup(PasteEvent.class).connect(event -> event.preventDefault());

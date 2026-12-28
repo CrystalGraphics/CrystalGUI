@@ -1225,9 +1225,7 @@ and delete, over the selection, from keys, the Edit menu and a right-click. The 
 model performs it.
 
 ```java
-private static final TreeClipboard<Node> CLIPBOARD = new TreeClipboard<>();   // one per KIND of tree
-
-editing = new TreeEditing<>(tree, this, this::itemForRow, tree::refresh, CLIPBOARD);
+editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh);
 editing.setModel(new NodeModel());
 editing.attachContextMenu(Commands.process(), () -> ContextMenu.of(NODE_MENU));
 TreeEditing.contributeMenu(Commands.process(), NODE_MENU);   // once, by the feature; dispose it with the feature
@@ -1262,6 +1260,9 @@ final class NodeModel implements TreeEditModel<Node> {
 | Row mark | `:state(drop-before)`, `:state(drop-into)`, `:state(drop-after)` | `:state(drop-into)` |
 
 - **Every verb acts on the selection**, outermost items only, in tree order.
+- **Cut and Copy go to `UiClipboard`**: trees whose model answers the same `clipboardKind()` paste into each other,
+  and the text pastes anywhere. A model adds other forms in `copiedOut`, and takes what was copied elsewhere with
+  `takesForeign` and `pasteForeign`; the Project panel does both, for files.
 - **Cut is performed at paste**; until then the rows have `:state(cut)`. A copy stays for the next paste; a cut is spent
   by one.
 - **Keys are on the tree's own keymap** (Mod+X/C/V, Mod+D, F2, Delete). Every tree also answers `TreeViewCommands`:

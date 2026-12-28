@@ -150,7 +150,7 @@ public class TreeEditingTest extends UiDocumentTestBase {
         tree.layout(l -> l.width(100).height(100));
         UIElement host = new UIElement().layout(l -> l.width(100).height(100));
         host.append(tree);
-        editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh, new TreeClipboard<>());
+        editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh);
         model = new RecordingModel();
         editing.setModel(model);
         tree.setRenderer(new TreeRenderer<Node>() {
@@ -242,7 +242,7 @@ public class TreeEditingTest extends UiDocumentTestBase {
         assertTrue(editing.canPaste());
         editing.paste();
         assertEquals(List.of("move [b] -> a@1"), model.calls);
-        assertTrue("a cut survives the paste that spent it", editing.clipboard().isEmpty());
+        assertFalse("a cut survives the paste that spent it", editing.canPaste());
     }
 
     @Test

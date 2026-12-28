@@ -1,6 +1,7 @@
 package com.crystalgui.widget.collection.tree;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -178,6 +179,32 @@ public interface TreeEditModel<T> {
     }
 
     /** What Cut and Copy put on the platform clipboard as text: one label per line. */
+    /** What one tree's cut may be pasted into: trees answering equal kinds share it. */
+    default Object clipboardKind() {
+        return getClass();
+    }
+
+    /**
+     * Called after a cut or copy, to add forms other programs take, now or later.
+     *
+     * <pre>{@code
+     * public void copiedOut(List<Node> items, Consumer<Object> add) {
+     *     add.accept(new TransferHtml(asList(items)));
+     * }
+     * }</pre>
+     */
+    default void copiedOut(List<T> items, Consumer<Object> add) {
+    }
+
+    /** Whether {@link #pasteForeign} takes anything, which keeps Paste enabled with nothing of ours copied. */
+    default boolean takesForeign() {
+        return false;
+    }
+
+    /** Pastes what was copied elsewhere into {@code into}, reading the clipboard itself. */
+    default void pasteForeign(Target<T> into) {
+    }
+
     default String clipboardText(List<T> items) {
         StringBuilder text = new StringBuilder();
         for (T item : items) {
