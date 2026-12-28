@@ -5381,10 +5381,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     // ── Zoom ────────────────────────────────────────────────────────────────────────────────────
 
-    /** Smallest and largest the editor will zoom to. Below 4 the glyphs are unreadable; above 96 one
+    /** Smallest and largest the editor will zoom to. Below 4 the glyphs are unreadable; above 64 one
      * screenful is a handful of words and every cached row measurement is being thrown away. */
     public static final float MIN_FONT_SIZE = 8f;
-    public static final float MAX_FONT_SIZE = 192f;
+    public static final float MAX_FONT_SIZE = 64f;
 
     /**
      * Sets the editor's font size.
