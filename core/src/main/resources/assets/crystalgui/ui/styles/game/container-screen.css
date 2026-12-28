@@ -2,7 +2,7 @@
  *
  *   .container-screen       fills the screen, its panel in the middle
  *     .container-panel      the page's own element
- *   .player-inventory
+ *   .player-inventory:state(container-slots)
  *     ::part(row)           three
  *     ::part(hotbar)
  */
@@ -17,7 +17,7 @@
 /* Drawn once and kept while nothing in it changes, as a window is */
 .container-panel { will-change: transform; }
 
-.player-inventory {
+.player-inventory:state(container-slots) {
     flex-shrink: 0;
     box-sizing: border-box;
     display: flex;

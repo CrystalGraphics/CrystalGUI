@@ -340,6 +340,8 @@ public final class ContainerSlots {
     public UIElement playerInventory() {
         if (playerInventory != null) return playerInventory;
         UIElement inventory = new UIElement().addClass(PLAYER_INVENTORY_CLASS);
+        // The built-in rules ask for it, so an app's own element of that class takes none of them
+        inventory.setState("container-slots", true);
         ShadowRoot shadow = inventory.attachShadow();
         for (int r = 0; r < 4; r++) {
             UIElement line = new UIElement();
