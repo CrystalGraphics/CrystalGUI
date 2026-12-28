@@ -392,14 +392,13 @@ public final class EditorCommands {
                 .enabledWhen(when(editor -> !editor.diagnostics().isEmpty())));
 
         // ── View ────────────────────────────────────────────────────────────────────────────────
-        registry.register(Command.of(PREFIX + "zoomIn", "Editor Font Zoom In")
+        // On at the largest and smallest size too, or the key would go on to the application and zoom that
+        registry.register(editorCommand(PREFIX + "zoomIn", "Editor Font Zoom In")
                 .menu(MenuId.MAIN_VIEW, "3_editor", 10)
-                .run(on(editor -> editor.zoomBy(1)))
-                .enabledWhen(when(editor -> editor.getFontSize() < TextEditor.MAX_FONT_SIZE)));
-        registry.register(Command.of(PREFIX + "zoomOut", "Editor Font Zoom Out")
+                .run(on(editor -> editor.zoomBy(1))));
+        registry.register(editorCommand(PREFIX + "zoomOut", "Editor Font Zoom Out")
                 .menu(MenuId.MAIN_VIEW, "3_editor", 20)
-                .run(on(editor -> editor.zoomBy(-1)))
-                .enabledWhen(when(editor -> editor.getFontSize() > TextEditor.MIN_FONT_SIZE)));
+                .run(on(editor -> editor.zoomBy(-1))));
         registry.register(editorCommand(PREFIX + "zoomReset", "Editor Font Zoom Reset")
                 .icon(ActionIcons.RESET)
                 .menu(MenuId.MAIN_VIEW, "3_editor", 30)
@@ -534,9 +533,10 @@ public final class EditorCommands {
             keymap.bind("Mod+Shift+" + level, PREFIX + "foldLevel" + level);
         }
 
-        // The wheel only, as VS Code's editor.mouseWheelZoom: Ctrl + / − / 0 zoom the application (ZoomCommands).
-        keymap.bind("Mod+WheelUp", PREFIX + "zoomIn");
-        keymap.bind("Mod+WheelDown", PREFIX + "zoomOut");
+        // The text, while it has the focus or the pointer. Elsewhere the same keys zoom the application (ZoomCommands).
+        keymap.bindAll("Mod+Equals, Mod+Add, Mod+WheelUp", PREFIX + "zoomIn");
+        keymap.bindAll("Mod+Minus, Mod+Subtract, Mod+WheelDown", PREFIX + "zoomOut");
+        keymap.bindAll("Mod+0, Mod+Numpad0", PREFIX + "zoomReset");
 
         // Undo is deliberately NOT re-bound here. UndoCommands declares its own chords, so Mod+Z reaches
         // edit.undo everywhere including inside an editor, and both routes end at UndoScope.nearest --
