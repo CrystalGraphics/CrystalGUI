@@ -76,11 +76,6 @@ public final class MarkdownPreview extends PagePreview {
         zoomTo(WorkbenchSettings.PREVIEW_FONT_SIZE.getDefaultValue());
     }
 
-    @Override
-    public boolean canZoom(int steps) {
-        return steps > 0 ? fontSize() < MOST : fontSize() > LEAST;
-    }
-
     private void zoomTo(int size) {
         WorkbenchSettings.host(root, workbench).set(WorkbenchSettings.EDITED_AT, WorkbenchSettings.PREVIEW_FONT_SIZE, size);
         resize();
