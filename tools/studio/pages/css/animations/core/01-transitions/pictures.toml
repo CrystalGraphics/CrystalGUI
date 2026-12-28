@@ -41,7 +41,7 @@ css = '''
 .uses { box-sizing: border-box; display: flex; flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
 .use { display: flex; flex-direction: column;
     width: 280px; height: 180px; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center; }
-.faq { display: flex; flex-direction: column;
+.faq { box-sizing: border-box; display: flex; flex-direction: column;
     background: #f4f1ea; color: #2c2620; align-items: stretch; padding: 0 18px; gap: 6px; interpolate-size: allow-keywords; }
 .faq .q { display: flex;
     flex-direction: row; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 10px; background: #ffffff; font-weight: bold; font-size: 15px; }
