@@ -161,3 +161,8 @@
     flex-shrink: 1;
     overflow: auto;
 }
+
+/* What went wrong is there to be copied */
+.failure-text {
+    user-select: contain;
+}
