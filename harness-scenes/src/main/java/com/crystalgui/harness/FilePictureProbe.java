@@ -11,6 +11,7 @@ import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.workbench.preview.MarkdownPreview;
+import com.crystalgui.workbench.preview.PagePreview;
 import com.crystalgui.workbench.preview.PreviewLayout;
 import com.crystalgui.workbench.preview.PreviewSplit;
 import org.jetbrains.annotations.Nullable;
@@ -21,11 +22,13 @@ import java.util.List;
 /**
  * Opens files in the editor, one after another, and has each photographed: its text and its preview side by side. A Markdown
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
- * A shot that names a word shows its documentation.
+ * A shot that names a word shows its documentation. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
+ * the preview alone. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
     private static final long WAIT_NANOS = 2_500_000_000L, ENGINE_NANOS = 15_000_000_000L;
+    private static final PreviewLayout LAYOUT = PreviewLayout.valueOf(System.getProperty("crystalgui.harness.desktop.filePicture.layout", "BOTH"));
 
     /** A file, the row of its text to put at the top, and the word whose documentation shows, or null. */
     public record Shot(CgPath file, int row, @Nullable String word) {
@@ -37,6 +40,8 @@ public final class FilePictureProbe {
     private final Workbench workbench;
     private int frame, at = -1, stage;
     private long since;
+    /** Whether the application has done what was last asked of it: it may be seconds behind, making a page. */
+    private volatile boolean ran = true;
 
     public FilePictureProbe(int startFrame, List<Shot> shots, AppDocument application, Workbench workbench) {
         this.startFrame = startFrame;
@@ -51,13 +56,18 @@ public final class FilePictureProbe {
         if (frame++ < startFrame || done()) return null;
         long now = System.nanoTime();
         if (at >= 0 && now - since < (stage > 0 && shots.get(at).word() != null ? ENGINE_NANOS : WAIT_NANOS)) return null;
+        // A big page is only made some seconds after its file opens: shown, then given its wait again for its pictures
+        if (!ran || at >= 0 && stage == 1 && !made() && now - since < ENGINE_NANOS) {
+            if (!ran) since = now;
+            return null;
+        }
         since = now;
         if (at < 0 || stage == 3) {
             if (at++ >= 0 && done()) return null;
             stage = 0;
-            application.execute(() -> workbench.openFile(shots.get(at).file()));
+            run(() -> workbench.openFile(shots.get(at).file()));
         } else if (stage == 1) {
-            application.execute(this::settle);
+            run(this::settle);
         } else {
             stage++;
             String name = shots.get(at).file().name().replace('.', '-') + "-" + shots.get(at).row();
@@ -69,6 +79,23 @@ public final class FilePictureProbe {
 
     public boolean done() {
         return at >= shots.size();
+    }
+
+    private void run(Runnable what) {
+        ran = false;
+        application.execute(() -> {
+            what.run();
+            ran = true;
+        });
+    }
+
+    /** Whether the file has no page to show, or has shown it. */
+    private boolean made() {
+        TextEditor text = workbench.editorFor(shots.get(at).file());
+        PreviewSplit split = text == null ? null : PreviewSplit.around(text);
+        if (text == null) return false;
+        if (split == null || !(split.preview() instanceof PagePreview preview)) return true;
+        return preview.page().box() != null && preview.page().box().height() > 0f;
     }
 
     private void settle() {
@@ -86,7 +113,8 @@ public final class FilePictureProbe {
             }
         }
         if (split == null) return;
-        split.choose(PreviewLayout.BOTH);
+        split.choose(LAYOUT);
+        if (shots.get(at).row() == 0 && split.preview() instanceof PagePreview page) page.scroller().scrollTo(0f, 0f);
         if (!(split.preview() instanceof MarkdownPreview preview)) return;
         application.document().scheduler().after(text, 1.2, () -> {
             preview.zoomBy(1);
