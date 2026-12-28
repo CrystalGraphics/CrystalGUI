@@ -1,6 +1,7 @@
 package com.crystalgui.html.element;
 
 import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.html.tree.HtmlAttribute;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.sheet.StyleRule;
@@ -14,7 +15,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.AbstractMap;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -29,11 +32,16 @@ public final class HtmlAttributes {
 
     public static final String NAMESPACE = "html";
 
-    /** The types of a page's sheets: {@code p} there is the page's, and not an element of the UI. */
+    /** SVG's own tags. The ones HTML has too, such as {@code a}, are HTML's in a page's sheets. */
+    private static final Set<String> SVG_TAGS = new HashSet<>(Arrays.asList(("svg g defs symbol use switch path rect circle ellipse line polyline "
+            + "polygon image text tspan textpath clippath mask marker pattern lineargradient radialgradient stop filter foreignobject").split(" ")));
+
+    /** The types of a page's sheets: {@code p} there is the page's, and not an element of the UI. {@code svg} and what is in one are drawings'. */
     public static final Map<String, String> TYPES = new AbstractMap<>() {
         @Override
         public String get(Object type) {
-            return NAMESPACE + ":" + local((String) type);
+            String tag = local((String) type);
+            return SVG_TAGS.contains(tag) ? SvgElement.typeOf(tag) : NAMESPACE + ":" + tag;
         }
 
         @Override
