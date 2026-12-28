@@ -59,6 +59,16 @@ public class SourceRootRoleTest {
         assertEquals(SourceRoots.Role.SOURCE_ROOT, SourceRoots.roleOf("src/main/js", ROOTS));
     }
 
+    /** A project has them whatever its source roots are, and only that folder is one. */
+    @Test
+    public void theResourcesFolderIsItsOwnRole() {
+        assertEquals(SourceRoots.Role.RESOURCES_ROOT, SourceRoots.roleOf("src/main/resources", ROOTS));
+        assertEquals(SourceRoots.Role.RESOURCES_ROOT, SourceRoots.roleOf("src/main/resources/", List.of()));
+        assertEquals(SourceRoots.Role.FOLDER, SourceRoots.roleOf("src/main/resources/ui", ROOTS));
+        assertEquals("declared as one, it is a source root", SourceRoots.Role.SOURCE_ROOT,
+                SourceRoots.roleOf("src/main/resources", List.of("src/main/resources")));
+    }
+
     /** <b>What is merely on the way to a module is an ordinary folder.</b> */
     @Test
     public void theDirectoriesOnTheWayAreOrdinaryFolders() {

@@ -20,6 +20,7 @@ Apache 2.0 § 4(b) asks for this. In IntelliJ's icons:
   marks on the page.
 - **`actions/rerun-disabled` and `actions/stop-disabled`** are its rerun and stop in one colour.
 - **`actions/link`** is its add-link icon without the plus.
+- **`symbols/resources-root`** is its source root folder in violet.
 - **`actions/add`, `actions/copy`, `actions/delete`, `actions/paste`, `actions/play`, `panels/notifications`, `status/error`,
   `status/info` and `status/warning`** look the same, but are written as lines and arcs, so people can read them.
 - **Names and folders** are ours.

@@ -791,6 +791,10 @@
   "inputs": "4ec9abd4cb7f2707",
   "file": "e046e86e75c8df8f"
  },
+ "symbols-resources-root": {
+  "inputs": "8e2b65f299ecf8d0",
+  "file": "79ecd8fced4eb5bc"
+ },
  "symbols-runnable-mark": {
   "inputs": "743cc9a4131caf25",
   "file": "e557b6a2168a8275"

@@ -144,6 +144,7 @@ public class SymbolIcon extends UIElement {
             // IntelliJ's own wording, plural: a source root is one of possibly several roots OF sources,
             // not the root of one source.
             case SOURCE_ROOT: return "Sources root";
+            case RESOURCES_ROOT: return "Resources root";
             default:          return null;
         }
     }
