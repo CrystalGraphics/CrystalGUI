@@ -608,7 +608,15 @@ Islands Dark's own colours.
 | `--list-hover-bg` | `var(--hover-bg)` | base.css |
 | `--list-selected-bg` | `var(--selection-bg)` | base.css |
 | `--list-selected-inactive-bg` | `var(--selection-inactive-bg)` | base.css |
-| `--loading-wash` | `#0E0F1199` | base.css |
+| `--loading-bg` | `var(--surface-panel)` | base.css |
+| `--loading-button-bg` | `rgb(from var(--fg) r g b / 12%)` | base.css |
+| `--loading-button-hover-bg` | `rgb(from var(--fg) r g b / 20%)` | base.css |
+| `--loading-fg` | `var(--fg)` | base.css |
+| `--loading-light` | `var(--fg)` | base.css |
+| `--loading-look-opacity` | `55%` | base.css |
+| `--loading-secondary-fg` | `var(--fg-secondary)` | base.css |
+| `--loading-track` | `rgb(from var(--fg) r g b / 20%)` | base.css |
+| `--loading-wash` | `rgb(from var(--surface-panel) r g b / 60%)` | base.css |
 | `--markup-bullet-fg` | `var(--fg-hint)` | base.css |
 | `--markup-code-bg` | `var(--hover-bg)` | base.css |
 | `--markup-code-fg` | `var(--fg)` | base.css |

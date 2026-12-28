@@ -1713,10 +1713,16 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // then stayed because a guard said no is worse than no animation at all -- it says the close
         // happened. Both remaining outcomes are certain by the time anything is played.
         if (!canDiscard()) return true;
+        playOut();
+        return true;
+    }
+
+    /** Closes for certain: its content painted once more first, so how it looked is kept ({@link LastLook}). */
+    private void playOut() {
         closing = true;
         setLeaving(true);
+        for (UIElement each : content().children()) each.repaint();
         animator.playClose(this::destroy);
-        return true;
     }
 
     /**
@@ -1729,9 +1735,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void dismiss() {
         if (record.state() == WindowState.DESTROYED || closing) return;
-        closing = true;
-        setLeaving(true);
-        animator.playClose(this::destroy);
+        playOut();
     }
 
     @Nullable
@@ -2555,11 +2559,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** The application's window, held unseen until its starting window's fade begins. */
     public static final String HANDOVER_STATE = "handover";
-
-    /** Fades in where it stands, under its starting window's fade-out, then {@code then}. */
-    public void playFadeIn(Runnable then) {
-        animator.playFadeIn(then);
-    }
 
     /** Fades out where it stands, then {@code then}: a starting window handing over to its application's. */
     public void playTakeoverFade(Runnable then) {

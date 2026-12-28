@@ -59,6 +59,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** And its height at 100 %, in device pixels; 0 for one that doesn't zoom. */
     private float sentBar;
     private boolean drawnToSize;
+    /** Its window is closing, and how it looked is kept. */
+    private boolean lookTaken;
 
     ClientPortal(AppDocument appDocument, ClientRoot client) {
         this(appDocument, client, false);
@@ -244,6 +246,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return null;
     }
 
+    /** What it draws: the client's picture as it last painted, or null before the first. */
+    @Nullable
+    public Surface picture() {
+        return client.picture();
+    }
+
     /** Whether this shows a window's caption rather than its content. */
     boolean caption() {
         return caption;
@@ -357,6 +365,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             }
             picture.drawPicture(ctx, left, top, shownWidth, shownHeight);
             paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
+            if (!caption && !lookTaken && frame != null && frame.isClosing() && frame.isApplicationMain()
+                    && frame.desktop() != null) {
+                lookTaken = true;
+                frame.desktop().keepLook(ctx, frame, picture, box.width(), box.height());
+            }
         }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, box.width(), box.height());

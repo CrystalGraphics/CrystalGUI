@@ -286,7 +286,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Here as well as in init: inline, this runs inside openAtStart, before init has read them
         document = CgUiScreen.document();
         desktop = Desktop.of(document);
-        if (LAUNCHER) return;       // the bare desktop, and what its launcher opens
+        if (LAUNCHER || LAUNCH) return;       // the bare desktop, and what its launcher opens
         if (!windows()) {
             if (EDITOR_AT <= 0) openEditorWindow();
             return;
@@ -534,6 +534,18 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             if (shot != null && MOTION_CLIPS_CAPTURE) ctx.getArtifactService().requestClipFrame(shot);
             motionClipsDone = motionClips.done();
         }
+        if (LAUNCH && viewport.presentedFrames() > 60) {
+            if (launch == null) launch = new LaunchProbe(desktop);
+            long at = System.nanoTime(), presented = viewport.presentedFrames();
+            // Timing, it never waits for the document: what a frame took is the render thread's alone
+            if (LaunchProbe.CLIP || LaunchProbe.STATES) {
+                String shot = viewport.ask(() -> launch.frame(at, presented));
+                if (shot != null) ctx.getArtifactService().requestClipFrame(shot);
+            } else {
+                viewport.execute(() -> launch.frame(at, presented));
+            }
+            launchDone = launch.done();
+        }
         if (baseline != null && baseline.frame()) baselineDone = true;
         // Late enough that the first window's placement, the entry animations and the editor's own
         // deferred rebuilds have all settled -- a capture at frame 5 photographs a desktop that is
@@ -700,6 +712,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private LauncherProbe launcher;
     private volatile boolean launcherDone;
+
+    /** {@code -Dcrystalgui.harness.desktop.launch=true}. @see LaunchProbe */
+    private static final boolean LAUNCH = Boolean.getBoolean("crystalgui.harness.desktop.launch");
+
+    private LaunchProbe launch;
+    private volatile boolean launchDone;
 
     /** {@code -Dcrystalgui.harness.desktop.themed=true}. @see ThemedAppProbe */
     private static final boolean THEMED = Boolean.getBoolean("crystalgui.harness.desktop.themed");
@@ -2528,7 +2546,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone && !launcherDone
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone && !launcherDone && !launchDone
                 && !motionClipsDone && !animationsDone;
     }
 

@@ -84,8 +84,8 @@ snapshot for that reason. Hiding without removal stays `display` with `allow-dis
 the animations that state started (on the element or inside it, found the tick after a style pass has seen it) have
 ended; disconnecting it takes the state off and runs nothing. What already played inside the element does not hold it,
 and nothing to play runs `done` that frame. The state stays after `done`, so a `both`-filled end holds until let go. Exits
-are one (they wait on everything inside, an animation Java started before the removal too); so are the desktop's window,
-taskbar and loading-mark motions, whose numbers are all in `desktop/taskbar.css`.
+are one (they wait on everything inside, an animation Java started before the removal too); so are the desktop's window
+and taskbar motions, whose numbers are all in `desktop/taskbar.css`.
 
 ### `ShadowRoot` and `UISlot`
 

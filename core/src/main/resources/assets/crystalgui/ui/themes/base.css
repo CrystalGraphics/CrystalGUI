@@ -764,7 +764,16 @@ theme {
     --window-icon-tile-6: linear-gradient(135deg, light-dark(#C24A68, #D85A7A), light-dark(#AC3A81, #D03796));
     --window-icon-tile-mono: linear-gradient(135deg, #DE2A4D, #C51E7C);
     --window-icon-monogram-shadow: #000000C0;
-    --loading-wash: #0E0F1199;
+    /* What an app shows while it opens: over the window's glass, or solid over a page; the light that runs round its icon */
+    --loading-wash: rgb(from var(--surface-panel) r g b / 60%);
+    --loading-bg: var(--surface-panel);
+    --loading-look-opacity: 55%;
+    --loading-light: var(--fg);
+    --loading-track: rgb(from var(--fg) r g b / 20%);
+    --loading-fg: var(--fg);
+    --loading-secondary-fg: var(--fg-secondary);
+    --loading-button-bg: rgb(from var(--fg) r g b / 12%);
+    --loading-button-hover-bg: rgb(from var(--fg) r g b / 20%);
     --failure-bg: #16171A66;
     --failure-title-bg: #FFFFFF1C;
     --failure-icon-bg: #E8483F;

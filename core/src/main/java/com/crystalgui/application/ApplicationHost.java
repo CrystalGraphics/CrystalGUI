@@ -87,6 +87,10 @@ public interface ApplicationHost {
         open.run();
     }
 
+    /** On the host's thread: {@code app} says what it is doing and how far it is, NaN for unknown. @see AppContext#loading */
+    default void loading(AppContext app, String doing, float progress) {
+    }
+
     /** On the host's thread: {@code application}'s frame shows its loading view, or stops. Nothing with no frame. */
     default void loading(Application application, boolean loading) {
     }

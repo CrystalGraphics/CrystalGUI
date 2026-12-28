@@ -1,100 +1,196 @@
-/* Loading: the mark an app's window shows until its page is ready.
+/* Loading: what an app shows until it can be used.
  *
- *   .window-content:state(loading)  a window that has only the mark
- *     .loading-mark                 :state(growing-in)
- *       .window-icon                the app's icon
- *   .loading-cover                  the mark over a page, :state(leaving) as it goes
- *                                   .loading-view while the page waits for its first data
+ *   loadingview             :state(look), :state(slow), :state(late), :state(progress), :state(failed)
+ *                           .loading-cover over a page that waits for its data, :state(leaving) as it goes
+ *     .last-look            how the app looked when it was last closed, too small a picture to read
+ *     .loading-face         or the app's own view
+ *       .loading-icon       a windowicon, with a light round it
+ *       .loading-words
+ *         .loading-message, .loading-detail
+ *         .loading-actions
+ *           button          .loading-main-action is the one most likely wanted
  *
- * A theme sets --loading-wash.
+ * Java sets --loading-progress, 0 to 1. A theme sets the other --loading-*.
  */
 
-.window-content:state(loading),
-.loading-cover {
+@property --loading-light-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --loading-progress {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.window-content:state(loading) {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
 }
 
-.window-content:state(loading),
-.loading-view {
-    background: var(--loading-wash);
-}
-
-.loading-cover {
+loadingview {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 100;
     width: 100%;
     height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    container-type: size;
+    background: var(--loading-wash);
+    color: var(--loading-fg);
+    transition: --loading-progress var(--motion-move);
+
+    /* Over what is already there, which it hides */
+    &.loading-cover,
+    &:state(look) {
+        background: var(--loading-bg);
+    }
 }
 
-.loading-mark {
-    will-change: transform;
+.last-look {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: var(--loading-look-opacity);
+    animation: loading-look-dim var(--motion-fade) 300ms backwards;
+}
 
-    > .window-icon {
-        width: 144px;
-        height: 144px;
-        box-sizing: border-box;
-        padding: 24px;
-        border-radius: var(--window-icon-radius);
+/* ── The icon ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Over the picture */
+.loading-face {
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    animation: loading-in var(--motion-fade) 300ms backwards;
+}
+
+.loading-icon {
+    width: 64px;
+    height: 64px;
+    box-sizing: border-box;
+    padding: 12px;
+    border-radius: var(--window-icon-radius);
+    outline: 2px solid var(--loading-track);
+    outline-offset: 5px;
+    outline-image: conic-gradient(from var(--loading-light-angle), var(--loading-track) 0deg, var(--loading-track) 220deg, var(--loading-light) 350deg, var(--loading-track) 360deg) 2;
+    animation: loading-light 1400ms linear infinite;
+}
+
+loadingview:state(progress) .loading-icon {
+    outline-image: conic-gradient(var(--loading-light) calc(var(--loading-progress) * 360deg), var(--loading-track) 0deg) 2;
+    animation: none;
+}
+
+loadingview:state(failed) .loading-icon {
+    outline: none;
+    animation: none;
+}
+
+/* ── The words ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Under the icon, which stays in the middle when they come */
+.loading-words {
+    position: absolute;
+    top: 100%;
+    width: 480px;
+    max-width: 90cqw;
+    align-items: center;
+    padding-top: 20px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--motion-fade);
+}
+
+loadingview:state(slow) .loading-words,
+loadingview:state(failed) .loading-words {
+    visibility: visible;
+    opacity: 1;
+}
+
+.loading-message,
+.loading-detail {
+    max-width: 100%;
+    text-align: center;
+}
+
+.loading-detail {
+    margin-top: 4px;
+    color: var(--loading-secondary-fg);
+    font-size: var(--font-size-label);
+}
+
+.loading-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    column-gap: 8px;
+    margin-top: 16px;
+
+    button {
+        padding: 6px 16px;
+        background: var(--loading-button-bg);
+
+        &:hover {
+            background: var(--loading-button-hover-bg);
+        }
+    }
+}
+
+.loading-actions .loading-main-action {
+    background: var(--accent);
+    color: var(--fg-on-accent);
+
+    &:hover {
+        background: var(--accent-hover);
+    }
+}
+
+/* A small window or a panel has room for the icon or the words: the words only once there is something to press */
+@container (max-height: 260px) {
+    .loading-words {
+        display: none;
+    }
+
+    loadingview:is(:state(late), :state(failed)) {
+        .loading-icon {
+            display: none;
+        }
+
+        .loading-words {
+            position: static;
+            display: flex;
+            padding-top: 0;
+        }
     }
 }
 
 /* ── Motion ────────────────────────────────────────────────────────────────────────────────────────────── */
 
-/* The mark growing in, 200 ms after its window's first frame (drawn, barely, until then): from 0.18 up an out-back
-   overshooting by 4.2 to its peak of 4/3 (cut at the peak, that is exactly this Bezier), then settling 1.5 times
-   slower on out-cubic (sampled, within 0.05 px), stopping within half a pixel of rest; it fades in over 315 ms */
-.loading-mark:state(growing-in) {
-    animation: loading-mark-in 1232.6ms linear 200ms backwards, loading-mark-fade-in 315ms linear 200ms backwards;
+loadingview:state(leaving) {
+    animation: loading-out var(--motion-fade) both;
 }
 
-@keyframes loading-mark-in {
-    0% {
-        transform: scale(0.177778, 0.177778);
-        animation-timing-function: cubic-bezier(0.333333, 0.787879, 0.666667, 1);
-    }
-    50.55% {
-        transform: scale(1.333754, 1.333754);
-        animation-timing-function: linear(0, 0.0089, 0.0330, 0.0688, 0.1135, 0.1645, 0.2197, 0.2773, 0.3359, 0.3943, 0.4515, 0.5068, 0.5596, 0.6095, 0.6562, 0.6995, 0.7394, 0.7759, 0.8089, 0.8387, 0.8652, 0.8888, 0.9096, 0.9278, 0.9437, 0.9573, 0.9690, 0.9789, 0.9873, 0.9942, 1);
-    }
-    100% { transform: scale(1.006944, 1.006944); }
+@keyframes loading-in {
+    from { opacity: 0; }
 }
 
-@keyframes loading-mark-fade-in {
-    from { opacity: 0.003; }
-    to { opacity: 1; }
+@keyframes loading-out {
+    to { opacity: 0; }
 }
 
-/* Leaving, the loading screen's way: the mark grows to twice its size from where it is (--loading-mark-from, set as it
-   begins) between 10% and 80% of 700 ms, and fades from 35%; the cover behind it fades from 35% too. Each is a
-   smoothstep over its part of the flight, flat outside it */
-.loading-cover:state(leaving) {
-    animation: loading-cover-out 700ms linear both;
+@keyframes loading-look-dim {
+    from { opacity: 1; }
 }
 
-.loading-cover:state(leaving) > .loading-mark {
-    animation: loading-mark-out-grow 700ms linear both, loading-mark-out-fade 700ms linear both;
-}
-
-@keyframes loading-cover-out {
-    0% { opacity: 1; }
-    35% { opacity: 1; animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 1); }
-    100% { opacity: 0; }
-}
-
-@keyframes loading-mark-out-grow {
-    0% { transform: var(--loading-mark-from); }
-    10% { transform: var(--loading-mark-from); animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 1); }
-    80% { transform: scale(2, 2); }
-    100% { transform: scale(2, 2); }
-}
-
-@keyframes loading-mark-out-fade {
-    0% { opacity: var(--loading-mark-from-opacity); }
-    35% { opacity: var(--loading-mark-from-opacity); animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 1); }
-    100% { opacity: 0; }
+@keyframes loading-light {
+    to { --loading-light-angle: 360deg; }
 }

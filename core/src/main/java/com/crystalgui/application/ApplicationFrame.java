@@ -44,6 +44,10 @@ public interface ApplicationFrame {
      */
     void showLoading(boolean loading);
 
+    /** Says what the application is doing on its loading view, and how far it is or NaN; nothing while none shows. */
+    default void loading(String doing, float progress) {
+    }
+
     /**
      * Puts this frame in the theme {@code id}, null for the player's, with the content that is in the frame's own
      * document. Content in a document of its own has its theme there.

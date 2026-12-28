@@ -26,7 +26,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
 
 /**
  * An application shown as a game screen, or pinned over the game on the HUD: the {@link Presentation#SCREEN} and
@@ -323,17 +323,24 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         CgUiScreen.execute(() -> {
             if (loading == (loadingCover != null)) return;
             if (loading) {
-                loadingCover = LoadingMark.cover(kind);
+                loadingCover = LoadingView.cover(kind, this::close);
                 layer.append(loadingCover);
             } else {
-                if (loadingCover.parent() != null) loadingCover.parent().remove(loadingCover);
+                loadingCover.leave();
                 loadingCover = null;
             }
         });
     }
 
+    @Override
+    public void loading(String doing, float progress) {
+        CgUiScreen.execute(() -> {
+            if (loadingCover != null) loadingCover.says(doing, progress);
+        });
+    }
+
     @Nullable
-    private UIElement loadingCover;
+    private LoadingView loadingCover;
 
     /** The fault view, in place of the content: the player closes it and the application with it. */
     @Override

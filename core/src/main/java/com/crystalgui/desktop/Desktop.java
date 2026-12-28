@@ -3,10 +3,16 @@ package com.crystalgui.desktop;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.LoadingView;
+import com.crystalgui.render.Surface;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.desktop.app.ClientPortal;
+import com.crystalgui.desktop.window.LastLook;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
@@ -755,8 +761,8 @@ public class Desktop extends UIElement implements DataProvider {
 
     /**
      * Opens {@code kind}'s window at once, before the application has built it: its title and icon, where its main
-     * window was last closed or at its kind's size, and its loading view: the kind's own, else its icon
-     * ({@link LoadingMark}). The application's main window takes its place when it is added. Android's starting window
+     * window was last closed or at its kind's size, and its {@link LoadingView}, on how it looked then.
+     * The application's main window takes its place when it is added. Android's starting window
      * and Windows' splash: the click is answered on this frame,
      * however long the application takes.
      *
@@ -766,7 +772,7 @@ public class Desktop extends UIElement implements DataProvider {
      * }</pre>
      *
      * <p>Closing it before the application has built cancels the launch: the launcher asks {@link #isLoading}.
-     * Closing it once the application has built, while its mark is still leaving, closes the application.
+     * Closing it once the application has built, while it is still leaving, closes the application.
      * {@link #endLoadingWindow} takes it down when the launch fails.</p>
      */
     public WindowFrame openLoadingWindow(ApplicationKind kind) {
@@ -779,8 +785,7 @@ public class Desktop extends UIElement implements DataProvider {
         frame.setApplication(kind).markApplicationMain();
         frame.setTheme(kind.theme());
         frame.content().setState(LOADING_STATE, true);
-        UIElement own = kind.makeLoadingView();
-        frame.content().append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));
+        frame.content().append(new LoadingView(kind).look(looks.of(kind.id(), themeOver(kind))).onCancel(frame::requestClose));
         SessionRecord.Placement remembered = placementOfApplication(kind.id());
         if (remembered != null && remembered.isUsable()) {
             frame.resizeTo(remembered.width(), remembered.height());
@@ -809,7 +814,7 @@ public class Desktop extends UIElement implements DataProvider {
     /** Whether {@code kind}'s loading window is still waiting for its application: not closed, not replaced. */
     public boolean isLoading(ApplicationKind kind) {
         WindowFrame frame = loading.get(kind.id());
-        // CLOSING COUNTS AS CLOSED: its mark may settle during the close's flight, and the build would reopen it
+        // CLOSING COUNTS AS CLOSED: a build landing during the close's flight would reopen it
         return frame != null && frame.state() != WindowState.DESTROYED && !frame.isClosing();
     }
 
@@ -826,9 +831,58 @@ public class Desktop extends UIElement implements DataProvider {
         else frame.destroy();
     }
 
-    /** A frame this short is steady; this many in a row, the application has stopped holding the thread. */
-    private static final float STEADY_FRAME_SECONDS = 0.04f;
-    private static final int STEADY_FRAMES = 6, MAX_STEADY_WAIT_FRAMES = 300;
+    private final LastLook.Looks looks = new LastLook.Looks();
+
+    /** Keeps {@code picture} as how {@code frame}'s application last looked: within the paint that shows it. */
+    public void keepLook(CgUiPaintContext ctx, WindowFrame frame, Surface picture, float width, float height) {
+        ApplicationKind kind = frame.application();
+        String theme = frame.themeId() != null ? frame.themeId() : themeNow();
+        if (kind != null) looks.take(ctx, kind.id(), theme, picture, width, height);
+    }
+
+    /** The theme {@code kind} opens in: its own, else the desktop's. */
+    @Nullable
+    private String themeOver(ApplicationKind kind) {
+        return kind.theme() != null ? kind.theme() : themeNow();
+    }
+
+    /** The desktop's own theme, else the player's. */
+    private String themeNow() {
+        UIDocument at = document();
+        return at != null && at.themeId() != null ? at.themeId() : UiThemeManager.getInstance().activeThemeId();
+    }
+
+    /** The loading view of {@code kind}'s opening window, or null when none waits. */
+    @Nullable
+    public LoadingView loadingView(ApplicationKind kind) {
+        if (!isLoading(kind)) return null;
+        for (UIElement each : loading.get(kind.id()).content().children()) {
+            if (each instanceof LoadingView view) return view;
+        }
+        return null;
+    }
+
+    /** The most frames an opening window waits for its application to be worth showing. */
+    private static final int MAX_WAIT_FRAMES = 300;
+    /** How far through its open a window is as good as still: its easing has 1% left to go. */
+    private static final double OPEN_ENOUGH = 0.7;
+
+    /**
+     * Whether {@code starter} may show what is under it: its open has as good as landed, the application has drawn, and
+     * no file it restores is still on its way.
+     */
+    private boolean readyToShow(WindowFrame starter, WindowFrame successor) {
+        for (UIElement each : successor.content().children()) {
+            if (each instanceof ClientPortal portal && (portal.picture() == null || !portal.picture().hasPicture())) return false;
+        }
+        if (starter.hasState(WindowAnimator.OPENING)) {
+            for (Animation each : starter.getAnimations()) {
+                Double through = each.overallProgress();
+                if (each.playState() == Animation.PlayState.RUNNING && through != null && through < OPEN_ENOUGH) return false;
+            }
+        }
+        return !filesInFlight();
+    }
 
     /** {@code successor} where {@code starter} was on the taskbar, then the starter gone. */
     private void replaceLoading(WindowFrame starter, WindowFrame successor) {
@@ -852,17 +906,13 @@ public class Desktop extends UIElement implements DataProvider {
         windowManager.registry().takePlace(successor, starter);
         Taskbar bar = taskbar();
         if (bar != null) bar.takePlace(successor, starter);
-        // NO CUT TO THE APPLICATION. Minimised, it waits minimised (the build finished in the background, and a
-        // restore shows it ready) and its mark leaves over it on that restore. Shown, the starter stays on top and
-        // fades out, its mark growing as it goes, over the application drawn whole beneath it.
+        // Minimised, it waits minimised: the build finished in the background, and a restore shows it ready
         if (minimised) {
-            LoadingMark.leaveOver(starter, successor);
             successor.hide();
             starter.destroy();
             return;
         }
-        // BEGUN ONCE FRAMES RUN SMOOTHLY: the application's build and restore hold the frame thread for hundreds of ms,
-        // and a fade begun inside them is spent before one frame shows it
+        // NO CUT TO THE APPLICATION: the starter stays on top until the application is worth showing, then fades off it
         UIDocument document = starter.document();
         if (document == null || !WindowAnimator.isEnabled()) {
             starter.destroy();
@@ -871,10 +921,9 @@ public class Desktop extends UIElement implements DataProvider {
         // ABOVE EVERY ORDINARY WINDOW, NOW: the application's activation raises it over the starter a frame later, and
         // a raise-after hid the starter for those frames. Raises hand out values below the pinned band.
         starter.setStackOrder(WindowManager.PINNED_BAND - 1);
-        // THE APPLICATION IS NOT SEEN UNTIL THE VIEW COMES UP: beneath the glass it showed through as a dark ghost from the
-        // swap, a crossfade begun long before the mark had moved.
+        // THE APPLICATION IS NOT SEEN UNTIL THEN: beneath a starter of glass it showed through as a dark ghost
         successor.setState(WindowFrame.HANDOVER_STATE, true);
-        int[] state = { 0, 0 };   // smooth frames in a row, frames waited
+        int[] waited = { 0 };
         boolean[] over = { false }, fading = { false };
         // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
         starter.onDestroyed.connect(() -> {
@@ -904,14 +953,8 @@ public class Desktop extends UIElement implements DataProvider {
                     starter.destroy();
                     { self.disconnect(); return; }
                 }
-                // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
-                // landing after the mark began to leave stopped it mid-growth
-                state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
-                if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return;
-                LoadingMark.leaveInPlace(starter);
-                // The cross-fade comes up 100 ms into the mark's growth, the sheet's delay; the application stays barely
-                // drawn until then
-                successor.playFadeIn(() -> successor.setState(WindowFrame.HANDOVER_STATE, false));
+                if (!readyToShow(starter, successor) && ++waited[0] < MAX_WAIT_FRAMES) return;
+                successor.setState(WindowFrame.HANDOVER_STATE, false);
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {
                     over[0] = true;
