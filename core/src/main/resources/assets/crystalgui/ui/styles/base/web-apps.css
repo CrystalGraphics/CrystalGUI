@@ -69,17 +69,11 @@ vfxlab .lab-status > text,
 vfxlab .lab-status-effect,
 vfxlab .lab-title,
 viewcontainer .problems-tab > text,
-:is(window,
-clientroot) .cue-status,
-:is(window,
-clientroot) :is(.in-window,
-.in-screen,
-.in-hud),
-:is(window,
-clientroot) .inventory-panel,
+:is(window, clientroot) .cue-status,
+:is(window, clientroot) :is(.in-window, .in-screen, .in-hud),
+:is(window, clientroot) .inventory-panel,
 .navigator-dialogs,
-:is(window,
-clientroot) .screen-example > text,
+:is(window, clientroot) .screen-example > text,
 window > resizer,
 windowswitcher .window-thumbnail,
 workbench .split-pane > regionhost,
@@ -147,16 +141,12 @@ taskbar .window-preview,
 taskbar .window-preview-row,
 viewcontainer .panel-content,
 viewcontainer .problems-tab,
-:is(window,
-clientroot) .cue-chips,
-:is(window,
-clientroot) .cue-columns,
-:is(window,
-clientroot) .cue-selector,
+:is(window, clientroot) .cue-chips,
+:is(window, clientroot) .cue-columns,
+:is(window, clientroot) .cue-selector,
 .navigator-pages,
 .navigator-view,
-:is(window,
-clientroot) .navigator-pages > frameprofiler,
+:is(window, clientroot) .navigator-pages > frameprofiler,
 windowswitcher .window-switcher-panel {
     display: flex;
     box-sizing: border-box;
@@ -306,8 +296,7 @@ statusbarview .status-bar-right > progressstatusitem {
 
 desktop window,
 dockarea dockgroup,
-:is(window,
-clientroot) .navigator-pages > gallery {
+:is(window, clientroot) .navigator-pages > gallery {
     display: flex;
     box-sizing: border-box;
     flex-shrink: 0;
@@ -379,10 +368,8 @@ vfxlab .tab-rail > tab,
 viewcontainer .panel-body > emptystate,
 viewcontainer .panel-content > tabview,
 viewcontainer .tab-rail,
-:is(window,
-clientroot) .app-inspector-tree,
-:is(window,
-clientroot) .cue-search,
+:is(window, clientroot) .app-inspector-tree,
+:is(window, clientroot) .cue-search,
 workbench .workbench-centre,
 workbench .workbench-split,
 zonestab > tableview {
@@ -419,8 +406,7 @@ vfxlab .lab-speed > configurator,
 vfxlab booleancontrol > checkbox,
 vfxlab numbercontrol > textfield,
 vfxlab selectcontrol > dropdown,
-:is(window,
-clientroot) .screen-example > button {
+:is(window, clientroot) .screen-example > button {
     min-width: 0;
     flex-shrink: 0;
 }
@@ -436,10 +422,8 @@ gallery .gallery-nav-icon,
 launcher > listview,
 progressstatusitem > progressbar,
 vfxlab .lab-effects > searchfield,
-:is(window,
-clientroot) .cue-chip-scroll,
-:is(window,
-clientroot) .inventory-placed,
+:is(window, clientroot) .cue-chip-scroll,
+:is(window, clientroot) .inventory-placed,
 window .window-content {
     min-width: 0;
     min-height: 0;
