@@ -105,7 +105,7 @@
       }
       for (const p of Object.keys(out)) {
         // `align-self: normal` overrides the parent's align-items, so it isn't unset
-        if (p !== 'display' && !(p === 'align-self' && out[p] === 'normal') && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
+        if (p !== 'display' && !(p === 'align-self' && out[p] === 'normal') && !(/^overflow/.test(p) && out[p] === 'auto') && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
       if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;

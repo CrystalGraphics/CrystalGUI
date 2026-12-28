@@ -146,8 +146,6 @@ css/css-tables/rules-groups.html
   every element is where Chrome puts it
 css/css-tables/table-caption-after-crash.html
   every element is where Chrome puts it
-css/css-tables/table-cell-child-overflow-measure.html
-  every element is where Chrome puts it
 css/css-tables/table-cell-overflow-auto.html
   every element is where Chrome puts it
 css/css-tables/table-cell-percent-height-row-groups-print.html
