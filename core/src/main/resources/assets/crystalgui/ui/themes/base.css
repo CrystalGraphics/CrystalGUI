@@ -500,7 +500,7 @@ theme {
     --menu-bar-bg: var(--surface-base);
     --menu-bar-glass: none;
     --menu-bar-fg: var(--fg);
-    --menu-bar-burger-fg: var(--fg-secondary);
+    --menu-bar-burger-fg: var(--menu-bar-fg);
     --menu-bar-burger-hover-fg: var(--fg);
     --menu-bar-disabled-fg: var(--fg-disabled);
     --menu-bar-hover-bg: rgb(from var(--fg) r g b / 8%);

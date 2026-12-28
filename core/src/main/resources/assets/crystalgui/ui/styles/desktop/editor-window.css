@@ -86,6 +86,13 @@
         transition: background-color var(--motion-fade);
     }
 
+    /* Smaller than its project's, which is the one to look for */
+    .window-title-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+    }
+
     /* One light behind all of it. Its page is see-through for it: .crystal-editor, in workbench.css */
     &:state(adopted) {
         background: var(--editor-window-glow), var(--workbench-bg);

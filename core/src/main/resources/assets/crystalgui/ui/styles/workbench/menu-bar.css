@@ -79,12 +79,12 @@ menubarview {
     flex-shrink: 1;
     align-items: center;
     gap: 8px;
-    padding-inline: 12px;
+    padding-inline: 20px 12px;
 }
 
 .menu-bar-project-icon {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     box-sizing: border-box;
     padding: 4px;
     border-radius: var(--window-icon-radius);
@@ -93,7 +93,7 @@ menubarview {
 .menu-bar-project-name {
     min-width: 0;
     color: var(--menu-bar-fg);
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-label);
     white-space: pre;
     text-overflow: ellipsis;
 }

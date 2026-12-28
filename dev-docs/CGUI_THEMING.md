@@ -614,7 +614,7 @@ Islands Dark's own colours.
 | `--menu-accelerator` | `var(--fg-hint)` | base.css |
 | `--menu-arrow` | `var(--fg-secondary)` | base.css |
 | `--menu-bar-bg` | `var(--surface-base)` | base.css |
-| `--menu-bar-burger-fg` | `var(--fg-secondary)` | base.css |
+| `--menu-bar-burger-fg` | `var(--menu-bar-fg)` | base.css |
 | `--menu-bar-burger-hover-fg` | `var(--fg)` | base.css |
 | `--menu-bar-disabled-fg` | `var(--fg-disabled)` | base.css |
 | `--menu-bar-fg` | `var(--fg)` | base.css |
