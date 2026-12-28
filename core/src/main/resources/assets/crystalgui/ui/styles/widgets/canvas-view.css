@@ -8,3 +8,16 @@ canvasview:state(panning),
 graphview:state(panning) {
     cursor: grabbing;
 }
+
+/* What .canvas-content is stretched across */
+canvasview,
+graphview {
+    position: relative;
+}
+
+/* The app's own elements. Named by owner, to reach into the canvas's shadow tree */
+canvasview .canvas-content,
+graphview .canvas-content {
+    display: flex;
+    flex-direction: column;
+}

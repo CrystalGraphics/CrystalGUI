@@ -29,6 +29,12 @@ dropdown {
         box-sizing: border-box;
     }
 
+    /* What is appended to a button shows in here */
+    &::part(button-content) {
+        display: flex;
+        flex-direction: column;
+    }
+
     &:hover {
         background: var(--button-hover-bg);
     }

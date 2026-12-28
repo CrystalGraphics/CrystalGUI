@@ -142,3 +142,9 @@ scrollerview {
         display: flex;
     }
 }
+
+/* A row holds whatever the app's template built, stacked */
+listview .list-row,
+treeview .list-row {
+    flex-direction: column;
+}
