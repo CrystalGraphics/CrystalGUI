@@ -47,7 +47,7 @@ do = [
     ["until", "desktop launcher:open .launcher-app @ Wolf quest"],
     ["point", "desktop .launcher-app @ Wolf quest"],
 ]
-crop = [270, 70, 820, 783]
+crop = [270, 250, 820, 603]
 around = 0
 
 [[picture]]
