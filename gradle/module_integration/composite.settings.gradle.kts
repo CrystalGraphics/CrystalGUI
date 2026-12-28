@@ -45,6 +45,9 @@ val submoduleData = listOf(
                 "projectPath" to ":runtime:lwjgl:vulkan"),
             mapOf("module" to "com.crystalgraphics:sdl",
                 "projectPath" to ":runtime:lwjgl:sdl"),
+            // The clipboard and drags over the Natives library: there only with -PcrystalNativesDir
+            mapOf("module" to "com.crystalgraphics:desktop-host",
+                "projectPath" to ":runtime:lwjgl:desktop-host"),
             // LoaderProbe and CrashVariant. CrystalGUI's hosts use CrystalGraphics' copies rather than
             // carrying their own; not a loader path, so it survives an embedded build.
             mapOf("module" to "com.crystalgraphics:mc-shared",
@@ -106,6 +109,7 @@ fun isPresent(projectPath: String): Boolean = when {
     projectPath == ":runtime:mc:1710" -> !embeddedHere && !enginesOnly
     projectPath.startsWith(":runtime:mc:modern:") -> projectPath.removePrefix(":runtime:mc:modern:").split(':')
         .let { (branch, version) -> modernNodes[branch].orEmpty().contains(version) }
+    projectPath == ":runtime:lwjgl:desktop-host" -> providers.gradleProperty("crystalNativesDir").isPresent
     else -> true
 }
 

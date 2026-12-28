@@ -9,6 +9,7 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.input.CgDragDrop;
 import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgui.ui.box.Box;
 import com.crystalgraphics.loading.CgLoadingScreen;
@@ -439,6 +440,27 @@ public final class CgUiScreen {
         return installed && CgScreens.isOpen(MENU_OWNER);
     }
 
+    /** What is dragged over the window from another program, taken while the desktop's screen is in front. */
+    private static final CgDragDrop.Target DROPS = new CgDragDrop.Target() {
+        @Override
+        public int over(CgDragDrop.Incoming drag) {
+            CgUiViewport shown = viewport;
+            return shown != null && isOpen() ? shown.over(drag) : CgDragDrop.NONE;
+        }
+
+        @Override
+        public void leave() {
+            CgUiViewport shown = viewport;
+            if (shown != null) shown.leave();
+        }
+
+        @Override
+        public int drop(CgDragDrop.Incoming drag) {
+            CgUiViewport shown = viewport;
+            return shown != null && isOpen() ? shown.drop(drag) : CgDragDrop.NONE;
+        }
+    };
+
     private CgUiScreen() {
     }
 
@@ -860,6 +882,7 @@ public final class CgUiScreen {
             }
         });
         viewport = CgUiViewport.open(built, CgUiViewport.Threading.fromFlags(), "desktop");
+        CgDragDrop.watch(DROPS);
         Mode[] modes = Mode.values();
         DesktopContent[] byMode = new DesktopContent[modes.length];
         for (Mode each : modes) byMode[each.ordinal()] = new DesktopContent(made, built, each);
@@ -953,6 +976,7 @@ public final class CgUiScreen {
         ScreenUp screenUp = gameScreen;
         gameScreen = null;
         if (screenUp != null) screenUp.dispose();
+        CgDragDrop.watch(null);
         CgUiViewport shown = viewport;
         if (shown == null) down.run();
         else {
