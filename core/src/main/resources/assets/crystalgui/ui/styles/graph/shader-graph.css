@@ -16,6 +16,24 @@ shadergrapheditor,
     flex-grow: 1;
 }
 
-shadergrapheditor { background: var(--graph-canvas); }
+shadergrapheditor {
+    display: flex;
+    flex-direction: column; 
+    background: var(--graph-canvas); 
+    .shader-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    nodecreationmenu > resizer {
+        display: flex;
+        flex-direction: column;
+    }
+
+    graphview {
+        box-sizing: border-box;
+        display: flex;
+    }
+}
 
 .shader-source { font-size: var(--font-size-caption); }

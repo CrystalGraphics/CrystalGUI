@@ -15,6 +15,9 @@
  */
 
 graphview {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     background: var(--graph-canvas);
 
     nodewirelayer { selection-color: var(--graph-selection-ring); }
@@ -23,12 +26,19 @@ graphview {
         border: var(--border-width) solid var(--graph-marquee-border);
         background: var(--graph-marquee-bg);
     }
+
+    .canvas-content {
+        position-scheme: none;
+    }
 }
 
 /* ── The value of an input with no wire ──────────────────────────────────────────────────────────────────────────── */
 
 graphview {
     .port-editor {
+        position-scheme: none;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         gap: 8px;
@@ -72,6 +82,8 @@ graphview {
     }
 
     .port-editor-label {
+        display: flex;
+        flex-direction: column;
         color: var(--graph-text);
         font-size: var(--font-size-caption);
     }
@@ -87,9 +99,11 @@ graphview {
     }
 
     .port-editor-dot {
+        position-scheme: none;
         width: 16px;
         height: 16px;
         min-height: 16px;
+        display: flex;
         background: var(--graph-edge);
     }
 
@@ -97,6 +111,7 @@ graphview {
         width: 12px;
         height: 12px;
         min-height: 12px;
+        display: flex;
         background: var(--graph-editor-dot-ring-bg);
     }
 
@@ -104,6 +119,7 @@ graphview {
         width: 8px;
         height: 8px;
         min-height: 8px;
+        display: flex;
     }
 }
 
@@ -139,4 +155,9 @@ graphview colorselector {
         outline: 2px solid var(--graph-hairline);
         outline-offset: 0;
     }
+}
+
+nodewirelayer {
+    display: flex;
+    flex-direction: column;
 }

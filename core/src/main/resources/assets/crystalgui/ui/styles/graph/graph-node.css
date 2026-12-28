@@ -29,6 +29,8 @@
 
 /* The node paints no background: each region paints its own, so the inputs and outputs can differ */
 graphnode {
+    box-sizing: border-box;
+    display: flex;
     --graph-node-control-height: 36px;
     --graph-node-padding: 8px 12px;
 
@@ -67,6 +69,9 @@ graphnode {
 
     .node-title-bar {
         height: 48px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
@@ -78,7 +83,10 @@ graphnode {
 
     .node-title {
         min-width: 0;
+        min-height: 0;
         flex-shrink: 1;
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
         font-size: var(--font-size-label);
         white-space: pre;
@@ -88,6 +96,9 @@ graphnode {
     .node-collapse {
         width: 20px;
         height: 20px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         overlay: shape("chevron-down");
@@ -104,6 +115,8 @@ graphnode {
     /* ── Ports ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
     .node-ports {
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         gap: 2px;
         padding-top: 2px;
@@ -139,9 +152,17 @@ graphnode {
         }
     }
 
-    .node-inputs { background: var(--graph-inputs-bg); }
+    .node-inputs {
+        min-width: 0;
+        min-height: 0;
+        box-sizing: border-box;
+        display: flex;
+        background: var(--graph-inputs-bg);
+    }
 
     .node-outputs {
+        box-sizing: border-box;
+        display: flex;
         align-items: flex-end;
         background: var(--graph-outputs-bg);
     }
@@ -154,6 +175,8 @@ graphnode {
     /* ── Controls: a colour picker inside one keeps its own sizes ────────────────────────────────────────────────── */
 
     .node-controls {
+        box-sizing: border-box;
+        display: flex;
         flex-direction: column;
         gap: 2px;
         padding-bottom: 2px;
@@ -163,6 +186,8 @@ graphnode {
     .node-control-row {
         width: 100%;
         min-height: 50px;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
@@ -200,7 +225,10 @@ graphnode {
 
     .node-control-label {
         min-width: 0;
+        min-height: 0;
         flex-shrink: 1;
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
         white-space: pre;
         text-overflow: ellipsis;
@@ -221,12 +249,20 @@ graphnode {
     .node-preview {
         min-width: 266px;
         height: 266px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         background: var(--graph-preview-bg);
     }
 
     nodepreview {
         width: 100%;
         height: 100%;
+    }
+
+    .node-full-width {
+        display: flex;
+        flex-direction: column;
     }
 }
 
@@ -285,6 +321,8 @@ graphnode:state(property) {
 /* ── A port ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 nodeport {
+    box-sizing: border-box;
+    display: flex;
     --port-color: var(--graph-port-dynamic);
 
     height: 36px;
@@ -318,7 +356,11 @@ nodeport {
     &:state(gradient) { --port-color: var(--graph-port-sampler); }
 
     .port-label {
+        min-width: 0;
+        min-height: 0;
         flex-shrink: 1;
+        display: flex;
+        flex-direction: column;
         white-space: pre;
         text-overflow: ellipsis;
     }
@@ -330,6 +372,8 @@ nodeport {
     .port-dot {
         width: 14px;
         height: 14px;
+        box-sizing: border-box;
+        display: flex;
         flex-direction: row;
         flex-shrink: 0;
         align-items: center;
@@ -344,6 +388,8 @@ nodeport {
         height: 6px;
         min-height: 6px;
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
         border-radius: 50%;
         background: var(--port-color);
     }
