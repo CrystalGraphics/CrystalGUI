@@ -100,7 +100,7 @@ public class Popover extends UIElement {
     /** How the popup lines up with its anchor across the main axis; centred by a subclass that hangs off a button. */
     private AnchoredPlacement.CrossAlign crossAlign = AnchoredPlacement.CrossAlign.START;
 
-    /** How this lines up with its anchor along the side it opens on: centred, as a launcher over its button, or at an end. */
+    /** How this lines up with its anchor along the side it opens on: centred, as a launcher over its button, or from its start. */
     public final void setCrossAlign(AnchoredPlacement.CrossAlign align) {
         this.crossAlign = align == null ? AnchoredPlacement.CrossAlign.START : align;
     }
@@ -226,6 +226,12 @@ public class Popover extends UIElement {
     /** Set when anchored to an element; null when anchored to a bare point (a context menu). */
     @Nullable
     private UIElement anchor;
+
+    /** What this hangs off, or null at a bare point. */
+    @Nullable
+    final UIElement anchor() {
+        return anchor;
+    }
     private float pointX, pointY;
     /** @see #clears */
     private float pointClears;

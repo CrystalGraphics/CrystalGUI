@@ -113,21 +113,9 @@ public final class AnchoredPlacement {
      *
      * <p>{@link #START} hangs it from the anchor's leading edge, which is what a dropdown wants. {@link
      * #CENTER} centres it, which is what a LABEL wants: a tooltip beside a 20px rail button is taller
-     * than the button, so a leading edge shared with it puts the words visibly low. {@link #END} hangs it from the far
-     * edge: a list wider than its button, at the right of a panel.</p>
+     * than the button, so a leading edge shared with it puts the words visibly low.</p>
      */
-    public enum CrossAlign {
-        START, CENTER, END;
-
-        /** Where something {@code size} long starts, against an anchor {@code length} long at {@code from}. */
-        float along(float from, float length, float size) {
-            return switch (this) {
-                case START -> from;
-                case CENTER -> from + (length - size) / 2f;
-                case END -> from + length - size;
-            };
-        }
-    }
+    public enum CrossAlign { START, CENTER }
 
     /**
      * Places {@code popup} at a <b>point</b> in document space — a zero-sized anchor.
@@ -267,7 +255,9 @@ public final class AnchoredPlacement {
             y = side == Side.BOTTOM
                     ? anchor.y() + anchor.height() + gap
                     : anchor.y() - selfH - gap;
-            x = cross.along(anchor.x(), anchor.width(), selfW);
+            x = cross == CrossAlign.CENTER
+                    ? anchor.x() + (anchor.width() - selfW) / 2f
+                    : anchor.x();
         } else {
             float roomRight = availableW - (anchor.x() + anchor.width());
             float roomLeft = anchor.x();
@@ -278,7 +268,9 @@ public final class AnchoredPlacement {
             x = side == Side.RIGHT
                     ? anchor.x() + anchor.width() + gap
                     : anchor.x() - selfW - gap;
-            y = cross.along(anchor.y(), anchor.height(), selfH);
+            y = cross == CrossAlign.CENTER
+                    ? anchor.y() + (anchor.height() - selfH) / 2f
+                    : anchor.y();
         }
 
         // Clamp both axes into the containing block. The main axis is clamped too, AFTER flipping: if

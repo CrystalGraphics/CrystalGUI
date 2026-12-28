@@ -1,10 +1,12 @@
 package com.crystalgui.widget.overlay;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -57,6 +59,37 @@ public class DropdownListTest extends UiDocumentTestBase {
         assertEquals(List.of("option", "option", "separator", "heading", "option", "separator", "option"), parts(dropdown));
         dropdown.clearOptions();
         assertEquals(List.of(), parts(dropdown));
+    }
+
+    /**
+     * Following its dropdown out of the view that scrolled would leave it over whatever is there, so it closes. The second
+     * round opens it while the first's scroll still glides, which closes nothing.
+     */
+    @Test
+    public void itClosesWhenItsDropdownIsScrolledAway() {
+        document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
+        ScrollerView page = new ScrollerView();
+        page.layout(l -> l.width(300).height(200));
+        Dropdown dropdown = new Dropdown().addOptions("A", "B").select(0);
+        page.append(new UIElement().layout(l -> l.width(100).height(60)));
+        page.append(dropdown);
+        page.append(new UIElement().layout(l -> l.width(100).height(900)));
+        document.append(page);
+        frame();
+        for (int round = 0; round < 2; round++) {
+            dropdown.getMenu().showFor(dropdown, dropdown);
+            for (int i = 0; i < 4; i++) frame();
+            assertTrue("it did not open, round " + round, dropdown.getMenu().isOpen());
+            float before = page.getTargetScrollTop();
+            Box list = dropdown.getMenu().box();
+            wheel((list.worldX() + 10f), (list.worldY() + 10f), 1f);
+            for (int i = 0; i < 6; i++) frame();
+            assertEquals("the wheel over the list scrolled what is behind it", before, page.getTargetScrollTop(), 0f);
+            assertTrue("the wheel over the list closed it", dropdown.getMenu().isOpen());
+            page.setScroll(0f, 30f + round * 10f);
+            for (int i = 0; i < 6; i++) frame();
+            assertFalse("it stayed open, round " + round, dropdown.getMenu().isOpen());
+        }
     }
 
     private static boolean scrolls(UIElement inside) {

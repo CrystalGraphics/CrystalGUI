@@ -7,6 +7,9 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.ui.input.keymap.KeyStroke;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.service.Input;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.dom.*;
 import com.crystalgui.ui.box.Box;
@@ -43,6 +46,9 @@ import com.crystalgui.widget.scroll.ScrollerView;
  * <p>Not two classes, because on the web they are not two mechanisms either — both are a popover, one
  * anchored to an element and one to the pointer. {@link Popover#showFor} and {@link Popover#showAt} are
  * the only difference. A right-click menu is this class plus a listener that reads the pointer position.</p>
+ *
+ * <p>One hanging off an element closes when that is scrolled, as a browser's select does: following it out of the view
+ * would leave the menu over something else. One at a point has nothing to follow, and stays.</p>
  *
  * <h3>Keyboard</h3>
  * <p>The ARIA menu pattern: Up/Down move between items, Home/End jump to the ends, Escape closes and
@@ -166,6 +172,11 @@ public class Menu extends Popover {
         // a menu is still "one tab stop" per MenuItem's own doc — Tab has nothing to do inside an open
         // menu, so the container itself must stay out of the tab sequence exactly like its items do.
         setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
+
+        // Its own at its ends too, or the page it was opened from would scroll. With Ctrl it is a zoom, not a scroll
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
+            if (!KeyStroke.hasMod(Input.modifiersNow())) event.stopPropagation();
+        });
 
         this.events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             if (!isOpen() || itemList.isEmpty()) return;
@@ -704,6 +715,14 @@ public class Menu extends Popover {
      */
     @Override
     public void reposition() {
+        if (isOpen() && anchor() != null) {
+            float now = scrollAround(anchor());
+            if (Float.isNaN(openedAtScroll)) openedAtScroll = now;
+            else if (Math.abs(now - openedAtScroll) > 0.5f) {
+                hide();
+                return;
+            }
+        }
         UIDocument document = document();
         AnchoredPlacement.Rect bounds = document == null ? null : document.popupBounds();
         Box self = box(), root = document == null ? null : document.box();
@@ -716,4 +735,22 @@ public class Menu extends Popover {
         super.reposition();
     }
 
+    /** How far everything round what this hangs off was scrolled as it opened; NaN while it is closed. */
+    private float openedAtScroll = Float.NaN;
+
+    /** Where a view is going, not where it is: one still gliding as this opens would close it at once. */
+    private static float scrollAround(UIElement element) {
+        float out = 0f;
+        for (UIElement at = element.composedParent(); at != null; at = at.composedParent()) {
+            out += at instanceof ScrollerView view ? view.getTargetScrollTop() + view.getTargetScrollLeft()
+                    : at.scrollTop() + at.scrollLeft();
+        }
+        return out;
+    }
+
+    @Override
+    public Popover hide() {
+        openedAtScroll = Float.NaN;
+        return super.hide();
+    }
 }

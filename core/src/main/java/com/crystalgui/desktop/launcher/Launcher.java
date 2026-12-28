@@ -155,7 +155,7 @@ public class Launcher extends Popover {
         // As a tile: a press leaves the keyboard searching, and Tab still comes here
         viewChoice.setFocusPolicy(FocusPolicy.FOCUSABLE);
         viewChoice.getMenu().setPreferredSide(AnchoredPlacement.Side.BOTTOM, 4f);
-        viewChoice.getMenu().setCrossAlign(AnchoredPlacement.CrossAlign.END);
+        viewChoice.getMenu().setCrossAlign(AnchoredPlacement.CrossAlign.CENTER);
         for (LauncherView each : LauncherView.values()) viewChoice.addOption(each.label());
         viewChoice.select(view.ordinal());
         viewChoice.attachSelectionListener(chosen -> folders().show(LauncherView.values()[chosen]));

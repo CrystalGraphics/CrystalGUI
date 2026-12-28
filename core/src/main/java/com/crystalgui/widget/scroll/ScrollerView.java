@@ -60,12 +60,12 @@ import javax.annotation.Nullable;
 public class ScrollerView extends UIElement implements ViewState {
 
     /** Where a smooth scroll is heading, which is the offset itself when nothing is easing. */
-    float getTargetScrollTop() {
+    public float getTargetScrollTop() {
         return scrolled() ? scrollState().aimTop() : scrollTop();
     }
 
     /** @see #getTargetScrollTop() */
-    float getTargetScrollLeft() {
+    public float getTargetScrollLeft() {
         return scrolled() ? scrollState().aimLeft() : scrollLeft();
     }
 
