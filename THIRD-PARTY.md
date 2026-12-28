@@ -319,6 +319,9 @@ contributors. **Modified**: in Java, over this engine's own Markdown parser and 
 `core/editing/iterators/text_iterator.cc`. Copyright Apple Inc. and The Chromium Authors, licensed BSD-3-Clause.
 **Modified**: in Java, over this engine's composed tree and computed style.
 
+`SelectionPaint.wash` (`ui/box`) is Blink's `Color::BlendWithWhite` (`platform/graphics/color.cc`), the wash over a
+selected picture. Copyright The Chromium Authors, BSD-3-Clause.
+
 ## Chromium — a link's address (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/html/view/LinkBubble.java` and `ui/styles/widgets/link-bubble.css` follow

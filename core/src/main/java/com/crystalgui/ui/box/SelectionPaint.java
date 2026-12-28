@@ -82,6 +82,28 @@ public final class SelectionPaint {
         }
     }
 
+    /**
+     * The wash over a selected picture: {@link #background}, and where that is opaque, the see-through colour that
+     * would look like it over white. Ported from Chromium's {@code Color::BlendWithWhite} (BSD-3-Clause).
+     */
+    public static int wash(UIElement node) {
+        int color = background(node);
+        if (color >>> 24 != 0xFF) return color;
+        for (int alpha = 153; ; alpha += 17) {
+            int red = overWhite(color >>> 16 & 0xFF, alpha);
+            int green = overWhite(color >>> 8 & 0xFF, alpha);
+            int blue = overWhite(color & 0xFF, alpha);
+            if (alpha == 204 || (red | green | blue) >= 0) {
+                return alpha << 24 | Math.max(0, red) << 16 | Math.max(0, green) << 8 | Math.max(0, blue);
+            }
+        }
+    }
+
+    // What, at this alpha over white, comes to the component
+    private static int overWhite(int component, int alpha) {
+        return Math.round((component - (255 - alpha)) * 255f / alpha);
+    }
+
     /** {@code ::selection}'s {@code color}, or 0 for the text's own. */
     public static int color(UIElement node) {
         Integer rule = find(node, StylePropertyRegistry.COLOR);
