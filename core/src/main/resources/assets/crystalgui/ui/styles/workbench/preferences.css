@@ -62,7 +62,6 @@ navigatorview {
         min-width: 0;
         min-height: 0;
         flex-shrink: 0;
-        padding-right: 0;
     }
 
     .find-bar {

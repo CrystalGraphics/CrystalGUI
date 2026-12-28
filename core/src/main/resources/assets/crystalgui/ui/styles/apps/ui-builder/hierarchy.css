@@ -210,8 +210,6 @@ insertmenu {
 
     .insert-menu-header {
         box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
     }
 
     &::part(popover-content) {

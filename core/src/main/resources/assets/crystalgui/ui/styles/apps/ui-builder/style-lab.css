@@ -302,8 +302,6 @@ dialog.style-lab {
 }
 
 .style-lab-row.style-lab-presets {
-    display: flex;
-    flex-direction: column;
     gap: 6px;
     margin-bottom: 2px;
 }
