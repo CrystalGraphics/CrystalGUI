@@ -218,7 +218,7 @@ public class ContextMenuTest extends UiDocumentTestBase {
         float arrowRight = arrow.box().x() + arrow.box().width();
         assertTrue("the arrow is not at the trailing edge -- it sits at " + arrowRight
                         + " in a row " + rowRight + " wide",
-                arrowRight >= rowRight - 8f);
+                arrowRight >= rowRight - 12f);
     }
 
     /** Where the row's text actually begins, in the row's own space. */

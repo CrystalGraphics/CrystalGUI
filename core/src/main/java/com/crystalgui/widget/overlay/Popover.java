@@ -887,6 +887,12 @@ public class Popover extends UIElement {
         return this;
     }
 
+    /** What this lies beside, in the document's space: {@code anchor}'s own box, unless a subclass lines up with more. */
+    @Nullable
+    protected AnchoredPlacement.Rect anchorRect(UIElement anchor, UIDocument document) {
+        return AnchoredPlacement.anchorRectInRoot(anchor, document);
+    }
+
     /** Re-runs placement against the current anchor. */
     public void reposition() {
         if (!open) return;
@@ -911,7 +917,7 @@ public class Popover extends UIElement {
         } else if (anchor != null) {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null
-                    : AnchoredPlacement.anchorRectInRoot(anchor, document);
+                    : anchorRect(anchor, document);
             Box self = box(), root = document == null ? null : document.box();
             if (rect != null && matchesAnchorWidth && self != null && root != null) {
                 float width = rect.width() * root.zoom() / self.zoom();

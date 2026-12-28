@@ -105,8 +105,8 @@ public class Menu extends Popover {
     /** On a menu with any row drawing an icon, so every row reserves the icon column. @see MenuItem#setIcon */
     public static final String HAS_ICONS_STATE = "has-icons";
 
-    /** On a menu that comes or goes at once, with no fade: one bar menu taking another's place. */
-    public static final String INSTANT_STATE = "instant";
+    /** On two menus of a bar as one takes the other's place: a sheet has the old one leave at once, and the new come quickly. */
+    public static final String SWITCHING_STATE = "switching";
 
     /** Fires with the activated item. Emitted before the menu closes, so a listener can inspect it. */
     public final Signal.Value<MenuItem> onItemActivated = new Signal.Value<>();
@@ -355,6 +355,22 @@ public class Menu extends Popover {
             else hideChain();
         });
         return item;
+    }
+
+    /**
+     * A submenu starts at its parent menu's edge, not its row's, and as far above the row as its own padding, so its
+     * first row is level with the one that opened it. As VS Code's {@code menu.ts} does.
+     */
+    @Override
+    @Nullable
+    protected AnchoredPlacement.Rect anchorRect(UIElement anchor, UIDocument document) {
+        AnchoredPlacement.Rect row = super.anchorRect(anchor, document);
+        Box self = box(), root = document.box();
+        if (row == null || self == null || root == null || !(parentPopover() instanceof Menu parent)) return row;
+        AnchoredPlacement.Rect edges = AnchoredPlacement.anchorRectInRoot(parent, document);
+        if (edges == null) return row;
+        float above = self.padding().top * self.zoom() / root.zoom();
+        return new AnchoredPlacement.Rect(edges.x(), row.y() - above, edges.width(), row.height() + 2f * above);
     }
 
     /** A submenu's parent menu is another level of the same act of choosing. @see Popover#continuesChain */
