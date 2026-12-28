@@ -110,9 +110,9 @@ public final class WorkspaceService {
      * @throws CgFileSystemException for a name that is taken or unusable, or an actor who may not write
      * @see ProjectFolders#create
      */
-    public ProjectInfo createProject(WorkspaceActor actor, String name, boolean java, boolean js) {
-        ProjectFolders target = folders;
-        if (target == null) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
+    /** Throws unless {@code actor} may make a project called {@code name} here. */
+    void authoriseCreate(WorkspaceActor actor, String name) {
+        if (folders == null) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
         String id = ProjectFolders.idFor(name);
         if (!id.isEmpty()) {
             // Asked about the project that would exist, so a permission per project answers for it too
@@ -121,6 +121,11 @@ public final class WorkspaceService {
                 throw CgFileSystemException.denied(CgPath.ofProject(id));
             }
         }
+    }
+
+    public ProjectInfo createProject(WorkspaceActor actor, String name, boolean java, boolean js) {
+        authoriseCreate(actor, name);
+        ProjectFolders target = folders;
         WorkspaceProject made = target.create(name, java, js);
         onCreated.accept(made);
         return made.info();
@@ -133,6 +138,25 @@ public final class WorkspaceService {
      * project is not there" look identical from outside — which is the same reason
      * {@link ProjectRegistry#require} answers {@code FILE_NOT_FOUND}.</p>
      */
+    /**
+     * This workspace with every permission granted, for work whose permission was already checked on the server
+     * thread: a {@link WorkspacePermission} may ask the game, which only that thread may.
+     */
+    WorkspaceService trusted() {
+        WorkspaceService known = trusted;
+        if (known == null) {
+            trusted = known = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL, trash)
+                    .setWorkspaceId(workspaceId);
+        }
+        known.folders = folders;
+        known.onCreated = onCreated;
+        known.onWritten = onWritten;
+        return known;
+    }
+
+    @Nullable
+    private volatile WorkspaceService trusted;
+
     public List<ProjectInfo> projects(WorkspaceActor actor) {
         List<ProjectInfo> visible = new ArrayList<>();
         for (WorkspaceProject project : projects.all()) {
@@ -527,7 +551,7 @@ public final class WorkspaceService {
      * <p>Authorising the <em>destination</em> rather than the id is the point: an id says nothing about
      * permissions, and a restore is a write to wherever the file used to live.</p>
      */
-    private CgPath trashPathOf(String trashId) {
+    CgPath trashPathOf(String trashId) {
         for (WorkspaceTrash.Entry entry : trash.list("")) {
             if (entry.id().equals(trashId)) return entry.originalPath();
         }
@@ -619,7 +643,7 @@ public final class WorkspaceService {
      * <p>Refusal is {@link CgFileError#NO_PERMISSIONS} with a message that does not say whether the path
      * exists. Anything more specific is an oracle a client can probe to map a server's disk.</p>
      */
-    private void authorise(WorkspaceActor actor, CgPath path, WorkspaceOperation operation) {
+    void authorise(WorkspaceActor actor, CgPath path, WorkspaceOperation operation) {
         WorkspaceProject project = projects.require(path);
         if (!permission.allows(actor, project, path, operation)) {
             throw CgFileSystemException.denied(path);

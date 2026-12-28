@@ -79,7 +79,7 @@ public record FsHello(int protocolVersion,
      * client has never heard of costs it nothing. What bumps it is a field changing meaning or a method
      * changing shape — the things a tolerant reader cannot absorb.</p>
      */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     /**
      * Above this a document loses its tokenizer, its folding and its language services.

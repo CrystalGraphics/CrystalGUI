@@ -144,7 +144,7 @@ public class PushIsANotificationTest {
      */
     @Test
     public void aRequestDoesLeaveOnePendingUntilItIsAnswered() {
-        clientSide.call(FsMethods.PROJECTS, null, ok -> { }, error -> { });
+        clientSide.call(FsMethods.PROJECTS.name(), null, ok -> { }, error -> { });
 
         assertEquals("a real request is outstanding before it is delivered",
                 1, clientSide.router().pendingRequests());

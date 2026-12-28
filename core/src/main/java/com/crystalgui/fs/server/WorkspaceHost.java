@@ -53,6 +53,11 @@ public final class WorkspaceHost {
 
     /** What only a platform can answer. Three questions; everything else is this class's. */
     public interface Host {
+        /** Where this host's disk work runs. A test answers {@link FileLane#inline()}. */
+        default FileLane files() {
+            return FileLane.background();
+        }
+
 
         /**
          * Where the workspace lives, or null while that is not yet knowable.
@@ -143,7 +148,10 @@ public final class WorkspaceHost {
     public WorkspaceHost(List<String> excludes, Host host) {
         this.excludes = excludes;
         this.host = host;
+        this.files = host.files();
     }
+
+    private final FileLane files;
 
     /**
      * Offers the workspace to every connection this process opens as a server.
@@ -164,7 +172,7 @@ public final class WorkspaceHost {
 
         WorkspaceBinding<Object> binding = new WorkspaceBinding<>(
                 live, hub, host.actorFor(peer), peer, CgPlainOps.INSTANCE);
-        binding.installOn(connection);
+        binding.runFilesOn(files).installOn(connection);
         boundPeers.put(peer, binding);
         connections.put(peer, connection);
         CrystalGuiCore.LOGGER.info("[cgui-fs] workspace bound for {}", host.actorFor(peer).id());
@@ -186,7 +194,7 @@ public final class WorkspaceHost {
                 new DiskTrash(root.resolve(".crystalgui/trash")))
                 .setScriptingPolicy(host.scripting())
                 .setWorkspaceId(identityOf(root))
-                .setProjectFolders(folders, this::mount);
+                .setProjectFolders(folders, made -> files.onServer(() -> mount(made)));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
         // The watcher comes with the filesystem -- one source per project root, opened as roots appear.
@@ -195,12 +203,12 @@ public final class WorkspaceHost {
         hub = new WatchHub(service);
 
         mountAll();
-        service.onWritten(path -> {
+        service.onWritten(path -> files.onServer(() -> {
             List<String> in = path.segments(), under = Arrays.asList(SourceRoots.RESOURCES.split("/"));
             if (in.size() <= under.size() || !in.subList(0, under.size()).equals(under)) return;
             CgHotReload.saved(CgIO.projectNamespace(path.project()) + ":"
                     + String.join("/", in.subList(under.size(), in.size())));
-        });
+        }));
         return service;
     }
 
@@ -232,6 +240,7 @@ public final class WorkspaceHost {
      * per peer without doing it N times.</p>
      */
     public void tick(float deltaSeconds) {
+        files.deliver();
         WatchHub live = hub;
         if (live != null) {
             try {
@@ -387,6 +396,7 @@ public final class WorkspaceHost {
 
     /** Drops everything. Called on server stop, so a reload-in-place does not inherit the old service. */
     public synchronized void reset() {
+        files.finish();
         boundPeers.clear();
         connections.clear();
         // THE HANDLES FIRST. A watch is an OS handle; dropping the reference leaks one tree's worth

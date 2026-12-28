@@ -7,6 +7,7 @@ import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.protocol.FsError;
+import com.crystalgui.fs.protocol.FsMethod;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -66,9 +67,9 @@ final class FsCall<T> {
     }
 
     /** A call nothing else could be asking. Mutations, which must never coalesce. */
-    <A, R> CgReply<R> send(String method, CgCodec<A> argsCodec, A args, CgCodec<R> resultCodec) {
+    <A, R> CgReply<R> send(FsMethod<A, R> method, A args) {
         CgPendingReply<R> reply = new CgPendingReply<>(null);
-        dispatch(method, argsCodec, args, resultCodec, reply);
+        dispatch(method, args, reply);
         return reply;
     }
 
@@ -79,35 +80,33 @@ final class FsCall<T> {
      * two writes would be dropping one.</p>
      */
     @SuppressWarnings("unchecked")
-    <A, R> CgReply<R> coalesced(String key, String method, CgCodec<A> argsCodec, A args,
-                              CgCodec<R> resultCodec) {
+    <A, R> CgReply<R> coalesced(String key, FsMethod<A, R> method, A args) {
         CgPendingReply<R> existing = (CgPendingReply<R>) inFlight.get(key);
         if (existing != null && !existing.isDone()) return existing;
 
         CgPendingReply<R> reply = new CgPendingReply<>(null);
         inFlight.put(key, reply);
         reply.always(() -> inFlight.remove(key, reply));
-        dispatch(method, argsCodec, args, resultCodec, reply);
+        dispatch(method, args, reply);
         return reply;
     }
 
-    private <A, R> void dispatch(String method, CgCodec<A> argsCodec, A args, CgCodec<R> resultCodec,
-                                 CgPendingReply<R> reply) {
+    private <A, R> void dispatch(FsMethod<A, R> method, A args, CgPendingReply<R> reply) {
         CgStateMap<T> encoded = args == null ? null
-                : new CgStateMap<>(ops, argsCodec.encode(ops, args));
+                : new CgStateMap<>(ops, method.args().encode(ops, args));
         // TIMED HERE, at the one door every call goes through -- which is the whole reason there is one.
         long stamp = health.asked();
-        caller.call(method, encoded,
+        caller.call(method.name(), encoded,
                 result -> {
                     health.answered(stamp);
                     try {
-                        reply.resolve(result == null ? null : resultCodec.decode(ops, result.encode()));
+                        reply.resolve(result == null ? null : method.result().decode(ops, result.encode()));
                     } catch (RuntimeException undecodable) {
                         // A payload this build cannot read is a protocol failure, not a file one --
                         // reported as itself rather than as a missing file, which is what a caller
                         // would otherwise show the person.
                         reply.fail(FsError.of(FsError.FAILED,
-                                "could not decode the answer to " + method + ": " + undecodable));
+                                "could not decode the answer to " + method.name() + ": " + undecodable));
                     }
                 },
                 error -> {

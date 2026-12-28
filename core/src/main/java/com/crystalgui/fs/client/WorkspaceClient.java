@@ -265,9 +265,7 @@ public final class WorkspaceClient implements Disposable {
      */
     public CgReply<String> setEditing(Resource resource, boolean dirty) {
         service.noteEditing(this, resource, dirty);
-        return calls.send(FsMethods.EDITING, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(resource.toString(), dirty ? "dirty" : ""),
-                        FsMessages.ETAG_RESPONSE)
+        return calls.send(FsMethods.EDITING, new FsMessages.PathRequest(resource.toString(), dirty ? "dirty" : ""))
                 .map(FsMessages.EtagResponse::etag);
     }
 

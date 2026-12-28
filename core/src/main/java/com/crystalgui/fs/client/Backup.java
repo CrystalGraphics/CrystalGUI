@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.core.async.SerialQueue;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.fs.Resource;
 
@@ -36,13 +37,13 @@ public final class Backup {
 
     private final CgConfigStorage storage;
 
-    private final StoreQueue writes;
+    private final SerialQueue writes;
 
     public Backup(CgConfigStorage storage) {
-        this(storage, StoreQueue.inline());
+        this(storage, SerialQueue.inline());
     }
 
-    Backup(CgConfigStorage storage, StoreQueue writes) {
+    Backup(CgConfigStorage storage, SerialQueue writes) {
         this.storage = Objects.requireNonNull(storage, "storage");
         this.writes = writes;
     }

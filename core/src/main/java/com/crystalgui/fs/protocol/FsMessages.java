@@ -15,11 +15,8 @@ import java.util.List;
  * <p>Records, so the fields are the type. One {@code CgCodecs.record} per record, so the encoding is stated once
  * and both halves use the same one. A required field that is missing throws naming itself.</p>
  *
- * <h3>An unknown field is ignored, and that is a version policy</h3>
- *
- * <p>A record codec reads by name, so a newer server sending a field this client has never
- * heard of costs nothing. That is what lets {@link FsHello}'s version be advisory rather than a gate —
- * a client refuses only a MAJOR it does not know, and tolerates everything additive.</p>
+ * <p>An unknown field is ignored, but the two ends must speak the same {@link FsHello#VERSION}: the server refuses
+ * a client that doesn't.</p>
  */
 public final class FsMessages {
 
@@ -42,6 +39,15 @@ public final class FsMessages {
             CgCodecs.xmap(CgCodecs.STRING, ScriptingMode::parse, ScriptingMode::name);
 
     // ── Requests ────────────────────────────────────────────────────────────────────────────────
+
+    /** The client's greeting: the protocol it speaks. */
+    public record HelloRequest(int version) {
+    }
+
+    /** A client from before the version was sent speaks 1. */
+    public static final CgCodec<HelloRequest> HELLO_REQUEST = CgCodecs.record(
+            CgCodecs.optionalField("version", CgCodecs.INT, HelloRequest::version, 1),
+            HelloRequest::new);
 
     /**
      * Asks about one path.

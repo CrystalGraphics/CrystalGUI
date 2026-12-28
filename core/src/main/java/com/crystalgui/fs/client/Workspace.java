@@ -1,5 +1,11 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.fs.protocol.FsError;
+import com.crystalgui.core.notify.Notifications;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.async.JobScheduler;
+import com.crystalgui.core.async.SerialQueue;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.storage.config.CgConfigStorage;
@@ -85,7 +91,7 @@ public final class Workspace {
     @Nullable
     private volatile Backup backup;
 
-    private final StoreQueue writes = StoreQueue.background();
+    private final SerialQueue writes = backgroundWrites();
     @Nullable
     private volatile LocalHistory history;
     @Nullable
@@ -207,10 +213,17 @@ public final class Workspace {
     }
 
     private void greetNow() {
-        calls.coalesced("hello", FsMethods.HELLO, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(""), FsHello.CODEC)
+        calls.coalesced("hello", FsMethods.HELLO, new FsMessages.HelloRequest(FsHello.VERSION))
+                .onError(error -> {
+                    if (error.is(FsError.VERSION_MISMATCH)) refuse(error.detail());
+                })
                 .then(answer -> {
                     if (answer == null) return;
+                    if (answer.protocolVersion() != FsHello.VERSION) {
+                        refuse("the server speaks workspace protocol " + answer.protocolVersion()
+                                + " and this client " + FsHello.VERSION);
+                        return;
+                    }
                     hello = answer;
                     greeted = true;
                     // The greeting names this workspace, which is what its backups and history are filed under.
@@ -220,9 +233,14 @@ public final class Workspace {
                 });
     }
 
+    /** Says why nothing in this workspace will work: one notice, not a failure per request. */
+    private void refuse(String why) {
+        CrystalGuiCore.LOGGER.warn("[cgui-fs] {}", why);
+        Notifications.show(Notification.error("This server's CrystalGUI is a different version").withDetail(why));
+    }
+
     private void askCapabilities() {
-        calls.coalesced("capabilities", FsMethods.CAPABILITIES, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(""), FsMessages.CAPABILITIES_NOTIFICATION)
+        calls.coalesced("capabilities", FsMethods.CAPABILITIES, new FsMessages.PathRequest(""))
                 .then(answer -> {
                     if (answer != null) applyCapabilities(answer);
                 });
@@ -384,17 +402,14 @@ public final class Workspace {
             have.holders.remove(who);
             if (have.holders.isEmpty()) {
                 watches.remove(resource);
-                calls.send(FsMethods.UNWATCH, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(resource.toString()), FsMessages.ETAG_RESPONSE);
+                calls.send(FsMethods.UNWATCH, new FsMessages.PathRequest(resource.toString()));
             }
             presenceMoved();
         });
     }
 
     private void sendWatch(Resource resource, boolean recursive) {
-        calls.send(FsMethods.WATCH, FsMessages.PATH_REQUEST,
-                new FsMessages.PathRequest(resource.toString(), recursive ? "recursive" : ""),
-                FsMessages.ETAG_RESPONSE);
+        calls.send(FsMethods.WATCH, new FsMessages.PathRequest(resource.toString(), recursive ? "recursive" : ""));
     }
 
     // ── What the server pushes ──────────────────────────────────────────────────────────────────
@@ -409,7 +424,7 @@ public final class Workspace {
             FsMessages.PresenceNotification n = FsMessages.PRESENCE_NOTIFICATION.decode(wireOps, args.encode());
             onServices(() -> applyPresence(n));
         });
-        subscriber.subscribe(FsMethods.CAPABILITIES, args -> {
+        subscriber.subscribe(FsMethods.CAPABILITIES.name(), args -> {
             FsMessages.CapabilitiesNotification n = FsMessages.CAPABILITIES_NOTIFICATION.decode(wireOps, args.encode());
             onServices(() -> applyCapabilities(n));
         });
@@ -553,5 +568,12 @@ public final class Workspace {
     public void dispose() {
         if (contributions != null) contributions.disconnect();
         for (WorkspaceClient each : new ArrayList<>(clients)) each.dispose();
+    }
+
+    /** The store writes' queue, which finishes what is left when the process exits. */
+    private static SerialQueue backgroundWrites() {
+        SerialQueue queue = SerialQueue.on(JobScheduler::shared);
+        Runtime.getRuntime().addShutdownHook(new Thread(queue::flush, "cgui-store-flush"));
+        return queue;
     }
 }

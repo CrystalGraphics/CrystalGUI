@@ -1,6 +1,5 @@
 package com.crystalgui.fs.client;
 
-import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgPendingStream;
 import com.crystalgraphics.job.reply.CgReply;
@@ -12,6 +11,7 @@ import com.crystalgui.core.undo.UndoStack;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.protocol.FsMessages;
+import com.crystalgui.fs.protocol.FsMethod;
 import com.crystalgui.fs.protocol.FsMethods;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -185,10 +185,8 @@ public final class FileOperations {
     public CgReply<FsMessages.ReadResponse> readResponse(Resource resource,
                                                        @Nullable String ifNoneMatch) {
         return calls.coalesced("read:" + resource + ":" + (ifNoneMatch == null ? "" : ifNoneMatch),
-                FsMethods.READ, FsMessages.READ_REQUEST,
-                new FsMessages.ReadRequest(resource.toString(),
-                        ifNoneMatch == null ? "" : ifNoneMatch),
-                FsMessages.READ_RESPONSE);
+                FsMethods.READ, new FsMessages.ReadRequest(resource.toString(),
+                        ifNoneMatch == null ? "" : ifNoneMatch));
     }
 
     /**
@@ -250,8 +248,7 @@ public final class FileOperations {
         }
 
         private void ask(long offset, int length) {
-            calls.send(FsMethods.READ_CHUNK, FsMessages.CHUNK_REQUEST,
-                            new FsMessages.ChunkRequest(transfer, offset, length), FsMessages.CHUNK_RESPONSE)
+            calls.send(FsMethods.READ_CHUNK, new FsMessages.ChunkRequest(transfer, offset, length))
                     .onError(this::fail)
                     .then(chunk -> landed(offset, length, chunk.content()));
         }
@@ -341,26 +338,22 @@ public final class FileOperations {
 
     /** A file's metadata, with the etag a write must quote back. */
     public CgReply<FsMessages.StatResponse> stat(Resource resource) {
-        return calls.coalesced("stat:" + resource, FsMethods.STAT, FsMessages.PATH_REQUEST,
-                new FsMessages.PathRequest(resource.toString()), FsMessages.STAT_RESPONSE);
+        return calls.coalesced("stat:" + resource, FsMethods.STAT, new FsMessages.PathRequest(resource.toString()));
     }
 
     /** One directory's entries, the project's ignore rules already applied. */
     public CgReply<FsMessages.ListResponse> list(Resource directory) {
-        return calls.coalesced("list:" + directory, FsMethods.LIST, FsMessages.LIST_REQUEST,
-                new FsMessages.ListRequest(directory.toString()), FsMessages.LIST_RESPONSE);
+        return calls.coalesced("list:" + directory, FsMethods.LIST, new FsMessages.ListRequest(directory.toString()));
     }
 
     /** Every project this actor may see. */
     public CgReply<FsMessages.ProjectsResponse> projects() {
-        return calls.coalesced("projects", FsMethods.PROJECTS, FsMessages.PATH_REQUEST,
-                new FsMessages.PathRequest(""), FsMessages.PROJECTS_RESPONSE);
+        return calls.coalesced("projects", FsMethods.PROJECTS, new FsMessages.PathRequest(""));
     }
 
     /** Makes a project. Not undoable: taking one back would delete a folder. */
     public CgReply<FsMessages.ProjectEntry> createProject(String name, boolean java, boolean js) {
-        return calls.send(FsMethods.CREATE_PROJECT, FsMessages.CREATE_PROJECT_REQUEST,
-                new FsMessages.CreateProjectRequest(name, java, js), FsMessages.PROJECT);
+        return calls.send(FsMethods.CREATE_PROJECT, new FsMessages.CreateProjectRequest(name, java, js));
     }
 
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────
@@ -372,15 +365,13 @@ public final class FileOperations {
      * in a conflict dialog — never a default.</p>
      */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
-        return mutate(resource, FsMethods.WRITE, FsMessages.WRITE_REQUEST,
-                op -> new FsMessages.WriteRequest(resource.toString(), content,
+        return mutate(resource, FsMethods.WRITE, op -> new FsMessages.WriteRequest(resource.toString(), content,
                         etag == null ? "" : etag, false, true, op), FsMessages.ChangeKind.MODIFIED);
     }
 
     /** Creates a file that must not already exist. */
     public CgReply<String> create(Resource resource, byte[] content) {
-        CgReply<String> created = mutate(resource, FsMethods.CREATE, FsMessages.WRITE_REQUEST,
-                op -> new FsMessages.WriteRequest(resource.toString(), content, "", true, false, op),
+        CgReply<String> created = mutate(resource, FsMethods.CREATE, op -> new FsMessages.WriteRequest(resource.toString(), content, "", true, false, op),
                 FsMessages.ChangeKind.CREATED);
         record("create " + resource.name(),
                 () -> create(resource, content),
@@ -389,8 +380,7 @@ public final class FileOperations {
     }
 
     public CgReply<String> mkdir(Resource resource) {
-        CgReply<String> made = mutate(resource, FsMethods.MKDIR, FsMessages.PATH_REQUEST,
-                op -> new FsMessages.PathRequest(resource.toString(), op));
+        CgReply<String> made = mutate(resource, FsMethods.MKDIR, op -> new FsMessages.PathRequest(resource.toString(), op));
         record("create " + resource.name(),
                 () -> mkdir(resource),
                 () -> delete(resource));
@@ -407,8 +397,7 @@ public final class FileOperations {
      */
     public CgReply<String> delete(Resource resource) {
         boolean replay = isReplay();
-        return mutate(resource, FsMethods.DELETE, FsMessages.PATH_REQUEST,
-                        op -> new FsMessages.PathRequest(resource.toString(), op))
+        return mutate(resource, FsMethods.DELETE, op -> new FsMessages.PathRequest(resource.toString(), op))
                 .then(trashId -> {
                     // NO TRASH, NO UNDO. A host without one deletes for good, and offering to take it
                     // back would be a promise nothing can keep.
@@ -421,14 +410,12 @@ public final class FileOperations {
 
     /** Puts back what a delete moved to the trash. */
     public CgReply<String> restore(String trashId) {
-        return calls.send(FsMethods.RESTORE, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(trashId), FsMessages.ETAG_RESPONSE)
+        return calls.send(FsMethods.RESTORE, new FsMessages.PathRequest(trashId))
                 .map(FsMessages.EtagResponse::etag);
     }
 
     public CgReply<String> rename(Resource from, Resource to, boolean overwrite) {
-        CgReply<String> moved = mutate(from, FsMethods.RENAME, FsMessages.MOVE_REQUEST,
-                op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op));
+        CgReply<String> moved = mutate(from, FsMethods.RENAME, op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op));
         // NEVER OVERWRITING ON THE WAY BACK, whatever the original did: undoing a move that replaced
         // something must not replace whatever is at the source now.
         record("move " + from.name(),
@@ -441,19 +428,17 @@ public final class FileOperations {
      * Runs a mutation: queued behind anything else about this resource, announced, and carrying an
      * operation id so a retry after a timeout is answered rather than performed again.
      */
-    private <A> CgReply<String> mutate(Resource resource, String method,
-                                     CgCodec<A> codec,
+    private <A> CgReply<String> mutate(Resource resource, FsMethod<A, FsMessages.EtagResponse> method,
                                      Function<String, A> args) {
-        return mutate(resource, method, codec, args, null);
+        return mutate(resource, method, args, null);
     }
 
-    private <A> CgReply<String> mutate(Resource resource, String method,
-                                     CgCodec<A> codec,
+    private <A> CgReply<String> mutate(Resource resource, FsMethod<A, FsMessages.EtagResponse> method,
                                      Function<String, A> args, @Nullable FsMessages.ChangeKind announce) {
         String op = "op-" + operationIds.incrementAndGet();
         return after(resource, () -> {
             onWillRun.emit(resource);
-            return calls.send(method, codec, args.apply(op), FsMessages.ETAG_RESPONSE)
+            return calls.send(method, args.apply(op))
                     .map(FsMessages.EtagResponse::etag)
                     .then(etag -> {
                         onDidRun.emit(resource);
@@ -499,8 +484,7 @@ public final class FileOperations {
      * to the thing it is copying, and a destination that does not exist yet has nothing outstanding.</p>
      */
     public CgReply<String> copy(Resource from, Resource to, boolean overwrite) {
-        CgReply<String> copied = mutate(from, FsMethods.COPY, FsMessages.MOVE_REQUEST,
-                op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op));
+        CgReply<String> copied = mutate(from, FsMethods.COPY, op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op));
         // A COPY'S UNDO IS A DELETE OF WHAT IT MADE, never a restore: nothing was taken away.
         record("copy " + from.name(),
                 () -> copy(from, to, overwrite),
@@ -523,9 +507,7 @@ public final class FileOperations {
      * @param inProject any resource in the project whose trash is wanted; its project is what is asked
      */
     public CgReply<List<FsMessages.TrashEntry>> trash(Resource inProject) {
-        return calls.send(FsMethods.TRASH_LIST, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(inProject.toString()),
-                        FsMessages.TRASH_LIST_RESPONSE)
+        return calls.send(FsMethods.TRASH_LIST, new FsMessages.PathRequest(inProject.toString()))
                 .map(FsMessages.TrashListResponse::entries);
     }
 
@@ -536,8 +518,7 @@ public final class FileOperations {
      * nothing an undo step could put back. Everything else here records one.</p>
      */
     public CgReply<String> purge(String trashId) {
-        return calls.send(FsMethods.PURGE, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(trashId), FsMessages.ETAG_RESPONSE)
+        return calls.send(FsMethods.PURGE, new FsMessages.PathRequest(trashId))
                 .map(FsMessages.EtagResponse::etag);
     }
 

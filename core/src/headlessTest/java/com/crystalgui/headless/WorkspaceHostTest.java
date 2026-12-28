@@ -30,6 +30,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.ScriptingMode;
+import com.crystalgui.fs.server.FileLane;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceHost;
 import com.crystalgui.fs.server.WorkspaceOperation;
@@ -108,6 +109,11 @@ public class WorkspaceHostTest {
     /** What only a platform can answer, answered by a temporary directory and a fixed name. */
     private WorkspaceHost.Host hostOver(Path root) {
         return new WorkspaceHost.Host() {
+            @Override
+            public FileLane files() {
+                return FileLane.inline();
+            }
+
             @Override
             @Nullable
             public Path root() {

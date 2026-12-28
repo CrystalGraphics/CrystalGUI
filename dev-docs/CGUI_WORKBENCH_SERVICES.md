@@ -464,6 +464,11 @@ other in `presence()`.
 then at most once a second, and `WorkspaceDocuments.flushBackups()` writes what is waiting; backup and history
 writes run on an ordered queue off the app's thread, and every read finishes them first.
 
+**The protocol.** Each request is one `FsMethods` constant naming its argument and answer types; the server serves it
+in `WorkspaceBinding`. Permission is checked on the server thread and disk work runs on the host's one file thread
+(`FileLane`), so a `WorkspacePermission` may ask the game and nothing on the tick waits for a disk. A client of
+another `FsHello.VERSION` is refused everything (`VERSION_MISMATCH`): bump it when a message changes.
+
 A tab's input need not be a file: it is a `Resource` with a scheme (VS Code's `URI`, IntelliJ's `VirtualFile`).
 
 ```java

@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.core.async.SerialQueue;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.fs.Resource;
 
@@ -54,7 +55,7 @@ public final class LocalHistory {
     private final int entriesPerFile;
     private final long maxAgeMillis;
     private final int maxFiles;
-    private final StoreQueue writes;
+    private final SerialQueue writes;
 
     public LocalHistory(CgConfigStorage storage) {
         this(storage, System::currentTimeMillis, DEFAULT_ENTRIES_PER_FILE, DEFAULT_MAX_AGE_MILLIS);
@@ -67,16 +68,16 @@ public final class LocalHistory {
 
     public LocalHistory(CgConfigStorage storage, LongSupplier clockMillis, int entriesPerFile,
                         long maxAgeMillis, int maxFiles) {
-        this(storage, clockMillis, entriesPerFile, maxAgeMillis, maxFiles, StoreQueue.inline());
+        this(storage, clockMillis, entriesPerFile, maxAgeMillis, maxFiles, SerialQueue.inline());
     }
 
-    LocalHistory(CgConfigStorage storage, StoreQueue writes) {
+    LocalHistory(CgConfigStorage storage, SerialQueue writes) {
         this(storage, System::currentTimeMillis, DEFAULT_ENTRIES_PER_FILE, DEFAULT_MAX_AGE_MILLIS,
                 DEFAULT_MAX_FILES, writes);
     }
 
     private LocalHistory(CgConfigStorage storage, LongSupplier clockMillis, int entriesPerFile,
-                         long maxAgeMillis, int maxFiles, StoreQueue writes) {
+                         long maxAgeMillis, int maxFiles, SerialQueue writes) {
         this.writes = writes;
         this.storage = Objects.requireNonNull(storage, "storage");
         this.clockMillis = clockMillis;

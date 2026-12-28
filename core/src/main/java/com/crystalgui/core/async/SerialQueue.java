@@ -1,60 +1,61 @@
-package com.crystalgui.fs.client;
+package com.crystalgui.core.async;
 
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.core.async.JobScheduler;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 /**
- * Writes to the client's own stores, run off the caller's thread and always in the order they were asked for.
+ * Tasks run off the caller's thread, one at a time, in the order they were asked for: writes to a store, file
+ * work for a connection.
  *
  * <pre>{@code
- * StoreQueue writes = StoreQueue.background();
+ * SerialQueue writes = SerialQueue.on(JobScheduler::shared);
  * writes.run(() -> storage.write(name, text));   // returns at once
  * writes.flush();                                // before reading what was written, or on close
  * }</pre>
  *
- * <p>Call {@link #flush()} before a read, or the read may miss a write still waiting.</p>
+ * <p>A read that must see a queued write calls {@link #flush()} first. A task that throws is logged and the rest
+ * still run.</p>
  */
-final class StoreQueue {
+public final class SerialQueue {
 
     private final Deque<Runnable> waiting = new ArrayDeque<>();
-    /** Held while writes run, so a flush and the worker never run two at once or out of order. */
+    /** Held while tasks run, so a flush and the worker never run two at once or out of order. */
     private final ReentrantLock running = new ReentrantLock();
     private final AtomicBoolean scheduled = new AtomicBoolean();
-    private final boolean inline;
+    private final Supplier<JobScheduler> jobs;
 
-    private StoreQueue(boolean inline) {
-        this.inline = inline;
+    private SerialQueue(Supplier<JobScheduler> jobs) {
+        this.jobs = jobs;
     }
 
-    /** Runs each write where it is asked for: a test, or a store that costs nothing. */
-    static StoreQueue inline() {
-        return new StoreQueue(true);
+    /** Runs each task where it is asked for: a test, or work that costs nothing. */
+    public static SerialQueue inline() {
+        return new SerialQueue(null);
     }
 
-    /** Runs writes on the job pool, and finishes any left over when the process exits. */
-    static StoreQueue background() {
-        StoreQueue queue = new StoreQueue(false);
-        Runtime.getRuntime().addShutdownHook(new Thread(queue::flush, "cgui-store-flush"));
-        return queue;
+    /** Runs tasks on {@code jobs}' workers. Whoever owns that scheduler drains it. */
+    public static SerialQueue on(Supplier<JobScheduler> jobs) {
+        return new SerialQueue(Objects.requireNonNull(jobs, "jobs"));
     }
 
-    void run(Runnable write) {
-        if (inline) {
-            write.run();
+    public void run(Runnable task) {
+        if (jobs == null) {
+            task.run();
             return;
         }
         synchronized (waiting) {
-            waiting.add(write);
+            waiting.add(task);
         }
         if (scheduled.compareAndSet(false, true)) {
-            JobScheduler.shared().job(CgJobKey.of(this, "write"), CgJobLane.BACKGROUND, context -> {
+            jobs.get().job(CgJobKey.of(this, "serial"), CgJobLane.LATENCY, context -> {
                 scheduled.set(false);
                 flush();
                 return null;
@@ -63,7 +64,7 @@ final class StoreQueue {
     }
 
     /** Runs everything waiting, on this thread. */
-    void flush() {
+    public void flush() {
         running.lock();
         try {
             while (true) {
@@ -75,7 +76,7 @@ final class StoreQueue {
                 try {
                     next.run();
                 } catch (RuntimeException failed) {
-                    CrystalGuiCore.LOGGER.warn("[cgui] a backup or history write failed", failed);
+                    CrystalGuiCore.LOGGER.warn("[cgui] a queued task failed", failed);
                 }
             }
         } finally {
