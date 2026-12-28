@@ -105,7 +105,7 @@
       }
       for (const p of Object.keys(out)) {
         // `align-self: normal` overrides the parent's align-items, so it isn't unset
-        if (p !== 'display' && !(p === 'align-self' && out[p] === 'normal') && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
+        if (p !== 'display' && !(p === 'align-self' && out[p] === 'normal') && !(/^overflow/.test(p) && out[p] === 'auto') && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
       if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;
@@ -114,6 +114,8 @@
         for (const p of ['box-sizing', 'border-spacing', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells',
           'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) out[p] = c.getPropertyValue(p);
       }
+      // Which lays a table out differently: a collapsed row or column takes no room
+      if (c.visibility === 'collapse' && /table/.test(old.get(e) || '')) out.visibility = 'collapse';
       // The width and height attributes of a picture or a table's part are CSS no rule wrote
       if (/^(IMG|TABLE|TD|TH|COL|COLGROUP|TR)$/.test(e.tagName)) for (const side of ['width', 'height']) {
         const v = e.getAttribute(side);
@@ -130,6 +132,9 @@
       const r = e.getBoundingClientRect(), css = own(e), c = getComputedStyle(e);
       const n = { css, box: [px(r.left - origin.left), px(r.top - origin.top), px(r.width), px(r.height)] };
       if (e.id) n.id = e.id;
+      // How many columns and rows a cell or a column covers, which no stylesheet says. A rowspan of 0 reaches the end
+      const spans = /^(TD|TH)$/.test(e.tagName) ? [e.colSpan, e.rowSpan || 65534] : /^COL(GROUP)?$/.test(e.tagName) ? [e.span, 1] : [1, 1];
+      if (spans[0] > 1 || spans[1] > 1) n.spans = spans;
       // A picture's own size, which layout sizes it from
       if (e.tagName === 'IMG') n.natural = [e.naturalWidth, e.naturalHeight];
       else if (e.tagName === 'CANVAS') n.natural = [e.width, e.height];

@@ -87,7 +87,8 @@ public class LayoutConformanceTest {
     }
 
     private static UIElement element(JsonObject node, StringBuilder css, List<JsonObject> nodes, List<UIElement> elements) {
-        UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural")) : new UIElement();
+        UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural"))
+                : node.has("spans") ? spanning(node.getAsJsonArray("spans")) : new UIElement();
         element.setId("n" + nodes.size());
         css.append("#n").append(nodes.size()).append(" { ");
         for (Map.Entry<String, JsonElement> each : node.getAsJsonObject("css").entrySet()) {
@@ -100,6 +101,22 @@ public class LayoutConformanceTest {
             for (JsonElement each : node.getAsJsonArray("kids")) element.append(element(each.getAsJsonObject(), css, nodes, elements));
         }
         return element;
+    }
+
+    /** A table's cell or column covering this many columns and rows. */
+    private static UIElement spanning(JsonArray spans) {
+        int columns = spans.get(0).getAsInt(), rows = spans.get(1).getAsInt();
+        return new UIElement() {
+            @Override
+            public int columnSpan() {
+                return columns;
+            }
+
+            @Override
+            public int rowSpan() {
+                return rows;
+            }
+        };
     }
 
     /** An {@code img} or a {@code canvas}: a UIImage whose picture is this size. */

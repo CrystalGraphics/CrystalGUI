@@ -2,7 +2,8 @@ package com.crystalgui.style.property.visual;
 
 /**
  * CSS {@code visibility}: a hidden element keeps its space, paints nothing of its own and takes no pointer, while a
- * child set {@code visible} shows. {@code collapse} is {@code hidden}, there being no tables.
+ * child set {@code visible} shows. {@code collapse} on a table's row, column or group of either takes it out after
+ * the table is sized, with its spacing; on anything else it's {@code hidden}.
  */
 public enum Visibility {
     VISIBLE, HIDDEN, COLLAPSE;

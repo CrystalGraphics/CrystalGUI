@@ -174,7 +174,9 @@ public final class Box {
     /** Its stand-in in its host's Taffy tree, where its lines run the other way: see {@link TurnedLayout}. */
     @Nullable NodeId proxy;
     /** As a root of its own: the content size it measured, and the size it was last given. */
-    float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    float turnedWidth, turnedHeight, givenWidth, givenHeight, givenX, givenY;
+    /** A table cell that a collapsed row or column takes part of. */
+    boolean cutByCollapse;
     /**
      * As a root of its own in a grid: its length on screen at its narrowest and as it was measured, and the length of
      * the row or column it was fitted to, or 0.
@@ -1550,7 +1552,7 @@ public final class Box {
         ComputedStyle style = node.computedStyle();
         return style.get(StylePropertyRegistry.OVERFLOW_X) != Overflow.VISIBLE
                 || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE
-                || WebCompat.containsPaint(style);
+                || cutByCollapse || WebCompat.containsPaint(style);
     }
 
     /**
