@@ -4,6 +4,8 @@ import com.crystalgui.html.element.HtmlAttributes;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.widget.display.UIImage;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,12 +17,36 @@ public final class HtmlImage extends UIImage implements HtmlTag {
 
     private final HtmlAttributes html;
     private final HtmlHost host;
+    /** Puts its words in its place, once. */
+    @Nullable
+    private Runnable failed;
 
     public HtmlImage(HtmlNode node, HtmlHost host) {
         super(HtmlAttributes.name(node.name()));
         html = new HtmlAttributes(this, node);
         this.host = host;
         attributesChanged();
+    }
+
+    /** Run once if its file turns out to be missing or no picture, on a frame. */
+    public void onFailed(Runnable then) {
+        failed = then;
+    }
+
+    // Asked each frame it is laid out
+    @Override
+    protected Size naturalSize() {
+        if (!hasFailed()) return super.naturalSize();
+        Runnable then = failed;
+        failed = null;
+        if (then != null && document() != null) document().scheduler().nextFrame(this, then);
+        return Size.ZERO;
+    }
+
+    /** Nothing where it can't be read, as in a browser, and not the UI's mark for a missing file. */
+    @Override
+    public void paintContent(CgUiPaintContext ctx, Box box) {
+        if (!hasFailed()) super.paintContent(ctx, box);
     }
 
     @Override

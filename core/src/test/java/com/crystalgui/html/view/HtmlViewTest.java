@@ -10,6 +10,7 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
+import com.crystalgui.html.element.media.HtmlImage;
 import com.crystalgui.html.parser.HtmlParser;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -84,6 +85,17 @@ public class HtmlViewTest extends UiDocumentTestBase {
         assertEquals("a p with words isn't empty", 0xFF000000, color("p"));
         UIElement words = tag("p").children().get(0);
         assertEquals("nor does a rule for everything choose them", 0f, words.box().margin().left, 0f);
+    }
+
+    @Test
+    public void aPictureThatCantBeReadIsItsWords() throws InterruptedException {
+        show("<p><img src='nowhere/at/all.png' alt='A wolf' width=80 height=60></p>", "");
+        for (int i = 0; i < 200 && !outline(view.shadowRoot()).contains("A wolf"); i++) {
+            document.frame(0.016f, 400, 300);
+            Thread.sleep(5);
+        }
+        assertTrue(outline(view.shadowRoot()), outline(view.shadowRoot()).contains("A wolf"));
+        assertFalse(tag("p").children().get(0) instanceof HtmlImage);
     }
 
     @Test

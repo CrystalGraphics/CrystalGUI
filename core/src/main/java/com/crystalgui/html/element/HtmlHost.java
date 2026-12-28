@@ -1,6 +1,8 @@
 package com.crystalgui.html.element;
 
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.style.sheet.MediaQuery;
+import com.crystalgui.style.sheet.StyleSheet;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -31,6 +33,16 @@ public interface HtmlHost {
     @Nullable
     default String stylesheet(String address) {
         return null;
+    }
+
+    /**
+     * The stylesheet itself, or null for none. For a host that keeps each one it has read, as a page asks again whenever it
+     * is shown: {@link HtmlView#sheet} reads one, on any thread.
+     */
+    @Nullable
+    default StyleSheet parsedStylesheet(String address) {
+        String css = stylesheet(address);
+        return css == null ? null : HtmlView.sheet(css, address);
     }
 
     /** A click on a link to {@code address}, as it is written. A link inside the page is not asked about. */

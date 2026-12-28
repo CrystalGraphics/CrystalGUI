@@ -144,6 +144,34 @@ public class HtmlView extends UIElement {
         return this;
     }
 
+    /** Asks the host for the page's stylesheets again, after one changed. Its elements stay as they are. */
+    public void restyle() {
+        if (page == null) return;
+        detach();
+        own.clear();
+        styles(page);
+        attach();
+        propagate();
+    }
+
+    /** The address of each stylesheet {@code page} links to, in order. */
+    public static List<String> stylesheets(HtmlNode page) {
+        List<String> all = new ArrayList<>();
+        stylesheets(page, all);
+        return all;
+    }
+
+    private static void stylesheets(HtmlNode from, List<String> into) {
+        for (HtmlNode each : from.children()) {
+            if (links(each)) into.add(each.attribute("href"));
+            else stylesheets(each, into);
+        }
+    }
+
+    private static boolean links(HtmlNode node) {
+        return node.is("link") && "stylesheet".equalsIgnoreCase(node.attribute("rel")) && node.attribute("href") != null;
+    }
+
     /** Whether all but the bodies of the two is the same, and neither body brings styles of its own. */
     private static boolean sameAround(HtmlNode a, HtmlNode b) {
         HtmlNode html = a.first("html"), other = b.first("html");
@@ -247,6 +275,12 @@ public class HtmlView extends UIElement {
         }
 
         @Override
+        @Nullable
+        public StyleSheet parsedStylesheet(String address) {
+            return host.parsedStylesheet(address);
+        }
+
+        @Override
         public void open(String address) {
             if (address.startsWith("#")) scrollTo(address.substring(1));
             else host.open(address);
@@ -344,9 +378,11 @@ public class HtmlView extends UIElement {
     private void styles(HtmlNode from) {
         for (HtmlNode each : from.children()) {
             if (each.is("style")) own.add(sheet(each.text(), "a page's style"));
-            else if (each.is("link") && "stylesheet".equalsIgnoreCase(each.attribute("rel")) && each.attribute("href") != null) {
-                String css = host.stylesheet(each.attribute("href"));
-                if (css != null) own.add(sheet(css, each.attribute("href")));
+            else if (links(each)) {
+                StyleSheet sheet = host.parsedStylesheet(each.attribute("href"));
+                // Linked twice, it is as the last one says
+                own.remove(sheet);
+                if (sheet != null) own.add(sheet);
             } else {
                 styles(each);
             }
