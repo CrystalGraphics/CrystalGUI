@@ -39,6 +39,8 @@ public final class WelcomeApplication implements Application {
         this.listening = workspace.onDidChangeProjects().connect(this::list);
         ProjectCommands.register();
         view.provide(projects);
+        // The first window of its kind is a startup: what was open comes back in its place
+        if (context.runtime().applications().running(context.kind()).isEmpty()) projects.reopen();
         list();
     }
 

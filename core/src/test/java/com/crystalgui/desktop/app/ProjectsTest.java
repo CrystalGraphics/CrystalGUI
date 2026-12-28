@@ -39,6 +39,7 @@ import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.workbench.app.WorkbenchApplication;
+import com.crystalgui.workbench.WorkbenchSettings;
 import com.crystalgui.workbench.projects.WelcomeApplication;
 import com.crystalgui.workbench.projects.WelcomeView;
 import java.io.IOException;
@@ -186,8 +187,10 @@ public class ProjectsTest {
         for (String id : new String[] {"alpha", "beta"}) Files.createDirectories(projects.resolve(id));
         desktop.applications().launch(EDITOR, workspace, List.of(Resource.of(CgPath.ofProject("beta"))));
         frames(20);
-        for (Application running : desktop.applications().running()) desktop.applications().dispose(running);
-        frames(5);
+        // Closed, not quit: startup would open it again
+        windows(desktop.applications().running().get(0)).closeProject();
+        frames(20);
+        quit();
 
         launch();
         assertEquals(List.of("beta", "alpha"), rows());
@@ -309,6 +312,86 @@ public class ProjectsTest {
         workspace.deleteProject("alpha");
         frames(30);
         assertEquals(List.of("welcome"), shown());
+    }
+
+    /** The game quit: every application is disposed, its window still open. */
+    private void quit() {
+        for (Application running : new ArrayList<>(desktop.applications().running())) {
+            desktop.applications().dispose(running);
+        }
+        frames(5);
+    }
+
+    private void closeWindow(Application app) {
+        DesktopApplicationHost.mainOf(app).close();
+        frames(20);
+    }
+
+    /** What the editor shows when it is next started. */
+    private List<String> startedAgain() {
+        quit();
+        launch();
+        frames(30);
+        return shown();
+    }
+
+    @Test
+    public void quittingBringsEveryProjectBack() throws IOException {
+        open("alpha");
+        open("beta");
+        assertEquals(List.of("alpha", "beta"), startedAgain());
+    }
+
+    @Test
+    public void aWindowClosedAmongSeveralStaysClosedAndTheLastOneComesBack() throws IOException {
+        WorkbenchApplication alpha = open("alpha");
+        WorkbenchApplication beta = open("beta");
+
+        closeWindow(beta);
+        assertEquals(List.of("alpha"), shown());
+        closeWindow(alpha);
+        assertEquals(List.of(), shown());
+
+        assertEquals(List.of("alpha"), startedAgain());
+    }
+
+    @Test
+    public void aClosedProjectIsNotReopened() throws IOException {
+        WorkbenchApplication alpha = open("alpha");
+        windows(alpha).closeProject();
+        frames(20);
+        assertEquals(List.of("welcome"), startedAgain());
+    }
+
+    @Test
+    public void aWindowThatMovedReopensWhereItWentTo() throws IOException {
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        windows(alpha).open("beta", "beta");
+        frames(5);
+        answer("This Window");
+        assertEquals(List.of("beta"), startedAgain());
+    }
+
+    @Test
+    public void aProjectThatIsGoneIsSkippedAndWithNoneLeftItIsTheWelcomeScreen() throws IOException {
+        open("alpha");
+        open("beta");
+        quit();
+        Files.delete(projects.resolve("beta"));
+        assertEquals(List.of("alpha"), startedAgain());
+        quit();
+        workspace.deleteProject("alpha");
+        frames(30);
+        assertEquals(List.of("welcome"), startedAgain());
+    }
+
+    @Test
+    public void reopeningCanBeTurnedOff() throws IOException {
+        WorkbenchApplication alpha = open("alpha");
+        alpha.settingsHost().set(WorkbenchSettings.EDITED_AT, WorkbenchSettings.REOPEN_PROJECTS, false);
+        frames(5);
+        assertEquals(List.of("welcome"), startedAgain());
     }
 
     @Test

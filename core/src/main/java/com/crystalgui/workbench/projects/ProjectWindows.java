@@ -99,14 +99,34 @@ public final class ProjectWindows {
     /** Every project here, the most recently opened first. */
     public void list(Consumer<List<FsMessages.ProjectEntry>> listed) {
         workspace.projects().then(entries -> {
-            List<String> recent = new RecentProjects(context.runtime()
-                    .workspaceStore(WorkbenchApplication.identityFor(workspace))).ids();
+            List<String> recent = recent().ids();
             List<FsMessages.ProjectEntry> sorted = new ArrayList<>(entries);
             sorted.sort(Comparator.<FsMessages.ProjectEntry>comparingInt(entry -> {
                 int at = recent.indexOf(entry.id());
                 return at < 0 ? recent.size() : at;
             }).thenComparing(FsMessages.ProjectEntry::displayName, String.CASE_INSENSITIVE_ORDER));
             listed.accept(sorted);
+        });
+    }
+
+    private RecentProjects recent() {
+        return new RecentProjects(context.runtime().workspaceStore(WorkbenchApplication.identityFor(workspace)));
+    }
+
+    /** Opens the projects that had windows when the client last had one, in this window's place. */
+    void reopen() {
+        list(entries -> {
+            List<String> there = new ArrayList<>();
+            for (String id : recent().toReopen()) {
+                if (entries.stream().anyMatch(entry -> entry.id().equals(id))) there.add(id);
+            }
+            if (there.isEmpty()) return;
+            // A turn later: this window may still be being built
+            context.runtime().host().post(() -> {
+                boolean opened = false;
+                for (String id : there) opened |= launch(id) != null;
+                if (opened) context.runtime().host().close(window);
+            });
         });
     }
 
@@ -187,6 +207,7 @@ public final class ProjectWindows {
     public void closeProject() {
         if (project == null) return;
         context.runtime().host().execute(() -> {
+            recent().closed(project);
             ApplicationRegistry applications = context.runtime().applications();
             Application welcome = applications.openAnother(context.kind(), workspace);
             if (welcome != null) context.runtime().host().close(window);

@@ -92,6 +92,10 @@ public final class WorkbenchSettings {
                     .description("Ask, or always use this window or a new one, when a project is opened from a window "
                             + "that shows another.");
 
+    public static final Setting<Boolean> REOPEN_PROJECTS =
+            Setting.bool("projects.reopen", "Reopen projects on startup", true)
+                    .description("Open the projects that were open when the editor was last closed.");
+
     public static final Setting<String> SORT_ORDER =
             Setting.select("explorer.sortOrder", "Sort order", names(), "DEFAULT")
                     .description("How entries are ordered inside a folder.");
@@ -265,6 +269,7 @@ public final class WorkbenchSettings {
         registry.register(CONFIRM_DELETE);
         registry.register(SORT_ORDER);
         registry.register(OPEN_PROJECTS_IN);
+        registry.register(REOPEN_PROJECTS);
         registry.register(FOLDING);
         registry.register(SCROLL_BEYOND_LAST_LINE);
         registry.register(TAB_SIZE);

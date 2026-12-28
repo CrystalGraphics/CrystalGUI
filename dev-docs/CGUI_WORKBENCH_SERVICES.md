@@ -628,6 +628,20 @@ projects.closeProject();                 // the window becomes the welcome scree
 | From a command | `context.data().get(ProjectWindows.KEY)` |
 | On the server | `workspace.renameProject(id, name)`, `workspace.deleteProject(id)` (its folder moves to `.deleted`) |
 
+#### Reopening
+
+Starting the editor brings back the projects it was closed with. Kept by the client per workspace
+(`RecentProjects.toReopen()`); *Reopen projects on startup* (`WorkbenchSettings.REOPEN_PROJECTS`) turns it off.
+
+| What happens | Reopened next time |
+|---|---|
+| One window of several is closed | the others |
+| The last window is closed | that one |
+| The game quits, or the server is left | every one that had a window |
+| *Close Project*, or the project is deleted | not that one |
+
+The first welcome window of a run is what reopens them, so a launch that names a project opens only that one.
+
 ### What a project declares
 
 ```java

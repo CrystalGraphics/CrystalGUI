@@ -128,6 +128,9 @@ public class WorkbenchApplication extends UIElement
 
     private final ApplicationKind kind;
     private final ProjectWindows projects;
+    /** Null until the workspace is named. */
+    @Nullable
+    private RecentProjects recent;
     private final Desktop desktop;
     private final WorkspaceClient workspace;
     private final CgConfigStorage storage;
@@ -331,6 +334,13 @@ public class WorkbenchApplication extends UIElement
         if (main == null) return;
         floating = true;
         workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
+    }
+
+    private boolean anotherEditorRuns() {
+        for (Application running : desktop.applications().running(kind)) {
+            if (running != this && running instanceof WorkbenchApplication) return true;
+        }
+        return false;
     }
 
     /** A window whose project was deleted becomes the welcome screen. */
@@ -592,7 +602,9 @@ public class WorkbenchApplication extends UIElement
         // SUBSCRIBED BEFORE THE RESTORE, or the first document is put back before anything is
         // listening -- the restore is asynchronous per file but the subscription is not.
         lifetime.add(workbench.editors().onDidRestoreUnsavedWork.connect(this::announceRestored));
-        new RecentProjects(mine).opened(project);
+        recent = new RecentProjects(mine);
+        recent.opened(project);
+        recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
         workbench.editors().restoreUnsavedWork(
                 resource -> !resource.isProject() || resource.asPath().project().equals(project));
         watchArrangement();
@@ -735,6 +747,13 @@ public class WorkbenchApplication extends UIElement
         // (disconnected): a second write now would measure nothing
         AppWindow main = DesktopApplicationHost.mainOf(this);
         if (main != null && main.state() != WindowState.DESTROYED) saveState();
+        if (recent != null) {
+            recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
+            // Closed by the user while other windows stay, it isn't opened again; the last one, or quitting, keeps it
+            if (main != null && main.state() == WindowState.DESTROYED && anotherEditorRuns()) {
+                recent.closed(workbench.project().id());
+            }
+        }
         lifetime.disconnectAll();
         // Forgetting destroys the main window, which detaches this element and fires `disconnected` -- so the state
         // above is written BEFORE it, deliberately: by then there is no document left to measure.

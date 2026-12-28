@@ -28306,6 +28306,7 @@ com/crystalgui/workbench/WorkbenchSettings
   field public,static,final PREVIEW_BELOW Lcom/crystalgui/core/settings/Setting;
   field public,static,final PREVIEW_FONT_SIZE Lcom/crystalgui/core/settings/Setting;
   field public,static,final PREVIEW_LAYOUT Lcom/crystalgui/core/settings/Setting;
+  field public,static,final REOPEN_PROJECTS Lcom/crystalgui/core/settings/Setting;
   field public,static,final RESTORE_SESSION Lcom/crystalgui/core/settings/Setting;
   field public,static,final RESTORE_VIEW_STATE Lcom/crystalgui/core/settings/Setting;
   field public,static,final SCROLL_BEYOND_LAST_LINE Lcom/crystalgui/core/settings/Setting;
@@ -29932,8 +29933,11 @@ com/crystalgui/workbench/projects/RecentProjects
   access public,final
   extends java/lang/Object
   method public <init> (Lcom/crystalgraphics/storage/config/CgConfigStorage;)V
+  method public closed (Ljava/lang/String;)V
   method public ids ()Ljava/util/List;
   method public opened (Ljava/lang/String;)V
+  method public reopening (Z)V
+  method public toReopen ()Ljava/util/List;
 com/crystalgui/workbench/projects/WelcomeApplication
   access public,final
   extends java/lang/Object
