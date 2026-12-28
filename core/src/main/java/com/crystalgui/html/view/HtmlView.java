@@ -23,9 +23,11 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.text.syntax.Language;
+import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.SyntaxHighlighting;
 import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.texteditor.part.ColorSwatches;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -302,12 +304,26 @@ public class HtmlView extends UIElement {
         return made;
     }
 
-    /** Puts {@code source} in {@code holder} in place of what is there, in the colours of {@code language}. */
+    /**
+     * Puts {@code source} in {@code holder} in place of what is there, in the colours of {@code language}, with a
+     * {@code .swatch} before each colour written in it, as the text editor has.
+     */
     protected static void code(UIElement holder, String source, Language language) {
-        UIText text = new UIText(source);
-        SyntaxHighlighting.highlight(text, source, language);
         for (UIElement each : new ArrayList<>(holder.children())) holder.remove(each);
-        holder.append(text);
+        List<SyntaxToken> tokens = SyntaxHighlighting.tokenize(source, language);
+        int from = 0;
+        for (ColorSwatches.Swatch each : ColorSwatches.in(source, tokens, null)) {
+            if (each.column() > from) holder.append(code(source, tokens, from, each.column()));
+            holder.append(new UIElement().addClass("swatch").generalStyle(g -> g.backgroundColor(each.argb())));
+            from = each.column();
+        }
+        holder.append(code(source, tokens, from, source.length()));
+    }
+
+    private static UIText code(String source, List<SyntaxToken> tokens, int from, int to) {
+        UIText text = new UIText(source.substring(from, to));
+        SyntaxHighlighting.colour(text, tokens, from, to);
+        return text;
     }
 
     /** {@code html} itself, or its {@code body}. */

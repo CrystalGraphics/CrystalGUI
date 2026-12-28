@@ -5,11 +5,15 @@ import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.widget.texteditor.part.ColorSwatches;
 import org.junit.Test;
+
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -38,6 +42,16 @@ public class MarkdownViewTest extends UiDocumentTestBase {
     private Tooltip tip() {
         for (UIElement each : document.children()) if (each instanceof Tooltip tip) return tip;
         return null;
+    }
+
+    /** Its grammar is the language mod's, so what it would say is written out here. */
+    @Test
+    public void codeHasASquareBeforeEachColour() {
+        String css = "a { color: #ff0000; }\nb { color: gold; }";
+        List<SyntaxToken> tokens = List.of(new SyntaxToken(css.indexOf('#'), css.indexOf('#') + 7, "value.color"),
+                new SyntaxToken(css.indexOf("gold"), css.indexOf("gold") + 4, "value"));
+        assertEquals(List.of(new ColorSwatches.Swatch(css.indexOf('#'), 0xFFFF0000), new ColorSwatches.Swatch(css.indexOf("gold"), 0xFFFFD700)),
+                ColorSwatches.in(css, tokens, null));
     }
 
     @Test
