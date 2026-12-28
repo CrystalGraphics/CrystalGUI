@@ -82,8 +82,11 @@ public record WritingFlow(WritingMode mode, boolean rtl) {
 
     // Held apart so that naming this class doesn't initialise every property
     private static final class Tables {
+        // Threads: filled once by the static initialiser
         static final Map<StyleProperty<?>, Sides> SIDES = new IdentityHashMap<>();
+        // Threads: filled once by the static initialiser
         static final Map<StyleProperty<?>, Sides> CORNERS = new IdentityHashMap<>();
+        // Threads: filled once by the static initialiser
         static final Map<StyleProperty<?>, StyleProperty<?>> SIZES = new IdentityHashMap<>();
 
         static {
