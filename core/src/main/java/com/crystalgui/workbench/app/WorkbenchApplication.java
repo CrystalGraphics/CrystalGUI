@@ -186,7 +186,7 @@ public class WorkbenchApplication extends UIElement
 
         private final AppContext context;
         private final List<String> extensions = new ArrayList<>();
-        @Nullable private Project project;
+        @Nullable private String project;
 
         private Builder(AppContext context) {
             this.context = context;
@@ -209,9 +209,12 @@ public class WorkbenchApplication extends UIElement
             return this;
         }
 
-        /** The one project this window is over; without it, every project of the workspace. */
-        public Builder project(Project project) {
-            this.project = project;
+        /**
+         * The one project this window is over. Launching with a project's root,
+         * {@code Resource.of(CgPath.of(id, ""))}, says the same; with neither, it shows every project.
+         */
+        public Builder project(String id) {
+            this.project = id;
             return this;
         }
 
@@ -233,9 +236,10 @@ public class WorkbenchApplication extends UIElement
         this.storage = context.storage();
         setFocusPolicy(FocusPolicy.NONE);
 
-        this.workbench = builder.project == null
+        String project = builder.project != null ? builder.project : projectOf(context.launchedWith());
+        this.workbench = project == null
                 ? new Workbench(workspace, builder.extensions)
-                : new Workbench(builder.project, builder.extensions);
+                : new Workbench(workspace.project(project), builder.extensions);
         // BOTH CHANNELS INTO ONE LINE. A notification is an event and wins the line when it arrives; the
         // ambient text is what is left showing between them.
         lifetime.add(context.notifications().onDidChange.subscribe(event -> {
@@ -317,10 +321,26 @@ public class WorkbenchApplication extends UIElement
         workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
     }
 
+    /** Whether {@code resource} is the root of the project this window is over. */
+    @Override
+    public boolean claims(Resource resource) {
+        Project over = workbench.project();
+        return over != null && over.id().equals(projectOf(List.of(resource)));
+    }
+
+    /** The project whose root is first of {@code resources}, or null. */
+    @Nullable
+    private static String projectOf(List<Resource> resources) {
+        if (resources.isEmpty() || !resources.get(0).isProject()) return null;
+        CgPath path = resources.get(0).asPath();
+        return path.segments().isEmpty() ? path.project() : null;
+    }
+
     @Override
     public boolean open(Resource resource) {
         if (resource == null) return false;
-        workbench.open(resource);
+        // The window's own project is already what it shows
+        if (!claims(resource)) workbench.open(resource);
         context.runtime().host().activate(this);
         return true;
     }
@@ -533,9 +553,10 @@ public class WorkbenchApplication extends UIElement
         // directory of its own, so a client that has joined ten servers keeps ten sets of unsaved work
         // rather than one shared pile -- and the record inside it is named after the APPLICATION,
         // because the directory has already said which workspace this is.
-        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace, roots)
-                + (workbench.project() == null ? "" : "." + workbench.project().id()));
-        sessionKey = kind.id();
+        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace, roots));
+        // A project's window keeps its own arrangement; the unsaved work beside it is the workspace's
+        String project = workbench.project() == null ? null : workbench.project().id();
+        sessionKey = project == null ? kind.id() : kind.id() + "." + project;
         // BACKUPS AND HISTORY TOO, and not before now: the desktop's connection binding used to set a store
         // here that every workspace shared.
         // The greeting files them itself where the desktop knows how (Workspace#useStores); this is the fallback.
@@ -546,7 +567,7 @@ public class WorkbenchApplication extends UIElement
         if (workbench.resolve(WorkbenchSettings.RESTORE_SESSION) && !session.restore(sessionKey)) {
             // D23: one record written under the old per-project name, read once. Without it every user
             // loses one arrangement on the day the key changes, for ten lines.
-            session.restore(legacyKeyFor(roots));
+            if (project == null) session.restore(legacyKeyFor(roots));
         }
         // UNSAVED WORK IS NOT PART OF "the last arrangement", and is not gated on wanting it back.
         // "Do not reopen my tabs" is a setting about a layout; "throw away what I never saved" is
@@ -554,7 +575,8 @@ public class WorkbenchApplication extends UIElement
         // SUBSCRIBED BEFORE THE RESTORE, or the first document is put back before anything is
         // listening -- the restore is asynchronous per file but the subscription is not.
         lifetime.add(workbench.editors().onDidRestoreUnsavedWork.connect(this::announceRestored));
-        workbench.editors().restoreUnsavedWork();
+        workbench.editors().restoreUnsavedWork(
+                resource -> project == null || !resource.isProject() || resource.asPath().project().equals(project));
         watchArrangement();
     }
 

@@ -572,6 +572,15 @@ Workbench workbench = new Workbench(workspace.project("quest-board"));
 WorkbenchApplication.of(context).project(workspace.project("quest-board")).with(extensions).start();
 ```
 
+One window a project: an application kind declared `windowPerResource()` is launched with a project's
+root, which its window `claims`, so launching it again brings that window forward.
+
+```java
+desktop.applications().launch(CrystalEditor.KIND, workspace, List.of(Resource.of(CgPath.of("quest-board", ""))));
+```
+
+Each keeps its own arrangement and restores only its own unsaved files.
+
 `workspace.project(id)` needs no listing first, so a window can be restored by id. Its tree, index,
 watches and saved session are that project's alone.
 

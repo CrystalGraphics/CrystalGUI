@@ -464,6 +464,18 @@ public final class ApplicationRegistry {
     }
 
     /** Builds {@link #launchLater} has sent to their own thread, counted. */
+    /** The running instance a launch with {@code open} belongs to, or null where it gets its own. */
+    @Nullable
+    private Application instanceFor(ApplicationKind kind, List<Resource> open) {
+        if (kind.isWindowPerResource() && !open.isEmpty()) {
+            for (Application live : running(kind)) {
+                if (live.claims(open.get(0))) return live;
+            }
+            return null;
+        }
+        return kind.isSingleInstance() ? firstRunning(kind) : null;
+    }
+
     private int buildsSent;
 
     /**
@@ -475,8 +487,8 @@ public final class ApplicationRegistry {
                               @Nullable Path cacheRoot, List<Resource> open, @Nullable Presentation as,
                               @Nullable CgPendingReply<Application> later, boolean here, boolean another) {
         requireListed(kind);
-        if (kind.isSingleInstance() && !another) {
-            Application already = firstRunning(kind);
+        if (!another) {
+            Application already = instanceFor(kind, open);
             if (already != null) {
                 if (as != null) runtime.host().present(already, as);
                 else runtime.host().activate(already);
@@ -509,6 +521,7 @@ public final class ApplicationRegistry {
             madeClient[0] = client;
             AppContext made = new AppContext(kind, runtime, scoped(kind, storage), cacheFor(kind, cacheRoot), client);
             madeContext[0] = made;
+            made.launchedWith(open);
             if (document != null) {
                 contexts.put(made, document);
                 made.sequence(document.document()::execute);

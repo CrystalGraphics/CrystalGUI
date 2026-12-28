@@ -3134,6 +3134,7 @@ com/crystalgui/application/AppContext
   method public call (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgraphics/job/reply/CgReply;
   method public close ()V
   method public kind ()Lcom/crystalgui/application/ApplicationKind;
+  method public launchedWith ()Ljava/util/List;
   method public loading (Ljava/lang/String;)V
   method public loading (Ljava/lang/String;F)V
   method public nav ()Lcom/crystalgui/application/nav/Navigator;
@@ -3155,6 +3156,7 @@ com/crystalgui/application/Application
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/core/dispose/Disposable
+  method public claims (Lcom/crystalgui/fs/Resource;)Z
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public dispose ()V
   method public hidden ()V
@@ -3224,6 +3226,7 @@ com/crystalgui/application/ApplicationKind
   method public id ()Ljava/lang/String;
   method public isPinnable ()Z
   method public isSingleInstance ()Z
+  method public isWindowPerResource ()Z
   method public keywordList ()Ljava/util/List;
   method public makeLoadingView ()Lcom/crystalgui/ui/dom/UIElement;
   method public menuType ()Ljava/lang/String;
@@ -3308,6 +3311,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public theme (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public title (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public window (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public windowPerResource ()Lcom/crystalgui/application/ApplicationKind$Builder;
 com/crystalgui/application/ApplicationKind$KindCommand
   access public,final,record
   extends java/lang/Record
@@ -28330,6 +28334,7 @@ com/crystalgui/workbench/app/WorkbenchApplication
   method protected registerCommands (Lcom/crystalgui/core/command/Commands;)V
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
+  method public claims (Lcom/crystalgui/fs/Resource;)Z
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public dispose ()V
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
@@ -28349,7 +28354,7 @@ com/crystalgui/workbench/app/WorkbenchApplication
 com/crystalgui/workbench/app/WorkbenchApplication$Builder
   access public,final
   extends java/lang/Object
-  method public project (Lcom/crystalgui/fs/client/Project;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
+  method public project (Ljava/lang/String;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
   method public start ()Lcom/crystalgui/workbench/app/WorkbenchApplication;
   method public with (Ljava/util/List;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
   method public with ([Ljava/lang/String;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
@@ -29310,6 +29315,7 @@ com/crystalgui/workbench/editor/EditorService
   method public open (Lcom/crystalgui/document/EditorInput;Z)Lcom/crystalgraphics/job/reply/CgReply;
   method public open (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public restoreUnsavedWork ()I
+  method public restoreUnsavedWork (Ljava/util/function/Predicate;)I
   method public saveActive ()Lcom/crystalgraphics/job/reply/CgReply;
   method public saveAll ()Lcom/crystalgraphics/job/reply/CgReply;
   method public setVisible (Ljava/util/Collection;)V

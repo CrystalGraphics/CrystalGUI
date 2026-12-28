@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import java.util.function.Predicate;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -509,13 +510,18 @@ public final class EditorService implements Disposable {
      *         and restores nothing: the comparison needs the document, which arrives asynchronously
      */
     public int restoreUnsavedWork() {
+        return restoreUnsavedWork(resource -> true);
+    }
+
+    /** As above, for the backups {@code which} accepts; the others stay on disk. */
+    public int restoreUnsavedWork(Predicate<Resource> which) {
         int restored = 0;
         for (Backup.Entry entry : documents.restorable()) {
             // LEFT ON DISK, not discarded. Nothing here can open it, so nothing here can compare it
             // against the file -- and a kind is absent because an extension did not load as often as
             // because it is gone, so discarding would throw away work that a later launch could give
             // back. It costs one stale file per resource; the alternative costs somebody's work.
-            if (kinds.forResource(entry.resource()) == null) continue;
+            if (kinds.forResource(entry.resource()) == null || !which.test(entry.resource())) continue;
             // THE BYTES, once the document is there. Opening alone reads the SERVER's copy and settles
             // CLEAN, so the work this method exists to give back was read from the store, counted, and
             // thrown away -- and the count is what the covering test asserted, so it passed throughout.
