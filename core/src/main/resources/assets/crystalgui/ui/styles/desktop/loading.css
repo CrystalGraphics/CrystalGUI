@@ -11,6 +11,8 @@
 
 .window-content:state(loading),
 .loading-cover {
+    display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
 }
@@ -35,6 +37,7 @@
     > .window-icon {
         width: 144px;
         height: 144px;
+        box-sizing: border-box;
         padding: 24px;
         border-radius: var(--window-icon-radius);
     }
