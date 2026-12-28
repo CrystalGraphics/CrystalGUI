@@ -86,6 +86,7 @@ css = '''
 .uses:hover .find .well { width: 220px; }
 .uses:hover .find text { opacity: 1; }
 .uses:hover .faq .x { rotate: 0deg; }
+.find .ring { flex-shrink: 0; }
 '''
 crop = ".uses"
 cursor = false

@@ -77,6 +77,7 @@ css = '''
 .hd { position: absolute; left: 76px; top: 70px; width: 9px; height: 9px; border-radius: 5px; background: #ffd257; }
 .pl { box-sizing: border-box;
     position: absolute; left: 14px; width: 54px; height: 44px; border: 2px solid #7a4526; border-radius: 3px; }
+.bt { flex-shrink: 0; }
 '''
 crop = ".uses"
 cursor = false

@@ -91,6 +91,7 @@ css = '''
 .uses:hover .one .fl { width: 100%; background: #2fae74; }
 .uses:hover .one {
     translate: 240px 0; opacity: 0; height: 0; margin-bottom: 0; padding: 0 12px; }
+.cookie > * { flex-shrink: 0; }
 '''
 crop = ".uses"
 cursor = false
