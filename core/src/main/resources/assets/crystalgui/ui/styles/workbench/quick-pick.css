@@ -73,6 +73,7 @@
 }
 
 quickpick {
+    box-sizing: border-box;
     padding: 8px;
     outline: var(--border-width) solid var(--palette-border);
     border-radius: var(--palette-radius);
