@@ -185,6 +185,11 @@ public class RegionHost extends UIElement implements MinimumSize {
     }
 
     @Override
+    public boolean hasLayoutFloor() {
+        return true;
+    }
+
+    @Override
     public float layoutFloor(boolean vertical) {
         return minimumSize(vertical);
     }

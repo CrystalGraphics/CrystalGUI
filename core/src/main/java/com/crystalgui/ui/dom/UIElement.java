@@ -3121,10 +3121,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }</pre>
      *
      * <p>For a composite whose parts state floors of their own: without it a flex parent squeezes it below them and
-     * they overflow, clipped, losing their rounded corners. Read when the style is applied, not every frame.</p>
+     * they overflow, clipped, losing their rounded corners. Read again whenever a style or the tree changes, for an element whose
+     * {@link #hasLayoutFloor} says so.</p>
      */
     public float layoutFloor(boolean vertical) {
         return 0f;
+    }
+
+    /** Whether {@link #layoutFloor} is this element's to answer: return true with an override of it. */
+    public boolean hasLayoutFloor() {
+        return false;
     }
 
     /**

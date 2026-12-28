@@ -401,6 +401,11 @@ public class SplitView extends UIElement implements MinimumSize {
         Pane[] self = new Pane[1];
         UIElement element = new UIElement() {
             @Override
+            public boolean hasLayoutFloor() {
+                return true;
+            }
+
+            @Override
             public float layoutFloor(boolean vertical) {
                 return vertical == isVertical() && self[0] != null ? cssLimitPx(self[0], 0f, vertical, true, 0f) : 0f;
             }
@@ -739,6 +744,11 @@ public class SplitView extends UIElement implements MinimumSize {
             }
         }
         return Math.max(size, ownMinimum(this, vertical));
+    }
+
+    @Override
+    public boolean hasLayoutFloor() {
+        return true;
     }
 
     @Override
