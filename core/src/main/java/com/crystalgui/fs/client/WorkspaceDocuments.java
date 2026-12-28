@@ -1,5 +1,11 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgraphics.job.CgJobKey;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgui.core.async.JobScheduler;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.function.Supplier;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.signal.ConnectionGroup;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -99,7 +105,17 @@ public final class WorkspaceDocuments implements Disposable {
         EXPLICIT, AUTO_AFTER_DELAY, AUTO_ON_FOCUS_CHANGE, CLOSING
     }
 
+    /** Documents backed up within the last interval, and those typed in since. */
+    private final Set<Document> cooling = new LinkedHashSet<>();
+    private final Set<Document> unsaved = new LinkedHashSet<>();
+    private final Supplier<JobScheduler> jobs;
+
     public WorkspaceDocuments(WorkspaceClient workspace, DocumentKinds kinds) {
+        this(workspace, kinds, JobScheduler::shared);
+    }
+
+    public WorkspaceDocuments(WorkspaceClient workspace, DocumentKinds kinds, Supplier<JobScheduler> jobs) {
+        this.jobs = Objects.requireNonNull(jobs, "jobs");
         this.workspace = Objects.requireNonNull(workspace, "workspace");
         this.kinds = Objects.requireNonNull(kinds, "kinds");
         documents.onDidOpen.connect(onDidOpen::emit);
@@ -134,6 +150,7 @@ public final class WorkspaceDocuments implements Disposable {
      */
     @Override
     public void dispose() {
+        flushBackups();
         lifetime.disconnectAll();
         for (Attachment held : watches.values()) release(held);
         watches.clear();
@@ -258,7 +275,7 @@ public final class WorkspaceDocuments implements Disposable {
             onDidChangeState.emit(document, state);
             reportEditing(document);
         });
-        document.onDidChange.connect(() -> backup(document));
+        document.onDidChange.connect(() -> backupSoon(document));
     }
 
     /** Subscribes to wherever the document is now, and files it under that. */
@@ -445,7 +462,43 @@ public final class WorkspaceDocuments implements Disposable {
      * on the next launch as work the author had taken back — and offered as a CONFLICT rather than
      * discarded as identical if the file had moved meanwhile.</p>
      */
+    /**
+     * The first edit is backed up at once and what follows at most once in {@link #BACKUP_DEBOUNCE_MILLIS}. A
+     * debounce on every keystroke would never write while someone keeps typing.
+     */
+    private void backupSoon(Document document) {
+        if (!document.isDirty() || workspace.backup() == null) {
+            backup(document);
+        } else if (cooling.contains(document)) {
+            unsaved.add(document);
+        } else {
+            backup(document);
+            coolDown(document);
+        }
+    }
+
+    private void coolDown(Document document) {
+        cooling.add(document);
+        jobs.get().job(CgJobKey.of(document, "backup"), CgJobLane.BACKGROUND, context -> null)
+                .debounce(BACKUP_DEBOUNCE_MILLIS)
+                .onDone(ignored -> {
+                    cooling.remove(document);
+                    if (!unsaved.contains(document)) return;
+                    backup(document);
+                    coolDown(document);
+                })
+                .submit();
+    }
+
+    /** Backs up now what is still waiting for its turn: before the window, the world or the game goes. */
+    public void flushBackups() {
+        for (Document document : new ArrayList<>(unsaved)) backup(document);
+        Backup store = workspace.backup();
+        if (store != null) store.flush();
+    }
+
     private void backup(Document document) {
+        unsaved.remove(document);
         Backup store = workspace.backup();
         if (store == null) return;
         if (!document.isDirty()) {

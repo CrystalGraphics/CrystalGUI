@@ -54,6 +54,7 @@ public final class LocalHistory {
     private final int entriesPerFile;
     private final long maxAgeMillis;
     private final int maxFiles;
+    private final StoreQueue writes;
 
     public LocalHistory(CgConfigStorage storage) {
         this(storage, System::currentTimeMillis, DEFAULT_ENTRIES_PER_FILE, DEFAULT_MAX_AGE_MILLIS);
@@ -66,6 +67,17 @@ public final class LocalHistory {
 
     public LocalHistory(CgConfigStorage storage, LongSupplier clockMillis, int entriesPerFile,
                         long maxAgeMillis, int maxFiles) {
+        this(storage, clockMillis, entriesPerFile, maxAgeMillis, maxFiles, StoreQueue.inline());
+    }
+
+    LocalHistory(CgConfigStorage storage, StoreQueue writes) {
+        this(storage, System::currentTimeMillis, DEFAULT_ENTRIES_PER_FILE, DEFAULT_MAX_AGE_MILLIS,
+                DEFAULT_MAX_FILES, writes);
+    }
+
+    private LocalHistory(CgConfigStorage storage, LongSupplier clockMillis, int entriesPerFile,
+                         long maxAgeMillis, int maxFiles, StoreQueue writes) {
+        this.writes = writes;
         this.storage = Objects.requireNonNull(storage, "storage");
         this.clockMillis = clockMillis;
         this.entriesPerFile = Math.max(1, entriesPerFile);
@@ -81,8 +93,14 @@ public final class LocalHistory {
      */
     public void record(Resource resource, byte[] content) {
         if (!storage.isWritable() || content.length > MAX_FILE_BYTES) return;
-        List<Entry> entries = new ArrayList<>(entriesOf(resource));
-        entries.add(new Entry(clockMillis.getAsLong(), content));
+        long at = clockMillis.getAsLong();
+        writes.run(() -> append(resource, new Entry(at, content)));
+    }
+
+    private void append(Resource resource, Entry saved) {
+        List<Entry> entries = new ArrayList<>(stored(resource));
+        Collections.reverse(entries);
+        entries.add(saved);
         prune(entries);
         storage.write(ResourceKeys.nameFor(resource), encode(entries));
         sweepIfOverCap();
@@ -117,6 +135,11 @@ public final class LocalHistory {
 
     /** What this file held at each save, newest first. */
     public List<Entry> entriesOf(Resource resource) {
+        writes.flush();
+        return stored(resource);
+    }
+
+    private List<Entry> stored(Resource resource) {
         String raw = storage.read(ResourceKeys.nameFor(resource));
         if (raw == null || raw.isEmpty()) return List.of();
         List<Entry> entries = decode(raw);
@@ -153,6 +176,10 @@ public final class LocalHistory {
      */
     public void rename(Resource from, Resource to) {
         if (from.equals(to) || !storage.isWritable()) return;
+        writes.run(() -> move(from, to));
+    }
+
+    private void move(Resource from, Resource to) {
         String moving = storage.read(ResourceKeys.nameFor(from));
         if (moving == null || moving.isEmpty()) return;
         List<Entry> merged = new ArrayList<>(decode(moving));
@@ -165,7 +192,7 @@ public final class LocalHistory {
     }
 
     public void forget(Resource resource) {
-        storage.delete(ResourceKeys.nameFor(resource));
+        writes.run(() -> storage.delete(ResourceKeys.nameFor(resource)));
     }
 
     /** One save's worth of content. */

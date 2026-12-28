@@ -476,6 +476,7 @@ public class WorkbenchApplication extends UIElement
     }
 
     private void saveState(@Nullable UIDocument surface) {
+        workbench.documents().flushBackups();
         // A SAVE ASKED FOR AND NOT MADE SAYS WHY. Each of these is right to skip -- no key means the workspace never
         // answered, so there is no session to write over -- and each looked, from outside, like saving did nothing.
         if (sessionKey == null) {

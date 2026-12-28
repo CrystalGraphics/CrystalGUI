@@ -8,6 +8,7 @@ import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
+import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.async.Owner;
 import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentKind;
@@ -41,6 +42,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -74,6 +76,7 @@ public class WorkspaceDocumentsTest {
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
     private WorkspaceDocuments documents;
+    private DocumentKinds kinds;
 
     @Before
     public void setUp() {
@@ -93,7 +96,7 @@ public class WorkspaceDocumentsTest {
         binding.installOn(serverSide::onRequest);
 
         workspace = WorkspaceClient.of(clientSide).setStorage(new CgInMemoryConfigStorage());
-        DocumentKinds kinds = new DocumentKinds();
+        kinds = new DocumentKinds();
         kinds.contribute(Owner.PROCESS, DocumentKind.of("test:java", "Java")
                 .files(DocumentKind.FilePatterns.extension("java"),
                         DocumentKind.FilePatterns.extension("md"))
@@ -211,6 +214,34 @@ public class WorkspaceDocumentsTest {
         assertEquals("// typed\nclass Main {}\n",
                 new String(service.read(WorkspaceActor.LOCAL, MAIN_PATH).content(),
                         StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void typingIsBackedUpOnceASecondAndAFlushDoesNotWait() {
+        AtomicLong now = new AtomicLong();
+        JobScheduler jobs = new JobScheduler(Runnable::run, now::get);
+        documents = new WorkspaceDocuments(workspace, kinds, () -> jobs);
+        Document document = open(MAIN);
+
+        type(document, "one ");
+        assertTrue("the first edit waits for nothing", backedUp().contains("one "));
+        now.addAndGet(600);
+        jobs.drain();
+        type(document, "two ");
+        assertFalse("backed up again before its turn", backedUp().contains("two "));
+
+        now.addAndGet(600);
+        jobs.drain();
+        jobs.drain();
+        assertTrue(backedUp().contains("two "));
+
+        type(document, "three ");
+        documents.flushBackups();
+        assertTrue(backedUp().contains("three "));
+    }
+
+    private String backedUp() {
+        return new String(documents.restorable().get(0).content(), StandardCharsets.UTF_8);
     }
 
     /**

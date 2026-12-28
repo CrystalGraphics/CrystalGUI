@@ -182,7 +182,8 @@ public final class WorkspaceHost {
         for (ProjectProvider provider : host.providers()) projects.register(provider);
         if (projects.all().isEmpty()) seed(folders);
         registry = projects;
-        service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission())
+        service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission(),
+                new DiskTrash(root.resolve(".crystalgui/trash")))
                 .setScriptingPolicy(host.scripting())
                 .setWorkspaceId(identityOf(root))
                 .setProjectFolders(folders, this::mount);

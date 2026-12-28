@@ -84,6 +84,8 @@ public final class Workspace {
 
     @Nullable
     private volatile Backup backup;
+
+    private final StoreQueue writes = StoreQueue.background();
     @Nullable
     private volatile LocalHistory history;
     @Nullable
@@ -252,8 +254,9 @@ public final class Workspace {
     public Workspace setStorage(@Nullable CgConfigStorage storage) {
         // A DIRECTORY EACH, and not tidiness: both stores own everything in the store they are given --
         // Backup#discardAll clears it, LocalHistory sweeps it to a file cap.
-        this.backup = storage == null ? null : new Backup(storage.scoped(CrystalGuiStorage.BACKUPS));
-        this.history = storage == null ? null : new LocalHistory(storage.scoped(CrystalGuiStorage.HISTORY));
+        if (backup != null) writes.flush();
+        this.backup = storage == null ? null : new Backup(storage.scoped(CrystalGuiStorage.BACKUPS), writes);
+        this.history = storage == null ? null : new LocalHistory(storage.scoped(CrystalGuiStorage.HISTORY), writes);
         return this;
     }
 

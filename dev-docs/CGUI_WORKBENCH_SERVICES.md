@@ -459,6 +459,11 @@ replies and events come back there, and the registry disposes it when the applic
 client: two applications agree **through the file**, a dirty copy conflicting on its next save, and each sees the
 other in `presence()`.
 
+**Nothing typed or deleted is only in memory.** The server's trash is on disk (`DiskTrash`,
+`<projects>/.crystalgui/trash`, bounded by count, age and size). The client backs a document up on its first edit,
+then at most once a second, and `WorkspaceDocuments.flushBackups()` writes what is waiting; backup and history
+writes run on an ordered queue off the app's thread, and every read finishes them first.
+
 A tab's input need not be a file: it is a `Resource` with a scheme (VS Code's `URI`, IntelliJ's `VirtualFile`).
 
 ```java
