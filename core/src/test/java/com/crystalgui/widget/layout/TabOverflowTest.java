@@ -4,11 +4,18 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Set;
+
 import org.junit.Test;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.text.lang.SymbolKind;
+import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.display.SymbolIcon;
 
 /**
  * <b>What a tab strip does when its tabs do not fit</b>, laid out: the rail is a scroller whose content sits in a slot,
@@ -40,6 +47,27 @@ public class TabOverflowTest extends UiDocumentTestBase {
         TabView tabs = strip(TabView.TabOverflow.SCROLL);
         assertTrue(tabs.rail().box().maxScrollLeft() > 0f);
         assertEquals(1, rows(tabs));
+    }
+
+    /** The marks on a tab's icon are placed against the icon, so they go where it goes. */
+    @Test
+    public void anIconsMarksScrollWithItsTab() {
+        TabView tabs = strip(TabView.TabOverflow.SCROLL);
+        tabs.parentElement().set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        SymbolIcon icon = new SymbolIcon();
+        tabs.getTabs().get(2).setPreIcon(icon);
+        icon.show(SymbolKind.CLASS, Set.of(SymbolModifier.RUNNABLE));
+        for (int i = 0; i < 4; i++) frame();
+        UIElement mark = null;
+        for (UIElement each : icon.composedChildren()) {
+            if (SymbolIcon.RUNNABLE_MARK_PART.equals(each.get(Attribute.PART))) mark = each;
+        }
+        for (float to : new float[] {0f, 40f}) {
+            tabs.rail().box().setScroll(to, 0f);
+            for (int i = 0; i < 4; i++) frame();
+            assertEquals(icon.box().worldX(), mark.box().worldX(), 0f);
+            assertEquals(icon.box().worldY(), mark.box().worldY(), 0f);
+        }
     }
 
     @Test

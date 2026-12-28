@@ -13,6 +13,8 @@
 
 .window-icon,
 .taskbar-entry::part(pre-icon) {
+    /* An item is placed against it */
+    position-scheme: none;
     flex-shrink: 0;
     display: flex;
     justify-content: center;
