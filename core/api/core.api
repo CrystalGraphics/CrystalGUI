@@ -11662,6 +11662,7 @@ com/crystalgui/render/text/FontFamilyCache
   method public,static generation ()I
   method public,static inLanguage (Lcom/crystalgraphics/api/font/CgFontFamily;Ljava/lang/String;)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public,static installedFamilies ()Ljava/util/List;
+  method public,static measureKey (Ljava/util/List;)Ljava/lang/Object;
   method public,static resolve (Ljava/util/List;F)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public,static resolveGroup (Ljava/util/List;F)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
   method public,static useLocale (Ljava/util/Locale;)V
@@ -13820,6 +13821,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_AUTOSPACE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_BOX_EDGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_BOX_TRIM Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_COMBINE_UPRIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_INSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
@@ -15624,7 +15626,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final SHAPE_OUTSIDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHORTHANDS Ljava/util/List;
   field public,static,final SIZE Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TEXT_COMBINE_UPRIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_SKIP_SPACES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_FIT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_RENDERING Lcom/crystalgui/style/property/StyleProperty;
@@ -17192,6 +17193,13 @@ com/crystalgui/style/property/visual/text/TextBoxTrim
   field public,static,final TRIM_START Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextBoxTrim;
+com/crystalgui/style/property/visual/text/TextCombineUpright
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ALL Lcom/crystalgui/style/property/visual/text/TextCombineUpright;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/text/TextCombineUpright;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextCombineUpright;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/TextCombineUpright;
 com/crystalgui/style/property/visual/text/TextDecorationLine
   access public,final,enum
   extends java/lang/Enum
@@ -27188,6 +27196,7 @@ com/crystalgui/widget/text/UIText
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public baseline (F)F
+  method public combined ()Z
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public displayedText ()Ljava/lang/String;
   method public generate (Ljava/lang/String;)V
