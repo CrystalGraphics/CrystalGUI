@@ -31,7 +31,7 @@ public final class ScreenExample {
     private static final StyleSheet SHEET = StyleSheet.parse("." + PANEL + " { width: 640px; padding: 32px; gap: 16px;"
             + " background-color: var(--window-bg); outline: 2px var(--accent) solid; }");
 
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Screen Example")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Screen Example").startFolder("Examples")
             .keywords("screen", "game", "example")
             .presents(Presentation.SCREEN)
             .content(ScreenExample::panel)

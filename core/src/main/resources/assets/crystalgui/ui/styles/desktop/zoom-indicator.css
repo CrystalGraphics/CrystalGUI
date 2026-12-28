@@ -1,4 +1,5 @@
-/* The bubble that shows an app's zoom, as Chrome's does, at the top right of its window.
+/* The bubble that shows an app's zoom, as Chrome's does, at the bottom of its window, where an app has
+ * fewer buttons for it to cover.
  *
  *   .zoom-indicator          :state(shown)
  *     .zoom-percent
@@ -10,8 +11,9 @@
 
 .zoom-indicator {
     position: absolute;
-    top: 8px;
-    right: 12px;
+    left: 50%;
+    bottom: 56px;
+    translate: -50% 0;
     z-index: 1000;
     display: flex;
     flex-direction: row;

@@ -7,6 +7,9 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.composite.ActionButton;
+import com.crystalgui.workbench.region.DockRegion;
+import com.crystalgui.workbench.view.ViewContainer;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.desktop.app.AppDocument;
@@ -23,12 +26,17 @@ import java.util.List;
  * Opens files in the editor, one after another, and has each photographed: its text and its preview side by side. A Markdown
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
  * A shot that names a word shows its documentation. {@code -Dcrystalgui.harness.desktop.filePicture.layout=PREVIEW} shows
- * the preview alone. A page is waited for, with the stylesheets and pictures of a big one.
+ * the preview alone, and {@code .options=project} opens that panel and its ⋮ menu, or with {@code .side=0.06} makes
+ * it that share of the window and puts the pointer on it. A page is waited for, with the stylesheets and pictures of a big one.
  */
 public final class FilePictureProbe {
 
     private static final long WAIT_NANOS = 2_500_000_000L, ENGINE_NANOS = 15_000_000_000L;
     private static final PreviewLayout LAYOUT = PreviewLayout.valueOf(System.getProperty("crystalgui.harness.desktop.filePicture.layout", "BOTH"));
+
+    private static final String OPTIONS = System.getProperty("crystalgui.harness.desktop.filePicture.options");
+
+    private static final float SIDE = Float.parseFloat(System.getProperty("crystalgui.harness.desktop.filePicture.side", "0"));
 
     /** A file, the row of its text to put at the top, and the word whose documentation shows, or null. */
     public record Shot(CgPath file, int row, @Nullable String word) {
@@ -65,7 +73,11 @@ public final class FilePictureProbe {
         if (at < 0 || stage == 3) {
             if (at++ >= 0 && done()) return null;
             stage = 0;
-            run(() -> workbench.openFile(shots.get(at).file()));
+            run(() -> {
+                workbench.openFile(shots.get(at).file());
+                if (OPTIONS != null) workbench.showPanel(OPTIONS);
+                if (SIDE > 0f) workbench.regions().setWeight(DockRegion.SIDEBAR, SIDE);
+            });
         } else if (stage == 1) {
             run(this::settle);
         } else {
@@ -99,6 +111,23 @@ public final class FilePictureProbe {
     }
 
     private void settle() {
+        if (OPTIONS != null) {
+            for (UIElement each : application.document().composedSubtree()) {
+                if (!(each instanceof ViewContainer panel) || !panel.containerId().equals(OPTIONS)) continue;
+                if (SIDE > 0f) {
+                    Vector2f p = Transform2D.apply(panel.box().localToWorld(), 20f, panel.box().height() * 0.5f);
+                    application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) p.x, (int) p.y, 0, 0,
+                            CgMouseCodes.NONE, false, 0f, System.currentTimeMillis()));
+                    return;
+                }
+                for (UIElement part : panel.composedSubtree()) {
+                    if (part instanceof ActionButton button && part.hasClass(ViewContainer.OPTIONS_CLASS)) {
+                        button.onPressed.emit();
+                        return;
+                    }
+                }
+            }
+        }
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());

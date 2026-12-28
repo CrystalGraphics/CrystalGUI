@@ -66,7 +66,7 @@ public final class MachineExample {
     /** Each viewer's window of the log. */
     public static final RowWindow<Machine.Line> LOG = RowWindow.of("crystalgui:machine/log", Machine.Line.CODEC, l -> l.index);
 
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Machine Example")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Machine Example").startFolder("Examples")
             .keywords("machine", "example", "server")
             .state(STATE).perPlayer(LOG.type()).window(w -> w.size(420, 380))
             .routes(r -> r.page("main", MainPage::build).page("engine", EnginePage::build).page("streams", StreamsPage::build))

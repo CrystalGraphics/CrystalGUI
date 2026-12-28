@@ -4,6 +4,8 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
+import com.crystalgui.app.frameprofiler.FrameProfiler;
+import com.crystalgui.app.inspector.AppInspector;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.launcher.Launcher;
@@ -38,6 +40,12 @@ final class LauncherProbe {
     private record Shot(@Nullable String name, Step step) {
     }
 
+    /** More than the applications ask for: tiles to drag past, and a group. */
+    private static final List<LauncherPins.Item> ARRANGED = List.of(new LauncherPins.App("crystalgui:editor"),
+            new LauncherPins.App("crystalgui:vfx-lab"), new LauncherPins.App("crystalgui:cue-selector"),
+            new LauncherPins.App("crystalgui:game-gallery"),
+            new LauncherPins.Group("tools", "Tools", List.of(FrameProfiler.ID, AppInspector.ID)));
+
     private final Desktop desktop;
     private final Launcher launcher;
     private final List<Shot> shots = new ArrayList<>();
@@ -56,6 +64,9 @@ final class LauncherProbe {
     private void states() {
         String editor = "crystalgui:editor", lab = "crystalgui:vfx-lab";
         shot("home", () -> desktop.taskbar().start().toggle());
+        shot("folder", () -> click(launcher.folder("Examples"), CgMouseCodes.LEFT_BUTTON));
+        shot(null, () -> launcher.refill());
+        shot(null, () -> desktop.launcherPins().restore(ARRANGED));
         shot("hover", () -> move(launcher.tileOf(lab), 0.5f, 0.5f));
         shot("keyboard", () -> {
             move(launcher.searchField(), 0.5f, 0.5f);
@@ -83,7 +94,7 @@ final class LauncherProbe {
         shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
         shot("empty", () -> desktop.launcherPins().restore(List.of()));
         shot("many", () -> {
-            desktop.launcherPins().restore(null);
+            desktop.launcherPins().restore(ARRANGED);
             List<LauncherPins.Item> items = new ArrayList<>(desktop.launcherPins().items());
             for (int i = 0; i < 48; i++) {
                 String[] names = {"Atlas", "Quest Log", "Bank", "Machine Monitor", "Recipe Book", "Skin Studio", "Beacon", "Chunk Map"};
@@ -100,7 +111,7 @@ final class LauncherProbe {
             String name = theme.substring(theme.indexOf(':') + 1);
             shot(name, () -> {
                 desktop.document().setTheme(theme);
-                desktop.launcherPins().restore(null);
+                desktop.launcherPins().restore(ARRANGED);
                 move(launcher.tileOf(lab), 0.5f, 0.5f);
             });
             shot(name + "-search", () -> launcher.search("e"));
@@ -113,7 +124,10 @@ final class LauncherProbe {
 
     private void clip() {
         String editor = "crystalgui:editor", lab = "crystalgui:vfx-lab", cues = "crystalgui:cue-selector";
-        shot(null, () -> desktop.taskbar().start().toggle());
+        shot(null, () -> {
+            desktop.launcherPins().restore(ARRANGED);
+            desktop.taskbar().start().toggle();
+        });
         shot(null, () -> press(launcher.tileOf(editor), 0.5f, 0.4f));
         for (int i = 1; i <= 3; i++) {
             float at = i / 3f;

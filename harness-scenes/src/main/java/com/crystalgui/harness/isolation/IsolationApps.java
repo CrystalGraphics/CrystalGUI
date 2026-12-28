@@ -36,24 +36,24 @@ public final class IsolationApps implements CrystalGuiPlugin {
     public IsolationApps() {
     }
 
-    public static final ApplicationKind DROP_PAD = ApplicationKind.define("harness:drop-pad").title("Drop Pad").multiInstance()
+    public static final ApplicationKind DROP_PAD = ApplicationKind.define("harness:drop-pad").title("Drop Pad").multiInstance().startFolder("Examples")
             .keywords("drop", "drag", "files", "isolation")
             .window(win -> win.size(720, 560)).launch(DropPad::new).build();
 
-    public static final ApplicationKind FREEZER = ApplicationKind.define("harness:freezer").title("Freezer").multiInstance()
+    public static final ApplicationKind FREEZER = ApplicationKind.define("harness:freezer").title("Freezer").multiInstance().startFolder("Examples")
             .keywords("hang", "freeze", "not responding", "isolation")
             .window(win -> win.size(760, 600)).launch(Freezer::new).build();
 
-    public static final ApplicationKind CRASHER = ApplicationKind.define("harness:crasher").title("Crasher").multiInstance()
+    public static final ApplicationKind CRASHER = ApplicationKind.define("harness:crasher").title("Crasher").multiInstance().startFolder("Examples")
             .keywords("crash", "fault", "stopped working", "isolation")
             .window(win -> win.size(760, 680)).launch(Crasher::new).build();
 
-    public static final ApplicationKind WONT_START = ApplicationKind.define("harness:wont-start").title("Won't Start").multiInstance()
+    public static final ApplicationKind WONT_START = ApplicationKind.define("harness:wont-start").title("Won't Start").multiInstance().startFolder("Examples")
             .keywords("couldn't start", "launch", "isolation").launch(context -> {
                 throw new IllegalStateException("this application never starts");
             }).build();
 
-    public static final ApplicationKind MISSING_CLASS = ApplicationKind.define("harness:missing-class").title("Missing Class").multiInstance()
+    public static final ApplicationKind MISSING_CLASS = ApplicationKind.define("harness:missing-class").title("Missing Class").multiInstance().startFolder("Examples")
             .keywords("linkage", "couldn't start", "isolation").launch(context -> {
                 throw new NoClassDefFoundError("com/example/MissingDependency");
             }).build();

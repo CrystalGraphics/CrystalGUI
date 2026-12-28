@@ -878,6 +878,14 @@ name = "apps-game-gallery"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/game-gallery\")" } }] }] }
 
 [[picture]]
+name = "apps-inventory"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/inventory\")" } }] }] }
+
+[[picture]]
+name = "apps-search"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/search\")" } }] }] }
+
+[[picture]]
 name = "apps-monogram"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/monogram\")" } }] }] }
 

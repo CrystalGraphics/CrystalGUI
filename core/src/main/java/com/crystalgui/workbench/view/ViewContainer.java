@@ -1,5 +1,8 @@
 package com.crystalgui.workbench.view;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
@@ -178,6 +181,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         // then had the focus dragged straight back into the panel: the caret was in the right place
         // and the keyboard was not, which reads as the navigation not having worked at all.
         setFocusPolicy(FocusPolicy.CLICK);
+        onConnected(() -> document().scheduler().afterLayout(this, seconds -> fitActions()));
     }
 
     public String containerId() {
@@ -225,7 +229,8 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
                 }
             }
             if (only instanceof TitleActionsContributor actions) {
-                for (ActionButton button : actions.titleActions()) titleActions.append(button);
+                this.actions = List.copyOf(actions.titleActions());
+                for (ActionButton button : this.actions) titleActions.append(button);
                 viewOptions = actions.optionsMenu();
             }
             // THE VIEW IS WHAT ITS OPTIONS ARE ABOUT, and it sits inside this container, so View Mode still
@@ -250,6 +255,9 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
 
     /** Takes the previous view's header controls off, so a container that swaps views does not keep them. */
     private void clearContributedHeader() {
+        for (ActionButton action : overflow) action.setDisplayed(true);
+        overflow = List.of();
+        actions = List.of();
         titleActions.removeAll();
         viewOptions = null;
         if (contributed == null) return;
@@ -257,9 +265,63 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         contributed = null;
     }
 
-    /** The ⋮ menu: the view's options, then the tool window's own. */
+    /** The view's actions. An open menu is among {@link #titleActions}'s children too, beside its button. */
+    private List<ActionButton> actions = List.of();
+
+    /** The actions the title line has no room for, in order: at the top of the ⋮ menu meanwhile. */
+    private List<ActionButton> overflow = List.of();
+
+    /** On the header's buttons while there is no room for even ⋮ beside the title. */
+    public static final String CROWDED_STATE = "crowded";
+
+    /** Whether Hide is in the ⋮ menu meanwhile, and whether this panel has it at all. */
+    private boolean hideInMenu, hasHide = true;
+    private boolean crowded;
+
+    /** After layout: the title stays whole. The last actions go into ⋮ first, then Hide, and then ⋮ goes too. */
+    private void fitActions() {
+        Box line = header.box(), more = options.box();
+        if (line == null || more == null || more.width() <= 0f) return;
+        int fit = actions.size();
+        boolean menuHide = false, none = false;
+        // A window's title bar that holds them has its own room
+        if (trailing.parentElement() == header) {
+            float gap = header.computedStyle().get(LayoutProperties.COLUMN_GAP).resolveOrZero(line.width());
+            float room = line.width() - line.padding().left - line.padding().right - titleWidth() - gap;
+            Box beside = contributed == null ? null : contributed.box();
+            if (beside != null) room -= beside.width() + gap;
+            // They are all as wide as ⋮
+            int places = Math.max(0, (int) (room / more.width()));
+            int own = hasHide ? 2 : 1;
+            none = places == 0;
+            menuHide = hasHide && places < own;
+            fit = Math.max(0, Math.min(fit, places - own));
+        }
+        if (actions.size() - fit == overflow.size() && menuHide == hideInMenu && none == crowded) return;
+        List<ActionButton> now = List.copyOf(actions.subList(fit, actions.size()));
+        boolean hides = menuHide, crowds = none;
+        document().scheduler().nextFrame(this, () -> {
+            overflow = now;
+            hideInMenu = hides;
+            crowded = crowds;
+            for (ActionButton action : actions) action.setDisplayed(!now.contains(action));
+            hide.setDisplayed(!hides);
+            trailing.setState(CROWDED_STATE, crowds);
+        });
+    }
+
+    /** The title whole, not as it is cut. */
+    private float titleWidth() {
+        return title.measure(new Measurable.Constraints(Float.NaN, Float.NaN, Float.NaN, Float.NaN,
+                Measurable.Fit.MAX_CONTENT, Measurable.Fit.MAX_CONTENT)).width();
+    }
+
+    /** The ⋮ menu: the actions with no room, the view's options, then the tool window's own. */
     private ContextMenu optionsMenu() {
         ContextMenu menu = ContextMenu.builder();
+        for (ActionButton action : overflow) menu.rows(action::addTo);
+        if (hideInMenu) menu.rows(rows -> rows.addItem(HIDE_TOOLTIP).attachListener(onHideRequested::emit));
+        if (!overflow.isEmpty() || hideInMenu) menu.separator();
         if (viewOptions != null) menu.contributions(viewOptions).separator();
         return menu.contributions(MenuId.TOOL_WINDOW_OPTIONS);
     }
@@ -365,6 +427,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
      * being moved, and what is hidden is one redundant control inside it.</p>
      */
     public void setHideButtonVisible(boolean visible) {
+        hasHide = visible;
         StyleGroup.inlinePipeline(hide.getStyle().getLayoutGroup(),
                 l -> l.display(visible ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
     }

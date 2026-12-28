@@ -88,7 +88,7 @@ public class ToolWindowFloatTest extends UiDocumentTestBase {
         // The workbench lives in a document, which is what makes a float OWNED rather than top-level.
         workbenchWindow = Desktop.of(document).addWindow(new WindowFrame("Workbench"));
         workbenchWindow.resizeTo(600, 400).moveTo(20, 20);
-        workbenchWindow.setContent(regions.root());
+        workbenchWindow.setContent(regions.root().layout(l -> l.widthPercent(100f).heightPercent(100f)));
         settle();
     }
 

@@ -74,3 +74,25 @@ dockgroup emptystate {
         align-self: flex-start;
     }
 }
+
+/* In a small window, or a page zoomed in, the lines wrap. Elsewhere they don't, so they never jump about as a panel is
+   resized */
+@media (max-width: 700px) {
+    emptystate {
+        &::part(lines) {
+            max-width: 100%;
+            padding: 0 12px;
+        }
+
+        &::part(heading),
+        &::part(line) {
+            max-width: 100%;
+            white-space: pre-wrap;
+            text-align: center;
+        }
+
+        &:state(start-aligned)::part(line) {
+            text-align: start;
+        }
+    }
+}

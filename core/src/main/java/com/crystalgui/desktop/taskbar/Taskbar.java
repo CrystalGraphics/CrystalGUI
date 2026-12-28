@@ -149,6 +149,9 @@ public class Taskbar extends UIElement {
     /** On the entries row while an entry is dragged along it: the sheet lets the dragged entry paint past the row. */
     public static final String REORDERING_STATE = "reordering";
 
+    /** On the bar, while an application held over it would be pinned by letting go. */
+    public static final String RECEIVING_STATE = "receiving";
+
     /** How long the pointer rests on a button before its name shows: Windows' one second. */
     private static final float TOOLTIP_DELAY_SECONDS = 1f;
 

@@ -8,14 +8,20 @@
  *         .launcher-board             the pinned tiles
  *         .launcher-hint              what it says with none
  *       .launcher-heading
- *       .launcher-apps                every app, or what a search finds
+ *       .launcher-folders             every app, in folders
+ *         .launcher-folder
+ *           .launcher-folder-box      up to four .launcher-app
+ *           .launcher-folder-name
+ *       .launcher-apps                what a search finds
  *       .launcher-empty               what it says when that's nothing
  *     .launcher-group                 an open group, over its tile. :state(leaving) while its app is dragged out
- *       .launcher-group-title
- *       .launcher-board
+ *       .launcher-group-title         or .launcher-group-folder-title, for a folder of All apps
+ *       .launcher-group-page
+ *         .launcher-board
  *     .launcher-ghost                 what is being dragged
  *
  *   .launcher-tile, .launcher-row     an app or a group: a big icon over its name, or a small one beside it
+ *   .launcher-app                     an app in a folder, or the rest of the folder: a big icon alone
  *                                     :state(group | running | current | held | joining)
  *     .launcher-tile-face
  *       .window-icon
@@ -52,14 +58,25 @@ launcher {
     }
 
     > searchfield {
-        height: 48px;
+        height: 44px;
         flex-shrink: 0;
-        gap: 8px;
-        padding-inline: 12px;
+        gap: 12px;
+        margin-bottom: 4px;
+        padding-inline: 16px;
+        border-radius: var(--launcher-search-radius);
+        /* It has the keyboard all the time, so a ring would say nothing */
         outline-color: var(--launcher-search-border);
-        /* It has the keyboard all the time, so a ring would say nothing: a line, as Windows' boxes have */
-        background: linear-gradient(var(--launcher-search-focus-line), var(--launcher-search-focus-line)) bottom / 100% 2px no-repeat,
-                    var(--launcher-search-bg);
+        background: var(--launcher-search-bg);
+
+        &::part(icon) {
+            margin: 0;
+            overlay: icon("crystalgui:apps/search");
+        }
+
+        &::part(clear),
+        &::part(field)::placeholder {
+            color: var(--launcher-hint-fg);
+        }
     }
 }
 
@@ -89,8 +106,9 @@ launcher {
     }
 }
 
+/* Back while a search's app is dragged, so there is somewhere to pin it */
 .launcher-pinned {
-    launcher:state(searching) & {
+    launcher:state(searching):not(:state(dragging)) & {
         display: none;
     }
 }
@@ -111,13 +129,50 @@ launcher {
     text-align: center;
 }
 
-.launcher-apps {
+/* Every app, in the folders they name */
+.launcher-folders {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+    padding: 0 12px 8px;
 
     launcher:state(searching) & {
+        display: none;
+    }
+}
+
+.launcher-folder {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.launcher-folder-box {
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    /* Both rows even with two apps, so every folder is as tall */
+    grid-template: 64px 64px / 64px 64px;
+    place-content: center;
+    padding-block: 10px;
+    border-radius: var(--launcher-radius);
+    background: var(--launcher-folder-bg);
+}
+
+.launcher-folder-name {
+    max-width: 100%;
+    font-size: var(--font-size-small);
+}
+
+/* What a search finds */
+.launcher-apps {
+    display: none;
+
+    launcher:state(searching) & {
+        display: grid;
         margin-top: 16px;
-        grid-template-columns: 1fr;
         animation: launcher-found var(--motion-fade-fast);
     }
 }
@@ -138,6 +193,7 @@ launcher {
 /* ── An app or a group ─────────────────────────────────────────────────────────────────────────────────── */
 
 .launcher-tile,
+.launcher-app,
 .launcher-row {
     min-width: 0;
     box-sizing: border-box;
@@ -181,6 +237,17 @@ launcher {
     }
 }
 
+/* In a folder: its icon alone */
+.launcher-app {
+    width: 64px;
+    height: 64px;
+    padding: 0;
+
+    .launcher-tile-name {
+        display: none;
+    }
+}
+
 .launcher-row {
     height: 48px;
     padding: 0 12px;
@@ -217,12 +284,14 @@ launcher {
         scale: 0.88;
     }
 
-    .launcher-tile & {
+    .launcher-tile &,
+    .launcher-app & {
         width: 64px;
         height: 64px;
     }
 
-    .launcher-tile & > .window-icon {
+    .launcher-tile & > .window-icon,
+    .launcher-app & > .window-icon {
         width: 52px;
         height: 52px;
         padding: 10px;
@@ -298,24 +367,24 @@ launcher {
     inset: 4px;
     box-sizing: border-box;
     display: grid;
-    /* Both rows from the start, so the first apps fill it from its corner */
-    grid-template: 22px 22px / 22px 22px;
+    grid-template-columns: 24px 24px;
+    grid-auto-rows: 24px;
     place-content: center;
-    gap: 4px;
+    gap: 3px;
     border-radius: var(--window-icon-radius);
     background: transparent;
     transition: background-color var(--motion-fade-fast), scale var(--motion-move-fast);
 
     > .window-icon {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         box-sizing: border-box;
         padding: 4px;
         border-radius: var(--window-icon-radius);
         font-size: 12px;
     }
 
-    :state(group) & {
+    .launcher-tile:state(group) & {
         background: var(--launcher-group-bg);
     }
 
@@ -342,7 +411,8 @@ launcher {
     padding: 16px 16px 12px;
     outline: var(--border-width) solid var(--launcher-group-panel-border);
     border-radius: var(--launcher-radius);
-    background: var(--launcher-group-panel-bg);
+    background: none;
+    backdrop-filter: var(--launcher-group-panel-glass) fallback(var(--launcher-group-panel-bg));
     box-shadow: var(--launcher-group-panel-shadow);
     color: var(--launcher-fg);
     opacity: 0;
@@ -364,6 +434,18 @@ launcher {
     &:has(.launcher-tile:nth-child(4)) {
         width: 456px;
     }
+}
+
+.launcher-group-page {
+    min-height: 0;
+    flex-shrink: 1;
+}
+
+.launcher-group-folder-title {
+    padding: 8px;
+    color: var(--launcher-heading-fg);
+    font-size: var(--font-size-title);
+    font-weight: 600;
 }
 
 .launcher-group-title {

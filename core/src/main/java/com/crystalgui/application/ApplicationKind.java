@@ -96,6 +96,7 @@ public final class ApplicationKind {
     private final boolean multiInstance;
     private final boolean preventPinning;
     private final @Nullable String startGroup;
+    private final String startFolder;
     private final List<Class<?>> needs;
     @Nullable
     private final Supplier<? extends UIElement> loadingView;
@@ -142,6 +143,7 @@ public final class ApplicationKind {
         this.multiInstance = b.multiInstance;
         this.preventPinning = b.preventPinning;
         this.startGroup = b.startGroup;
+        this.startFolder = b.startFolder;
         this.needs = List.copyOf(b.needs);
         this.loadingView = b.loadingView;
         this.autostart = b.autostart;
@@ -234,6 +236,11 @@ public final class ApplicationKind {
     @Nullable
     public String startGroup() {
         return startGroup;
+    }
+
+    /** The folder it is in under the launcher's <em>All apps</em>, {@code "Other"} when it names none. @see Builder#startFolder */
+    public String startFolder() {
+        return startFolder;
     }
 
     /** Whether it needs a server: it declared a service only a connection gives. */
@@ -705,6 +712,7 @@ public final class ApplicationKind {
         private boolean multiInstance;
         private boolean preventPinning;
         private @Nullable String startGroup;
+        private String startFolder = "Other";
         private final List<Class<?>> needs = new ArrayList<>();
         @Nullable
         private Supplier<? extends UIElement> loadingView;
@@ -1028,6 +1036,22 @@ public final class ApplicationKind {
         /** {@link #pinnedToStart()}, in the group of this name, which it shares with every application that names it. */
         public Builder pinnedToStart(String group) {
             this.startGroup = group;
+            return this;
+        }
+
+        /**
+         * The folder it is in under the launcher's <em>All apps</em>, shared with every application that names it.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:probe").title("Probe").startFolder("Tools")...build();      // beside CrystalGUI's
+         * ApplicationKind.define("mymod:spells").title("Spells").startFolder("Magic")...build();    // one of your own
+         * }</pre>
+         *
+         * <p>CrystalGUI's are {@code Create}, {@code Tools}, {@code Game} and {@code Examples}. Without this it is in
+         * {@code Other}.</p>
+         */
+        public Builder startFolder(String folder) {
+            this.startFolder = Objects.requireNonNull(folder, "folder");
             return this;
         }
 

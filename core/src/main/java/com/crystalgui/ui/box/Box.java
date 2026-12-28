@@ -151,6 +151,8 @@ public final class Box {
     float x, y, width, height, contentWidth, contentHeight;
     /** Its style's effective zoom: device pixels per CSS pixel of this box. Set with its layout style. */
     float zoom = 1f;
+    /** The floors its layout was given. @see UIElement#layoutFloor */
+    float floorWidth, floorHeight;
     /** {@code position: sticky}, and how far it has moved this box, in device pixels. @see Sticky */
     boolean sticky;
     float stickyX, stickyY;

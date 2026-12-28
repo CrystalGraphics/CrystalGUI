@@ -1,10 +1,12 @@
 package com.crystalgui.desktop.launcher;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.manager.SessionRecord;
+import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
@@ -114,6 +116,58 @@ public class LauncherDragTest extends UiDocumentTestBase {
         assertEquals(launcher.searchField().field(), document.focus().focused());
     }
 
+    /** The launcher hangs off Start, which a click on an empty part of it is not on. */
+    @Test
+    public void anEmptyPartClosesNothingItIsIn() {
+        desktop.launcherPins().group("test:beta", "test:alpha");
+        settle();
+        click(launcher.pinnedArea(), 0.95f, 0.1f);
+        assertTrue("a click beside the heading closed the launcher", launcher.isOpen());
+        String key = desktop.launcherPins().groups().get(0).key();
+        launcher.openGroup(key, false);
+        settle();
+        click(launcher.groupPanel(), 0.9f, 0.9f);
+        assertTrue("a click on the group's empty part closed the launcher", launcher.isOpen());
+        assertTrue("a click on the group's empty part closed it", launcher.groupPanel().isOpen());
+        click(launcher.page(), 0.98f, 0.98f);
+        assertFalse("a click beside the group left it open", launcher.groupPanel().isOpen());
+        assertTrue("a click beside the group closed the launcher", launcher.isOpen());
+    }
+
+    private void click(UIElement on, float fx, float fy) {
+        int[] at = on(on, fx, fy);
+        move(at[0], at[1]);
+        frame();
+        press(at[0], at[1]);
+        frame();
+        release(at[0], at[1]);
+        settle();
+    }
+
+    /** With a fifth application the folder's last place holds the rest: it opens all of them, and one can be pinned from there. */
+    @Test
+    public void aFolderOpensWhatDoesNotFit() {
+        for (String name : new String[] {"Epsilon", "Zeta"}) {
+            desktop.applications().install(ApplicationKind.define("test:" + name.toLowerCase()).title(name)
+                    .content(app -> new UIElement()).build());
+        }
+        launcher.refill();
+        settle();
+        assertNotNull(launcher.rowOf(desktop.applications().byId("test:alpha")));
+        assertEquals("the rest is drawn as well", null, launcher.rowOf(desktop.applications().byId("test:zeta")));
+        int[] at = on(launcher.folder("Other"), 0.5f, 0.5f);
+        move(at[0], at[1]);
+        frame();
+        press(at[0], at[1]);
+        release(at[0], at[1]);
+        settle();
+        assertTrue("the folder did not open", launcher.groupPanel().isOpen());
+        assertEquals(6, launcher.groupPanel().board().tiles().size());
+        drag(launcher.groupPanel().board().tile("test:zeta"), launcher.pinnedArea(), 0.95f, 0.6f);
+        drop(launcher.pinnedArea(), 0.95f, 0.6f);
+        assertEquals("alpha beta gamma zeta", board());
+    }
+
     @Test
     public void draggingPastATileMovesIt() {
         UIElement gamma = tile("gamma");
@@ -133,6 +187,90 @@ public class LauncherDragTest extends UiDocumentTestBase {
         assertTrue("nothing says it would join", tile("gamma").hasState(LauncherTile.JOINING_STATE));
         drop(tile("gamma"), 0.5f, 0.35f);
         assertEquals("beta (gamma alpha)", board());
+    }
+
+    /** Letting go after Escape is no click on what was dragged, nor is a right click in the middle a menu. */
+    @Test
+    public void whatIsCancelledOpensNothing() {
+        for (boolean escape : new boolean[] {true, false}) {
+            UIElement alpha = tile("alpha");
+            int[] home = on(alpha, 0.5f, 0.35f);
+            drag(alpha, tile("gamma"), 0.9f, 0.35f);
+            if (escape) keyPress(CgKeyCodes.KEY_ESCAPE);
+            else press(home[0] + 60, home[1], CgMouseCodes.RIGHT_BUTTON);
+            frame();
+            assertFalse("it goes on", launcher.hasState(LauncherDrag.DRAGGING_STATE));
+            move(home[0], home[1]);
+            frame();
+            if (!escape) release(home[0], home[1], CgMouseCodes.RIGHT_BUTTON);
+            release(home[0], home[1]);
+            settle();
+            assertEquals("alpha beta gamma", board());
+            assertEquals("letting go opened it", 0, opened);
+            assertTrue(launcher.isOpen());
+        }
+    }
+
+    @Test
+    public void droppingOnTheTaskbarPinsThere() {
+        drag(launcher.rowOf(desktop.applications().byId("test:delta")), desktop.taskbar(), 0.2f, 0.5f);
+        assertTrue("the taskbar doesn't show it", desktop.taskbar().hasState(Taskbar.RECEIVING_STATE));
+        drop(desktop.taskbar(), 0.2f, 0.5f);
+        assertTrue(desktop.pins().ids().contains("test:delta"));
+        assertFalse(desktop.taskbar().hasState(Taskbar.RECEIVING_STATE));
+        assertEquals("alpha beta gamma", board());
+    }
+
+    @Test
+    public void aSearchsResultCanBePinned() {
+        launcher.search("delta");
+        settle();
+        drag(launcher.rowOf(desktop.applications().byId("test:delta")), launcher.searchField(), 0.5f, 0.5f);
+        drag(launcher.pinnedArea(), 0.95f, 0.6f);
+        drop(launcher.pinnedArea(), 0.95f, 0.6f);
+        assertEquals("alpha beta gamma delta", board());
+    }
+
+    /** With Pinned scrolled out of sight, holding what is dragged at the top brings it back. */
+    @Test
+    public void theEdgesScroll() {
+        for (int i = 0; i < 60; i++) {
+            desktop.applications().install(ApplicationKind.define("test:more-" + i).title("More " + i).startFolder("F" + i)
+                    .content(app -> new UIElement()).build());
+        }
+        launcher.refill();
+        settle();
+        launcher.page().setScroll(0f, 400f);
+        settle();
+        float from = launcher.page().scrollTop();
+        assertTrue("nothing to scroll", from > 100f);
+        UIElement seen = null;
+        for (int i = 0; i < 60 && seen == null; i++) {
+            UIElement each = launcher.rowOf(desktop.applications().byId("test:more-" + i));
+            int[] at = on(each, 0.5f, 0.5f);
+            if (launcher.page().containsSurfacePoint(at[0], at[1]) && launcher.page().toLocal(at[0], at[1]).y > 200f) seen = each;
+        }
+        drag(seen, launcher.page(), 0.5f, 0.01f);
+        for (int i = 0; i < 200; i++) frame(0.016f);
+        assertEquals("it did not scroll to the top", 0f, launcher.page().scrollTop(), 1f);
+    }
+
+    /** The launcher going, as when an application starts by itself, leaves nothing in the air. */
+    @Test
+    public void closingItEndsTheDrag() {
+        drag(tile("alpha"), tile("gamma"), 0.9f, 0.35f);
+        launcher.hide();
+        settle();
+        assertFalse(launcher.hasState(LauncherDrag.DRAGGING_STATE));
+        assertEquals("alpha beta gamma", board());
+    }
+
+    private void drag(UIElement to, float fx, float fy) {
+        int[] at = on(to, fx, fy);
+        for (int i = 0; i < 4; i++) {
+            move(at[0] + i % 2, at[1]);
+            frame();
+        }
     }
 
     @Test

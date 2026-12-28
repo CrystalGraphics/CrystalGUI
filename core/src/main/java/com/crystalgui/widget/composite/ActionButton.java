@@ -1,5 +1,6 @@
 package com.crystalgui.widget.composite;
 
+import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.signal.Connection;
 import java.util.ArrayList;
@@ -276,6 +277,20 @@ public class ActionButton extends Button {
             // AT ONCE, not on the next refresh: a toggle's face is the answer to the press.
             refreshFace();
         }
+    }
+
+    /**
+     * Adds what this button does to {@code menu} as a row, for a bar with no room for the button: its command, or its
+     * own menu as a submenu.
+     */
+    public MenuItem addTo(Menu menu) {
+        MenuItem row = this.menu != null ? menu.addSubmenu(menuLabel, this.menu.get().build(registry, source()))
+                : MenuBuilder.row(menu, registry, source(), commandId, null);
+        if (iconName != null) {
+            row.setIcon(showingToggled ? toggledIconName : iconName, null);
+            menu.setState(Menu.HAS_ICONS_STATE, true);
+        }
+        return row;
     }
 
     /** Greys the button while its command is disabled. A menu button is always live. */

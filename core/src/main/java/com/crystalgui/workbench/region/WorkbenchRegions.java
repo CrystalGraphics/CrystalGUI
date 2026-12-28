@@ -1,8 +1,12 @@
 package com.crystalgui.workbench.region;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.layout.SplitView;
 
+import java.util.Set;
+import java.util.EnumSet;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -110,6 +114,8 @@ public final class WorkbenchRegions {
         frame.onPercentageChanged.connect(ignored -> captureWeights());
         centre.onPercentageChanged.connect(ignored -> captureWeights());
 
+        rootBox.onConnected(() -> rootBox.document().scheduler().afterLayout(rootBox, seconds -> fold()));
+
         weights.put(DockRegion.SIDEBAR, 0.20f);
         weights.put(DockRegion.PANEL, 0.30f);
         weights.put(DockRegion.AUXILIARY, 0.22f);
@@ -145,6 +151,100 @@ public final class WorkbenchRegions {
         if (region == DockRegion.EDITOR) return true;
         RegionHost host = hosts.get(region);
         return host != null && !host.isEmpty();
+    }
+
+    // ── With too little room ────────────────────────────────────────────────────────────────────
+
+    /** What the editor keeps, and what a panel beside it or under it needs to be of use, in pixels. */
+    private static final float EDITOR_WIDTH = 240f, SIDE_WIDTH = 176f, EDITOR_HEIGHT = 140f, PANEL_HEIGHT = 120f;
+    /** What is left of the editor beside a panel opened all the same. */
+    private static final float LEAST_EDITOR_WIDTH = 100f;
+
+    /** The regions that gave the editor their room: still open, and back once there is enough again. */
+    private Set<DockRegion> folded = EnumSet.noneOf(DockRegion.class);
+    /** Those the user opened while there was too little, the newest first: they stay until there is enough. */
+    private final List<DockRegion> asked = new ArrayList<>();
+
+    /** A region folded away, or came back. */
+    public final Signal.Action onDidFold = new Signal.Action();
+
+    /** Whether {@code region} is open and on screen: not while the window is too small for it. */
+    public boolean isShown(DockRegion region) {
+        return isVisible(region) && !folded.contains(region);
+    }
+
+    /** Whether {@code region} is open, and folded away for want of room. */
+    public boolean isFolded(DockRegion region) {
+        return folded.contains(region);
+    }
+
+    /** Brings {@code region} on screen however little room there is, because the user asked for it: others make way. */
+    public void unfold(DockRegion region) {
+        asked.remove(region);
+        asked.add(0, region);
+        if (!folded.remove(region)) return;
+        sync();
+        onDidFold.emit();
+    }
+
+    /** Below this a side panel opens at {@link #SIDE_WIDTH}, as its share of the window would be a sliver. */
+    private static final float NARROW = 800f;
+
+    /** What the user made the side panels while narrow: their shares of a wide window stay as they were. */
+    private final Map<DockRegion, Float> narrowWeights = new EnumMap<>(DockRegion.class);
+
+    /** The width the shares were last worked out for. */
+    private float laidOutIn;
+
+    private boolean isNarrow() {
+        return laidOutIn > 0f && laidOutIn < NARROW;
+    }
+
+    /** {@code region}'s share as it is shown: {@link #weightOf}, or enough to read while the window is narrow. */
+    private float shareOf(DockRegion region) {
+        if (region == DockRegion.PANEL || !isNarrow()) return weightOf(region);
+        Float chosen = narrowWeights.get(region);
+        return chosen != null ? chosen : Math.max(weightOf(region), SIDE_WIDTH / laidOutIn);
+    }
+
+    /** A side panel was dragged to {@code share}. */
+    private void keep(DockRegion region, float share) {
+        (isNarrow() ? narrowWeights : weights).put(region, share);
+    }
+
+    /** After layout: which regions there is no room for. The right one goes before the left, and one just asked for last. */
+    private void fold() {
+        Box box = rootBox.box();
+        if (box == null || box.width() <= 0f || box.height() <= 0f) return;
+        asked.removeIf(region -> !isVisible(region));
+        Set<DockRegion> now = EnumSet.noneOf(DockRegion.class);
+        List<DockRegion> sides = new ArrayList<>(asked);
+        for (DockRegion side : new DockRegion[] {DockRegion.SIDEBAR, DockRegion.AUXILIARY}) {
+            if (!sides.contains(side)) sides.add(side);
+        }
+        float room = box.width() - EDITOR_WIDTH;
+        boolean enough = true;
+        for (DockRegion side : sides) {
+            if (side == DockRegion.PANEL || !isVisible(side)) continue;
+            boolean fits = room >= SIDE_WIDTH;
+            enough &= fits;
+            if (!fits && !(asked.contains(side) && room >= SIDE_WIDTH - EDITOR_WIDTH + LEAST_EDITOR_WIDTH)) now.add(side);
+            else room -= SIDE_WIDTH;
+        }
+        boolean tall = box.height() >= EDITOR_HEIGHT + PANEL_HEIGHT;
+        if (isVisible(DockRegion.PANEL) && !tall && !asked.contains(DockRegion.PANEL)) now.add(DockRegion.PANEL);
+        if (enough) asked.removeIf(region -> region != DockRegion.PANEL);
+        if (tall) asked.remove(DockRegion.PANEL);
+        boolean reshare = box.width() != laidOutIn && (box.width() < NARROW || isNarrow());
+        if (now.equals(folded)) {
+            if (reshare) rootBox.document().scheduler().nextFrame(rootBox, this::sync);
+            return;
+        }
+        rootBox.document().scheduler().nextFrame(rootBox, () -> {
+            folded = now;
+            sync();
+            onDidFold.emit();
+        });
     }
 
     /**
@@ -186,18 +286,19 @@ public final class WorkbenchRegions {
      */
     public void sync() {
         if (capturing) return;
+        laidOutIn = rootBox.box() == null ? 0f : rootBox.box().width();
         // THE ROW: sidebar | editor | auxiliary.
         List<UIElement> rowParts = new ArrayList<>();
         List<Float> rowWeights = new ArrayList<>();
-        if (isVisible(DockRegion.SIDEBAR)) {
+        if (isShown(DockRegion.SIDEBAR)) {
             rowParts.add(hosts.get(DockRegion.SIDEBAR));
-            rowWeights.add(weightOf(DockRegion.SIDEBAR));
+            rowWeights.add(shareOf(DockRegion.SIDEBAR));
         }
         rowParts.add(editor);
         rowWeights.add(editorShareOf(DockRegion.SIDEBAR, DockRegion.AUXILIARY));
-        if (isVisible(DockRegion.AUXILIARY)) {
+        if (isShown(DockRegion.AUXILIARY)) {
             rowParts.add(hosts.get(DockRegion.AUXILIARY));
-            rowWeights.add(weightOf(DockRegion.AUXILIARY));
+            rowWeights.add(shareOf(DockRegion.AUXILIARY));
         }
         UIElement rowContent = SplitFill.mount(centre, rowParts, rowWeights);
 
@@ -206,7 +307,7 @@ public final class WorkbenchRegions {
         List<Float> columnWeights = new ArrayList<>();
         columnParts.add(rowContent);
         columnWeights.add(editorShareOf(DockRegion.PANEL));
-        if (isVisible(DockRegion.PANEL)) {
+        if (isShown(DockRegion.PANEL)) {
             columnParts.add(hosts.get(DockRegion.PANEL));
             columnWeights.add(weightOf(DockRegion.PANEL));
         }
@@ -232,7 +333,7 @@ public final class WorkbenchRegions {
     private float editorShareOf(DockRegion... regions) {
         float taken = 0f;
         for (DockRegion region : regions) {
-            if (isVisible(region)) taken += weightOf(region);
+            if (isShown(region)) taken += shareOf(region);
         }
         return 1f - taken;
     }
@@ -251,13 +352,13 @@ public final class WorkbenchRegions {
         try {
             float[] row = centre.getWeights();
             int at = 0;
-            if (isVisible(DockRegion.SIDEBAR) && at < row.length) weights.put(DockRegion.SIDEBAR, row[at++]);
+            if (isShown(DockRegion.SIDEBAR) && at < row.length) keep(DockRegion.SIDEBAR, row[at++]);
             at++; // the editor
-            if (isVisible(DockRegion.AUXILIARY) && at < row.length) {
-                weights.put(DockRegion.AUXILIARY, row[at]);
+            if (isShown(DockRegion.AUXILIARY) && at < row.length) {
+                keep(DockRegion.AUXILIARY, row[at]);
             }
             float[] column = frame.getWeights();
-            if (isVisible(DockRegion.PANEL) && column.length > 1) {
+            if (isShown(DockRegion.PANEL) && column.length > 1) {
                 weights.put(DockRegion.PANEL, column[1]);
             }
         } finally {

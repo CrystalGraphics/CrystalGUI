@@ -7,6 +7,7 @@ import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
@@ -29,6 +30,8 @@ final class LauncherTile extends Button implements DataProvider {
 
     static final String TILE_CLASS = "launcher-tile";
     static final String ROW_CLASS = "launcher-row";
+    /** Its icon alone, in a folder. The name is its tip. */
+    static final String APP_CLASS = "launcher-app";
     static final String FACE_CLASS = "launcher-tile-face";
     static final String MARK_CLASS = "launcher-tile-mark";
     static final String NAME_CLASS = "launcher-tile-name";
@@ -56,6 +59,9 @@ final class LauncherTile extends Button implements DataProvider {
     private ApplicationKind kind;
     @Nullable
     private LauncherPins.Group group;
+    private boolean folder;
+    @Nullable
+    private final Tooltip tip;
 
     LauncherTile(String cssClass) {
         super("");
@@ -74,6 +80,7 @@ final class LauncherTile extends Button implements DataProvider {
         name.addClass(NAME_CLASS);
         name.setHitTest(false);
         append(name);
+        tip = cssClass.equals(APP_CLASS) ? Tooltip.attach(this, "") : null;
     }
 
     LauncherTile show(ApplicationKind shown, boolean running) {
@@ -81,7 +88,7 @@ final class LauncherTile extends Button implements DataProvider {
         kind = shown;
         group = null;
         icon.show(shown.icon(), shown.displayName());
-        name.setText(shown.displayName());
+        name(shown.displayName());
         setState(GROUP_STATE, false);
         setState(RUNNING_STATE, running);
         return this;
@@ -98,10 +105,28 @@ final class LauncherTile extends Button implements DataProvider {
             small.setDisplayed(i < apps.size());
             if (i < apps.size()) small.show(apps.get(i).icon(), apps.get(i).displayName());
         }
-        name.setText(shown.name());
+        name(shown.name());
         setState(GROUP_STATE, true);
         setState(RUNNING_STATE, false);
         return this;
+    }
+
+    /** The place in a folder that holds the rest of it. Its {@link #group} is the whole folder, which is nobody's to edit. */
+    LauncherTile showFolder(String title, List<ApplicationKind> all, List<ApplicationKind> rest) {
+        folder = true;
+        show(new LauncherPins.Group("folder:" + title, title, all.stream().map(ApplicationKind::id).toList()), rest);
+        name("More in " + title);
+        return this;
+    }
+
+    private void name(String text) {
+        name.setText(text);
+        if (tip != null) tip.setText(text);
+    }
+
+    /** Whether it holds the rest of a folder, and so {@link #group} is not a pinned one. */
+    boolean isFolder() {
+        return folder;
     }
 
     /** What it shows, as {@link LauncherPins.Item#key}. */
@@ -128,6 +153,6 @@ final class LauncherTile extends Button implements DataProvider {
     @Nullable
     public Object getData(DataKey<?> asked) {
         if (asked == ApplicationKind.DATA_KEY) return kind;
-        return asked == GROUP ? group : null;
+        return asked == GROUP && !folder ? group : null;
     }
 }

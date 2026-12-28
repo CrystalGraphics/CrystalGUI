@@ -139,6 +139,44 @@ public class TitleActionsTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void actionsWithNoRoomGoIntoTheOptionsMenu() {
+        withDefaultStyles();
+        container.layout(l -> l.width(300));
+        settle();
+        assertTrue(panel.collapse.isDisplayed());
+
+        container.layout(l -> l.width(170));
+        settle();
+        assertFalse("the last goes first", panel.collapse.isDisplayed());
+        ActionButton options = null;
+        for (UIElement each : container.composedSubtree()) {
+            if (each.hasClass(ViewContainer.OPTIONS_CLASS)) options = (ActionButton) each;
+        }
+        options.onPressed.emit();
+        settle();
+        List<String> labels = openMenu().getItems().stream().map(MenuItem::getText).toList();
+        assertTrue(labels.toString(), labels.contains("Collapse All"));
+        assertFalse("Hide has room", labels.contains("Hide"));
+        options.onPressed.emit();
+
+        container.layout(l -> l.width(125));
+        settle();
+        options.onPressed.emit();
+        settle();
+        labels = openMenu().getItems().stream().map(MenuItem::getText).toList();
+        assertTrue(labels.toString(), labels.contains("Hide"));
+        options.onPressed.emit();
+
+        container.layout(l -> l.width(80));
+        settle();
+        assertTrue("the title alone", options.parentElement().customStates().contains(ViewContainer.CROWDED_STATE));
+
+        container.layout(l -> l.width(300));
+        settle();
+        assertTrue("back with the room", panel.collapse.isDisplayed());
+    }
+
+    @Test
     public void theActionsSitInOrderBeforeTheOptionsMenuAndHide() {
         assertEquals(List.of(panel.add, panel.expand, panel.collapse), container.titleActions());
         UIElement trailing = panel.add.parentElement().parentElement();

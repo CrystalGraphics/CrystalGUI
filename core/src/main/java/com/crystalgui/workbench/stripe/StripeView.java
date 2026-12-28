@@ -49,6 +49,9 @@ import com.crystalgui.ui.service.Input;
 
 import javax.annotation.Nullable;
 
+import java.util.Comparator;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -298,6 +301,7 @@ public class StripeView extends UIElement {
                                                   : AnchoredPlacement.Side.RIGHT)
                 .setGap(TOOLTIP_GAP);
         append(more);
+        onConnected(() -> document().scheduler().afterLayout(this, seconds -> fit()));
         // ON THE RAIL, so it opens on the blank space below the buttons as well as on one -- "right-click a
         // tool window bar" is how IntelliJ words the gesture, and Show Tool Window Names is the bar's
         // setting rather than any button's. The builder is handed whatever was pressed, so a press ON a
@@ -366,6 +370,17 @@ public class StripeView extends UIElement {
     private Menu moreMenu() {
         Menu menu = new Menu();
         ToolWindowManager toolWindows = workbench.toolWindowManager();
+        for (ItemButton button : buttons.values()) {
+            if (!overflow.contains(button.typeId)) continue;
+            DockPanelDescriptor descriptor = toolWindows.descriptorOf(button.typeId);
+            if (descriptor == null) continue;
+            MenuItem item = menu.addItem(descriptor.title());
+            item.setIcon(descriptor.icon(), null);
+            KeyChord chord = Keymap.acceleratorFor(this, commandIdFor(button.typeId));
+            if (chord != null) item.setAccelerator(chord.toString());
+            item.attachListener(() -> toolWindows.togglePanel(button.typeId));
+        }
+        if (rail != StripeRail.LEFT) return menu;
         for (String typeId : toolWindows.hidden()) {
             DockPanelDescriptor descriptor = toolWindows.descriptorOf(typeId);
             if (descriptor == null) continue;
@@ -748,8 +763,9 @@ public class StripeView extends UIElement {
         // tool windows. Shown only when it would have something to list, and only on the LEFT: it lists
         // the whole workbench's hidden windows, so a second copy on the right would be a second door to
         // one room -- and IntelliJ's sits on the left for the same reason.
-        boolean anyHidden = rail == StripeRail.LEFT
-                && !workbench.toolWindowManager().hidden().isEmpty();
+        // Either rail's while it is too short for its own buttons. @see #fit
+        boolean anyHidden = listsHidden() || !overflow.isEmpty();
+        for (ItemButton button : buttons.values()) button.setDisplayed(!overflow.contains(button.typeId));
         more.setDisplayed(anyHidden);
         if (anyHidden) wanted.add(more);
         // ALWAYS PRESENT, always between the groups -- see SPACER_CLASS. It is placed even when the bottom
@@ -774,6 +790,53 @@ public class StripeView extends UIElement {
             append(element);
         }
     }
+
+    // ── A rail too short for its buttons ────────────────────────────────────────────────────────
+
+    /** The buttons there is no room for: under ⋯ meanwhile, and back once there is. */
+    private Set<String> overflow = new HashSet<>();
+
+    private boolean listsHidden() {
+        return rail == StripeRail.LEFT && !workbench.toolWindowManager().hidden().isEmpty();
+    }
+
+    /** After layout: how many buttons fit. The top group's last go first, and one whose panel is on screen goes last. */
+    private void fit() {
+        Box box = box();
+        if (box == null || box.height() <= 0f || dragging != null || insertion.box() != null) return;
+        float each = 0f, rest = box.padding().top + box.padding().bottom;
+        for (ItemButton button : buttons.values()) {
+            Box own = button.isDisplayed() ? button.box() : null;
+            if (own != null) each = Math.max(each, own.height() + own.margin().top + own.margin().bottom);
+        }
+        Box line = separator.box();
+        if (line != null) rest += line.height() + line.margin().top + line.margin().bottom;
+        if (each <= 0f) return;
+        int room = (int) ((box.height() - rest + SLACK) / each);
+        Set<String> now = new HashSet<>();
+        if (buttons.size() + (listsHidden() ? 1 : 0) > room) {
+            List<ItemButton> order = new ArrayList<>(slotButtons(DockRegion.PANEL, rail.bottomSide()));
+            order.addAll(0, slotButtons(rail.topRegion(), RegionSide.SECONDARY));
+            order.addAll(0, slotButtons(rail.topRegion(), RegionSide.PRIMARY));
+            int top = order.size() - slotButtons(DockRegion.PANEL, rail.bottomSide()).size();
+            List<ItemButton> leaving = new ArrayList<>();
+            for (int i = top - 1; i >= 0; i--) leaving.add(order.get(i));
+            for (int i = order.size() - 1; i >= top; i--) leaving.add(order.get(i));
+            leaving.sort(Comparator.comparing(ItemButton::isChecked));
+            // ⋯ takes a place too
+            for (int i = 0; i < Math.min(leaving.size(), buttons.size() - Math.max(0, room - 1)); i++) {
+                now.add(leaving.get(i).typeId);
+            }
+        }
+        if (now.equals(overflow)) return;
+        document().scheduler().nextFrame(this, () -> {
+            overflow = now;
+            reorder();
+        });
+    }
+
+    /** The last button's margin reaches past the rail. */
+    private static final float SLACK = 6f;
 
     /** Whether this rail currently carries a button for {@code typeId}. */
     public boolean holds(String typeId) {
@@ -1300,7 +1363,7 @@ public class StripeView extends UIElement {
             this.workbench = workbench;
             this.typeId = typeId;
             this.title = title;
-            this.lastKnownOpen = workbench.isPanelOpen(typeId);
+            this.lastKnownOpen = workbench.toolWindowManager().isPanelShown(typeId);
             badge.set(Attribute.PART, BADGE_PART);
             // Never a click target: the badge sits over the icon, and a press on it means the button.
             badge.setHitTest(false);
@@ -1382,7 +1445,7 @@ public class StripeView extends UIElement {
 
         @Override
         public boolean isChecked() {
-            return workbench.isPanelOpen(typeId);
+            return workbench.toolWindowManager().isPanelShown(typeId);
         }
 
         /**
@@ -1410,7 +1473,7 @@ public class StripeView extends UIElement {
         UIElement glyphSlot;
 
         void revalidate() {
-            boolean open = workbench.isPanelOpen(typeId);
+            boolean open = workbench.toolWindowManager().isPanelShown(typeId);
             boolean focused = isPanelFocused();
             if (open == lastKnownOpen && focused == lastKnownFocused) return;
             lastKnownOpen = open;

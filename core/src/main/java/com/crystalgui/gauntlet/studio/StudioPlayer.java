@@ -16,6 +16,7 @@ import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.app.crystaleditor.CrystalEditor;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationDocument;
@@ -118,6 +119,9 @@ public final class StudioPlayer {
     private static final double SETTLE = 3;
     /** Before a sheet's id in a shot, a theme file's instead: {@code theme/mymod:midnight}. */
     private static final String THEME = "theme/";
+
+    /** Whose applications no picture's launcher lists, Crystal Editor aside. */
+    private static final Set<String> OUR_NAMESPACES = Set.of("crystalgui", "cguiexample", "harness");
     /**
      * Seconds of the wall a batch is up before a picture counts. Two matching reads can't tell what is finished from what
      * hasn't started: a shader still compiling draws nothing twice running.
@@ -583,6 +587,13 @@ public final class StudioPlayer {
             CgUiScreen.run(() -> {
                 // The tip about switching windows shows once, over whichever picture is being taken
                 NotificationService.current().suppress("desktop.switcherHint");
+                // A guide's launcher shows the reader's own application, and not ones of ours that come and go
+                for (ApplicationKind kind : StudioElements.applications().installed()) {
+                    String namespace = kind.id().substring(0, Math.max(0, kind.id().indexOf(':')));
+                    if (OUR_NAMESPACES.contains(namespace) && !kind.id().equals(CrystalEditor.ID)) {
+                        StudioElements.applications().unlist(kind.id());
+                    }
+                }
                 for (Application each : StudioElements.applications().running()) {
                     CgUiScreen.desktop().applicationHost().close(each);
                 }

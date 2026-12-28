@@ -279,13 +279,16 @@ public final class ApplicationRegistry {
     /** Ids of a server's kinds offered to this player alone ({@code ApplicationKind.offerTo}). */
     private final Set<String> offeredHere = ConcurrentHashMap.newKeySet();
 
+    private final Set<String> unlisted = ConcurrentHashMap.newKeySet();
+
     /**
      * What the launcher lists: everything installed but a server's kind that was not offered, to every player or to
-     * this one.
+     * this one, and what was {@link #unlist unlisted}.
      */
     public List<ApplicationKind> listed() {
         List<ApplicationKind> out = new ArrayList<>();
         for (ApplicationKind kind : installed()) {
+            if (unlisted.contains(kind.id())) continue;
             if (kind.fromServer() == null || kind.offered() || offeredHere.contains(kind.id())) out.add(kind);
         }
         return out;
@@ -294,7 +297,13 @@ public final class ApplicationRegistry {
     /** Lists the server's kind {@code id} in the launcher for this player, installed now or later. */
     public void list(String id) {
         offeredHere.add(id);
+        unlisted.remove(id);
         onDidChange.emit();
+    }
+
+    /** Keeps {@code id} out of the launcher, until {@link #list}. It stays installed, and opens as before from anywhere else. */
+    public void unlist(String id) {
+        if (unlisted.add(id)) onDidChange.emit();
     }
 
     /** Everything installed, in installation order. */

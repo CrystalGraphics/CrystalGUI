@@ -303,6 +303,7 @@ public final class BoxTree {
                     }
                 }
             }
+            refreshFloors();
             regroupChildren();
             CgTrace.zoneDone(UiTrace.FRAME, "layout:restyle", restyled);
             CgTrace.add(UiTrace.FRAME, "layout-restyled-boxes", restyledBoxes);
@@ -470,6 +471,8 @@ public final class BoxTree {
     private final CalcSizes calcSizes = new CalcSizes();
     /** Grids drawing gap rules, whose tracks are read after each layout. */
     private final java.util.Set<Box> ruled = new java.util.LinkedHashSet<>();
+    /** The boxes whose elements have a floor, which what is inside them can move. */
+    private final java.util.Set<Box> floored = new java.util.LinkedHashSet<>();
 
     /** The boxes that name an anchor or are placed against one. */
     private final AnchorLayout anchors = new AnchorLayout();
@@ -1104,6 +1107,7 @@ public final class BoxTree {
         shrinking.removed(box);
         calcSizes.removed(box);
         ruled.remove(box);
+        floored.remove(box);
         tables.removed(box);
         inline.removed(taffy, box);
         AnonymousTables.drop(taffy, box);
@@ -1235,12 +1239,30 @@ public final class BoxTree {
         taffy.markDirty(root.taffyId);
     }
 
+    /** Applies the floors that moved with their contents: a pane that came or went, or a part's own minimum. */
+    private void refreshFloors() {
+        for (Box box : floored) {
+            if (box.floorWidth == box.node.layoutFloor(false) && box.floorHeight == box.node.layoutFloor(true)) continue;
+            // Its whole style is written again, its own minimum with it
+            stale.add(box);
+        }
+        for (int i = 0; i < stale.size(); i++) {
+            stale.get(i).appliedStyle = null;
+            refreshStyles(stale.get(i), true);
+        }
+        stale.clear();
+    }
+
+    private final List<Box> stale = new ArrayList<>();
+
     /** Raises {@code box}'s Taffy minimums to its element's {@link UIElement#layoutFloor}, so a flex parent cannot squeeze it below its parts. */
     private static void applyLayoutFloor(Box box, ComputedStyle computed) {
         if (box.mirrorRoot) return;
         // The element's floor and its own minimum are CSS pixels; Taffy's are device
         float z = computed.effectiveZoom();
         float w = box.node.layoutFloor(false), h = box.node.layoutFloor(true);
+        box.floorWidth = w;
+        box.floorHeight = h;
         if (w > 0f) {
             TaffyDimension own = computed.get(LayoutProperties.MIN_WIDTH);
             box.bridge.setMinWidth(TaffyDimension.length(z * Math.max(w, own != null && own.isLength() ? own.getValue() : 0f)));
@@ -1391,6 +1413,7 @@ public final class BoxTree {
                 transformsChanged(box);
             }
             applyLayoutFloor(box, computed);
+            if (box.node.hasLayoutFloor()) floored.add(box);
             // AND ANY PIN IS GONE WITH IT. `BoxStyle.apply` writes width, height and the minimums and
             // maximums straight from the source's computed style, so re-applying a style silently
             // undoes `pinMirrorSize` -- which then early-outs, because the SOURCE's size has not
