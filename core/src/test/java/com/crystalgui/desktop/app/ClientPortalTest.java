@@ -181,6 +181,24 @@ public class ClientPortalTest {
         return node.box().height() * node.box().zoom();
     }
 
+    /** An app is often ready before its window is on the desktop: its bar's size waits for the window. */
+    @Test
+    public void aBarMeasuredBeforeItsWindowIsShownStillGetsItsRoom() {
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET));
+        ClientRoot client = new ClientRoot();
+        client.asCaption();
+        client.setContent(new UIElement().layout(l -> l.width(100f).height(30f)));
+        document.addClient(client);
+        ClientPortal bar = new ClientPortal(document, client, true);
+        for (int i = 0; i < 3; i++) commit();
+
+        WindowFrame frame = AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own")).frame();
+        frame.titleBar().append(bar);
+        for (int i = 0; i < 3; i++) commit();
+        assertEquals(100f, bar.box().width(), 0.5f);
+        assertEquals(1f, frame.captionZoom(), 0f);
+    }
+
     /** One whose title bar holds nothing of the app's is the desktop's, whatever the app's zoom. */
     @Test
     public void aPlainTitleBarNeverZooms() {

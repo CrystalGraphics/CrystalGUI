@@ -70,13 +70,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         if (caption) {
             layout(l -> l.width(0f).height(0f));
             client.captionOf((width, height, zoom) -> {
+                measured = new float[] {width, height, zoom};
                 UIDocument shell = document();
-                if (shell != null) shell.execute(() -> {
-                    layout(l -> l.width(width).height(height));
-                    WindowFrame frame = frame();
-                    if (frame != null) frame.setCaptionZoom(zoom);
-                });
+                if (shell != null) shell.execute(this::takeRoom);
             });
+            // It is said once, and often before the window is on the desktop
+            onConnected(this::takeRoom);
         } else {
             layout(l -> l.widthPercent(100f).height(0f).flexGrow(1f));
         }
@@ -116,6 +115,18 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         });
         onKeyDown.connect(event -> key(event, true));
         onKeyUp.connect(event -> key(event, false));
+    }
+
+    /** A caption's content as its client last measured it: width, height and zoom. */
+    @Nullable
+    private volatile float[] measured;
+
+    private void takeRoom() {
+        float[] now = measured;
+        if (now == null) return;
+        layout(l -> l.width(now[0]).height(now[1]));
+        WindowFrame frame = frame();
+        if (frame != null) frame.setCaptionZoom(now[2]);
     }
 
     /** The pointer looks as the application's document says it does over what this shows. */
