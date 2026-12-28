@@ -18,7 +18,9 @@ import com.crystalgui.fs.server.WorkspacePermission;
 import com.crystalgui.fs.server.WorkspaceService;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.workbench.Workbench;
 import org.junit.After;
@@ -125,6 +127,21 @@ public class ExplorerFilesTest extends UiDocumentTestBase {
         Path src = copied.files().get(0);
         assertEquals("src", src.getFileName().toString());
         assertEquals("class Main { }", new String(Files.readAllBytes(src.resolve("Main.java")), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void aCopiedPictureIsSavedAsAPng() {
+        UiClipboard.process().put(TransferData.of(TransferPicture.ofPixels(new byte[]{1, 2, 3, -1}, 1, 1)));
+        // Another process's copy is only its forms
+        UiClipboard.process().clear();
+        pumpUntil(() -> !workbench.projects().children(CgPath.of(PROJECT, "")).isEmpty());
+        TransferPicture pasted = UiClipboard.process().read(TransferPicture.class).result();
+
+        ExplorerFiles.importPicture(workbench, tree, pasted, CgPath.of(PROJECT, "in"));
+        pumpUntil(() -> exists("in/image.png"));
+
+        assertEquals('P', files.read(CgPath.of(PROJECT, "in/image.png"))[1]);
+        assertEquals(1, TransferPicture.ofFile(files.read(CgPath.of(PROJECT, "in/image.png"))).bitmap()[0]);
     }
 
     @Test

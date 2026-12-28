@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.explorer;
 
 import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.UiClipboard;
 import java.util.function.Consumer;
 import java.util.ArrayList;
@@ -264,7 +265,13 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
     @Override
     public void pasteForeign(Target<CgPath> into) {
         UiClipboard.process().read(TransferFiles.class).then(files -> {
-            if (files != null) ExplorerFiles.importInto(workbench, tree, files.files(), into.parent());
+            if (files != null) {
+                ExplorerFiles.importInto(workbench, tree, files.files(), into.parent());
+                return;
+            }
+            UiClipboard.process().read(TransferPicture.class).then(picture -> {
+                if (picture != null) ExplorerFiles.importPicture(workbench, tree, picture, into.parent());
+            });
         });
     }
 

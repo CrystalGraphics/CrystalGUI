@@ -11,6 +11,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.workbench.WorkbenchContext;
 
 import javax.annotation.Nullable;
@@ -168,6 +169,14 @@ final class ExplorerFiles {
                     if (items == null) tooMuch("Nothing was pasted");
                     else create(workbench, folder, items);
                 })
+                .submit();
+    }
+
+    /** Saves a pasted picture into {@code folder} as a PNG. */
+    static void importPicture(WorkbenchContext workbench, ProjectFileTree tree, TransferPicture picture, CgPath folder) {
+        JobScheduler.shared()
+                .job(CgJobKey.of(tree, "picture " + folder), CgJobLane.INTERACTIVE, context -> picture.png())
+                .onDone(png -> create(workbench, folder, List.of(new Item("image.png", png))))
                 .submit();
     }
 

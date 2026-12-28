@@ -13,14 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/** The formats every {@link UiClipboard} starts with: text, HTML and files. */
+/** The formats every {@link UiClipboard} starts with: text, HTML, files and pictures. */
 final class TransferFormats {
 
     private TransferFormats() {
     }
 
     static List<TransferFormat<?>> builtIn() {
-        return List.of(new Text(), new Html(), new Files());
+        return List.of(new Text(), new Html(), new Files(), new Picture());
     }
 
     @Nullable
@@ -72,6 +72,32 @@ final class TransferFormats {
         public TransferHtml read(Function<String, byte[]> clipboard) {
             String html = utf8(clipboard.apply(CgClipboard.HTML));
             return html == null ? null : new TransferHtml(html);
+        }
+    }
+
+    private static final class Picture implements TransferFormat<TransferPicture> {
+        @Override
+        public Class<TransferPicture> type() {
+            return TransferPicture.class;
+        }
+
+        @Override
+        public List<String> formats() {
+            return List.of(CgClipboard.PNG, CgClipboard.BITMAP);
+        }
+
+        @Override
+        public void write(TransferPicture picture, Map<String, byte[]> forms) {
+            forms.put(CgClipboard.PNG, picture.png());
+            forms.put(CgClipboard.BITMAP, picture.bitmap());
+        }
+
+        @Override
+        public TransferPicture read(Function<String, byte[]> clipboard) {
+            byte[] png = clipboard.apply(CgClipboard.PNG);
+            if (png != null) return TransferPicture.ofFile(png);
+            byte[] bitmap = clipboard.apply(CgClipboard.BITMAP);
+            return bitmap == null ? null : TransferPicture.ofBitmap(bitmap);
         }
     }
 
