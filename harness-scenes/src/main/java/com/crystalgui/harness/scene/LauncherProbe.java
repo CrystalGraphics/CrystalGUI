@@ -132,6 +132,9 @@ final class LauncherProbe {
         shot("menu", () -> click(launcher.tileOf(lab) == null ? launcher.tileOf("crystalgui:game-gallery") : launcher.tileOf(lab),
                 CgMouseCodes.RIGHT_BUTTON));
         shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
+        shot("pinned-folders", () -> desktop.launcherPins().restore(List.of(new LauncherPins.App(editor), folder("Two", "Cues", "VFX Lab"),
+                folder("Three", "Game Gallery", "Machine Example", "Application Inspector"),
+                folder("Four", "Crystal Editor", "Inventory", "Frame Profiler", "VFX Lab"), new LauncherPins.App(lab))));
         shot("empty", () -> desktop.launcherPins().restore(List.of()));
         shot("many", () -> {
             desktop.launcherPins().restore(ARRANGED);
@@ -226,6 +229,15 @@ final class LauncherProbe {
         x = box.worldX() + box.width() * box.zoom() * fx;
         y = box.worldY() + box.height() * box.zoom() * fy;
         return true;
+    }
+
+    /** A pinned folder of the applications with these names. */
+    private LauncherPins.Group folder(String name, String... apps) {
+        List<String> ids = new ArrayList<>();
+        for (String app : apps) {
+            for (ApplicationKind kind : desktop.applications().listed()) if (kind.displayName().equals(app)) ids.add(kind.id());
+        }
+        return new LauncherPins.Group("", name, ids);
     }
 
     private void move(@Nullable UIElement element, float fx, float fy) {

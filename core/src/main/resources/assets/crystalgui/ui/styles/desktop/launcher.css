@@ -488,7 +488,23 @@ launcher {
         box-sizing: border-box;
         padding: 4px;
         border-radius: var(--window-icon-radius);
-        font-size: 12px;
+    }
+
+    /* A tray as big as an app beside it, with more room round its icons than between them, filled from the top left */
+    .launcher-tile & {
+        inset: 6px;
+        grid-template: 18px 18px / 18px 18px;
+        gap: 4px;
+    }
+
+    .launcher-tile & > .window-icon {
+        width: 18px;
+        height: 18px;
+        padding: 3px;
+
+        &::part(monogram) {
+            font-size: 12px;
+        }
     }
 
     .launcher-tile:state(group) & {
