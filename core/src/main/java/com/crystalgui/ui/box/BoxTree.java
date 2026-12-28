@@ -1564,6 +1564,7 @@ public final class BoxTree {
             x += taffy.getLayout(table).location().x;
             y += taffy.getLayout(table).location().y;
         }
+        if (box.naturalHost != null) y += box.naturalHost.cellShift;
         float width = layout.size().width, height = layout.size().height;
         float contentWidth = layout.contentSize().width, contentHeight = layout.contentSize().height;
         FloatRect border = layout.border(), padding = layout.padding(), margin = layout.margin();
@@ -1610,6 +1611,12 @@ public final class BoxTree {
         box.padding = padding;
         box.margin = margin;
         box.cutByCollapse = taffy.cutByCollapse(box.taffyId);
+        float shift = taffy.cellShift(box.taffyId);
+        // What is in it moves though its own layout does not
+        if (shift != box.cellShift) {
+            box.cellShift = shift;
+            for (int i = 0; i < box.hosted.size(); i++) box.hosted.get(i).read = false;
+        }
     }
 
     /**

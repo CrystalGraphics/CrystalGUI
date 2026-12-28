@@ -177,6 +177,8 @@ public final class Box {
     float turnedWidth, turnedHeight, givenWidth, givenHeight, givenX, givenY;
     /** A table cell that a collapsed row or column takes part of. */
     boolean cutByCollapse;
+    /** How far down a table cell's content goes to share its row's baseline, in device pixels. */
+    float cellShift;
     /**
      * As a root of its own in a grid: its length on screen at its narrowest and as it was measured, and the length of
      * the row or column it was fitted to, or 0.

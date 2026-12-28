@@ -204,19 +204,9 @@ css/css-tables/visibility-collapse-colgroup-crash.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-colspan-003.html
   every element is where Chrome puts it
-css/css-tables/visibility-collapse-non-rowcol-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-002-dynamic.html
-  every element is where Chrome puts it
 css/css-tables/visibility-collapse-row-003-dynamic.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-row-004.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-group-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-group-002.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowcol-001.html
   every element is where Chrome puts it
@@ -231,16 +221,6 @@ css/css-tables/visibility-collapse-rowspan-003-border-separate.html
 css/css-tables/visibility-collapse-rowspan-003.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowspan-005.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-col-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-nested-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-nested-002.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-row-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-row-002.html
   every element is where Chrome puts it
 css/css-tables/width-distribution/computing-column-measure-0.html
   every element is where Chrome puts it
