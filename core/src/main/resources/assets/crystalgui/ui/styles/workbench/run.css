@@ -296,7 +296,7 @@ runrail {
 
 /* In from the window's buttons, nearer than IntelliJ's, and beside them where there's no room for that */
 .workbench-title-actions {
-    margin-right: max(14px, 14.7vw - 105px);
+    margin-right: max(14px, 7.3vw - 52px);
 }
 
 .run-bar-pick,
