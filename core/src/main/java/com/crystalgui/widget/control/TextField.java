@@ -3,6 +3,10 @@ package com.crystalgui.widget.control;
 import com.crystalgraphics.api.text.CgDecorationStyle;
 import java.util.Set;
 import java.util.EnumSet;
+import com.crystalgui.ui.service.TransferProvider;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.event.DragEvent;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.style.property.visual.text.TextOverflow;
@@ -342,6 +346,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             }
         });
 
+        installDrops();
         this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
@@ -1159,16 +1164,50 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         }
         @Override public boolean canPaste() { return isEnabled(); }
         @Override public void paste() {
-            UiClipboard.process().paste(TextField.this, pasted -> {
-                StringBuilder kept = new StringBuilder(pasted.length());
-                for (int i = 0; i < pasted.length(); i++) {
-                    char c = pasted.charAt(i);
-                    if (!Character.isISOControl(c) && acceptsChar(c)) kept.append(c);
-                }
-                insert(kept.toString());
-            });
+            UiClipboard.process().paste(TextField.this, pasted -> insert(accepted(pasted)));
         }
     };
+
+    /** What of {@code text} this one-line field takes. */
+    private String accepted(String text) {
+        StringBuilder kept = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (!Character.isISOControl(c) && acceptsChar(c)) kept.append(c);
+        }
+        return kept.toString();
+    }
+
+    /** Takes dragged text, or a file's path, where the pointer is. */
+    private void installDrops() {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
+            boolean takes = takesDrop(event);
+            setState(TransferProvider.DROP_STATE, takes);
+            if (!takes) return;
+            moveCaret(indexAt(toLocal(event.getPosition().x(), event.getPosition().y()).x()), false);
+            event.preventDefault();
+        });
+        events.getGroup(DragEvent.Leave.class).connect(event -> {
+            if (event.getTarget() == this) setState(TransferProvider.DROP_STATE, false);
+        });
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
+            setState(TransferProvider.DROP_STATE, false);
+            if (event.isDefaultPrevented() || !takesDrop(event)) return;
+            event.preventDefault();
+            var window = document();
+            if (window != null) window.focus().requestFocus(this);
+            moveCaret(indexAt(toLocal(event.getPosition().x(), event.getPosition().y()).x()), false);
+            UiClipboard.process().drop(this, event.getPayload(), dropped -> insert(accepted(dropped)));
+        });
+    }
+
+    private boolean takesDrop(DragEvent event) {
+        if (!isEnabled()) return false;
+        Object payload = event.getPayload();
+        String text = TransferData.find(payload, String.class);
+        if (text != null) return !accepted(text).isEmpty();
+        return TransferData.find(payload, TransferFiles.class) != null;
+    }
 
     /** This field to its shortcodes: its text and caret, a selection stopping them, the list under the field. */
     private EmojiShortcodeTyping.Host shortcodeHost() {

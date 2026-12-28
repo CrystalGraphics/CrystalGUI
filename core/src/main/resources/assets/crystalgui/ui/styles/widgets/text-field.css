@@ -34,6 +34,11 @@ textfield {
         outline-color: var(--field-conflict-border);
     }
 
+    &:state(drop-target) {
+        border: var(--border-width) solid var(--accent);
+        background: var(--accent-soft);
+    }
+
     &:state(has-emoji-button) {
         padding-right: 30px;
     }
