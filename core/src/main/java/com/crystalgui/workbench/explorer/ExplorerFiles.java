@@ -8,10 +8,8 @@ import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.service.TransferFiles;
-import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.workbench.WorkbenchContext;
 
 import javax.annotation.Nullable;
@@ -29,15 +27,14 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Project files to and from the rest of the computer.
+ * Project files out to the rest of the computer; {@code ProjectImport} brings them in.
  *
- * <p>Out, the files are written to a temporary folder and that is what is copied: a project may be on a server, and a
- * client is never told where one is on disk. So a cut pasted elsewhere leaves the project as it was. In, files are
- * copied, never moved off the player's disk.</p>
+ * <p>The files are written to a temporary folder and that is what is copied: a project may be on a server, and a
+ * client is never told where one is on disk. So a cut pasted elsewhere leaves the project as it was.</p>
  */
 final class ExplorerFiles {
 
-    /** The most one copy carries either way. */
+    /** The most one copy carries. */
     private static final long MOST_BYTES = 256L << 20;
     private static final int MOST_FILES = 10_000;
     private static final long ONE_DAY = 24L * 60 * 60 * 1000;
@@ -157,93 +154,6 @@ final class ExplorerFiles {
                 }
             });
         }
-    }
-
-    // ── In ───────────────────────────────────────────────────────────────────────────────────────
-
-    /** Copies {@code files}, folders and all, into {@code folder}, as one undo step. */
-    static void importInto(WorkbenchContext workbench, ProjectFileTree tree, List<Path> files, CgPath folder) {
-        JobScheduler.shared()
-                .job(CgJobKey.of(tree, "import " + folder), CgJobLane.LATENCY, context -> read(files, context))
-                .onDone(items -> {
-                    if (items == null) tooMuch("Nothing was pasted");
-                    else create(workbench, folder, items);
-                })
-                .submit();
-    }
-
-    /** Saves a pasted picture into {@code folder} as a PNG. */
-    static void importPicture(WorkbenchContext workbench, ProjectFileTree tree, TransferPicture picture, CgPath folder) {
-        JobScheduler.shared()
-                .job(CgJobKey.of(tree, "picture " + folder), CgJobLane.INTERACTIVE, context -> picture.png())
-                .onDone(png -> create(workbench, folder, List.of(new Item("image.png", png))))
-                .submit();
-    }
-
-    /** Null when there is more than a paste carries. Links are not followed. */
-    @Nullable
-    private static List<Item> read(List<Path> files, CgJobContext context) throws IOException {
-        List<Item> items = new ArrayList<>();
-        List<Path> sources = new ArrayList<>();
-        long bytes = 0;
-        for (Path file : files) {
-            Path parent = file.toAbsolutePath().getParent();
-            // A drive or a share has no name of its own to copy as
-            if (parent == null) continue;
-            List<Path> found = new ArrayList<>();
-            try (var walk = Files.walk(file)) {
-                walk.limit(MOST_FILES + 1L).forEach(found::add);
-            }
-            for (Path path : found) {
-                BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-                if (!attributes.isRegularFile() && !attributes.isDirectory()) continue;
-                bytes += attributes.isRegularFile() ? attributes.size() : 0;
-                String relative = parent.relativize(path.toAbsolutePath()).toString().replace('\\', '/');
-                items.add(new Item(relative, attributes.isDirectory() ? null : new byte[0]));
-                sources.add(path);
-                if (items.size() > MOST_FILES || bytes > MOST_BYTES) return null;
-            }
-        }
-        context.progress().begin("Reading files", items.size());
-        for (int i = 0; i < items.size(); i++) {
-            context.throwIfCancelled();
-            if (items.get(i).bytes() != null) {
-                items.set(i, new Item(items.get(i).path(), Files.readAllBytes(sources.get(i))));
-            }
-            context.progress().advance(i + 1);
-        }
-        return items;
-    }
-
-    private static void create(WorkbenchContext workbench, CgPath folder, List<Item> items) {
-        List<String> taken = new ArrayList<>();
-        for (CgPath child : workbench.projects().children(folder)) taken.add(child.name());
-        // A top-level name already there takes a free one, and everything under it follows
-        List<String> from = new ArrayList<>();
-        List<String> to = new ArrayList<>();
-        for (Item item : items) {
-            if (item.path().indexOf('/') >= 0) continue;
-            String name = FileOperations.incrementalName(item.path(), taken);
-            taken.add(name);
-            from.add(item.path());
-            to.add(name);
-        }
-        workbench.workspace().files().batch("paste files", batch -> {
-            for (Item item : items) {
-                int slash = item.path().indexOf('/');
-                String head = slash < 0 ? item.path() : item.path().substring(0, slash);
-                String renamed = to.get(from.indexOf(head)) + (slash < 0 ? "" : item.path().substring(slash));
-                Resource resource = Resource.of(folder.resolve(renamed));
-                if (item.bytes() == null) batch.mkdir(resource);
-                else batch.create(resource, item.bytes());
-            }
-        }).then(result -> {
-            List<FileOperations.Failure> failures = result.failures();
-            if (failures.isEmpty()) return;
-            Notifications.show(Notification.error("Could not paste " + failures.size()
-                            + (failures.size() == 1 ? " file" : " files"))
-                    .withDetail(failures.get(0).resource().name() + ": " + failures.get(0).error()));
-        });
     }
 
     private static void tooMuch(String result) {

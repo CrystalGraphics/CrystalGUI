@@ -22,6 +22,7 @@ import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.workbench.ProjectImport;
 import com.crystalgui.workbench.Workbench;
 import org.junit.After;
 import org.junit.Before;
@@ -137,7 +138,7 @@ public class ExplorerFilesTest extends UiDocumentTestBase {
         pumpUntil(() -> !workbench.projects().children(CgPath.of(PROJECT, "")).isEmpty());
         TransferPicture pasted = UiClipboard.process().read(TransferPicture.class).result();
 
-        ExplorerFiles.importPicture(workbench, tree, pasted, CgPath.of(PROJECT, "in"));
+        ProjectImport.picture(workbench, pasted, CgPath.of(PROJECT, "in"), path -> { });
         pumpUntil(() -> exists("in/image.png"));
 
         assertEquals('P', files.read(CgPath.of(PROJECT, "in/image.png"))[1]);
@@ -151,7 +152,7 @@ public class ExplorerFilesTest extends UiDocumentTestBase {
         Files.write(folder.resolve("Extra.java"), "class Extra { }".getBytes(StandardCharsets.UTF_8));
         pumpUntil(() -> !workbench.projects().children(CgPath.of(PROJECT, "")).isEmpty());
 
-        ExplorerFiles.importInto(workbench, tree, List.of(folder), CgPath.of(PROJECT, ""));
+        ProjectImport.files(workbench, List.of(folder), CgPath.of(PROJECT, ""), added -> { });
         pumpUntil(() -> exists("src copy/Extra.java"));
 
         assertEquals("class Extra { }", text("src copy/Extra.java"));
