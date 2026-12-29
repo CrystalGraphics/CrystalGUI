@@ -216,8 +216,7 @@ public final class WorkbenchOpener {
             public void opened(List<DockPanelRef> panels) {
                 for (DockPanelRef panel : panels) {
                     Resource resource = Resource.parse(panel.state(Workbench.PATH_STATE, ""));
-                    CgPath path = resource.asPath();
-                    if (path != null) workbench.recentFiles.record(path);
+                    workbench.recentFiles.record(resource);
                     // A TAB MOVED IS NOT A FILE OPENED: the panel factory reads the new ones on the next build, so
                     // a document the editors already hold was on screen before the drop.
                     if (workbench.editors.tabFor(EditorInput.of(resource)) == null) revealToolWindowsFor(resource);
@@ -281,7 +280,7 @@ public final class WorkbenchOpener {
         resource = workbench.inProject(resource);
         Resource target = resource;
         CgPath path = resource.asPath();
-        if (path != null) workbench.recentFiles.record(path);
+        workbench.recentFiles.record(resource);
         DockPanelRef ref = workbench.refForResource(resource);
         Runnable then = landing(resource, options);
         if (bringToFront(ref)) {

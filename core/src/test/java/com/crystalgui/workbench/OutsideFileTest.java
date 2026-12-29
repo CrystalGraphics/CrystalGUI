@@ -215,6 +215,11 @@ public class OutsideFileTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aRecentOutsideFileIsListed() {
+        assertTrue(workbench.recentFiles().paths().contains(resource));
+    }
+
+    @Test
     public void closingAnUnsavedTabAsksFirst() {
         type("mine ");
         frames(4);

@@ -1,7 +1,7 @@
 package com.crystalgui.document;
 
 import com.crystalgui.core.async.Broadcast;
-import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -39,9 +39,9 @@ public final class RecentFiles {
     public static final int DEFAULT_LIMIT = 10;
 
     /** The list as it now is, posted whenever it changes, so a view can follow it rather than poll. */
-    public final Broadcast<List<CgPath>> onDidChange = Broadcast.create("recent-files");
+    public final Broadcast<List<Resource>> onDidChange = Broadcast.create("recent-files");
 
-    private final Deque<CgPath> paths = new ArrayDeque<>();
+    private final Deque<Resource> paths = new ArrayDeque<>();
     private final int limit;
 
     public RecentFiles() {
@@ -59,7 +59,7 @@ public final class RecentFiles {
      * not announce a change nobody can see — the same equality guard {@code Property.set} makes, and what
      * stops a menu contributor being asked to rebuild on every tab click.</p>
      */
-    public synchronized void record(CgPath path) {
+    public synchronized void record(Resource path) {
         if (path == null) return;
         if (!paths.isEmpty() && paths.peekFirst().equals(path)) return;
         paths.remove(path);
@@ -69,14 +69,14 @@ public final class RecentFiles {
     }
 
     /** Drops {@code path}, for a file that has been deleted or moved. */
-    public synchronized boolean forget(CgPath path) {
+    public synchronized boolean forget(Resource path) {
         if (!paths.remove(path)) return false;
         onDidChange.post(new ArrayList<>(paths));
         return true;
     }
 
     /** Newest first. */
-    public synchronized List<CgPath> paths() {
+    public synchronized List<Resource> paths() {
         return new ArrayList<>(paths);
     }
 

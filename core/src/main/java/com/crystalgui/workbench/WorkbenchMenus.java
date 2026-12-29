@@ -103,10 +103,10 @@ public final class WorkbenchMenus {
 
         List<MenuEntry> rows = new ArrayList<>();
         int order = 0;
-        for (CgPath path : workbench.recentFiles().paths()) {
+        for (Resource path : workbench.recentFiles().paths()) {
             rows.add(MenuEntry.Item.of(
                     Command.of("workbench.recent." + path, path.name())
-                            .run(() -> workbench.open(Resource.of(path))),
+                            .run(() -> workbench.open(path)),
                     "1_recent", order += 10));
         }
         return rows;
