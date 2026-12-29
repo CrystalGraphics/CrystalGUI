@@ -4225,6 +4225,13 @@ com/crystalgui/core/CrystalGuiCore
   extends java/lang/Object
   field public,static,final LOGGER Lorg/apache/logging/log4j/Logger;
   method public <init> ()V
+com/crystalgui/core/SystemFiles
+  access public,final
+  extends java/lang/Object
+  method public,static managerName ()Ljava/lang/String;
+  method public,static open (Ljava/nio/file/Path;)V
+  method public,static reveal (Ljava/nio/file/Path;)V
+  method public,static terminal (Ljava/nio/file/Path;)V
 com/crystalgui/core/async/ActiveJob
   access public,final,record
   extends java/lang/Record
@@ -4823,8 +4830,10 @@ com/crystalgui/core/command/MenuId
   field public,static,final EDITOR_GROUP_OPTIONS Lcom/crystalgui/core/command/MenuId;
   field public,static,final EDITOR_OPEN_IN Lcom/crystalgui/core/command/MenuId;
   field public,static,final EDITOR_TAB_CONTEXT Lcom/crystalgui/core/command/MenuId;
+  field public,static,final EDITOR_TAB_OPEN_IN Lcom/crystalgui/core/command/MenuId;
   field public,static,final EXPLORER_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final EXPLORER_NEW Lcom/crystalgui/core/command/MenuId;
+  field public,static,final EXPLORER_OPEN_IN Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_NODE_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_WIRE_CONTEXT Lcom/crystalgui/core/command/MenuId;
@@ -7636,10 +7645,10 @@ com/crystalgui/document/RecentFiles
   method public <init> ()V
   method public <init> (I)V
   method public clear ()V
-  method public forget (Lcom/crystalgui/fs/CgPath;)Z
+  method public forget (Lcom/crystalgui/fs/Resource;)Z
   method public isEmpty ()Z
   method public paths ()Ljava/util/List;
-  method public record (Lcom/crystalgui/fs/CgPath;)V
+  method public record (Lcom/crystalgui/fs/Resource;)V
   method public size ()I
 com/crystalgui/document/TextDocumentModel
   access public,final
@@ -7867,14 +7876,23 @@ com/crystalgui/fs/client/Backup$Entry
 com/crystalgui/fs/client/ContentProvider
   access public,abstract,interface
   extends java/lang/Object
+  method public diskPath (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
   method public displayName (Lcom/crystalgui/fs/Resource;)Ljava/lang/String;
   method public isReadOnly (Lcom/crystalgui/fs/Resource;)Z
   method public languageFileName (Lcom/crystalgui/fs/Resource;)Ljava/lang/String;
+  method public load (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public locate (Lcom/crystalgui/fs/Resource;Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public onDidResolveSymbol (Ljava/util/function/Consumer;)Lcom/crystalgui/core/dispose/Disposable;
   method public symbolOf (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/SymbolInfo;
+  method public watch (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/client/ContentProvider$Watcher;
   method public write (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
+  method public write (Lcom/crystalgui/fs/Resource;[BLjava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public,abstract read (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+com/crystalgui/fs/client/ContentProvider$Watcher
+  access public,abstract,interface
+  extends java/lang/Object
+  implements com/crystalgui/core/dispose/Disposable
+  method public,abstract poll ()Lcom/crystalgui/fs/protocol/FsMessages$FileChange;
 com/crystalgui/fs/client/ContentProviders
   access public,final
   extends java/lang/Object
@@ -8066,6 +8084,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
   method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
   method public deleteProject (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public diskPath (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
   method public dispose ()V
   method public documentKeyStrategy ()Ljava/util/function/UnaryOperator;
   method public files ()Lcom/crystalgui/fs/client/FileOperations;
@@ -8152,6 +8171,7 @@ com/crystalgui/fs/client/WorkspaceDocuments
   method public get (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/document/Document;
   method public open (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public open (Lcom/crystalgui/fs/Resource;Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public pollOutside ()V
   method public reference (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/document/DocumentReference;
   method public reload (Lcom/crystalgui/document/Document;)Lcom/crystalgraphics/job/reply/CgReply;
   method public reload (Lcom/crystalgui/document/Document;Z)Lcom/crystalgraphics/job/reply/CgReply;
@@ -8533,10 +8553,11 @@ com/crystalgui/fs/protocol/FsMessages$ProjectDelta
 com/crystalgui/fs/protocol/FsMessages$ProjectEntry
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;I)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/String;)V
   method public color ()I
   method public displayName ()Ljava/lang/String;
   method public excludes ()Ljava/util/List;
+  method public folder ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public sourceRoots ()Ljava/util/List;
   method public,final equals (Ljava/lang/Object;)Z
@@ -8936,6 +8957,7 @@ com/crystalgui/fs/provider/NioFileEventSource
   method public drain ()Ljava/util/List;
   method public watchedDirectories ()I
   method public,static open (Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;)Lcom/crystalgui/fs/provider/CgFileEvent$Source;
+  method public,static openFlat (Ljava/lang/String;Ljava/nio/file/Path;)Lcom/crystalgui/fs/provider/CgFileEvent$Source;
 com/crystalgui/fs/server/DiskTrash
   access public,final
   extends java/lang/Object
@@ -8990,6 +9012,7 @@ com/crystalgui/fs/server/WorkspaceActor
   extends java/lang/Object
   field public,static,final LOCAL Lcom/crystalgui/fs/server/WorkspaceActor;
   method public displayName ()Ljava/lang/String;
+  method public onThisComputer ()Z
   method public,abstract id ()Ljava/lang/String;
 com/crystalgui/fs/server/WorkspaceAudit
   access public,final
@@ -28479,12 +28502,25 @@ com/crystalgui/workbench/LocalFiles
   field public,static,final INSTANCE Lcom/crystalgui/workbench/LocalFiles;
   field public,static,final SCHEME Ljava/lang/String;
   implements com/crystalgui/fs/client/ContentProvider
+  method public diskPath (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
   method public displayName (Lcom/crystalgui/fs/Resource;)Ljava/lang/String;
   method public isReadOnly (Lcom/crystalgui/fs/Resource;)Z
+  method public load (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public read (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public watch (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/client/ContentProvider$Watcher;
   method public write (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
+  method public write (Lcom/crystalgui/fs/Resource;[BLjava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public,static beside (Lcom/crystalgui/fs/Resource;Ljava/lang/String;)Ljava/nio/file/Path;
   method public,static file (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
   method public,static resource (Ljava/nio/file/Path;)Lcom/crystalgui/fs/Resource;
+com/crystalgui/workbench/OpenInCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final APPLICATION Ljava/lang/String;
+  field public,static,final EXPLORER Ljava/lang/String;
+  field public,static,final PATH_POPUP Ljava/lang/String;
+  field public,static,final TERMINAL Ljava/lang/String;
+  method public,static register ()V
 com/crystalgui/workbench/ProjectImport
   access public,final
   extends java/lang/Object
@@ -28532,6 +28568,7 @@ com/crystalgui/workbench/Workbench
   field public,static,final LIBRARY_DECORATION Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOTIFICATIONS_TYPE Ljava/lang/String;
+  field public,static,final OUTSIDE_DECORATION Ljava/lang/String;
   field public,static,final PANEL_CONTENT_CLASS Ljava/lang/String;
   field public,static,final PATH_STATE Ljava/lang/String;
   field public,static,final PROBLEMS_TYPE Ljava/lang/String;
@@ -28573,6 +28610,7 @@ com/crystalgui/workbench/Workbench
   method public files ()Lcom/crystalgui/fs/client/FileOperations;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public hidePanel (Ljava/lang/String;)Z
+  method public inProject (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/Resource;
   method public isDirty (Lcom/crystalgui/fs/CgPath;)Z
   method public isPanelOpen (Ljava/lang/String;)Z
   method public kinds ()Lcom/crystalgui/document/DocumentKinds;
@@ -29140,8 +29178,8 @@ com/crystalgui/workbench/diff/ConflictDialog
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final WHO_CLASS Ljava/lang/String;
-  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
-  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
+  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
+  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
 com/crystalgui/workbench/diff/DiffView
   access public,final
   extends com/crystalgui/ui/dom/UIElement
