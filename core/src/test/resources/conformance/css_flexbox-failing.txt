@@ -96,8 +96,6 @@ css/css-flexbox/flex-aspect-ratio-img-column-015.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-column-017.html
   every element is where Chrome puts it
-css/css-flexbox/flex-aspect-ratio-img-column-018.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-row-010.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-row-011.html
@@ -262,11 +260,7 @@ css/css-flexbox/percentage-padding-004.html
   every element is where Chrome puts it
 css/css-flexbox/position-fixed-001.html
   every element is where Chrome puts it
-css/css-flexbox/svg-root-as-flex-item-002.html
-  every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-003.html
-  every element is where Chrome puts it
-css/css-flexbox/svg-root-as-flex-item-004.html
   every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-005.html
   every element is where Chrome puts it

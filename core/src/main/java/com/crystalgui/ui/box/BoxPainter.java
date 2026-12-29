@@ -1170,7 +1170,7 @@ public final class BoxPainter {
         CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_KEY, t);
         // Outside the segment, which a pass of its own would keep from being replayed
         if (glass && visible(style) && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
-        if (key == SAME && !checked(box, BoxReplay.BEFORE) && replayed(box, ctx, BoxReplay.BEFORE)) {
+        if (key == SAME && !box.paintsByPlace && !checked(box, BoxReplay.BEFORE) && replayed(box, ctx, BoxReplay.BEFORE)) {
             place(box, ctx, BoxReplay.BEFORE, false);
             return;
         }
@@ -1525,7 +1525,7 @@ public final class BoxPainter {
             }
             StackingOrder order = asContext ? box.stackingOrder() : null;
             if (order != null) paintLiftedIn(order.negative, box, ctx, content, contentBase, base);
-            List<Box> children = box.children();
+            List<Box> children = box.paintOrder();
             boolean inside = false;
             try {
                 for (int i = 0; i < children.size(); i++) {
@@ -2247,7 +2247,17 @@ public final class BoxPainter {
     /** One tile of layer {@code index}, as its origin, size, position and attachment put it, in {@link #laid}. */
     private void layBackground(Box box, ComputedStyle painted, CgUiImage layer, int index) {
         UIElement area = box.node().backgroundArea();
-        if (area != null && area.box() != null && painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index) != BackgroundAttachment.FIXED) {
+        BackgroundAttachment attachment = painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index);
+        Box page = box.tree.root();
+        if (attachment == BackgroundAttachment.FIXED && page != null && !underTransform(box)) {
+            // The viewport is the document's box, seen from this one
+            box.paintsByPlace = true;
+            Vector2f at = Box.originIn(page, box);
+            originBox[0] = at.x;
+            originBox[1] = at.y;
+            originBox[2] = page.width() * page.zoom() / box.zoom();
+            originBox[3] = page.height() * page.zoom() / box.zoom();
+        } else if (area != null && area.box() != null) {
             originBox(area.box(), painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
             Vector2f at = Box.originIn(area.box(), box);
             originBox[0] += at.x;
@@ -2255,7 +2265,7 @@ public final class BoxPainter {
         } else {
             originBox(box, painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
         }
-        if (painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index) == BackgroundAttachment.LOCAL) {
+        if (attachment == BackgroundAttachment.LOCAL) {
             // Over everything the box scrolls, and moving with it
             originBox[0] -= box.scrollLeft();
             originBox[1] -= box.scrollTop();
@@ -2269,6 +2279,14 @@ public final class BoxPainter {
         images.fit(layer, originBox[0], originBox[1], originBox[2], originBox[3], size,
                 across.factor(), across.offset(), down.factor(), down.offset(), laid);
         fitTiles(painted.get(StylePropertyRegistry.BACKGROUND_REPEAT).at(index), laid, step, originBox);
+    }
+
+    /** Whether {@code box} or what holds it is transformed: a fixed background in there moves with it, as in CSS. */
+    private static boolean underTransform(Box box) {
+        for (Box each = box; each != null; each = each.host()) {
+            if (!each.transform().isIdentity()) return true;
+        }
+        return false;
     }
 
     /** {@code mask-position} of a layer, one axis of it replaced by {@code -webkit-mask-position-x} or {@code -y} where set. */

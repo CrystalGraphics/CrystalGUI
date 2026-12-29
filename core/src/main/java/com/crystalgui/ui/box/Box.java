@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.TaffyFloat;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.WritingMode;
@@ -305,6 +306,8 @@ public final class Box {
 
     /** What its own-paint segments were last recorded under; null until it first paints. */
     BoxReplay replay;
+    /** Draws by where it is on the page, as a {@code fixed} background does: painted each time, never replayed. */
+    boolean paintsByPlace;
     /** The frame {@code image-animation: paused} or {@code stopped} holds its animated pictures on, kept while it applies. */
     com.crystalgraphics.api.canvas.CgFrameHold animationHold;
     AcceptedProperties.ImageAnimation animationHoldMode = AcceptedProperties.ImageAnimation.NORMAL;
@@ -542,6 +545,41 @@ public final class Box {
     }
 
     /** Painted and hit-tested from a stacking context's lists rather than where it sits. @see StackingOrder */
+    /**
+     * {@link #hosted} in the order they're painted, which hit testing walks backwards. CSS paints a float over the
+     * backgrounds of the blocks around it and under their words: in a block with floats, the children that paint
+     * something behind come first, then the floats, then the rest.
+     */
+    List<Box> paintOrder() {
+        boolean floats = false;
+        for (int i = 0; i < hosted.size() && !floats; i++) floats = hosted.get(i).floating();
+        if (!floats || node.computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.BLOCK) return hosted;
+        if (floatOrder == null) floatOrder = new ArrayList<>(hosted.size());
+        floatOrder.clear();
+        for (Box child : hosted) if (!child.floating() && child.paintsBehind()) floatOrder.add(child);
+        for (Box child : hosted) if (child.floating()) floatOrder.add(child);
+        for (Box child : hosted) if (!child.floating() && !child.paintsBehind()) floatOrder.add(child);
+        return floatOrder;
+    }
+
+    private @Nullable List<Box> floatOrder;
+
+    private boolean floating() {
+        return !positioned && node.computedStyle().get(LayoutProperties.FLOAT) != TaffyFloat.NONE;
+    }
+
+    /** Whether this box, or a block in it, draws a background or a border. */
+    private boolean paintsBehind() {
+        if (inlineRun != null) return false;
+        ComputedStyle style = node.computedStyle();
+        FloatRect edge = border();
+        if (style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 != 0
+                || style.get(StylePropertyRegistry.BACKGROUND_IMAGE) != CgUiImage.NONE
+                || edge.left + edge.top + edge.right + edge.bottom > 0f) return true;
+        for (Box child : hosted) if (!child.floating() && child.paintsBehind()) return true;
+        return false;
+    }
+
     boolean isZOrdered() {
         return stackingContext || positioned;
     }
@@ -1764,7 +1802,7 @@ public final class Box {
             if (hit == null) hit = searchLifted(order.zero, box, worldX, worldY, skip, respectHitTest);
         }
         if (hit == null) {
-            List<Box> flow = box.hosted;
+            List<Box> flow = box.paintOrder();
             for (int i = flow.size() - 1; i >= 0 && hit == null; i--) {
                 Box child = flow.get(i);
                 if (child.isZOrdered()) continue;
@@ -1821,7 +1859,7 @@ public final class Box {
                 visitLifted(order.positive, descend, visit);
                 visitLifted(order.zero, descend, visit);
             }
-            List<Box> flow = box.hosted;
+            List<Box> flow = box.paintOrder();
             for (int i = flow.size() - 1; i >= 0; i--) {
                 Box child = flow.get(i);
                 if (!child.isZOrdered()) visitInHitOrder(child, descend, visit, false);

@@ -1,7 +1,11 @@
 package com.crystalgui.html.view;
 
+import com.crystalgraphics.storage.web.CgDataUrl;
+import java.io.IOException;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.io.UnsupportedEncodingException;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.sheet.MediaQuery;
 import com.crystalgui.html.element.HtmlDetails;
 import com.crystalgui.core.signal.Connection;
@@ -170,9 +174,31 @@ public class HtmlView extends UIElement {
         }
     }
 
+    /** A link whose {@code rel} names {@code stylesheet} among its words, and not {@code alternate}. */
     private static boolean links(HtmlNode node) {
-        return node.is("link") && "stylesheet".equalsIgnoreCase(node.attribute("rel")) && node.attribute("href") != null;
+        String rel = node.is("link") ? node.attribute("rel") : null;
+        if (rel == null || node.attribute("href") == null) return false;
+        boolean sheet = false;
+        for (String word : rel.trim().split("\\s+")) {
+            if (word.equalsIgnoreCase("alternate")) return false;
+            sheet |= word.equalsIgnoreCase("stylesheet");
+        }
+        return sheet;
     }
+
+    /** A linked sheet: a {@code data:} address is read here, and anything else is the host's to find. */
+    @Nullable
+    private StyleSheet linked(String address) {
+        if (!CgDataUrl.is(address)) return host.parsedStylesheet(address);
+        try {
+            return sheet(new String(CgDataUrl.parse(address, MAX_DATA_SHEET).body(), StandardCharsets.UTF_8), "a page's data: sheet");
+        } catch (IOException bad) {
+            CrystalGuiCore.LOGGER.warn("HtmlView: {}: {}", CgDataUrl.describe(address), bad.getMessage());
+            return null;
+        }
+    }
+
+    private static final int MAX_DATA_SHEET = 1 << 20;
 
     /** Whether all but the bodies of the two is the same, and neither body brings styles of its own. */
     private static boolean sameAround(HtmlNode a, HtmlNode b) {
@@ -395,7 +421,7 @@ public class HtmlView extends UIElement {
         for (HtmlNode each : from.children()) {
             if (each.is("style")) own.add(sheet(each.text(), "a page's style"));
             else if (links(each)) {
-                StyleSheet sheet = host.parsedStylesheet(each.attribute("href"));
+                StyleSheet sheet = linked(each.attribute("href"));
                 // Linked twice, it is as the last one says
                 own.remove(sheet);
                 if (sheet != null) own.add(sheet);

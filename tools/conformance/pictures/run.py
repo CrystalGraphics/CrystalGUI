@@ -66,7 +66,7 @@ def draw(tests, out, args, launch):
                  flag + "keep=" + str(args.keep).lower(), "-Dcrystalgraphics.harness.background=true", "-Dcrystalgraphics.harness.fps=0"]
         argfile = out / "java.args"
         argfile.write_text("\n".join(['"%s"' % f for f in flags] + jvm) + "\n"
-                           + "--mode=cgui-conformance --width=800 --height=600\n", encoding="utf-8")
+                           + f"--mode=cgui-conformance --width=800 --height=600 --rhi={args.rhi}\n", encoding="utf-8")
         with open(log, "w") as stream:
             code = subprocess.run([java, "@" + str(argfile)], cwd=folder, stdout=stream,
                                   stderr=subprocess.STDOUT).returncode
@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--wpt", default=str(pathlib.Path.home() / ".cache/crystalgui/wpt"))
     ap.add_argument("--keep", action="store_true", help="write every picture, not only those that don't match")
     ap.add_argument("--only", help="indexes, comma separated")
+    ap.add_argument("--rhi", default="gl", help="the harness's device: gl or vulkan")
     ap.add_argument("--jobs", type=int, default=1, help="harnesses at once (default 1; about 1.5 GB each, and one is the rule while lanes share the machine)")
     args = ap.parse_args()
 

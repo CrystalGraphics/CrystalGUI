@@ -64,6 +64,16 @@ Only the checks that mention something, in every group:
 ./gradlew conformance --only=flex-wrap
 ```
 
+## Acid2
+
+```
+python tools/conformance/acid2.py
+python tools/conformance/acid2.py --rhi vulkan
+```
+
+The best-known browser test, a face drawn from floats, tables, fixed backgrounds and broken CSS. This draws it and
+counts the pixels that differ from Chrome's picture of the same page.
+
 ## Check Chrome's answers too
 
 You don't have to believe that we wrote down what Chrome said. This asks your own copy of Chrome all the same questions, then compares
