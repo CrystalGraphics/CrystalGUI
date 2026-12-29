@@ -12809,6 +12809,7 @@ com/crystalgui/style/animation/Animation
   method public onCompositor ()Z
   method public origin ()Lcom/crystalgui/style/animation/Animation$Origin;
   method public overallProgress ()Ljava/lang/Double;
+  method public owningElement ()Lcom/crystalgui/style/Styleable;
   method public pause ()V
   method public pending ()Z
   method public persist ()V
