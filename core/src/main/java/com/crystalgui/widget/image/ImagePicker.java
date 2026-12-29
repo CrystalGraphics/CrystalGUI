@@ -175,6 +175,7 @@ public class ImagePicker extends UIElement {
         stage.onMouseScroll.connect(event -> {
             if (movable() == null) return;
             zoom.setValue(zoom.getValue() * (event.getScroll() > 0 ? 1.1f : 1 / 1.1f));
+            event.preventDefault();
             event.stopPropagation();
         });
         cropRow.append(stage);
