@@ -83,6 +83,8 @@
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
       // No box of its own to rewrite: its children are its parent's
       else if (d === 'contents') continue;
+      // A block holding loose rows or cells stays one, or no anonymous table is made round them
+      else if (d === 'block' && [...e.children].some(k => /^table-/.test(old.get(k)))) e.style.setProperty('display', 'block', 'important');
       // A list item is a block here: its marker is drawing, not a box
       else if (d !== 'none' && flows) {
         e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
@@ -144,6 +146,10 @@
       if (/table/.test(old.get(e) || '')) {
         for (const p of ['box-sizing', 'border-spacing', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells',
           'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) out[p] = c.getPropertyValue(p);
+      }
+      // What the anonymous table round loose rows and cells inherits from the element holding them
+      else if ([...e.children].some(k => /^table-/.test(old.get(k)))) {
+        for (const p of ['border-spacing', 'border-collapse']) out[p] = c.getPropertyValue(p);
       }
       // Which lays a table out differently: a collapsed row or column takes no room
       if (c.visibility === 'collapse' && /table/.test(old.get(e) || '')) out.visibility = 'collapse';
