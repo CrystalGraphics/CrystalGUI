@@ -1,8 +1,6 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgui.ui.box.TextLine;
 import com.crystalgui.ui.box.Scrollbars;
-import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.cursor.CursorPicture;
@@ -17,9 +15,7 @@ import com.crystalgraphics.platform.input.CgSystemInput.Keyboard;
 import com.crystalgraphics.platform.input.CgSystemInput.Mouse;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UISlot;
 import com.crystalgui.ui.dom.UIElement;
@@ -506,7 +502,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         while (at instanceof UISlot) at = at.composedParent();
         if (at != null && at.consumesTextInput()) return Cursor.TEXT;
         // As a browser: over text that can be selected too
-        return at instanceof TextPlace.Text && UserSelects.used(at) != UserSelect.NONE && overWords(at) ? Cursor.TEXT : Cursor.DEFAULT;
+        return at != null && overWords(at) ? Cursor.TEXT : Cursor.DEFAULT;
     }
 
     @Nullable
@@ -514,27 +510,20 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private float wordsX, wordsY, wordsWidth, wordsHeight;
     private boolean wordsUnder;
 
-    /** As a browser: the beam is over the words, not over the rest of their box. True for a text with no lines of its own. */
-    private boolean overWords(UIElement text) {
-        Box box = text.box();
-        if (box == null) return true;
-        Vector2f at = text.toLocal(position.x, position.y);
-        // Kept until the pointer or the box moves: this runs every frame, and lines are made to be asked
-        if (text == wordsAsked && at.x == wordsX && at.y == wordsY && box.width() == wordsWidth && box.height() == wordsHeight) {
+    /** {@link TextSelection#wordsAt} where the pointer is, kept until it or the box moves: this runs every frame. */
+    private boolean overWords(UIElement hit) {
+        Box box = hit.box();
+        if (box == null) return false;
+        Vector2f at = hit.toLocal(position.x, position.y).add(box.scrollLeft(), box.scrollTop());
+        if (hit == wordsAsked && at.x == wordsX && at.y == wordsY && box.width() == wordsWidth && box.height() == wordsHeight) {
             return wordsUnder;
         }
-        wordsAsked = text;
+        wordsAsked = hit;
         wordsX = at.x;
         wordsY = at.y;
         wordsWidth = box.width();
         wordsHeight = box.height();
-        Vector2f in = box.inLines(at.x, at.y);
-        boolean[] lines = {false}, over = {false};
-        TextLine.of(box, line -> {
-            lines[0] = true;
-            over[0] |= line.distance(in.x, in.y) == 0f;
-        });
-        return wordsUnder = !lines[0] || over[0];
+        return wordsUnder = document.selection().wordsAt(hit, position.x, position.y);
     }
 
     /** The picture presented in place of {@link #currentCursor}'s, or null. */

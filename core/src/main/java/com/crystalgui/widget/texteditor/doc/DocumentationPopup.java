@@ -8,7 +8,6 @@ import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.UserSelect;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.text.diagnostic.Diagnostic;
 import com.crystalgui.text.lang.Signature;
@@ -26,8 +25,6 @@ import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.ui.dom.TextPlace;
-import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.dnd.Resizer;
@@ -349,9 +346,9 @@ public final class DocumentationPopup extends Popover {
         // writing both, and the completion popup is MANUAL only because the editor has to arbitrate Escape
         // between a popup and the find bar -- this has no such competitor.
         setMode(Mode.AUTO);
-        // NEVER FOCUSED. The caret stays in the document; this is something you read, not something you
-        // are in. @see CompletionPopup, which says the same thing at more length about the same trap.
-        setFocusPolicy(FocusPolicy.NONE);
+        // Focused by a press alone, so Ctrl+A and Ctrl+C are its own after one, as in IntelliJ. Showing it never is:
+        // the caret stays in the document. @see CompletionPopup
+        setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         // DELIBERATELY NOT markAsInternal() on this element. It makes a widget unstyleable as a selector
         // SUBJECT while still working as an ancestor, so `.documentation .documentation-owner` would match
         // and `.documentation` itself would not -- the box would have no border, no padding and no
@@ -464,7 +461,7 @@ public final class DocumentationPopup extends Popover {
             // Only the MOVE is excluded below -- the pin is about intent, the move is about which gesture.
             pinned = true;
             setState(PINNED_STATE, true);
-            if (ownsItsOwnPress(((UIElement) event.getTarget()))) return;
+            if (ownsItsOwnPress(((UIElement) event.getTarget())) || onWords(rawX, rawY)) return;
             beginMove(rawX, rawY);
         });
 
@@ -917,7 +914,7 @@ public final class DocumentationPopup extends Popover {
     }
 
     /**
-     * Whether the press belongs to a part that will act on it itself: a handle, a scrollbar, a link or words to select.
+     * Whether the press belongs to a part that will act on it itself: a handle, a scrollbar or a link.
      *
      * <p>The resize grabber and the scrollbars both start drags of their own and neither stops
      * propagation, so without this a press on either would begin a move as well: dragging the corner
@@ -928,14 +925,19 @@ public final class DocumentationPopup extends Popover {
     private boolean ownsItsOwnPress(@Nullable UIElement target) {
         // A move would take the pointer, and with it the link's click. The press names the page, whose link it can't see
         if (overLink) return true;
-        // A drag across words selects them
-        if (target instanceof TextPlace.Text && UserSelects.used(target) != UserSelect.NONE) return true;
         for (UIElement at = target; at != null && at != this; at = at.parentElement()) {
             // BY CLASS for the resizer, because `UIResizer` is package-private and cannot be named from
             // here; by TYPE for the scroller, which is an ordinary public widget.
             if (at instanceof Resizer || at instanceof Scroller) return true;
         }
         return false;
+    }
+
+    /** Whether a drag from here selects words rather than moving the box. */
+    private boolean onWords(float rawX, float rawY) {
+        UIDocument window = document();
+        Box hit = window == null || window.box() == null ? null : window.box().hitTest(rawX, rawY);
+        return hit != null && window.selection().wordsAt(hit.node(), rawX, rawY);
     }
 
     /**
