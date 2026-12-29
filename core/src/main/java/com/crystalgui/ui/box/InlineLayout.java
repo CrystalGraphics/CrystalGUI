@@ -57,6 +57,7 @@ import dev.vfyjxf.taffy.tree.TaffyTree;
 
 import java.util.ArrayList;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -1210,6 +1211,36 @@ final class InlineLayout {
     }
 
     /** The lines of {@code box}'s runs, in its CSS pixels. */
+    /** The stretch of a line an atomic item stands in: as wide as it, as tall as the line. */
+    interface LineSlot {
+        void slot(UIElement item, float x, float y, float width, float height);
+    }
+
+    /** Where each chosen atomic item (a picture) sits in {@code box}'s lines, in the coordinates of {@link #lines}. */
+    void atomics(Box box, Predicate<UIElement> chosen, LineSlot out) {
+        float zoom = box.zoom;
+        for (Run run : box.inlineRuns) {
+            for (int i = 0; i < run.parts.size(); i++) {
+                Part part = run.parts.get(i);
+                UIElement item = part.box().node;
+                if (!part.atomic() || floated(part.box()) || !chosen.test(item)) continue;
+                Layout leaf = box.tree.taffy.getLayout(run.leaf);
+                Flowed flowed = flow(run, leaf.size().width / zoom);
+                CgTextLayout laid = flowed.text();
+                if (laid == null) continue;
+                float top = leaf.location().y / zoom - (flowed.columns() == null ? trim(run, laid, true) : 0f);
+                for (int line = 0; line < laid.lines().size(); line++) {
+                    float[] corner = lineCorner(run, flowed, line, leaf.size().width / zoom);
+                    float x = leaf.location().x / zoom + corner[0], y = top - corner[1];
+                    float height = laid.baked().lineHeight()[line];
+                    CgTextHits.of(laid, line, run.text).spans(run.starts[i], run.starts[i] + 1,
+                            (x0, x1) -> out.slot(item, x + x0, y, x1 - x0, height));
+                    top += height;
+                }
+            }
+        }
+    }
+
     void lines(Box box, Consumer<TextHit> out) {
         float zoom = box.zoom;
         for (Run run : box.inlineRuns) {

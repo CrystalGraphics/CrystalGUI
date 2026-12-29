@@ -1261,9 +1261,10 @@ public final class BoxPainter {
         UIDocument document = node.document();
         if (document == null || !document.selection().tints(node)) return;
         // Its content box alone, not its padding or border
-        float left = box.border.left + box.padding.left, top = box.border.top + box.padding.top;
-        float width = box.width - left - box.border.right - box.padding.right;
-        float height = box.height - top - box.border.bottom - box.padding.bottom;
+        FloatRect border = box.border(), padding = box.padding();
+        float left = border.left + padding.left, top = border.top + padding.top;
+        float width = box.width() - left - border.right - padding.right;
+        float height = box.height() - top - border.bottom - padding.bottom;
         ctx.canvas().fill(left, top, Math.max(0f, width), Math.max(0f, height), SelectionPaint.wash(node));
     }
 
@@ -1274,6 +1275,12 @@ public final class BoxPainter {
     /** Under the words of a paragraph, what each of its texts has selected; and where the letters change. */
     private static List<Ink> paintSelected(Box box, CgUiPaintContext ctx) {
         List<Ink> inks = new ArrayList<>(0);
+        // The line is highlighted behind a selected picture too, as far up as the line reaches
+        UIDocument document = box.node().document();
+        if (document != null && box.inlineRuns != null) {
+            box.tree.inline.atomics(box, document.selection()::tints, (item, x, y, width, height) ->
+                    ctx.canvas().fill(x, y, width, height, SelectionPaint.background(item)));
+        }
         box.tree.inline.lines(box, hit -> {
             TextLine line = (TextLine) hit;
             for (TextLine.Piece piece : line.pieces()) {
