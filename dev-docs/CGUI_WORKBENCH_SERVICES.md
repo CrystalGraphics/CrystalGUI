@@ -272,7 +272,7 @@ Constructing a widget registers its commands. The only `bindDefaults` left (`Gra
 
 - `UINode.onWindowChanged(previous, current)`: what an element must do once it has a window, and undo on detach.
 - `UIDocument.addDataProvider(...)`: IntelliJ's frame-level provider, asked **after** the element walk. It answers
-  when nothing is focused (a window that just opened), which is when `Ctrl+P` and `F5` are pressed.
+  when nothing is focused (a window that just opened), which is when `Ctrl+P` and `Ctrl+Alt+Y` are pressed.
 
 ### Menus are queried, not written
 
