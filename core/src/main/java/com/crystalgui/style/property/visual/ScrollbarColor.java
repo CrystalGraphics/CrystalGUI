@@ -31,6 +31,19 @@ public record ScrollbarColor(boolean auto, StyleColor thumb, StyleColor track) {
         return thumb == null || track == null ? null : new ScrollbarColor(false, thumb, track);
     }
 
+    /** Partway between two pairs of colours; {@code auto} has nothing between it and a pair, and changes halfway. */
+    public static ScrollbarColor interpolate(ScrollbarColor from, ScrollbarColor to, float t) {
+        if (from.auto || to.auto) return t < 0.5f ? from : to;
+        return new ScrollbarColor(false, StyleColor.lerp(from.thumb, to.thumb, t), StyleColor.lerp(from.track, to.track, t));
+    }
+
+    /** One pair added to another, as {@link StyleColor#add}; {@code over} where either has no colours to add. */
+    public static ScrollbarColor add(ScrollbarColor under, ScrollbarColor over) {
+        if (under.auto || over.auto) return over;
+        StyleColor thumb = StyleColor.add(under.thumb, over.thumb), track = StyleColor.add(under.track, over.track);
+        return thumb == null || track == null ? over : new ScrollbarColor(false, thumb, track);
+    }
+
     @Nullable
     private static StyleColor color(String text) {
         if (text.equalsIgnoreCase("currentcolor")) return StyleColor.CURRENT;

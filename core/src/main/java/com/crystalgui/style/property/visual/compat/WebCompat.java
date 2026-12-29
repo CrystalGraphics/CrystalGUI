@@ -382,6 +382,13 @@ public final class WebCompat {
         return sum == null ? over : written(sum);
     }
 
+    /** Partway between two integers, a half rounding up; anything else changes halfway. */
+    private static String blendIntegers(String from, String to, float t) {
+        if (!integer(from, Integer.MIN_VALUE) || !integer(to, Integer.MIN_VALUE)) return t < 0.5f ? from : to;
+        int a = Integer.parseInt(from), b = Integer.parseInt(to);
+        return String.valueOf((int) Math.floor(a + (double) (b - a) * t + 0.5));
+    }
+
     /** Two lengths in pixels added, as {@code shape-margin} and {@code baseline-shift} compose; else {@code over}. */
     public static String addPixels(String under, String over) {
         CssLength a = CssLength.parse(under), b = CssLength.parse(over);
@@ -608,7 +615,8 @@ public final class WebCompat {
     });
     public static final StyleProperty<String> MATH_DEPTH = prop("math-depth", "0", true,
             v -> v.equals("auto-add") || integer(v, Integer.MIN_VALUE) || v.startsWith("add(") && v.endsWith(")")
-                    && integer(v.substring(4, v.length() - 1).trim(), Integer.MIN_VALUE));
+                    && integer(v.substring(4, v.length() - 1).trim(), Integer.MIN_VALUE))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendIntegers);
     public static final StyleProperty<String> MATH_SHIFT = keyword("math-shift", "normal", true, "normal", "compact");
     public static final StyleProperty<String> MATH_STYLE = keyword("math-style", "normal", true, "normal", "compact");
 
