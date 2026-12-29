@@ -20788,6 +20788,7 @@ com/crystalgui/ui/box/Measurable
   access public,abstract,interface
   extends java/lang/Object
   method public baseline (F)F
+  method public compressible ()Z
   method public lastBaseline (F)F
   method public replaced ()Z
   method public,abstract measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
@@ -24796,6 +24797,7 @@ com/crystalgui/widget/display/UIImage
   method public <init> ()V
   method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V
   method public <init> (Ljava/lang/String;)V
+  method public compressible ()Z
   method public generate (Ljava/lang/String;)V
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
@@ -27132,6 +27134,7 @@ com/crystalgui/widget/svg/SvgElement
   method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
   method public append (Ljava/lang/String;Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
   method public boundsOf (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgBounds;
+  method public compressible ()Z
   method public currentTime ()F
   method public deselectAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
