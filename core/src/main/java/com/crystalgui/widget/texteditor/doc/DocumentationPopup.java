@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.render.image.CgUiImage;
@@ -461,6 +462,8 @@ public final class DocumentationPopup extends Popover {
             // Only the MOVE is excluded below -- the pin is about intent, the move is about which gesture.
             pinned = true;
             setState(PINNED_STATE, true);
+            // Only the primary button moves it: another asks for a menu
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             if (ownsItsOwnPress(((UIElement) event.getTarget())) || onWords(rawX, rawY)) return;
             beginMove(rawX, rawY);
         });

@@ -20,6 +20,7 @@ import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -126,6 +127,27 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
         frame();
         TestPlatformService.holdModifiers(0);
         assertTrue(document.selection().text(), document.selection().text().contains("Second paragraph."));
+        // A right press keeps it open, and its menu is on top of it
+        mouse(from, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(from, CgMouseCodes.RIGHT_BUTTON, false);
+        for (int i = 0; i < 3; i++) frame();
+        assertTrue("the popup closed", popup.isOpen());
+        assertEquals(left, popup.box().x(), 0.01f);
+        MenuItem row = null;
+        for (UIElement each : document.composedSubtree()) {
+            if (each instanceof MenuItem item && item.box() != null) {
+                row = item;
+                break;
+            }
+        }
+        assertNotNull("no menu", row);
+        Vector2f middle = Transform2D.apply(row.box().localToWorld(), row.box().width() / 2f, row.box().height() / 2f);
+        UIElement under = document.box().hitTest(middle.x, middle.y).node();
+        while (under != null && under != row) under = under.composedParent();
+        assertSame("the menu is under the popup", row, under);
+        mouse(middle, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(middle, CgMouseCodes.LEFT_BUTTON, false);
+        assertTrue("choosing from the menu closed the popup", popup.isOpen());
         popup.hide();
         frame();
         assertTrue("the caret's editor has the keys again", editor.isFocusWithin());
