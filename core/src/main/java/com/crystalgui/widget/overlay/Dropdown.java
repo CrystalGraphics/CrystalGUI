@@ -19,6 +19,9 @@ import lombok.Getter;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.widget.control.Button;
+import java.util.function.Supplier;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -37,6 +40,17 @@ import java.util.List;
  * // In groups: a line, and a heading over what comes next. Neither can be chosen, and neither counts as an index.
  * Dropdown theme = new Dropdown().addOptions("Dark", "Light").addHeading("Custom").addOptions("Harbour", "Neon");
  * </pre>
+ *
+ * <p>An option can have an icon, made once for its row and again for the closed dropdown while it is chosen. It
+ * takes the place of the row's checkmark. A row is in the dropdown's shadow tree, so a sheet that styles the icon by
+ * its classes is added there too, or the row's icon goes unstyled:</p>
+ *
+ * <pre>
+ * copy.addOption("Orrery", () -> new ProjectIcon("Orrery", 3));
+ * document.styles().addStylesheet(icons, copy.shadowRoot());     // removeStylesheet(icons, copy.shadowRoot()) after
+ * </pre>
+ *
+ * <p>Icons stay on this side: a description of the dropdown carries the labels only.</p>
  *
  * <p>The list is at least as wide as the dropdown, and opens on the chosen option.</p>
  *
@@ -130,6 +144,8 @@ public class Dropdown extends Button {
     public static final String SEPARATOR_PART = "separator";
     /** On each option's row: {@code menuitem:state(option)::part(pre-icon)} is a dropdown's tick and no other menu's. */
     public static final String OPTION_STATE = "option";
+    /** On an option that has an icon. */
+    private static final String PICTURED_STATE = "pictured";
     /** On its list: {@code menu:state(options)::part(scroller)} is what scrolls in it. */
     public static final String LIST_STATE = "options";
     /** Set on its list: how wide the dropdown is, in the list's own pixels. */
@@ -152,6 +168,10 @@ public class Dropdown extends Button {
     private final Menu menu = new OptionList();
 
     private final List<String> options = new ArrayList<>();
+    private final Map<Integer, Supplier<? extends UIElement>> icons = new HashMap<>();
+    /** The chosen option's icon, on the closed dropdown. */
+    @Nullable
+    private UIElement face;
     private final List<Group> groups = new ArrayList<>();
     /** The lines and headings in the menu, made from {@link #groups}. */
     private final List<UIElement> dividers = new ArrayList<>();
@@ -214,6 +234,27 @@ public class Dropdown extends Button {
         return this;
     }
 
+    /**
+     * Adds an option drawn with an icon before its label.
+     *
+     * <pre>{@code
+     * dropdown.addOption("Orrery", () -> ProjectIcon.of(project, "Orrery", 3));
+     * }</pre>
+     *
+     * @param icon asked for a new element each time: one for the row, and one for the closed dropdown
+     */
+    public Dropdown addOption(String label, Supplier<? extends UIElement> icon) {
+        addOption(label);
+        int index = options.size() - 1;
+        icons.put(index, icon);
+        MenuItem row = menu.getItems().get(index);
+        // Appended, not put in the pre-icon slot: a class rule can't reach into the row's shadow tree
+        row.setState(PICTURED_STATE, true);
+        row.setPreIcon(null);
+        row.append(icon.get());
+        return this;
+    }
+
     public Dropdown addOptions(String... labels) {
         for (String label : labels) addOption(label);
         return this;
@@ -270,6 +311,7 @@ public class Dropdown extends Button {
 
     public void clearOptions() {
         options.clear();
+        icons.clear();
         groups.clear();
         divide();
         menu.clearItems();
@@ -356,6 +398,14 @@ public class Dropdown extends Button {
 
     private void applyLabel() {
         setText(selectedIndex < 0 ? placeholder : options.get(selectedIndex));
+        Supplier<? extends UIElement> icon = icons.get(selectedIndex);
+        if (face != null) face.removeSelf();
+        face = icon == null ? null : icon.get();
+        setState(PICTURED_STATE, face != null);
+        if (face != null) {
+            face.setHitTest(false);
+            append(face);
+        }
     }
 
 }
