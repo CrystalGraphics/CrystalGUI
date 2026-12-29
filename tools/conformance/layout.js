@@ -17,7 +17,27 @@
       const from = /^counter\(([\w-]+)/.exec(getComputedStyle(e, '::before').content);
       if (from) e.prepend(String(counters[from[1]] || 0));
     }
-    document.head.insertAdjacentHTML('beforeend', '<style>*::before { content: none !important }</style>');
+    // Generated text and boxes, as real elements carrying their rules' declarations
+    const generated = [];
+    for (const e of all()) for (const pseudo of ['before', 'after']) {
+      const content = getComputedStyle(e, `::${pseudo}`).content;
+      if (!/^"[^"]*"$/.test(content)) continue;
+      let css = '';
+      for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) {
+        for (const s of (r.selectorText || '').split(',')) {
+          const of = new RegExp(`::?${pseudo}\\s*$`);
+          if (of.test(s) && e.matches(s.replace(of, '').replace(/(^|[\s>+~])\s*$/, '$1*'))) css += r.style.cssText;
+        }
+      } } catch (x) {} }
+      const made = document.createElement('x-pseudo');
+      made.style.cssText = css;
+      made.textContent = content.slice(1, -1);
+      generated.push([e, pseudo, made]);
+    }
+    document.head.insertAdjacentHTML('beforeend', '<style>*::before, *::after { content: none !important } '
+      // An animation would be measured at whatever moment the recorder reached it
+      + '* { animation: none !important; transition: none !important }</style>');
+    for (const [e, pseudo, made] of generated) pseudo === 'before' ? e.prepend(made) : e.append(made);
     // Text: Ahem's shape, a square for each letter
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), texts = [];
     while (walk.nextNode()) texts.push(walk.currentNode);

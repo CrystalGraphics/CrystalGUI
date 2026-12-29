@@ -92,8 +92,6 @@ css/css-tables/remove-colgroup-from-anon-table.html
   every element is where Chrome puts it
 css/css-tables/rules-groups.html
   every element is where Chrome puts it
-css/css-tables/table-caption-after-crash.html
-  every element is where Chrome puts it
 css/css-tables/table-cell-overflow-auto.html
   every element is where Chrome puts it
 css/css-tables/table-collapsed-row-or-column-crash.html

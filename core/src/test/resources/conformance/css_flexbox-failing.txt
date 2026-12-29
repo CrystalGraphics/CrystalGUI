@@ -142,12 +142,6 @@ css/css-flexbox/flexbox-safe-overflow-position-006.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox-vert-lr-with-img.html
   every element is where Chrome puts it
-css/css-flexbox/flexbox-with-pseudo-elements-001.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-with-pseudo-elements-002.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-with-pseudo-elements-003.html
-  every element is where Chrome puts it
 css/css-flexbox/flexbox-writing-mode-011.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox-writing-mode-012.html
@@ -161,12 +155,6 @@ css/css-flexbox/flexbox-writing-mode-slr-row-mix.html
 css/css-flexbox/flexbox-writing-mode-srl-row-mix.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_align-items-stretch-3.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_generated-flex.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_generated-nested-flex.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_generated.html
   every element is where Chrome puts it
 css/css-flexbox/image-as-flexitem-size-007.html
   every element is where Chrome puts it
