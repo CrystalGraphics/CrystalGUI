@@ -232,9 +232,13 @@ public class Breadcrumbs extends UIElement {
 
     /**
      * Leaves out levels from the start until the rest is at most {@code room} wide: the file you are in is the last to
-     * go. After layout, each frame.
+     * go. Call after layout, each frame:
+     *
+     * <pre>{@code
+     * document.scheduler().afterLayout(crumbs, seconds -> crumbs.fit(header.box().width()));
+     * }</pre>
      */
-    void fit(float room) {
+    public void fit(float room) {
         if (from == 0) measure();
         if (widths.length == 0) return;
         int first = 0;

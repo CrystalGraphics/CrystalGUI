@@ -13,6 +13,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.client.WorkspaceDocuments;
 import com.crystalgui.fs.protocol.FsError;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.text.diff.ThreeWayMerge;
 import com.crystalgui.ui.dom.UIDocument;
@@ -78,7 +79,9 @@ public final class SaveActions {
         if (Resource.SCHEME_LIBRARY.equals(resource.scheme())) {
             return declaring(libraryTrail(resource.path()), resource);
         }
-        if (LocalFiles.SCHEME.equals(resource.scheme())) return declaring(diskTrail(resource), resource);
+        if (LocalFiles.SCHEME.equals(resource.scheme())) {
+            return declaring(diskTrail(LocalFiles.file(resource), false), resource);
+        }
         String name = resource.path();
         int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
         if (slash >= 0) name = name.substring(slash + 1);
@@ -88,16 +91,18 @@ public final class SaveActions {
                         theme.classFor(name, false))), resource);
     }
 
-    /** Every folder down to a file outside the project, as this computer spells them. */
-    private List<Breadcrumbs.Crumb> diskTrail(Resource resource) {
+    /** Every folder down to {@code end}, outside the project, as this computer spells them. */
+    List<Breadcrumbs.Crumb> diskTrail(Path end, boolean folderAtEnd) {
         FileIconTheme theme = FileIconTheme.getDefault();
         List<Breadcrumbs.Crumb> trail = new ArrayList<>();
-        for (Path at = LocalFiles.file(resource); at != null; at = at.getParent()) {
+        for (Path at = end; at != null; at = at.getParent()) {
             Path name = at.getFileName();
             String text = name != null ? name.toString() : at.toString().replace("\\", "");
             if (text.isEmpty()) continue;
-            boolean folder = !trail.isEmpty();
-            trail.add(0, new Breadcrumbs.Crumb(text, theme.imageFor(text, folder, false), theme.classFor(text, folder)));
+            boolean folder = folderAtEnd || !trail.isEmpty();
+            Path here = at;
+            CgUiImage icon = folder ? theme.imageFor(text, true, false) : CgUiImage.findIcon(theme.iconFor(text, () -> here));
+            trail.add(0, new Breadcrumbs.Crumb(text, icon, theme.classFor(text, folder)));
         }
         return trail;
     }
@@ -175,24 +180,25 @@ public final class SaveActions {
      */
     List<Breadcrumbs.Crumb> trailFor(@Nullable CgPath path) {
         if (path == null) return List.of();
+        if (path.isProjectRoot()) return folderTrail(path);
+        List<Breadcrumbs.Crumb> trail = folderTrail(path.parent());
+        FileIconTheme theme = FileIconTheme.getDefault();
+        String name = path.name();
+        Resource leaf = Resource.of(path);
+        trail.add(new Breadcrumbs.Crumb(name,
+                CgUiImage.findIcon(theme.iconFor(name, () -> workbench.workspace.diskPath(leaf))),
+                theme.classFor(name, false)));
+        return trail;
+    }
+
+    /** The project, then every folder down to {@code folder}, each drawn as what it is: module, source root, package. */
+    List<Breadcrumbs.Crumb> folderTrail(CgPath folder) {
         List<Breadcrumbs.Crumb> trail = new ArrayList<>();
         FileIconTheme theme = FileIconTheme.getDefault();
-        CgPath walked = CgPath.of(path.project(), "");
-        trail.add(directoryCrumb(path.project(), walked, theme));
-        List<String> segments = path.segments();
-        for (int i = 0; i < segments.size(); i++) {
-            String name = segments.get(i);
+        CgPath walked = CgPath.of(folder.project(), "");
+        trail.add(directoryCrumb(folder.project(), walked, theme));
+        for (String name : folder.segments()) {
             walked = walked.resolve(name);
-            if (i == segments.size() - 1) {
-                trail.add(new Breadcrumbs.Crumb(name, theme.imageFor(name, false, false),
-                        theme.classFor(name, false)));
-                break;
-            }
-            // A DIRECTORY GETS THE ICON FOR WHAT IT IS, not a folder glyph. This drew nothing at all on
-            // the way here, and the argument was sound while every directory wore the same mark: four
-            // near-identical glyphs in a 22px bar compete with the one that carries information. Asking
-            // `roleOf` answers a different question -- module, source root, package, folder -- and
-            // `src/main/java` reading as three distinct things is precisely what a trail is for.
             trail.add(directoryCrumb(name, walked, theme));
         }
         return trail;

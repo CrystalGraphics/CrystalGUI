@@ -62,12 +62,15 @@ public final class OpenInCommands {
         return command
                 .menu(MenuId.EDITOR_TAB_OPEN_IN, "2_computer", order)
                 .menu(MenuId.EXPLORER_OPEN_IN, "2_computer", order)
+                .menu(MenuId.FILE_ROW_OPEN_IN, "2_computer", order)
                 .menu(MenuId.EDITOR_OPEN_IN, "2_computer", order);
     }
 
     /** What the command is about: the tree's selection, else the tab, else the file in front. */
     @Nullable
     private static Resource target(CommandContext context) {
+        Resource pressed = context.data().get(Workbench.MENU_FILE);
+        if (pressed != null) return pressed;
         for (UIElement at = UIElement.sourceOf(context); at != null; at = at.parentElement()) {
             if (at instanceof ProjectFileTree tree) {
                 CgPath selected = tree.selectedPath();
@@ -121,6 +124,10 @@ public final class OpenInCommands {
         });
         pick.onAccepted.connect(id -> SystemFiles.reveal(chain.get(Integer.parseInt(id))));
         pick.onClosed.connect(() -> pick.resultList().dispose());
+        Workbench workbench = context.data().get(Workbench.WORKBENCH);
+        if (workbench != null) {
+            FileRowMenu.attach(pick, workbench, id -> LocalFiles.resource(chain.get(Integer.parseInt(id))));
+        }
         pick.removeWhenHidden();
         pick.open(window);
     }

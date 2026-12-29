@@ -54,10 +54,10 @@ public class SystemIconsTest {
 
     @Test
     public void aProgramHereShowsItsOwn() {
-        String own = theme.iconFor("game.exe", Paths.get("game.exe"));
+        String own = theme.iconFor("game.exe", () -> Paths.get("game.exe"));
         assertTrue(own, own.startsWith("system:file/"));
-        assertEquals(own, theme.iconFor("game.exe", Paths.get("game.exe")));
-        assertEquals("system:ext/exe", theme.iconFor("game.exe", null));
-        assertEquals("system:ext/psd", theme.iconFor("wheel.psd", Paths.get("wheel.psd")));
+        assertEquals(own, theme.iconFor("game.exe", () -> Paths.get("game.exe")));
+        assertEquals("system:ext/exe", theme.iconFor("game.exe", () -> null));
+        assertEquals("system:ext/psd", theme.iconFor("wheel.psd", () -> Paths.get("wheel.psd")));
     }
 }

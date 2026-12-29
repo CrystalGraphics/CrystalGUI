@@ -571,6 +571,23 @@ LocalFiles.beside(resource, "shots/a.png");    // what a preview's relative addr
 terminal for any resource with a `diskPath`. A project's folder is sent only to an actor whose
 `WorkspaceActor.onThisComputer()` is true.
 
+A picker that lists files gets their right-click menu (Copy, the Copy Paths, Open In) in one call, and stays open
+behind it. A command is about the row's file through `Workbench.MENU_FILE`; another row is a contribution to
+`MenuId.FILE_ROW_CONTEXT`.
+
+```java
+FileRowMenu.attach(pick, workbench, id -> files.get(id));   // null for a row that is no file
+```
+A breadcrumb's list heads itself with the same trail (`QuickPick.setHeading`), and a folder row takes the tree's
+role icon through `QuickPickItem.withIconClass`.
+
+**File icons** are `FileIconTheme`'s. A type it ships none for takes the operating system's (`SystemIcons`), and a
+program or shortcut its own, so ask with where the file is:
+
+```java
+FileIconTheme.getDefault().iconFor(name, () -> workspace.diskPath(resource));
+```
+
 ### The client's copy
 
 ```java

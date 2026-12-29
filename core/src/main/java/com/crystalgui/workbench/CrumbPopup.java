@@ -10,7 +10,11 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
+import com.crystalgui.workbench.chrome.status.Breadcrumbs;
 
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -19,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntConsumer;
 
 /**
  * What a breadcrumb opens: the folder's contents. A folder chosen lists that one, a file chosen opens.
@@ -27,6 +32,9 @@ final class CrumbPopup {
 
     private record Child(Resource resource, boolean folder) {
     }
+
+    /** The header's own left and right padding. */
+    private static final float HEADER_PADDING = 24f;
 
     private CrumbPopup() {
     }
@@ -50,7 +58,11 @@ final class CrumbPopup {
             for (FsMessages.TreeEntry entry : copy.children(folder.path())) {
                 children.add(new Child(Resource.of(CgPath.of(folder.project(), entry.path())), entry.directory()));
             }
-            open(workbench, folder.isProjectRoot() ? folder.project() : folder.name(), children);
+            open(workbench, workbench.saveActions.folderTrail(folder), up -> {
+                CgPath at = folder;
+                for (int i = 0; i < up && !at.isProjectRoot(); i++) at = at.parent();
+                project(workbench, at);
+            }, children);
         });
     }
 
@@ -61,18 +73,27 @@ final class CrumbPopup {
                 for (Path child : listed) children.add(new Child(LocalFiles.resource(child), Files.isDirectory(child)));
             }
             return children;
-        }).onDone(children -> {
-            Path name = folder.getFileName();
-            open(workbench, name == null ? folder.toString() : name.toString(), children);
-        }).submit().onError(error -> CrystalGuiCore.LOGGER.warn("[cgui] could not list {}: {}", folder, error));
+        }).onDone(children -> open(workbench, workbench.saveActions.diskTrail(folder, true), up -> {
+            Path at = folder;
+            for (int i = 0; i < up && at.getParent() != null; i++) at = at.getParent();
+            disk(workbench, at);
+        }, children)).submit().onError(error -> CrystalGuiCore.LOGGER.warn("[cgui] could not list {}: {}", folder, error));
     }
 
-    private static void open(Workbench workbench, String title, List<Child> children) {
+    /** {@code trail} leads to the listed folder; {@code above} lists the one that many levels over it. */
+    private static void open(Workbench workbench, List<Breadcrumbs.Crumb> trail, IntConsumer above,
+                             List<Child> children) {
         if (workbench.document() == null || children.isEmpty()) return;
         children.sort(Comparator.comparing((Child child) -> !child.folder())
                 .thenComparing(child -> child.resource().name(), String.CASE_INSENSITIVE_ORDER));
         QuickPick pick = new QuickPick();
-        pick.setTitle(title);
+        Breadcrumbs heading = new Breadcrumbs().setCrumbs(trail);
+        int shown = Math.min(trail.size(), Breadcrumbs.MAX_SEGMENTS);
+        heading.onSegmentChosen.connect(segment -> {
+            pick.hide();
+            above.accept(shown - 1 - segment);
+        });
+        pick.setHeading(heading);
         pick.setPlaceholder("Name");
         pick.setSource((query, sink) -> {
             String typed = query.isEmpty() ? "" : query.text().toLowerCase(Locale.ROOT);
@@ -80,9 +101,7 @@ final class CrumbPopup {
                 Child child = children.get(i);
                 String name = child.resource().name();
                 if (!name.toLowerCase(Locale.ROOT).contains(typed)) continue;
-                sink.accept(QuickPickEntry.plain(QuickPickItem.of(Integer.toString(i), name)
-                        .withIconName(child.folder() ? FileIconTheme.getDefault().iconFor(name, true, false)
-                                : FileIconTheme.getDefault().iconFor(name, workbench.workspace().diskPath(child.resource())))));
+                sink.accept(QuickPickEntry.plain(row(workbench, Integer.toString(i), child)));
             }
         });
         pick.onAccepted.connect(id -> {
@@ -96,7 +115,29 @@ final class CrumbPopup {
             else disk(workbench, LocalFiles.file(chosen.resource()));
         });
         pick.onClosed.connect(() -> pick.resultList().dispose());
+        FileRowMenu.attach(pick, workbench, id -> children.get(Integer.parseInt(id)).resource());
         pick.removeWhenHidden();
         pick.open(workbench.document());
+        workbench.document().scheduler().afterLayout(heading, seconds -> {
+            Box bar = pick.headerBar().box();
+            if (bar != null) heading.fit(bar.width() - HEADER_PADDING);
+        });
+    }
+
+    /** A row drawn as the file tree would: a folder by its job in the project, a file by what it declares. */
+    private static QuickPickItem row(Workbench workbench, String id, Child child) {
+        Resource resource = child.resource();
+        String name = resource.name();
+        FileIconTheme theme = FileIconTheme.getDefault();
+        QuickPickItem item = QuickPickItem.of(id, name);
+        if (child.folder()) {
+            CgPath path = resource.asPath();
+            item = item.withIconName(theme.iconFor(name, true, false));
+            return path == null ? item : item.withIconClass(SymbolIcon.classFor(workbench.projectListing().roleOf(path)));
+        }
+        SymbolInfo declared = workbench.workspace().symbolOf(resource);
+        return declared != null && declared.kind() != null
+                ? item.withKind(declared.kind(), declared.modifiers())
+                : item.withIconName(theme.iconFor(name, () -> workbench.workspace().diskPath(resource)));
     }
 }

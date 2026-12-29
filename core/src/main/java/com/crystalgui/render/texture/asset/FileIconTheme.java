@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -225,17 +226,18 @@ public final class FileIconTheme {
      * {@link #iconFor} for a file on this computer: a program or a shortcut the theme has no icon for shows its own.
      *
      * <pre>{@code
-     * theme.iconFor("game.exe", workspace.diskPath(resource));
+     * theme.iconFor("game.exe", () -> workspace.diskPath(resource));
      * }</pre>
      *
-     * @param here where the file is, or null when it isn't on this computer
+     * @param here where the file is, or null when it isn't on this computer; asked only for a file that needs it
      */
     @Nullable
-    public String iconFor(String name, @Nullable Path here) {
+    public String iconFor(String name, Supplier<Path> here) {
         String icon = iconFor(name, false, false);
-        if (here == null || !SystemIcons.is(icon)) return icon;
-        if (!OWN_PICTURE.contains(icon.substring(icon.lastIndexOf('/') + 1))) return icon;
-        String own = SystemIcons.ofFile(here.toString());
+        if (!SystemIcons.is(icon) || !OWN_PICTURE.contains(icon.substring(icon.lastIndexOf('/') + 1))) return icon;
+        Path path = here.get();
+        if (path == null) return icon;
+        String own = SystemIcons.ofFile(path.toString());
         return own != null ? own : icon;
     }
 

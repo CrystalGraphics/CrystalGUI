@@ -594,6 +594,7 @@ theme {
     --palette-light-end: light-dark(#7A4DFF, #B9A2FF);
     --palette-border: var(--border-base);
     --palette-category-fg: var(--fg-secondary);
+    --palette-crumb-fg: rgb(from var(--fg) r g b / 78%);
     --palette-field-bg: var(--surface-recessed);
     --palette-field-border: var(--border-field);
     --palette-field-focus-border: var(--accent);

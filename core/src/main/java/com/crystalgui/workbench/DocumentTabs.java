@@ -273,7 +273,8 @@ public final class DocumentTabs {
             // asks for first. This is the fallback for a viewer showing a FILE: a `.java` tab takes the
             // file icon, exactly as one in the project does.
             String name = viewerDisplayName(viewed);
-            return name == null ? null : FileIconTheme.getDefault().iconFor(name, false, false);
+            return name == null ? null
+                    : FileIconTheme.getDefault().iconFor(name, () -> workbench.workspace.diskPath(viewed));
         }
         return null;
     }

@@ -17,6 +17,9 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.widget.overlay.Popover;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.SearchField;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.display.SymbolIcon;
@@ -63,7 +66,7 @@ import javax.annotation.Nullable;
  * <b>additive</b> — passing {@code capture} still subscribes the target phase — which is harmless here and
  * is the documented behaviour rather than an accident.</p>
  */
-public class QuickPick extends Popover {
+public class QuickPick extends Popover implements DataProvider {
 
     public static final Name NAME = Name.of("quickpick");
 
@@ -215,6 +218,32 @@ public class QuickPick extends Popover {
         }, true, false);
     }
 
+    @Nullable
+    private DataProvider data;
+
+    /** What commands run from this picker's own menus can ask it. */
+    public QuickPick setData(DataProvider data) {
+        this.data = data;
+        return this;
+    }
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        return data == null ? null : data.getData(key);
+    }
+
+    /** The id of the row {@code element} is in, or null off the rows. */
+    @Nullable
+    public String idAt(UIElement element) {
+        for (UIElement at = element; at != null && at != this; at = at.parentElement()) {
+            if (at instanceof Row row) {
+                return row.index >= 0 && row.index < results.size() ? results.get(row.index).item().id() : null;
+            }
+        }
+        return null;
+    }
+
     public QuickPick setSource(QuickPickSource source) {
         this.source = source == null ? (query, sink) -> { } : source;
         return this;
@@ -321,6 +350,23 @@ public class QuickPick extends Popover {
 
     public String getTitle() {
         return title.getText();
+    }
+
+    /**
+     * Shows {@code heading} in the header in place of the title, such as a trail of places:
+     *
+     * <pre>{@code
+     * pick.setHeading(new Breadcrumbs().setTrail(List.of("src", "main")));
+     * }</pre>
+     *
+     * <p>Once per picker; it replaces {@link #setTitle}.</p>
+     */
+    public QuickPick setHeading(UIElement heading) {
+        setTitle(null);
+        title.setDisplayed(false);
+        header.insertAt(header.indexOf(headerSpacer), heading);
+        StyleGroup.inlinePipeline(header.getStyle().getLayoutGroup(), l -> l.display(TaffyDisplay.FLEX));
+        return this;
     }
 
     /** The header bar, so a caller can put its own controls in it. @see #setTitle */
@@ -624,6 +670,8 @@ public class QuickPick extends Popover {
          * overlay drawable. Exactly one is ever shown.</p>
          */
         final UIElement fileIcon = new UIElement();
+        /** The item's class on {@link #fileIcon}, to take off when the row is reused. */
+        String iconClass = "";
         final UIText category = new UIText("");
         final UIText label = new UIText("");
         /** Dim, trailing, never highlighted. @see QuickPickItem#description */
@@ -707,6 +755,8 @@ public class QuickPick extends Popover {
             // a palette row could mean, and requiring a double-click would be a second gesture for the
             // only gesture available.
             row.onMouseDown.connect(event -> {
+                // A right press is a row's menu, from whoever attached one to the picker
+                if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) return;
                 int clicked = row.index;
                 if (clicked < 0 || clicked >= results.size()) return;
                 // Consumed either way, including for a dimmed row: letting the press through would reach
@@ -748,6 +798,12 @@ public class QuickPick extends Popover {
             CgUiImage glyph = hasKind || item.iconName() == null || item.iconName().isEmpty()
                     ? null : CgUiImage.findIcon(item.iconName());
             show(row.fileIcon, glyph != null);
+            String iconClass = glyph == null || item.iconClass() == null ? "" : item.iconClass();
+            if (!iconClass.equals(row.iconClass)) {
+                if (!row.iconClass.isEmpty()) row.fileIcon.removeClass(row.iconClass);
+                if (!iconClass.isEmpty()) row.fileIcon.addClass(iconClass);
+                row.iconClass = iconClass;
+            }
             // Cleared as well as set: rows are pooled, so a row that showed a `.java` and is reused for a
             // command would otherwise keep the drawable behind a hidden box -- and reappear with it the
             // next time anything unhid it.

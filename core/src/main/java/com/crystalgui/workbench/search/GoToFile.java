@@ -13,6 +13,7 @@ import com.crystalgui.text.lang.TypeSearchRegistry;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.workbench.FileRowMenu;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
 import com.crystalgui.core.collection.pick.QuickPickEntry;
@@ -25,6 +26,8 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
+import java.nio.file.Path;
 
 /**
  * Go to File — one list over everything you can open, workspace and classpath alike.
@@ -119,8 +122,13 @@ public final class GoToFile {
         pick.setRetainQuery(true);
         // THE LIST, NOT THE WORKBENCH. Read per query rather than snapshotted at open, so a listing that
         // lands while the picker is up is searchable without reopening it.
-        pick.setSource((query, sink) ->
-                fetchInto(query, workbench.projects().knownFiles(), sink));
+        pick.setSource((query, sink) -> fetchInto(query, workbench.projects().knownFiles(), sink,
+                path -> workbench.workspace().diskPath(Resource.of(path))));
+        FileRowMenu.attach(pick, workbench, id -> {
+            int member = id.indexOf(MEMBER_SEPARATOR);
+            Resource resource = Resource.parse(member < 0 ? id : id.substring(0, member));
+            return resource.isProject() ? Resource.of(resource.asPath()) : resource;
+        });
         pick.onAccepted.connect(id -> {
             long accepted = CgTrace.spanBegin(UiTrace.FLOW, "ENTER accepted " + id);
             try {
@@ -163,6 +171,11 @@ public final class GoToFile {
      * ranking, and the ranking is the part with decisions in it.</p>
      */
     public static void fetchInto(SearchQuery query, List<CgPath> files, ResultSink sink) {
+        fetchInto(query, files, sink, path -> null);
+    }
+
+    /** @param here where a file is on this computer, for one that shows its own icon */
+    private static void fetchInto(SearchQuery query, List<CgPath> files, ResultSink sink, Function<CgPath, Path> here) {
         // AN EMPTY QUERY LISTS NOTHING, which is the one place this diverges from the command palette's
         // "empty means everything". Everything, here, is the workspace plus sixty thousand types: not a
         // list, and not one that could be usefully ordered without a query to order it by.
@@ -179,7 +192,7 @@ public final class GoToFile {
                 + files.size() + " workspace files");
         List<Scored> fileRows = new ArrayList<>();
         long timed = CgTrace.stamp(UiTrace.FLOW);
-        collectFiles(files, effective, fileRows);
+        collectFiles(files, effective, fileRows, here);
         CgTrace.spanDone(UiTrace.FLOW, "collectFiles -> " + fileRows.size(), timed);
         List<Scored> typeRows = new ArrayList<>();
         timed = CgTrace.stamp(UiTrace.FLOW);
@@ -285,14 +298,15 @@ public final class GoToFile {
         }
     }
 
-    private static void collectFiles(List<CgPath> files, SearchQuery effective, List<Scored> out) {
+    private static void collectFiles(List<CgPath> files, SearchQuery effective, List<Scored> out,
+                                     Function<CgPath, Path> here) {
         if (files == null) return;
         for (CgPath path : files) {
             CgPath parent = path.parent();
             QuickPickItem item = new QuickPickItem(
                     Resource.of(path).toString(), path.name(),
                     parent == null ? null : parent.toString(), null, null, true,
-                    null, false, FileIconTheme.getDefault().iconFor(path.name(), false, false));
+                    null, false, FileIconTheme.getDefault().iconFor(path.name(), () -> here.apply(path)));
             Scored candidate = score(item, effective, WEIGHT_FILE);
             // A FILE IS ONLY LISTED IF IT MATCHED. Unlike a type, nothing narrowed it first -- the whole
             // workspace index is walked here -- so keeping the unmatched ones would list every file in

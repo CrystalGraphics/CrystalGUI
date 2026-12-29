@@ -62,12 +62,14 @@ public final class EditorTabCommands {
 
         registry.register(Command.of(COPY_PATH, "Copy Path")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "2_copy", 10)
+                .menu(MenuId.FILE_ROW_CONTEXT, "1_copy", 20)
                 .menu(MenuId.EDITOR_COPY_SPECIAL.at("1_path", 10).shownWhen(EditorTabCommands::hasFile))
                 .run(EditorTabCommands::copyPath)
                 .enabledWhen(context -> hasFile(context) || diskPath(context) != null));
 
         registry.register(Command.of(COPY_RELATIVE_PATH, "Copy Relative Path")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "2_copy", 20)
+                .menu(MenuId.FILE_ROW_CONTEXT, "1_copy", 30)
                 .menu(MenuId.EDITOR_COPY_SPECIAL.at("1_path", 20).shownWhen(EditorTabCommands::hasFile))
                 .run(context -> ExplorerCommands.copyPath(fileOf(context), true))
                 .enabledWhen(EditorTabCommands::hasFile));
@@ -105,9 +107,8 @@ public final class EditorTabCommands {
 
     @Nullable
     private static Path diskPath(CommandContext context) {
-        DockTab tab = DockTab.of(context);
         Workbench workbench = context.data().get(Workbench.WORKBENCH);
-        Resource resource = tab == null ? null : DocumentTabs.viewedResource(tab.panel());
+        Resource resource = resourceOf(context);
         return resource == null || workbench == null ? null : workbench.workspace().diskPath(resource);
     }
 
@@ -118,9 +119,17 @@ public final class EditorTabCommands {
     /** The project file in the tab a command is about, or null for anything that is not one. @see DockTab#of */
     @Nullable
     public static CgPath fileOf(CommandContext context) {
-        DockTab tab = DockTab.of(context);
-        Resource resource = tab == null ? null : DocumentTabs.viewedResource(tab.panel());
+        Resource resource = resourceOf(context);
         return resource == null ? null : resource.asPath();
+    }
+
+    /** The file a menu was opened on, else the one in the tab. */
+    @Nullable
+    private static Resource resourceOf(CommandContext context) {
+        Resource pressed = context.data().get(Workbench.MENU_FILE);
+        if (pressed != null) return pressed;
+        DockTab tab = DockTab.of(context);
+        return tab == null ? null : DocumentTabs.viewedResource(tab.panel());
     }
 
     /** Whether the document behind {@code panel} holds edits not yet written. */

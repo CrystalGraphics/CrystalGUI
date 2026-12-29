@@ -111,6 +111,12 @@ public final class MenuId {
     public static final MenuId EXPLORER_OPEN_IN =
             of("explorer/context/open").nestedIn(EXPLORER_CONTEXT, "Open In", "3_paths", 30);
 
+    /** A picker's file row, such as a breadcrumb's list or Go to File. */
+    public static final MenuId FILE_ROW_CONTEXT = of("file/row/context");
+
+    /** {@code Open In} on a picker's file row. */
+    public static final MenuId FILE_ROW_OPEN_IN = of("file/row/context/open").nestedIn(FILE_ROW_CONTEXT, "Open In", "2_open", 10);
+
     /**
      * A window's system menu — {@code Alt+Space}, a right-click on its title bar, a right-click on its
      * taskbar entry (W13a).

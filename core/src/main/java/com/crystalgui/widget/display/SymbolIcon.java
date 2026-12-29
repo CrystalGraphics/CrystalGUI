@@ -321,7 +321,7 @@ public class SymbolIcon extends UIElement {
         if (declared != null && declared.kind() != null) {
             show(declared.kind(), declared.modifiers());
         } else {
-            showPicture(CgUiImage.findIcon(theme.iconFor(fileName, here)));
+            showPicture(CgUiImage.findIcon(theme.iconFor(fileName, () -> here)));
             type = theme.classFor(fileName, false);
         }
         if (fileType != null) removeClass(fileType);

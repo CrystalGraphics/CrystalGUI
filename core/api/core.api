@@ -4524,7 +4524,7 @@ com/crystalgui/core/collection/pick/QuickPickItem
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;Ljava/lang/String;Z)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;Ljava/lang/String;ZLjava/lang/String;)V
   method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/crystalgui/text/lang/SymbolKind;ZLjava/lang/String;)V
   method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
   method public accelerator ()Ljava/lang/String;
@@ -4533,6 +4533,7 @@ com/crystalgui/core/collection/pick/QuickPickItem
   method public description ()Ljava/lang/String;
   method public displayText ()Ljava/lang/String;
   method public enabled ()Z
+  method public iconClass ()Ljava/lang/String;
   method public iconName ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public kind ()Lcom/crystalgui/text/lang/SymbolKind;
@@ -4542,6 +4543,7 @@ com/crystalgui/core/collection/pick/QuickPickItem
   method public withContextual (Z)Lcom/crystalgui/core/collection/pick/QuickPickItem;
   method public withDescription (Ljava/lang/String;)Lcom/crystalgui/core/collection/pick/QuickPickItem;
   method public withEnabled (Z)Lcom/crystalgui/core/collection/pick/QuickPickItem;
+  method public withIconClass (Ljava/lang/String;)Lcom/crystalgui/core/collection/pick/QuickPickItem;
   method public withIconName (Ljava/lang/String;)Lcom/crystalgui/core/collection/pick/QuickPickItem;
   method public withKind (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Lcom/crystalgui/core/collection/pick/QuickPickItem;
   method public,final equals (Ljava/lang/Object;)Z
@@ -4554,6 +4556,7 @@ com/crystalgui/core/collection/pick/QuickPickSource
   extends java/lang/Object
   method public,abstract fetch (Lcom/crystalgui/core/search/SearchQuery;Lcom/crystalgui/core/collection/pick/QuickPickSource$ResultSink;)V
   method public,static drain (Lcom/crystalgui/core/collection/pick/QuickPickSource;Lcom/crystalgui/core/search/SearchQuery;I)Lcom/crystalgui/core/collection/pick/QuickPickSource$Batch;
+  method public,static matchingKeys (Ljava/util/List;)Lcom/crystalgui/core/collection/pick/QuickPickSource;
   method public,static of (Ljava/util/List;)Lcom/crystalgui/core/collection/pick/QuickPickSource;
 com/crystalgui/core/collection/pick/QuickPickSource$Batch
   access public,final,record
@@ -4834,6 +4837,8 @@ com/crystalgui/core/command/MenuId
   field public,static,final EXPLORER_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final EXPLORER_NEW Lcom/crystalgui/core/command/MenuId;
   field public,static,final EXPLORER_OPEN_IN Lcom/crystalgui/core/command/MenuId;
+  field public,static,final FILE_ROW_CONTEXT Lcom/crystalgui/core/command/MenuId;
+  field public,static,final FILE_ROW_OPEN_IN Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_NODE_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final GRAPH_WIRE_CONTEXT Lcom/crystalgui/core/command/MenuId;
@@ -11936,9 +11941,11 @@ com/crystalgui/render/texture/asset/FileIconTheme
   extends java/lang/Object
   field public,static,final DEFAULT_PATH Ljava/lang/String;
   method public classFor (Ljava/lang/String;Z)Ljava/lang/String;
+  method public iconFor (Ljava/lang/String;Ljava/util/function/Supplier;)Ljava/lang/String;
   method public iconFor (Ljava/lang/String;ZZ)Ljava/lang/String;
   method public iconNames ()Ljava/util/Set;
   method public imageFor (Ljava/lang/String;ZZ)Lcom/crystalgui/render/image/CgUiImage$Icon;
+  method public pageIcon ()Lcom/crystalgui/render/image/CgUiImage$Icon;
   method public,static generation ()I
   method public,static getDefault ()Lcom/crystalgui/render/texture/asset/FileIconTheme;
   method public,static invalidateCache ()V
@@ -11954,6 +11961,19 @@ com/crystalgui/render/texture/asset/FileIconTheme$Variant
   method public,static in (Lcom/crystalgui/style/theme/ResolvedTheme;)Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   method public,static values ()[Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
+com/crystalgui/render/texture/asset/SystemIcons
+  access public,final
+  extends java/lang/Object
+  method public,static is (Ljava/lang/String;)Z
+  method public,static look (Ljava/lang/String;I)Lcom/crystalgui/render/texture/asset/SystemIcons$Look;
+  method public,static ofExtension (Ljava/lang/String;)Ljava/lang/String;
+  method public,static ofFile (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/render/texture/asset/SystemIcons$Look
+  access public,final
+  extends java/lang/Object
+  field public,final loading Z
+  field public,final svg Lcom/crystalgraphics/svg/SvgPicture;
+  field public,final texture Lcom/crystalgraphics/gpu/resource/CgTexture2D;
 com/crystalgui/screen/CgUiScreen
   access public,final
   extends java/lang/Object
@@ -11966,11 +11986,9 @@ com/crystalgui/screen/CgUiScreen
   method public,static dispose ()V
   method public,static document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public,static execute (Ljava/lang/Runnable;)V
-  method public iconFor (Ljava/lang/String;Ljava/nio/file/Path;)Ljava/lang/String;
   method public,static hasPainted ()Z
   method public,static holdHostPointer (Z)V
   method public,static hostKey (IZ)V
-  method public pageIcon ()Lcom/crystalgui/render/image/CgUiImage$Icon;
   method public,static hostPointer (Lcom/crystalgui/ui/dom/UIDocument;FFIZ)V
   method public,static install ()V
   method public,static isInstalled ()Z
@@ -11986,19 +12004,6 @@ com/crystalgui/screen/CgUiScreen
   method public,static onKeyLeft (Ljava/util/function/Predicate;)Ljava/lang/Runnable;
   method public,static open ()V
   method public,static openApplication ()V
-com/crystalgui/render/texture/asset/SystemIcons
-  access public,final
-  extends java/lang/Object
-  method public,static is (Ljava/lang/String;)Z
-  method public,static look (Ljava/lang/String;I)Lcom/crystalgui/render/texture/asset/SystemIcons$Look;
-  method public,static ofExtension (Ljava/lang/String;)Ljava/lang/String;
-  method public,static ofFile (Ljava/lang/String;)Ljava/lang/String;
-com/crystalgui/render/texture/asset/SystemIcons$Look
-  access public,final
-  extends java/lang/Object
-  field public,final loading Z
-  field public,final svg Lcom/crystalgraphics/svg/SvgPicture;
-  field public,final texture Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public,static openApplication (Ljava/util/List;)V
   method public,static openBehindLoadingScreen ()V
   method public,static preload ()V
@@ -25074,6 +25079,7 @@ com/crystalgui/widget/display/SymbolIcon
   method public setRunning (Z)Lcom/crystalgui/widget/display/SymbolIcon;
   method public show (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public showFile (Ljava/lang/String;Lcom/crystalgui/text/lang/SymbolInfo;)Lcom/crystalgui/widget/display/SymbolIcon;
+  method public showFile (Ljava/lang/String;Lcom/crystalgui/text/lang/SymbolInfo;Ljava/nio/file/Path;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public showNothing ()Lcom/crystalgui/widget/display/SymbolIcon;
   method public showPicture (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
@@ -25110,7 +25116,6 @@ com/crystalgui/widget/display/TimelineRuler
   extends com/crystalgui/widget/display/TimelineTrack
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected paintTrack (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
-  method public showFile (Ljava/lang/String;Lcom/crystalgui/text/lang/SymbolInfo;Ljava/nio/file/Path;)Lcom/crystalgui/widget/display/SymbolIcon;
   method protected trackHeight ()F
   method public <init> (Lcom/crystalgui/widget/display/TimelineAxis;)V
 com/crystalgui/widget/display/TimelineTrack
@@ -26083,6 +26088,7 @@ com/crystalgui/widget/overlay/Dropdown
   method public <init> (Ljava/lang/String;)V
   method public addHeading (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public addOption (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
+  method public addOption (Ljava/lang/String;Ljava/util/function/Supplier;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public addOptions ([Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public addSeparator ()Lcom/crystalgui/widget/overlay/Dropdown;
   method public attachSelectionListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/overlay/Dropdown;
@@ -28530,6 +28536,12 @@ com/crystalgui/workbench/EditorTabCommands
   method public,static fileOf (Lcom/crystalgui/core/command/CommandContext;)Lcom/crystalgui/fs/CgPath;
   method public,static hasFile (Lcom/crystalgui/core/command/CommandContext;)Z
   method public,static register ()V
+com/crystalgui/workbench/FileRowMenu
+  access public,final
+  extends java/lang/Object
+  field public,static,final COPY Ljava/lang/String;
+  method public,static attach (Lcom/crystalgui/workbench/chrome/palette/QuickPick;Lcom/crystalgui/workbench/Workbench;Ljava/util/function/Function;)V
+  method public,static register ()V
 com/crystalgui/workbench/LocalFiles
   access public,final
   extends java/lang/Object
@@ -28600,6 +28612,7 @@ com/crystalgui/workbench/Workbench
   field public,static,final FILE_EDITOR_CLASS Ljava/lang/String;
   field public,static,final FILE_TYPE Ljava/lang/String;
   field public,static,final LIBRARY_DECORATION Ljava/lang/String;
+  field public,static,final MENU_FILE Lcom/crystalgui/core/data/DataKey;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOTIFICATIONS_TYPE Ljava/lang/String;
   field public,static,final OUTSIDE_DECORATION Ljava/lang/String;
@@ -28856,6 +28869,7 @@ com/crystalgui/workbench/app/WorkbenchApplication$Builder
 com/crystalgui/workbench/app/WorkbenchApplicationCommands
   access public,final
   extends java/lang/Object
+  field public,static,final OPEN_PASTED Ljava/lang/String;
   field public,static,final RESTORE_LAYOUT Ljava/lang/String;
   field public,static,final SAVE_FILE Ljava/lang/String;
   field public,static,final SAVE_LAYOUT Ljava/lang/String;
@@ -28951,13 +28965,16 @@ com/crystalgui/workbench/chrome/palette/QuickPick
   field public,static,final SPACER_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   field public,static,final TRUNCATION_CLASS Ljava/lang/String;
+  implements com/crystalgui/core/data/DataProvider
   method protected onOpened ()V
   method public <init> ()V
   method public accept ()V
   method public claimsKey (ICI)Z
   method public contentElement ()Lcom/crystalgui/ui/dom/UIElement;
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public getTitle ()Ljava/lang/String;
   method public headerBar ()Lcom/crystalgui/ui/dom/UIElement;
+  method public idAt (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/String;
   method public isRetainQuery ()Z
   method public isTruncated ()Z
   method public open (Lcom/crystalgui/ui/dom/UIDocument;)Lcom/crystalgui/workbench/chrome/palette/QuickPick;
@@ -28965,6 +28982,8 @@ com/crystalgui/workbench/chrome/palette/QuickPick
   method public reposition ()V
   method public resultList ()Lcom/crystalgui/widget/collection/list/ListView;
   method public searchField ()Lcom/crystalgui/widget/composite/SearchField;
+  method public setData (Lcom/crystalgui/core/data/DataProvider;)Lcom/crystalgui/workbench/chrome/palette/QuickPick;
+  method public setHeading (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/workbench/chrome/palette/QuickPick;
   method public setPlaceholder (Ljava/lang/String;)Lcom/crystalgui/workbench/chrome/palette/QuickPick;
   method public setRetainQuery (Z)Lcom/crystalgui/workbench/chrome/palette/QuickPick;
   method public setSource (Lcom/crystalgui/core/collection/pick/QuickPickSource;)Lcom/crystalgui/workbench/chrome/palette/QuickPick;
@@ -29097,6 +29116,7 @@ com/crystalgui/workbench/chrome/status/Breadcrumbs
   field public,static,final SEGMENT_CLASS Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
   method public <init> ()V
+  method public fit (F)V
   method public setCrumbs (Ljava/util/List;)Lcom/crystalgui/workbench/chrome/status/Breadcrumbs;
   method public setTrail (Ljava/util/List;)Lcom/crystalgui/workbench/chrome/status/Breadcrumbs;
   method public trail ()Ljava/util/List;
@@ -29478,6 +29498,7 @@ com/crystalgui/workbench/dock/drag/DockForeignDrop
   access public,abstract,interface
   extends java/lang/Object
   method public opened (Ljava/util/List;)V
+  method public refusal (Ljava/lang/Object;)Ljava/lang/Runnable;
   method public,abstract panelsFor (Ljava/lang/Object;)Ljava/util/List;
 com/crystalgui/workbench/dock/drag/DockPlacement
   access public,abstract,interface
@@ -29540,7 +29561,6 @@ com/crystalgui/workbench/dock/layout/DockBranch
   extends com/crystalgui/workbench/dock/layout/DockNode
   method public <init> ()V
   method public <init> (F)V
-  method public refusal (Ljava/lang/Object;)Ljava/lang/Runnable;
   method public child (I)Lcom/crystalgui/workbench/dock/layout/DockNode;
   method public childCount ()I
   method public children ()Ljava/util/List;
@@ -29852,6 +29872,11 @@ com/crystalgui/workbench/editor/EditorService$View
   extends java/lang/Object
   method public editor ()Lcom/crystalgui/document/DocumentEditor;
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/workbench/editor/FilePaste
+  access public,final
+  extends java/lang/Object
+  method public,static open (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/ui/service/TransferFiles;)V
+  method public,static refuse (Ljava/nio/file/Path;)V
 com/crystalgui/workbench/editor/MarkdownServices
   access public,final
   extends java/lang/Object
@@ -29914,11 +29939,6 @@ com/crystalgui/workbench/explorer/BuiltInNewDocuments
   field public,static,final PACKAGE_INFO Ljava/lang/String;
   method public,static registerInto (Lcom/crystalgui/document/NewDocumentKinds;Lcom/crystalgui/core/async/Owner;)V
 com/crystalgui/workbench/explorer/ChangeNotice
-com/crystalgui/workbench/editor/FilePaste
-  access public,final
-  extends java/lang/Object
-  method public,static open (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/ui/service/TransferFiles;)V
-  method public,static refuse (Ljava/nio/file/Path;)V
   access public,final
   extends java/lang/Object
   method public,static forChanges (Ljava/util/List;)Lcom/crystalgui/core/notify/Notification;

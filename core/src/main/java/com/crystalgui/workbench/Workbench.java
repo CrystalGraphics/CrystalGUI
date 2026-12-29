@@ -463,6 +463,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     public static final DataKey<Workbench> WORKBENCH =
             DataKey.create("workbench.new", Workbench.class);
 
+    /** The file a menu was opened on, where that is neither a tab nor a tree row. */
+    public static final DataKey<Resource> MENU_FILE = DataKey.create("menuFile", Resource.class);
+
     @Override
     public Object getData(DataKey<?> key) {
         if (key == WORKBENCH) return this;
@@ -577,6 +580,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         ExplorerCommands.register();
         EditorTabCommands.register();
         OpenInCommands.register();
+        FileRowMenu.register();
         // THE PROJECT INDEX IS *NOT* CONTRIBUTED HERE, and it was, and that was the whole of S4 being
         // dead on arrival. This method runs from UIElement's INSTANCE INITIALISER -- before the Workbench
         // constructor body -- so `projectIndex` was still null, and `contribute` opens with

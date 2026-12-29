@@ -1,5 +1,14 @@
 package com.crystalgui.desktop.app;
 
+import java.util.ArrayList;
+import com.crystalgui.workbench.chrome.palette.QuickPick;
+import com.crystalgui.widget.overlay.MenuItem;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.workbench.chrome.status.Breadcrumbs;
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -70,14 +79,19 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
     private CgProtocolConnection<Object> serverEnd, clientEnd;
     private Desktop desktop;
     private WorkbenchApplication app;
+    private InMemoryFileSystem files;
 
     @Before
     public void launch() throws IOException {
         CgProtocols.resetForTesting();
+        // Before the server starts: it hears of nothing written behind its back
+        files = new InMemoryFileSystem()
+                .seed("scratch:src/main/java/Main.java", "class Main {}")
+                .seed("scratch:src/main/resources/a.txt", "a");
         WorkspaceService service = new WorkspaceService(
                 new ProjectRegistry().register(() -> List.of(
                         new WorkspaceProject("scratch", "Scratch", Paths.get("/srv/scratch")))),
-                new InMemoryFileSystem(), WorkspacePermission.ALLOW_ALL);
+                files, WorkspacePermission.ALLOW_ALL);
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
@@ -160,6 +174,74 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
                 .filter(binding -> binding.getChord().toString().equals("F5"))
                 .map(KeyBinding::getCommandId).toList();
         assertEquals(List.of(OpenInCommands.EXPLORER), claiming);
+    }
+
+    @Test
+    public void aRightClickOnABreadcrumbListRowKeepsTheList() throws IOException {
+        Path file = folder.newFile("listed.txt").toPath();
+        app.workbench().open(LocalFiles.resource(file));
+        waitFor(() -> app.workbench().activeDocument() != null);
+        pump(10);
+        // Chosen, not clicked: a window this narrow shows only the file's own crumb, which is no link
+        Breadcrumbs crumbs = (Breadcrumbs) document.root().querySelectorAll("breadcrumbs").iterator().next();
+        crumbs.onSegmentChosen.emit(crumbs.trail().size() - 2);
+        waitFor(() -> !document.root().querySelectorAll(".quick-pick-file-icon").isEmpty());
+        pump(5);
+        QuickPick pick = (QuickPick) document.root().querySelectorAll("quickpick").iterator().next();
+
+        int[] row = centreOf(document.root().querySelectorAll(".quick-pick-file-icon").iterator().next());
+        press(row[0], row[1], CgMouseCodes.RIGHT_BUTTON);
+        release(row[0], row[1], CgMouseCodes.RIGHT_BUTTON);
+        pump(5);
+
+        List<String> labels = new ArrayList<>();
+        for (UIElement item : document.root().querySelectorAll("menuitem")) labels.add(((MenuItem) item).getText());
+        assertTrue(labels.toString(), labels.containsAll(List.of("Copy", "Copy Path", "Copy Relative Path", "Open In")));
+        assertTrue("the list closed", pick.isOpen());
+        assertEquals(folder.getRoot().getName(), last(pick.headerBar().querySelectorAll(".breadcrumb-item")));
+    }
+
+    @Test
+    public void aBreadcrumbListShowsItsPathAndTheFoldersAsTheTreeDoes() {
+        app.workbench().open(Resource.of(CgPath.of("scratch", "src/main/java/Main.java")));
+        waitFor(() -> app.workbench().activeDocument() != null);
+        pump(10);
+        // scratch > src > main > java > Main.java
+        clickCrumb("main");
+        waitFor(() -> !document.root().querySelectorAll(".quick-pick-file-icon").isEmpty());
+        pump(5);
+        QuickPick pick = (QuickPick) document.root().querySelectorAll("quickpick").iterator().next();
+
+        List<String> path = new ArrayList<>();
+        for (UIElement item : pick.headerBar().querySelectorAll(".breadcrumb-item")) {
+            if (item.box() != null) path.add(((UIText) item).getText());
+        }
+        assertEquals(List.of("scratch", "src", "main"), path);
+        // A chevron between each pair, in the crumbs' own colour: the theme's hint grey vanishes into the glass
+        UIElement first = pick.headerBar().querySelectorAll(".breadcrumb-item").stream()
+                .filter(item -> item.box() != null).findFirst().orElseThrow();
+        List<UIElement> chevrons = pick.headerBar().querySelectorAll(".breadcrumb-separator").stream()
+                .filter(item -> item.box() != null).map(UIElement.class::cast).toList();
+        assertEquals(2, chevrons.size());
+        assertEquals(first.getStyle().getGeneralGroup().color(), chevrons.get(0).getStyle().getGeneralGroup().color());
+        assertEquals(1, document.root().querySelectorAll(".quick-pick-file-icon.noderole-source-root").size());
+        assertEquals(1, document.root().querySelectorAll(".quick-pick-file-icon.noderole-resources-root").size());
+    }
+
+    private void clickCrumb(String text) {
+        for (UIElement item : document.root().querySelectorAll(".breadcrumb-item")) {
+            if (item.box() == null || !text.equals(((UIText) item).getText())) continue;
+            int[] at = centreOf(item);
+            click(at[0], at[1]);
+            return;
+        }
+        throw new AssertionError("no crumb " + text);
+    }
+
+    private static String last(Iterable<? extends UIElement> segments) {
+        String text = null;
+        for (UIElement item : segments) if (item.box() != null) text = ((UIText) item).getText();
+        return text;
     }
 
     private void closeTheOnlyFile() throws IOException {

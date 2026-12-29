@@ -722,6 +722,7 @@ Islands Dark's own colours.
 | `--palette-bg` | `transparent` | base.css |
 | `--palette-border` | `var(--border-base)` | base.css |
 | `--palette-category-fg` | `var(--fg-secondary)` | base.css |
+| `--palette-crumb-fg` | `rgb(from var(--fg) r g b / 78%)` | base.css |
 | `--palette-close-motion` | `180ms cubic-bezier(0.4, 0, 1, 1)` | base.css |
 | `--palette-field-bg` | `var(--surface-recessed)` | base.css |
 | `--palette-field-border` | `var(--border-field)` | base.css |
