@@ -1,7 +1,6 @@
 package com.crystalgui.ui.service;
 
 import com.crystalgui.ui.box.Scrollbars;
-import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.cursor.CursorPicture;
@@ -16,9 +15,7 @@ import com.crystalgraphics.platform.input.CgSystemInput.Keyboard;
 import com.crystalgraphics.platform.input.CgSystemInput.Mouse;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UISlot;
 import com.crystalgui.ui.dom.UIElement;
@@ -480,7 +477,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
      * The spec's {@code auto} rule: {@code text} over an editable node or selectable text, {@code default} otherwise.
      * {@code cursor} is inheritable, so the cascade has already answered what a nested node shows.
      */
-    private static Cursor resolveCursor(@Nullable UIElement hovered) {
+    private Cursor resolveCursor(@Nullable UIElement hovered) {
         if (hovered == null) return Cursor.DEFAULT;
         Cursor declared = hovered.computedStyle().get(StylePropertyRegistry.CURSOR);
         if (declared == null) return Cursor.DEFAULT;
@@ -505,7 +502,28 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         while (at instanceof UISlot) at = at.composedParent();
         if (at != null && at.consumesTextInput()) return Cursor.TEXT;
         // As a browser: over text that can be selected too
-        return at instanceof TextPlace.Text && UserSelects.used(at) != UserSelect.NONE ? Cursor.TEXT : Cursor.DEFAULT;
+        return at != null && overWords(at) ? Cursor.TEXT : Cursor.DEFAULT;
+    }
+
+    @Nullable
+    private UIElement wordsAsked;
+    private float wordsX, wordsY, wordsWidth, wordsHeight;
+    private boolean wordsUnder;
+
+    /** {@link TextSelection#wordsAt} where the pointer is, kept until it or the box moves: this runs every frame. */
+    private boolean overWords(UIElement hit) {
+        Box box = hit.box();
+        if (box == null) return false;
+        Vector2f at = hit.toLocal(position.x, position.y).add(box.scrollLeft(), box.scrollTop());
+        if (hit == wordsAsked && at.x == wordsX && at.y == wordsY && box.width() == wordsWidth && box.height() == wordsHeight) {
+            return wordsUnder;
+        }
+        wordsAsked = hit;
+        wordsX = at.x;
+        wordsY = at.y;
+        wordsWidth = box.width();
+        wordsHeight = box.height();
+        return wordsUnder = document.selection().wordsAt(hit, position.x, position.y);
     }
 
     /** The picture presented in place of {@link #currentCursor}'s, or null. */

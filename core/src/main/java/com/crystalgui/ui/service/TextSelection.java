@@ -718,6 +718,34 @@ public final class TextSelection {
         return place;
     }
 
+    /**
+     * Whether selectable words are under a surface point, {@code hit} being what the pointer is on: where a browser
+     * shows its I-beam and a drag takes text.
+     *
+     * <pre>{@code
+     * Box hit = document.box().hitTest(x, y);
+     * if (hit != null && document.selection().wordsAt(hit.node(), x, y)) return;   // leave the drag to the selection
+     * }</pre>
+     */
+    public boolean wordsAt(UIElement hit, float x, float y) {
+        Box box = hit.box();
+        if (box == null) return false;
+        boolean text = hit instanceof TextPlace.Text && UserSelects.used(hit) != UserSelect.NONE;
+        // An inline box is only under the pointer where its words are
+        if (box.isInline()) return text;
+        Vector2f at = hit.toLocal(x, y);
+        if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
+        Vector2f in = box.inLines(at.x(), at.y());
+        boolean[] lines = {false}, over = {false};
+        TextLine.of(box, line -> {
+            lines[0] = true;
+            if (over[0] || line.distance(in.x(), in.y()) > 0f) return;
+            TextPlace place = line.placeAt(in.x(), in.y());
+            over[0] = place != null && UserSelects.used(place.node()) != UserSelect.NONE;
+        });
+        return lines[0] ? over[0] : text;
+    }
+
     private boolean inTopLayer(UIElement node) {
         for (UIElement at = node; at != null; at = at.composedParent()) {
             if (document.isPromoted(at)) return true;

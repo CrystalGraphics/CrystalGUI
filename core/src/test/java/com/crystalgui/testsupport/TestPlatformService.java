@@ -36,6 +36,7 @@ public final class TestPlatformService implements CgPlatformService {
     private static final TestPlatformService INSTANCE = new TestPlatformService();
 
     private static int modifiers;
+    private static boolean windowFocused = true;
     private static String clipboard = "";
 
     /** Nothing held but {@link #holdModifiers}; three buttons; the engine's own codes. */
@@ -74,6 +75,8 @@ public final class TestPlatformService implements CgPlatformService {
             @Override public boolean isMouseDown(int button) { return mouseDown.test(button); }
             @Override public int modifiers() { return modifiers.getAsInt(); }
             @Override public int mouseButtons() { return 3; }
+            @Override public boolean windowFocused() { return windowFocused; }
+
             @Override public boolean pointerGrabbed() { return false; }
             @Override public int key(int toolkitKey) { return toolkitKey; }
             @Override public int mouseButton(int toolkitButton) { return toolkitButton; }
@@ -91,9 +94,15 @@ public final class TestPlatformService implements CgPlatformService {
         modifiers = mask;
     }
 
+    /** Whether the window has the keyboard. Reset by {@link #install()}. */
+    public static void focusWindow(boolean focused) {
+        windowFocused = focused;
+    }
+
     /** Registers the bundle and resets the keyboard, mouse and clipboard. */
     public static TestPlatformService install() {
         modifiers = 0;
+        windowFocused = true;
         MEMORY_CLIPBOARD.set("");
         CgPlatform.register(INSTANCE);
         CgPlatform.provide(CgInput.HOST, STUB_DEVICES);

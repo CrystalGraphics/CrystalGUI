@@ -75,7 +75,6 @@ public class NotificationCard extends UIElement {
 
         message = new UIText(PathText.breakable(titleOf(notification)));
         message.addClass(TITLE_CLASS);
-        message.setHitTest(false);
         // SIZED BY ITS BOX, AND IT HAS TO SAY SO. The sheet gives this `flex-grow: 1; flex-shrink: 1;
         // min-width: 0` -- it takes the row's width and wraps against it. But the auto-detect decides
         // self-sizing from the FIRST recompute, which runs before this card has ever been laid out, reads
@@ -86,7 +85,6 @@ public class NotificationCard extends UIElement {
 
         UIText time = new UIText(describeTime(notification.getTimestamp()));
         time.addClass(TIME_CLASS);
-        time.setHitTest(false);
         // MUST REPORT ITS OWN WIDTH. UIText latches whether it self-sizes from its FIRST measurement,
         // which happens before any rule here has matched -- and a card built while its row is momentarily
         // narrow latches "does not size itself" permanently, taking whatever width it is handed. Not
@@ -116,7 +114,6 @@ public class NotificationCard extends UIElement {
 
             UIText who = new UIText(notification.getAttribution());
             who.addClass(SOURCE_NAME_CLASS);
-            who.setHitTest(false);
             attribution.append(who);
             head.append(attribution);
         }
@@ -127,7 +124,6 @@ public class NotificationCard extends UIElement {
         if (!notification.getDetail().isEmpty()) {
             UIText detail = new UIText(PathText.breakable(notification.getDetail()));
             detail.addClass(DETAIL_CLASS);
-            detail.setHitTest(false);
             // THE SAME LOCK THE MESSAGE NEEDS, and for the same race. The sheet gives this `width: 100%`,
             // which the latched self-sizing width overrides at IMPORTANT -- so the detail took the width
             // of its whole unwrapped string and ran out past the card's own border rather than wrapping
