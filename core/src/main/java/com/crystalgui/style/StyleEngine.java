@@ -859,7 +859,8 @@ public final class StyleEngine {
         timed = CgTrace.stamp(UiTrace.FRAME);
         animationEngine.tick();
         CgTrace.zoneDone(UiTrace.FRAME, "style:animations", timed);
-        if (variablesMoved) {
+        // A moved variable, or a font size something is in ems of: this frame's, not the next's
+        if (variablesMoved || !dirtyResolve.isEmpty()) {
             variablesMoved = false;
             timed = CgTrace.stamp(UiTrace.FRAME);
             drainDirtyMatch();

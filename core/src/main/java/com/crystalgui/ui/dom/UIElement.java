@@ -1110,6 +1110,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public void variablesChanged() {
         repaint();
+        UIDocument owner = document();
+        if (owner != null) owner.styles().animations().underlyingChanged(this);
     }
 
     @Override

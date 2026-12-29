@@ -24,6 +24,7 @@ public final class WaapiSuite {
         pages.addAll(List.of(new CssEventOrder(), new CssCancelOnRemove(), new CssEventTypes(), new CssEventPseudo()));
         pages.addAll(List.of(new CssDisplayNoneFinished(), new CssDisplayNonePseudo(), new CssDisplayNoneKeeps(), new CssDisplayNoneSubtree(), new CssDisplayNoneToBlock(), new CssDisplayNoneReturns(), new CssImportant(), new CssImportantTransition(), new CssComposition(), new CssCompositionKeyframes()));
         pages.addAll(List.of(new CssIterationCount(), new CssIterationCountCss(), new CssIterationCountCalc(), new CssIterationEvent(), new CssIterationEventPair(), new CssNameInline(), new CssMissingFirst(), new CssMissingLast(), new CssKeyframesCaching(), new CssUnrelatedVariable(), new CssPendingStyle(), new CssRevertRule(), new CssSampleLast(), new CssDisplayContents(), new CssDialog()));
+        pages.addAll(List.of(new CssNameComputed(), new CssNameStyle(), new CssKeyframeSelectors(), new CssKeyframeProperties(), new CssBaseResponse(), new CssBaseResponseSiblings(), new CssBaseResponseKeyframes(), new CssVariableAdjusted(), new CssVariableDependent(), new CssUnderlyingChanged(), new CssRevertRuleDynamic(), new CssMultipleFromTo(), new CssNameCase(), new CssForwardsRestyle(), new CssPlayStateAfterEnd(), new CssRestartedCount(), new CssSheetReplaced(), new CssMissingMiddle()));
         pages.addAll(TransitionPropertiesPage.pages());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut(each));

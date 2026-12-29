@@ -1042,6 +1042,11 @@ public final class AnimationEngine {
         return active.computeIfAbsent(element, e -> new Animated());
     }
 
+    /** What {@code element}'s animations are laid over moved, without moving them: sampled again at the next tick. */
+    public void underlyingChanged(Styleable element) {
+        stale(element);
+    }
+
     private void stale(Styleable element) {
         Animated animated = active.get(element);
         if (animated != null) animated.stale = true;
