@@ -167,9 +167,9 @@ theme {
     --dropdown-fg: var(--fg);
     --dropdown-focus-border: var(--accent);
     --dropdown-heading-fg: var(--fg-hint);
-    --dropdown-hover-bg: var(--hover-bg);
+    --dropdown-hover-bg: var(--glass-hover-bg);
     --dropdown-radius: var(--radius-small);
-    --dropdown-selected-bg: var(--accent-soft);
+    --dropdown-selected-bg: var(--glass-selected-bg);
 
     --menu-accelerator: var(--fg-secondary);
     --menu-arrow: var(--fg-secondary);
@@ -193,6 +193,9 @@ theme {
     /* Glass, as menus are: see --menu-glass */
     --tooltip-bg: transparent;
     --tooltip-glass: var(--menu-glass);
+    /* A row under the pointer, and the chosen one, on glass: see-through, or they sit on it as solid slabs */
+    --glass-hover-bg: rgb(from var(--fg) r g b / 8%);
+    --glass-selected-bg: rgb(from var(--accent) r g b / 32%);
     /* One with an arrow, which is drawn in one colour, and a marker's label in a 3D scene */
     --tooltip-solid-bg: light-dark(rgb(from var(--surface-overlay) r g b / 96%), var(--surface-overlay));
     --tooltip-border: var(--border-base);
@@ -365,8 +368,8 @@ theme {
     /* Completions */
     --completion-deprecated: var(--fg-hint);
     --completion-params: var(--fg-hint);
-    --completion-hover-bg: var(--hover-bg);
-    --completion-selected-bg: var(--accent-soft);
+    --completion-hover-bg: var(--glass-hover-bg);
+    --completion-selected-bg: var(--glass-selected-bg);
     --completion-detail: var(--fg-hint);
     --completion-hint: var(--fg-hint);
     --completion-options-hover-bg: var(--hover-bg);
@@ -593,7 +596,7 @@ theme {
     --palette-field-bg: var(--surface-recessed);
     --palette-field-border: var(--border-field);
     --palette-field-focus-border: var(--accent);
-    --palette-hover-bg: var(--hover-bg);
+    --palette-hover-bg: var(--glass-hover-bg);
     --palette-icon-fg: var(--fg-secondary);
     --palette-key-bg: var(--surface-raised);
     --palette-key-border: var(--border-base);
@@ -603,7 +606,7 @@ theme {
     --palette-key-sep-fg: var(--fg-hint);
     --palette-label-fg: var(--fg);
     --palette-match-fg: var(--accent);
-    --palette-selected-bg: var(--selection-bg);
+    --palette-selected-bg: var(--glass-selected-bg);
     --prompt-bg: var(--surface-panel);
     --prompt-border: var(--border-base);
     --prompt-caption-fg: var(--fg);

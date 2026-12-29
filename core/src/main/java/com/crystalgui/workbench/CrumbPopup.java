@@ -9,6 +9,7 @@ import com.crystalgui.core.collection.pick.QuickPickItem;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsMessages;
+import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
 
 import java.nio.file.DirectoryStream;
@@ -79,7 +80,8 @@ final class CrumbPopup {
                 Child child = children.get(i);
                 String name = child.resource().name();
                 if (!name.toLowerCase(Locale.ROOT).contains(typed)) continue;
-                sink.accept(QuickPickEntry.plain(QuickPickItem.of(Integer.toString(i), child.folder() ? name + "/" : name)));
+                sink.accept(QuickPickEntry.plain(QuickPickItem.of(Integer.toString(i), name)
+                        .withIconName(FileIconTheme.getDefault().iconFor(name, child.folder(), false))));
             }
         });
         pick.onAccepted.connect(id -> {
