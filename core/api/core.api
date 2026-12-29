@@ -15730,6 +15730,7 @@ com/crystalgui/style/property/visual/filter/FilterList
   access public,final
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/style/property/visual/filter/FilterList;
+  method public accumulatesWith (Lcom/crystalgui/style/property/visual/filter/FilterList;)Z
   method public equals (Ljava/lang/Object;)Z
   method public get (I)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public hasReference ()Z
@@ -17568,6 +17569,7 @@ com/crystalgui/style/property/visual/transform/Transform$Op
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static accumulatedMatrix (Lcom/crystalgui/style/property/visual/transform/Transform$Op;Lcom/crystalgui/style/property/visual/transform/Transform$Op;)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
+  method public,static accumulatedMatrix (Ljava/util/List;Ljava/util/List;)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static matrix3d (Ljava/util/List;)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static perspective (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
   method public,static rotate (F)Lcom/crystalgui/style/property/visual/transform/Transform$Op;
