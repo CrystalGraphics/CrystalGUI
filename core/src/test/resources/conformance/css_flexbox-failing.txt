@@ -120,8 +120,6 @@ css/css-flexbox/flex-minimum-height-flex-items-025.html
   every element is where Chrome puts it
 css/css-flexbox/flex-minimum-height-flex-items-029.html
   every element is where Chrome puts it
-css/css-flexbox/flex-minimum-size-002.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-one-sets-flex-basis-to-zero-px.html
   every element is where Chrome puts it
 css/css-flexbox/flex-svg-no-intrinsic-column-001.html
