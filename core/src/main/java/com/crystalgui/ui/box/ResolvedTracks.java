@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.lanes.GridLanes;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -39,7 +40,7 @@ final class ResolvedTracks {
             if (!(box.node().parent() instanceof UIElement parent) || parent.box() == null) return GridTemplate.EMPTY;
             ComputedStyle outer = parent.box().appliedStyle;
             if (outer == null || outer.get(LayoutProperties.DISPLAY) != TaffyDisplay.GRID
-                    || LanesLayout.lanes(outer) && LanesLayout.columns(outer) != columns) {
+                    || GridLanes.lanes(outer) && GridLanes.columns(outer) != columns) {
                 return GridTemplate.EMPTY;
             }
             List<List<String>> named = written.subgrid().lines(sizes.length);

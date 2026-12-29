@@ -1,5 +1,11 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.lanes.FitTolerance;
+import com.crystalgui.style.property.visual.lanes.GridLanes;
+import com.crystalgui.style.property.visual.lanes.GridLanesDirection;
+import com.crystalgui.style.property.visual.lanes.LanesPack;
+import dev.vfyjxf.taffy.style.LanesStyle;
+import com.crystalgui.style.CssLength;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgui.style.property.layout.FlexShorthand;
 import dev.vfyjxf.taffy.style.TableStyle;
@@ -270,11 +276,29 @@ public final class BoxStyle {
         if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_COLUMNS), z));
         // A swapped grid's unset flow still has to be turned
         if (swapped || c.isSet(LayoutProperties.GRID_AUTO_FLOW)) bridge.setGridAutoFlow(c.get(LayoutProperties.GRID_AUTO_FLOW));
+        bridge.setJustifySelfNormal(c.isSet(LayoutProperties.JUSTIFY_SELF) && c.get(LayoutProperties.JUSTIFY_SELF) == AlignItems.AUTO);
+        LanesStyle lanes = lanes(c, z);
+        bridge.setLanes(lanes);
+        if (lanes != null) {
+            // A lane item only stretches along its stacking axis when told to: CSS's `normal` doesn't
+            if (lanes.columns() && !c.isSet(LayoutProperties.ALIGN_ITEMS)) bridge.setAlignItems(AlignItems.AUTO);
+        }
         Grid row = gridLines(c, LayoutProperties.GRID_ROW, LayoutProperties.GRID_ROW_START, LayoutProperties.GRID_ROW_END);
         if (row != null) bridge.setGridRow(row);
         Grid column = gridLines(c, LayoutProperties.GRID_COLUMN, LayoutProperties.GRID_COLUMN_START,
                 LayoutProperties.GRID_COLUMN_END);
         if (column != null) bridge.setGridColumn(column);
+    }
+
+    private static LanesStyle lanes(ComputedStyle c, float zoom) {
+        if (!GridLanes.lanes(c)) return null;
+        GridLanesDirection direction = c.get(GridLanes.DIRECTION);
+        FitTolerance tolerance = c.get(GridLanes.FIT_TOLERANCE);
+        float font = c.get(StylePropertyRegistry.FONT_SIZE);
+        boolean percent = tolerance.length() != null && tolerance.length().unit() == CssLength.Unit.PERCENT;
+        return new LanesStyle(GridLanes.columns(c), direction.trackReverse(), direction.fillReverse(),
+                c.get(GridLanes.PACK) == LanesPack.DENSE, percent ? 0f : tolerance.pixels(font, 0f) * zoom,
+                percent ? tolerance.length().fraction() : Float.NaN);
     }
 
     /** Size containers and layout or paint containment lay contents out on their own: {@code subgrid} there is {@code none}. */

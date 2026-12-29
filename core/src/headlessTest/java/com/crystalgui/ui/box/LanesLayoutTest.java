@@ -92,11 +92,11 @@ public class LanesLayoutTest {
     }
 
     @Test
-    public void denseKeepsTheFirstOfTheTiesWhereNormalMovesForward() {
+    public void denseMovesForwardAmongTiesAsNormalDoes() {
         UIElement normal = lanes("grid-template-columns: repeat(3, 100px); fit-tolerance: 1000px;", "height", 10, 10);
         at(normal, 1, 110, 0);
         UIElement dense = lanes("grid-template-columns: repeat(3, 100px); fit-tolerance: 1000px; grid-lanes-pack: dense;", "height", 10, 10);
-        at(dense, 1, 0, 20);
+        at(dense, 1, 110, 0);
     }
 
     @Test

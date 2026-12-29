@@ -346,10 +346,10 @@ public final class BoxTree {
             applyTurned();
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
-            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && shrinking.isEmpty()
                     && calcSizes.isEmpty() && scrollbars.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
                     && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
-                    | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy) | scrollbars.apply(taffy, pass)
+                    | shrinking.apply(taffy) | calcSizes.apply(taffy) | scrollbars.apply(taffy, pass)
                     | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
                 turned.measure(taffy, width, height);
                 taffy.computeLayout(root.taffyId,
@@ -463,8 +463,6 @@ public final class BoxTree {
 
     /** The columned boxes. */
     private final ColumnLayout columns = new ColumnLayout();
-    /** The grid lanes (masonry) containers. */
-    private final LanesLayout lanes = new LanesLayout();
     /** The boxes that shrink to the widest line of their text. */
     private final ShrinkToFit shrinking = new ShrinkToFit();
     private final Scrollbars scrollbars = new Scrollbars();
@@ -1125,7 +1123,6 @@ public final class BoxTree {
         anchors.removed(box);
         scrolling.removed(box);
         columns.removed(box);
-        lanes.removed(box);
         shrinking.removed(box);
         scrollbars.removed(box);
         calcSizes.removed(box);
@@ -1461,7 +1458,6 @@ public final class BoxTree {
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
-            lanes.styled(box, computed);
             shrinking.styled(box, computed);
             scrollbars.styled(box, computed);
             calcSizes.styled(box, computed);
