@@ -1,5 +1,9 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.core.notify.Notifications;
+import com.crystalgui.ui.service.UiClipboard;
+import java.nio.file.Path;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.command.ActionIcons;
@@ -59,8 +63,8 @@ public final class EditorTabCommands {
         registry.register(Command.of(COPY_PATH, "Copy Path")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "2_copy", 10)
                 .menu(MenuId.EDITOR_COPY_SPECIAL.at("1_path", 10).shownWhen(EditorTabCommands::hasFile))
-                .run(context -> ExplorerCommands.copyPath(fileOf(context), false))
-                .enabledWhen(EditorTabCommands::hasFile));
+                .run(EditorTabCommands::copyPath)
+                .enabledWhen(context -> hasFile(context) || diskPath(context) != null));
 
         registry.register(Command.of(COPY_RELATIVE_PATH, "Copy Relative Path")
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "2_copy", 20)
@@ -86,6 +90,27 @@ public final class EditorTabCommands {
     }
 
     /** Whether {@link #fileOf} answers one: what a row about the file in an editor's right-click menu is shown for. */
+    /** The project's spelling for its own file, the disk's for one outside it. */
+    private static void copyPath(CommandContext context) {
+        CgPath project = fileOf(context);
+        if (project != null) {
+            ExplorerCommands.copyPath(project, false);
+            return;
+        }
+        Path disk = diskPath(context);
+        if (disk == null) return;
+        UiClipboard.process().setText(disk.toString());
+        Notifications.show(Notification.info("Copied").withDetail(disk.toString()));
+    }
+
+    @Nullable
+    private static Path diskPath(CommandContext context) {
+        DockTab tab = DockTab.of(context);
+        Workbench workbench = context.data().get(Workbench.WORKBENCH);
+        Resource resource = tab == null ? null : DocumentTabs.viewedResource(tab.panel());
+        return resource == null || workbench == null ? null : workbench.workspace().diskPath(resource);
+    }
+
     public static boolean hasFile(CommandContext context) {
         return fileOf(context) != null;
     }

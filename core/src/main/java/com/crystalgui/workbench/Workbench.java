@@ -226,6 +226,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * prefix — a name outside it would be applied and never removed.</p>
      */
     public static final String LIBRARY_DECORATION = "decoration-library";
+    /** The class on the tab of a file that is not in the project. */
+    public static final String OUTSIDE_DECORATION = "decoration-outside";
 
     // `onStatus` is gone. It was one Signal.Value<String>, so every writer overwrote every other and the
     // last one to speak won -- the shader graph's line-owner readout fires on every caret move and erased

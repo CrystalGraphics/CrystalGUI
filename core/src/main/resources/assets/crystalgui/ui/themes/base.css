@@ -711,6 +711,7 @@ theme {
     --decoration-ignored: var(--fg-disabled);
     --decoration-info: var(--info);
     --decoration-modified: var(--modified);
+    --decoration-outside-bg: #C9A2272E;
     --decoration-readonly: var(--fg-hint);
     --decoration-warning: var(--warning);
 

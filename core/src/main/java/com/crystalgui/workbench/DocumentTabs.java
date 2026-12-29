@@ -248,7 +248,7 @@ public final class DocumentTabs {
         Resource resource = viewedResource(panel);
         if (resource == null) return null;
         CgPath path = resource.asPath();
-        if (path == null) return isLocal(resource) ? null : Workbench.LIBRARY_DECORATION;
+        if (path == null) return isLocal(resource) ? Workbench.OUTSIDE_DECORATION : Workbench.LIBRARY_DECORATION;
         // NULL IS THE ORDINARY ANSWER -- an undecorated file is the state nearly every file is in, and
         // resolve() says so with null rather than with an empty decoration.
         FileDecoration decoration = workbench.decorations().resolve(path, false);

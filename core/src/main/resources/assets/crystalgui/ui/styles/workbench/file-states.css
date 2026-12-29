@@ -36,3 +36,6 @@ tab.decoration-error {
     text-decoration-line: underline;
     text-decoration-color: var(--decoration-error);
 }
+
+/* A file that is not in the project, as IntelliJ tints one */
+tab.decoration-outside { background-color: var(--decoration-outside-bg); }
