@@ -120,8 +120,6 @@ css/css-tables/tentative/table-width-redistribution-fixed-padding.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution.html
   every element is where Chrome puts it
-css/css-tables/tentative/td-box-sizing-001.html
-  every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-003.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-col-001.html
