@@ -29,7 +29,8 @@ public record StyleColor(double red, double green, double blue, double alpha, do
         this(red, green, blue, alpha, currentColor, false);
     }
 
-    private static final Pattern MODERN = Pattern.compile("(?i)\\s*(?:(?:ok)?(?:lab|lch)|color)\\(.*");
+    private static final Pattern MODERN = Pattern.compile(
+            "(?i)\\s*(?:(?:(?:ok)?(?:lab|lch)|color|color-mix)\\(|(?:rgb|hsl|hwb)a?\\(\\s*from\\s).*");
 
     /** {@code currentcolor}. */
     public static final StyleColor CURRENT = new StyleColor(0.0, 0.0, 0.0, 0.0, 1.0);
@@ -55,8 +56,8 @@ public record StyleColor(double red, double green, double blue, double alpha, do
     }
 
     /**
-     * The colour {@code css} came to. One written as {@code lab()}, {@code lch()}, {@code oklab()}, {@code oklch()} or
-     * {@code color()} blends in OKLab, as CSS Color 4 has it:
+     * The colour {@code css} came to. One written as {@code lab()}, {@code lch()}, {@code oklab()}, {@code oklch()},
+     * {@code color()} or {@code color-mix()}, or as a relative colour, blends in OKLab, as CSS Color 4 has it:
      *
      * <pre>{@code
      * StyleColor white = StyleColor.written("color(srgb 1 1 1)", 0xFFFFFFFF);

@@ -2085,6 +2085,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
+        StyleEngine animated = styleEngine();
+        if (animated != null) animated.animations().parentChanged(this);
         // NOT ON THE FIRST RESOLUTION: nothing below was resolved against a size that did not exist yet, and a
         // subtree joining the document is matched parents first in one pass anyway. Walking it here matched
         // every joining subtree twice -- a tooltip or a popup, 600 elements, on a random hover.

@@ -2089,7 +2089,7 @@ public final class StyleEngine {
                     // On `color` itself it is the inherited one
                     Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
                             ? currentColor.intValue() : (int) (currentColor >>> 32), environment.darkScheme());
-                    if (made != null) slots.add(coloured(each.slot(), made).exactly(exactCurrent(colour)));
+                    if (made != null) slots.add(coloured(each.slot(), made).exactly(exactCurrent(colour, made)));
                     continue;
                 }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
@@ -2109,7 +2109,7 @@ public final class StyleEngine {
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
                         Object made = colour.against((int) (currentColor >>> 32), environment.darkScheme());
-                        slot = made == null ? null : coloured(each.slot(), made).exactly(exactCurrent(colour));
+                        slot = made == null ? null : coloured(each.slot(), made).exactly(exactCurrent(colour, made));
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
@@ -3259,10 +3259,16 @@ public final class StyleEngine {
         return value instanceof ColorValue colour ? colour.modern() : null;
     }
 
-    /** {@code currentcolor} alone, which an animation resolves again, in the colour space it was written; a mix is its int. */
+    /**
+     * {@code currentcolor} alone, which an animation resolves again, in the colour space it was written; a mix is its int,
+     * blending in OKLab where the mix is a {@code color-mix()}.
+     */
     @Nullable
-    private static StyleColor exactCurrent(CurrentColorValue<?> value) {
-        return value.rawValue.trim().equalsIgnoreCase("currentcolor") ? StyleColor.CURRENT : null;
+    private static StyleColor exactCurrent(CurrentColorValue<?> value, Object made) {
+        if (value.rawValue.trim().equalsIgnoreCase("currentcolor")) return StyleColor.CURRENT;
+        if (!(made instanceof Integer argb)) return null;
+        StyleColor written = StyleColor.written(value.rawValue, argb);
+        return written.modern() ? written : null;
     }
 
     private static boolean isFontRelative(@Nullable StyleValue<?> value) {

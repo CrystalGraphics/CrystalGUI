@@ -186,7 +186,7 @@ final class CssEffectGetKeyframes extends CssPage {
         leaveOut("KeyframeEffect.getKeyframes() returns expected values for animations with filter properties and missing keyframes", "Chrome fails it too");
     }
 
-    private static List<Keyframe> frames(UIElement div) {
+    static List<Keyframe> frames(UIElement div) {
         return ((KeyframeEffect) div.getAnimations().get(0).effect()).keyframes();
     }
 
@@ -194,7 +194,7 @@ final class CssEffectGetKeyframes extends CssPage {
         return Keyframe.of().easing(css).easing();
     }
 
-    private static void assertFrames(List<Keyframe> frames, String... expected) {
+    static void assertFrames(List<Keyframe> frames, String... expected) {
         assertEquals(expected.length, frames.size());
         for (int i = 0; i < expected.length; i++) assertFrame(frames.get(i), expected[i]);
     }
