@@ -145,7 +145,10 @@
       // What the browser's own stylesheet and HTML's attributes give a table's parts
       if (/table/.test(old.get(e) || '')) {
         for (const p of ['box-sizing', 'border-spacing', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells',
-          'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) out[p] = c.getPropertyValue(p);
+          'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) {
+          // Chrome answers padding in used pixels, which would replace a percentage a rule wrote
+          if (!(p.startsWith('padding-') && /%/.test(out[p] || ''))) out[p] = c.getPropertyValue(p);
+        }
       }
       // What the anonymous table round loose rows and cells inherits from the element holding them
       else if ([...e.children].some(k => /^table-/.test(old.get(k)))) {
