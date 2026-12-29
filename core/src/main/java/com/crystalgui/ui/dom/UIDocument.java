@@ -988,7 +988,7 @@ public final class UIDocument extends UIElement {
      */
     @Override
     public List<Animation> getAnimations() {
-        return super.getAnimations(true);
+        return getAnimationsWithParts();
     }
 
     /**

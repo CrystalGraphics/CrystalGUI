@@ -453,7 +453,35 @@ public final class AnimationEngine {
     }
 
     /** The animations on {@code element} in the web's order: its transitions, its CSS animations, then Java's. */
+    @SuppressWarnings("unchecked")
+    private static List<Running> kept(Styleable element) {
+        return (List<Running>) element.getStyle().keptAnimations;
+    }
+
+    /** Puts back what {@link #onElementDetached} kept, where this is still the engine that played it. */
+    private void resume(Styleable element) {
+        List<Running> kept = kept(element);
+        if (kept == null) return;
+        element.getStyle().keptAnimations = null;
+        for (int i = 0; i < kept.size(); i++) {
+            Running one = kept.get(i);
+            if (one.handle != null && !one.handle.playedBy(this)) {
+                one.cancelled = true;
+                one.handle.orphaned();
+                continue;
+            }
+            reinstate(element, one);
+        }
+    }
+
     public List<Animation> animationsOf(Styleable element) {
+        List<Animation> out = everyAnimationOf(element);
+        if (!out.isEmpty()) out.removeIf(each -> !relevant(each));
+        return out;
+    }
+
+    /** {@link #animationsOf}, and the finished ones that show nothing, which can still be played again. */
+    public List<Animation> everyAnimationOf(Styleable element) {
         Animated animated = active.get(element);
         if (animated == null) return List.of();
         List<Animation> out = new ArrayList<>(animated.transitions.size() + animated.running.size());
@@ -466,6 +494,22 @@ public final class AnimationEngine {
             out.add(one.handle);
         }
         return out;
+    }
+
+    /** The web's relevant animation: not removed, and either in effect or still to come the way it plays. */
+    private static boolean relevant(Animation animation) {
+        if (animation.replaceState() == Animation.ReplaceState.REMOVED) return false;
+        // computedTiming() reads the clock, which says nothing on a scroll or view timeline
+        if (animation.timeline().kind() != AnimationTimeline.Kind.AUTO) return animation.playState() != Animation.PlayState.IDLE;
+        AnimationEffect.Computed now = animation.effect().computedTiming();
+        if (now.progress() != null) return true;
+        Double at = now.localTime();
+        double rate = animation.playbackRate();
+        if (at == null) return animation.playState() != Animation.PlayState.IDLE;
+        // In effect covers the active phase: what is left is one still to come
+        double start = Math.max(Math.min(now.timing().delay(), now.endTime()), 0);
+        double end = Math.max(Math.min(now.timing().delay() + now.activeDuration(), now.endTime()), 0);
+        return rate > 0 && at < start || rate < 0 && at > end;
     }
 
     private void attach(Styleable element, Running one, KeyframeEffect effect) {
@@ -757,6 +801,11 @@ public final class AnimationEngine {
             }
             return;
         }
+        List<Running> kept = kept(element);
+        if (kept != null && kept.remove(one)) {
+            if (one.handle != null) one.handle.cancelledByEngine();
+            return;
+        }
         Animated animated = animated(element);
         animated.running.remove(one);
         // A CSS animation is remembered so the CSS asking for it again does not bring it back
@@ -966,7 +1015,7 @@ public final class AnimationEngine {
     }
 
     /** Back in the element's list, where taking it off or its being over left it. */
-    private void reinstate(Styleable element, Running one) {
+    void reinstate(Styleable element, Running one) {
         if (root(one)) {
             for (int i = 0; i < one.leaves.size(); i++) {
                 Running leaf = one.leaves.get(i);
@@ -1628,6 +1677,7 @@ public final class AnimationEngine {
 
     /** One put back keeps the styles it had, so matching it again changes nothing: its animations start again from here. */
     public void onElementAttached(Styleable element) {
+        resume(element);
         List<String> names = element.getStyle().getComputed(StylePropertyRegistry.ANIMATION_NAME);
         if (names != null && !names.isEmpty()) changed.add(element);
     }
@@ -1639,6 +1689,7 @@ public final class AnimationEngine {
         if (gone == null) return;
         gone.gone = true;
         gone.waiting = false;
+        List<Running> kept = null;
         for (int i = 0; i < gone.transitions.size(); i++) {
             Running one = gone.transitions.get(i);
             one.cancelled = true;
@@ -1648,12 +1699,19 @@ public final class AnimationEngine {
         gone.transitions.clear();
         for (int i = 0; i < gone.running.size(); i++) {
             Running one = gone.running.get(i);
+            // As on the web, one Java made stays with its element and goes on when it's back
+            if (one.scripted && one.parent == null && !one.cancelled && !one.replaced) {
+                if (kept == null) kept = new ArrayList<>();
+                kept.add(one);
+                continue;
+            }
             cancelled(element, one);
             one.cancelled = true;
             if (one.handle != null) one.handle.orphaned();
         }
         gone.running.clear();
         gone.parked.clear();
+        if (kept != null) element.getStyle().keptAnimations = kept;
         for (StyleProperty<?> property : gone.shown.keySet()) end(element, property);
         gone.shown.clear();
     }

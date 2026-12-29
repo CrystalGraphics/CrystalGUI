@@ -884,6 +884,10 @@ public final class ElementStyle {
         return false;
     }
 
+    /** What {@code AnimationEngine} keeps for it while it's out of its document: its Java animations. */
+    @Nullable
+    public Object keptAnimations;
+
     /** The environment the engine last worked out, or null before it has. */
     @Nullable
     StyleEnvironment resolvedEnvironment() {

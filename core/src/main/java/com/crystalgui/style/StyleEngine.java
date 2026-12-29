@@ -315,6 +315,11 @@ public final class StyleEngine {
         return animationEngine.animationsOf(element);
     }
 
+    /** As {@link #animationsOf}, and the finished ones that show nothing. */
+    public List<Animation> everyAnimationOf(Styleable element) {
+        return animationEngine.everyAnimationOf(element);
+    }
+
     /** The document's animation engine: every transition and animation of it. */
     public AnimationEngine animations() {
         return animationEngine;
