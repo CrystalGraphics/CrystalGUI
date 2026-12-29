@@ -255,7 +255,7 @@ public class AnimationsTab extends UIElement {
     /** On {@code document}'s thread: its animations as plain values. */
     private static Snapshot read(UIDocument document, @Nullable UIElement exclude) {
         List<Entry> entries = new ArrayList<>();
-        for (Animation animation : document.getAnimations(true)) {
+        for (Animation animation : document.getAnimationsWithParts()) {
             if (animation.playState() == Animation.PlayState.IDLE) continue;
             if (exclude != null && animation.target() instanceof UIElement target && inside(target, exclude)) continue;
             entries.add(entry(animation));

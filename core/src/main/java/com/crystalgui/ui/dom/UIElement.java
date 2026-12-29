@@ -338,7 +338,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /** {@code getAnimations(true)} with what is in shadow trees too: what a widget waits on for its own parts. */
-    protected final List<Animation> getAnimationsWithParts() {
+    protected List<Animation> getAnimationsWithParts() {
         List<Animation> out = new ArrayList<>();
         collectAnimations(out, true, true);
         out.sort(Animation.COMPOSITE_ORDER);
