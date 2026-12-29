@@ -190,6 +190,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     public void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
+        // A ::before, ::after or ::marker says its events on the element it belongs to, as the web does
+        if (generatedFor() instanceof UIElement origin && (generatedName().equals("::before")
+                || generatedName().equals("::after") || generatedName().equals("::marker"))) {
+            origin.onAnimation.emit(new AnimationEvent(name, phase, generatedName(), elapsedTime));
+            return;
+        }
         onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
     }
 
@@ -360,10 +366,21 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         out.sort(Animation.COMPOSITE_ORDER.thenComparingInt(each -> order.getOrDefault(each.owningElement(), 0)));
     }
 
-    private void treeOrder(Map<Object, Integer> into) {
+    @Override
+    public void treeOrder(Map<Object, Integer> into) {
         into.put(this, into.size());
+        // As the web composites them: ::marker, ::before and ::after, ahead of the children
+        for (String pseudo : new String[] {"::marker", "::before", "::after"}) {
+            for (Object child : composedChildren()) {
+                if (child instanceof UIElement made && made.generatedFor() == this && pseudo.equals(made.generatedName())) {
+                    made.treeOrder(into);
+                }
+            }
+        }
         for (Object child : composedChildren()) {
-            if (child instanceof UIElement made && made.generatedFor() == this) made.treeOrder(into);
+            if (child instanceof UIElement made && made.generatedFor() == this) {
+                if (!into.containsKey(made)) made.treeOrder(into);
+            }
         }
         for (UINode child : children()) {
             if (child instanceof UIElement each) each.treeOrder(into);

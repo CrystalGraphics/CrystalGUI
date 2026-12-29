@@ -1104,18 +1104,23 @@ public final class UIDocument extends UIElement {
             // Read again here for a pass outside a frame; within a frame the clock reads what the frame's start read
             styles.getTimeline().sample();
             styles.calculateStyle(deltaSeconds);
-            if (stale.isEmpty()) return;
+            if (stale.isEmpty()) {
+                styles.animations().holdEvents(false);
+                return;
+            }
             // What it generates is new elements, which are stale in turn
             Set<UIElement> changed = new LinkedHashSet<>(stale);
             stale.clear();
             if (!styles.counts()) {
                 // Nothing has been counted: once something counts, all of it is
                 stale.add(this);
+                styles.animations().holdEvents(false);
                 return;
             }
             CounterWalk.update(this, changed);
             // A box it made has yet to be matched
             if (styles.hasPendingMatches()) styles.calculateStyle(0f);
+            styles.animations().holdEvents(false);
         }
     }
 
@@ -1128,7 +1133,10 @@ public final class UIDocument extends UIElement {
         while (in != this && in != null && !(in instanceof UIElement element && element.countsAlone)) {
             in = in instanceof ShadowRoot root ? root.host() : in.composedParent();
         }
-        if (in != null) stale.add((UIElement) in);
+        if (in == null) return;
+        stale.add((UIElement) in);
+        // A list item not yet counted has no ::marker box, whose animation starts in this frame too
+        if (styles.counts()) styles.animations().holdEvents(true);
     }
 
     /**

@@ -1772,11 +1772,14 @@ public final class AnimationEngine {
         if (gone == null) return;
         gone.gone = true;
         gone.waiting = false;
+        // Heard at the next frame, as the web queues them: nothing runs inside the removal
+        boolean was = ticking;
+        ticking = true;
         List<Running> kept = null;
         for (int i = 0; i < gone.transitions.size(); i++) {
             Running one = gone.transitions.get(i);
             one.cancelled = true;
-            element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.CANCEL));
             if (one.handle != null) one.handle.orphaned();
         }
         gone.transitions.clear();
@@ -1792,6 +1795,7 @@ public final class AnimationEngine {
             one.cancelled = true;
             if (one.handle != null) one.handle.orphaned();
         }
+        ticking = was;
         gone.running.clear();
         gone.parked.clear();
         if (kept != null) element.getStyle().keptAnimations = kept;
@@ -1842,6 +1846,7 @@ public final class AnimationEngine {
         if (active.isEmpty()) {
             announcePromotion();
             settlePromises();
+            if (!holdingEvents) deliverEvents();
             return;
         }
         var entries = active.entrySet().iterator();
@@ -1884,7 +1889,20 @@ public final class AnimationEngine {
         }
         settled.clear();
         settlePromises();
-        for (int i = 0; i < cssEvents.size(); i++) cssEvents.get(i).run();
+        if (!holdingEvents) deliverEvents();
+    }
+
+    private boolean holdingEvents;
+
+    /** While held, a tick keeps what it would say for the next: the boxes counters make have yet to start theirs. */
+    public void holdEvents(boolean hold) {
+        holdingEvents = hold;
+        if (!hold) deliverEvents();
+    }
+
+    private void deliverEvents() {
+        if (cssEvents.size() > 1) sortEvents();
+        for (int i = 0; i < cssEvents.size(); i++) cssEvents.get(i).heard.run();
         cssEvents.clear();
         for (int i = 0; i < transitionEvents.size(); i++) {
             TransitionEvent event = transitionEvents.get(i);
@@ -1893,8 +1911,29 @@ public final class AnimationEngine {
         transitionEvents.clear();
     }
 
-    /** {@code animationstart} and its kin, held while the tick samples. */
-    private final List<Runnable> cssEvents = new ArrayList<>();
+    /** {@code animationstart} and its kin, held while the tick samples, and a removed element's until the next. */
+    private final List<CssEvent> cssEvents = new ArrayList<>();
+
+    /** One held event: {@code at} is when it happened, in nanoseconds against this frame, so 0 is now. */
+    private record CssEvent(double at, Running one, Styleable element, Runnable heard) {
+    }
+
+    /** As the web orders a frame's events: by when each happened, then by where its element is in the tree. */
+    private void sortEvents() {
+        Map<Object, Integer> order = new IdentityHashMap<>();
+        for (CssEvent each : cssEvents) {
+            if (order.containsKey(each.element)) continue;
+            Styleable root = each.element;
+            while (true) {
+                Styleable above = root.generatedFor() != null ? root.generatedFor() : root.getParent();
+                if (above == null) break;
+                root = above;
+            }
+            root.treeOrder(order);
+        }
+        cssEvents.sort(java.util.Comparator.<CssEvent>comparingDouble(each -> each.at)
+                .thenComparingInt(each -> order.getOrDefault(each.element, 0)));
+    }
 
     private void emit(Styleable target, Running one, AnimationPhase phase, double activeNanos) {
         // A CSS animation is heard where its style is, whatever its effect has been pointed at
@@ -1903,7 +1942,14 @@ public final class AnimationEngine {
         // Java's animations have no name, and no CSS events
         if (name.isEmpty()) return;
         double elapsed = activeNanos / 1e6;
-        if (ticking) cssEvents.add(() -> element.animationEvent(name, phase, elapsed));
+        if (ticking) {
+            // To the millisecond: two clocks that agree must not be told apart by their last digits
+            long local = cur(one, time.getAsLong());
+            double at = local == UNRESOLVED ? 0 : Math.round((one.spec.delay() + activeNanos - local) / 1e6) * 1e6;
+            // One animation's own stay in the order it went through them
+            for (CssEvent each : cssEvents) if (each.one == one) at = Math.max(at, each.at);
+            cssEvents.add(new CssEvent(at, one, element, () -> element.animationEvent(name, phase, elapsed)));
+        }
         else element.animationEvent(name, phase, elapsed);
     }
 
@@ -2493,8 +2539,7 @@ public final class AnimationEngine {
         double active = EffectTiming.active(one.spec.duration(), one.spec.iterations());
         long local = timeNanos(one);
         double reached = local == UNRESOLVED ? 0 : Math.max(Math.min(local - (double) one.spec.delay(), active), 0);
-        Styleable heard = one.owner != null ? one.owner : element;
-        heard.animationEvent(one.spec.name(), AnimationPhase.CANCEL, reached / 1e6);
+        emit(element, one, AnimationPhase.CANCEL, reached);
     }
 
     /**
