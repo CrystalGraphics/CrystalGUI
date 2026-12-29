@@ -171,11 +171,11 @@
       }
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
       // Its shapes are drawing, not boxes
-      const kids = e.tagName === 'svg' ? [] : [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+      const kids = e.tagName === 'svg' ? [] : [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE|TITLE|META)$/.test(k.tagName)).map(node);
       if (kids.length) n.kids = kids;
       return n;
     };
-    const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+    const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE|TITLE|META)$/.test(k.tagName)).map(node);
     // What body says of itself, past what's set on it here
     const body = own(document.body);
     for (const p of Object.keys(body)) if (/^(display|width|position|margin-.*|flex-.*|align-items|overflow-[xy])$/.test(p)) delete body[p];

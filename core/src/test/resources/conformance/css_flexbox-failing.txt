@@ -76,15 +76,7 @@ css/css-flexbox/fixed-table-layout-with-percentage-width-in-flex-item.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-column-008.html
   every element is where Chrome puts it
-css/css-flexbox/flex-aspect-ratio-img-column-014.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-aspect-ratio-img-column-015.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-column-017.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-aspect-ratio-img-row-010.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-aspect-ratio-img-row-011.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-row-015.html
   every element is where Chrome puts it
