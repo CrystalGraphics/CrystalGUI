@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.editor;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.document.DraggedResources;
 import java.util.stream.Collectors;

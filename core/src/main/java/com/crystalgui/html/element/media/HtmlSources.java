@@ -1,6 +1,6 @@
 package com.crystalgui.html.element.media;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.sheet.MediaQuery;
 import org.jetbrains.annotations.Nullable;

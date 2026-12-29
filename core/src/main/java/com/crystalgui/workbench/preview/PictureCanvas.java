@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.svg.SvgPicture;

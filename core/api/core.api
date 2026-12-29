@@ -5272,7 +5272,7 @@ com/crystalgui/core/image/ImageRules
   method public maxSide ()I
   method public maxUnpacked ()J
   method public minSide ()I
-  method public refusal (Lcom/crystalgraphics/image/codec/CgImageInfo;)Ljava/lang/String;
+  method public refusal (Lcom/crystalgraphics/media/image/codec/CgImageInfo;)Ljava/lang/String;
   method public refusal (Ljava/lang/String;[B)Ljava/lang/String;
   method public sizeRefusal (J)Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
@@ -30418,7 +30418,7 @@ com/crystalgui/workbench/preview/PictureCanvas
   method public copy (Ljava/lang/String;[B)V
   method public fit ()V
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
-  method public image ()Lcom/crystalgraphics/image/CgImage;
+  method public image ()Lcom/crystalgraphics/media/image/CgImage;
   method public isFitted ()Z
   method public isGridShown ()Z
   method public isTransparencyShown ()Z
@@ -30427,7 +30427,7 @@ com/crystalgui/workbench/preview/PictureCanvas
   method public readViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public setGridShown (Z)V
   method public setTransparencyShown (Z)V
-  method public show (Lcom/crystalgraphics/image/CgImage;)V
+  method public show (Lcom/crystalgraphics/media/image/CgImage;)V
   method public show (Lcom/crystalgraphics/svg/SvgPicture;)V
   method public writeViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public zoomIn ()V

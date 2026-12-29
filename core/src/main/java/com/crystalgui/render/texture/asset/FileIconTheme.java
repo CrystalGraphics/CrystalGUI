@@ -1,6 +1,6 @@
 package com.crystalgui.render.texture.asset;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgraphics.serialization.CgCodec;

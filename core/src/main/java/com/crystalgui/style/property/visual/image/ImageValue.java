@@ -1,6 +1,6 @@
 package com.crystalgui.style.property.visual.image;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.image.MaterialArguments;
 import java.util.ArrayList;

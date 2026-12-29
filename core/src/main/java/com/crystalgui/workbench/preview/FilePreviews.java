@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.codec.CgImageFormat;
+import com.crystalgraphics.media.image.codec.CgImageFormat;
 import com.crystalgui.core.async.Contributions;
 import com.crystalgui.core.async.Owner;
 import com.crystalgui.core.dispose.Disposable;

@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgraphics.job.CgJobKey;

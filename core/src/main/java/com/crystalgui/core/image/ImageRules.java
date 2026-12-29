@@ -1,10 +1,10 @@
 package com.crystalgui.core.image;
 
-import com.crystalgraphics.image.CgImageTypes;
-import com.crystalgraphics.image.codec.CgDecodeRequest;
-import com.crystalgraphics.image.codec.CgImageCodecs;
-import com.crystalgraphics.image.codec.CgImageException;
-import com.crystalgraphics.image.codec.CgImageInfo;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgDecodeRequest;
+import com.crystalgraphics.media.image.codec.CgImageCodecs;
+import com.crystalgraphics.media.image.codec.CgImageException;
+import com.crystalgraphics.media.image.codec.CgImageInfo;
 import org.jetbrains.annotations.Nullable;
 
 

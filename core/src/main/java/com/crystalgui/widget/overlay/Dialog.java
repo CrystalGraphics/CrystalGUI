@@ -1,6 +1,6 @@
 package com.crystalgui.widget.overlay;
 
-import com.crystalgraphics.audio.CgSounds;
+import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;

@@ -1,6 +1,6 @@
 package com.crystalgui.widget.image;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import java.util.Base64;
 
 /**

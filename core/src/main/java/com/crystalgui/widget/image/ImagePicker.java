@@ -1,13 +1,13 @@
 package com.crystalgui.widget.image;
 
-import com.crystalgraphics.image.CgImageTypes;
-import com.crystalgraphics.image.CgImageFrames;
-import com.crystalgraphics.image.codec.CgDecodeRequest;
-import com.crystalgraphics.image.codec.CgImageCaps;
-import com.crystalgraphics.image.codec.CgImageCodecs;
-import com.crystalgraphics.image.codec.CgImageException;
-import com.crystalgraphics.image.codec.CgImageInfo;
-import com.crystalgraphics.image.codec.png.CgPngEncoder;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import com.crystalgraphics.media.image.frames.CgImageFrames;
+import com.crystalgraphics.media.image.codec.CgDecodeRequest;
+import com.crystalgraphics.media.image.codec.CgImageCaps;
+import com.crystalgraphics.media.image.codec.CgImageCodecs;
+import com.crystalgraphics.media.image.codec.CgImageException;
+import com.crystalgraphics.media.image.codec.CgImageInfo;
+import com.crystalgraphics.media.image.codec.png.CgPngEncoder;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.job.progress.CgProgressState;

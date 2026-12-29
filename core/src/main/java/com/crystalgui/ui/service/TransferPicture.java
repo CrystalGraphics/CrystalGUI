@@ -1,10 +1,10 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgraphics.image.CgImageFrames;
-import com.crystalgraphics.image.codec.CgDecodeRequest;
-import com.crystalgraphics.image.codec.CgImageCodecs;
-import com.crystalgraphics.image.codec.CgImageException;
-import com.crystalgraphics.image.codec.png.CgPngEncoder;
+import com.crystalgraphics.media.image.frames.CgImageFrames;
+import com.crystalgraphics.media.image.codec.CgDecodeRequest;
+import com.crystalgraphics.media.image.codec.CgImageCodecs;
+import com.crystalgraphics.media.image.codec.CgImageException;
+import com.crystalgraphics.media.image.codec.png.CgPngEncoder;
 
 import javax.annotation.Nullable;
 import java.nio.ByteBuffer;

@@ -1,6 +1,6 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;

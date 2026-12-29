@@ -1,7 +1,7 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImageTypes;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.svg.SvgPicture;

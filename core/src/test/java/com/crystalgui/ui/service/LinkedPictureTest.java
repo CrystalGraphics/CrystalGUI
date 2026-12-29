@@ -1,6 +1,6 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgraphics.image.codec.png.CgPngEncoder;
+import com.crystalgraphics.media.image.codec.png.CgPngEncoder;
 
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.progress.CgProgressState;

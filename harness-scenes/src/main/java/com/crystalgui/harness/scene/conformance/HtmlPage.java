@@ -1,7 +1,7 @@
 package com.crystalgui.harness.scene.conformance;
 
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.CgImage;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.html.parser.HtmlParser;

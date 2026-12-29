@@ -6,9 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImageFrames;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.CgImage;
+import com.crystalgraphics.media.image.frames.CgImageFrames;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.CrystalGuiCore;
 

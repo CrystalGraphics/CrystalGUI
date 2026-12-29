@@ -1,6 +1,6 @@
 package com.crystalgui.fs.client;
 
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
 import java.util.concurrent.ConcurrentHashMap;

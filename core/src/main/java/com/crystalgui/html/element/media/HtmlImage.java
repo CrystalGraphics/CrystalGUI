@@ -1,7 +1,7 @@
 package com.crystalgui.html.element.media;
 
 import java.util.regex.Matcher;
-import com.crystalgraphics.image.CgImageTypes;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.html.element.HtmlAttributes;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
