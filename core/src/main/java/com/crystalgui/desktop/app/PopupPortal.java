@@ -20,6 +20,8 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.DragEvent;
+import com.crystalgui.ui.service.ForeignDrag;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.CursorSource;
@@ -43,6 +45,8 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  *   <li>Pointer events over a popup go to the application's document in its own pixels. Keys reach it through the
  *       focused window, as any key does.</li>
  *   <li>A press on a popup leaves the focus where it was, on the application's window.</li>
+ *   <li>A file or picture dragged over a popup from another program is handed to the application, which answers
+ *       whether it takes it.</li>
  * </ul>
  */
 final class PopupPortal extends UIElement {
@@ -136,6 +140,23 @@ final class PopupPortal extends UIElement {
                 if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
             });
             onMouseScroll.connect(event -> pointer(event.getPosition(), -1, false, event.getScroll()));
+            forwardOutsideDrags();
+        }
+
+        private void forwardOutsideDrags() {
+            events.getGroup(DragEvent.Over.class).connect(event -> {
+                if (!ClientPortal.outside(event)) return;
+                Vector2f there = toApplication(event.getPosition().x(), event.getPosition().y());
+                if (there != null && appDocument.dragOver(event.getPayload(), there.x, there.y)) event.preventDefault();
+            });
+            events.getGroup(DragEvent.Drop.class).connect(event -> {
+                if (!ClientPortal.outside(event)) return;
+                Vector2f there = toApplication(event.getPosition().x(), event.getPosition().y());
+                if (there != null) appDocument.dragDrop(there.x, there.y);
+            });
+            events.getGroup(DragEvent.Leave.class).connect(event -> {
+                if (event.getTarget() == this && event.getSource() == ForeignDrag.SOURCE) appDocument.dragLeave();
+            });
         }
 
         @Override
@@ -273,11 +294,16 @@ final class PopupPortal extends UIElement {
     }
 
     private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {
-        UIDocument shell = document();
-        if (shell == null) return;
-        Vector2f local = toLocal(at.x(), at.y());
-        float scale = AppDocument.zoomOf(this);
-        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round((local.x + originX) * scale),
-                Math.round((local.y + originY) * scale), 0, 0, button, pressed, wheel, System.currentTimeMillis()));
+        Vector2f there = toApplication(at.x(), at.y());
+        if (there == null) return;
+        appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0, button, pressed,
+                wheel, System.currentTimeMillis()));
+    }
+
+    /** A point of the shell's document in the device pixels of the application's, or null out of a document. */
+    @Nullable
+    private Vector2f toApplication(float x, float y) {
+        if (document() == null) return null;
+        return toLocal(x, y).add(originX, originY).mul(AppDocument.zoomOf(this));
     }
 }

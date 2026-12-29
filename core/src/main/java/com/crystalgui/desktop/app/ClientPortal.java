@@ -195,7 +195,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         });
     }
 
-    private static boolean outside(DragEvent event) {
+    /** Whether {@code event} is of a drag from another program, which the application has to be handed. */
+    static boolean outside(DragEvent event) {
         return event.getSource() == ForeignDrag.SOURCE && event.getPayload() instanceof ExternalDrag;
     }
 
