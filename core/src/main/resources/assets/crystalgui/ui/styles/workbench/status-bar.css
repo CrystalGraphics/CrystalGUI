@@ -136,7 +136,7 @@ statusbarview {
 .status-bar-left breadcrumbs {
     min-width: 0;
     flex-shrink: 1;
-    gap: 4px;
+    gap: 0;
 
     .breadcrumb-item {
         color: var(--status-bar-crumb-fg);

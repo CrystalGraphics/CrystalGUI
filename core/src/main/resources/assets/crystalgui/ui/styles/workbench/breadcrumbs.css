@@ -26,10 +26,21 @@ breadcrumbs {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
+    padding: 2px 5px;
+    border-radius: var(--radius-control);
     color: var(--breadcrumb-link-fg);
 
+    &:hover {
+        background: var(--breadcrumb-hover-bg);
+    }
+
+    /* The file in front is where you are: pressing it does nothing */
     &:state(current) {
         color: var(--breadcrumb-current-fg);
+
+        &:hover {
+            background: transparent;
+        }
     }
 }
 
