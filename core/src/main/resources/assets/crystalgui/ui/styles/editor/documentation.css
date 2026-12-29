@@ -21,6 +21,13 @@
 
 documentationpopup {
     z-index: 910;
+    /* Read, so its words are copied; a drag anywhere else moves it */
+    user-select: contain;
+
+    .documentation-problem-actions,
+    .documentation-footer {
+        user-select: none;
+    }
     box-sizing: border-box;
     display: flex;
     flex-direction: column;

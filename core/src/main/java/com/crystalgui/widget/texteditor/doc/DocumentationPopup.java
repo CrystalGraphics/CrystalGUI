@@ -8,6 +8,7 @@ import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.UserSelect;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.text.diagnostic.Diagnostic;
 import com.crystalgui.text.lang.Signature;
@@ -25,6 +26,8 @@ import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.dom.TextPlace;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.dnd.Resizer;
@@ -914,7 +917,7 @@ public final class DocumentationPopup extends Popover {
     }
 
     /**
-     * Whether the press belongs to a part that will act on it itself: a handle, a scrollbar or a link.
+     * Whether the press belongs to a part that will act on it itself: a handle, a scrollbar, a link or words to select.
      *
      * <p>The resize grabber and the scrollbars both start drags of their own and neither stops
      * propagation, so without this a press on either would begin a move as well: dragging the corner
@@ -925,6 +928,8 @@ public final class DocumentationPopup extends Popover {
     private boolean ownsItsOwnPress(@Nullable UIElement target) {
         // A move would take the pointer, and with it the link's click. The press names the page, whose link it can't see
         if (overLink) return true;
+        // A drag across words selects them
+        if (target instanceof TextPlace.Text && UserSelects.used(target) != UserSelect.NONE) return true;
         for (UIElement at = target; at != null && at != this; at = at.parentElement()) {
             // BY CLASS for the resizer, because `UIResizer` is package-private and cannot be named from
             // here; by TYPE for the scroller, which is an ordinary public widget.

@@ -15,6 +15,10 @@ import com.crystalgui.text.lang.TypeRef;
 import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.text.TextRange;
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import org.joml.Vector2f;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -67,6 +71,30 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
     private void show(SymbolInfo symbol) {
         popup.show(document, symbol, 10f, 10f, 14f);
         for (int i = 0; i < 2; i++) frame();
+    }
+
+    @Test
+    public void aDragAcrossItsWordsSelectsThemAndLeavesItWhereItIs() {
+        show(field("entryPoint", "Method", SymbolModifier.STATIC));
+        UIText line = null;
+        for (UIElement each : popup.composedSubtree()) {
+            if (each instanceof UIText text && text.getText().contains("entryPoint")) line = text;
+        }
+        float left = popup.box().x(), top = popup.box().y();
+        Vector2f from = Transform2D.apply(line.box().localToWorld(), 1f, line.box().height() / 2f);
+        Vector2f to = Transform2D.apply(line.box().localToWorld(), line.box().width() - 1f, line.box().height() / 2f);
+        mouse(from, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(to, -1, false);
+        mouse(to, CgMouseCodes.LEFT_BUTTON, false);
+        assertEquals(line.getText(), document.selection().text());
+        assertEquals(left, popup.box().x(), 0.01f);
+        assertEquals(top, popup.box().y(), 0.01f);
+    }
+
+    private void mouse(Vector2f at, int button, boolean down) {
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(at.x()), Math.round(at.y()), 0, 0,
+                button, down, 0f, 1L));
+        frame();
     }
 
     /** {@code static final Method entryPoint} — modifiers, then type, then name, in Java's own order. */

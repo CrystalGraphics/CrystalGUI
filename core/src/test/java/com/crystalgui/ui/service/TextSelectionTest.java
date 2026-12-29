@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.ArrayList;
 import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.widget.text.UIText;
 
 /** One selection across {@code user-select: text} labels and an {@code svg}'s text, made by the pointer. */
@@ -103,8 +104,25 @@ public class TextSelectionTest {
         NotificationCard card = new NotificationCard(Notification.warning("Could not reload orrery.css"));
         document.append(card);
         frame();
+        mouse(at(card, 39, 14), -1, false);
+        assertEquals(Cursor.TEXT, document.input().currentCursor());
         drag(at(card, 39, 14), at(card, card.box().width() - 6, card.box().height() - 6));
         assertEquals("Could not reload orrery.css", document.selection().text());
+    }
+
+    @Test
+    public void thePointerIsAnIBeamOverAQuestionsWords() {
+        InputDialog.confirm(panel, "Delete", "Delete orrery.css?", "Yes", () -> {});
+        frame();
+        frame();
+        for (UIElement each : document.composedSubtree()) {
+            if (each instanceof UIText text && text.getText().startsWith("Delete orrery")) {
+                mouse(at(text, 8f, text.box().height() / 2f), -1, false);
+                assertEquals(Cursor.TEXT, document.input().currentCursor());
+                return;
+            }
+        }
+        throw new AssertionError("no caption");
     }
 
     private HtmlView page(String html) {
