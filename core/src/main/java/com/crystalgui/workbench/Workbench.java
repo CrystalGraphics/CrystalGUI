@@ -3,6 +3,7 @@ package com.crystalgui.workbench;
 
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.fs.client.Project;
+import com.crystalgui.workbench.chrome.status.Breadcrumbs;
 import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.explorer.ExplorerCommands;
@@ -740,6 +741,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // operations and another client's alike -- see Q11 in the chrome plan, and why two paths into
         // one model always end up disagreeing.
         lifetime.add(files.onDidRun.connect(documentTabs::refreshAfter));
+        lifetime.add(statusBar.breadcrumbs().onSegmentChosen.connect(this::openCrumb));
         // AND THE TABS FOLLOW THE DOCUMENTS. @see #followDocuments
         documentTabs.followDocuments();
         // ANOTHER CLIENT'S CHANGES, through the same path as our own -- which is the whole reason the
@@ -1702,6 +1704,14 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      */
     public void refreshBreadcrumbs() {
         statusBar.breadcrumbs().setCrumbs(saveActions.trailFor(activeResource()));
+    }
+
+    /** The status bar drops the front of a long trail, so a segment is counted from the file's end. */
+    private void openCrumb(int segment) {
+        Resource resource = activeResource();
+        if (resource == null) return;
+        int shown = Math.min(saveActions.trailFor(resource).size(), Breadcrumbs.MAX_SEGMENTS);
+        CrumbPopup.show(this, resource, shown - 1 - segment);
     }
 
     /** Tells the editors which of them the dock shows: the front document of every group. */

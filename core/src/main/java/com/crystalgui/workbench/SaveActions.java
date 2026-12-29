@@ -78,6 +78,7 @@ public final class SaveActions {
         if (Resource.SCHEME_LIBRARY.equals(resource.scheme())) {
             return declaring(libraryTrail(resource.path()), resource);
         }
+        if (LocalFiles.SCHEME.equals(resource.scheme())) return declaring(diskTrail(resource), resource);
         String name = resource.path();
         int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
         if (slash >= 0) name = name.substring(slash + 1);
@@ -85,6 +86,20 @@ public final class SaveActions {
         return name.isEmpty() ? List.of()
                 : declaring(List.of(new Breadcrumbs.Crumb(name, theme.imageFor(name, false, false),
                         theme.classFor(name, false))), resource);
+    }
+
+    /** Every folder down to a file outside the project, as this computer spells them. */
+    private List<Breadcrumbs.Crumb> diskTrail(Resource resource) {
+        FileIconTheme theme = FileIconTheme.getDefault();
+        List<Breadcrumbs.Crumb> trail = new ArrayList<>();
+        for (Path at = LocalFiles.file(resource); at != null; at = at.getParent()) {
+            Path name = at.getFileName();
+            String text = name != null ? name.toString() : at.toString().replace("\\", "");
+            if (text.isEmpty()) continue;
+            boolean folder = !trail.isEmpty();
+            trail.add(0, new Breadcrumbs.Crumb(text, theme.imageFor(text, folder, false), theme.classFor(text, folder)));
+        }
+        return trail;
     }
 
     /**
