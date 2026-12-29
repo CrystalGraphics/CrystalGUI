@@ -351,6 +351,10 @@ final class InlineLayout {
                 : cut.below(laid.baked().lineHeight()[0], halfLeading(run, laid), font.getAscender(), font.getDescender());
     }
 
+    static boolean atomicInLine(Box box) {
+        return atomic(box) && !opens(box);
+    }
+
     private static boolean atomic(Box box) {
         return !(box.node instanceof InlineText) || floated(box)
                 || box.node instanceof UIText text && (text.isListSymbol() || text.combined());

@@ -14,8 +14,11 @@ import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.box.TextHit;
 import com.crystalgui.ui.box.TextLine;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.TextBlock;
@@ -29,6 +32,9 @@ import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.surface.EdgePan;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import dev.vfyjxf.taffy.style.TaffyFloat;
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
@@ -285,7 +291,8 @@ public final class TextSelection {
     public boolean begin(UIElement on, TextPlace at, int clicks, boolean shift, boolean alt) {
         UserSelect used = UserSelects.used(at.node());
         // A press on a link is the link's, to follow or to drag; Alt selects its words
-        if (used == UserSelect.NONE || !alt && link(on) != null) return false;
+        // A link or a picture is dragged, not selected across
+        if (used == UserSelect.NONE || !alt && (link(on) != null || picture(on))) return false;
         if (shift && anchor != null) {
             unit = Unit.CHARACTER;
             pressed = new TextPlace[] {anchor, anchor};
@@ -562,61 +569,153 @@ public final class TextSelection {
 
     // ── Where a point is ─────────────────────────────────────────────────────
 
-    /** The caret place nearest a surface point among the selectable lines of {@code within}; null with none. */
+    /**
+     * The caret place a browser gives a surface point, as far as {@code within}: found inside the innermost box under
+     * it, so empty space takes what is in that box and nothing beside it. Null with none.
+     *
+     * <ul>
+     *   <li>A line box takes its nearest line, or the box in a line.</li>
+     *   <li>A block takes its first child ending below the point, else its last; floats and positioned boxes are passed
+     *       over.</li>
+     *   <li>A flex or grid box takes the child nearest in a straight line.</li>
+     *   <li>A box holding none of these is itself the place.</li>
+     * </ul>
+     */
     @Nullable
     public TextPlace placeAt(UIElement within, float x, float y) {
-        Box box = within.box();
-        if (box == null) return null;
-        Nearest nearest = new Nearest(x, y);
-        nearest.search(box);
-        return nearest.place;
-    }
-
-    private static final class Nearest {
-        private final float x, y;
-        private float best = Float.MAX_VALUE;
-        @Nullable
-        private TextPlace place;
-
-        Nearest(float x, float y) {
-            this.x = x;
-            this.y = y;
-        }
-
-        void search(Box box) {
-            UIElement node = box.node();
-            // What is inside first, which then wins a tie with the line around it
-            for (Box child : box.children()) search(child);
-            if (node.generatedFor() == null && distance(box) < best && UserSelects.used(node) != UserSelect.NONE) {
-                lines(box);
+        Box scope = within.box();
+        if (scope == null) return null;
+        Box from = scope;
+        Box hit = document.box().hitTest(x, y);
+        // A drag past what keeps the selection is measured from that
+        for (Box at = hit; at != null; at = at.host()) {
+            if (at == scope) {
+                from = hit;
+                break;
             }
         }
-
-        private void lines(Box box) {
-            Vector2f at = box.node().toLocal(x, y);
-            if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
-            Vector2f in = box.inLines(at.x(), at.y());
-            TextLine.of(box, line -> {
-                // An inline box, such as a button, is as wide in the line round it as its border box, and so are its own
-                float away = box.isInline() && line instanceof TextLine text
-                        ? Math.max(0f, Math.max(text.y() - in.y(), in.y() - (text.y() + text.height()))) * 10000f
-                        + Math.max(0f, Math.max(-at.x(), at.x() - box.width()))
-                        : line.distance(in.x(), in.y());
-                if (away >= best) return;
-                TextPlace found = line.placeAt(in.x(), in.y());
-                if (found == null || UserSelects.used(found.node()) == UserSelect.NONE) return;
-                best = away;
-                place = found;
-            });
+        while (from.isInline() && from != scope) from = from.host();
+        if (from == scope) return placeIn(from, x, y);
+        // Over what can't be taken, the place is beside the whole of it
+        while (UserSelects.used(from.node()) == UserSelect.NONE && from.host() != scope
+                && UserSelects.used(from.host().node()) == UserSelect.NONE) {
+            from = from.host();
         }
+        return UserSelects.used(from.node()) == UserSelect.NONE ? beside(from, x, y) : into(from, x, y);
+    }
 
-        /** No line of a box is nearer than the box, measured as a line is. */
-        private float distance(Box box) {
-            Vector2f at = box.node().toLocal(x, y);
-            float down = Math.max(0f, Math.max(-at.y(), at.y() - box.height()));
-            float across = Math.max(0f, Math.max(-at.x(), at.x() - box.width()));
-            return down * 10000f + across;
+    @Nullable
+    private static TextPlace placeIn(Box box, float x, float y) {
+        UIElement node = box.node();
+        List<TextHit> lines = new ArrayList<>();
+        TextLine.of(box, lines::add);
+        List<Box> boxes = new ArrayList<>();
+        candidates(box, boxes);
+        if (TextLine.scrolls(box) || !lines.isEmpty()) return onLines(box, lines, boxes, x, y);
+        TaffyDisplay display = node.computedStyle().get(LayoutProperties.DISPLAY);
+        boolean flowed = display != TaffyDisplay.FLEX && display != TaffyDisplay.GRID;
+        if (boxes.stream().anyMatch(child -> tableDisplay(child) == TableDisplay.CELL)) flowed = keepRow(boxes, x, y);
+        // Rows and their groups go down the table however they are laid
+        else if (boxes.stream().anyMatch(child -> tableDisplay(child) != TableDisplay.NONE)) flowed = true;
+        while (!boxes.isEmpty()) {
+            Box best = null;
+            float nearest = Float.MAX_VALUE;
+            for (Box child : boxes) {
+                Vector2f at = child.node().toLocal(x, y);
+                if (flowed) {
+                    best = child;
+                    if (at.y() < child.height()) break;
+                    continue;
+                }
+                float dx = Math.max(0f, Math.max(-at.x(), at.x() - child.width()));
+                float dy = Math.max(0f, Math.max(-at.y(), at.y() - child.height()));
+                if (dx * dx + dy * dy < nearest) {
+                    nearest = dx * dx + dy * dy;
+                    best = child;
+                }
+            }
+            TextPlace found = into(best, x, y);
+            if (found != null) return found;
+            boxes.remove(best);
         }
+        return UserSelects.used(node) == UserSelect.NONE ? null : TextPlace.of(node, 0);
+    }
+
+    private static TableDisplay tableDisplay(Box box) {
+        return box.node().computedStyle().get(StylePropertyRegistry.TABLE_DISPLAY);
+    }
+
+    /** A table goes by row and then across: leaves the cells of the first row ending below the point, or of the last. */
+    private static boolean keepRow(List<Box> cells, float x, float y) {
+        float row = Float.MAX_VALUE, last = -Float.MAX_VALUE;
+        for (Box cell : cells) {
+            if (cell.node().toLocal(x, y).y() < cell.height()) row = Math.min(row, cell.y());
+            last = Math.max(last, cell.y());
+        }
+        float kept = row == Float.MAX_VALUE ? last : row;
+        cells.removeIf(cell -> Math.abs(cell.y() - kept) > 0.5f);
+        return false;
+    }
+
+    /** A picture or a control is stepped over, to the side of it the point is; anything else is looked into. */
+    @Nullable
+    private static TextPlace into(Box box, float x, float y) {
+        return TextReader.atomicTag(box.node()) ? beside(box, x, y) : placeIn(box, x, y);
+    }
+
+    @Nullable
+    private static TextPlace beside(Box box, float x, float y) {
+        UIElement node = box.node(), parent = node.composedParent();
+        if (parent == null) return placeIn(box, x, y);
+        int index = parent.composedChildren().indexOf(node);
+        return TextPlace.of(parent, node.toLocal(x, y).x() > box.width() / 2f ? index + 1 : index);
+    }
+
+    /** What of {@code box} a point in its empty space can go to: the boxes in the flow, through those part of a line. */
+    private static void candidates(Box box, List<Box> out) {
+        for (Box child : box.children()) {
+            UIElement node = child.node();
+            if (node.generatedFor() != null) continue;
+            if (child.isInline() && !child.isAtomicInLine()) {
+                candidates(child, out);
+                continue;
+            }
+            if (node.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
+                    || node.computedStyle().get(LayoutProperties.FLOAT) != TaffyFloat.NONE
+                    || UserSelects.used(node) == UserSelect.NONE) {
+                continue;
+            }
+            out.add(child);
+        }
+    }
+
+    @Nullable
+    private static TextPlace onLines(Box box, List<TextHit> lines, List<Box> boxes, float x, float y) {
+        Vector2f at = box.node().toLocal(x, y);
+        if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
+        Vector2f in = box.inLines(at.x(), at.y());
+        TextPlace place = null;
+        float best = Float.MAX_VALUE;
+        // A box on the line, such as a button, first: it wins a tie with the line around it
+        for (Box child : boxes) {
+            Vector2f on = child.node().toLocal(x, y);
+            float down = Math.max(0f, Math.max(-on.y(), on.y() - child.height()));
+            float across = Math.max(0f, Math.max(-on.x(), on.x() - child.width()));
+            if (down * 10000f + across >= best) continue;
+            TextPlace found = into(child, x, y);
+            if (found == null) continue;
+            best = down * 10000f + across;
+            place = found;
+        }
+        for (TextHit line : lines) {
+            float away = line.distance(in.x(), in.y());
+            if (away >= best) continue;
+            TextPlace found = line.placeAt(in.x(), in.y());
+            if (found == null || UserSelects.used(found.node()) == UserSelect.NONE) continue;
+            best = away;
+            place = found;
+        }
+        return place;
     }
 
     private boolean inTopLayer(UIElement node) {
@@ -648,6 +747,10 @@ public final class TextSelection {
             if (at instanceof HtmlTag html && html.html().tag().equals("a") && html.html().has("href")) return at;
         }
         return null;
+    }
+
+    private static boolean picture(UIElement node) {
+        return node instanceof HtmlTag html && html.html().tag().equals("img");
     }
 
     /** Whether a press on {@code node} is for a control of a page, and starts no selection. */

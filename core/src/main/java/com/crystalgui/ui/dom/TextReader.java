@@ -94,7 +94,8 @@ public final class TextReader {
         return atomicTag(node);
     }
 
-    static boolean atomicTag(UIElement node) {
+    /** Whether {@code node} is a control or a replaced element, whose inside is no text of the page. */
+    public static boolean atomicTag(UIElement node) {
         String tag = tag(node);
         return tag != null && ATOMIC.contains(tag);
     }
@@ -148,8 +149,13 @@ public final class TextReader {
             if (started) {
                 Kind laid = kind(node);
                 // One laid as a block ends the line its neighbours are on, with no line break of its own
-                if (laid == Kind.INLINE || laid == Kind.ATOM) atomic();
-                else boundary();
+                if (laid == Kind.INLINE || laid == Kind.ATOM) {
+                    atomic();
+                } else {
+                    boundary();
+                    replaced = true;
+                    dropLoneBreak();
+                }
                 if (parts != null && "img".equals(tag(node))) parts.picture(node);
             }
             return;
@@ -167,6 +173,7 @@ public final class TextReader {
             return;
         }
         Kind kind = kind(node);
+        if (started && style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE) dropLoneBreak();
         if (started) enter(kind);
         List<UIElement> children = node.composedChildren();
         // Marking needs nothing before the start, so it goes straight there: a long page's earlier paragraphs are not walked
@@ -175,6 +182,11 @@ public final class TextReader {
             if (node == to.node() && i >= to.offset()) stopped = true;
             if (stopped || i == children.size()) break;
             walk(children.get(i), followed || parts == null && anyRendered(children, i + 1));
+        }
+        // A block with a height is something on the page, empty or where the range starts: its line break is copied
+        if (parts == null && started && !stopped && (node == from.node() || !anyRendered(children, 0))
+                && node.box() != null && node.box().height() > 0) {
+            sawText = true;
         }
         // A paragraph with nothing in it puts no second blank line
         if (started && !stopped) exit(kind == Kind.PARAGRAPH && !anyRendered(children, 0) ? Kind.BLOCK : kind, followed);
@@ -265,6 +277,14 @@ public final class TextReader {
         replaced = true;
     }
 
+    /**
+     * A range that starts at a line's end starts, to a browser, at what follows: the break is not copied before a block
+     * picture or a positioned box.
+     */
+    private void dropLoneBreak() {
+        if (out.length() == 1 && out.charAt(0) == '\n') out.setLength(0);
+    }
+
     private void boundary() {
         space = false;
         last = '\n';
@@ -280,7 +300,9 @@ public final class TextReader {
             return;
         }
         space = false;
-        boolean emitted = replaced || out.length() > 0 && out.charAt(out.length() - 1) != '\n';
+        boolean emitted = replaced || out.length() > 0 && out.charAt(out.length() - 1) != '\n'
+                // From a cell's end with nothing of it taken, the next cell's tab is copied
+                || kind == Kind.CELL && sawText && out.length() == 0;
         replaced = false;
         if (emitted) out.append(kind == Kind.CELL ? '\t' : '\n');
         last = '\n';
@@ -299,11 +321,18 @@ public final class TextReader {
         }
         space = false;
         last = '\n';
+        // A picture alone on a block's line ends that line, after a break already there too
+        boolean pictured = replaced;
         replaced = false;
         // Nothing follows the last block of a document, so nothing separates it
         // Even with nothing taken yet: a range that starts at a block's end copies its line break
-        if (!sawText || !followed) return;
-        if (out.length() == 0 || out.charAt(out.length() - 1) != '\n') out.append('\n');
+        if (!sawText && !pictured || !followed) return;
+        // From a paragraph's end with nothing of it taken, one break alone
+        if (out.length() == 0) {
+            out.append('\n');
+            return;
+        }
+        if (out.charAt(out.length() - 1) != '\n' || pictured) out.append('\n');
         else if (kind != Kind.PARAGRAPH) return;
         if (kind == Kind.PARAGRAPH) out.append('\n');
     }

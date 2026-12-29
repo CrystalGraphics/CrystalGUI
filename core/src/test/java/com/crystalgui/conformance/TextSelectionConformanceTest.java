@@ -4,16 +4,20 @@ import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.html.parser.HtmlParser;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.view.HtmlView;
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.ui.service.TextSelection;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
+import org.joml.Vector2f;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -26,7 +30,7 @@ import java.util.Map;
 
 /**
  * The drags {@code tools/conformance/selection.py} makes in Chrome, made here, and what each copies held to Chrome's.
- * A point is a letter in both, so no pixel of either layout is in it.
+ * A point is a letter in both, or a fraction of an element's box for empty space, so no pixel of either layout is in it.
  */
 public class TextSelectionConformanceTest extends UiDocumentTestBase {
 
@@ -110,12 +114,27 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
                 dragging = false;
                 continue;
             }
-            Letter at = letters.get(before.get(step.get(1).getAsInt()) + step.get(2).getAsInt());
-            int clicks = step.size() > 3 ? step.get(3).getAsInt() : 1;
-            // The press is on a letter's left, which on a right-to-left one is after it
-            TextPlace place = TextPlace.of(at.node(), at.offset() + (rightToLeft(at) ? 1 : 0));
-            if (!what.equals("move")) dragging = selection.begin(at.node(), place, clicks, what.equals("shift"), false);
-            else if (dragging) selection.extend(place);
+            UIElement on;
+            TextPlace place;
+            int clicks;
+            if (step.get(1).getAsJsonPrimitive().isString()) {
+                UIElement element = element(step.get(1).getAsString());
+                Vector2f point = Transform2D.apply(element.box().localToWorld(),
+                        element.box().width() * step.get(2).getAsFloat(), element.box().height() * step.get(3).getAsFloat());
+                on = document.box().hitTest(point.x(), point.y()).node();
+                place = selection.placeAt(document, point.x(), point.y());
+                clicks = step.size() > 4 ? step.get(4).getAsInt() : 1;
+            } else {
+                Letter at = letters.get(before.get(step.get(1).getAsInt()) + step.get(2).getAsInt());
+                on = at.node();
+                // The press is on a letter's left, which on a right-to-left one is after it
+                place = TextPlace.of(at.node(), at.offset() + (rightToLeft(at) ? 1 : 0));
+                clicks = step.size() > 3 ? step.get(3).getAsInt() : 1;
+            }
+            if (!what.equals("move")) {
+                dragging = UserSelects.used(on) != UserSelect.NONE && place != null
+                        && selection.begin(on, place, clicks, what.equals("shift"), false);
+            } else if (dragging && place != null) selection.extend(place);
         }
         return selection.text();
     }
@@ -145,6 +164,15 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
     private static boolean rightToLeft(Letter at) {
         byte way = Character.getDirectionality(((TextPlace.Text) at.node()).readText().charAt(at.offset()));
         return way == Character.DIRECTIONALITY_RIGHT_TO_LEFT || way == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC;
+    }
+
+    /** By id as {@code #name}, or the first of a tag. */
+    private UIElement element(String selector) {
+        for (UIElement each : document.composedSubtree()) {
+            if (selector.startsWith("#") ? selector.substring(1).equals(each.id())
+                    : each instanceof HtmlTag html && html.html().tag().equals(selector)) return each;
+        }
+        throw new AssertionError("no " + selector);
     }
 
     private List<Letter> show(String html) {
