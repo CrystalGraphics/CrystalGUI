@@ -9,6 +9,7 @@ import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.Styleable;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.Shorthands;
@@ -144,13 +145,26 @@ public final class KeyframeEffect extends AnimationEffect {
     public Styleable effectTarget() {
         if (pseudoElement == null) return target;
         if (target instanceof UIElement element) {
-            for (Object child : element.composedChildren()) {
-                if (child instanceof Styleable made && pseudoElement.equals(made.generatedName()) && made.generatedFor() == target) {
-                    return made;
-                }
+            Styleable made = generated(element);
+            // One whose content a rule has only just given it is made by the next style pass, so run it now
+            UIDocument document = element.document();
+            if (made == null && document != null && document.styles().hasPendingMatches()) {
+                document.calculateStyle(0f);
+                made = generated(element);
             }
+            if (made != null) return made;
         }
         throw new IllegalStateException(target + " has no " + pseudoElement + " to animate: give it a content");
+    }
+
+    @Nullable
+    private Styleable generated(UIElement element) {
+        for (Object child : element.composedChildren()) {
+            if (child instanceof Styleable made && pseudoElement.equals(made.generatedName()) && made.generatedFor() == target) {
+                return made;
+            }
+        }
+        return null;
     }
 
     /** The web's names, the legacy single colon as two. */
