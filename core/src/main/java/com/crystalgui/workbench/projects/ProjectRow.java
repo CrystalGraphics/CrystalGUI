@@ -4,6 +4,7 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.command.Commands;
+import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.ContextMenu;
@@ -24,11 +25,11 @@ final class ProjectRow extends Button implements DataProvider {
 
     private final FsMessages.ProjectEntry entry;
 
-    ProjectRow(FsMessages.ProjectEntry entry, String mark) {
+    ProjectRow(WorkspaceClient workspace, FsMessages.ProjectEntry entry, String mark) {
         super("");
         this.entry = entry;
         addClass(CLASS);
-        append(new ProjectIcon(entry.displayName(), entry.color(), ProjectIcon.own(entry.id())));
+        append(ProjectIcon.of(workspace, entry));
         UIText name = new UIText(entry.displayName());
         name.addClass("project-name");
         append(name);

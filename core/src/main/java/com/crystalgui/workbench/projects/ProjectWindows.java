@@ -90,6 +90,10 @@ public final class ProjectWindows {
         return this;
     }
 
+    WorkspaceClient workspace() {
+        return workspace;
+    }
+
     /** The project this window shows, or null. */
     @Nullable
     public String project() {

@@ -1,42 +1,69 @@
 package com.crystalgui.workbench.projects;
 
-import com.crystalgraphics.util.io.CgIO;
-import com.crystalgui.desktop.window.WindowIcon;
+import com.crystalgui.fs.client.Project;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A project's icon: its own drawing, or its initials on its colour where it has none.
+ * A project's icon: its own picture, or its initials on its colour where it has none.
  *
  * <pre>{@code
- * new ProjectIcon("Orrery", 3, ProjectIcon.own("orrery"));   // ui/icons/orrery.svg in its resources, if there is one
- * new ProjectIcon("Orrery", 3, null);                        // "O"
+ * ProjectIcon.of(project, "Orrery", 3);    // .crystal/icon and icon_dark in the project, once they're fetched
+ * new ProjectIcon("Orrery", 3);            // "O"
  * }</pre>
- *
- * <p>A project's own drawing is only found on the computer that serves the project.</p>
  */
 public final class ProjectIcon extends UIElement {
 
     public static final String CLASS = "project-icon";
 
-    /** Set on one that draws the project's own icon. */
+    /** Set on one that draws the project's own picture. */
     public static final String DRAWN_STATE = "drawn";
 
-    public ProjectIcon(String name, int color, @Nullable String icon) {
+    /** On each of the two pictures of a project with one for dark themes. */
+    public static final String LIGHT_CLASS = "project-icon-light", DARK_CLASS = "project-icon-dark";
+
+    public ProjectIcon(String name, int color) {
         addClass(CLASS);
         addClass("project-color-" + color);
-        if (icon != null && WindowIcon.draws(icon)) {
-            setState(DRAWN_STATE, true);
-            append(new WindowIcon().show(icon, name));
-        } else {
-            append(new UIText(initials(name)));
+        append(new UIText(initials(name)));
+    }
+
+    /** As {@code project} was last listed. */
+    public static ProjectIcon of(Project project, String name, int color) {
+        ProjectIcon icon = new ProjectIcon(name, color);
+        icon.fetch(project.workspace(), project.id(), project.icon(), project.iconDark());
+        return icon;
+    }
+
+    static ProjectIcon of(WorkspaceClient workspace, FsMessages.ProjectEntry entry) {
+        ProjectIcon icon = new ProjectIcon(entry.displayName(), entry.color());
+        icon.fetch(workspace, entry.id(), entry.icon(), entry.iconDark());
+        return icon;
+    }
+
+    private void fetch(WorkspaceClient workspace, String project, FsMessages.IconFile light, FsMessages.IconFile dark) {
+        boolean both = !light.hash().isEmpty() && !dark.hash().isEmpty();
+        if (!light.hash().isEmpty()) {
+            workspace.iconAddress(project, light).then(address -> draw(address, both ? LIGHT_CLASS : null));
+        }
+        if (!dark.hash().isEmpty()) {
+            workspace.iconAddress(project, dark).then(address -> draw(address, both ? DARK_CLASS : null));
         }
     }
 
-    /** The name of the icon the project {@code id} keeps for itself, whether or not it has one. */
-    public static String own(String id) {
-        return CgIO.projectNamespace(id) + ":" + id;
+    private void draw(String address, @Nullable String theme) {
+        if (!hasState(DRAWN_STATE)) {
+            removeAll();
+            setState(DRAWN_STATE, true);
+        }
+        UIImage picture = new UIImage(address);
+        picture.setHitTest(false);
+        if (theme != null) picture.addClass(theme);
+        append(picture);
     }
 
     /** The first letters of the first two words, a word ending at a space, a hyphen or an underscore. */

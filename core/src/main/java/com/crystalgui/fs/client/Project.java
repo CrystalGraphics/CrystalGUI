@@ -2,6 +2,7 @@ package com.crystalgui.fs.client;
 
 import com.crystalgui.fs.project.ProjectInfo;
 import com.crystalgraphics.job.reply.CgReply;
+import com.crystalgui.fs.protocol.FsMessages;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -18,6 +19,8 @@ public final class Project {
 
     private final ProjectSource source;
     private ProjectInfo info;
+    private FsMessages.IconFile icon = FsMessages.IconFile.NONE;
+    private FsMessages.IconFile iconDark = FsMessages.IconFile.NONE;
 
     Project(ProjectSource source, ProjectInfo info) {
         this.source = source;
@@ -47,6 +50,21 @@ public final class Project {
     }
 
     /** The project's tree, kept current from the first call. */
+    /** Its own icon as last listed, or {@code NONE}. */
+    public FsMessages.IconFile icon() {
+        return icon;
+    }
+
+    /** The one for dark themes, or {@code NONE} where {@link #icon} serves both. */
+    public FsMessages.IconFile iconDark() {
+        return iconDark;
+    }
+
+    void heardIcons(FsMessages.IconFile light, FsMessages.IconFile dark) {
+        icon = light;
+        iconDark = dark;
+    }
+
     public CgReply<ProjectCopy> open() {
         return source.follow(id());
     }

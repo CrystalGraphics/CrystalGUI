@@ -494,17 +494,14 @@ public class MenuBarView extends UIElement {
      * Shows which project is open, or none.
      *
      * <pre>{@code
-     * bar.setProject("Orrery", "@orrery:orrery", 3);     // its icon: ui/icons/orrery.svg in its resources
-     * bar.setProject(null, null, 0);
+     * bar.setProject("Orrery", ProjectIcon.of(project, "Orrery", 3));
+     * bar.setProject(null, null);
      * }</pre>
-     *
-     * @param icon  an icon's name. One that doesn't load is the initials of {@code name} on {@code color} instead
-     * @param color the project's colour, {@code 0} to {@code 8}
      */
-    public MenuBarView setProject(@Nullable String name, @Nullable String icon, int color) {
+    public MenuBarView setProject(@Nullable String name, @Nullable ProjectIcon icon) {
         projectName.setText(name == null ? "" : name);
         if (projectIcon != null) projectIcon.removeSelf();
-        projectIcon = name == null ? null : new ProjectIcon(name, color, icon);
+        projectIcon = icon;
         if (projectIcon != null) {
             projectIcon.setHitTest(false);
             project.insertAt(0, projectIcon);

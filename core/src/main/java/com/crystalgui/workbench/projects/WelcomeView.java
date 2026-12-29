@@ -109,7 +109,7 @@ public final class WelcomeView extends UIElement implements DataProvider {
     }
 
     private Button row(FsMessages.ProjectEntry entry) {
-        ProjectRow row = new ProjectRow(entry, openAlready.test(entry.id()) ? "Open" : "");
+        ProjectRow row = new ProjectRow(projects.workspace(), entry, openAlready.test(entry.id()) ? "Open" : "");
         row.addClass(ROW_CLASS);
         row.onPressed.connect(() -> open.accept(entry));
         return row;

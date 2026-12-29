@@ -460,7 +460,7 @@ client: text files are [edited together](#editing-a-text-file-together), other d
 a dirty copy conflicting on its next save. Each application sees the other in `presence()`.
 
 **Nothing typed or deleted is only in memory.** The server's trash is on disk (`DiskTrash`,
-`<projects>/.crystalgui/trash`, bounded by count, age and size). The client backs a document up on its first edit,
+`<projects>/.crystal/trash`, bounded by count, age and size). The client backs a document up on its first edit,
 then at most once a second, and `WorkspaceDocuments.flushBackups()` writes what is waiting; backup and history
 writes run on an ordered queue off the app's thread, and every read finishes them first.
 
@@ -677,6 +677,20 @@ engine.analyzer().inProject(ProjectSourcesRegistry.of(resource));   // whoever a
 A name resolves only within its own project. `SourceAnalyzer` and `ScriptCompiler` without `inProject`, and
 `compileScript` without sources, see no project types.
 
+### A project's icon
+
+`.crystal/icon` in the project, and `icon_dark` for dark themes: SVG, PNG, APNG, GIF, WebP, JPEG or BMP, at most
+10 MB, 16 to 512 pixels on a side and 64 MB with every frame unpacked. One that breaks a rule is left out and the
+server's log says why. `.crystal` shows in the tree like any folder.
+
+```java
+ProjectIcon.of(project, "Orrery", 3);                                   // its picture, or "O"
+workspace.iconAddress("orrery", project.icon()).then(address -> ...);   // a data: address, marked as the server's
+```
+
+The project list names each icon by file and hash (`ProjectEntry.icon`), so it is fetched once. A saved icon
+re-sends the list.
+
 ### Editing a text file together
 
 Every text document opened from a project is shared: two players, or two applications, type into one text. Nothing
@@ -693,7 +707,7 @@ documents.discardOnClose(resource);                              // "Don't Save"
   time; others' edits are moved over what is unsent (`text.collab`, after CodeMirror's collab).
 - **Undo takes back only what was typed here.** `TextBuffer.applyForeign` moves the history over others' edits.
 - **A change on disk merges in** as another writer's edit, so a text document never conflicts.
-- **Unsaved text outlives everyone closing it** and a server restart (`<projects>/.crystalgui/unsaved`). The client
+- **Unsaved text outlives everyone closing it** and a server restart (`<projects>/.crystal/unsaved`). The client
   backs up only what the server does not have yet.
 - **A model that isn't `TextDocumentModel` is not shared.** Its changes on disk still conflict.
 - Files over 4 MB, and backups taken against an older file, are edited alone.

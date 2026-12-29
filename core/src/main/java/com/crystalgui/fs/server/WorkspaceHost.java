@@ -109,7 +109,7 @@ public final class WorkspaceHost {
      * they are a default a project can override rather than a rule it cannot.</p>
      */
     public static final List<String> DEFAULT_EXCLUDES = Arrays.asList(
-            ".git", ".gradle", ".crystalgui", "build", "out", "node_modules", "*.class",
+            ".git", ".gradle", "build", "out", "node_modules", "*.class",
             "*~", "*.swp", "*.swo", ".#*", ".DS_Store", "Thumbs.db");
 
     /** Seconds between sweeps of peers whose connection has gone. */
@@ -180,13 +180,13 @@ public final class WorkspaceHost {
         for (ProjectProvider provider : host.providers()) projects.register(provider);
         registry = projects;
         service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission(),
-                new DiskTrash(root.resolve(".crystalgui/trash")))
+                new DiskTrash(root.resolve(".crystal/trash")))
                 .setScriptingPolicy(host.scripting())
                 .setWorkspaceId(identityOf(root))
                 .setProjectFolders(folders, made -> files.onServer(() -> mount(made)));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
-        manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystalgui/unsaved"));
+        manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystal/unsaved"));
 
         mountAll();
         service.onWritten(path -> files.onServer(() -> {
@@ -286,7 +286,7 @@ public final class WorkspaceHost {
     /**
      * A stable name for this workspace — <b>read once, written once, never derived from the path</b>.
      *
-     * <p>Kept in {@code .crystalgui/workspace.id} under the root, so it survives the directory being
+     * <p>Kept in {@code .crystal/workspace.id} under the root, so it survives the directory being
      * renamed or the world being copied elsewhere the way a project id survives a move. Deriving it from
      * the absolute path instead would be free and would mean a rename silently becomes a different
      * workspace: every client's arrangement, and every per-workspace record it keys, quietly starts
@@ -298,7 +298,7 @@ public final class WorkspaceHost {
      * hash of the project ids and nothing is broken, only less stable.</p>
      */
     private static String identityOf(Path root) {
-        Path file = root.resolve(".crystalgui").resolve("workspace.id");
+        Path file = root.resolve(".crystal").resolve("workspace.id");
         try {
             if (Files.isRegularFile(file)) {
                 String stored = new String(Files.readAllBytes(file), StandardCharsets.UTF_8).trim();

@@ -55,6 +55,12 @@ import javax.annotation.Nullable;
  */
 public final class WorkspaceService {
 
+    private final ProjectIcons icons = new ProjectIcons();
+
+    ProjectIcons icons() {
+        return icons;
+    }
+
     private final ProjectRegistry projects;
     @Nullable
     private volatile ProjectFolders folders;

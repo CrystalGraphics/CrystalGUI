@@ -145,6 +145,7 @@ public final class ProjectManager {
     public void touched(CgPath path, String author) {
         lane.run(() -> {
             texts.diskChanged(path);
+            relistForIcon(path.path());
             Open open = projects.get(path.project());
             if (open == null || open.subscribers.isEmpty()) return;
             open.snapshot.sync(path.path(), author, true);
@@ -208,9 +209,17 @@ public final class ProjectManager {
             return;
         }
         for (String path : paths) {
+            relistForIcon(path);
             open.snapshot.sync(path, "", false);
             texts.diskChanged(CgPath.of(open.snapshot.projectId(), path));
         }
+    }
+
+    /** An icon is read as projects are listed, so a saved one is a changed list. */
+    private void relistForIcon(String path) {
+        if (!path.startsWith(ProjectIcons.FOLDER + "/icon")) return;
+        listed = null;
+        refreshList();
     }
 
     private void refreshList() {

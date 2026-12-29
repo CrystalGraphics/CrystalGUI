@@ -128,13 +128,16 @@ public class FsProtocolCodecTest {
     public void aProjectCarriesItsSourceRootsAndItsExcludes() {
         FsMessages.ProjectsResponse sent = new FsMessages.ProjectsResponse(List.of(
                 new FsMessages.ProjectEntry("mymod.scripts", "Scripts",
-                        List.of("src/main/java"), List.of(".git", "build", "*.class"), 3, "")));
+                        List.of("src/main/java"), List.of(".git", "build", "*.class"), 3, "",
+                        new FsMessages.IconFile("icon.png", "abc"), FsMessages.IconFile.NONE)));
         FsMessages.ProjectsResponse back =
                 through(FsMessages.PROJECTS_RESPONSE, CgJsonOps.INSTANCE, sent);
 
         assertEquals(1, back.projects().size());
         assertEquals(List.of(".git", "build", "*.class"), back.projects().get(0).excludes());
         assertEquals(3, back.projects().get(0).color());
+        assertEquals(new FsMessages.IconFile("icon.png", "abc"), back.projects().get(0).icon());
+        assertEquals(FsMessages.IconFile.NONE, back.projects().get(0).iconDark());
         assertEquals(List.of("src/main/java"), back.projects().get(0).sourceRoots());
     }
 

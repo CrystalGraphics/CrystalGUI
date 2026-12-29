@@ -54,7 +54,7 @@ public final class ProjectsPopup extends Menu {
         addSeparator();
         addHeading(heading);
         for (FsMessages.ProjectEntry entry : entries) {
-            Item item = new Item(entry);
+            Item item = new Item(entry, ProjectIcon.of(projects.workspace(), entry));
             item.onPressed.connect(() -> projects.open(entry.id(), entry.displayName()));
             addItem(item);
         }
@@ -64,13 +64,13 @@ public final class ProjectsPopup extends Menu {
 
         private final FsMessages.ProjectEntry entry;
 
-        Item(FsMessages.ProjectEntry entry) {
+        Item(FsMessages.ProjectEntry entry, ProjectIcon icon) {
             // The label is what a typed letter finds; the icon is appended, and the sheet puts it first
             super(entry.displayName());
             this.entry = entry;
             addClass("project-item");
             setPreIcon(null);
-            append(new ProjectIcon(entry.displayName(), entry.color(), ProjectIcon.own(entry.id())));
+            append(icon);
             ContextMenu.attach(this, Commands.process(), pressed -> ContextMenu.of(ProjectRow.MENU));
         }
 

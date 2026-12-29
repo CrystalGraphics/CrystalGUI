@@ -7,7 +7,7 @@
  *       .welcome-list
  *         .project-row
  *     .welcome-empty            in the column's place with no project
- *   .project-icon               initials on .project-color-0 to -8, or :state(drawn) and the project's own window-icon
+ *   .project-icon               initials on .project-color-0 to -8, or :state(drawn) and the project's own picture
  *   menu.projects-popup         the title bar widget's: New Project, then .menu-heading over each group
  *     menuitem.project-item     .project-icon, .project-name
  *   .project-row                a button: .project-icon, .project-name, .project-mark
@@ -135,13 +135,25 @@ button.project-row {
     font-family: var(--font-mono);
     font-weight: 600;
 
+    /* The initials keep one share of the tile at both its sizes */
+    & text {
+        font-size: var(--font-size-title);
+    }
+
     &:state(drawn) {
         background: none;
     }
 
-    & window-icon {
+    & image {
         width: 100%;
         height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+    }
+
+    /* Only a project with a second one for dark themes has these two */
+    & .project-icon-dark {
+        display: none;
     }
 
     &.project-color-0 { --project-from: #CE443C; --project-to: #E77E41; }
@@ -156,6 +168,16 @@ button.project-row {
 }
 
 /* A menu as File's is; only its rows with a project's icon are its own */
+@media (prefers-color-scheme: dark) {
+    .project-icon .project-icon-light {
+        display: none;
+    }
+
+    .project-icon .project-icon-dark {
+        display: flex;
+    }
+}
+
 menu.projects-popup {
     min-width: 280px;
     max-width: 420px;
@@ -167,20 +189,18 @@ menu.projects-popup {
     }
 
     & menuitem.project-item {
-        min-height: 34px;
+        min-height: 40px;
         padding-left: 8px;
+
+        &::part(label) {
+            font-size: var(--font-size-label);
+        }
 
         /* The icon is what is appended to the row, so it goes before the label */
         &::part(button-content) {
             order: -1;
             margin-right: 8px;
         }
-    }
-
-    & .project-icon {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
     }
 }
 
@@ -203,12 +223,16 @@ dialog.open-project {
     }
 }
 
-/* The title bar widget's, smaller than a row's */
-.menu-bar-project .project-icon {
+/* The title bar widget's and its menu's, smaller than a row's */
+.menu-bar-project .project-icon,
+menu.projects-popup .project-icon {
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    font-size: var(--font-size-caption);
+
+    & text {
+        font-size: var(--font-size-caption);
+    }
 }
 
 dialog.new-project {

@@ -28,7 +28,7 @@ import javax.annotation.Nullable;
  * A trash that survives a restart, in a directory of its own.
  *
  * <pre>{@code
- * new WorkspaceService(projects, files, permission, new DiskTrash(projectsDir.resolve(".crystalgui/trash")));
+ * new WorkspaceService(projects, files, permission, new DiskTrash(projectsDir.resolve(".crystal/trash")));
  * }</pre>
  *
  * <p>Each project keeps its newest {@value #MAX_ENTRIES} deletions, for {@value #KEEP_DAYS} days and up to

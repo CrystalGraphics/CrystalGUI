@@ -225,8 +225,18 @@ public final class FsMessages {
             CgCodecs.optionalField("entries", CgCodecs.listOf(TRASH_ENTRY), TrashListResponse::entries, List.of()),
             TrashListResponse::new);
 
+    /** A project's own icon: its file's name in {@code .crystal}, and its contents' hash. */
+    public record IconFile(String name, String hash) {
+        public static final IconFile NONE = new IconFile("", "");
+    }
+
+    public static final CgCodec<IconFile> ICON_FILE = CgCodecs.record(
+            CgCodecs.optionalField("name", CgCodecs.STRING, IconFile::name, ""),
+            CgCodecs.optionalField("hash", CgCodecs.STRING, IconFile::hash, ""),
+            IconFile::new);
+
     public record ProjectEntry(String id, String displayName, List<String> sourceRoots,
-                               List<String> excludes, int color, String folder) {
+                               List<String> excludes, int color, String folder, IconFile icon, IconFile iconDark) {
     }
 
     public static final CgCodec<ProjectEntry> PROJECT = CgCodecs.record(
@@ -236,6 +246,8 @@ public final class FsMessages {
             CgCodecs.optionalField("excludes", CgCodecs.listOf(CgCodecs.STRING), ProjectEntry::excludes, List.of()),
             CgCodecs.optionalField("color", CgCodecs.INT, ProjectEntry::color, 0),
             CgCodecs.optionalField("folder", CgCodecs.STRING, ProjectEntry::folder, ""),
+            CgCodecs.optionalField("icon", ICON_FILE, ProjectEntry::icon, IconFile.NONE),
+            CgCodecs.optionalField("iconDark", ICON_FILE, ProjectEntry::iconDark, IconFile.NONE),
             ProjectEntry::new);
 
     /** A project to make: its name, and which source folders it starts with. */

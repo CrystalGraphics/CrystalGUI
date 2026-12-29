@@ -8019,6 +8019,8 @@ com/crystalgui/fs/client/Project
   access public,final
   extends java/lang/Object
   method public copy ()Lcom/crystalgui/fs/client/ProjectCopy;
+  method public icon ()Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
+  method public iconDark ()Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
   method public id ()Ljava/lang/String;
   method public info ()Lcom/crystalgui/fs/project/ProjectInfo;
   method public open ()Lcom/crystalgraphics/job/reply/CgReply;
@@ -8093,6 +8095,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public hasGreeted ()Z
   method public health ()Lcom/crystalgui/fs/client/Health;
   method public history ()Lcom/crystalgui/fs/client/LocalHistory;
+  method public iconAddress (Ljava/lang/String;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;)Lcom/crystalgraphics/job/reply/CgReply;
   method public isReadOnly (Lcom/crystalgui/fs/Resource;)Z
   method public name ()Ljava/lang/String;
   method public onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
@@ -8379,6 +8382,7 @@ com/crystalgui/fs/protocol/FsMessages
   field public,static,final CREATE_PROJECT_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final ETAG_RESPONSE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final HELLO_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
+  field public,static,final ICON_FILE Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final MOVE_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final PATH_REQUEST Lcom/crystalgraphics/serialization/CgCodec;
   field public,static,final PRESENCE_ENTRY Lcom/crystalgraphics/serialization/CgCodec;
@@ -8486,6 +8490,16 @@ com/crystalgui/fs/protocol/FsMessages$HelloRequest
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/fs/protocol/FsMessages$IconFile
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
+  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public hash ()Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/fs/protocol/FsMessages$MoveRequest
   access public,final,record
   extends java/lang/Record
@@ -8553,11 +8567,13 @@ com/crystalgui/fs/protocol/FsMessages$ProjectDelta
 com/crystalgui/fs/protocol/FsMessages$ProjectEntry
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/String;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;)V
   method public color ()I
   method public displayName ()Ljava/lang/String;
   method public excludes ()Ljava/util/List;
   method public folder ()Ljava/lang/String;
+  method public icon ()Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
+  method public iconDark ()Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
   method public id ()Ljava/lang/String;
   method public sourceRoots ()Ljava/util/List;
   method public,final equals (Ljava/lang/Object;)Z
@@ -28872,7 +28888,7 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   method public open (Lcom/crystalgui/core/command/MenuId;)V
   method public openMenu ()Lcom/crystalgui/core/command/MenuId;
   method public setCollapsed (Z)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
-  method public setProject (Ljava/lang/String;Ljava/lang/String;I)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
+  method public setProject (Ljava/lang/String;Lcom/crystalgui/workbench/projects/ProjectIcon;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
   method public setProjectMenu (Ljava/util/function/Function;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
   method public tickFrame (F)Z
   method public toggleMainMenu ()V
@@ -30350,9 +30366,11 @@ com/crystalgui/workbench/projects/ProjectIcon
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CLASS Ljava/lang/String;
+  field public,static,final DARK_CLASS Ljava/lang/String;
   field public,static,final DRAWN_STATE Ljava/lang/String;
-  method public <init> (Ljava/lang/String;ILjava/lang/String;)V
-  method public,static own (Ljava/lang/String;)Ljava/lang/String;
+  field public,static,final LIGHT_CLASS Ljava/lang/String;
+  method public <init> (Ljava/lang/String;I)V
+  method public,static of (Lcom/crystalgui/fs/client/Project;Ljava/lang/String;I)Lcom/crystalgui/workbench/projects/ProjectIcon;
 com/crystalgui/workbench/projects/ProjectWindows
   access public,final
   extends java/lang/Object

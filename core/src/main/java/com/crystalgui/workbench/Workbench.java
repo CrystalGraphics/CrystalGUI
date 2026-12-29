@@ -1558,17 +1558,19 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
             if (shown == null || file != null && root.project().equals(file.project())) shown = root;
         }
         String name = shown == null ? null : projects().displayNameOf(shown);
-        if (Objects.equals(shown, shownProject) && Objects.equals(name, shownName)) return;
+        String drawn = project().icon().hash() + project().iconDark().hash();
+        if (Objects.equals(shown, shownProject) && Objects.equals(name, shownName) && drawn.equals(shownIcon)) return;
+        shownIcon = drawn;
         shownProject = shown;
         shownName = name;
-        if (shown == null) menuBar.setProject(null, null, 0);
-        else menuBar.setProject(name, ProjectIcon.own(shown.project()),
-                project().info().color());
+        if (shown == null) menuBar.setProject(null, null);
+        else menuBar.setProject(name, ProjectIcon.of(project(), name, project().info().color()));
     }
 
     @Nullable
     private CgPath shownProject;
     private String shownName;
+    private String shownIcon = "";
 
     /** What the active tab shows, project file or not. */
     @Nullable

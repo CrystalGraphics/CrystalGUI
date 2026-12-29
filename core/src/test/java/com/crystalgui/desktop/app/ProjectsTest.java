@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import java.awt.image.BufferedImage;
 import java.util.Collections;
 import java.nio.charset.StandardCharsets;
 import com.crystalgui.widget.overlay.Menu;
@@ -51,14 +52,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.workbench.projects.ProjectIcon;
 import org.joml.Vector2f;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import javax.imageio.ImageIO;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -314,6 +318,28 @@ public class ProjectsTest {
         assertTrue(widget.hasState(MenuBarView.OPEN_STATE));
         mouseDown(widget);
         assertFalse(widget.hasState(MenuBarView.OPEN_STATE));
+    }
+
+    @Test
+    public void aProjectsOwnIconIsDrawnAndOneUnderTheSmallestIsNot() throws IOException {
+        picture("alpha", 16);
+        picture("beta", 8);
+        WorkbenchApplication alpha = open("alpha");
+        frames(20);
+        ProjectIcon titled = (ProjectIcon) surface.querySelector("." + MenuBarView.PROJECT_CLASS).querySelector("." + ProjectIcon.CLASS);
+        assertTrue(titled.hasState(ProjectIcon.DRAWN_STATE));
+
+        windows(alpha).list(listed -> {
+            for (FsMessages.ProjectEntry entry : listed) {
+                assertEquals(entry.id(), entry.id().equals("alpha") ? "icon.png" : "", entry.icon().name());
+            }
+        });
+        frames(10);
+    }
+
+    private void picture(String project, int side) throws IOException {
+        Path folder = Files.createDirectories(projects.resolve(project + "/.crystal"));
+        ImageIO.write(new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB), "png", folder.resolve("icon.png").toFile());
     }
 
     @Test

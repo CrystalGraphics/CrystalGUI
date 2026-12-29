@@ -505,7 +505,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
     public void theProjectComesBeforeTheMenus() {
         assertFalse("none yet", projectPart(MenuBarView.PROJECT_CLASS).isDisplayed());
         bar.setCollapsed(true);
-        bar.setProject("Orrery", "@nowhere:orrery", 4);
+        bar.setProject("Orrery", new ProjectIcon("Orrery", 4));
         frame();
         UIElement project = projectPart(MenuBarView.PROJECT_CLASS);
         assertTrue(project.isDisplayed());
@@ -519,7 +519,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         assertFalse("the menus are there", project.isDisplayed());
         bar.close();
         assertTrue(project.isDisplayed());
-        bar.setProject(null, null, 0);
+        bar.setProject(null, null);
         assertFalse(project.isDisplayed());
     }
 

@@ -137,7 +137,8 @@ public final class WorkspaceBinding<T> {
 
     FsMessages.ProjectEntry entry(ProjectInfo info) {
         return new FsMessages.ProjectEntry(info.id(), info.displayName(), info.sourceRoots(), info.excludes(),
-                info.color(), actor.onThisComputer() ? service.folderOf(info.id()) : "");
+                info.color(), actor.onThisComputer() ? service.folderOf(info.id()) : "",
+                service.icons().of(service, info.id(), false), service.icons().of(service, info.id(), true));
     }
 
     /** Registers every method. */

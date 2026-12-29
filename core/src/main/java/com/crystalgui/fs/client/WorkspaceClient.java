@@ -9,6 +9,7 @@ import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.dispose.Disposable;
@@ -20,6 +21,7 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -318,6 +320,39 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return onDidChangeProjects;
     }
 
+    /**
+     * A project's own icon as a {@code data:} address marked as the server's, fetched once for its hash.
+     *
+     * <pre>{@code
+     * workspace.iconAddress("orrery", project.icon()).then(address -> picture.src().set(address));
+     * }</pre>
+     */
+    public CgReply<String> iconAddress(String project, FsMessages.IconFile icon) {
+        CgPendingReply<String> address = new CgPendingReply<>(null);
+        byte[] held = service.cache().get(icon.hash());
+        if (held != null) {
+            address.resolve(dataAddress(icon.name(), held));
+            return address;
+        }
+        files.readWhole(Resource.of(CgPath.of(project, ".crystal/" + icon.name())))
+                .then(content -> {
+                    service.cache().put(content.etag(), content.bytes());
+                    address.resolve(dataAddress(icon.name(), content.bytes()));
+                })
+                .onError(address::fail);
+        return address;
+    }
+
+    private static String dataAddress(String name, byte[] content) {
+        String suffix = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        String type = switch (suffix) {
+            case "svg" -> "svg+xml";
+            case "jpg" -> "jpeg";
+            default -> suffix;
+        };
+        return CgWeb.ofServer("data:image/" + type + ";base64," + Base64.getEncoder().encodeToString(content));
+    }
+
     /** Every project this actor may see, as the server describes them. */
     @Override
     public CgReply<List<FsMessages.ProjectEntry>> projects() {
@@ -326,6 +361,7 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
             for (FsMessages.ProjectEntry entry : response.projects()) {
                 project(entry.id()).heard(new ProjectInfo(entry.id(), entry.displayName(), entry.sourceRoots(),
                         entry.excludes(), entry.color()));
+                project(entry.id()).heardIcons(entry.icon(), entry.iconDark());
             }
             return response.projects();
         });
