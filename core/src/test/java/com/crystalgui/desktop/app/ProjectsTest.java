@@ -557,10 +557,12 @@ public class ProjectsTest {
 
     @Test
     public void renamingShowsInTheWidgetAndDeletingLeavesTheWelcomeScreen() throws IOException {
-        open("alpha");
+        WorkbenchApplication app = open("alpha");
         workspace.renameProject("alpha", "Orrery");
         frames(20);
         assertEquals("Orrery", ((UIText) surface.querySelector("." + MenuBarView.PROJECT_NAME_CLASS)).getText());
+
+        assertEquals("Orrery", DesktopApplicationHost.mainOf(app).title());
 
         workspace.deleteProject("alpha");
         frames(30);

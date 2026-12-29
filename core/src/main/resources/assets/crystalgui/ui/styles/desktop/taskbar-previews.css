@@ -117,7 +117,7 @@ menu.jump-list:state(rising) {
     flex-grow: 1;
     flex-shrink: 1;
     color: var(--preview-fg);
-    font-size: var(--font-size-label);
+    font-size: var(--font-size-caption);
     white-space: pre;
     text-overflow: ellipsis;
 }

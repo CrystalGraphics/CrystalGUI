@@ -302,6 +302,8 @@ public class WorkbenchApplication extends UIElement
                         chosen.name()));
         workbench.menuBar().setProjectMenu(widget -> ProjectsPopup.show(widget, projects));
         lifetime.add(workspace.onDidChangeProjects().connect(this::leaveAGoneProject));
+        lifetime.add(workbench.projects().onDidChangeProjects().connect(this::retitle));
+        lifetime.add(workbench.dock().onDidChangeActivePanel.connect(panel -> retitle()));
         // A RESTORE WAITS ON LISTINGS, which arrive over several frames -- a folder cannot be expanded
         // before the listing revealing it lands. Retried per LISTING rather than per frame: fewer
         // attempts, and every one at a moment when the answer may actually have changed.
@@ -329,11 +331,22 @@ public class WorkbenchApplication extends UIElement
      */
     @Override
     public void shown() {
+        retitle();
         if (floating) return;
         AppWindow main = DesktopApplicationHost.mainOf(this);
         if (main == null) return;
         floating = true;
         workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
+    }
+
+    /** Which project and file, on the taskbar and the switcher: the caption draws the menu bar, not this. */
+    private void retitle() {
+        AppWindow main = DesktopApplicationHost.mainOf(this);
+        if (main == null) return;
+        String name = workbench.project().info().displayName();
+        Resource active = workbench.activeResource();
+        String title = active == null ? name : name + " \u2013 " + active.name();
+        if (!title.equals(main.title())) main.title(title);
     }
 
     private boolean anotherEditorRuns() {
