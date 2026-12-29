@@ -514,15 +514,14 @@ public final class NewProjectDialog {
             done(id);
             return;
         }
-        Resource folder = Resource.of(CgPath.of(id, ".crystal"));
-        // A copy may have the folder already, so what making it answers does not matter
-        workspace.files().mkdir(folder).always(() -> workspace.files()
+        // Every project is made with its .crystal folder, so there is none to make first
+        workspace.files()
                 .create(Resource.of(CgPath.of(id, ".crystal/icon." + icon.extension())), icon.bytes())
                 .then(written -> done(id))
                 .onError(failure -> {
                     CrystalGuiCore.LOGGER.warn("[cgui] could not give {} its icon: {}", id, failure.detail());
                     done(id);
-                }));
+                });
     }
 
     private void done(String id) {
