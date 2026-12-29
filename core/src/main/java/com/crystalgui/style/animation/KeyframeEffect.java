@@ -97,7 +97,18 @@ public final class KeyframeEffect extends AnimationEffect {
         KeyframeEffect out = new KeyframeEffect(target, List.of(), timing);
         out.compiled = frames;
         out.keyframes = null;
-        return out;
+        return out.ofPseudo();
+    }
+
+    /** One over a pseudo-element's own box, said as the web says it: its originating element and the pseudo. */
+    KeyframeEffect ofPseudo() {
+        Styleable origin = target.generatedFor();
+        String name = origin == null ? null : target.generatedName();
+        if (name != null && (name.equals("::before") || name.equals("::after") || name.equals("::marker"))) {
+            target = origin;
+            pseudoElement = name;
+        }
+        return this;
     }
 
     public Styleable target() {
@@ -184,6 +195,14 @@ public final class KeyframeEffect extends AnimationEffect {
 
     public Composite composite() {
         return composite;
+    }
+
+    /** {@code animation-composition} as the style now has it, which is nobody's change to hear of. */
+    void followComposite(Composite value) {
+        if (value != composite) {
+            composite = value;
+            if (keyframes != null) compiled = compile(keyframes, value);
+        }
     }
 
     public void composite(Composite value) {

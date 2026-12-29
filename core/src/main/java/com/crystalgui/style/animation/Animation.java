@@ -208,6 +208,15 @@ public final class Animation {
         return engine;
     }
 
+    /**
+     * The element whose style made a CSS animation, which its effect may since have been pointed away from; null for
+     * any other animation.
+     */
+    @Nullable
+    public Styleable owningElement() {
+        return one == null ? null : one.owner;
+    }
+
     /** The element it animates. */
     public Styleable target() {
         return element;

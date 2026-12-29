@@ -335,7 +335,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (owner != null) owner.styles().animations().sync(this);
         List<Animation> out = new ArrayList<>();
         collectAnimations(out, subtree, false);
-        if (subtree) out.sort(Animation.COMPOSITE_ORDER);
+        if (subtree) {
+            out.sort(Animation.COMPOSITE_ORDER);
+            orderByOwner(out);
+        }
         return out;
     }
 
@@ -345,6 +348,26 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         collectAnimations(out, true, true);
         out.sort(Animation.COMPOSITE_ORDER);
         return out;
+    }
+
+    /** CSS animations in the tree order of the elements that made them, where an effect has moved one off its own. */
+    private void orderByOwner(List<Animation> out) {
+        boolean moved = false;
+        for (Animation each : out) moved |= each.owningElement() != null && each.owningElement() != each.target();
+        if (!moved) return;
+        Map<Object, Integer> order = new IdentityHashMap<>();
+        treeOrder(order);
+        out.sort(Animation.COMPOSITE_ORDER.thenComparingInt(each -> order.getOrDefault(each.owningElement(), 0)));
+    }
+
+    private void treeOrder(Map<Object, Integer> into) {
+        into.put(this, into.size());
+        for (Object child : composedChildren()) {
+            if (child instanceof UIElement made && made.generatedFor() == this) made.treeOrder(into);
+        }
+        for (UINode child : children()) {
+            if (child instanceof UIElement each) each.treeOrder(into);
+        }
     }
 
     private void collectAnimations(List<Animation> out, boolean subtree, boolean shadows) {

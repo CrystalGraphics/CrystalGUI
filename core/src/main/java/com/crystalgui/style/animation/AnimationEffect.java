@@ -63,6 +63,11 @@ public abstract class AnimationEffect {
     }
 
     /** The group it is in, which times it, or null. */
+    /** What the style now says it is, which is nobody's change to hear of. */
+    void follow(EffectTiming value) {
+        this.timing = value;
+    }
+
     @Nullable
     public GroupEffect parent() {
         return parent;
