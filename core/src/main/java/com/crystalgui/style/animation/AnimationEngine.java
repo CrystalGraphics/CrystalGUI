@@ -117,6 +117,8 @@ public final class AnimationEngine {
         boolean scripted;
         /** A CSS one the CSS stopped asking for: played again, it is as one Java made. */
         boolean untied;
+        /** Where {@code animation-name} lists it, which it goes back to when played again. */
+        int listed;
         /** Cancelled from Java: it stays so until it is played, or the CSS stops asking for it. */
         boolean cancelled;
         /** {@code play()} or {@code pause()} was called: {@code animation-play-state} no longer moves it. */
@@ -537,7 +539,12 @@ public final class AnimationEngine {
             AnimationSpec set = specOf(effect.timing(), effect.composite(), one.spec);
             one.heldTiming |= one.spec.differing(set);
             one.spec = set;
-            if (effect.compiled() != one.frames) one.framesFrozen = true;
+            if (effect.compiled() != one.frames) {
+                one.framesFrozen = true;
+                // Keyframes a script gave ease as they say, not by animation-timing-function
+                one.spec = one.spec.withEasing(CgEasings.LINEAR);
+                one.heldTiming |= AnimationSpec.FRAME_EASING;
+            }
             one.frames = effect.compiled();
             one.named = named(one.frames);
             Animated animated = active.get(element);
@@ -950,6 +957,7 @@ public final class AnimationEngine {
             attach(element, one, one.effect);
         } else if (one.effect == null) {
             one.effect = KeyframeEffect.over(element, one.frames, timingOf(one.spec));
+            one.effect.follow(one.frames, one.spec.easing());
             one.effect.composite(Composite.of(one.spec.composition()));
             attach(element, one, one.effect);
         }
@@ -2005,14 +2013,31 @@ public final class AnimationEngine {
         List<Running> scripted = new ArrayList<>();
         // One the style let go of and a script played again is its own now, as Java's are
         for (Running each : animated.running) (each.scripted || each.untied ? scripted : before).add(each);
-        before.addAll(animated.parked);
+        for (Running each : animated.parked) {
+            int at = before.size();
+            while (at > 0 && before.get(at - 1).listed > each.listed) at--;
+            before.add(at, each);
+        }
         animated.parked.clear();
         animated.running.clear();
         // Read again while it waits, it waits from when it first did
         if (!animated.waiting) animated.waitingSince = now;
         animated.waiting = false;
         animated.missing = null;
-        for (AnimationSpec spec : specs) {
+        // Matched from the end of the list, as the web does: a name added at the front is a new animation
+        Running[] matched = new Running[specs.size()];
+        for (int at = specs.size() - 1; at >= 0; at--) {
+            String name = specs.get(at).name();
+            if (keyframes.apply(name) == null) continue;
+            for (int i = before.size() - 1; i >= 0; i--) {
+                if (before.get(i).spec.name().equals(name)) {
+                    matched[at] = before.remove(i);
+                    break;
+                }
+            }
+        }
+        for (int at = 0; at < specs.size(); at++) {
+            AnimationSpec spec = specs.get(at);
             Keyframes frames = keyframes.apply(spec.name());
             if (frames == null) {
                 if (animated.missing == null) animated.missing = new ArrayList<>(1);
@@ -2020,13 +2045,7 @@ public final class AnimationEngine {
                 animated.missing.add(spec.name());
                 continue;
             }
-            Running one = null;
-            for (int i = 0; i < before.size(); i++) {
-                if (before.get(i).spec.name().equals(spec.name())) {
-                    one = before.remove(i);
-                    break;
-                }
-            }
+            Running one = matched[at];
             boolean made = one == null;
             if (made) {
                 one = new Running();
@@ -2053,7 +2072,9 @@ public final class AnimationEngine {
             if (!one.framesFrozen) {
                 if (one.frames != frames) one.named = named(frames);
                 one.frames = frames;
+                if (one.effect != null) one.effect.follow(frames, one.spec.easing());
             }
+            one.listed = at;
             if (one.cancelled) animated.parked.add(one);
             else animated.running.add(one);
         }
@@ -2231,6 +2252,11 @@ public final class AnimationEngine {
         if (one.order == 0) one.order = ++made;
         int at = animated.running.size();
         while (one.scripted && at > 0 && animated.running.get(at - 1).scripted && animated.running.get(at - 1).order > one.order) at--;
+        while (!one.scripted && !one.untied && at > 0) {
+            Running last = animated.running.get(at - 1);
+            if (!last.scripted && !last.untied && last.listed <= one.listed) break;
+            at--;
+        }
         animated.running.add(at, one);
     }
 
