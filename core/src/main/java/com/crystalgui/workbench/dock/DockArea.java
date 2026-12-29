@@ -872,6 +872,8 @@ public class DockArea extends UIElement implements MinimumSize {
         DockGroup group = activeGroup();
         DockPanelRef next = group == null ? null : group.leaf().activePanel();
         if (next != null) requestPanelFocus(next, null);
+        // Nothing left to open: the empty group takes the keyboard, so Ctrl+V and Go to File still arrive
+        else if (group != null) window.focus().requestFocus(group);
     }
 
     /**
