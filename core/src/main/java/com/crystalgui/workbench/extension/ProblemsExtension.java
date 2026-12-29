@@ -78,8 +78,7 @@ public final class ProblemsExtension implements WorkbenchExtension {
                         .icon("crystalgui:panels/problems")
                         .anchor(DockDropZone.SPLIT_DOWN)
                         .view(panel)
-                        .toggle(SHOW)
-                        .openByDefault());
+                        .toggle(SHOW));
 
         live.bind();
         return () -> {

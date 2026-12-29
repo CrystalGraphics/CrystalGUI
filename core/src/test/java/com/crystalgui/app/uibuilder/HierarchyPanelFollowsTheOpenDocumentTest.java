@@ -111,6 +111,12 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         frame();
+        // Neither is open on a fresh workspace; most of these read them already up
+        assertFalse(workbench.isPanelOpen(UiBuilderContribution.HIERARCHY_PANEL));
+        assertFalse(workbench.isPanelOpen(InspectorExtension.TYPE));
+        workbench.revealPanelQuietly(UiBuilderContribution.HIERARCHY_PANEL);
+        workbench.revealPanelQuietly(InspectorExtension.TYPE);
+        frame();
     }
 
     @After
