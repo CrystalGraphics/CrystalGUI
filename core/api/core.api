@@ -12908,6 +12908,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public now ()J
   method public onElementAttached (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public parentChanged (Lcom/crystalgui/ui/dom/UIElement;)V
   method public promoted ()Ljava/util/List;
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;
   method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
