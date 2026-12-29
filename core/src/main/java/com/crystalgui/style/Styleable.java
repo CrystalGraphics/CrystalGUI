@@ -169,7 +169,7 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
-    default void animationEvent(String name, AnimationPhase phase) {
+    default void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
     }
 
     default void transitionEvent(String property, com.crystalgui.style.transition.TransitionPhase phase) {

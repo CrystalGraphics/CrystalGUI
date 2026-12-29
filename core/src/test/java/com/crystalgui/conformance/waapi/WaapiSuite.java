@@ -20,6 +20,7 @@ public final class WaapiSuite {
         pages.addAll(List.of(new CssDocumentGetAnimations()));
         pages.addAll(List.of(new CssElementGetAnimations(), new CssElementGetAnimationsChanges(), new CssEffectSetKeyframes(), new CssEffectTarget()));
         pages.addAll(List.of(new CssEffectGetKeyframes()));
+        pages.addAll(List.of(new CssEventDispatch()));
         pages.addAll(TransitionPropertiesPage.pages());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut(each));

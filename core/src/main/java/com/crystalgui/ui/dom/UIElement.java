@@ -189,8 +189,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final Signal.Value<AnimationEvent> onAnimation = new Signal.Value<>();
 
     @Override
-    public void animationEvent(String name, AnimationPhase phase) {
-        onAnimation.emit(new AnimationEvent(name, phase));
+    public void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
+        onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
     }
 
     /**
