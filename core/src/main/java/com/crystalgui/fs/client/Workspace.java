@@ -570,6 +570,10 @@ public final class Workspace {
         }
     }
 
+    boolean onThisComputer() {
+        return !folders.isEmpty();
+    }
+
     @Nullable
     Path folderOf(String project) {
         String folder = folders.get(project);

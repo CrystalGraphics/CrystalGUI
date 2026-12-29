@@ -1,5 +1,7 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgraphics.platform.CgFileDialog;
+import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
@@ -198,6 +200,19 @@ public final class ProjectWindows {
                 }));
     }
 
+    /** Whether {@link #openFolder} can: there is a system dialog, and the server is on this computer. */
+    public boolean canOpenFolder() {
+        return CgFileDialog.isAvailable() && workspace.onThisComputer();
+    }
+
+    /** Asks for a folder with the system's dialog, and opens it as a project. */
+    public void openFolder() {
+        UiFileDialog.show(CgFileDialog.folder(), chosen -> workspace.openFolder(chosen.get(0).toString())
+                .then(entry -> open(entry.id(), entry.displayName()))
+                .onError(failure -> Notifications.show(Notification.error("Could not open the folder")
+                        .withDetail(failure.detail()))));
+    }
+
     public void rename(FsMessages.ProjectEntry entry) {
         InputDialog.ask(host, "Rename Project", "Name", entry.displayName(),
                 typed -> workspace.renameProject(entry.id(), typed.trim()));
@@ -205,8 +220,11 @@ public final class ProjectWindows {
 
     /** Asks first. Every window showing it becomes the welcome screen. */
     public void delete(FsMessages.ProjectEntry entry) {
-        InputDialog.confirm(host, "Delete Project", "Delete \u201c" + entry.displayName() + "\u201d?",
-                "Delete", () -> workspace.deleteProject(entry.id())
+        String name = "\u201c" + entry.displayName() + "\u201d";
+        InputDialog.confirm(host, entry.opened() ? "Remove Folder" : "Delete Project",
+                entry.opened() ? "Remove " + name + " from your projects? The folder stays where it is."
+                        : "Delete " + name + "?",
+                entry.opened() ? "Remove" : "Delete", () -> workspace.deleteProject(entry.id())
                         .onError(failure -> Notifications.show(Notification.error("Delete failed")
                                 .withDetail(entry.displayName() + " \u2014 " + failure.detail()))));
     }

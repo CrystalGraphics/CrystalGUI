@@ -412,6 +412,10 @@ public final class FileOperations {
     }
 
     /** Makes a project. Not undoable: taking one back would delete a folder. */
+    public CgReply<FsMessages.ProjectEntry> openFolder(String folder) {
+        return calls.send(FsMethods.OPEN_FOLDER, new FsMessages.PathRequest(folder));
+    }
+
     public CgReply<FsMessages.ProjectEntry> createProject(FsMessages.CreateProjectRequest request) {
         return calls.send(FsMethods.CREATE_PROJECT, request);
     }

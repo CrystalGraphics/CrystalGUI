@@ -165,6 +165,32 @@ public final class WorkspaceService {
         return made.info();
     }
 
+    /** Throws unless {@code actor} may open {@code folder} of this computer as a project. */
+    void authoriseOpen(WorkspaceActor actor, String folder) {
+        // Any folder the server can read, so only for who sits at it
+        if (folders == null || !actor.onThisComputer()) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
+        Path name = Paths.get(folder).getFileName();
+        if (name != null) authoriseCreate(actor, name.toString());
+    }
+
+    /**
+     * Lists a folder of this computer as a project, where it is.
+     *
+     * @throws CgFileSystemException for an actor who is not on this computer, or what cannot be opened
+     * @see ProjectFolders#open
+     */
+    public ProjectInfo openFolder(WorkspaceActor actor, String folder) {
+        authoriseOpen(actor, folder);
+        WorkspaceProject made = folders.open(Paths.get(folder));
+        onCreated.accept(made);
+        return made.info();
+    }
+
+    boolean isOpenedFolder(String project) {
+        ProjectFolders target = folders;
+        return target != null && target.isOpened(project);
+    }
+
     /**
      * The projects this actor may see.
      *

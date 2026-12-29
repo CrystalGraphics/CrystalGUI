@@ -2,6 +2,7 @@ package com.crystalgui.workbench.app;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
@@ -18,6 +19,7 @@ import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.workbench.LinkedFiles;
 import com.crystalgui.ui.service.LinkedPicture;
 import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
@@ -33,6 +35,7 @@ import com.crystalgui.workbench.editor.FilePaste;
  *
  * <ul>
  *   <li>{@code workbench.saveFile} - {@code Mod+S}</li>
+ *   <li>{@code workbench.openFile} - the system's open dialog, where there is one</li>
  *   <li>{@code workbench.saveLayout} - {@code Mod+Shift+S}</li>
  *   <li>{@code workbench.restoreLayout}</li>
  *   <li>{@code workbench.openPasted} - {@code Mod+V} where nothing pastes: opens the files on the clipboard</li>
@@ -58,6 +61,7 @@ import com.crystalgui.workbench.editor.FilePaste;
 public final class WorkbenchApplicationCommands {
 
     public static final String SAVE_FILE = "workbench.saveFile";
+    public static final String OPEN_FILE = "workbench.openFile";
     public static final String SAVE_LAYOUT = "workbench.saveLayout";
     public static final String RESTORE_LAYOUT = "workbench.restoreLayout";
     public static final String OPEN_PASTED = "workbench.openPasted";
@@ -92,6 +96,15 @@ public final class WorkbenchApplicationCommands {
                     Document active = application.workbench().activeDocument();
                     return active != null && !application.workbench().workspace().isReadOnly(active.resource());
                 }));
+
+        registry.register(Command.of(OPEN_FILE, "Open File\u2026")
+                .menu(MenuId.MAIN_FILE, "2_open", 20)
+                .run(context -> {
+                    Workbench workbench = applicationFor(context).workbench();
+                    UiFileDialog.show(CgFileDialog.files(),
+                            chosen -> FilePaste.open(workbench, new TransferFiles(chosen, false)));
+                })
+                .enabledWhen(context -> applicationFor(context) != null && CgFileDialog.isAvailable()));
 
         // Where nothing under focus pastes: a preview, an empty editor area
         registry.register(Command.of(OPEN_PASTED, "Open Copied Files")

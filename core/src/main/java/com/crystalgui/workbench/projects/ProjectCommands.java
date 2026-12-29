@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 public final class ProjectCommands {
 
     public static final String NEW = "project.new";
+    public static final String OPEN_FOLDER = "project.openFolder";
     public static final String RENAME = "project.rename";
     public static final String CLOSE = "project.close";
     public static final String ROW_OPEN_NEW_WINDOW = "project.row.openInNewWindow";
@@ -32,6 +33,10 @@ public final class ProjectCommands {
                 .menu(MenuId.MAIN_FILE, "1_project", 10)
                 .run(context -> windows(context).create())
                 .enabledWhen(context -> windows(context) != null));
+        registry.register(Command.of(OPEN_FOLDER, "Open Folder\u2026")
+                .menu(MenuId.MAIN_FILE, "2_open", 30)
+                .run(context -> windows(context).openFolder())
+                .enabledWhen(context -> windows(context) != null && windows(context).canOpenFolder()));
         registry.register(Command.of(RENAME, "Rename Project\u2026")
                 .menu(MenuId.MAIN_FILE, "1_project", 20)
                 .run(context -> own(context, windows(context)::rename))

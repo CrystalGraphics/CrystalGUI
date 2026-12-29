@@ -31,6 +31,9 @@ public final class ProjectsPopup extends Menu {
         addClass(CLASS);
         MenuItem create = addItem("New Project\u2026").setIcon("crystalgui:actions/add", null);
         create.onPressed.connect(projects::create);
+        if (projects.canOpenFolder()) {
+            addItem("Open Folder\u2026").setIcon("crystalgui:files/folder", null).onPressed.connect(projects::openFolder);
+        }
         removeWhenHidden();
     }
 

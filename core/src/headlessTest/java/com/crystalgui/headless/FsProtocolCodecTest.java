@@ -129,7 +129,7 @@ public class FsProtocolCodecTest {
         FsMessages.ProjectsResponse sent = new FsMessages.ProjectsResponse(List.of(
                 new FsMessages.ProjectEntry("mymod.scripts", "Scripts",
                         List.of("src/main/java"), List.of(".git", "build", "*.class"), 3, "",
-                        new FsMessages.IconFile("icon.png", "abc"), FsMessages.IconFile.NONE)));
+                        new FsMessages.IconFile("icon.png", "abc"), FsMessages.IconFile.NONE, true)));
         FsMessages.ProjectsResponse back =
                 through(FsMessages.PROJECTS_RESPONSE, CgJsonOps.INSTANCE, sent);
 
@@ -139,6 +139,7 @@ public class FsProtocolCodecTest {
         assertEquals(new FsMessages.IconFile("icon.png", "abc"), back.projects().get(0).icon());
         assertEquals(FsMessages.IconFile.NONE, back.projects().get(0).iconDark());
         assertEquals(List.of("src/main/java"), back.projects().get(0).sourceRoots());
+        assertTrue(back.projects().get(0).opened());
     }
 
     // ── Notifications ───────────────────────────────────────────────────────────────────────────

@@ -7955,6 +7955,7 @@ com/crystalgui/fs/client/FileOperations
   method public delete (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public deleteProject (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public mkdir (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public openFolder (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public projects ()Lcom/crystalgraphics/job/reply/CgReply;
   method public purge (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public readResponse (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
@@ -8133,6 +8134,8 @@ com/crystalgui/fs/client/WorkspaceClient
   method public name ()Ljava/lang/String;
   method public onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
   method public onHome (Ljava/lang/Runnable;)Z
+  method public onThisComputer ()Z
+  method public openFolder (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public presence ()Lcom/crystalgui/fs/client/WorkspaceClient$Presence;
   method public project (Ljava/lang/String;)Lcom/crystalgui/fs/client/Project;
   method public projects ()Lcom/crystalgraphics/job/reply/CgReply;
@@ -8266,6 +8269,8 @@ com/crystalgui/fs/project/ProjectFolders
   method public create (Ljava/lang/String;ZZILjava/lang/String;Z)Lcom/crystalgui/fs/project/WorkspaceProject;
   method public delete (Ljava/lang/String;)V
   method public holds (Ljava/lang/String;)Z
+  method public isOpened (Ljava/lang/String;)Z
+  method public open (Ljava/nio/file/Path;)Lcom/crystalgui/fs/project/WorkspaceProject;
   method public projects ()Ljava/util/List;
   method public rename (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/fs/project/WorkspaceProject;
   method public revision ()J
@@ -8609,7 +8614,7 @@ com/crystalgui/fs/protocol/FsMessages$ProjectDelta
 com/crystalgui/fs/protocol/FsMessages$ProjectEntry
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/String;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/String;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;Z)V
   method public color ()I
   method public displayName ()Ljava/lang/String;
   method public excludes ()Ljava/util/List;
@@ -8617,6 +8622,7 @@ com/crystalgui/fs/protocol/FsMessages$ProjectEntry
   method public icon ()Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
   method public iconDark ()Lcom/crystalgui/fs/protocol/FsMessages$IconFile;
   method public id ()Ljava/lang/String;
+  method public opened ()Z
   method public sourceRoots ()Ljava/util/List;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
@@ -8860,6 +8866,7 @@ com/crystalgui/fs/protocol/FsMethods
   field public,static,final HELLO Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final MKDIR Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final OPEN Lcom/crystalgui/fs/protocol/FsMethod;
+  field public,static,final OPEN_FOLDER Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final PRESENCE Ljava/lang/String;
   field public,static,final PROJECTS Lcom/crystalgui/fs/protocol/FsMethod;
   field public,static,final PROJECTS_CHANGED Ljava/lang/String;
@@ -9194,6 +9201,7 @@ com/crystalgui/fs/server/WorkspaceService
   method public manifest (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)V
   method public onProjectDeleting (Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/fs/server/WorkspaceService;
+  method public openFolder (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)Lcom/crystalgui/fs/project/ProjectInfo;
   method public presence ()Lcom/crystalgui/fs/server/WorkspacePresence;
   method public projects (Lcom/crystalgui/fs/server/WorkspaceActor;)Ljava/util/List;
   method public purge (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)Z
@@ -23189,6 +23197,10 @@ com/crystalgui/ui/service/UiClipboard
   method public take (Lcom/crystalgui/ui/service/TransferProvider;)V
   method public,static process ()Lcom/crystalgui/ui/service/UiClipboard;
   method public,static register (Lcom/crystalgui/ui/service/TransferFormat;)V
+com/crystalgui/ui/service/UiFileDialog
+  access public,final
+  extends java/lang/Object
+  method public,static show (Lcom/crystalgraphics/platform/CgFileDialog;Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;
 com/crystalgui/ui/text/HighlightRegistry
   access public,final
   extends java/lang/Object
@@ -28968,6 +28980,7 @@ com/crystalgui/workbench/app/WorkbenchApplication$Builder
 com/crystalgui/workbench/app/WorkbenchApplicationCommands
   access public,final
   extends java/lang/Object
+  field public,static,final OPEN_FILE Ljava/lang/String;
   field public,static,final OPEN_PASTED Ljava/lang/String;
   field public,static,final RESTORE_LAYOUT Ljava/lang/String;
   field public,static,final SAVE_FILE Ljava/lang/String;
@@ -30498,6 +30511,7 @@ com/crystalgui/workbench/projects/ProjectCommands
   extends java/lang/Object
   field public,static,final CLOSE Ljava/lang/String;
   field public,static,final NEW Ljava/lang/String;
+  field public,static,final OPEN_FOLDER Ljava/lang/String;
   field public,static,final RENAME Ljava/lang/String;
   field public,static,final ROW_DELETE Ljava/lang/String;
   field public,static,final ROW_OPEN_NEW_WINDOW Ljava/lang/String;
@@ -30518,12 +30532,14 @@ com/crystalgui/workbench/projects/ProjectWindows
   extends java/lang/Object
   field public,static,final DIALOG_CLASS Ljava/lang/String;
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
+  method public canOpenFolder ()Z
   method public closeProject ()V
   method public create ()V
   method public delete (Lcom/crystalgui/fs/protocol/FsMessages$ProjectEntry;)V
   method public isOpen (Ljava/lang/String;)Z
   method public list (Ljava/util/function/Consumer;)V
   method public open (Ljava/lang/String;Ljava/lang/String;)V
+  method public openFolder ()V
   method public openInNewWindow (Ljava/lang/String;)V
   method public preference (Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/projects/ProjectWindows;
   method public project ()Ljava/lang/String;

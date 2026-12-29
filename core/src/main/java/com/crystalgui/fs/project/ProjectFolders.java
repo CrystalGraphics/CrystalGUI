@@ -18,6 +18,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.nio.file.Paths;
 import java.util.Locale;
 
 /**
@@ -34,8 +37,16 @@ import java.util.Locale;
  * <p>{@code project.json} holds what a folder name can't, the name to show and the icon's colour; a folder
  * without one shows its own name.</p>
  *
+ * <p>A folder somewhere else can be opened as a project too, and is listed with them until it is deleted:</p>
+ *
+ * <pre>{@code
+ * WorkspaceProject notes = folders.open(Paths.get("C:/Users/sam/notes"));
+ * folders.delete(notes.id());   // off the list; the folder is untouched
+ * }</pre>
+ *
  * <ul>
  *   <li>Folders starting with a dot are not projects.</li>
+ *   <li>Nothing is written into an opened folder to name it: a rename is kept with the list.</li>
  *   <li>A project added or removed on disk is seen on the next listing; an edited {@code project.json} is not.</li>
  * </ul>
  */
@@ -87,6 +98,14 @@ public final class ProjectFolders implements ProjectProvider {
     private final List<String> excludes;
     private volatile long created;
 
+    // One line an opened folder: its id, its path, the name given it, tab separated
+    private static final String OPENED = ".crystal/opened.txt";
+
+    private record Opened(String id, Path folder, String name) {
+    }
+
+    private List<Opened> opened;
+
     public ProjectFolders(Path base, List<String> excludes) {
         this.base = base;
         this.excludes = excludes;
@@ -113,7 +132,15 @@ public final class ProjectFolders implements ProjectProvider {
     @Override
     public List<WorkspaceProject> projects() {
         List<WorkspaceProject> found = new ArrayList<>();
-        for (Path folder : folders()) found.add(read(folder));
+        Set<String> ids = new HashSet<>();
+        for (Path folder : folders()) {
+            found.add(read(folder));
+            ids.add(folder.getFileName().toString());
+        }
+        // A folder put into projects/ by hand may take an opened one's id, and two of one id fail the whole list
+        for (Opened each : opened()) {
+            if (Files.isDirectory(each.folder) && ids.add(each.id)) found.add(read(each));
+        }
         return found;
     }
 
@@ -133,6 +160,92 @@ public final class ProjectFolders implements ProjectProvider {
      * @throws CgFileSystemException {@code INVALID_PATH} for a name with nothing usable in it,
      *         {@code FILE_EXISTS} when the folder is there already
      */
+    /**
+     * Lists {@code folder}, wherever it is, as a project. The same folder again answers the same project.
+     *
+     * @throws CgFileSystemException for what is not a folder, or is a whole drive
+     */
+    public synchronized WorkspaceProject open(Path folder) {
+        Path real;
+        try {
+            real = folder.toRealPath();
+        } catch (IOException gone) {
+            throw new CgFileSystemException(CgFileError.FILE_NOT_FOUND, "no such folder: " + folder);
+        }
+        if (!Files.isDirectory(real) || real.getParent() == null) {
+            throw new CgFileSystemException(CgFileError.INVALID_PATH, "not a folder that can be opened: " + folder);
+        }
+        for (Path made : folders()) {
+            if (same(made, real)) return read(made);
+        }
+        for (Opened each : opened()) {
+            if (same(each.folder, real)) return read(each);
+        }
+        String base = idFor(real.getFileName().toString());
+        if (base.isEmpty()) base = "folder";
+        String id = base;
+        for (int n = 2; holds(id); n++) id = base + "-" + n;
+        Opened added = new Opened(id, real, "");
+        List<Opened> now = new ArrayList<>(opened());
+        now.add(added);
+        keep(now);
+        return read(added);
+    }
+
+    /** Whether {@code id} is an opened folder rather than one this made. */
+    public synchronized boolean isOpened(String id) {
+        return find(id) != null && !Files.isDirectory(base.resolve(id));
+    }
+
+    private static boolean same(Path a, Path b) {
+        try {
+            return Files.isDirectory(a) && Files.isSameFile(a, b);
+        } catch (IOException gone) {
+            return false;
+        }
+    }
+
+    private Opened find(String id) {
+        for (Opened each : opened()) {
+            if (each.id.equals(id)) return each;
+        }
+        return null;
+    }
+
+    private synchronized List<Opened> opened() {
+        if (opened != null) return opened;
+        List<Opened> read = new ArrayList<>();
+        Path file = base.resolve(OPENED);
+        if (Files.isRegularFile(file)) {
+            try {
+                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                    String[] parts = line.split("\t", -1);
+                    if (parts.length >= 2 && !parts[0].isEmpty()) {
+                        read.add(new Opened(parts[0], Paths.get(parts[1]), parts.length > 2 ? parts[2] : ""));
+                    }
+                }
+            } catch (IOException | RuntimeException unreadable) {
+                CrystalGuiCore.LOGGER.warn("[cgui-fs] ignoring {}: {}", file, unreadable.getMessage());
+            }
+        }
+        opened = read;
+        return read;
+    }
+
+    private void keep(List<Opened> now) {
+        List<String> lines = new ArrayList<>();
+        for (Opened each : now) lines.add(each.id + "\t" + each.folder + "\t" + each.name);
+        Path file = base.resolve(OPENED);
+        try {
+            Files.createDirectories(file.getParent());
+            Files.write(file, lines, StandardCharsets.UTF_8);
+        } catch (IOException failed) {
+            throw new CgFileSystemException(CgFileError.UNKNOWN, "could not keep the opened folders: " + failed.getMessage());
+        }
+        opened = now;
+        created++;
+    }
+
     public synchronized WorkspaceProject create(String name, boolean java, boolean js) {
         return create(name, java, js, -1, "", true);
     }
@@ -151,7 +264,7 @@ public final class ProjectFolders implements ProjectProvider {
         String id = idFor(name);
         if (id.isEmpty()) throw new CgFileSystemException(CgFileError.INVALID_PATH, "not a project name: " + name);
         Path folder = base.resolve(id);
-        if (Files.exists(folder)) {
+        if (Files.exists(folder) || find(id) != null) {
             throw new CgFileSystemException(CgFileError.FILE_EXISTS, "a project called " + id + " already exists");
         }
         Path source = copyFrom.isEmpty() ? null : require(copyFrom);
@@ -199,13 +312,20 @@ public final class ProjectFolders implements ProjectProvider {
 
     /** Whether {@code id} is one of the folders here. */
     public boolean holds(String id) {
-        return !id.isEmpty() && id.equals(idFor(id)) && Files.isDirectory(base.resolve(id));
+        return !id.isEmpty() && id.equals(idFor(id)) && (Files.isDirectory(base.resolve(id)) || find(id) != null);
     }
 
     /** Gives the project another name. Its id and folder stay, so no path into it changes. */
     public synchronized WorkspaceProject rename(String id, String name) {
         if (name.trim().isEmpty()) throw new CgFileSystemException(CgFileError.INVALID_PATH, "a project needs a name");
         Path folder = require(id);
+        if (isOpened(id)) {
+            List<Opened> now = new ArrayList<>(opened());
+            now.replaceAll(each -> each.id.equals(id)
+                    ? new Opened(id, each.folder, name.trim().replace('\t', ' ')) : each);
+            keep(now);
+            return read(find(id));
+        }
         JsonObject manifest = new JsonObject();
         manifest.addProperty("name", name.trim());
         manifest.addProperty("color", read(folder).info().color());
@@ -223,6 +343,15 @@ public final class ProjectFolders implements ProjectProvider {
      * inside it, so a refused move is tried again for up to {@link #DELETE_WAIT_MILLIS}.
      */
     public void delete(String id) {
+        // An opened folder is the player's own: it leaves the list and nothing else happens to it
+        synchronized (this) {
+            if (isOpened(id)) {
+                List<Opened> now = new ArrayList<>(opened());
+                now.removeIf(each -> each.id.equals(id));
+                keep(now);
+                return;
+            }
+        }
         Path folder = require(id);
         Path aside = base.resolve(".deleted");
         try {
@@ -260,7 +389,7 @@ public final class ProjectFolders implements ProjectProvider {
 
     private Path require(String id) {
         if (!holds(id)) throw new CgFileSystemException(CgFileError.FILE_NOT_FOUND, "no such project: " + id);
-        return base.resolve(id);
+        return isOpened(id) ? find(id).folder : base.resolve(id);
     }
 
     private List<Path> folders() {
@@ -279,7 +408,19 @@ public final class ProjectFolders implements ProjectProvider {
 
     private WorkspaceProject read(Path folder) {
         String id = folder.getFileName().toString();
-        String name = id;
+        return read(id, id, folder);
+    }
+
+    private WorkspaceProject read(Opened from) {
+        WorkspaceProject read = read(from.id, from.folder.getFileName().toString(), from.folder);
+        if (from.name.isEmpty()) return read;
+        ProjectInfo info = read.info();
+        return new WorkspaceProject(new ProjectInfo(from.id, from.name, info.sourceRoots(), info.excludes(), info.color()),
+                from.folder, excludes);
+    }
+
+    private WorkspaceProject read(String id, String unnamed, Path folder) {
+        String name = unnamed;
         int color = ProjectInfo.colorFor(id);
         Path manifest = folder.resolve(MANIFEST);
         if (Files.isRegularFile(manifest)) {

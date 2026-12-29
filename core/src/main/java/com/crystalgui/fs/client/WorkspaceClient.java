@@ -384,6 +384,19 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return files.createProject(request);
     }
 
+    /** Whether the server's projects are on this computer. False until {@link #projects()} has answered. */
+    public boolean onThisComputer() {
+        return service.onThisComputer();
+    }
+
+    /**
+     * Lists a folder of this computer as a project, where it is: {@code openFolder("C:/Users/sam/notes")}. Refused by a
+     * server on another computer.
+     */
+    public CgReply<FsMessages.ProjectEntry> openFolder(String folder) {
+        return files.openFolder(folder);
+    }
+
     /** Gives a project another name. Its id, and so its folder, stays. */
     public CgReply<FsMessages.ProjectEntry> renameProject(String id, String name) {
         return files.renameProject(id, name);

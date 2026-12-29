@@ -236,7 +236,8 @@ public final class FsMessages {
             IconFile::new);
 
     public record ProjectEntry(String id, String displayName, List<String> sourceRoots,
-                               List<String> excludes, int color, String folder, IconFile icon, IconFile iconDark) {
+                               List<String> excludes, int color, String folder, IconFile icon, IconFile iconDark,
+                               boolean opened) {
     }
 
     public static final CgCodec<ProjectEntry> PROJECT = CgCodecs.record(
@@ -248,6 +249,7 @@ public final class FsMessages {
             CgCodecs.optionalField("folder", CgCodecs.STRING, ProjectEntry::folder, ""),
             CgCodecs.optionalField("icon", ICON_FILE, ProjectEntry::icon, IconFile.NONE),
             CgCodecs.optionalField("iconDark", ICON_FILE, ProjectEntry::iconDark, IconFile.NONE),
+            CgCodecs.optionalField("opened", CgCodecs.BOOL, ProjectEntry::opened, false),
             ProjectEntry::new);
 
     /**

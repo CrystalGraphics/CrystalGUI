@@ -88,6 +88,10 @@ public final class FsMethods {
             new FsMethod<>("fs/projects", PATH_REQUEST, PROJECTS_RESPONSE);
 
     /** Makes a project; answers its entry. */
+    /** A folder of the server's own computer, listed as a project where it is. */
+    public static final FsMethod<PathRequest, ProjectEntry> OPEN_FOLDER =
+            new FsMethod<>("fs/openFolder", PATH_REQUEST, PROJECT);
+
     public static final FsMethod<CreateProjectRequest, ProjectEntry> CREATE_PROJECT =
             new FsMethod<>("fs/createProject", CREATE_PROJECT_REQUEST, PROJECT);
 

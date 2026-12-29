@@ -138,7 +138,8 @@ public final class WorkspaceBinding<T> {
     FsMessages.ProjectEntry entry(ProjectInfo info) {
         return new FsMessages.ProjectEntry(info.id(), info.displayName(), info.sourceRoots(), info.excludes(),
                 info.color(), actor.onThisComputer() ? service.folderOf(info.id()) : "",
-                service.icons().of(service, info.id(), false), service.icons().of(service, info.id(), true));
+                service.icons().of(service, info.id(), false), service.icons().of(service, info.id(), true),
+                actor.onThisComputer() && service.isOpenedFolder(info.id()));
     }
 
     /** Registers every method. */
@@ -166,6 +167,13 @@ public final class WorkspaceBinding<T> {
                 service.authorise(actor, CgPath.ofProject(request.copyFrom()), WorkspaceOperation.READ);
             }
             return FileTask.of(() -> trusted.createProject(actor, request))
+                    .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
+                    .map(this::entry);
+        });
+
+        router.file(FsMethods.OPEN_FOLDER, request -> {
+            service.authoriseOpen(actor, request.path());
+            return FileTask.of(() -> trusted.openFolder(actor, request.path()))
                     .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
                     .map(this::entry);
         });

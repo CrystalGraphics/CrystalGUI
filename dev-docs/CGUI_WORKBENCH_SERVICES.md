@@ -503,6 +503,14 @@ workspace.createProject(new CreateProjectRequest("Quest Board 2", false, false)
 
 Creating needs write permission. A name that is taken answers `ALREADY_EXISTS`, one with nothing usable `INVALID_PATH`.
 
+A folder anywhere on the server's computer can be listed as a project where it is. Only an actor whose
+`onThisComputer()` is true may, and deleting one takes it off the list and leaves the folder alone
+(`ProjectEntry.opened()`). The list is `<projects>/.crystal/opened.txt`.
+
+```java
+workspace.openFolder("C:/Users/sam/notes");          // a ProjectEntry, id "notes"
+```
+
 ### Running code loads a project's files by name
 
 `WorkspaceHost` mounts each project it serves, so any code in that process loads its `src/main/resources` as it would a
@@ -575,6 +583,15 @@ LocalFiles.beside(resource, "shots/a.png");    // what a preview's relative addr
 - A preview reads the pictures and linked stylesheets beside it, and follows a changed sheet. A linked stylesheet on the
   web loads in any page, outside or not.
 - A picture or files pasted into an outside Markdown file are saved beside it (`ProjectImport.onDisk`).
+
+**The system's open dialog** is `UiFileDialog`, for any app: it answers on the UI's thread, with paths on the player's
+computer. *File ▸ Open File…* and *Open Folder…* are its two users here (`ProjectWindows.openFolder`).
+
+```java
+UiFileDialog.show(CgFileDialog.files().filter("Pictures", "*.png"), chosen -> chosen.forEach(this::add));
+UiFileDialog.show(CgFileDialog.folder(), chosen -> export(chosen.get(0)));
+browse.setEnabled(CgFileDialog.isAvailable());       // Windows only, so far
+```
 
 **Open In** (`OpenInCommands`, over `SystemFiles`) offers the file manager, the associated application, the path and a
 terminal for any resource with a `diskPath`. A project's folder is sent only to an actor whose
