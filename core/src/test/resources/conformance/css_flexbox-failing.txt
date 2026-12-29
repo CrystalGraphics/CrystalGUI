@@ -100,8 +100,6 @@ css/css-flexbox/flex-base-size-ignores-min-max-width-002.html
   every element is where Chrome puts it
 css/css-flexbox/flex-basis-014.html
   every element is where Chrome puts it
-css/css-flexbox/flex-basis-content-percentage-height.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-basis-intrinsics-001.html
   every element is where Chrome puts it
 css/css-flexbox/flex-basis-min-content-dynamic-001.html
@@ -131,8 +129,6 @@ css/css-flexbox/flex-minimum-height-flex-items-025.html
 css/css-flexbox/flex-minimum-height-flex-items-029.html
   every element is where Chrome puts it
 css/css-flexbox/flex-minimum-size-002.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-one-sets-flex-basis-to-zero-px.html
   every element is where Chrome puts it
 css/css-flexbox/flex-outer-flexbox-column-recalculate-height-on-resize-001.html
   every element is where Chrome puts it
@@ -199,14 +195,6 @@ css/css-flexbox/image-as-flexitem-size-007v.html
 css/css-flexbox/inline-flexbox-absurd-block-size-crash.html
   every element is where Chrome puts it
 css/css-flexbox/inline-flexbox-vertical-rl-image-flexitem-crash-print.html
-  every element is where Chrome puts it
-css/css-flexbox/interactive/flexbox_interactive_break-after-column-item.html
-  every element is where Chrome puts it
-css/css-flexbox/interactive/flexbox_interactive_break-after-column-lastitem.html
-  every element is where Chrome puts it
-css/css-flexbox/interactive/flexbox_interactive_break-before-column-firstitem.html
-  every element is where Chrome puts it
-css/css-flexbox/interactive/flexbox_interactive_break-before-column-item.html
   every element is where Chrome puts it
 css/css-flexbox/interactive/flexbox_interactive_break-natural.html
   every element is where Chrome puts it
