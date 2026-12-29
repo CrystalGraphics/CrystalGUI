@@ -146,5 +146,3 @@ css/css-tables/visibility-collapse-rowcol-001.html
   every element is where Chrome puts it
 css/css-tables/width-distribution/computing-column-measure-2.html
   every element is where Chrome puts it
-css/css-tables/width-distribution/td-min-width-auto-layout.html
-  every element is where Chrome puts it
