@@ -794,6 +794,7 @@ public final class CgUiScreen {
 
     // Only while our screen is in front: a target on the window also takes the drops the game's own screens would
     private static void takeDrops(boolean take) {
+        if (takingDrops) CgDragDrop.pump();
         if (take == takingDrops) return;
         takingDrops = take;
         CgDragDrop.watch(take ? DROPS : null);
