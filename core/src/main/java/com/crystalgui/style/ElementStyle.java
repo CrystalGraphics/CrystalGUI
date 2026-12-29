@@ -595,6 +595,10 @@ public final class ElementStyle {
         if (Objects.equals(oldValue, newValue)) return;
 
         var engine = host.styleEngine();
+        if (engine != null && newValue != null && (p == StylePropertyRegistry.TRANSITION
+                || p == StylePropertyRegistry.TRANSITION_DURATION || p == StylePropertyRegistry.TRANSITION_DELAY)) {
+            engine.transitionsDeclared = true;
+        }
         // A starting style is where a transition runs from, never the end of one
         if ((wasResolved && !arriving || cascaded) && !starting && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
@@ -606,8 +610,30 @@ public final class ElementStyle {
             if (engine.animations().transition(host, p, transitionFrom, transitionTo, from)) {
                 return;
             }
+            if (engine.transitionsDeclared) passDown(engine, p, transitionFrom, transitionTo);
         }
         host.computedChanged(p, oldValue, newValue);
+    }
+
+    /**
+     * A transition on each element below that takes {@code p} from this one, which no cascade of its own sees change.
+     * One that starts shows its own value, so what is below it takes that and is left alone.
+     */
+    private <T> void passDown(StyleEngine engine, StyleProperty<T> p, @Nullable T from, @Nullable T to) {
+        Set<Styleable> takers = null;
+        for (Styleable each : host.composedSubtree()) {
+            if (each == host) continue;
+            Styleable above = each.inheritsFrom();
+            if (above != host && (takers == null || !takers.contains(above))) continue;
+            ElementStyle style = each.getStyle();
+            StyleSlot<?> slot = style.realSlots.get(p);
+            boolean takes = slot != null && slot.wide() == CssWide.INHERIT
+                    || (slot == null || slot.unset()) && p.isInheritable();
+            if (!takes) continue;
+            if (style.cascaded && engine.animations().transition(each, p, from, to)) continue;
+            if (takers == null) takers = Collections.newSetFromMap(new IdentityHashMap<>());
+            takers.add(each);
+        }
     }
 
     /**

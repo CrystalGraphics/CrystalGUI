@@ -265,8 +265,10 @@ public final class DeclarationParser {
                 && em.isFontRelative() && (!value.contains("%") || value.startsWith("circle(") || value.startsWith("ellipse("))
                 && FontRelative.mentionsEm(value)) {
             read = heldInRange(property, value, important);
-        } else if (!viewport && text == null && FontRelative.mentionsEm(value) && !(read.value() instanceof FontRelative<?>)
-                && (property == WebCompat.SHAPE_MARGIN || property == WebCompat.SHAPE_OUTSIDE)
+        } else if (!viewport && text == null && (FontRelative.mentionsEm(value) || FontUnits.measured(value))
+                && !(read.value() instanceof FontRelative<?>)
+                && (property == WebCompat.SHAPE_MARGIN || property == WebCompat.SHAPE_OUTSIDE
+                || property == WebCompat.COLUMN_HEIGHT)
                 && readsInFont(property, declared.value())) {
             // Kept as text, and computed to pixels as CSS computes them
             read = heldInRange(property, value, important);
