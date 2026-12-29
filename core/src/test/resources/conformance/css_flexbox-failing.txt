@@ -42,8 +42,6 @@ css/css-flexbox/alignment/multiline-align-self.html
   every element is where Chrome puts it
 css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html
   every element is where Chrome puts it
-css/css-flexbox/balance/balance-line-break-crash.html
-  every element is where Chrome puts it
 css/css-flexbox/baseline-synthesis-003.html
   every element is where Chrome puts it
 css/css-flexbox/baseline-synthesis-vert-lr-line-under.html

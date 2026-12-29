@@ -106,7 +106,9 @@
         for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
           const v = style.getPropertyValue(p);
           // A vertical element keeps its logical names: which side each is, the page under test decides
-          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+          // A var() means nothing without its custom property, which isn't recorded
+          const said = v.includes('var(') ? getComputedStyle(e).getPropertyValue(p) : v;
+          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = said.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
         }
       };
       const hits = [];
