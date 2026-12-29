@@ -34,7 +34,7 @@ import java.util.Locale;
  * folders.create("Quest Board 2", false, false, 3, "quest-board", true);  // a copy, in the fourth colour
  * }</pre>
  *
- * <p>{@code project.json} holds what a folder name can't, the name to show and the icon's colour; a folder
+ * <p>{@code .crystal/project.json} holds what a folder name can't, the name to show and the icon's colour; a folder
  * without one shows its own name.</p>
  *
  * <p>A folder somewhere else can be opened as a project too, and is listed with them until it is deleted:</p>
@@ -47,7 +47,7 @@ import java.util.Locale;
  * <ul>
  *   <li>Folders starting with a dot are not projects.</li>
  *   <li>Nothing is written into an opened folder to name it: a rename is kept with the list.</li>
- *   <li>A project added or removed on disk is seen on the next listing; an edited {@code project.json} is not.</li>
+ *   <li>A project added or removed on disk is seen on the next listing; an edited manifest is not.</li>
  * </ul>
  */
 public final class ProjectFolders implements ProjectProvider {
@@ -55,7 +55,7 @@ public final class ProjectFolders implements ProjectProvider {
     /** How long {@link #delete} waits for a folder to be let go. */
     private static final long DELETE_WAIT_MILLIS = 2000;
 
-    public static final String MANIFEST = "project.json";
+    public static final String MANIFEST = ".crystal/project.json";
 
     /** How many icon colours there are; {@link ProjectInfo#color()} is below this. */
     public static final int COLORS = 8;
@@ -154,7 +154,7 @@ public final class ProjectFolders implements ProjectProvider {
     }
 
     /**
-     * Makes a project: its folder, {@code project.json} and {@code src/main/resources}, with a runnable
+     * Makes a project: its folder, its {@link #MANIFEST} and {@code src/main/resources}, with a runnable
      * {@code src/main/java/Main.java} and {@code src/main/js/Main.js} as asked.
      *
      * @throws CgFileSystemException {@code INVALID_PATH} for a name with nothing usable in it,
@@ -252,7 +252,7 @@ public final class ProjectFolders implements ProjectProvider {
 
     /**
      * As {@link #create(String, boolean, boolean)}, with a colour and, optionally, another project's files to start
-     * from. Links are not followed, and the copy has its own {@code project.json}.
+     * from. Links are not followed, and the copy has its own {@link #MANIFEST}.
      *
      * @param color    the icon's colour, below {@link #COLORS}, or -1 for the next one
      * @param copyFrom the id of the project to copy, or empty
@@ -276,12 +276,18 @@ public final class ProjectFolders implements ProjectProvider {
             Files.createDirectories(folder.resolve(SourceRoots.RESOURCES));
             if (java) starter(folder.resolve(SourceRoots.JAVA), "Main.java", JAVA_STARTER);
             if (js) starter(folder.resolve(SourceRoots.JS), "Main.js", JS_STARTER);
-            Files.write(folder.resolve(MANIFEST), manifest.toString().getBytes(StandardCharsets.UTF_8));
+            writeManifest(folder, manifest);
         } catch (IOException failed) {
             throw new CgFileSystemException(CgFileError.UNKNOWN, "could not create " + id + ": " + failed.getMessage());
         }
         created++;
         return read(folder);
+    }
+
+    private static void writeManifest(Path folder, JsonObject manifest) throws IOException {
+        Path file = folder.resolve(MANIFEST);
+        Files.createDirectories(file.getParent());
+        Files.write(file, manifest.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     private static void copy(Path source, Path target, boolean icon) throws IOException {
@@ -296,7 +302,7 @@ public final class ProjectFolders implements ProjectProvider {
             public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
                 Path relative = source.relativize(file);
                 // A link could point anywhere on the server's disk
-                if (!attributes.isRegularFile() || relative.toString().equals(MANIFEST)) return FileVisitResult.CONTINUE;
+                if (!attributes.isRegularFile() || file.equals(source.resolve(MANIFEST))) return FileVisitResult.CONTINUE;
                 if (!icon && relative.getNameCount() == 2 && relative.getName(0).toString().equals(".crystal")
                         && relative.getName(1).toString().startsWith("icon")) return FileVisitResult.CONTINUE;
                 Files.copy(file, target.resolve(relative.toString()));
@@ -330,7 +336,7 @@ public final class ProjectFolders implements ProjectProvider {
         manifest.addProperty("name", name.trim());
         manifest.addProperty("color", read(folder).info().color());
         try {
-            Files.write(folder.resolve(MANIFEST), manifest.toString().getBytes(StandardCharsets.UTF_8));
+            writeManifest(folder, manifest);
         } catch (IOException failed) {
             throw new CgFileSystemException(CgFileError.UNKNOWN, "could not rename " + id + ": " + failed.getMessage());
         }

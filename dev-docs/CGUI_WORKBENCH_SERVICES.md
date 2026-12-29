@@ -490,7 +490,7 @@ Resource.parse(text)                                  // round-trips all of the 
 ### Projects
 
 `WorkspaceHost` serves every folder of one directory (`Host.root()`) as a project whose id is the folder's name
-(`ProjectFolders`); `Host.providers()` adds others. With none at all it makes `workspace`. `project.json` holds the
+(`ProjectFolders`); `Host.providers()` adds others. With none at all it makes `workspace`. `.crystal/project.json` holds the
 name shown and the icon's colour.
 
 ```java

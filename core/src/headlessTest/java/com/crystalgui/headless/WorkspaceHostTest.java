@@ -239,7 +239,7 @@ public class WorkspaceHostTest {
         Files.createDirectories(projects.resolve("older/.crystal"));
         Files.write(projects.resolve("older/notes.txt"), new byte[] {1});
         Files.write(projects.resolve("older/.crystal/icon.png"), new byte[] {2});
-        Files.write(projects.resolve("older/project.json"), "{\"name\":\"Older\",\"color\":1}".getBytes("UTF-8"));
+        Files.write(projects.resolve("older/.crystal/project.json"), "{\"name\":\"Older\",\"color\":1}".getBytes("UTF-8"));
         serve(projects);
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
 
