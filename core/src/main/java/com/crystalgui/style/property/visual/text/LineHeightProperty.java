@@ -24,11 +24,13 @@ public class LineHeightProperty extends StyleProperty<Float> {
         // `normal` is font-derived and a number is font-size-derived; there is no continuum between
         // them, and NaN would contaminate every intermediate anyway.
         // Nor between a multiplier and pixels, without a font size
-        if (LineHeightValue.isNormal(from) || LineHeightValue.isNormal(to) || (from < 0f) != (to < 0f)) {
+        // Pixels are kept negative, none of them as -0
+        boolean pixels = Math.copySign(1f, from) < 0f;
+        if (LineHeightValue.isNormal(from) || LineHeightValue.isNormal(to) || pixels != Math.copySign(1f, to) < 0f) {
             return interpolation < 0.5f ? from : to;
         }
         float mixed = from + (to - from) * interpolation;
         // An overshoot stops at no height, on whichever side of zero this kind is kept
-        return from < 0f ? Math.min(-0f, mixed) : Math.max(0f, mixed);
+        return pixels ? Math.min(-0f, mixed) : Math.max(0f, mixed);
     }
 }
