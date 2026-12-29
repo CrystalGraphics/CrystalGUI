@@ -36,7 +36,9 @@
     }
     document.head.insertAdjacentHTML('beforeend', '<style>*::before, *::after { content: none !important } '
       // An animation would be measured at whatever moment the recorder reached it
-      + '* { animation: none !important; transition: none !important }</style>');
+      + '* { animation: none !important; transition: none !important } '
+      // A page taller than the window would be measured beside its scrollbar
+      + 'html { scrollbar-width: none }</style>');
     for (const [e, pseudo, made] of generated) pseudo === 'before' ? e.prepend(made) : e.append(made);
     // Text: Ahem's shape, a square for each letter
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), texts = [];
