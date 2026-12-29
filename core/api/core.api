@@ -12821,6 +12821,7 @@ com/crystalgui/style/animation/Animation
   method public target ()Lcom/crystalgui/style/Styleable;
   method public timeline ()Lcom/crystalgui/style/animation/AnimationTimeline;
   method public timeline (Lcom/crystalgui/style/animation/AnimationTimeline;)V
+  method public timeline (Lcom/crystalgui/style/animation/Timeline;)V
   method public transitionProperty ()Ljava/lang/String;
   method public updatePlaybackRate (D)V
   method public waitingForPresent ()Z
@@ -12870,12 +12871,13 @@ com/crystalgui/style/animation/AnimationEffect
 com/crystalgui/style/animation/AnimationEffect$Computed
   access public,final,record
   extends java/lang/Record
-  method public <init> (DDLjava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;)V
+  method public <init> (DDLjava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Lcom/crystalgui/style/animation/EffectTiming;)V
   method public activeDuration ()D
   method public currentIteration ()Ljava/lang/Double;
   method public endTime ()D
   method public localTime ()Ljava/lang/Double;
   method public progress ()Ljava/lang/Double;
+  method public timing ()Lcom/crystalgui/style/animation/EffectTiming;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -13097,6 +13099,7 @@ com/crystalgui/style/animation/DocumentTimeline
   implements com/crystalgui/style/animation/Timeline
   method public <init> ()V
   method public <init> (D)V
+  method public adopt (Lcom/crystalgui/style/animation/Animation;)Lcom/crystalgui/style/animation/Animation;
   method public currentTime ()Ljava/lang/Double;
   method public duration ()Ljava/lang/Double;
   method public mapping ()Lcom/crystalgui/style/animation/DocumentTimeline$Mapping;
