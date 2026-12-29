@@ -47,6 +47,9 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>{@code waitForAnimationFrames(n)} is {@code frames(n)}; an awaited promise is a {@code frame} and a check that
  *       the stage is done.</li>
  * </ul>
+ *
+ * <p>Ported from the Web Platform Tests' {@code web-animations/}, Copyright © web-platform-tests contributors,
+ * BSD-3-Clause.</p>
  */
 abstract class WaapiPage {
 

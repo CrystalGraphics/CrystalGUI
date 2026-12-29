@@ -462,6 +462,10 @@ it matches from, and sending a change up to the containers, are only their ideas
 `css/css-properties-values-api/animation` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each
 call of its helpers is one row. It does not ship.
 
+`core/src/test/java/com/crystalgui/conformance/waapi/` ports the Web Platform Tests' `web-animations/` — Copyright ©
+web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each `test()` is rewritten in Java under its own
+name, against this engine's API. It does not ship.
+
 ## Layout tests recorded from a browser (MIT, BSD-3-Clause)
 
 `core/src/test/resources/conformance/grid.json` and `flexbox.json` hold Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid and
