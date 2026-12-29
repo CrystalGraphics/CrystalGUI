@@ -1268,6 +1268,27 @@ public final class BoxPainter {
         ctx.canvas().fill(left, top, Math.max(0f, width), Math.max(0f, height), SelectionPaint.wash(node));
     }
 
+    // The slot's highlight less what the picture's tint covers: two see-through layers would read as a darker square
+    private static void paintAround(CgCanvas canvas, Box paragraph, UIElement picture, float x, float y, float width,
+                                    float height) {
+        int color = SelectionPaint.background(picture);
+        Box box = picture.box();
+        if (box == null) return;
+        Vector2f at = Box.originIn(box, paragraph);
+        FloatRect border = box.border(), padding = box.padding();
+        float left = at.x + paragraph.node().scrollLeft() + border.left + padding.left;
+        float top = at.y + paragraph.node().scrollTop() + border.top + padding.top;
+        float right = left + box.width() - border.left - padding.left - border.right - padding.right;
+        float bottom = top + box.height() - border.top - padding.top - border.bottom - padding.bottom;
+        float end = x + width, foot = y + height;
+        float from = Math.max(y, Math.min(foot, top)), to = Math.max(from, Math.min(foot, bottom));
+        float near = Math.max(x, Math.min(end, left)), far = Math.max(near, Math.min(end, right));
+        if (from > y) canvas.fill(x, y, width, from - y, color);
+        if (foot > to) canvas.fill(x, to, width, foot - to, color);
+        if (near > x) canvas.fill(x, from, near - x, to - from, color);
+        if (end > far) canvas.fill(far, from, end - far, to - from, color);
+    }
+
     /** A selected stretch of a line whose letters take a look of their own. */
     private record Ink(float x, float y, float width, float height, SelectionPaint.Look look) {
     }
@@ -1275,11 +1296,11 @@ public final class BoxPainter {
     /** Under the words of a paragraph, what each of its texts has selected; and where the letters change. */
     private static List<Ink> paintSelected(Box box, CgUiPaintContext ctx) {
         List<Ink> inks = new ArrayList<>(0);
-        // The line is highlighted behind a selected picture too, as far up as the line reaches
+        // The line is highlighted around a selected picture too: its own tint is all that covers it
         UIDocument document = box.node().document();
         if (document != null && box.inlineRuns != null) {
             box.tree.inline.atomics(box, document.selection()::tints, (item, x, y, width, height) ->
-                    ctx.canvas().fill(x, y, width, height, SelectionPaint.background(item)));
+                    paintAround(ctx.canvas(), box, item, x, y, width, height));
         }
         box.tree.inline.lines(box, hit -> {
             TextLine line = (TextLine) hit;
