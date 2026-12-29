@@ -36,7 +36,9 @@
     }
     document.head.insertAdjacentHTML('beforeend', '<style>*::before, *::after { content: none !important } '
       // An animation would be measured at whatever moment the recorder reached it
-      + '* { animation: none !important; transition: none !important }</style>');
+      + '* { animation: none !important; transition: none !important } '
+      // A page taller than the window would be measured beside its scrollbar
+      + 'html { scrollbar-width: none }</style>');
     for (const [e, pseudo, made] of generated) pseudo === 'before' ? e.prepend(made) : e.append(made);
     // Text: Ahem's shape, a square for each letter
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), texts = [];
@@ -104,7 +106,9 @@
         for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
           const v = style.getPropertyValue(p);
           // A vertical element keeps its logical names: which side each is, the page under test decides
-          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+          // A var() means nothing without its custom property, which isn't recorded
+          const said = v.includes('var(') ? getComputedStyle(e).getPropertyValue(p) : v;
+          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = said.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
         }
       };
       const hits = [];
@@ -120,6 +124,8 @@
       // What the browser's own stylesheet gives a heading, a paragraph, a rule, a list or other block text
       if (/^(P|H[1-6]|HR|PRE|UL|OL|DL|BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       if (/^(BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['left', 'right']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      // A rule is centred by its auto margins, which the computed style gives as lengths
+      if (e.tagName === 'HR') for (const side of ['left', 'right']) out[`margin-${side}`] ||= 'auto';
       if (/^(UL|OL)$/.test(e.tagName)) for (const side of ['left', 'right']) out[`padding-${side}`] ||= c[`padding-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
         'inline-end': c.direction === 'rtl' ? 'left' : 'right' };

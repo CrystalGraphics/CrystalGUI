@@ -10,8 +10,6 @@ css/css-flexbox/abspos/flex-abspos-staticpos-align-self-vertWM-002.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-002.html
   every element is where Chrome puts it
-css/css-flexbox/abspos/position-absolute-003.html
-  every element is where Chrome puts it
 css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
@@ -43,8 +41,6 @@ css/css-flexbox/alignment/flex-align-baseline-table-003.html
 css/css-flexbox/alignment/multiline-align-self.html
   every element is where Chrome puts it
 css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html
-  every element is where Chrome puts it
-css/css-flexbox/balance/balance-line-break-crash.html
   every element is where Chrome puts it
 css/css-flexbox/baseline-synthesis-003.html
   every element is where Chrome puts it
@@ -161,8 +157,6 @@ css/css-flexbox/interactive/flexbox_interactive_break-after-column-lastitem.html
 css/css-flexbox/interactive/flexbox_interactive_break-before-column-firstitem.html
   every element is where Chrome puts it
 css/css-flexbox/interactive/flexbox_interactive_break-before-column-item.html
-  every element is where Chrome puts it
-css/css-flexbox/interactive/flexbox_interactive_break-natural.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-baseline-001.html
   every element is where Chrome puts it
