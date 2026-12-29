@@ -244,8 +244,9 @@ column, plus `display: block` (text too), `position: static`, `overflow-wrap: no
 `webDefaultsFor()` name; the widget itself, and what an app puts in it, take the app's; and a popup or tooltip appended elsewhere its
 opener's (`defaultsSource()`). There too, `white-space: normal` collapses spaces, `font-variant-emoji: normal` is Unicode's list, and a
 `:root` inside an app (`HtmlView`'s `html`) inherits nothing of it but variables and `color-scheme` (`startsPage()`). **A stylesheet
-written for a browser is used unedited**: where it looks wrong, the engine is what to fix. **A widget declares that name once its sheet is written for the web's values**, and
-lists its selectors in `ui/styles/base/web-widgets.css`.
+written for a browser is used unedited**: where it looks wrong, the engine is what to fix. **A widget declares that name once its sheet is written for the web's values**: every
+rule in the widget's own stylesheet states the display, direction, shrink, minimum size, box sizing and position it
+needs.
 
 ### Selectors
 

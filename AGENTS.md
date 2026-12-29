@@ -204,7 +204,7 @@ touch, never front to back. The nine that bite most often:
 | `Box.x()` is **parent-relative** | `a.x() - b.x()` means nothing unless they share a parent. Use `Box.centreIn`/`originIn` |
 | `toLocal` puts the box's **own origin at zero** | So a caller wanting an absolute coordinate adds `box().x()` deliberately |
 | The **frame thread owns the tree**, per tree | Anything touching a node runs there; anything that is a pure function of a snapshot must not |
-| `flex-shrink` defaults to **0** here | A `flex-grow: 1` child overflows its parent rather than shrinking. The fill idiom is `width: 100%; height: 0; flex-grow: 1` |
+| `flex-shrink` is **0** on today's starting values, **1** on the web's | At 0, a `flex-grow: 1` child overflows its parent rather than shrinking. To fill: `width: 100%; height: 0; flex-grow: 1` today, `flex: 1; min-height: 0` on the web's (`style/CLAUDE.md` has which an element takes) |
 | `font-size` does **not** effectively inherit | `base/reset.css` opens with `* { font-size: ... }`, which is a candidate on every element |
 | A listener on a shadow host can **never see its own parts** | `getTarget()` is retargeted before it runs. Attach inside the shadow tree |
 | A subscription held by hand dies on the first detach | `disconnected()` drops what a node holds and nothing remakes it. Use `whileConnected` |
