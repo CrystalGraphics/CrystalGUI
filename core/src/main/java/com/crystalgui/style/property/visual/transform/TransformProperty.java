@@ -32,7 +32,8 @@ public class TransformProperty extends StyleProperty<Transform> {
 
     static Transform interpolate(Transform from, Transform to, float t) {
         // The ends as written: padding `none` would otherwise start a blend as `scale(1)`, which is not identity
-        if (t == 0f) return from;
+        // Two functions of different kinds are one matrix from the start: a turn of 360 degrees is then no turn
+        if (t == 0f && alike(from.ops(), to.ops())) return from;
         if (t == 1f) return to;
         List<Transform.Op> a = from.ops();
         List<Transform.Op> b = to.ops();
@@ -82,6 +83,14 @@ public class TransformProperty extends StyleProperty<Transform> {
                     lerp(fromOp.fy(), toOp.fy(), t), fromOp.cells(), fromOp.skewAs()));
         }
         return Transform.of(out);
+    }
+
+    private static boolean alike(List<Transform.Op> from, List<Transform.Op> to) {
+        for (int i = 0; i < Math.min(from.size(), to.size()); i++) {
+            Transform.Op a = from.get(i), b = to.get(i);
+            if (a.kind() != b.kind() && (turnAxis(a) == null || turnAxis(b) == null)) return false;
+        }
+        return true;
     }
 
     /** The axis a rotation turns about, or null for any other function. */

@@ -141,6 +141,8 @@ public final class AnimationEngine {
         /** Whole iterations begun, -1 before the delay is over. */
         long iteration = -1;
         boolean ended;
+        /** The iteration it shows, which one that jumped to its end has not {@link #iteration counted} to. */
+        long shownIteration;
         /** A triggered animation's own position: nanoseconds in, which way it runs, and when it was last moved. */
         long held, moved;
         int direction;
@@ -867,7 +869,7 @@ public final class AnimationEngine {
         if (!one.cancelled) contribute(element, one, now, true);
         for (StyleProperty property : one.named) {
             int had = sampled.indexOf(typed(property));
-            Object value = had < 0 ? underlying(element, typed(property)) : sampledValues.get(had);
+            Object value = had < 0 ? underlying(element, typed(property)) : inRange(property, sampledValues.get(had));
             if (value == null) continue;
             if (property instanceof VariableProperty) {
                 element.getStyle().setInlineVariable(property.name, (String) settled(typed(property), value));
@@ -2030,6 +2032,8 @@ public final class AnimationEngine {
             return;
         }
         animated.stale = false;
+        // Sampled again where the sample itself ends one that a later animation then replaces
+        for (boolean again = true, resampled = false; again; resampled = true) {
         sampled.clear();
         sampledValues.clear();
         for (int i = 0; i < animated.transitions.size(); i++) {
@@ -2046,7 +2050,8 @@ public final class AnimationEngine {
             }
         }
         // Again for what this sample finished: its removal is the same frame's
-        takeOffReplaced(animated);
+        again = takeOffReplaced(animated) && !resampled;
+        }
         pollHandles(animated);
         if (animated.gone) return;
         // A transition run forward to its end is over: the cascade shows where it ended
@@ -2070,7 +2075,7 @@ public final class AnimationEngine {
         }
         for (int i = 0; i < sampled.size(); i++) {
             StyleProperty<?> property = sampled.get(i);
-            Object value = sampledValues.get(i);
+            Object value = inRange(property, sampledValues.get(i));
             // another writer of the slot, a transition, may have taken it since: write again then
             if (Objects.equals(animated.shown.get(property), value)
                     && Objects.equals(showing(element, property), settled(property, value))) continue;
@@ -2271,6 +2276,7 @@ public final class AnimationEngine {
         if (spec.trigger() != null && !one.triggered) elapsed = -1;
         double iterations = spec.iterations();
         if (elapsed < 0) {
+            one.shownIteration = 0;
             double at = keyframeAt(spec, elapsed);
             if (!Double.isNaN(at)) values(element, one, at, stepsBefore(spec, elapsed));
             return;
@@ -2287,12 +2293,15 @@ public final class AnimationEngine {
                 one.ended = true;
                 emit(element, spec.name(), AnimationPhase.END);
             }
+            double total = Math.min(position, iterations) + spec.iterationStart();
+            one.shownIteration = Double.isInfinite(total) ? one.iteration : (long) Math.max(0, Math.ceil(total) - 1);
             double at = keyframeAt(spec, elapsed);
             if (!Double.isNaN(at)) values(element, one, at, stepsBefore(spec, elapsed));
             return;
         }
         one.ended = false;
         long iteration = (long) begun;
+        one.shownIteration = iteration;
         if (iteration > one.iteration) {
             one.iteration = iteration;
             emit(element, spec.name(), AnimationPhase.ITERATION);
@@ -2448,6 +2457,7 @@ public final class AnimationEngine {
         }
         double position = progress * iterations;
         long iteration = (long) Math.max(0, Math.min(Math.ceil(iterations) - 1, Math.floor(position)));
+        one.shownIteration = iteration;
         values(element, one, directed(spec, iteration, position - iteration), false);
     }
 
@@ -2482,9 +2492,9 @@ public final class AnimationEngine {
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
             Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under,
-                    one.transitioned != null);
+                    one.transitioned != null, notBegun);
             if (value == null) continue;
-            if (one.iteration > 0 && one.effect != null && one.effect.iterationComposite() == Composite.ACCUMULATE) {
+            if (one.shownIteration > 0 && one.effect != null && one.effect.iterationComposite() == Composite.ACCUMULATE) {
                 value = accumulated(element, one, property, value);
             }
             show(property, value, had);
@@ -2500,7 +2510,7 @@ public final class AnimationEngine {
         }
         if (end == null) return value;
         // No screen shows the difference past here, and an animation that repeats for ever has no other end
-        for (long i = Math.min(one.iteration, 1000); i > 0; i--) value = Composition.combine(Composition.Mode.ACCUMULATE, property, end, value);
+        for (long i = Math.min(one.shownIteration, 1000); i > 0; i--) value = Composition.combine(Composition.Mode.ACCUMULATE, property, end, value);
         return value;
     }
 
@@ -2521,8 +2531,11 @@ public final class AnimationEngine {
      */
     @Nullable
     private <T> T between(Styleable element, Keyframes frames, AnimationSpec spec, StyleProperty<T> property,
-                                 double at, @Nullable Object under, boolean transition) {
+                                 double at, @Nullable Object under, boolean transition, boolean notBegun) {
         float fromAt = 0, toAt = 1;
+        // The outermost of several keyframes at 0 or 1, which alone show past that end
+        T first = null, last = null;
+        int atStart = 0, atEnd = 0;
         T from = null, to = null;
         Keyframes.Frame fromFrame = null, toFrame = null;
         boolean added = false;
@@ -2534,6 +2547,14 @@ public final class AnimationEngine {
             added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
                     != Composition.Mode.REPLACE;
             value = composed(element, spec, frame, property, under, value);
+            if (frame.offset() == 0f && atStart++ == 0) first = value;
+            if (frame.offset() == 1f) {
+                atEnd++;
+                last = value;
+            }
+            if (frame.offset() > within) {
+                if (to != null) continue;
+            }
             if (frame.offset() <= within) {
                 from = value;
                 fromAt = frame.offset();
@@ -2543,9 +2564,11 @@ public final class AnimationEngine {
                 to = value;
                 toFrame = frame;
                 toAt = frame.offset();
-                break;
+                if (at < 1) break;
             }
         }
+        if (at < 0 && atStart > 1) return first;
+        if (at >= 1 && atEnd > 1) return last;
         @SuppressWarnings("unchecked") T base = (T) under;
         if (from == null) from = base;
         if (to == null) to = base;
@@ -2557,10 +2580,11 @@ public final class AnimationEngine {
             to = (T) limit(element, property, to, from);
         }
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
-        double x = (at - fromAt) / (toAt - fromAt);
+        // In double: an offset such as 0.2 is not the same as a float and as its difference from 1
+        double x = (at - fromAt) / ((double) toAt - fromAt);
         // Past an end the curve carries on at the slope it had there, as CSS's does; an easing alone would hold
         float local = (float) (x < 0 ? x * easing.velocity(0) : x > 1 ? 1 + (x - 1) * easing.velocity(1)
-                : easing.ease(x));
+                : AnimationEffect.eased(easing, x, notBegun));
         // An animation below its start shows the start, where a transition of `display` shows the other end
         if (at < 0 && property.isDiscrete()) return from;
         // An animation of `display` is at its first value until it has moved; a transition's box is up from the start
@@ -2576,7 +2600,7 @@ public final class AnimationEngine {
                 return (T) (Integer) blended.literalArgb();
             }
         }
-        T mixed = inRange(property, property.getInterpolator().interpolate(from, to, local));
+        T mixed = property.getInterpolator().interpolate(from, to, local);
         // As a browser has it, calc(infinity) stays infinite through an animation, where a transition starts it finite
         if (!transition) mixed = endless(from, to, mixed);
         return snapped(element, property, mixed);
