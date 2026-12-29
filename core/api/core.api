@@ -11976,6 +11976,7 @@ com/crystalgui/style/ElementStyle
   method public computeCandidateSlot (Lcom/crystalgui/style/property/StyleProperty;)Lcom/crystalgui/style/property/StyleSlot;
   method public computed ()Lcom/crystalgui/style/ComputedStyle;
   method public containsCandidate (Lcom/crystalgui/style/property/StyleProperty;Ljava/util/function/Predicate;)Z
+  method public declaredFromVariables (Lcom/crystalgui/style/property/StyleProperty;)Z
   method public declaredImportant (Lcom/crystalgui/style/property/StyleProperty;)Z
   method public endAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;)V
   method public environment ()Lcom/crystalgui/style/variable/StyleEnvironment;
