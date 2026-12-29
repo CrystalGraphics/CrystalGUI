@@ -6,6 +6,8 @@
 set -euo pipefail
 source_tree=${1:?the Windows worktree, as a /mnt path}
 target=${2:-$HOME/crystal}
+# Git cannot run inside a Windows worktree, whose .git names a path Linux lacks.
+cd "$HOME"
 
 # The git directory behind a checkout: a .git folder, or a .git file that may hold a Windows path.
 git_dir() {
@@ -13,7 +15,8 @@ git_dir() {
     local dir
     dir=$(sed -n 's/^gitdir: //p' "$1/.git" | tr -d '\r')
     if [[ $dir =~ ^([A-Za-z]):(.*)$ ]]; then
-        dir="/mnt/${BASH_REMATCH[1],,}${BASH_REMATCH[2]//\\//}"
+        # Git Bash reads X:/ as it is; only WSL needs it under /mnt.
+        [ -d "/mnt/${BASH_REMATCH[1],,}" ] && dir="/mnt/${BASH_REMATCH[1],,}${BASH_REMATCH[2]//\\//}"
     else
         dir="$1/$dir"
     fi
