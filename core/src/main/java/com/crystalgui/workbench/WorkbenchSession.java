@@ -6,7 +6,6 @@ import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.EditorInput;
-import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.ui.dom.SessionState;
@@ -220,15 +219,15 @@ public final class WorkbenchSession {
     private CgConfigStorage storage;
 
     /** View state read from a record, waiting for its file's content to arrive. */
-    private final Map<CgPath, JsonElement> pendingViewState = new LinkedHashMap<>();
+    private final Map<Resource, JsonElement> pendingViewState = new LinkedHashMap<>();
 
 
     @Nullable
-    private CgPath pendingActive;
+    private Resource pendingActive;
 
     public WorkbenchSession(Workbench workbench) {
         this.workbench = workbench;
-        workbench.onDidOpenDocument.connect(this::applyViewState);
+        workbench.editors().onDidLoad.connect(tab -> applyViewState(tab.resource()));
         // The second half of the torn-out-window restore. A record read before the workbench had a
         // UIDocument parked its windows; this is the moment there is somewhere to open them.
         // @see #reopenTornOutWindows
@@ -327,7 +326,7 @@ public final class WorkbenchSession {
             entry.putRaw(KEY_VIEW, widgetState.entries().get(id));
         });
 
-        CgPath active = workbench.activeFilePath();
+        Resource active = workbench.activeResource();
         if (active != null) out.putString(KEY_ACTIVE, active.toString());
 
         // WHAT THE EXTENSIONS REMEMBER, each in its own corner. The expanded folders were written
@@ -343,10 +342,9 @@ public final class WorkbenchSession {
 
         // ASKED OF THE TABS THAT EXIST, because a view state belongs to a VIEW: two split panes onto one
         // file have one document and two carets, and the document has neither of them.
-        Map<CgPath, JsonElement> files = new LinkedHashMap<>();
+        Map<Resource, JsonElement> files = new LinkedHashMap<>();
         for (EditorService.Tab tab : workbench.editors().tabs()) {
-            CgPath path = tab.resource().asPath();
-            if (path == null) continue;
+            Resource path = tab.resource();
             DocumentEditor view = tab.editor();
             if (view == null) continue;
             CgStateMap<JsonElement> state = new CgStateMap<>(CgJsonOps.INSTANCE);
@@ -366,7 +364,7 @@ public final class WorkbenchSession {
         // said, keyed by path, and an entry is REMOVED the moment its document arrives and consumes it.
         // So whatever is still in there is precisely the set that was restored and never looked at.
         // putIfAbsent rather than put: a document that has since been built has the newer word.
-        for (Map.Entry<CgPath, JsonElement> untouched : pendingViewState.entrySet()) {
+        for (Map.Entry<Resource, JsonElement> untouched : pendingViewState.entrySet()) {
             files.putIfAbsent(untouched.getKey(), untouched.getValue());
         }
         out.putList(KEY_FILES, new ArrayList<>(files.keySet()), (entry, path) -> {
@@ -614,7 +612,7 @@ public final class WorkbenchSession {
         // Parked BEFORE the layout is installed: installing it builds the panels, which starts the reads
         // whose completion is what applies the view state.
         pendingViewState.clear();
-        for (Map.Entry<CgPath, JsonElement> entry : viewStatesIn(in).entrySet()) {
+        for (Map.Entry<Resource, JsonElement> entry : viewStatesIn(in).entrySet()) {
             pendingViewState.put(entry.getKey(), entry.getValue());
         }
 
@@ -714,13 +712,13 @@ public final class WorkbenchSession {
      * mapper returns, and what is wanted here is the nested element <em>itself</em> — an opaque payload
      * belonging to whichever document kind wrote it, which this class must not interpret.</p>
      */
-    private Map<CgPath, JsonElement> viewStatesIn(CgStateMap<JsonElement> in) {
-        Map<CgPath, JsonElement> found = new LinkedHashMap<>();
+    private Map<Resource, JsonElement> viewStatesIn(CgStateMap<JsonElement> in) {
+        Map<Resource, JsonElement> found = new LinkedHashMap<>();
         JsonElement files = in.getRaw(KEY_FILES);
         if (files == null || !files.isJsonArray()) return found;
         for (JsonElement element : files.getAsJsonArray()) {
             CgStateMap<JsonElement> entry = new CgStateMap<>(CgJsonOps.INSTANCE, element);
-            CgPath path = parseOrNull(entry.getString(KEY_PATH, ""));
+            Resource path = parseOrNull(entry.getString(KEY_PATH, ""));
             JsonElement view = entry.getRaw(KEY_VIEW);
             if (path != null && view != null) found.put(path, view);
         }
@@ -734,10 +732,10 @@ public final class WorkbenchSession {
      * session record left it every time the file is reloaded from disk, undoing wherever the reader had
      * since moved to.</p>
      */
-    private void applyViewState(CgPath path) {
+    private void applyViewState(Resource path) {
         JsonElement view = pendingViewState.remove(path);
         if (view == null) return;
-        EditorService.Tab tab = workbench.editors().tabFor(EditorInput.of(Resource.of(path)));
+        EditorService.Tab tab = workbench.editors().tabFor(EditorInput.of(path));
         DocumentEditor editor = tab == null ? null : tab.editor();
         if (editor == null) return;
         try {
@@ -758,14 +756,14 @@ public final class WorkbenchSession {
      */
     public boolean tick() {
         if (pendingActive == null) return false;
-        CgPath active = pendingActive;
+        Resource active = pendingActive;
         pendingActive = null;
         // THE FOLDER EXPANSION USED TO BE HERE, with a 600-attempt budget, because the active file had
         // to be opened LAST -- "so the reveal it triggers lands on a tree that has finished opening
         // itself". That coupling was between the engine and one panel, and it is the explorer's own
         // business now: its slice hangs its retry off `onDidLoadListing` and its auto-reveal expands
         // whatever the open needs. @see SessionSlice
-        workbench.open(Resource.of(active), EditorOpenOptions.DEFAULT.keepingToolWindows());
+        workbench.open(active, EditorOpenOptions.DEFAULT.keepingToolWindows());
         return false;
     }
 
@@ -775,9 +773,9 @@ public final class WorkbenchSession {
     }
 
     @Nullable
-    private static CgPath parseOrNull(String raw) {
+    private static Resource parseOrNull(String raw) {
         try {
-            return raw.isEmpty() ? null : CgPath.parse(raw);
+            return raw.isEmpty() ? null : Resource.parse(raw);
         } catch (RuntimeException notAPath) {
             // A record naming a project that no longer exists is ordinary, not a fault: the entry is
             // dropped and everything else in the session is kept, exactly as an unknown panel type is.

@@ -99,6 +99,22 @@ public class OutsideFileTest extends UiDocumentTestBase {
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
     }
 
+    /** The editor closed and opened again: a new client and workbench over the same files and records. */
+    private String restart() {
+        String session = new WorkbenchSession(workbench).toJson(1200, 800);
+        closeWorkbench();
+        root.removeSelf();
+        CgProtocols.resetForTesting();
+        openWorkbench();
+        WorkbenchSession restored = new WorkbenchSession(workbench);
+        assertTrue(restored.fromJson(session));
+        for (int i = 0; i < 40; i++) {
+            restored.tick();
+            frames(1);
+        }
+        return session;
+    }
+
     @After
     public void closeWorkbench() {
         if (workbench != null) workbench.dispose();
@@ -172,6 +188,22 @@ public class OutsideFileTest extends UiDocumentTestBase {
     public void openInKnowsWhereBothKindsOfFileAre() {
         assertEquals(file, workbench.workspace().diskPath(LocalFiles.resource(file)));
         waitFor("the project's folder", () -> workbench.workspace().diskPath(Resource.of(CgPath.of("scratch", "Main.java"))) != null);
+    }
+
+    @Test
+    public void aRestartBringsBackTheTab() {
+        restart();
+        waitFor("the restored tab", () -> open() != null && resource.equals(workbench.activeResource()));
+        waitFor("its text", () -> open().state() == DocumentState.CLEAN && text().equals("first"));
+    }
+
+    @Test
+    public void aRestartBringsBackUnsavedText() {
+        type("mine ");
+        frames(400);
+        restart();
+        workbench.editors().restoreUnsavedWork();
+        waitFor("the unsaved text", () -> open() != null && open().isDirty() && text().equals("mine first"));
     }
 
     @Test
