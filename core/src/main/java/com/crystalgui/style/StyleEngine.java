@@ -1381,11 +1381,7 @@ public final class StyleEngine {
             noteRendered(element);
         }
         if (parent == null) {
-            float size = style.getGeneralGroup().fontSize();
-            if (size != rootFontSize) {
-                rootFontSize = size;
-                remeasure();
-            }
+            rootFontSized(style.getGeneralGroup().fontSize());
         } else if (style.startsPage() && style.getGeneralGroup().fontSize() != pageSize) {
             remeasure();
         }
@@ -2835,6 +2831,13 @@ public final class StyleEngine {
     }
 
     /** Resolves again what was measured against the document, with nothing re-matched. */
+    /** The root's font size is {@code size}, restyled or animated: what is measured in {@code rem} is worked out again. */
+    public void rootFontSized(float size) {
+        if (size == rootFontSize) return;
+        rootFontSize = size;
+        remeasure();
+    }
+
     private void remeasure() {
         animationEngine.remeasured();
         if (measured.isEmpty()) return;

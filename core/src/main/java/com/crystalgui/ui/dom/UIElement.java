@@ -2102,6 +2102,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             StyleEngine engine = styleEngine();
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
+                if (getParent() == null) engine.rootFontSized(getStyle().getGeneralGroup().fontSize());
             }
         }
         // A keyword's size below is of 13px or 16 by the family it inherits

@@ -1,21 +1,37 @@
 package com.crystalgui.conformance.waapi;
 
-import static org.junit.Assert.assertEquals;
-
 import com.crystalgui.ui.dom.UIElement;
 
-/** {@code css/css-transitions/CSSTransition-transitionProperty.tentative.html}. */
+/** {@code css/css-transitions/transition-property-001.html}. */
 final class CssTransitionProperty extends CssPage {
 
     CssTransitionProperty() {
-        super("css/css-transitions/CSSTransition-transitionProperty.tentative.html",
+        super("css/css-transitions/transition-property-001.html",
                 "");
-        css("CSSTransition.transitionProperty", () -> {
-            UIElement div = addDiv("left", "0px");
-            styleOf(div, "left");
-            style(div, "transition", "all 100s");
-            style(div, "left", "100px");
-            assertEquals("left", div.getAnimations().get(0).transitionProperty());
+        css("parse 'none'", () -> {
+            UIElement div = addDiv();
+            style(div, "transition-property", "none");
+            assertStyle(div, "transition-property", "none");
+        });
+        css("parse 'all'", () -> {
+            UIElement div = addDiv();
+            style(div, "transition-property", "all");
+            assertStyle(div, "transition-property", "all");
+        });
+        css("parse 'width'", () -> {
+            UIElement div = addDiv();
+            style(div, "transition-property", "width");
+            assertStyle(div, "transition-property", "width");
+        });
+        css("parse 'all, width'", () -> {
+            UIElement div = addDiv();
+            style(div, "transition-property", "all, width");
+            assertStyle(div, "transition-property", "all, width");
+        });
+        css("parse 'width, all'", () -> {
+            UIElement div = addDiv();
+            style(div, "transition-property", "width, all");
+            assertStyle(div, "transition-property", "width, all");
         });
     }
 }

@@ -73,6 +73,12 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         return specs;
     }
 
+    // One instance per keyword, so a written list says the keyword again
+    private static final CgEasing EASE = CgEasings.cubicBezier(0.25, 0.1, 0.25, 1.0),
+            EASE_IN = CgEasings.cubicBezier(0.42, 0.0, 1.0, 1.0),
+            EASE_OUT = CgEasings.cubicBezier(0.0, 0.0, 0.58, 1.0),
+            EASE_IN_OUT = CgEasings.cubicBezier(0.42, 0.0, 0.58, 1.0);
+
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     /** CSS takes any name, and one that animates nothing is a typo nobody sees: say so, once a name. */
@@ -206,9 +212,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         for (TransitionSpec spec : from) {
             names.add(spec.propertyNameOrAll());
             durations.add(seconds(spec.durationNanos()));
-            // The initial value is written by its name
-            String easing = timingFunction(spec.easing());
-            easings.add(easing.equals(timingFunction(parseTimingFunction("ease"))) ? "ease" : easing);
+            easings.add(timingFunction(spec.easing()));
             delays.add(seconds(spec.delayNanos()));
             behaviors.add(spec.allowDiscrete() ? "allow-discrete" : "normal");
         }
@@ -232,6 +236,13 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         public int size() {
             return items.size();
         }
+    }
+
+    /** A time or an easing function as its computed value writes it: {@code 10ms} is {@code 0.01s}. */
+    static String computedText(String item) {
+        if (TransitionLonghand.isTime(item)) return seconds(parseTime(item, item));
+        if (item.startsWith("linear(") && CssTimingFunction.parse(item) instanceof CssTimingFunction line) return line.css();
+        return item;
     }
 
     private static String seconds(long nanos) {
@@ -282,10 +293,10 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
         if (other != null) return other;
         return switch (token.toLowerCase(Locale.ROOT)) {
             case "linear" -> CgEasings.LINEAR;
-            case "ease" -> CgEasings.cubicBezier(0.25, 0.1, 0.25, 1.0);
-            case "ease-in" -> CgEasings.cubicBezier(0.42, 0.0, 1.0, 1.0);
-            case "ease-out" -> CgEasings.cubicBezier(0.0, 0.0, 0.58, 1.0);
-            case "ease-in-out" -> CgEasings.cubicBezier(0.42, 0.0, 0.58, 1.0);
+            case "ease" -> EASE;
+            case "ease-in" -> EASE_IN;
+            case "ease-out" -> EASE_OUT;
+            case "ease-in-out" -> EASE_IN_OUT;
             default -> throw new IllegalArgumentException("Unknown transition-timing-function '" + token + "'");
         };
     }
@@ -326,6 +337,10 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
     /** The CSS that {@code parseTimingFunction} would answer {@code easing} for. */
     private static String timingFunction(CgEasing easing) {
         if (easing == CgEasings.LINEAR) return "linear";
+        if (easing == EASE) return "ease";
+        if (easing == EASE_IN) return "ease-in";
+        if (easing == EASE_OUT) return "ease-out";
+        if (easing == EASE_IN_OUT) return "ease-in-out";
         if (easing instanceof CssTimingFunction written) return written.css();
         if (easing instanceof CgCubicBezier bezier) {
             return "cubic-bezier(" + bezier.getX1() + ", " + bezier.getY1() + ", "
