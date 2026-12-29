@@ -190,13 +190,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     public void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
-        // A ::before, ::after or ::marker says its events on the element it belongs to, as the web does
-        if (generatedFor() instanceof UIElement origin && (generatedName().equals("::before")
-                || generatedName().equals("::after") || generatedName().equals("::marker"))) {
-            origin.onAnimation.emit(new AnimationEvent(name, phase, generatedName(), elapsedTime));
-            return;
-        }
-        onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
+        UIElement origin = pseudoOrigin();
+        if (origin != null) origin.onAnimation.emit(new AnimationEvent(name, phase, generatedName(), elapsedTime));
+        else onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
+    }
+
+    /** The element this {@code ::before}, {@code ::after} or {@code ::marker} says its events on, as the web does. */
+    @Nullable
+    private UIElement pseudoOrigin() {
+        return generatedFor() instanceof UIElement origin && (generatedName().equals("::before")
+                || generatedName().equals("::after") || generatedName().equals("::marker")) ? origin : null;
     }
 
     /**
@@ -446,8 +449,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final Signal.Value<TransitionEvent> onTransition = new Signal.Value<>();
 
     @Override
-    public void transitionEvent(String property, TransitionPhase phase) {
-        onTransition.emit(new TransitionEvent(property, phase));
+    public void transitionEvent(String property, TransitionPhase phase, double elapsedTime) {
+        UIElement origin = pseudoOrigin();
+        if (origin != null) origin.onTransition.emit(new TransitionEvent(property, phase, generatedName(), elapsedTime));
+        else onTransition.emit(new TransitionEvent(property, phase, null, elapsedTime));
     }
 
     @Override

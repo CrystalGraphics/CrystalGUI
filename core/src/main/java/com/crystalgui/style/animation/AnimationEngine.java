@@ -129,6 +129,8 @@ public final class AnimationEngine {
         /** {@code updateTiming()} or {@code setKeyframes()} was called: the CSS no longer sets these. */
         int heldTiming;
         boolean framesFrozen;
+        /** When a transition's style change made it, which orders transitions before their names do. */
+        long generated;
         boolean persisted, replaced;
         /** Replaced by later ones, which is what {@code replaceState} says; {@code replaced} is also one over. */
         boolean superseded;
@@ -715,7 +717,8 @@ public final class AnimationEngine {
             one.playPending = true;
             one.aborting = false;
         }
-        if (one.replaced || one.cancelled) {
+        // A finished transition was taken off without being replaced
+        if (one.replaced || one.cancelled || one.transitioned != null && !listed(element, one)) {
             one.ended = false;
             reinstate(element, one);
         }
@@ -833,8 +836,9 @@ public final class AnimationEngine {
         if (one.transitioned != null) {
             Animated animated = active.get(element);
             if (animated != null && animated.transitions.remove(one)) {
+                double cancelledAt = elapsedAt(one, TransitionPhase.CANCEL);
                 if (one.handle != null) one.handle.cancelledByEngine();
-                element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+                element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL, cancelledAt);
                 endSlot(element, animated, one.transitioned);
             }
             return;
@@ -873,7 +877,7 @@ public final class AnimationEngine {
             one.begun = false;
             startSlot(element, one.transitioned, one.from);
             animated(element).shown.put(one.transitioned, one.from);
-            element.transitionEvent(one.transitioned.name, TransitionPhase.RUN);
+            element.transitionEvent(one.transitioned.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN));
         }
     }
 
@@ -992,7 +996,8 @@ public final class AnimationEngine {
         one.spec = specOf(effect.timing(), effect.composite(), one.spec);
         one.heldTiming = AnimationSpec.TIMING;
         one.framesFrozen = true;
-        one.transitioned = null;
+        // A transition stays one, and plays what it was given as any animation does
+        if (one.transitioned != null) effect.edited = true;
         attach(target, one, effect);
         // One taken off for being over, with what it played before, is back to play this
         if (one.replaced && !one.cancelled) {
@@ -1096,7 +1101,12 @@ public final class AnimationEngine {
         Animated animated = animated(element);
         animated.parked.remove(one);
         if (one.transitioned != null) {
-            if (!animated.transitions.contains(one)) insertTransition(animated, one);
+            if (!animated.transitions.contains(one)) {
+                insertTransition(animated, one);
+                // Taken off for being over, its slot went back to the cascade
+                startSlot(element, one.transitioned, one.from);
+                animated.shown.put(one.transitioned, one.from);
+            }
         } else if (!animated.running.contains(one)) {
             add(animated, one);
         }
@@ -1217,7 +1227,21 @@ public final class AnimationEngine {
 
     // ── Transitions ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    private record TransitionEvent(Styleable element, String property, TransitionPhase phase) {
+    private record TransitionEvent(Styleable element, String property, TransitionPhase phase, double elapsed) {
+    }
+
+    /** A transition event's {@code elapsedTime}, in milliseconds. */
+    private double elapsedAt(Running one, TransitionPhase phase) {
+        long duration = one.spec.duration();
+        long into = switch (phase) {
+            case RUN, START -> -one.spec.delay();
+            case END -> duration;
+            case CANCEL -> {
+                long local = cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong());
+                yield local == UNRESOLVED ? 0 : local - one.spec.delay();
+            }
+        };
+        return Math.max(0, Math.min(duration, into)) / 1e6;
     }
 
     /**
@@ -1295,7 +1319,9 @@ public final class AnimationEngine {
             // reversing rule (Blink's CalculateTransitionUpdateForPropertyHandle)
             if (spring == null && Objects.equals(to, inFlight.reversingStart)) {
                 reversingStart = inFlight.to;
-                shortening = Math.max(0, Math.min(1, progress * inFlight.shortening + (1 - inFlight.shortening)));
+                CgEasing was = inFlight.spec.effectEasing();
+                double covered = was == null ? progress : was.ease((float) progress);
+                shortening = Math.max(0, Math.min(1, Math.abs(covered * inFlight.shortening + (1 - inFlight.shortening))));
                 duration = (long) (duration * shortening);
                 if (delay < 0) delay = (long) (delay * shortening);
             }
@@ -1321,6 +1347,8 @@ public final class AnimationEngine {
         one.material = drivenByMaterial(property) ? spec.material() : null;
         one.flips = flips;
         one.start = now;
+        one.generated = now;
+        one.playPending = true;
         one.carries = carries;
         one.reversingStart = reversingStart != null ? reversingStart : animateFrom;
         one.shortening = shortening;
@@ -1337,7 +1365,7 @@ public final class AnimationEngine {
         // Shown at once: the new value never shows for a frame before the tick samples it
         startSlot(element, property, animateFrom);
         animated.shown.put(property, animateFrom);
-        element.transitionEvent(property.name, TransitionPhase.RUN);
+        element.transitionEvent(property.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN));
         return true;
     }
 
@@ -1380,11 +1408,13 @@ public final class AnimationEngine {
 
     private static void insertTransition(Animated animated, Running one) {
         int at = 0;
-        while (at < animated.transitions.size()
-                && animated.transitions.get(at).transitioned.name.compareTo(one.transitioned.name) < 0) {
-            at++;
-        }
+        while (at < animated.transitions.size() && composedBefore(animated.transitions.get(at), one)) at++;
         animated.transitions.add(at, one);
+    }
+
+    private static boolean composedBefore(Running a, Running b) {
+        return a.generated != b.generated ? a.generated < b.generated
+                : a.transitioned.name.compareTo(b.transitioned.name) < 0;
     }
 
     /** Stops the transition on {@code property}, which the cascade now shows as it is. */
@@ -1399,9 +1429,10 @@ public final class AnimationEngine {
     }
 
     private void transitionCancelled(Styleable element, Running one) {
+        double elapsed = elapsedAt(one, TransitionPhase.CANCEL);
         one.cancelled = true;
         if (one.handle != null) one.handle.cancelledByEngine();
-        element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
+        element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL, elapsed);
     }
 
     /** {@code one} at {@code now}, into {@link #sampled}, and the events it reached since the last. */
@@ -1409,13 +1440,13 @@ public final class AnimationEngine {
         long elapsed = cur(one, now) - one.spec.delay();
         if (elapsed >= 0 && !one.begun) {
             one.begun = true;
-            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.START));
+            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.START, elapsedAt(one, TransitionPhase.START)));
         }
         double progress = transitionProgress(one, now);
         if (progress >= 1) {
             if (!one.ended) {
                 one.ended = true;
-                transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.END));
+                transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.END, elapsedAt(one, TransitionPhase.END)));
             }
             // Run forward to its end it is over, and taken off; played back to its start it stays
             if (one.rate > 0) return;
@@ -1691,14 +1722,14 @@ public final class AnimationEngine {
 
     @Nullable
     private static TransitionSpec specFor(List<TransitionSpec> specs, StyleProperty<?> property) {
-        TransitionSpec all = null;
-        for (TransitionSpec spec : specs) {
-            if (spec.propertyNameOrAll().equals(property.name)) return spec;
+        // The last entry naming it wins, `all` among them, as CSS has it
+        for (int i = specs.size() - 1; i >= 0; i--) {
+            String named = specs.get(i).propertyNameOrAll();
             // `transition: margin` animates the four margin longhands, as CSS does for a shorthand
-            if (Shorthands.covers(spec.propertyNameOrAll(), property)) return spec;
-            if (spec.propertyNameOrAll().equals(TransitionSpec.ALL)) all = spec;
+            if (named.equals(property.name) || named.equals(TransitionSpec.ALL)
+                    || Shorthands.covers(named, property)) return specs.get(i);
         }
-        return all;
+        return null;
     }
 
     private static boolean keyword(TaffyDimension size) {
@@ -1794,8 +1825,9 @@ public final class AnimationEngine {
         List<Running> kept = null;
         for (int i = 0; i < gone.transitions.size(); i++) {
             Running one = gone.transitions.get(i);
+            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.CANCEL,
+                    elapsedAt(one, TransitionPhase.CANCEL)));
             one.cancelled = true;
-            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.CANCEL));
             if (one.handle != null) one.handle.orphaned();
         }
         gone.transitions.clear();
@@ -1835,6 +1867,22 @@ public final class AnimationEngine {
 
     private boolean reading;
 
+    /** {@code display: none} cancels transitions too, unless {@code display} is one of them. */
+    private void cancelHiddenTransitions() {
+        for (var entry : active.entrySet()) {
+            Animated animated = entry.getValue();
+            List<Running> transitions = animated.transitions;
+            if (transitions.isEmpty() || transitionOf(animated, LayoutProperties.DISPLAY) != null) continue;
+            Styleable element = entry.getKey();
+            if (!undisplayed(element) && !undisplayedParent(element)) continue;
+            while (!transitions.isEmpty()) {
+                Running one = transitions.remove(transitions.size() - 1);
+                transitionCancelled(element, one);
+                endSlot(element, animated, one.transitioned);
+            }
+        }
+    }
+
     private void noticeHidden() {
         for (var entry : active.entrySet()) {
             Animated animated = entry.getValue();
@@ -1858,6 +1906,7 @@ public final class AnimationEngine {
         long now = time.getAsLong();
         noticeHidden();
         readChanged(now);
+        cancelHiddenTransitions();
         withdrawn.clear();
         for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
         promoted.clear();
@@ -1927,7 +1976,7 @@ public final class AnimationEngine {
         cssEvents.clear();
         for (int i = 0; i < transitionEvents.size(); i++) {
             TransitionEvent event = transitionEvents.get(i);
-            event.element().transitionEvent(event.property(), event.phase());
+            event.element().transitionEvent(event.property(), event.phase(), event.elapsed());
         }
         transitionEvents.clear();
     }
