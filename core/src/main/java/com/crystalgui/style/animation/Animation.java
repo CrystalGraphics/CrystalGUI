@@ -1,6 +1,7 @@
 package com.crystalgui.style.animation;
 
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleEngine;
@@ -701,8 +702,28 @@ public final class Animation {
         persisted = true;
     }
 
-    /** Writes what it shows now as the element's own inline style, which outlasts it. */
+    /**
+     * Writes what the element shows up to this animation as its own inline style, which outlasts it: the web's
+     * {@code commitStyles()}. Animations made after this one don't count.
+     *
+     * <pre>{@code
+     * Animation move = card.animate(slide, EffectTiming.of(300).fill(EffectTiming.Fill.FORWARDS));
+     * move.finished().thenRun(() -> {
+     *     move.commitStyles();   // the card keeps where it ended
+     *     move.cancel();
+     * });
+     * }</pre>
+     *
+     * @throws IllegalStateException where the element is not in a document, is under {@code display: none}, or is a
+     *         pseudo-element
+     */
     public void commitStyles() {
+        if (one.effect != null && one.effect.pseudoElement() != null) {
+            throw new IllegalStateException("a pseudo-element has no inline style to commit to");
+        }
+        if (element instanceof UINode node && !node.isConnected()) {
+            throw new IllegalStateException("an element that is not in a document has no styles to commit");
+        }
         if (engine != null) engine.commit(element, one);
     }
 

@@ -4,6 +4,8 @@ import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.PropertyAliases;
 import com.crystalgui.style.variable.VariableProperty;
+import com.crystalgui.style.variable.VarText;
+import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.Styleable;
@@ -14,6 +16,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.StyleRule;
+import com.crystalgui.style.sheet.SourcePlace;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.CssWideValue;
 import org.jetbrains.annotations.Nullable;
@@ -281,6 +284,18 @@ public final class KeyframeEffect extends AnimationEffect {
             }
             return;
         }
+        // A var() waits for the element, as in a sheet
+        VarText text = VarText.mayReference(value) ? VarText.parse(value) : null;
+        if (text != null && text.hasReferences()) {
+            if (shorthand != null) {
+                into.addAll(DeferredValue.expand(shorthand, text, false, SourcePlace.INLINE));
+                return;
+            }
+            StyleProperty<?> one = StylePropertyRegistry.byName(name);
+            if (one == null) throw new IllegalArgumentException("no CSS property '" + name + "'");
+            into.add(deferred(one, text));
+            return;
+        }
         // rem and the viewport's units wait for the document's size, as in a sheet
         if (ViewportValue.uses(value)) {
             if (shorthand != null) {
@@ -306,5 +321,9 @@ public final class KeyframeEffect extends AnimationEffect {
         StyleRule.Declaration made = Shorthand.declaration(property, value, false);
         if (made.value().compute() == null) throw new IllegalArgumentException("'" + value + "' is no " + name);
         into.add(made);
+    }
+
+    private static <T> StyleRule.Declaration deferred(StyleProperty<T> property, VarText text) {
+        return new StyleRule.Declaration(property, DeferredValue.of(property, text, SourcePlace.INLINE), false);
     }
 }
