@@ -536,7 +536,9 @@ ContentProviders.contribute("library", new LibrarySources()); // the process's
 ```
 
 A provider answers `read` (the content), `symbolOf` (what the resource is: a tab's glyph) and `locate` (where a
-member is declared), each a `CgReply`. Contribute to the process when you register before any world is joined (a
+member is declared), each a `CgReply`. One whose content can change under an editor also answers `load` (the content
+with its etag), `write(resource, bytes, expectedEtag)` (failing `FsError.conflict` when it moved), `watch` (a
+`Watcher` the documents poll each frame) and `diskPath`. Contribute to the process when you register before any world is joined (a
 language stack at mod init); each workspace drains the contributions into its own table.
 
 ### Rules
@@ -545,6 +547,29 @@ language stack at mod init); each workspace drains the contributions into its ow
 - An unregistered scheme is read-only.
 - `read()` answers when the origin is gone: empty bytes, never a throw.
 - Registration returns a `Disposable`.
+- A contribution arrives a turn later. Register on the workspace what must answer at once, as the workbench does for
+  `local`.
+
+### Files outside the project
+
+A file of this computer is the `local` scheme (`LocalFiles`): opened where it is, never imported. Only a drop or a
+paste on the project tree copies it in.
+
+```java
+workbench.open(LocalFiles.resource(Paths.get("C:/shots/notes.md")));
+workbench.workspace().diskPath(resource);      // local or project; null when the server is on another computer
+workbench.inProject(resource);                 // the project's resource for a local file inside the project
+LocalFiles.beside(resource, "shots/a.png");    // what a preview's relative address means; null for a project file
+```
+
+- Saving writes that file, and is refused with the conflict dialog if something else changed it since it was read.
+- Changed elsewhere, a clean tab reloads. Deleted or renamed, its tab closes, unless it holds unsaved work.
+- The session, unsaved work and Recent Files keep it like any other. Its tab is tinted (`--decoration-outside-bg`).
+- Only the person at the keyboard opens one. A server message or a link in a project file never reaches this computer.
+
+**Open In** (`OpenInCommands`, over `SystemFiles`) offers the file manager, the associated application, the path and a
+terminal for any resource with a `diskPath`. A project's folder is sent only to an actor whose
+`WorkspaceActor.onThisComputer()` is true.
 
 ### The client's copy
 
