@@ -10,8 +10,6 @@ css/css-flexbox/abspos/flex-abspos-staticpos-align-self-vertWM-002.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-002.html
   every element is where Chrome puts it
-css/css-flexbox/abspos/position-absolute-003.html
-  every element is where Chrome puts it
 css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
