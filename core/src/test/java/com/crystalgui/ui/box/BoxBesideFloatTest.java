@@ -40,6 +40,23 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
         assertEquals(250f, floated.box().x(), 0.5f);
     }
 
+    /** CSS paints a float over the backgrounds of the blocks after it, so the pointer finds it there. */
+    @Test
+    public void aFloatIsOverALaterBlocksBackground() {
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse("body { margin: 0; } "
+                + ".float { float: left; width: 50px; height: 40px; } .block { height: 40px; background: red; }"));
+        UIElement floated = new UIElement();
+        floated.addClass("float");
+        UIElement block = new UIElement();
+        block.addClass("block");
+        document.append(floated);
+        document.append(block);
+        document.update(W, H);
+        assertEquals(floated, document.boxes().hitTest(10f, 10f).node());
+        assertEquals(block, document.boxes().hitTest(100f, 10f).node());
+    }
+
     /** A float of an earlier block pushes later blocks' lines aside, until they are past it. */
     @Test
     public void linesFlowRoundAnEarlierBlocksFloat() {
