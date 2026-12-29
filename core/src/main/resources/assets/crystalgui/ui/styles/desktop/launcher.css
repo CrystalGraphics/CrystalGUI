@@ -60,6 +60,11 @@ launcher {
         opacity: 1;
         translate: 0 0;
         transition: opacity var(--motion-fade-fast), translate var(--motion-move-slow), display var(--motion-move-slow) allow-discrete;
+
+        @starting-style {
+            opacity: 0;
+            translate: 0 48px;
+        }
     }
 
     > searchfield {
@@ -547,6 +552,11 @@ launcher {
         opacity: 1;
         scale: 1;
         transition: opacity var(--motion-fade-fast), scale var(--motion-move), display var(--motion-move) allow-discrete;
+
+        @starting-style {
+            opacity: 0;
+            scale: 0.3;
+        }
     }
 
     &:open:state(leaving) {

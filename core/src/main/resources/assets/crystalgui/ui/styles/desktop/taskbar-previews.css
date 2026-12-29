@@ -203,5 +203,9 @@ menu.jump-list {
     &:open {
         transition: transform var(--motion-move) 150ms, clip-path var(--motion-move) 150ms,
                     opacity var(--motion-fade-fast) 150ms, display var(--motion-fade-fast);
+
+        @starting-style {
+            opacity: 0;
+        }
     }
 }

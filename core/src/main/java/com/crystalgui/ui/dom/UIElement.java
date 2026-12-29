@@ -592,6 +592,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 // trees too, as a scope can end between the old parent and the new.
                 if (document != null) {
                     for (UIElement node : UIDocument.nodesIn(this)) {
+                        // A reorder stops what runs, as on the web, and matches nothing
+                        if (old == newParent) {
+                            document.styles().animations().cancelTransitions(node);
+                            continue;
+                        }
                         document.styles().onElementMoved(node);
                         document.styles().markDirty(node);
                         if (node instanceof UISlot slot) slot.markSlotted(document.styles());
