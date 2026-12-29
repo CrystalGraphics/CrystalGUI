@@ -94,6 +94,8 @@
       for (const side of ['top', 'right', 'bottom', 'left']) {
         out[`border-${side}-width`] = c[`border-${side}-width`];
       }
+      // A lanes container's `normal` tolerance is its font's size, which only the browser's page knows
+      if (/grid-lanes/.test(c.display)) out['fit-tolerance'] ||= em + 'px';
       // What the browser's own stylesheet gives a heading, a paragraph or a rule
       if (/^(P|H[1-6]|HR)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
