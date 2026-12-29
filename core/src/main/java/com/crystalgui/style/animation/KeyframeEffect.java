@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.CssNumbers;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.PropertyAliases;
@@ -22,6 +23,7 @@ import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.CssWideValue;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -287,11 +289,19 @@ public final class KeyframeEffect extends AnimationEffect {
 
     private static Keyframes.Frame frame(Keyframe each, double offset, @Nullable AnimationRange.Phase phase) {
         List<StyleRule.Declaration> declarations = new ArrayList<>();
-        each.text().forEach((name, value) -> declare(declarations, name, value));
+        // As the web reads a keyframe: a longhand over a shorthand, and a narrower shorthand over a wider, however written
+        each.text().entrySet().stream()
+                .sorted(Comparator.comparingInt(entry -> -width(entry.getKey())))
+                .forEach(entry -> declare(declarations, entry.getKey(), entry.getValue()));
         each.typed().forEach((property, value) -> declarations.add(typed(property, value)));
         String mode = each.composite() == null ? null : each.composite().name().toLowerCase(java.util.Locale.ROOT);
         CgEasing easing = each.easing() == null ? CgEasings.LINEAR : each.easing();
         return new Keyframes.Frame((float) offset, List.copyOf(declarations), easing, mode, phase);
+    }
+
+    private static int width(String name) {
+        Shorthand shorthand = Shorthands.byName(name);
+        return shorthand == null ? 0 : shorthand.longhands().size();
     }
 
     private static <T> StyleRule.Declaration waiting(StyleProperty<T> property, @Nullable Shorthand shorthand,
@@ -304,6 +314,8 @@ public final class KeyframeEffect extends AnimationEffect {
         return new StyleRule.Declaration(property, StyleValue.of(property.write(value), value), false);
     }
 
+    private static final Set<String> ALPHAS = Set.of("opacity", "fill-opacity", "stroke-opacity");
+
     private static void declare(List<StyleRule.Declaration> into, String name, String value) {
         if (VariableProperty.isName(name)) {
             into.add(new StyleRule.Declaration(VariableProperty.of(name), StyleValue.of(value, value.trim()), false));
@@ -315,6 +327,21 @@ public final class KeyframeEffect extends AnimationEffect {
         value = PropertyAliases.value(name, CssMath.fold(value));
         Shorthand shorthand = Shorthands.byName(name);
         CssWide keyword = CssWide.of(value);
+        if (keyword != null && name.equals("all")) {
+            for (StyleProperty<?> each : StylePropertyRegistry.all()) declare(into, each.name, value);
+            return;
+        }
+        // An alpha outside 0..1 is kept to be composed with, and clamped where it is shown
+        if (ALPHAS.contains(name)) {
+            boolean percent = value.endsWith("%");
+            String digits = percent ? value.substring(0, value.length() - 1) : value;
+            if (CssNumbers.number(digits)) {
+                StyleProperty<?> alpha = StylePropertyRegistry.byName(name);
+                float number = Float.parseFloat(digits) / (percent ? 100f : 1f);
+                into.add(new StyleRule.Declaration(alpha, StyleValue.of(value, number), false));
+                return;
+            }
+        }
         if (keyword != null) {
             StyleProperty<?> one = shorthand == null ? StylePropertyRegistry.byName(name) : null;
             if (one == null && shorthand == null) throw new IllegalArgumentException("no CSS property '" + name + "'");
