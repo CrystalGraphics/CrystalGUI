@@ -590,7 +590,7 @@ computer. *File ▸ Open File…* and *Open Folder…* are its two users here (`
 ```java
 UiFileDialog.show(CgFileDialog.files().filter("Pictures", "*.png"), chosen -> chosen.forEach(this::add));
 UiFileDialog.show(CgFileDialog.folder(), chosen -> export(chosen.get(0)));
-browse.setEnabled(CgFileDialog.isAvailable());       // Windows only, so far
+browse.setEnabled(CgFileDialog.isAvailable());       // false with no desktop library, or no XDG portal
 ```
 
 **Open In** (`OpenInCommands`, over `SystemFiles`) offers the file manager, the associated application, the path and a
