@@ -15,10 +15,12 @@ import com.crystalgui.core.CrystalGuiCore;
 import java.nio.ByteBuffer;
 
 /**
- * A picture file as a mouse cursor, its hotspot in the file's pixels from its top-left corner.
+ * A picture file as a mouse cursor, its hotspot in the file's pixels from its top-left corner, or {@link #FROM_FILE}.
  *
  * <pre>{@code
  * CursorPicture hand = new CursorPicture("mymod:textures/gui/hand.png", 6, 2);
+ * CursorPicture arrow = new CursorPicture("mymod:textures/gui/arrow.cur",   // the hotspot the .cur carries
+ *         CursorPicture.FROM_FILE, CursorPicture.FROM_FILE);
  * CgCursorService.Image image = hand.image();          // null while the file loads, or if it cannot be one
  * CursorService.setCursor(Cursor.POINTER, image);      // the keyword's picture where image is null
  * }</pre>
@@ -29,11 +31,15 @@ import java.nio.ByteBuffer;
  *       Ask {@link #image()} every frame; it hands back the same object until the frame changes. One too long to
  *       keep decoded (past 256 frames) shows the keyword instead.</li>
  *   <li>A hotspot outside the picture is moved to its nearest pixel.</li>
+ *   <li>{@link #FROM_FILE} is the top-left corner for every format but {@code .cur}.</li>
  * </ul>
  */
 public record CursorPicture(String path, int hotspotX, int hotspotY) {
 
     public static final int MOST = 128;
+
+    /** A hotspot the file says, as CSS means by leaving it out. */
+    public static final int FROM_FILE = -1;
 
     private static final Map<String, CgImage> FILES = new ConcurrentHashMap<>();
     private static final Map<String, CgCursorService.Image> BUILT = new ConcurrentHashMap<>();
@@ -60,10 +66,12 @@ public record CursorPicture(String path, int hotspotX, int hotspotY) {
         if (frames == null) return null;
         int frame = frames.count() > 1 ? Math.min(frames.count() - 1, Math.max(0, file.currentFrame())) : 0;
         // The name is what an adapter caches the native cursor by: a file reloaded is another, and so is a frame
-        String name = "url:" + path + "#" + file.version() + "@" + hotspotX + "," + hotspotY + "!" + frame;
+        int x = hotspotX == FROM_FILE ? Math.max(0, file.hotspotX()) : hotspotX;
+        int y = hotspotY == FROM_FILE ? Math.max(0, file.hotspotY()) : hotspotY;
+        String name = "url:" + path + "#" + file.version() + "@" + x + "," + y + "!" + frame;
         CgCursorService.Image made = BUILT.get(name);
         if (made != null) return made;
-        made = of(name, frames.pixels(frame), frames.width(), frames.height(), hotspotX, hotspotY);
+        made = of(name, frames.pixels(frame), frames.width(), frames.height(), x, y);
         BUILT.put(name, made);
         return made;
     }
