@@ -220,8 +220,6 @@ css/css-flexbox/overflow-top-left.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-heights-013.html
   every element is where Chrome puts it
-css/css-flexbox/percentage-padding-001.html
-  every element is where Chrome puts it
 css/css-flexbox/percentage-padding-003.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-padding-004.html
