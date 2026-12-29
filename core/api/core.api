@@ -8025,6 +8025,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public symbolOf (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/SymbolInfo;
   method public useIdentity (Ljava/lang/String;)V
   method public watch (Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgui/fs/client/WorkspaceClient$Watch;
+  method public write (Lcom/crystalgui/fs/Resource;[BLjava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/fs/client/WorkspaceClient;
   method public,static over (Lcom/crystalgui/fs/client/FsCall$Caller;Lcom/crystalgui/fs/client/WorkspaceClient$Subscriber;Lcom/crystalgraphics/serialization/CgDynamicOps;)Lcom/crystalgui/fs/client/WorkspaceClient;
 com/crystalgui/fs/client/WorkspaceClient$Capabilities
@@ -22506,6 +22507,7 @@ com/crystalgui/ui/service/ForeignDrag
   method public accepted ()Z
   method public active ()Z
   method public drop (FF)Z
+  method public holding (I)Lcom/crystalgui/ui/service/ForeignDrag;
   method public leave ()V
   method public move (Ljava/lang/Object;FF)V
 com/crystalgui/ui/service/FrameScheduler
@@ -28162,6 +28164,18 @@ com/crystalgui/workbench/EditorTabCommands
   method public,static fileOf (Lcom/crystalgui/core/command/CommandContext;)Lcom/crystalgui/fs/CgPath;
   method public,static hasFile (Lcom/crystalgui/core/command/CommandContext;)Z
   method public,static register ()V
+com/crystalgui/workbench/LocalFiles
+  access public,final
+  extends java/lang/Object
+  field public,static,final INSTANCE Lcom/crystalgui/workbench/LocalFiles;
+  field public,static,final SCHEME Ljava/lang/String;
+  implements com/crystalgui/fs/client/ContentProvider
+  method public displayName (Lcom/crystalgui/fs/Resource;)Ljava/lang/String;
+  method public isReadOnly (Lcom/crystalgui/fs/Resource;)Z
+  method public read (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public write (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
+  method public,static file (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
+  method public,static resource (Ljava/nio/file/Path;)Lcom/crystalgui/fs/Resource;
 com/crystalgui/workbench/ProjectImport
   access public,final
   extends java/lang/Object

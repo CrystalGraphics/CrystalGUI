@@ -15,6 +15,10 @@ import com.crystalgui.text.TextPoint;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.workbench.LocalFiles;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.dock.drag.DockDropZone;
@@ -241,9 +245,8 @@ public final class WorkbenchOpener {
             @Override
             public List<DockPanelRef> panelsFor(Object payload) {
                 DraggedResources dragged = TransferData.find(payload, DraggedResources.class);
-                if (dragged == null) return List.of();
                 List<DockPanelRef> panels = new ArrayList<>();
-                for (Resource resource : dragged.resources()) {
+                for (Resource resource : dragged != null ? dragged.resources() : localFiles(payload)) {
                     // openResource's rule: a resource nothing can read opens nothing.
                     if (!resource.isProject() && workbench.workspace.providerFor(resource) == null) continue;
                     panels.add(workbench.refForResource(resource));
@@ -263,6 +266,17 @@ public final class WorkbenchOpener {
                 }
             }
         };
+    }
+
+    /** Files another program dragged in, which open where they are. A folder opens nothing. */
+    private static List<Resource> localFiles(Object payload) {
+        TransferFiles files = TransferData.find(payload, TransferFiles.class);
+        if (files == null) return List.of();
+        List<Resource> resources = new ArrayList<>();
+        for (Path file : files.files()) {
+            if (Files.isRegularFile(file)) resources.add(LocalFiles.resource(file));
+        }
+        return resources;
     }
 
     /** Shows the tool windows a document of {@code resource}'s kind wants beside it, keeping the keyboard where it is. */

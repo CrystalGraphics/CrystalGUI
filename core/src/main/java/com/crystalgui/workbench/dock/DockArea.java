@@ -18,6 +18,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.service.DragPreview;
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.widget.layout.MinimumSize;
 import com.crystalgui.widget.layout.SplitView;
 import com.crystalgui.widget.layout.Tab;
@@ -1864,7 +1865,8 @@ public class DockArea extends UIElement implements MinimumSize {
     /** Over the middle of an editor that can write what is dragged instead of opening it. */
     private String shiftHint(DragEvent.Over event) {
         if (previewZone != DockDropZone.MERGE || previewIsOuterEdge || previewTabIndex >= 0
-                || TransferData.find(event.getPayload(), DraggedResources.class) == null) return "";
+                || TransferData.find(event.getPayload(), DraggedResources.class) == null
+                && TransferData.find(event.getPayload(), TransferFiles.class) == null) return "";
         for (UIElement at = (UIElement) event.getTarget(); at != null; at = at.composedParent()) {
             if (at instanceof TextEditor editor) return editor.isReadOnly() ? "" : "Hold Shift to drop into editor";
         }

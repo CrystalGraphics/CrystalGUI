@@ -14,6 +14,7 @@ import org.junit.Test;
 
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgDragDrop;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferFiles;
@@ -23,6 +24,10 @@ import com.crystalgui.ui.service.TransferProvider;
 public class OutsideDragTest extends UiDocumentTestBase {
 
     private static CgDragDrop.Incoming files(float x, float y) {
+        return files(x, y, CgModifiers.NONE);
+    }
+
+    private static CgDragDrop.Incoming files(float x, float y, int held) {
         return new CgDragDrop.Incoming() {
             @Override
             public List<String> formats() {
@@ -42,6 +47,11 @@ public class OutsideDragTest extends UiDocumentTestBase {
             @Override
             public float y() {
                 return y;
+            }
+
+            @Override
+            public int modifiers() {
+                return held;
             }
         };
     }
@@ -70,8 +80,10 @@ public class OutsideDragTest extends UiDocumentTestBase {
         frame();
         CgUiViewport viewport = CgUiViewport.open(document, CgUiViewport.Threading.INLINE, "drag-test");
 
-        assertEquals(CgDragDrop.COPY, viewport.over(files(280, 8)));
-        assertEquals(CgDragDrop.COPY, viewport.drop(files(280, 8)));
+        // Without Shift a file is left to whatever opens it
+        assertEquals(CgDragDrop.NONE, viewport.over(files(280, 8)));
+        assertEquals(CgDragDrop.COPY, viewport.over(files(280, 8, CgModifiers.SHIFT)));
+        assertEquals(CgDragDrop.COPY, viewport.drop(files(280, 8, CgModifiers.SHIFT)));
         assertTrue(editor.getText(), editor.getText().startsWith("first"));
         assertTrue(editor.getText(), editor.getText().contains("big wolf.png\nsecond"));
     }

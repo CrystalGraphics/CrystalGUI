@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.fs.client.ContentProviders;
 
 import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.ui.service.FrameScheduler;
@@ -817,6 +818,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         super(NAME);
         if (workspace == null) throw new IllegalArgumentException("A Workbench needs a workspace");
         this.workspace = workspace;
+        ContentProviders.contribute(LocalFiles.SCHEME, LocalFiles.INSTANCE);
         this.files = workspace.files();
         this.documents = new WorkspaceDocuments(workspace, kinds);
         this.editors = new EditorService(workspace, documents, kinds);

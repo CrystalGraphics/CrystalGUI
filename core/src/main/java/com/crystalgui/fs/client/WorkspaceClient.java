@@ -193,6 +193,12 @@ public final class WorkspaceClient implements Disposable {
         return files.readWhole(resource);
     }
 
+    /** Writes any resource, routed as {@link #read} is. A provider has no etags. */
+    public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
+        ContentProvider provider = resource.isProject() ? null : providerFor(resource);
+        return provider == null ? files.write(resource, content, etag) : provider.write(resource, content);
+    }
+
     /** Whether this resource refuses writes. An unregistered non-project scheme is read-only. */
     public boolean isReadOnly(Resource resource) {
         if (resource == null) return true;

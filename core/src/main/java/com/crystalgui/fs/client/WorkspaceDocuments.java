@@ -297,7 +297,8 @@ public final class WorkspaceDocuments implements Disposable {
         Boolean told = reportedEditing.get(document.resource());
         if (told != null && told == dirty) return;
         reportedEditing.put(document.resource(), dirty);
-        workspace.setEditing(document.resource(), dirty);
+        // A file outside the project is this computer's own business
+        if (document.resource().isProject()) workspace.setEditing(document.resource(), dirty);
     }
 
     /** Per open document, the last dirtiness the server was told. @see #reportEditing */
@@ -312,7 +313,10 @@ public final class WorkspaceDocuments implements Disposable {
                 // ONE EVENT, carrying both ends. It arrived as a deletion before, so the client closed
                 // the tab -- and the document is the identity, so a rename moves it rather than
                 // replacing it. @see Document#retarget
-                documents.retarget(document.resource(), Resource.parse(change.path()));
+                Resource renamed = Resource.parse(change.path());
+                // A server names only its own files, never one on this computer
+                if (!renamed.isProject()) return;
+                documents.retarget(document.resource(), renamed);
                 document.setEtag(change.etag());
             }
             case CREATED, MODIFIED -> {
@@ -402,7 +406,7 @@ public final class WorkspaceDocuments implements Disposable {
         int savedAt = document.contentVersion();
 
         CgPendingReply<Void> done = new CgPendingReply<>(null);
-        workspace.files().write(document.resource(), content, force ? null : document.etag())
+        workspace.write(document.resource(), content, force ? null : document.etag())
                 .onError(error -> {
                     if (error.is(FsError.CONFLICT)) {
                         // THE ETAG THE FILE ACTUALLY HOLDS, as a field. A conflict without it is a
