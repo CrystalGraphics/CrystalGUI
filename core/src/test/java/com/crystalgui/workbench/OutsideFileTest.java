@@ -1,6 +1,7 @@
 package com.crystalgui.workbench;
 
 import static org.junit.Assert.assertNull;
+import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgui.fs.CgPath;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -193,6 +194,8 @@ public class OutsideFileTest extends UiDocumentTestBase {
 
     @Test
     public void openInKnowsWhereBothKindsOfFileAre() {
+        // The language mod registers one for project files, to say what a Java file declares
+        workbench.workspace().registerScheme(Resource.SCHEME_PROJECT, asked -> new CgPendingReply<>(null));
         assertEquals(file, workbench.workspace().diskPath(LocalFiles.resource(file)));
         waitFor("the project's folder", () -> workbench.workspace().diskPath(Resource.of(CgPath.of("scratch", "Main.java"))) != null);
     }

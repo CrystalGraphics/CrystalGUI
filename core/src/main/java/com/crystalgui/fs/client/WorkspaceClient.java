@@ -217,7 +217,8 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
      */
     @Nullable
     public Path diskPath(Resource resource) {
-        ContentProvider provider = providerFor(resource);
+        // The project scheme before the table, as read() does: a provider there only says what a file declares
+        ContentProvider provider = resource.isProject() ? null : providerFor(resource);
         if (provider != null) return provider.diskPath(resource);
         CgPath path = resource.asPath();
         if (path == null) return null;

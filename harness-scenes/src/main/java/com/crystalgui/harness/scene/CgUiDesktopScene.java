@@ -57,7 +57,6 @@ import com.crystalgui.app.frameprofiler.ProfilerModel;
 import com.crystalgui.app.frameprofiler.ProfilerSettings;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.SettingsLayer;
-import com.crystalgui.desktop.taskbar.TaskbarDesigner;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
@@ -315,7 +314,6 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
                 "",
                 "F3 floats the editor's Project panel.",
                 "F4 opens one WITHOUT taking focus.",
-                "F5 opens the Taskbar Designer.",
                 "Escape is GAME MODE: only PINNED",
                 "windows paint, and they keep ticking.",
                 "",
@@ -2417,21 +2415,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private boolean desktopKey(CgSystemInput.Keyboard.Event event) {
         if (!event.pressed() || event.repeat()) return false;
         int key = event.key();
-        if (key != CgKeyCodes.KEY_F2 && key != CgKeyCodes.KEY_F3 && key != CgKeyCodes.KEY_F4 && key != CgKeyCodes.KEY_F5) {
-            return false;
-        }
-        viewport.execute(() -> {
-            // F5 IS A CONVENIENCE, NOT THE AFFORDANCE. The designer is a registered command with its own
-            // chord and a taskbar context-menu entry, so it is reachable identically here and in game --
-            // this key exists only because a harness scene is where it gets opened forty times an hour.
-            if (key != CgKeyCodes.KEY_F5) {
-                windowKey(key);
-                return;
-            }
-            WindowFrame existing = desktop.windowManager().registry().byKey("taskbar-designer");
-            if (existing != null) existing.requestClose();
-            else TaskbarDesigner.open(document);
-        });
+        if (key != CgKeyCodes.KEY_F2 && key != CgKeyCodes.KEY_F3 && key != CgKeyCodes.KEY_F4) return false;
+        viewport.execute(() -> windowKey(key));
         return true;
     }
 
