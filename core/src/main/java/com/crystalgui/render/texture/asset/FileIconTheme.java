@@ -11,6 +11,7 @@ import com.crystalgui.core.CrystalGuiCore;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -33,9 +34,13 @@ import javax.annotation.Nullable;
  *   "folderExpanded": "crystalgui:files/folder",
  *   "fileExtensions": { "java": "crystalgui:files/any", "png": "crystalgui:files/image" },
  *   "fileNames":      { "package.json": "crystalgui:symbols/package" },
- *   "folderNames":    { "src": "crystalgui:files/folder" }
+ *   "folderNames":    { "src": "crystalgui:files/folder" },
+ *   "systemIcons":    true
  * }
  * }</pre>
+ *
+ * <p>With {@code systemIcons}, a file whose extension the theme has nothing for takes the operating system's icon
+ * ({@link SystemIcons}), and the theme's {@code file} icon only where the system has none.</p>
  *
  * <h3>Resolution order is VS Code's, and the extension match is longest-first</h3>
  *
@@ -60,6 +65,9 @@ public final class FileIconTheme {
 
     private static final ConcurrentHashMap<String, FileIconTheme> CACHE = new ConcurrentHashMap<>();
 
+    /** Extensions whose files each carry their own picture. */
+    private static final Set<String> OWN_PICTURE = Set.of("exe", "lnk", "url", "scr", "msc", "cpl", "appref-ms");
+
     /** The theme a resource pack overrides by shipping {@code assets/{ns}/ui/icons/files.json}. */
     public static final String DEFAULT_PATH = "crystalgui:files";
 
@@ -69,21 +77,23 @@ public final class FileIconTheme {
     private final Map<String, String> fileExtensions;
     private final Map<String, String> fileNames;
     private final Map<String, String> folderNames;
+    private final boolean system;
 
     private FileIconTheme(String fileIcon, String folderIcon, String folderExpandedIcon,
                           Map<String, String> fileExtensions, Map<String, String> fileNames,
-                          Map<String, String> folderNames) {
+                          Map<String, String> folderNames, boolean system) {
         this.fileIcon = fileIcon;
         this.folderIcon = folderIcon;
         this.folderExpandedIcon = folderExpandedIcon;
         this.fileExtensions = fileExtensions;
         this.fileNames = fileNames;
         this.folderNames = folderNames;
+        this.system = system;
     }
 
     /** An empty theme — every lookup falls through to null. What a missing or malformed file resolves to. */
     private static final FileIconTheme EMPTY = new FileIconTheme(
-            null, null, null, Map.of(), Map.of(), Map.of());
+            null, null, null, Map.of(), Map.of(), Map.of(), false);
 
     public static FileIconTheme getDefault() {
         return of(DEFAULT_PATH);
@@ -205,7 +215,34 @@ public final class FileIconTheme {
         String named = fileNames.get(key);
         if (named != null) return named;
         String extension = matchExtension(key, fileExtensions);
-        return extension != null ? fileExtensions.get(extension) : fileIcon;
+        if (extension != null) return fileExtensions.get(extension);
+        int dot = key.lastIndexOf('.');
+        String computers = system && dot >= 0 ? SystemIcons.ofExtension(key.substring(dot + 1)) : null;
+        return computers != null ? computers : fileIcon;
+    }
+
+    /**
+     * {@link #iconFor} for a file on this computer: a program or a shortcut the theme has no icon for shows its own.
+     *
+     * <pre>{@code
+     * theme.iconFor("game.exe", workspace.diskPath(resource));
+     * }</pre>
+     *
+     * @param here where the file is, or null when it isn't on this computer
+     */
+    @Nullable
+    public String iconFor(String name, @Nullable Path here) {
+        String icon = iconFor(name, false, false);
+        if (here == null || !SystemIcons.is(icon)) return icon;
+        if (!OWN_PICTURE.contains(icon.substring(icon.lastIndexOf('/') + 1))) return icon;
+        String own = SystemIcons.ofFile(here.toString());
+        return own != null ? own : icon;
+    }
+
+    /** The plain page, for where a file has no icon of its own. */
+    @Nullable
+    public CgUiImage.Icon pageIcon() {
+        return fileIcon == null ? null : CgUiImage.icon(fileIcon);
     }
 
     /**
@@ -332,8 +369,9 @@ public final class FileIconTheme {
             CgCodecs.optionalField("fileExtensions", ICONS, theme -> theme.fileExtensions, Map.of()),
             CgCodecs.optionalField("fileNames", ICONS, theme -> theme.fileNames, Map.of()),
             CgCodecs.optionalField("folderNames", ICONS, theme -> theme.folderNames, Map.of()),
-            (file, folder, folderExpanded, extensions, names, folders) -> new FileIconTheme(file, folder,
-                    folderExpanded, ungrouped(extensions), ungrouped(names), ungrouped(folders)));
+            CgCodecs.optionalField("systemIcons", CgCodecs.BOOL, theme -> theme.system, false),
+            (file, folder, folderExpanded, extensions, names, folders, system) -> new FileIconTheme(file, folder,
+                    folderExpanded, ungrouped(extensions), ungrouped(names), ungrouped(folders), system));
 
     /**
      * A theme's map, with comma-grouped keys expanded.

@@ -6,6 +6,7 @@
   "_gap": "An entry resolving to 'text' below is one with no icon yet -- that is the outstanding list, and it is deliberately readable straight off this file rather than restated in a comment that would go stale. Most live in per-language IntelliJ PLUGIN modules rather than the Platform; GLSL has no JetBrains icon at all. They are listed anyway, because listing them is what gives each its own .filetype-* class for the cascade to colour, so a Kotlin file can differ from a Rust one on the label today. Replace the value as an icon arrives; nothing else has to change.",
 
   "file": "crystalgui:files/any",
+  "systemIcons": true,
   "folder": "crystalgui:files/folder",
   "folderExpanded": "crystalgui:files/folder",
 

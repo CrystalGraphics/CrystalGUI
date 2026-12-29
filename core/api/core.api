@@ -11966,9 +11966,11 @@ com/crystalgui/screen/CgUiScreen
   method public,static dispose ()V
   method public,static document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public,static execute (Ljava/lang/Runnable;)V
+  method public iconFor (Ljava/lang/String;Ljava/nio/file/Path;)Ljava/lang/String;
   method public,static hasPainted ()Z
   method public,static holdHostPointer (Z)V
   method public,static hostKey (IZ)V
+  method public pageIcon ()Lcom/crystalgui/render/image/CgUiImage$Icon;
   method public,static hostPointer (Lcom/crystalgui/ui/dom/UIDocument;FFIZ)V
   method public,static install ()V
   method public,static isInstalled ()Z
@@ -11984,6 +11986,18 @@ com/crystalgui/screen/CgUiScreen
   method public,static onKeyLeft (Ljava/util/function/Predicate;)Ljava/lang/Runnable;
   method public,static open ()V
   method public,static openApplication ()V
+com/crystalgui/render/texture/asset/SystemIcons
+  access public,final
+  extends java/lang/Object
+  method public,static is (Ljava/lang/String;)Z
+  method public,static look (Ljava/lang/String;I)Lcom/crystalgui/render/texture/asset/SystemIcons$Look;
+  method public,static ofExtension (Ljava/lang/String;)Ljava/lang/String;
+  method public,static ofFile (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/render/texture/asset/SystemIcons$Look
+  access public,final
+  extends java/lang/Object
+  field public,final loading Z
+  field public,final texture Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public,static openApplication (Ljava/util/List;)V
   method public,static openBehindLoadingScreen ()V
   method public,static preload ()V
@@ -25095,6 +25109,7 @@ com/crystalgui/widget/display/TimelineRuler
   extends com/crystalgui/widget/display/TimelineTrack
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected paintTrack (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public showFile (Ljava/lang/String;Lcom/crystalgui/text/lang/SymbolInfo;Ljava/nio/file/Path;)Lcom/crystalgui/widget/display/SymbolIcon;
   method protected trackHeight ()F
   method public <init> (Lcom/crystalgui/widget/display/TimelineAxis;)V
 com/crystalgui/widget/display/TimelineTrack
@@ -29524,6 +29539,7 @@ com/crystalgui/workbench/dock/layout/DockBranch
   extends com/crystalgui/workbench/dock/layout/DockNode
   method public <init> ()V
   method public <init> (F)V
+  method public refusal (Ljava/lang/Object;)Ljava/lang/Runnable;
   method public child (I)Lcom/crystalgui/workbench/dock/layout/DockNode;
   method public childCount ()I
   method public children ()Ljava/util/List;
@@ -29897,6 +29913,11 @@ com/crystalgui/workbench/explorer/BuiltInNewDocuments
   field public,static,final PACKAGE_INFO Ljava/lang/String;
   method public,static registerInto (Lcom/crystalgui/document/NewDocumentKinds;Lcom/crystalgui/core/async/Owner;)V
 com/crystalgui/workbench/explorer/ChangeNotice
+com/crystalgui/workbench/editor/FilePaste
+  access public,final
+  extends java/lang/Object
+  method public,static open (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/ui/service/TransferFiles;)V
+  method public,static refuse (Ljava/nio/file/Path;)V
   access public,final
   extends java/lang/Object
   method public,static forChanges (Ljava/util/List;)Lcom/crystalgui/core/notify/Notification;

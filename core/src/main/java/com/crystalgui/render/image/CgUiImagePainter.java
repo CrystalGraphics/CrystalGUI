@@ -49,6 +49,7 @@ import com.crystalgraphics.gpu.resource.CgTextureSettings;
 import com.crystalgraphics.image.CgImage;
 import com.crystalgraphics.image.CgImages;
 import com.crystalgraphics.storage.web.CgDataUrl;
+import com.crystalgui.render.texture.asset.SystemIcons;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.CgUiPaintContext;
@@ -421,7 +422,8 @@ public final class CgUiImagePainter {
                         border).draw();
             }
             case CgUiImage.Icon i -> {
-                icon(ctx, i, x, y, width, height, color, pictureTint);
+                if (SystemIcons.is(i.source())) systemIcon(ctx, i, x, y, width, height, color, pictureTint);
+                else icon(ctx, i, x, y, width, height, color, pictureTint);
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Mark m -> {
@@ -696,7 +698,7 @@ public final class CgUiImagePainter {
                     SvgPicture.of(t.source().path()) == null && !SvgPicture.loading(t.source().path());
             case CgUiImage.Tiled t -> failed(t.source());
             case CgUiImage.Sheet s -> sheet(s) == null;
-            case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && SvgPicture.loading(i.source()));
+            case CgUiImage.Icon i -> !SystemIcons.is(i.source()) && iconDocument(i) == null && !(!i.named() && SvgPicture.loading(i.source()));
             case CgUiImage.Material m -> materialFailed(m);
             default -> false;
         };
@@ -1215,6 +1217,28 @@ public final class CgUiImagePainter {
 
     private Icon state(CgUiImage.Icon i) {
         return (variant == FileIconTheme.Variant.LIGHT ? LIGHT_ICONS : DARK_ICONS).computeIfAbsent(i, k -> new Icon());
+    }
+
+    /**
+     * The operating system's picture, fitted and centred. Its colours are its own, so only the element's opacity and
+     * {@code overlay-tint} reach it; the theme's page stands in until it arrives, and where there is none.
+     */
+    private void systemIcon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
+                            int pictureTint) {
+        CgCanvas canvas = ctx.canvas();
+        SystemIcons.Look look = SystemIcons.look(i.source(), (int) Math.ceil(Math.min(w, h) * canvas.deviceScale()));
+        if (look.loading) canvas.loading();
+        CgTexture2D texture = look.texture;
+        if (texture == null) {
+            CgUiImage.Icon page = FileIconTheme.getDefault().pageIcon();
+            if (page != null) icon(ctx, page, x, y, w, h, color, pictureTint);
+            return;
+        }
+        float scale = Math.min(w / texture.getWidth(), h / texture.getHeight());
+        float width = texture.getWidth() * scale, height = texture.getHeight() * scale;
+        canvas.box(x + (w - width) / 2f, y + (h - height) / 2f, width, height)
+                .tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
+                .fill(CgBrush.texture(texture)).draw();
     }
 
     private void icon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,

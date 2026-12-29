@@ -1,0 +1,171 @@
+package com.crystalgui.render.texture.asset;
+
+import com.crystalgraphics.gpu.resource.CgTexture2D;
+import com.crystalgraphics.gpu.resource.CgTextureDesc;
+import com.crystalgraphics.job.CgJobKey;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgraphics.platform.CgFileIcons;
+import com.crystalgraphics.platform.rhi.format.CgFormat;
+
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.async.JobScheduler;
+
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
+
+/**
+ * The operating system's file icons, as icon names: drawn by everything that draws an icon by name.
+ *
+ * <pre>{@code
+ * String psd = SystemIcons.ofExtension("psd");              // "system:ext/psd", or null where nothing answers
+ * element.generalStyle(g -> g.overlay(CgUiImage.findIcon(psd)));
+ * }</pre>
+ *
+ * <p>A program or shortcut has a picture of its own, read from a file on this computer:</p>
+ *
+ * <pre>{@code
+ * String game = SystemIcons.ofFile(path.toString());        // "system:file/3"
+ * }</pre>
+ *
+ * <ul>
+ *   <li>A name never holds a path, since a stylesheet or a server's UI can write one. {@code system:file/} names
+ *       mean something only where {@link #ofFile} made them.</li>
+ *   <li>{@link #look} is the render thread's. The system is asked on a job, so a first draw has no picture yet.</li>
+ *   <li>{@code FileIconTheme} answers these names for types it has no icon for.</li>
+ * </ul>
+ */
+public final class SystemIcons {
+
+    private static final String EXTENSION_PREFIX = "system:ext/";
+    private static final String FILE_PREFIX = "system:file/";
+    private static final Pattern EXTENSION = Pattern.compile("[a-z0-9_+\\-]{1,32}");
+
+    /** The sizes systems keep; asking between them gets a scaled one. */
+    private static final int[] SIZES = {16, 32, 48, 256};
+
+    /** What a name looks like at one size. */
+    public static final class Look {
+        private static final Look LOADING = new Look(null, true);
+        private static final Look NONE = new Look(null, false);
+
+        /** Null while {@link #loading}, and where the system has no picture of its own for it. */
+        @Nullable
+        public final CgTexture2D texture;
+        public final boolean loading;
+
+        private Look(@Nullable CgTexture2D texture, boolean loading) {
+            this.texture = texture;
+            this.loading = loading;
+        }
+    }
+
+    private static final List<String> FILES = new ArrayList<>();
+    private static final Map<String, Integer> FILE_TOKENS = new HashMap<>();
+
+    private static final Map<String, Look> LOOKS = new ConcurrentHashMap<>();
+    /** Equal pictures share one texture: most types a computer doesn't know look alike. */
+    private static final Map<ByteBuffer, Look> PICTURES = new HashMap<>();
+    /** The system's page for a type it knows nothing of, by size. Ours reads better, so it counts as none. */
+    private static final Map<Integer, byte[]> BLANK = new ConcurrentHashMap<>();
+
+    private SystemIcons() {
+    }
+
+    public static boolean is(@Nullable String name) {
+        return name != null && (name.startsWith(EXTENSION_PREFIX) || name.startsWith(FILE_PREFIX));
+    }
+
+    /** The name for files of {@code extension}, or null where nothing answers or it isn't a plain extension. */
+    @Nullable
+    public static String ofExtension(String extension) {
+        if (!CgFileIcons.isAvailable() || !EXTENSION.matcher(extension).matches()) return null;
+        return EXTENSION_PREFIX + extension;
+    }
+
+    /** The name for one file's own picture, or null where nothing answers. Only for a path on this computer. */
+    @Nullable
+    public static synchronized String ofFile(String path) {
+        if (!CgFileIcons.isAvailable()) return null;
+        Integer token = FILE_TOKENS.get(path);
+        if (token == null) {
+            token = FILES.size();
+            FILES.add(path);
+            FILE_TOKENS.put(path, token);
+        }
+        return FILE_PREFIX + token;
+    }
+
+    /** The picture to draw for {@code name} across {@code pixels} device pixels. */
+    public static Look look(String name, int pixels) {
+        int size = SIZES[SIZES.length - 1];
+        for (int each : SIZES) {
+            if (pixels <= each) {
+                size = each;
+                break;
+            }
+        }
+        String key = size + "|" + name;
+        Look known = LOOKS.get(key);
+        if (known != null) return known;
+        LOOKS.put(key, Look.LOADING);
+        load(key, name, size);
+        return Look.LOADING;
+    }
+
+    private static void load(String key, String name, int size) {
+        JobScheduler.shared().job(CgJobKey.of(key, "system-icon"), CgJobLane.LATENCY, context -> ask(name, size))
+                .onDone(picture -> LOOKS.put(key, picture == null ? Look.NONE : upload(picture)))
+                .submit()
+                .onError(error -> {
+                    LOOKS.put(key, Look.NONE);
+                    CrystalGuiCore.LOGGER.warn("[cgui] no system icon for {}: {}", name, error);
+                });
+    }
+
+    /** A job's. */
+    @Nullable
+    private static CgFileIcons.Picture ask(String name, int size) {
+        CgFileIcons.Picture picture;
+        if (name.startsWith(FILE_PREFIX)) {
+            String path = file(name);
+            picture = path == null ? null : CgFileIcons.forFile(path, size);
+        } else {
+            picture = CgFileIcons.forExtension(name.substring(EXTENSION_PREFIX.length()), size);
+        }
+        if (picture == null) return null;
+        byte[] blank = BLANK.computeIfAbsent(size, each -> {
+            CgFileIcons.Picture unknown = CgFileIcons.forExtension("", each);
+            return unknown == null ? new byte[0] : unknown.rgba;
+        });
+        return Arrays.equals(blank, picture.rgba) ? null : picture;
+    }
+
+    @Nullable
+    private static synchronized String file(String name) {
+        try {
+            int token = Integer.parseInt(name.substring(FILE_PREFIX.length()));
+            return token >= 0 && token < FILES.size() ? FILES.get(token) : null;
+        } catch (NumberFormatException written) {
+            return null;
+        }
+    }
+
+    private static Look upload(CgFileIcons.Picture picture) {
+        return PICTURES.computeIfAbsent(ByteBuffer.wrap(picture.rgba), pixels -> {
+            CgTexture2D texture = CgTexture2D.create("crystalgui.system-icon." + PICTURES.size(),
+                    CgTextureDesc.of(picture.width, picture.height, CgFormat.RGBA8_UNORM));
+            ByteBuffer data = ByteBuffer.allocateDirect(picture.rgba.length);
+            data.put(picture.rgba).flip();
+            texture.write(0, 0, 0, picture.width, picture.height, CgFormat.RGBA8_UNORM, data);
+            return new Look(texture, false);
+        });
+    }
+}

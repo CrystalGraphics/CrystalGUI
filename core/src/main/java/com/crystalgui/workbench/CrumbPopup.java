@@ -81,7 +81,8 @@ final class CrumbPopup {
                 String name = child.resource().name();
                 if (!name.toLowerCase(Locale.ROOT).contains(typed)) continue;
                 sink.accept(QuickPickEntry.plain(QuickPickItem.of(Integer.toString(i), name)
-                        .withIconName(FileIconTheme.getDefault().iconFor(name, child.folder(), false))));
+                        .withIconName(child.folder() ? FileIconTheme.getDefault().iconFor(name, true, false)
+                                : FileIconTheme.getDefault().iconFor(name, workbench.workspace().diskPath(child.resource())))));
             }
         });
         pick.onAccepted.connect(id -> {
