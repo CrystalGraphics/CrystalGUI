@@ -94,8 +94,8 @@
       for (const side of ['top', 'right', 'bottom', 'left']) {
         out[`border-${side}-width`] = c[`border-${side}-width`];
       }
-      // What the browser's own stylesheet gives a heading or a paragraph
-      if (/^(P|H[1-6])$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      // What the browser's own stylesheet gives a heading, a paragraph or a rule
+      if (/^(P|H[1-6]|HR)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
         'inline-end': c.direction === 'rtl' ? 'left' : 'right' };
       for (const [from, to] of vertical ? [] : Object.entries(logical)) {

@@ -37,7 +37,7 @@ public class TableSpanTest extends UiDocumentTestBase {
 
     private void lay(String css, Cell[]... rows) {
         document.styles().addStylesheet(StyleSheet.parse(".table { display: table; border-spacing: 2px; " + css + " }"
-                + ".row { display: table-row; } .cell { display: table-cell; }"));
+                + ".row { display: table-row; } .cell { display: table-cell; vertical-align: top; }"));
         UIElement page = new UIElement(), table = new UIElement().addClass("table");
         page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (Cell[] cells : rows) {

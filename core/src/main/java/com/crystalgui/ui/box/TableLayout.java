@@ -91,7 +91,8 @@ final class TableLayout {
                 style.get(StylePropertyRegistry.BORDER_COLLAPSE) == BorderCollapse.COLLAPSE,
                 spacing(style, true, font, zoom), spacing(style, false, font, zoom),
                 style.get(StylePropertyRegistry.CAPTION_SIDE) == CaptionSide.BOTTOM,
-                style.get(StylePropertyRegistry.VISIBILITY) == Visibility.COLLAPSE);
+                style.get(StylePropertyRegistry.VISIBILITY) == Visibility.COLLAPSE,
+                VerticalAlign.BASELINE.equals(style.get(StylePropertyRegistry.VERTICAL_ALIGN)));
     }
 
     /** {@code border-spacing} on one axis, which the old one-axis name replaces. */

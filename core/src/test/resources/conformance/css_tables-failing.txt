@@ -18,8 +18,6 @@ css/css-tables/caption-orthogonal-block-start-margin.html
   every element is where Chrome puts it
 css/css-tables/caption-orthogonal-margin-in-table-block-axis.html
   every element is where Chrome puts it
-css/css-tables/caption-side-1.html
-  every element is where Chrome puts it
 css/css-tables/caption-writing-mode-001.html
   every element is where Chrome puts it
 css/css-tables/caption-writing-mode-002.html
@@ -72,31 +70,15 @@ css/css-tables/display-contents-002.html
   every element is where Chrome puts it
 css/css-tables/display-contents-003.html
   every element is where Chrome puts it
-css/css-tables/fixed-layout-1.html
-  every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
   every element is where Chrome puts it
 css/css-tables/fractional-percent-width.html
-  every element is where Chrome puts it
-css/css-tables/height-distribution/computing-row-measure-0.html
-  every element is where Chrome puts it
-css/css-tables/height-distribution/computing-row-measure-1.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html
   every element is where Chrome puts it
-css/css-tables/html-to-css-mapping-1.html
-  every element is where Chrome puts it
-css/css-tables/html-to-css-mapping-2.html
-  every element is where Chrome puts it
-css/css-tables/html5-table-formatting-1.html
-  every element is where Chrome puts it
-css/css-tables/html5-table-formatting-2.html
-  every element is where Chrome puts it
 css/css-tables/html5-table-formatting-3.html
-  every element is where Chrome puts it
-css/css-tables/html5-table-formatting-fixed-layout-1.html
   every element is where Chrome puts it
 css/css-tables/multicol-table-collapsed-border-crash.html
   every element is where Chrome puts it
@@ -204,19 +186,9 @@ css/css-tables/visibility-collapse-colgroup-crash.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-colspan-003.html
   every element is where Chrome puts it
-css/css-tables/visibility-collapse-non-rowcol-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-002-dynamic.html
-  every element is where Chrome puts it
 css/css-tables/visibility-collapse-row-003-dynamic.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-row-004.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-group-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-group-002.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowcol-001.html
   every element is where Chrome puts it
@@ -232,23 +204,7 @@ css/css-tables/visibility-collapse-rowspan-003.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowspan-005.html
   every element is where Chrome puts it
-css/css-tables/visibility-hidden-col-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-nested-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-nested-002.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-row-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-hidden-row-002.html
-  every element is where Chrome puts it
-css/css-tables/width-distribution/computing-column-measure-0.html
-  every element is where Chrome puts it
-css/css-tables/width-distribution/computing-column-measure-1.html
-  every element is where Chrome puts it
 css/css-tables/width-distribution/computing-column-measure-2.html
-  every element is where Chrome puts it
-css/css-tables/width-distribution/computing-table-width-0.html
   every element is where Chrome puts it
 css/css-tables/width-distribution/td-min-width-auto-layout.html
   every element is where Chrome puts it
