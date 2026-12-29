@@ -1,5 +1,10 @@
 package com.crystalgui.style.animation;
 
+import java.util.Map;
+import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.HashMap;
+import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.property.CssNumbers;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.CssMath;
@@ -235,19 +240,87 @@ public final class KeyframeEffect extends AnimationEffect {
             for (Keyframe each : out) if (each.easing() == null) each.easing(CgEasings.LINEAR);
             return out;
         }
+        return computedKeyframes();
+    }
+
+    /**
+     * A CSS animation's frames as the web's {@code getKeyframes()} has them: one for each offset, easing and composite,
+     * with {@code var()} worked out, and a property a keyframes rule gives no start or end taking the element's own.
+     */
+    private List<Keyframe> computedKeyframes() {
         List<Keyframe> out = new ArrayList<>(compiled.frames().size());
+        Set<StyleProperty<?>> named = new LinkedHashSet<>();
         for (Keyframes.Frame frame : compiled.frames()) {
             Keyframe each = Keyframe.at(frame.offset());
             each.computed = (double) frame.offset();
             each.phase = frame.phase();
             each.easing(frame.easing() != null ? frame.easing() : unsaid);
-            if (frame.composition() != null) each.composite(Composite.valueOf(frame.composition().toUpperCase(java.util.Locale.ROOT)));
+            if (frame.composition() != null) each.composite(Composite.valueOf(frame.composition().toUpperCase(Locale.ROOT)));
             for (StyleRule.Declaration declaration : frame.declarations()) {
-                each.set(declaration.property().name, declaration.value().rawValue);
+                if (declaration.property() instanceof VariableProperty) continue;
+                named.add(declaration.property());
+                put(each, frame, declaration);
             }
-            out.add(each);
+            Keyframe alike = null;
+            for (Keyframe had : out) {
+                if (had.computed.equals(each.computed) && had.phase == each.phase && had.easing().equals(each.easing())
+                        && had.composite() == each.composite()) alike = had;
+            }
+            if (alike == null) {
+                out.add(each);
+            } else {
+                Keyframe into = alike;
+                each.text().forEach(into::set);
+                each.typed().forEach((property, value) -> set(into, property, value));
+            }
         }
+        implicit(out, named, 0);
+        implicit(out, named, 1);
         return out;
+    }
+
+    private void put(Keyframe into, Keyframes.Frame frame, StyleRule.Declaration declaration) {
+        StyleValue<?> value = declaration.value();
+        if (value instanceof DeferredValue<?> deferred) {
+            Map<String, String> own = new HashMap<>();
+            for (StyleRule.Declaration each : frame.declarations()) {
+                if (each.property() instanceof VariableProperty) own.put(each.property().name, each.value().rawValue);
+            }
+            StyleEnvironment environment = target.getStyle().environment();
+            Object worked = deferred.resolve(own.isEmpty() ? environment : environment.showing(own)).compute();
+            if (worked != null) set(into, declaration.property(), worked);
+            return;
+        }
+        into.set(declaration.property().name, value.rawValue);
+    }
+
+    /** What no rule gives at {@code offset}, from the element's own style, in a frame of the animation's own easing. */
+    private void implicit(List<Keyframe> frames, Set<StyleProperty<?>> named, int offset) {
+        Set<StyleProperty<?>> missing = new LinkedHashSet<>(named);
+        Keyframe own = null;
+        int after = 0;
+        for (Keyframe each : frames) {
+            if (each.computed > offset || each.phase != null) continue;
+            after++;
+            if (each.computed != offset) continue;
+            missing.removeIf(property -> each.text().containsKey(property.name) || each.typed().containsKey(property));
+            if (each.composite() == null && each.easing().equals(unsaid)) own = each;
+        }
+        if (missing.isEmpty()) return;
+        if (own == null) {
+            own = Keyframe.at(offset).easing(unsaid).composite(Composite.REPLACE);
+            own.computed = (double) offset;
+            frames.add(after, own);
+        }
+        for (StyleProperty<?> property : missing) {
+            Object value = target.getStyle().getSettled(property);
+            set(own, property, value != null ? value : target.getStyle().startingValue(property));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void set(Keyframe into, StyleProperty<T> property, Object value) {
+        if (value != null) into.set(property, (T) value);
     }
 
     /** Replaces the keyframes; the animation playing this takes them from now on. */
