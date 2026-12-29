@@ -122,7 +122,8 @@ public final class AnimationEngine {
         /** {@code play()} or {@code pause()} was called: {@code animation-play-state} no longer moves it. */
         boolean userPlayState;
         /** {@code updateTiming()} or {@code setKeyframes()} was called: the CSS no longer sets these. */
-        boolean timingFrozen, framesFrozen;
+        int heldTiming;
+        boolean framesFrozen;
         boolean persisted, replaced;
         /** Replaced by later ones, which is what {@code replaceState} says; {@code replaced} is also one over. */
         boolean superseded;
@@ -533,10 +534,12 @@ public final class AnimationEngine {
                 return;
             }
             long before = timeNanos(one);
-            one.spec = specOf(effect.timing(), effect.composite(), one.spec);
+            AnimationSpec set = specOf(effect.timing(), effect.composite(), one.spec);
+            one.heldTiming |= one.spec.differing(set);
+            one.spec = set;
+            if (effect.compiled() != one.frames) one.framesFrozen = true;
             one.frames = effect.compiled();
             one.named = named(one.frames);
-            one.timingFrozen = one.framesFrozen = true;
             Animated animated = active.get(element);
             if (animated != null) animated.stale = true;
             if (one.replaced && !one.superseded && !one.cancelled && one.spec.forwards()) reinstate(element, one);
@@ -943,7 +946,7 @@ public final class AnimationEngine {
         if (one.effect == null && one.transitioned != null) {
             StyleProperty property = one.transitioned;
             one.effect = new KeyframeEffect(element, List.of(Keyframe.at(0).set(property, one.from),
-                    Keyframe.at(1).set(property, one.to)), timingOf(one.spec));
+                    Keyframe.at(1).set(property, one.to)), timingOf(one.spec)).ofPseudo();
             attach(element, one, one.effect);
         } else if (one.effect == null) {
             one.effect = KeyframeEffect.over(element, one.frames, timingOf(one.spec));
@@ -970,7 +973,8 @@ public final class AnimationEngine {
         one.frames = effect.compiled();
         one.named = named(one.frames);
         one.spec = specOf(effect.timing(), effect.composite(), one.spec);
-        one.timingFrozen = one.framesFrozen = true;
+        one.heldTiming = AnimationSpec.TIMING;
+        one.framesFrozen = true;
         one.transitioned = null;
         attach(target, one, effect);
         // One taken off for being over, with what it played before, is back to play this
@@ -991,7 +995,7 @@ public final class AnimationEngine {
 
     void timeline(Styleable element, Running one, AnimationTimeline timeline) {
         one.spec = one.spec.withTimeline(timeline);
-        one.timingFrozen = true;
+        one.heldTiming |= AnimationSpec.TIMELINE;
         stale(element);
     }
 
@@ -1000,7 +1004,7 @@ public final class AnimationEngine {
             throw new UnsupportedOperationException("a transition runs on the document's clock, which has no range");
         }
         one.spec = one.spec.withRange(range);
-        one.timingFrozen = true;
+        one.heldTiming |= AnimationSpec.RANGE;
         stale(element);
     }
 
@@ -1009,7 +1013,7 @@ public final class AnimationEngine {
             throw new UnsupportedOperationException("a transition is started by its style change, not by a trigger");
         }
         one.spec = one.spec.withTrigger(trigger);
-        one.timingFrozen = true;
+        one.heldTiming |= AnimationSpec.TRIGGER;
         one.triggered = false;
         one.active = false;
         one.held = 0;
@@ -1999,7 +2003,8 @@ public final class AnimationEngine {
         if (animated.hidden) specs = Collections.emptyList();
         List<Running> before = new ArrayList<>();
         List<Running> scripted = new ArrayList<>();
-        for (Running each : animated.running) (each.scripted ? scripted : before).add(each);
+        // One the style let go of and a script played again is its own now, as Java's are
+        for (Running each : animated.running) (each.scripted || each.untied ? scripted : before).add(each);
         before.addAll(animated.parked);
         animated.parked.clear();
         animated.running.clear();
@@ -2040,7 +2045,11 @@ public final class AnimationEngine {
                     if (one.handle != null) one.handle.renewReady();
                 }
             }
-            if (!one.timingFrozen) one.spec = spec;
+            one.spec = one.heldTiming == 0 ? spec : spec.keeping(one.spec, one.heldTiming);
+            if (one.effect != null) {
+                one.effect.follow(timingOf(one.spec));
+                if ((one.heldTiming & AnimationSpec.TIMING) != AnimationSpec.TIMING) one.effect.followComposite(Composite.of(one.spec.composition()));
+            }
             if (!one.framesFrozen) {
                 if (one.frames != frames) one.named = named(frames);
                 one.frames = frames;

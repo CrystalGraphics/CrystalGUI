@@ -17,7 +17,7 @@ import java.util.Set;
 public final class AnimationShorthand implements Shorthand {
 
     private static final Set<String> DIRECTIONS = Set.of("normal", "reverse", "alternate", "alternate-reverse");
-    private static final Set<String> FILLS = Set.of("forwards", "backwards", "both");
+    private static final Set<String> FILLS = Set.of("none", "forwards", "backwards", "both");
     private static final Set<String> STATES = Set.of("running", "paused");
 
     @Override
