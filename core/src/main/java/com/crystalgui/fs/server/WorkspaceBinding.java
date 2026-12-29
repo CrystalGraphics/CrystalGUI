@@ -318,9 +318,10 @@ public final class WorkspaceBinding<T> {
         });
         router.file(FsMethods.CREATE, request -> {
             CgPath path = allowed(request.path(), WorkspaceOperation.WRITE);
+            byte[] content = contentOf(request);
             return change(request.op(), () -> {
                 requireValidName(path);
-                return FileTask.of(() -> trusted.create(actor, path, request.content()))
+                return FileTask.of(() -> trusted.create(actor, path, content))
                         .then(etag -> {
                             touched(path);
                             audit.record(actor, WorkspaceOperation.WRITE, path);

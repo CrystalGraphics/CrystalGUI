@@ -233,6 +233,17 @@ public class WorkspaceEndToEndTest {
                 big.length(), reply.result().bytes().length);
     }
 
+    /** Over the inline limit the bytes go ahead as an upload, and a create has to take them from there. */
+    @Test
+    public void aLargeNewFileIsCreatedWhole() {
+        byte[] big = bigText().getBytes(StandardCharsets.UTF_8);
+
+        workspace.files().create(file("new.gif"), big);
+        for (int i = 0; i < 12; i++) pump();
+
+        assertArrayEquals(big, files.read(CgPath.parse("proj:new.gif")));
+    }
+
     /**
      * <b>A copy is one message, and the bytes never leave the server.</b>
      *
