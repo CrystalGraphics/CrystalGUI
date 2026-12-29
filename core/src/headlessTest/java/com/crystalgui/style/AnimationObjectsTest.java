@@ -147,7 +147,7 @@ public class AnimationObjectsTest {
         assertEquals(List.of("finish"), told);
         at(1.3);
         assertEquals("a finished one that fills nothing is gone", List.of(), card.getAnimations());
-        assertEquals(Animation.ReplaceState.REMOVED, animation.replaceState());
+        assertEquals("only a later one replacing it says REMOVED", Animation.ReplaceState.ACTIVE, animation.replaceState());
     }
 
     @Test

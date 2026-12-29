@@ -101,7 +101,9 @@ public final class AnimationEngine {
             StylePropertyRegistry.ANIMATION_FILL_MODE, StylePropertyRegistry.ANIMATION_PLAY_STATE,
             StylePropertyRegistry.ANIMATION_TIMELINE, StylePropertyRegistry.ANIMATION_RANGE_START,
             StylePropertyRegistry.ANIMATION_RANGE_END, StylePropertyRegistry.ANIMATION_COMPOSITION,
-            StylePropertyRegistry.ANIMATION_TRIGGER));
+            StylePropertyRegistry.ANIMATION_TRIGGER,
+            // A transition no longer named is cancelled
+            StylePropertyRegistry.TRANSITION, StylePropertyRegistry.TRANSITION_PROPERTY));
 
     static final class Running {
         AnimationSpec spec;
@@ -109,6 +111,8 @@ public final class AnimationEngine {
         double rate = 1;
         /** Made by {@code animate()}, not by the CSS: nothing the CSS says takes it away. */
         boolean scripted;
+        /** A CSS one the CSS stopped asking for: played again, it is as one Java made. */
+        boolean untied;
         /** Cancelled from Java: it stays so until it is played, or the CSS stops asking for it. */
         boolean cancelled;
         /** {@code play()} or {@code pause()} was called: {@code animation-play-state} no longer moves it. */
@@ -116,12 +120,18 @@ public final class AnimationEngine {
         /** {@code updateTiming()} or {@code setKeyframes()} was called: the CSS no longer sets these. */
         boolean timingFrozen, framesFrozen;
         boolean persisted, replaced;
+        /** Replaced by later ones, which is what {@code replaceState} says; {@code replaced} is also one over. */
+        boolean superseded;
+        /** When it was made among the engine's animations: a later one composites over an earlier one. */
+        int order;
         Animation handle;
         KeyframeEffect effect;
         Keyframes frames;
         /** Every property the frames name, once each. */
         StyleProperty<?>[] named;
         long start;
+        /** Its document timeline's time zero, which its start time is told against. */
+        long origin;
         /** When it was paused, or -1 while it runs. */
         long pausedAt = -1;
         /** At a rate of 0, the time it stands at: nothing moves it. */
@@ -435,7 +445,7 @@ public final class AnimationEngine {
         one.start = time.getAsLong();
         one.playPending = true;
         Animated animated = active.computeIfAbsent(element, e -> new Animated());
-        animated.running.add(one);
+        add(animated, one);
         animated.stale = true;
         attach(element, one, effect);
         one.handle = new Animation(this, element, one);
@@ -460,6 +470,11 @@ public final class AnimationEngine {
 
     private void attach(Styleable element, Running one, KeyframeEffect effect) {
         effect.attach(() -> {
+            // A new target takes the animation with it
+            if (one.handle != null && effect.effectTarget() != element) {
+                one.handle.retargeted();
+                return;
+            }
             long before = timeNanos(one);
             one.spec = specOf(effect.timing(), effect.composite(), one.spec);
             one.frames = effect.compiled();
@@ -467,6 +482,7 @@ public final class AnimationEngine {
             one.timingFrozen = one.framesFrozen = true;
             Animated animated = active.get(element);
             if (animated != null) animated.stale = true;
+            if (one.replaced && !one.superseded && !one.cancelled && one.spec.forwards()) reinstate(element, one);
             // A new length keeps the current time: one held at the old end goes on from there, or stays past the new one
             boolean running = !one.cancelled && !one.playPending && one.pausedAt < 0 && one.rate != 0;
             if (running && (before != runNanos(one) || before > endNanos(one))) {
@@ -475,7 +491,7 @@ public final class AnimationEngine {
                 one.soughtTo = before;
             }
             if (one.handle != null) one.handle.timingChanged();
-        }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()));
+        }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()), () -> one.rate);
     }
 
     private static AnimationSpec specOf(EffectTiming t, Composite composite) {
@@ -492,7 +508,7 @@ public final class AnimationEngine {
         CgEasing effect = t.easing() == com.crystalgraphics.easing.CgEasings.LINEAR ? null : t.easing();
         return new AnimationSpec(base == null ? "" : base.name(), duration,
                 base == null ? com.crystalgraphics.easing.CgEasings.LINEAR : base.easing(), effect, t.iterationStart(),
-                (long) (t.delay() * 1e6), (long) (Math.max(0, t.endDelay()) * 1e6), t.iterations(), reverse, alternate,
+                (long) (t.delay() * 1e6), (long) (t.endDelay() * 1e6), t.iterations(), reverse, alternate,
                 forwards, backwards, base != null && base.paused(),
                 base == null ? AnimationTimeline.AUTO : base.timeline(), base == null ? AnimationRange.NORMAL : base.range(),
                 composite.mode(), base == null ? null : base.trigger());
@@ -522,8 +538,11 @@ public final class AnimationEngine {
         return time.getAsLong();
     }
 
+    private int made;
+
     /** Takes in {@code animation}, made with {@code new Animation(...)}: it stays idle until it plays. */
     void adopt(Animation animation, Running one) {
+        if (one.order == 0) one.order = ++made;
         one.handle = animation;
         if (one.effect != null) attach(animation.target(), one, one.effect);
     }
@@ -715,7 +734,7 @@ public final class AnimationEngine {
                 || spec.duration() > 0 && Double.isInfinite(spec.iterations())) {
             return Long.MAX_VALUE;
         }
-        return spec.delay() + (long) EffectTiming.active(spec.duration(), spec.iterations()) + spec.delayEnd();
+        return Math.max(0, spec.delay() + (long) EffectTiming.active(spec.duration(), spec.iterations()) + spec.delayEnd());
     }
 
     void cancel(Styleable element, Running one) {
@@ -732,6 +751,7 @@ public final class AnimationEngine {
         if (one.transitioned != null) {
             Animated animated = active.get(element);
             if (animated != null && animated.transitions.remove(one)) {
+                if (one.handle != null) one.handle.cancelledByEngine();
                 element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL);
                 endSlot(element, animated, one.transitioned);
             }
@@ -741,7 +761,9 @@ public final class AnimationEngine {
         animated.running.remove(one);
         // A CSS animation is remembered so the CSS asking for it again does not bring it back
         if (!one.scripted) animated.parked.add(one);
-        if (!one.ended) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
+        if (one.handle != null) one.handle.cancelledByEngine();
+        // animationcancel and its kin are a CSS animation's alone
+        if (!one.ended && !one.scripted) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
         animated.stale = true;
     }
 
@@ -805,7 +827,7 @@ public final class AnimationEngine {
             Animated from = active.get(was);
             if (from != null && from.running.remove(one)) {
                 from.stale = true;
-                animated(target).running.add(one);
+                add(animated(target), one);
             }
         }
         one.effect = effect;
@@ -821,6 +843,14 @@ public final class AnimationEngine {
             reinstate(target, one);
         }
         stale(target);
+    }
+
+    /** Moves {@code one} to a document timeline with another time zero: its start time stays, so its time moves. */
+    void origin(Styleable element, Running one, long origin) {
+        if (origin == one.origin) return;
+        if (one.pausedAt < 0 && !one.playPending) one.start += origin - one.origin;
+        one.origin = origin;
+        stale(element, one);
     }
 
     void timeline(Styleable element, Running one, AnimationTimeline timeline) {
@@ -885,9 +915,9 @@ public final class AnimationEngine {
             one.group.attach(() -> {
                 retime(one);
                 stale(element, one);
-            }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()));
+            }, () -> cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong()), () -> one.rate);
             if (!groups.contains(one)) groups.add(one);
-            one.replaced = false;
+            one.replaced = one.superseded = false;
             return;
         }
         Animated animated = animated(element);
@@ -895,9 +925,9 @@ public final class AnimationEngine {
         if (one.transitioned != null) {
             if (!animated.transitions.contains(one)) insertTransition(animated, one);
         } else if (!animated.running.contains(one)) {
-            animated.running.add(one);
+            add(animated, one);
         }
-        one.replaced = false;
+        one.replaced = one.superseded = false;
         animated.stale = true;
     }
 
@@ -1188,7 +1218,7 @@ public final class AnimationEngine {
         // Its keyframes set from Java: it plays them as any animation does, still a transition by its events
         if (!twoValued(one)) {
             double at = keyframeAt(one.spec, elapsed);
-            if (!Double.isNaN(at)) values(element, one, at);
+            if (!Double.isNaN(at)) values(element, one, at, stepsBefore(one.spec, elapsed));
             return;
         }
         show(one.transitioned, snapped(element, one.transitioned, transitionValue(one, progress)), sampled.indexOf(one.transitioned));
@@ -1623,12 +1653,24 @@ public final class AnimationEngine {
             if (one.handle != null) one.handle.readyIfSettled();
         }
         settled.clear();
+        settlePromises();
+        for (int i = 0; i < cssEvents.size(); i++) cssEvents.get(i).run();
+        cssEvents.clear();
         for (int i = 0; i < transitionEvents.size(); i++) {
             TransitionEvent event = transitionEvents.get(i);
             event.element().transitionEvent(event.property(), event.phase());
         }
         transitionEvents.clear();
-        settlePromises();
+    }
+
+    /** {@code animationstart} and its kin, held while the tick samples. */
+    private final List<Runnable> cssEvents = new ArrayList<>();
+
+    private void emit(Styleable element, String name, AnimationPhase phase) {
+        // Java's animations have no name, and no CSS events
+        if (name.isEmpty()) return;
+        if (ticking) cssEvents.add(() -> element.animationEvent(name, phase));
+        else element.animationEvent(name, phase);
     }
 
     /**
@@ -1636,7 +1678,18 @@ public final class AnimationEngine {
      * elements, which the tick walks.
      */
     private void settlePromises() {
+        // By when each finishes, then by composite order; removals after all of them
+        for (int i = 1; i < polling.size(); i++) {
+            Animation next = polling.get(i);
+            int at = i;
+            while (at > 0 && next.finishesBefore(polling.get(at - 1))) {
+                polling.set(at, polling.get(at - 1));
+                at--;
+            }
+            polling.set(at, next);
+        }
         for (int i = 0; i < polling.size(); i++) polling.get(i).poll();
+        for (int i = 0; i < polling.size(); i++) polling.get(i).pollRemoved();
         polling.clear();
     }
 
@@ -1703,6 +1756,20 @@ public final class AnimationEngine {
         }
     }
 
+    /** Cancels each transition whose property {@code transition} no longer names, finished or running. */
+    private void untransition(Styleable element, Animated animated) {
+        for (int i = animated.transitions.size() - 1; i >= 0; i--) {
+            Running one = animated.transitions.get(i);
+            if (one.scripted || one.userPlayState || transitionSpec(element, one.transitioned) != null
+                    || transitionsDiscretely(element, one.transitioned)) continue;
+            animated.transitions.remove(i);
+            one.untied = true;
+            one.cancelled = true;
+            transitionCancelled(element, one);
+            endSlot(element, animated, one.transitioned);
+        }
+    }
+
     /** Keeps the animations still named, in their places, and starts the new ones. */
     private void read(Styleable element, long now) {
         List<AnimationSpec> specs = AnimationSpec.of(element.getStyle());
@@ -1761,12 +1828,14 @@ public final class AnimationEngine {
         }
         // What is no longer asked for was cancelled, unless it had finished: `animationcancel`
         for (Running gone : before) {
+            gone.untied = true;
             if (gone.cancelled) continue;
             cancelled(element, gone);
             gone.cancelled = true;
             if (gone.handle != null) gone.handle.cancelledByEngine();
         }
         animated.running.addAll(scripted);
+        untransition(element, animated);
         animated.stale = true;
         active.put(element, animated);
     }
@@ -1804,7 +1873,7 @@ public final class AnimationEngine {
     }
 
     private static void cancelled(Styleable element, Running one) {
-        if (!one.ended) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
+        if (!one.ended && !one.scripted) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
     }
 
     static StyleProperty<?>[] named(Keyframes frames) {
@@ -1917,6 +1986,14 @@ public final class AnimationEngine {
     /** The handles to poll once this tick's loop is done, so what their promises run cannot change what it walks. */
     private final List<Animation> polling = new ArrayList<>();
 
+    /** Script animations composite in the order they were made, wherever a change of target or effect puts one. */
+    private void add(Animated animated, Running one) {
+        if (one.order == 0) one.order = ++made;
+        int at = animated.running.size();
+        while (one.scripted && at > 0 && animated.running.get(at - 1).scripted && animated.running.get(at - 1).order > one.order) at--;
+        animated.running.add(at, one);
+    }
+
     /** Takes off what is over and shows nothing, or that a later animation replaces; true where anything changed. */
     private boolean takeOffReplaced(Animated animated) {
         boolean changed = false;
@@ -1925,14 +2002,24 @@ public final class AnimationEngine {
             if (one.persisted) continue;
             boolean over = one.scripted && one.ended && !one.spec.forwards() && one.parent == null;
             boolean was = one.replaced;
-            one.replaced = over || replacedBy(animated, i);
-            // A CSS animation is read again from the style, so it stays in the list and is only called replaced
+            one.superseded = replacedBy(animated, i);
+            one.replaced = over || one.superseded;
             if (one.replaced && one.scripted) {
                 animated.running.remove(i);
                 // Heard of once more, after those still running: its removal comes after their finishing
                 if (one.handle != null && !was) animated.dropped.add(0, one.handle);
             }
             changed |= was != one.replaced;
+        }
+        // A transition the CSS let go of and Java played again is replaced like any other
+        for (int i = animated.transitions.size() - 1; i >= 0; i--) {
+            Running one = animated.transitions.get(i);
+            if (!one.untied || one.persisted || !one.ended || !one.spec.forwards()
+                    || !heldAbove(animated, 0, one.transitioned)) continue;
+            animated.transitions.remove(i);
+            one.superseded = one.replaced = true;
+            if (one.handle != null) animated.dropped.add(0, one.handle);
+            changed = true;
         }
         return changed;
     }
@@ -1942,6 +2029,7 @@ public final class AnimationEngine {
         collectHandles(animated);
         if (ticking) return;
         for (int i = from; i < polling.size(); i++) polling.get(i).poll();
+        for (int i = from; i < polling.size(); i++) polling.get(i).pollRemoved();
         while (polling.size() > from) polling.remove(polling.size() - 1);
     }
 
@@ -1968,17 +2056,22 @@ public final class AnimationEngine {
      */
     private static boolean replacedBy(Animated animated, int index) {
         Running one = animated.running.get(index);
-        if (!one.ended || !one.spec.forwards() || one.named.length == 0) return false;
+        // One the CSS still asks for is never replaced
+        if (!(one.scripted || one.untied) || !one.ended || !one.spec.forwards() || one.named.length == 0) return false;
         for (StyleProperty<?> property : one.named) {
-            boolean held = false;
-            for (int later = index + 1; later < animated.running.size() && !held; later++) {
-                Running other = animated.running.get(later);
-                held = other.spec.composition() == Composition.Mode.REPLACE && (other.ended ? other.spec.forwards() : other.iteration >= 0)
-                        && Arrays.asList(other.named).contains(property);
-            }
-            if (!held) return false;
+            if (!heldAbove(animated, index + 1, property)) return false;
         }
         return true;
+    }
+
+    /** Whether one of the animations from {@code first} on is finished and holds {@code property} in its place. */
+    private static boolean heldAbove(Animated animated, int first, StyleProperty<?> property) {
+        for (int i = first; i < animated.running.size(); i++) {
+            Running other = animated.running.get(i);
+            if (other.spec.composition() == Composition.Mode.REPLACE && other.ended && other.spec.forwards()
+                    && Arrays.asList(other.named).contains(property)) return true;
+        }
+        return false;
     }
 
     /** Nanoseconds into {@code one} at {@code ref}, its rate applied. */
@@ -1997,8 +2090,7 @@ public final class AnimationEngine {
         if (local == UNRESOLVED) return UNRESOLVED;
         double progress = keyframeAt(group.spec, local - group.spec.delay());
         if (Double.isNaN(progress)) return UNRESOLVED;
-        CgEasing easing = group.spec.effectEasing();
-        double eased = easing == null ? progress : easing.ease(progress);
+        double eased = effectEased(group.spec, progress, stepsBefore(group.spec, local - group.spec.delay()));
         return (long) (eased * group.spec.duration());
     }
 
@@ -2057,32 +2149,32 @@ public final class AnimationEngine {
         double iterations = spec.iterations();
         if (elapsed < 0) {
             double at = keyframeAt(spec, elapsed);
-            if (!Double.isNaN(at)) values(element, one, at);
+            if (!Double.isNaN(at)) values(element, one, at, stepsBefore(spec, elapsed));
             return;
         }
         double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
         double begun = position + spec.iterationStart();
         if (one.iteration < 0) {
             one.iteration = 0;
-            element.animationEvent(spec.name(), AnimationPhase.START);
+            emit(element, spec.name(), AnimationPhase.START);
         }
         if (position >= iterations) {
             // The end event, and the animation being over, wait out `animation-delay-end`
             if (!one.ended && elapsed >= EffectTiming.active(spec.duration(), iterations) + spec.delayEnd()) {
                 one.ended = true;
-                element.animationEvent(spec.name(), AnimationPhase.END);
+                emit(element, spec.name(), AnimationPhase.END);
             }
             double at = keyframeAt(spec, elapsed);
-            if (!Double.isNaN(at)) values(element, one, at);
+            if (!Double.isNaN(at)) values(element, one, at, stepsBefore(spec, elapsed));
             return;
         }
         one.ended = false;
         long iteration = (long) begun;
         if (iteration > one.iteration) {
             one.iteration = iteration;
-            element.animationEvent(spec.name(), AnimationPhase.ITERATION);
+            emit(element, spec.name(), AnimationPhase.ITERATION);
         }
-        values(element, one, keyframeAt(spec, elapsed));
+        values(element, one, keyframeAt(spec, elapsed), false);
     }
 
     /**
@@ -2094,10 +2186,13 @@ public final class AnimationEngine {
         double iterations = spec.iterations();
         if (elapsed < 0) return spec.backwards() ? directed(spec, 0, 0) : Double.NaN;
         double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
-        if (position >= iterations) {
+        // A negative end delay ends the effect short of its last play, and it fills from there
+        boolean cut = spec.delayEnd() < 0 && spec.duration() > 0
+                && elapsed >= EffectTiming.active(spec.duration(), iterations) + spec.delayEnd();
+        if (position >= iterations || cut) {
             if (!spec.forwards()) return Double.NaN;
             // The end of the last iteration, part of one for a fractional count
-            double total = iterations + spec.iterationStart();
+            double total = Math.min(position, iterations) + spec.iterationStart();
             if (Double.isInfinite(total)) {
                 // No time, repeated for ever: the end of an iteration, and an alternating one runs forwards there
                 double part = spec.iterationStart() % 1;
@@ -2111,9 +2206,30 @@ public final class AnimationEngine {
         return directed(spec, iteration, begun - iteration);
     }
 
-    /** {@code at} through the animation's effect easing, as {@link #values} applies it. */
-    static double effectEased(AnimationSpec spec, double at) {
-        return spec.effectEasing() != null ? spec.effectEasing().ease(Math.max(0, Math.min(1, at))) : at;
+    /**
+     * {@code at} through the animation's effect easing, as {@link #values} applies it.
+     *
+     * @param notBegun what {@link #stepsBefore} says: a {@code steps()} easing has not jumped yet
+     */
+    static double effectEased(AnimationSpec spec, double at, boolean notBegun) {
+        CgEasing easing = spec.effectEasing();
+        if (easing == null) return at;
+        return AnimationEffect.eased(easing, Math.max(0, Math.min(1, at)), notBegun);
+    }
+
+    /**
+     * Whether an animation {@code elapsed} nanoseconds past its delay stands where its effect has not started from: the
+     * delay of one running forwards, or the end of one whose last play ran backwards.
+     */
+    static boolean stepsBefore(AnimationSpec spec, long elapsed) {
+        if (elapsed < 0) return !spec.reverse();
+        double iterations = spec.iterations();
+        if (Double.isInfinite(iterations) || spec.duration() > 0 && elapsed / (double) spec.duration() < iterations) {
+            return false;
+        }
+        double total = iterations + spec.iterationStart();
+        long last = (long) Math.max(0, Math.ceil(total) - 1);
+        return spec.reverse() ^ (spec.alternate() && (last & 1) == 1);
     }
 
     /** Moves a triggered animation to {@code now} and acts on its trigger: the nanoseconds it is in. */
@@ -2172,17 +2288,17 @@ public final class AnimationEngine {
         if (progress == -Double.MAX_VALUE) return;
         double iterations = Double.isInfinite(spec.iterations()) ? 1 : spec.iterations();
         if (progress < 0) {
-            if (spec.backwards()) values(element, one, directed(spec, 0, 0));
+            if (spec.backwards()) values(element, one, directed(spec, 0, 0), !spec.reverse());
             return;
         }
         if (one.iteration < 0) {
             one.iteration = 0;
-            element.animationEvent(spec.name(), AnimationPhase.START);
+            emit(element, spec.name(), AnimationPhase.START);
         }
         if (progress > 1) {
             if (!one.ended) {
                 one.ended = true;
-                element.animationEvent(spec.name(), AnimationPhase.END);
+                emit(element, spec.name(), AnimationPhase.END);
             }
             if (!spec.forwards()) return;
             progress = 1;
@@ -2191,7 +2307,7 @@ public final class AnimationEngine {
         }
         double position = progress * iterations;
         long iteration = (long) Math.max(0, Math.min(Math.ceil(iterations) - 1, Math.floor(position)));
-        values(element, one, directed(spec, iteration, position - iteration));
+        values(element, one, directed(spec, iteration, position - iteration), false);
     }
 
     /** {@code one}'s frames, those named by a timeline range put where that range falls in the animation's, in order. */
@@ -2216,8 +2332,8 @@ public final class AnimationEngine {
         return backwards ? 1 - progress : progress;
     }
 
-    private void values(Styleable element, Running one, double at) {
-        at = effectEased(one.spec, at);
+    private void values(Styleable element, Running one, double at, boolean notBegun) {
+        at = effectEased(one.spec, at, notBegun);
         for (StyleProperty<?> named : one.named) {
             StyleProperty<?> property = typed(named);
             int had = sampled.indexOf(property);

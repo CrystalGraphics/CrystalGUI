@@ -316,6 +316,19 @@ public final class Animation {
         else engine.timeline(element, one, timeline);
     }
 
+    /**
+     * Runs it on a timeline object, as {@code element.animate(effect, timeline)} does at its start.
+     *
+     * <pre>{@code
+     * animation.timeline(new ScrollTimeline(list));
+     * animation.timeline(document.timeline());         // back on the clock
+     * }</pre>
+     */
+    public void timeline(Timeline timeline) {
+        timeline(timeline.spec());
+        timeline.adopt(this);
+    }
+
     /** Where on its timeline it starts: the range of a scroll or view timeline it runs over. */
     public AnimationRange.Edge rangeStart() {
         return one.spec.range().start();
@@ -396,8 +409,9 @@ public final class Animation {
     @Nullable
     public Double startTime() {
         if (one.cancelled || one.pausedAt >= 0 || one.playPending && !one.aborting) return null;
-        if (one.rate == 0) return engine().now() / 1e6;
-        return engine().now() / 1e6 - engine().runNanos(one) / 1e6 / one.rate;
+        double now = (engine().now() - one.origin) / 1e6;
+        if (one.rate == 0) return now;
+        return now - engine().runNanos(one) / 1e6 / one.rate;
     }
 
     /**
@@ -416,7 +430,7 @@ public final class Animation {
             if (!one.cancelled) engine().cancel(element, one);
             return;
         }
-        engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
+        engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6) + one.origin);
         cancelSent = false;
         unfinish();
         readyIfSettled();
@@ -489,7 +503,7 @@ public final class Animation {
     public ReplaceState replaceState() {
         if (persisted) return ReplaceState.PERSISTED;
         // With no effect there is nothing to be replaced
-        return one.replaced && !noEffect ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
+        return one.superseded && !noEffect ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
     }
 
     /**
@@ -571,8 +585,37 @@ public final class Animation {
         orphaned = true;
     }
 
+    /** On a document timeline with its time zero at {@code nanos}. */
+    void origin(long nanos) {
+        if (engine == null) one.origin = nanos;
+        else engine.origin(element, one, nanos);
+    }
+
+    /** The effect's target was changed: it plays on that from now on. */
+    void retargeted() {
+        Styleable was = element;
+        element = one.effect.effectTarget();
+        engine.effect(was, one, one.effect);
+    }
+
+    /** Whether its finish is heard before {@code other}'s: by when each is due, then by which was made first. */
+    boolean finishesBefore(Animation other) {
+        long mine = due(), theirs = other.due();
+        return mine != theirs ? mine < theirs : one.order < other.one.order;
+    }
+
+    private long due() {
+        long end = AnimationEngine.endNanos(one);
+        return end == Long.MAX_VALUE || one.rate <= 0 ? Long.MAX_VALUE : one.start + (long) (end / one.rate);
+    }
+
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
     public void cancel() {
+        // A finish() not yet heard is still heard, and first
+        if (finishOwed) {
+            finishOwed = false;
+            onFinish.emit(this);
+        }
         if (askedEarly != null) askedEarly.clear();
         if (waitsForDocument) {
             waitsForDocument = false;
@@ -705,7 +748,11 @@ public final class Animation {
             finishSent = false;
             finished = new CompletableFuture<>();
         }
-        if (!removeSent && replaceState() == ReplaceState.REMOVED) {
+    }
+
+    /** Called by the engine after every animation was polled: sends its removal. */
+    void pollRemoved() {
+        if (!one.cancelled && !removeSent && replaceState() == ReplaceState.REMOVED) {
             removeSent = true;
             onRemove.emit(this);
         }

@@ -26,9 +26,8 @@ import javax.annotation.Nullable;
 
 /**
  * One {@code <property-name|all> <duration>[ms|s] [<delay>[ms|s]] [timing-function] [material(<id>)]} entry, parsed
- * from a {@code transition} shorthand value. {@code timing-function} is either a keyword
- * ({@code linear|ease|ease-in|ease-out|ease-in-out}) or a {@code cubic-bezier(a,b,c,d)} call with
- * arbitrary control points — no {@code steps()} support (not in the underlying easing library).
+ * from a {@code transition} shorthand value. {@code timing-function} is any CSS easing function: a keyword,
+ * {@code cubic-bezier()}, {@code steps()}, {@code linear()} or {@code spring()}.
  *
  * <pre>{@code
  * transition: background-image 0.6s ease material(mymod:burn, _Edge 2), opacity 0.2s;

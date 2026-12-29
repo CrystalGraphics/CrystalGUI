@@ -1,7 +1,11 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgraphics.easing.CgEasing;
+import com.crystalgraphics.easing.CgStepsEasing;
+import com.crystalgui.style.transition.CssTimingFunction;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
 /**
@@ -28,15 +32,18 @@ public abstract class AnimationEffect {
     @Nullable
     private LongSupplier localTime;
     @Nullable
+    private DoubleSupplier rate;
+    @Nullable
     GroupEffect parent;
 
     AnimationEffect(EffectTiming timing) {
         this.timing = timing;
     }
 
-    void attach(Runnable changed, LongSupplier localTime) {
+    void attach(Runnable changed, LongSupplier localTime, DoubleSupplier rate) {
         this.changed = changed;
         this.localTime = localTime;
+        this.rate = rate;
     }
 
     /** Tells whatever plays it, and the group it is in, that it changed. */
@@ -76,26 +83,67 @@ public abstract class AnimationEffect {
         return Math.max(0, timing.delay() + active + timing.endDelay());
     }
 
-    /** Where the effect is: the numbers the web's {@code getComputedTiming()} has. Times are milliseconds. */
+    /**
+     * Where the effect is: the web's {@code getComputedTiming()}. Times are milliseconds.
+     *
+     * <pre>{@code
+     * AnimationEffect.Computed now = effect.computedTiming();
+     * if (now.progress() != null) glow(now.progress());      // null while it has no effect
+     * double lasts = now.timing().duration();                // auto worked out
+     * }</pre>
+     *
+     * @param progress         how far through this play, its direction and easing applied: what its keyframes are read
+     *                         at. Null before its start or past its end unless its fill holds it, and until it plays
+     * @param currentIteration which play it is on, the first 0; null when {@code progress} is
+     * @param timing           {@link #timing()} with its autos worked out
+     */
     public record Computed(double endTime, double activeDuration, @Nullable Double localTime, @Nullable Double progress,
-                           @Nullable Double currentIteration) {
+                           @Nullable Double currentIteration, EffectTiming timing) {
     }
 
     public Computed computedTiming() {
         double duration = iterationDuration();
         double active = EffectTiming.active(duration, timing.iterations());
+        double end = endTime();
+        EffectTiming.Fill fill = timing.fill() == EffectTiming.Fill.AUTO ? EffectTiming.Fill.NONE : timing.fill();
+        EffectTiming resolved = timing.fill(fill).duration(duration);
         Double local = localTime == null || localTime.getAsLong() == AnimationEngine.UNRESOLVED ? null
                 : localTime.getAsLong() / 1e6;
-        Double progress = null, iteration = null;
-        if (local != null && local >= timing.delay()) {
-            double elapsed = local - timing.delay();
-            double overall = duration <= 0 ? timing.iterations() : Math.min(elapsed, active) / duration;
-            double begun = overall + timing.iterationStart();
-            double whole = Math.floor(begun);
-            if (elapsed >= active && !Double.isInfinite(active) && begun > 0 && begun == whole) whole -= 1;
-            iteration = whole;
-            progress = Math.max(0, Math.min(1, begun - whole));
-        }
-        return new Computed(endTime(), active, local, progress, iteration);
+        if (local == null) return new Computed(end, active, null, null, null, resolved);
+
+        boolean backwards = rate != null && rate.getAsDouble() < 0;
+        double starts = Math.max(Math.min(timing.delay(), end), 0);
+        double ends = Math.max(Math.min(timing.delay() + active, end), 0);
+        boolean before = local < starts || backwards && local == starts;
+        boolean after = !before && (local > ends || !backwards && local == ends);
+        boolean held = before ? fill == EffectTiming.Fill.BACKWARDS || fill == EffectTiming.Fill.BOTH
+                : !after || fill == EffectTiming.Fill.FORWARDS || fill == EffectTiming.Fill.BOTH;
+        if (!held) return new Computed(end, active, local, null, null, resolved);
+
+        double into = local - timing.delay();
+        double activeTime = before ? Math.max(into, 0) : after ? Math.max(Math.min(into, active), 0) : into;
+        double overall = (duration == 0 ? before ? 0 : timing.iterations() : activeTime / duration)
+                + timing.iterationStart();
+        double simple = Double.isInfinite(overall) ? timing.iterationStart() % 1 : overall % 1;
+        if (simple == 0 && !before && activeTime == active && timing.iterations() != 0) simple = 1;
+        double iteration = after && Double.isInfinite(timing.iterations()) ? Double.POSITIVE_INFINITY
+                : simple == 1 ? Math.floor(overall) - 1 : Math.floor(overall);
+
+        boolean reversed = switch (timing.direction()) {
+            case NORMAL -> false;
+            case REVERSE -> true;
+            // An endless count of plays counts as an even one
+            case ALTERNATE -> !Double.isInfinite(iteration) && iteration % 2 != 0;
+            case ALTERNATE_REVERSE -> Double.isInfinite(iteration) || iteration % 2 == 0;
+        };
+        double directed = reversed ? 1 - simple : simple;
+        boolean notBegun = before && !reversed || after && reversed;
+        return new Computed(end, active, local, eased(timing.easing(), directed, notBegun), iteration, resolved);
+    }
+
+    /** {@code easing} at {@code at}; a {@code steps()} not yet begun has not made its jump there. */
+    static double eased(CgEasing easing, double at, boolean notBegun) {
+        CgEasing curve = easing instanceof CssTimingFunction written ? written.curve() : easing;
+        return curve instanceof CgStepsEasing steps ? steps.ease(at, notBegun) : curve.ease(at);
     }
 }

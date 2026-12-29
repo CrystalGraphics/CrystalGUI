@@ -61,6 +61,7 @@ abstract class WaapiPage {
     final String path;
     final List<Case> cases = new ArrayList<>();
     /** The cases Java cannot express. */
+    /** Why, for each case left out. */
     final List<String> leftOut = new ArrayList<>();
     UIDocument document;
     private long now;
@@ -74,7 +75,11 @@ abstract class WaapiPage {
     }
 
     final void leaveOut(String name) {
-        leftOut.add(name);
+        leaveOut(name, "Java's types can't express it");
+    }
+
+    final void leaveOut(String name, String why) {
+        leftOut.add(why);
     }
 
     /** A new document, a frame old. */

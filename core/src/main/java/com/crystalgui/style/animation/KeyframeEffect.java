@@ -99,6 +99,7 @@ public final class KeyframeEffect extends AnimationEffect {
     /** Animates another element: from its next play, or at once where {@code Animation.effect(this)} gives it to one. */
     public void target(Styleable value) {
         this.target = value;
+        fireChanged();
     }
 
     /** What each new iteration starts from: the keyframes again, or the end of the one before. */
