@@ -379,13 +379,6 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return files.createProject(request);
     }
 
-    /** Whether the server's projects are on this computer. False until {@link #projects()} has answered. */
-    public boolean onThisComputer() {
-        return service.onThisComputer();
-    }
-
-    /**
-     * Lists a folder of this computer as a project, where it is: {@code openFolder("C:/Users/sam/notes")}. Refused by a
     /** Says {@code project} was just made, so the window that opens it can show it as new. */
     public void markNew(String project) {
         service.markNew(project);
@@ -396,6 +389,13 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return service.takeNew(project);
     }
 
+    /** Whether the server's projects are on this computer. False until {@link #projects()} has answered. */
+    public boolean onThisComputer() {
+        return service.onThisComputer();
+    }
+
+    /**
+     * Lists a folder of this computer as a project, where it is: {@code openFolder("C:/Users/sam/notes")}. Refused by a
      * server on another computer.
      */
     public CgReply<FsMessages.ProjectEntry> openFolder(String folder) {
