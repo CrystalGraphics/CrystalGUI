@@ -197,7 +197,9 @@ public final class DocumentTabs {
             CgReplyError why = tab.failure();
             return Notification.error(about.name() + " could not be opened")
                     .withDetail(why == null ? "the read failed" : why.detail())
-                    .withAction("Retry", tab::retry);
+                    .withAction("Retry", tab::retry)
+                    // A session or a recent file can name one that has gone since
+                    .withAction("Close", () -> workbench.dock.closePanelDiscarding(panel));
         });
     }
 

@@ -45,6 +45,10 @@ import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.ui.dom.NodeQueries;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.document.EditorInput;
+import com.crystalgui.workbench.editor.TextEditorView;
 import com.crystalgui.workbench.diff.ConflictDialog;
 
 /** A file outside the project: saved where it is, and never written over when something else changed it. */
@@ -100,8 +104,11 @@ public class OutsideFileTest extends UiDocumentTestBase {
     }
 
     /** The editor closed and opened again: a new client and workbench over the same files and records. */
-    private String restart() {
-        String session = new WorkbenchSession(workbench).toJson(1200, 800);
+    private void restart() {
+        reopen(new WorkbenchSession(workbench).toJson(1200, 800));
+    }
+
+    private void reopen(String session) {
         closeWorkbench();
         root.removeSelf();
         CgProtocols.resetForTesting();
@@ -112,7 +119,6 @@ public class OutsideFileTest extends UiDocumentTestBase {
             restored.tick();
             frames(1);
         }
-        return session;
     }
 
     @After
@@ -217,6 +223,34 @@ public class OutsideFileTest extends UiDocumentTestBase {
     @Test
     public void aRecentOutsideFileIsListed() {
         assertTrue(workbench.recentFiles().paths().contains(resource));
+    }
+
+    @Test
+    public void aRestartPutsTheCaretBack() {
+        caret().setCaret(3);
+        frames(5);
+        restart();
+        waitFor("the restored caret", () -> open() != null && open().state() == DocumentState.CLEAN && caret().getCaret() == 3);
+    }
+
+    @Test
+    public void aFileDeletedWhileClosedKeepsItsTabAndSaysSo() throws IOException {
+        String session = new WorkbenchSession(workbench).toJson(1200, 800);
+        Files.delete(file);
+        reopen(session);
+        waitFor("the failure", () -> NodeQueries.querySelectorAll(document, "*", false).stream()
+                .anyMatch(e -> e instanceof UIText text && text.getText().contains("could not be opened")));
+        assertEquals(1, workbench.dock().allPanels().size());
+    }
+
+    private TextEditor caret() {
+        return ((TextEditorView) workbench.editors().tabFor(EditorInput.of(resource)).editor()).editor();
+    }
+
+    @Test
+    public void theSameFileSpelledTwoWaysIsOne() {
+        Path spelled = file.getParent().resolve(".").resolve(file.getFileName().toString());
+        assertEquals(resource, LocalFiles.resource(spelled));
     }
 
     @Test
