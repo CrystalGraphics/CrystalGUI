@@ -8,6 +8,7 @@ import com.google.gson.JsonParser;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileVisitResult;
 import java.nio.file.SimpleFileVisitor;
@@ -39,6 +40,9 @@ import java.util.Locale;
  * </ul>
  */
 public final class ProjectFolders implements ProjectProvider {
+
+    /** How long {@link #delete} waits for a folder to be let go. */
+    private static final long DELETE_WAIT_MILLIS = 2000;
 
     public static final String MANIFEST = "project.json";
 
@@ -214,17 +218,44 @@ public final class ProjectFolders implements ProjectProvider {
         return read(folder);
     }
 
-    /** Moves the folder to {@code .deleted}, which lists no projects. */
-    public synchronized void delete(String id) {
+    /**
+     * Moves the folder to {@code .deleted}, which lists no projects. Windows refuses while anything holds a folder
+     * inside it, so a refused move is tried again for up to {@link #DELETE_WAIT_MILLIS}.
+     */
+    public void delete(String id) {
         Path folder = require(id);
         Path aside = base.resolve(".deleted");
         try {
             Files.createDirectories(aside);
-            Files.move(folder, aside.resolve(id + "-" + System.currentTimeMillis()));
+            move(folder, aside.resolve(id + "-" + System.currentTimeMillis()));
         } catch (IOException failed) {
-            throw new CgFileSystemException(CgFileError.UNKNOWN, "could not delete " + id + ": " + failed.getMessage());
+            CrystalGuiCore.LOGGER.warn("[cgui-fs] could not delete {}: {}", folder, failed.toString());
+            String why = failed instanceof AccessDeniedException ? "something still has its files open"
+                    : failed.getMessage();
+            throw new CgFileSystemException(CgFileError.UNKNOWN, "could not delete " + id + ": " + why);
         }
-        created++;
+        synchronized (this) {
+            created++;
+        }
+    }
+
+    // Outside the lock: whoever is letting go of the folder may be waiting to list the projects
+    private static void move(Path from, Path to) throws IOException {
+        long until = System.nanoTime() + DELETE_WAIT_MILLIS * 1_000_000L;
+        while (true) {
+            try {
+                Files.move(from, to);
+                return;
+            } catch (AccessDeniedException held) {
+                if (System.nanoTime() - until > 0) throw held;
+                try {
+                    Thread.sleep(20);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw held;
+                }
+            }
+        }
     }
 
     private Path require(String id) {

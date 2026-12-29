@@ -679,6 +679,7 @@ projects.closeProject();                 // the window becomes the welcome scree
 | Deleted, by anyone | every window on it becomes the welcome screen |
 | From a command | `context.data().get(ProjectWindows.KEY)` |
 | On the server | `workspace.renameProject(id, name)`, `workspace.deleteProject(id)` (its folder moves to `.deleted`) |
+| Holding its folder open | let go of it in `onProjectDeleting(before, after)`: Windows refuses to move a folder with a watch or an open file inside |
 
 #### Reopening
 

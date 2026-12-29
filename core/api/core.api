@@ -9193,6 +9193,7 @@ com/crystalgui/fs/server/WorkspaceService
   method public deleteToTrash (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)Ljava/lang/String;
   method public manifest (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)V
+  method public onProjectDeleting (Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/fs/server/WorkspaceService;
   method public presence ()Lcom/crystalgui/fs/server/WorkspacePresence;
   method public projects (Lcom/crystalgui/fs/server/WorkspaceActor;)Ljava/util/List;
   method public purge (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)Z

@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -124,6 +125,8 @@ public final class WorkspaceHost {
     private volatile WorkspaceService service;    /** The project whose files this process loads by name. */
     /** The asset namespace mounted for each project, and what it was mounted from. */
     private final Map<String, Path> mounted = new ConcurrentHashMap<>();
+    /** The namespaces the sweep leaves unmounted while their project is moved away. */
+    private final Set<String> deleting = ConcurrentHashMap.newKeySet();
     @Nullable
     private volatile ProjectRegistry registry;
     private float untilCleanup = CLEANUP_SECONDS;
@@ -183,7 +186,8 @@ public final class WorkspaceHost {
                 new DiskTrash(root.resolve(".crystal/trash")))
                 .setScriptingPolicy(host.scripting())
                 .setWorkspaceId(identityOf(root))
-                .setProjectFolders(folders, made -> files.onServer(() -> mount(made)));
+                .setProjectFolders(folders, made -> files.onServer(() -> mount(made)))
+                .onProjectDeleting(this::unmount, project -> deleting.remove(project.assetNamespace()));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
         manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystal/unsaved"));
@@ -207,7 +211,7 @@ public final class WorkspaceHost {
 
     private void mount(WorkspaceProject project) {
         String namespace = project.assetNamespace();
-        if (project.resources().equals(mounted.get(namespace))) return;
+        if (deleting.contains(namespace) || project.resources().equals(mounted.get(namespace))) return;
         Path before = CgIO.mounts().get(namespace);
         if (before != null && !before.equals(project.resources())) {
             CrystalGuiCore.LOGGER.warn("[cgui-fs] {} is {} from now on, and no longer {}: two projects have the id {}",
@@ -215,6 +219,15 @@ public final class WorkspaceHost {
         }
         CgIO.mount(namespace, project.resources());
         mounted.put(namespace, project.resources());
+    }
+
+    // Its assets are watched folder by folder, which keeps Windows from moving it. A delete that fails is mounted
+    // again by the next sweep
+    private void unmount(WorkspaceProject project) {
+        String namespace = project.assetNamespace();
+        deleting.add(namespace);
+        Path resources = mounted.remove(namespace);
+        if (resources != null && resources.equals(CgIO.mounts().get(namespace))) CgIO.unmount(namespace);
     }
 
     /**

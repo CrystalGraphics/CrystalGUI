@@ -5,6 +5,8 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowBounds;
@@ -204,7 +206,9 @@ public final class ProjectWindows {
     /** Asks first. Every window showing it becomes the welcome screen. */
     public void delete(FsMessages.ProjectEntry entry) {
         InputDialog.confirm(host, "Delete Project", "Delete \u201c" + entry.displayName() + "\u201d?",
-                "Delete", () -> workspace.deleteProject(entry.id()));
+                "Delete", () -> workspace.deleteProject(entry.id())
+                        .onError(failure -> Notifications.show(Notification.error("Delete failed")
+                                .withDetail(entry.displayName() + " \u2014 " + failure.detail()))));
     }
 
     /** This window becomes the welcome screen. */

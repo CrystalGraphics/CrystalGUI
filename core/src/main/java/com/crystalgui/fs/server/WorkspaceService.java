@@ -66,6 +66,8 @@ public final class WorkspaceService {
     @Nullable
     private volatile ProjectFolders folders;
     private volatile Consumer<WorkspaceProject> onCreated = project -> { };
+    private volatile Consumer<WorkspaceProject> onDeleting = project -> { };
+    private volatile Consumer<WorkspaceProject> onDeleted = project -> { };
     private final CgFileSystem files;
     private final WorkspacePermission permission;
 
@@ -108,6 +110,22 @@ public final class WorkspaceService {
     public WorkspaceService setProjectFolders(ProjectFolders folders, Consumer<WorkspaceProject> onCreated) {
         this.folders = folders;
         this.onCreated = onCreated;
+        return this;
+    }
+
+    /**
+     * Hears of each delete, on the thread deleting, so whatever holds the project's folder can let go of it.
+     *
+     * <pre>{@code
+     * service.onProjectDeleting(this::unmount, this::deleted);
+     * }</pre>
+     *
+     * @param before before the folder is moved
+     * @param after  once it has been, or could not be
+     */
+    public WorkspaceService onProjectDeleting(Consumer<WorkspaceProject> before, Consumer<WorkspaceProject> after) {
+        this.onDeleting = before;
+        this.onDeleted = after;
         return this;
     }
 
@@ -167,6 +185,8 @@ public final class WorkspaceService {
         known.folders = folders;
         known.onCreated = onCreated;
         known.onWritten = onWritten;
+        known.onDeleting = onDeleting;
+        known.onDeleted = onDeleted;
         return known;
     }
 
@@ -215,7 +235,13 @@ public final class WorkspaceService {
     /** Moves the project aside, where it can be got back by hand. */
     public void deleteProject(WorkspaceActor actor, String id) {
         authoriseChange(actor, id);
-        folders.delete(id);
+        WorkspaceProject project = projects.require(CgPath.ofProject(id));
+        onDeleting.accept(project);
+        try {
+            folders.delete(id);
+        } finally {
+            onDeleted.accept(project);
+        }
     }
 
     /** Throws unless {@code actor} may rename or delete {@code id}: only a project this server made. */
