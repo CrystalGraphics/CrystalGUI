@@ -1603,6 +1603,12 @@ public final class AnimationEngine {
                 || property == StylePropertyRegistry.OUTLINE_IMAGE_SOURCE || property == StylePropertyRegistry.MASK_IMAGE;
     }
 
+    /** Whether {@code element}'s {@code transition} would run a change of {@code property}. */
+    public static boolean transitions(Styleable element, StyleProperty<?> property) {
+        TransitionSpec spec = transitionSpec(element, property);
+        return spec != null && spec.durationNanos() > 0;
+    }
+
     /** The {@code transition} entry that covers {@code property}: its own, a shorthand's, else {@code all}'s. */
     @Nullable
     private static TransitionSpec transitionSpec(Styleable element, StyleProperty<?> property) {
