@@ -133,6 +133,7 @@ public final class KeyframeEffect extends AnimationEffect {
     /** Animates {@code target}'s {@code pseudo} from its next play, or the target itself for null. */
     public void pseudoElement(@Nullable String pseudo) {
         this.pseudoElement = checkPseudo(pseudo);
+        fireChanged();
     }
 
     /**

@@ -2,7 +2,6 @@ package com.crystalgui.conformance.waapi;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 
 import java.util.List;
@@ -16,7 +15,6 @@ import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
-import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 
 import org.joml.Matrix4f;
@@ -263,10 +261,10 @@ final class CommitStyles extends WaapiPage {
             Animation b = animate(div, EffectTiming.of(50000), Keyframe.at(1).set("top", "200px"));
             a.finish();
             a.commitStyles();
-            assertSame(div, "left", "200px");
+            assertStyle(div, "left", "200px");
             b.finish();
             b.commitStyles();
-            assertSame(div, "top", "200px");
+            assertStyle(div, "top", "200px");
         });
         test("Commits logical properties", () -> {
             UIElement div = createDiv();
@@ -275,7 +273,7 @@ final class CommitStyles extends WaapiPage {
             Animation animation = animate(div, EffectTiming.of(1), Keyframe.at(1).set("margin-inline-start", "20px"));
             animation.finish();
             animation.commitStyles();
-            assertSame(div, "margin-left", "20px");
+            assertStyle(div, "margin-left", "20px");
         });
         test("Commits logical properties as physical properties", () -> {
             UIElement div = createDiv();
@@ -285,7 +283,7 @@ final class CommitStyles extends WaapiPage {
             animation.finish();
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "margin-left", "20px");
+            assertStyle(div, "margin-left", "20px");
         });
         test("Commits em units as pixel values", () -> {
             UIElement div = createDiv();
@@ -337,9 +335,9 @@ final class CommitStyles extends WaapiPage {
             animation.finish();
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "line-height", "1.5");
+            assertStyle(div, "line-height", "1.5");
             inline(div, "font-size", "20px");
-            assertSame(div, "line-height", "1.5");
+            assertStyle(div, "line-height", "1.5");
         });
         test("Commits transforms", () -> {
             UIElement div = createDiv();
@@ -348,7 +346,7 @@ final class CommitStyles extends WaapiPage {
             animation.finish();
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "transform", "translate(20px, 20px)");
+            assertStyle(div, "transform", "translate(20px, 20px)");
         });
         test("Commits styles for individual transform properties", () -> {
             UIElement div = createDiv();
@@ -360,9 +358,9 @@ final class CommitStyles extends WaapiPage {
             animation.finish();
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "translate", "200px");
-            assertSame(div, "rotate", "90deg");
-            assertSame(div, "scale", "3");
+            assertStyle(div, "translate", "200px");
+            assertStyle(div, "rotate", "90deg");
+            assertStyle(div, "scale", "3");
         });
         test("Commits transforms as a transform list", () -> {
             UIElement div = createDiv();
@@ -371,7 +369,7 @@ final class CommitStyles extends WaapiPage {
             animation.finish();
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "transform", "translate(20px, 20px)");
+            assertStyle(div, "transform", "translate(20px, 20px)");
         });
         test("Commits matrix-interpolated relative transforms", () -> {
             UIElement div = createDiv();
@@ -398,7 +396,7 @@ final class CommitStyles extends WaapiPage {
             animation.currentTime(500);
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "transform", "none");
+            assertStyle(div, "transform", "none");
         });
         test("Commits shorthand styles", () -> {
             UIElement div = createDiv();
@@ -408,7 +406,7 @@ final class CommitStyles extends WaapiPage {
             animation.finish();
             animation.commitStyles();
             animation.cancel();
-            assertSame(div, "margin-left", "20px");
+            assertStyle(div, "margin-left", "20px");
         });
         leaveOut("Throws if the target element is not something with a style attribute");
         leaveOut("Triggers mutation observers when updating style");
@@ -417,29 +415,8 @@ final class CommitStyles extends WaapiPage {
 
     private static final String[] SIDES = {"top", "right", "bottom", "left"};
 
-    private int rules;
-
-    /** The page's {@code element.style.property = css}, as a rule of its own, under what is committed inline. */
-    private void inline(UIElement element, String property, String css) {
-        String name = "w" + rules++;
-        element.addClass(name);
-        document.styles().addStylesheet(StyleSheet.parse("." + name + " { " + property + ": " + css + " }"));
-    }
-
     private float number(UIElement element, String property) {
         return ((Number) (Object) element.getStyle().getComputed(StylePropertyRegistry.byName(property))).floatValue();
     }
 
-    /** {@code element}'s computed value is what an element given {@code css} computes. */
-    private void assertSame(UIElement element, String property, String css) {
-        UIElement reference = createDiv();
-        inline(reference, "font-size", "10px");
-        inline(reference, property, css);
-        frame(0);
-        assertEquals(computed(reference, property), computed(element, property));
-    }
-
-    private static String computed(UIElement element, String property) {
-        return String.valueOf((Object) element.getStyle().getComputed(StylePropertyRegistry.byName(property)));
-    }
 }

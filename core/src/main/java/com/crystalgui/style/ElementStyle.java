@@ -546,7 +546,8 @@ public final class ElementStyle {
         Map<StyleProperty<?>, StyleColor> oldExact = null;
         boolean shownMoved = false, animates = false;
         for (var p : touched) {
-            animates |= AnimationEngine.reads(p);
+            // One an animation shows is sampled again: a new !important takes it back
+            animates |= AnimationEngine.reads(p) || animated(p);
             if (realSlots.containsKey(p)) wasResolved.add(p);
             var oldRealSlot = realSlots.get(p);
             oldRealValues.put(p, oldRealSlot == null ? null : oldRealSlot.value());
@@ -860,6 +861,25 @@ public final class ElementStyle {
         if (given == null) return false;
         for (StyleSlot<?> slot : given) {
             if (slot.origin() == StyleOrigin.INLINE || slot.origin() == StyleOrigin.IMPORTANT) return true;
+        }
+        return false;
+    }
+
+    private boolean animated(StyleProperty<?> p) {
+        StyleSlot<?> shown = computedSlots.get(p);
+        return shown != null && shown.origin() == StyleOrigin.ANIMATION;
+    }
+
+    /**
+     * Whether a rule or an inline style declares {@code p} {@code !important} here, which beats an animation. A widget's
+     * own important write is no declaration.
+     */
+    public boolean declaredImportant(StyleProperty<?> p) {
+        if (applied == null) return false;
+        List<StyleSlot<?>> put = applied.put();
+        for (int i = 0; i < put.size(); i++) {
+            StyleSlot<?> slot = put.get(i);
+            if (slot.property() == p && slot.origin() == StyleOrigin.IMPORTANT) return true;
         }
         return false;
     }

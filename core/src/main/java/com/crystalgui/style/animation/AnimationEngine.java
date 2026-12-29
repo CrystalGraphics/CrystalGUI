@@ -887,7 +887,7 @@ public final class AnimationEngine {
      * {@code effect}'s target, moved there from {@code was}'s list where that is another element.
      */
     void effect(Styleable was, Running one, KeyframeEffect effect) {
-        Styleable target = effect.target();
+        Styleable target = effect.effectTarget();
         if (was != target) {
             Animated from = active.get(was);
             if (from != null && from.running.remove(one)) {
@@ -2419,6 +2419,8 @@ public final class AnimationEngine {
         at = effectEased(one.spec, at, notBegun);
         for (StyleProperty<?> named : one.named) {
             StyleProperty<?> property = typed(named);
+            // A transition beats !important, an animation loses to it
+            if (one.transitioned == null && element.getStyle().declaredImportant(property)) continue;
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
             Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under,
@@ -2779,7 +2781,7 @@ public final class AnimationEngine {
         }
         if (one.named == null || one.named.length == 0) return false;
         for (StyleProperty<?> property : one.named) {
-            if (!CompositorAnimation.compositable(property)) return false;
+            if (!CompositorAnimation.compositable(property) || element.getStyle().declaredImportant(property)) return false;
         }
         if (spec.composition() != Composition.Mode.REPLACE) return false;
         Keyframes frames = one.resolved != null ? one.resolved : one.frames;
