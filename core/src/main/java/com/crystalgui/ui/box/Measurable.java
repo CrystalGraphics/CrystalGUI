@@ -83,4 +83,17 @@ public interface Measurable {
     default boolean replaced() {
         return false;
     }
+
+    /**
+     * Whether it is a picture, which a percentage {@code width} or {@code max-width} lets shrink to nothing in an app on
+     * the web's values, as an {@code img} does in a browser.
+     *
+     * <pre>{@code
+     * // In a narrow flex row, a picture with max-width: 100% shrinks with the row
+     * public boolean compressible() { return true; }
+     * }</pre>
+     */
+    default boolean compressible() {
+        return false;
+    }
 }

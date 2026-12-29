@@ -17,7 +17,27 @@
       const from = /^counter\(([\w-]+)/.exec(getComputedStyle(e, '::before').content);
       if (from) e.prepend(String(counters[from[1]] || 0));
     }
-    document.head.insertAdjacentHTML('beforeend', '<style>*::before { content: none !important }</style>');
+    // Generated text and boxes, as real elements carrying their rules' declarations
+    const generated = [];
+    for (const e of all()) for (const pseudo of ['before', 'after']) {
+      const content = getComputedStyle(e, `::${pseudo}`).content;
+      if (!/^"[^"]*"$/.test(content)) continue;
+      let css = '';
+      for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) {
+        for (const s of (r.selectorText || '').split(',')) {
+          const of = new RegExp(`::?${pseudo}\\s*$`);
+          if (of.test(s) && e.matches(s.replace(of, '').replace(/(^|[\s>+~])\s*$/, '$1*'))) css += r.style.cssText;
+        }
+      } } catch (x) {} }
+      const made = document.createElement('x-pseudo');
+      made.style.cssText = css;
+      made.textContent = content.slice(1, -1);
+      generated.push([e, pseudo, made]);
+    }
+    document.head.insertAdjacentHTML('beforeend', '<style>*::before, *::after { content: none !important } '
+      // An animation would be measured at whatever moment the recorder reached it
+      + '* { animation: none !important; transition: none !important }</style>');
+    for (const [e, pseudo, made] of generated) pseudo === 'before' ? e.prepend(made) : e.append(made);
     // Text: Ahem's shape, a square for each letter
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), texts = [];
     while (walk.nextNode()) texts.push(walk.currentNode);
@@ -46,8 +66,6 @@
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       // `auto` lays out as `hidden` does until something overflows and a scrollbar takes room
       if (/auto/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) skip.push('overflow auto');
-      if (c.position === 'fixed') skip.push(c.position);
-      if (/list-item|contents/.test(d)) skip.push(d);
     }
     // A flow-root body, so no child's margin moves the whole page
     document.body.style.cssText = (flows ? 'display:flow-root'
@@ -61,6 +79,9 @@
       else if (/grid-lanes/.test(d)) e.style.setProperty('display', 'grid-lanes', 'important');
       else if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
+      // No box of its own to rewrite: its children are its parent's
+      else if (d === 'contents') continue;
+      // A list item is a block here: its marker is drawing, not a box
       else if (d !== 'none' && flows) {
         e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
         // An inline box took no width, and was as wide as its content
@@ -150,11 +171,11 @@
       }
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
       // Its shapes are drawing, not boxes
-      const kids = e.tagName === 'svg' ? [] : [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+      const kids = e.tagName === 'svg' ? [] : [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE|TITLE|META)$/.test(k.tagName)).map(node);
       if (kids.length) n.kids = kids;
       return n;
     };
-    const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+    const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE|TITLE|META)$/.test(k.tagName)).map(node);
     // What body says of itself, past what's set on it here
     const body = own(document.body);
     for (const p of Object.keys(body)) if (/^(display|width|position|margin-.*|flex-.*|align-items|overflow-[xy])$/.test(p)) delete body[p];
