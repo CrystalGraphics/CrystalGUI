@@ -37,9 +37,9 @@ public final class FontUnits {
     private static final int MEASURED_AT = 64;
 
     /** Measured once for each font stack and adjustment: a resolution asks again for every element it is shared by. */
-    private static final Map<List<String>, Map<FontSizeAdjust, Long>> MEASURED = new ConcurrentHashMap<>();
+    private static final Map<Object, Map<FontSizeAdjust, Long>> MEASURED = new ConcurrentHashMap<>();
     private static volatile int generation;
-    private static final Map<List<String>, Map<String, Float>> RATIOS = new ConcurrentHashMap<>();
+    private static final Map<Object, Map<String, Float>> RATIOS = new ConcurrentHashMap<>();
 
     private FontUnits() {
     }
@@ -79,7 +79,7 @@ public final class FontUnits {
         FontSizeAdjust adjust = (FontSizeAdjust) element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE_ADJUST);
         if (adjust == null) adjust = FontSizeAdjust.NONE;
         current();
-        Map<FontSizeAdjust, Long> sizes = MEASURED.computeIfAbsent(stack, k -> new ConcurrentHashMap<>(1));
+        Map<FontSizeAdjust, Long> sizes = MEASURED.computeIfAbsent(FontFamilyCache.measureKey(stack), k -> new ConcurrentHashMap<>(1));
         Long known = sizes.get(adjust);
         if (known != null) return known;
         long made = measure(stack, adjust);
@@ -94,7 +94,7 @@ public final class FontUnits {
     static float ratio(Styleable element, String metric) {
         List<String> stack = element.getStyle().getGeneralGroup().fontFamily();
         current();
-        return RATIOS.computeIfAbsent(stack, k -> new ConcurrentHashMap<>(1)).computeIfAbsent(metric, k -> {
+        return RATIOS.computeIfAbsent(FontFamilyCache.measureKey(stack), k -> new ConcurrentHashMap<>(1)).computeIfAbsent(metric, k -> {
             try {
                 float measure = ElementFont.measure(stack, MEASURED_AT, metric);
                 return measure > 0f ? measure / MEASURED_AT : Float.NaN;

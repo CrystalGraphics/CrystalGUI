@@ -126,9 +126,8 @@ public final class FilterList {
             }
             FilterFunction a = i < from.size() ? from.get(i) : FilterFunction.neutralLike(to.get(i));
             FilterFunction b = i < to.size() ? to.get(i) : FilterFunction.neutralLike(a);
-            // A `url()` filter has no identity to blend from, so a list without its pair changes halfway
-            boolean unpaired = a.kind() == FilterFunction.Kind.REFERENCE && (i >= from.size() || i >= to.size());
-            if (a.kind() != b.kind() || unpaired) return t < 0.5f ? from : to;
+            // A list with a `url()` filter in it has nothing between it and another, and changes halfway
+            if (a.kind() != b.kind() || a.kind() == FilterFunction.Kind.REFERENCE) return t < 0.5f ? from : to;
             out[i] = FilterFunction.lerp(a, b, t);
         }
         return new FilterList(out);
@@ -155,10 +154,18 @@ public final class FilterList {
             } else if (under.functions[i].accumulatesWith(over.functions[i])) {
                 out[i] = FilterFunction.accumulate(under.functions[i], over.functions[i]);
             } else {
-                return concat(under, over);
+                return over;
             }
         }
         return out.length == 0 ? NONE : new FilterList(out);
+    }
+
+    /** Whether each function has its like in the other, as far as both go. */
+    public boolean accumulatesWith(FilterList other) {
+        for (int i = 0; i < Math.min(functions.length, other.functions.length); i++) {
+            if (!functions[i].accumulatesWith(other.functions[i])) return false;
+        }
+        return true;
     }
 
     @Override

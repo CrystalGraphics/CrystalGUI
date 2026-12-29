@@ -15,7 +15,8 @@ IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliber
 - **`USER_AGENT`** is the built-in sheet, `ui/styles/crystal.css` and what it imports, sitting *below* author sheets so a theme always wins at any
   specificity — exactly how a browser's UA sheet behaves.
 - **`ANIMATION`** sits *above* `IMPORTANT` because a transition must be able to override an
-  `!important` value mid-flight. Matches CSS Cascade L4/5.
+  `!important` value mid-flight. An animation doesn't, as CSS Cascade L4/5 has it: `AnimationEngine` skips a
+  property `ElementStyle.declaredImportant` names (a widget's own `importantPipeline` write is no declaration).
 
 ### `ElementStyle` — two winner maps, not one
 
@@ -474,7 +475,7 @@ or attached again they are new ones; one whose keyframes move `display` is left 
 rate, reverse, finish, cancel, `commitStyles`). An `Animation` holds the engine's own state for it (`Running`), so a CSS
 animation or transition is controlled the same way, through the same fields. `new Animation(effect, timeline)` is idle
 until it plays, which finds the engine of its effect's target; `effect(...)` and `timeline(...)` change a running one
-at the time it is at. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
+at the time it is at; a `DocumentTimeline` with another time zero keeps the start time, so the time moves. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
 so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
 `Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, and `DrivenTimeline`, whose progress Java sets and
 `DrivenTimeline.publish` names for `animation-timeline`) and `TimelineTrigger` are the Java forms of

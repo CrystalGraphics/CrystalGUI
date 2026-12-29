@@ -40,4 +40,38 @@ public class DisplayContentsTest {
         assertSame(wrap.box(), inner.box().host());
         assertEquals(20f, last.box().x(), 0.01f);
     }
+
+    @Test
+    public void onlyAContainerHoldingOneWalksTheDocument() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".row { flex-direction: row; width: 100px; height: 10px; }"
+                + " .item { width: 10px; height: 10px; } #wrap { display: contents; } .gone { display: none; }"));
+        UIElement held = new UIElement().addClass("row"), plain = new UIElement().addClass("row");
+        UIElement wrap = new UIElement().setId("wrap");
+        UIElement inner = new UIElement().addClass("item"), beside = new UIElement().addClass("item");
+        UIElement far = new UIElement().addClass("item"), after = new UIElement().addClass("item");
+        document.append(held);
+        document.append(plain);
+        held.append(wrap);
+        wrap.append(inner);
+        held.append(beside);
+        plain.append(far);
+        plain.append(after);
+        document.update(200f, 100f);
+
+        int walks = document.boxes().syncPasses();
+        far.addClass("gone");
+        document.update(200f, 100f);
+        assertEquals(walks, document.boxes().syncPasses());
+        assertEquals(0f, after.box().x(), 0.01f);
+
+        inner.addClass("gone");
+        document.update(200f, 100f);
+        assertNull(inner.box());
+        assertEquals(0f, beside.box().x(), 0.01f);
+        inner.removeClass("gone");
+        document.update(200f, 100f);
+        assertSame(held.box(), inner.box().host());
+        assertEquals(10f, beside.box().x(), 0.01f);
+    }
 }

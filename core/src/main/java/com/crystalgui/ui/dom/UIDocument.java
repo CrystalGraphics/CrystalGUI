@@ -983,12 +983,19 @@ public final class UIDocument extends UIElement {
     }
 
     /**
-     * Every animation in the document, element by element in tree order: the web's {@code document.getAnimations()}.
+     * Every animation in the document, the web's {@code document.getAnimations()}: transitions and CSS animations in
+     * tree order, then Java's in the order they were made. What is inside a shadow tree, such as a widget's own parts,
+     * is on {@link ShadowRoot#getAnimations()}; {@link #getAnimationsWithParts()} has both.
      * {@code getAnimations(false)} is the document element's own.
      */
     @Override
     public List<Animation> getAnimations() {
         return super.getAnimations(true);
+    }
+
+    @Override
+    public List<Animation> getAnimationsWithParts() {
+        return super.getAnimationsWithParts();
     }
 
     /**

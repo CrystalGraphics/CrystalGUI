@@ -2,6 +2,7 @@ package com.crystalgui.style.animation;
 
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
@@ -23,6 +24,10 @@ import com.crystalgui.style.property.visual.motion.OffsetRotate;
 import com.crystalgui.style.property.visual.text.font.FontVariations;
 import com.crystalgui.style.property.visual.text.TextIndent;
 import com.crystalgui.style.property.layout.LengthMix;
+import com.crystalgui.style.property.visual.ScrollbarColor;
+import com.crystalgui.style.property.visual.rule.GapDecoration;
+import com.crystalgui.style.property.visual.rule.RuleList;
+import com.crystalgui.style.property.visual.table.BorderSpacing;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -41,6 +46,7 @@ import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -82,6 +88,11 @@ final class Composition {
             float a = (Float) under, b = (Float) over;
             return a > 0f && b > 0f ? (Object) (a * b) : over;
         }
+        // A line height's number and its length (kept negative) have nothing to add
+        if (property == StylePropertyRegistry.LINE_HEIGHT && (Float.isNaN((Float) over) || Float.isNaN((Float) under)
+                || Math.copySign(1f, (Float) over) != Math.copySign(1f, (Float) under))) return over;
+        // `column-count: auto` is kept as 0, and is no count to add to
+        if (property == StylePropertyRegistry.COLUMN_COUNT && ((Integer) over == 0 || (Integer) under == 0)) return over;
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.autos() == u.autos() && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
@@ -97,11 +108,13 @@ final class Composition {
         }
         if (over instanceof GridTemplate d && under instanceof GridTemplate u) return GridTemplate.add(u, d);
         if (over instanceof ClipPath d && under instanceof ClipPath u) {
+            // Two rects with different `auto` edges have nothing to add
+            if (d.reading() == ClipPath.Reading.RECT && u.reading() == ClipPath.Reading.RECT && d.autos() != u.autos()) return over;
             ClipPath sum = ClipPathProperty.add(u, d);
             return sum != null ? sum : over;
         }
         if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
-        if (property == WebCompat.SHAPE_MARGIN || property == SvgProperties.BASELINE_SHIFT) return WebCompat.addPixels((String) under, (String) over);
+        if (property == WebCompat.SHAPE_MARGIN || property == WebCompat.COLUMN_HEIGHT || property == SvgProperties.BASELINE_SHIFT) return WebCompat.addPixels((String) under, (String) over);
         if (over instanceof TextIndent d && under instanceof TextIndent u && d.hanging() == u.hanging()
                 && d.eachLine() == u.eachLine()) {
             return new TextIndent(u.amount().plus(d.amount()), d.hanging(), d.eachLine());
@@ -109,10 +122,12 @@ final class Composition {
         if (property == WebCompat.SHAPE_OUTSIDE) return WebCompat.addShape((String) under, (String) over);
         if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
         if (over instanceof Integer i && under instanceof Integer u && !(property instanceof ColorProperty)) return u + i;
-        if (over instanceof CssLength d && under instanceof CssLength u && d.unit() == u.unit() && d.value() >= 0f
-                && u.value() >= 0f) {
-            return new CssLength(u.value() + d.value(), d.unit());
+        if (over instanceof CssLength d && under instanceof CssLength u && addable(u, d)) return plus(u, d);
+        if (over instanceof BorderSpacing d && under instanceof BorderSpacing u && addable(u.x(), d.x()) && addable(u.y(), d.y())) {
+            return new BorderSpacing(plus(u.x(), d.x()), plus(u.y(), d.y()));
         }
+        if (over instanceof RuleList<?> d && under instanceof RuleList<?> u) return GapDecoration.add(u, d);
+        if (over instanceof ScrollbarColor d && under instanceof ScrollbarColor u) return ScrollbarColor.add(u, d);
         // `auto` turns with the path, so one with it and one without have nothing to add
         if (over instanceof OffsetRotate d && under instanceof OffsetRotate u && u.auto() == d.auto()) {
             return new OffsetRotate(d.auto(), u.degrees() + d.degrees());
@@ -167,11 +182,11 @@ final class Composition {
             return sum != null ? sum : over;
         }
         if (property instanceof ColorProperty && over instanceof Integer c && under instanceof Integer u) {
-            return channels(u, c);
+            return StyleColor.addArgb(u, c);
         }
-        // A literal colour adds as `color` does; `currentcolor` has no channels yet
-        if (over instanceof StyleColor d && under instanceof StyleColor u && d.currentColor() == 0.0 && u.currentColor() == 0.0) {
-            return StyleColor.of(channels(u.literalArgb(), d.literalArgb()));
+        if (over instanceof StyleColor d && under instanceof StyleColor u) {
+            StyleColor sum = StyleColor.add(u, d);
+            return sum != null ? sum : over;
         }
         if (over instanceof Transform t && under instanceof Transform u) return accumulate ? accumulate(u, t) : add(u, t);
         if (over instanceof FilterList f && under instanceof FilterList u) {
@@ -181,7 +196,7 @@ final class Composition {
             return accumulate ? ShadowList.accumulate(u, f) : ShadowList.concat(u, f);
         }
         if (over instanceof TaffyDimension d && under instanceof TaffyDimension u) {
-            TaffyDimension sum = LengthMix.plus(u, d);
+            TaffyDimension sum = CalcSize.is(u) && CalcSize.is(d) ? sizes(u, d) : LengthMix.plus(u, d);
             return sum != null ? sum : over;
         }
         if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u) {
@@ -192,13 +207,31 @@ final class Composition {
         return over;
     }
 
-    /** Two ARGB colours added channel by channel. */
-    private static int channels(int under, int over) {
-        int sum = 0;
-        for (int shift = 0; shift < 32; shift += 8) {
-            sum |= Math.min(255, ((under >>> shift) & 0xFF) + ((over >>> shift) & 0xFF)) << shift;
-        }
-        return sum;
+    /** Two {@code calc-size()}s of one basis, their calculations added; null for two bases. */
+    @Nullable
+    private static TaffyDimension sizes(TaffyDimension under, TaffyDimension over) {
+        CalcSize a = (CalcSize) under.getCalcExpression(), b = (CalcSize) over.getCalcExpression();
+        if (!Objects.equals(a.basis(), b.basis())) return null;
+        return TaffyDimension.calc(new CalcSize("calc-size-sum(" + a + ", " + b + ")", a.basis(),
+                (px, container) -> a.calculation().resolve(px, container) + b.calculation().resolve(px, container),
+                (int) Math.min((long) a.spread() + b.spread(), Integer.MAX_VALUE)));
+    }
+
+    /**
+     * Whether the value is made of colours, which add after their blend rather than at each end of it: a channel past
+     * 255 at both ends still counts towards the middle.
+     */
+    static boolean ofColours(StyleProperty<?> property, Object value) {
+        return property instanceof ColorProperty || value instanceof StyleColor || value instanceof ScrollbarColor
+                || value instanceof RuleList<?> list && list.first() instanceof StyleColor;
+    }
+
+    private static boolean addable(CssLength under, CssLength over) {
+        return under.unit() == over.unit() && under.value() >= 0f && over.value() >= 0f;
+    }
+
+    private static CssLength plus(CssLength under, CssLength over) {
+        return new CssLength(under.value() + over.value(), over.unit());
     }
 
     /** A length added to a size that is a keyword, or a keyword to a length: {@code calc-size(auto, size + 100px)}. */
@@ -312,7 +345,13 @@ final class Composition {
                 Transform.Op both = pair(a.get(i), b.get(i));
                 // A matrix that cannot be taken apart has nothing to add its parts to
                 if (both == null && a.get(i).kind() == Transform.Kind.MATRIX_3D && b.get(i).kind() == Transform.Kind.MATRIX_3D) return over;
-                if (both == null) return add(under, over);
+                // From the first pair that does not match, the rest of each list is one matrix
+                if (both == null) {
+                    Transform.Op rest = Transform.Op.accumulatedMatrix(a.subList(i, a.size()), b.subList(i, b.size()));
+                    if (rest == null) return over;
+                    out.add(rest);
+                    break;
+                }
                 out.add(both);
             }
         }

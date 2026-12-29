@@ -18,7 +18,7 @@ public final class CssNumbers {
 
     private static final Pattern NUMBER = Pattern.compile("[+-]?(\\d+(\\.\\d+)?|\\.\\d+)([eE][+-]?\\d+)?");
 
-    private static boolean number(String text) {
+    public static boolean number(String text) {
         return NUMBER.matcher(text).matches();
     }
 

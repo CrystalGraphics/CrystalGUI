@@ -2,6 +2,7 @@ package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 
 import org.junit.Test;
 
@@ -10,6 +11,7 @@ import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 /** {@code ex} and {@code ch} are measured in the element's own font. */
@@ -53,6 +55,24 @@ public class FontUnitsTest extends UiDocumentTestBase {
         document.append(new UIElement().addClass("box"));
         frame();
         assertFalse(document.styles().usesFontUnits());
+    }
+
+    @Test
+    public void twoPagesThatGiveOneNameToDifferentFilesAreEachMeasured() {
+        // Both declare before either is laid out: a face arriving would clear what was measured
+        UIDocument sans = page("crystalgui:ui/fonts/IBMPlexSans.ttf");
+        UIDocument mono = page("crystalgui:ui/fonts/JetBrainsMono.ttf");
+        sans.update(800f, 600f);
+        mono.update(800f, 600f);
+        assertNotEquals(sans.querySelector(".box").box().height(), mono.querySelector(".box").box().height(), 1f);
+    }
+
+    private static UIDocument page(String file) {
+        UIDocument page = new UIDocument();
+        page.styles().addStylesheet(StyleSheet.parse("@font-face { font-family: \"Quest\"; src: url(\"" + file + "\"); }"
+                + " .box { font-family: Quest; font-size: 40px; height: 10ex; }"));
+        page.append(new UIElement().addClass("box"));
+        return page;
     }
 
     private static void check(UIElement box) {

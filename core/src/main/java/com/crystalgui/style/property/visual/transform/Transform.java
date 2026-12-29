@@ -151,6 +151,12 @@ public final class Transform {
             return MatrixBlend.accumulate(under, over);
         }
 
+        /** As {@link #accumulatedMatrix(Op, Op)}, of each list as one matrix. */
+        @Nullable
+        public static Op accumulatedMatrix(List<Op> under, List<Op> over) {
+            return MatrixBlend.accumulate(under, over);
+        }
+
         public static Op translate(LengthPercent x, LengthPercent y) {
             return new Op(Kind.TRANSLATE, x, y, 0f, 0f);
         }

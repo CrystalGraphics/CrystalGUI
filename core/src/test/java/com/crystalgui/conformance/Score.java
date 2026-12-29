@@ -43,7 +43,7 @@ import com.google.gson.GsonBuilder;
  *       the results go to {@code build/conformance/only}.</li>
  * </ul>
  */
-final class Score {
+public final class Score {
 
     /** What a check has to mention to be played, or null for all of them. */
     static final String ONLY = System.getProperty("crystalgui.conformance.only");
@@ -57,7 +57,7 @@ final class Score {
     /** Each {@code <name>-ours.txt} check, and whether it was needed. */
     private final Map<String, Boolean> ours = new LinkedHashMap<>();
 
-    Score(String name) {
+    public Score(String name) {
         this.name = name;
         for (String line : text("-ours.txt").split("\r?\n")) {
             if (!line.isBlank() && !line.startsWith("#")) ours.put(line.substring(0, line.lastIndexOf(" | ")).trim(), false);
@@ -73,7 +73,7 @@ final class Score {
     }
 
     /** Plays one check. {@code problem} answers null when it comes out right, and otherwise what came out; so does throwing. */
-    void check(String page, String what, Callable<String> problem) {
+    public void check(String page, String what, Callable<String> problem) {
         if (ONLY != null && !(page + ' ' + what).contains(ONLY)) return;
         run++;
         String wrong;
@@ -92,7 +92,7 @@ final class Score {
         else failing.computeIfAbsent(page, p -> new LinkedHashMap<>()).put(line, wrong.replaceAll("\\s+", " "));
     }
 
-    void leaveOut(String reason) {
+    public void leaveOut(String reason) {
         if (ONLY == null) leftOut.merge(reason, 1, Integer::sum);
     }
 
@@ -124,7 +124,7 @@ final class Score {
     }
 
     /** Prints and writes the score, and fails if a check that used to come out right doesn't, or the list is out of date. */
-    void hold() throws IOException {
+    public void hold() throws IOException {
         if (Recording.PART != null) {
             Files.createDirectories(part(Recording.PART).getParent());
             List<String> used = ours.keySet().stream().filter(ours::get).toList();

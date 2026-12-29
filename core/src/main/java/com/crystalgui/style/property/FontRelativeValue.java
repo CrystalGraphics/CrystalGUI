@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.FontUnits;
 import javax.annotation.Nullable;
 import java.util.function.Function;
 
@@ -19,7 +20,12 @@ public final class FontRelativeValue<T> extends StyleValue<T> implements FontRel
     public FontRelativeValue(String raw, Function<String, T> parser) {
         super(raw);
         this.parser = parser;
-        this.relative = FontRelative.mentionsEm(raw);
+        this.relative = FontRelative.mentionsEm(raw) || FontUnits.measured(raw);
+    }
+
+    /** The same value written as {@code raw}: its {@code ex} and {@code ch} as {@code em} of one font. */
+    public FontRelativeValue<T> written(String raw) {
+        return new FontRelativeValue<>(raw, parser);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -234,7 +235,8 @@ public final class Scrollbars {
      * A press on one of {@code target}'s bars, at surface {@code (x, y)}: an arrow steps, the thumb drags, and the
      * track scrolls a page toward the press. False where the press is on no bar, and then nothing happened.
      */
-    public static boolean press(UIElement target, float x, float y, int button) {
+    public static boolean press(@Nullable UIElement target, float x, float y, int button) {
+        if (target == null) return false;
         Box box = target.box();
         if (button != CgMouseCodes.LEFT_BUTTON || box == null || box.barWidth <= 0f && box.barHeight <= 0f) return false;
         Vector4f point = new Vector4f(x, y, 0f, 1f);

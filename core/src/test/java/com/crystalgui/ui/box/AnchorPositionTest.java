@@ -34,6 +34,28 @@ public class AnchorPositionTest extends UiDocumentTestBase {
         assertEquals("y", y, tip.box().y(), 0.01f);
     }
 
+    /** A fallback's insets and sizes are tried by laying the box out with them. */
+    @Test
+    public void aFallbackThatSizesAndInsetsIsLaidOutToTryIt() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                "@position-try --above { top: auto; bottom: anchor(top); height: 20px; }"));
+        lay("left: 100px; top: 260px;", "top: anchor(bottom); left: anchor(left); position-try-fallbacks: --above;");
+        assertTipAt(100f, 240f);
+        assertEquals(20f, tip.box().height(), 0.01f);
+        document.styles().addStylesheet(StyleSheet.parse(".anchor { top: 100px; }"));
+        document.update(400, 300);
+        assertTipAt(100f, 120f);
+        assertEquals("its own size again", 30f, tip.box().height(), 0.01f);
+    }
+
+    @Test
+    public void aFallbackNarrowsABoxInItsArea() {
+        document.styles().addStylesheet(StyleSheet.parse("@position-try --narrow { width: 20px; }"));
+        lay("left: 360px; top: 100px;", "position-area: right; position-try-fallbacks: --narrow, left;");
+        assertEquals("the one that fits keeps its own width", 60f, tip.box().width(), 0.01f);
+        assertTipAt(300f, 95f);
+    }
+
     @Test
     public void anchorFunctionsPlaceAndSizeTheBox() {
         lay("left: 100px; top: 100px;", "top: calc(anchor(bottom) + 4px); left: anchor(--a left); width: anchor-size(width);");

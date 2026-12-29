@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.visual.text.WhiteSpaceShorthand;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.visual.compat.WebCompat;
@@ -268,6 +269,8 @@ public final class StyleEngine {
     /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
     @Nullable
     private Styleable restyling;
+    /** Whether any element has had a transition: until one has, an inherited change is nobody's to run. */
+    boolean transitionsDeclared;
     /** An animation moved a variable since the last drain: what uses it is worked out before the frame goes on. */
     private boolean variablesMoved;
 
@@ -313,6 +316,11 @@ public final class StyleEngine {
     /** The animations on {@code element} in the web's order: its transitions, its CSS animations, then Java's. */
     public List<Animation> animationsOf(Styleable element) {
         return animationEngine.animationsOf(element);
+    }
+
+    /** As {@link #animationsOf}, and the finished ones that show nothing. */
+    public List<Animation> everyAnimationOf(Styleable element) {
+        return animationEngine.everyAnimationOf(element);
     }
 
     /** The document's animation engine: every transition and animation of it. */
@@ -1019,8 +1027,31 @@ public final class StyleEngine {
     /** How many times one pass may re-drain before it gives up on settling. */
     private static final int MAX_SETTLE_ROUNDS = 8;
 
+    /**
+     * Restyles what is marked, without ticking transitions or animations: what a call that reads a computed value needs
+     * first. Does nothing during a style pass.
+     */
+    public void flush() {
+        if (draining) return;
+        adoptIfNew();
+        try (Conditions.Scope ignored = Conditions.screen(screen())) {
+            drainDirtyMatch();
+        }
+    }
+
+    private boolean draining;
+
     private void drainDirtyMatch() {
         if (!hasPendingMatches()) return;
+        draining = true;
+        try {
+            drain();
+        } finally {
+            draining = false;
+        }
+    }
+
+    private void drain() {
         // PARENTS FIRST, AND UNTIL SETTLED. A variable and an `em` both come from the parent, so the parent has to be
         // done: parents as inheritance has them, through shadow roots and slots, not as a combinator walks them. And
         // a listener may dirty more on the way (a class it sets, a font size that moved), drained again in the same
@@ -1589,7 +1620,8 @@ public final class StyleEngine {
     private void apply(Styleable element, Match match, StyleEnvironment environment) {
         GeneralGroup general = element.getStyle().getGeneralGroup();
         float fontSize = general.fontSize();
-        Resolved resolved = resolutionOf(match, environment, fontSize, element);
+        Resolved resolved = towardSettled(element, match, environment,
+                resolutionOf(match, environment, fontSize, element), fontSize);
         put(element, match, resolved);
         element.restyled();
         if (resolved.measured()) measured.add(element);
@@ -1607,8 +1639,37 @@ public final class StyleEngine {
         // The same twice-over for `currentcolor`, whose `color` these rules may have set
         float settled = general.fontSize();
         if (settled != fontSize || resolved.currentColor() != null && resolved.currentColor() != colours(element)) {
-            put(element, match, resolutionOf(match, environment, settled, element));
+            put(element, match, towardSettled(element, match, environment,
+                    resolutionOf(match, environment, settled, element), settled));
         }
+    }
+
+    /**
+     * {@code shown}, with each property a transition runs measured against the font size being moved to and not the one
+     * on screen: the web runs one transition to where an {@code em} ends up, however the font size gets there.
+     */
+    private Resolved towardSettled(Styleable element, Match match, StyleEnvironment environment, Resolved shown,
+                                   float fontSize) {
+        if (!transitionsDeclared || !shown.fontRelative()) return shown;
+        float settled = element.getStyle().getSettled(StylePropertyRegistry.FONT_SIZE);
+        if (settled == fontSize) return shown;
+        List<StyleSlot<?>> ends = resolutionOf(match, environment, settled, element).slots();
+        if (ends.size() != shown.slots().size()) return shown;
+        List<StyleSlot<?>> slots = null;
+        for (int i = 0; i < ends.size(); i++) {
+            StyleProperty<?> property = shown.slots().get(i).property();
+            if (property == StylePropertyRegistry.FONT_SIZE || ends.get(i).property() != property
+                    || !AnimationEngine.transitions(element, property)) {
+                continue;
+            }
+            if (slots == null) slots = new ArrayList<>(shown.slots());
+            slots.set(i, ends.get(i));
+        }
+        if (slots == null) return shown;
+        return new Resolved(shown.environment(), shown.fontBits(), true, slots, shown.highlights(), shown.container(),
+                shown.measured(), shown.inheritedBits(), shown.inheritedWeight(), shown.currentColor(),
+                shown.scrollButtons(), shown.siblings(), shown.fontUnits(), shown.parentUnits(), shown.ownLine(),
+                shown.parentLine(), shown.flow(), shown.fromFont(), shown.ratio(), shown.rem());
     }
 
     private boolean counts;
@@ -2007,7 +2068,9 @@ public final class StyleEngine {
                         }
                         line = height / (sizing ? inheritedSize(element) : fontSize);
                     }
-                    value = each.slot().property().valueParser.parse(CssMath.fold(FontUnits.inEm(value.rawValue, units, line)));
+                    String inEm = CssMath.fold(FontUnits.inEm(value.rawValue, units, line));
+                    value = value instanceof FontRelativeValue<?> text ? text.written(inEm)
+                            : each.slot().property().valueParser.parse(inEm);
                 }
                 float against = fontSize;
                 // A `font-*` property is of the size around the element, not of its own, as `font-size` is
@@ -2713,6 +2776,7 @@ public final class StyleEngine {
 
     /** Resolves again what was measured against the document, with nothing re-matched. */
     private void remeasure() {
+        animationEngine.remeasured();
         if (measured.isEmpty()) return;
         resolutions.clear();
         for (Styleable element : measured) markUnresolved(element);

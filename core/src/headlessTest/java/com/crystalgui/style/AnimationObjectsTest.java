@@ -147,7 +147,7 @@ public class AnimationObjectsTest {
         assertEquals(List.of("finish"), told);
         at(1.3);
         assertEquals("a finished one that fills nothing is gone", List.of(), card.getAnimations());
-        assertEquals(Animation.ReplaceState.REMOVED, animation.replaceState());
+        assertEquals("only a later one replacing it says REMOVED", Animation.ReplaceState.ACTIVE, animation.replaceState());
     }
 
     @Test
@@ -188,10 +188,12 @@ public class AnimationObjectsTest {
         animation.playbackRate(2);
         assertEquals("twice as fast: 0.5s + 0.25s x 2 is the end", 30f, at(0.75), 0.5f);
         animation.reverse();
+        assertEquals("the old rate until a frame takes it", 2.0, animation.playbackRate(), 0.001);
+        assertEquals("that frame starts it from the end", 30f, at(1.0), 0.5f);
         assertEquals(-2.0, animation.playbackRate(), 0.001);
-        assertEquals("back from the end at twice the speed", 20f, at(1.0), 0.5f);
+        assertEquals("back from the end at twice the speed", 20f, at(1.25), 0.5f);
         animation.finish();
-        assertEquals("finished the way it was playing: at its start", 10f, at(1.0), 0.5f);
+        assertEquals("finished the way it was playing: at its start", 10f, at(1.25), 0.5f);
         assertEquals(Animation.PlayState.FINISHED, animation.playState());
     }
 

@@ -546,7 +546,8 @@ public final class ElementStyle {
         Map<StyleProperty<?>, StyleColor> oldExact = null;
         boolean shownMoved = false, animates = false;
         for (var p : touched) {
-            animates |= AnimationEngine.reads(p);
+            // One an animation shows is sampled again: a new !important takes it back
+            animates |= AnimationEngine.reads(p) || animated(p);
             if (realSlots.containsKey(p)) wasResolved.add(p);
             var oldRealSlot = realSlots.get(p);
             oldRealValues.put(p, oldRealSlot == null ? null : oldRealSlot.value());
@@ -594,6 +595,10 @@ public final class ElementStyle {
         if (Objects.equals(oldValue, newValue)) return;
 
         var engine = host.styleEngine();
+        if (engine != null && newValue != null && (p == StylePropertyRegistry.TRANSITION
+                || p == StylePropertyRegistry.TRANSITION_DURATION || p == StylePropertyRegistry.TRANSITION_DELAY)) {
+            engine.transitionsDeclared = true;
+        }
         // A starting style is where a transition runs from, never the end of one
         if ((wasResolved && !arriving || cascaded) && !starting && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
@@ -605,8 +610,30 @@ public final class ElementStyle {
             if (engine.animations().transition(host, p, transitionFrom, transitionTo, from)) {
                 return;
             }
+            if (engine.transitionsDeclared) passDown(engine, p, transitionFrom, transitionTo);
         }
         host.computedChanged(p, oldValue, newValue);
+    }
+
+    /**
+     * A transition on each element below that takes {@code p} from this one, which no cascade of its own sees change.
+     * One that starts shows its own value, so what is below it takes that and is left alone.
+     */
+    private <T> void passDown(StyleEngine engine, StyleProperty<T> p, @Nullable T from, @Nullable T to) {
+        Set<Styleable> takers = null;
+        for (Styleable each : host.composedSubtree()) {
+            if (each == host) continue;
+            Styleable above = each.inheritsFrom();
+            if (above != host && (takers == null || !takers.contains(above))) continue;
+            ElementStyle style = each.getStyle();
+            StyleSlot<?> slot = style.realSlots.get(p);
+            boolean takes = slot != null && slot.wide() == CssWide.INHERIT
+                    || (slot == null || slot.unset()) && p.isInheritable();
+            if (!takes) continue;
+            if (style.cascaded && engine.animations().transition(each, p, from, to)) continue;
+            if (takers == null) takers = Collections.newSetFromMap(new IdentityHashMap<>());
+            takers.add(each);
+        }
     }
 
     /**
@@ -863,6 +890,29 @@ public final class ElementStyle {
         }
         return false;
     }
+
+    private boolean animated(StyleProperty<?> p) {
+        StyleSlot<?> shown = computedSlots.get(p);
+        return shown != null && shown.origin() == StyleOrigin.ANIMATION;
+    }
+
+    /**
+     * Whether a rule or an inline style declares {@code p} {@code !important} here, which beats an animation. A widget's
+     * own important write is no declaration.
+     */
+    public boolean declaredImportant(StyleProperty<?> p) {
+        if (applied == null) return false;
+        List<StyleSlot<?>> put = applied.put();
+        for (int i = 0; i < put.size(); i++) {
+            StyleSlot<?> slot = put.get(i);
+            if (slot.property() == p && slot.origin() == StyleOrigin.IMPORTANT) return true;
+        }
+        return false;
+    }
+
+    /** What {@code AnimationEngine} keeps for it while it's out of its document: its Java animations. */
+    @Nullable
+    public Object keptAnimations;
 
     /** The environment the engine last worked out, or null before it has. */
     @Nullable

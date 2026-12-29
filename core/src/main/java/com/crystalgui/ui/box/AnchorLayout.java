@@ -57,6 +57,13 @@ final class AnchorLayout {
         float fromX, fromY, shiftX, shiftY;
     }
 
+    /** Absolute boxes with {@code position-try-fallbacks}. */
+    private final Set<Box> trying = new LinkedHashSet<>();
+    /** What a box being tried, or kept, says over its own style. */
+    private final Map<Box, Map<StyleProperty<?>, Object>> over = new LinkedHashMap<>();
+    /** The fallback each box laid out to choose was left at; null for its own style. */
+    private final Map<Box, PositionTry.Fallback> kept = new LinkedHashMap<>();
+
     /** Where a candidate area puts the box, kept to allocate nothing while something animates. */
     private float x, y;
 
@@ -74,6 +81,15 @@ final class AnchorLayout {
             unshift(box, measured.put(box, fresh));
         } else {
             unshift(box, measured.remove(box));
+        }
+        // The style has just overwritten whatever a fallback wrote
+        over.remove(box);
+        kept.remove(box);
+        if (!style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks().isEmpty()
+                && style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE) {
+            trying.add(box);
+        } else {
+            trying.remove(box);
         }
         boolean asks = (!style.get(StylePropertyRegistry.POSITION_AREA).isNone() || centredAcross(style) || centredDown(style))
                 && (box.hostOverride != null || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE);
@@ -100,7 +116,7 @@ final class AnchorLayout {
     }
 
     boolean measuresNothing() {
-        return measured.isEmpty();
+        return measured.isEmpty() && trying.isEmpty();
     }
 
     /** Forgets a box that is gone. */
@@ -108,21 +124,34 @@ final class AnchorLayout {
         named.remove(box);
         placed.remove(box);
         measured.remove(box);
+        trying.remove(box);
+        over.remove(box);
+        kept.remove(box);
     }
 
-    /** After a layout. True where a value moved and another layout is needed. */
-    boolean apply(TaffyTree taffy) {
+    /**
+     * After a layout. True where a value moved and another layout is needed.
+     *
+     * @param relayout lays the tree out and reads it, for a fallback that has to be tried to be measured
+     */
+    boolean apply(TaffyTree taffy, Runnable relayout) {
         boolean again = false;
         for (Map.Entry<Box, Measured> entry : measured.entrySet()) {
-            Box box = entry.getKey();
+            again |= measure(taffy, entry.getKey(), entry.getValue());
+        }
+        for (Box box : trying) choose(taffy, box, relayout);
+        return again;
+    }
+
+    /** Writes what {@code box}'s anchor functions come to now; true where one moved. */
+    private boolean measure(TaffyTree taffy, Box box, Measured state) {
             ComputedStyle style = box.node.computedStyle();
-            Measured state = entry.getValue();
             float[] written = state.written;
             float zoom = box.zoom();
             boolean moved = unshift(box, state);
             state.anchorX = state.anchorY = null;
             for (Edge edge : EDGES) {
-                AnchorExpression expression = expression(style.get(edge.property));
+                AnchorExpression expression = expression(said(box, style, edge.property));
                 if (expression == null) continue;
                 float value = evaluate(box, style, expression, edge.horizontal, edge.inset, edge.fromEnd, state);
                 if (Float.compare(value, written[edge.ordinal()]) == 0) continue;
@@ -132,7 +161,7 @@ final class AnchorLayout {
                 moved = true;
             }
             for (Size size : SIZES) {
-                AnchorExpression expression = expression(style.get(size.property));
+                AnchorExpression expression = expression(said(box, style, size.property));
                 if (expression == null) continue;
                 float value = evaluate(box, style, expression, size.horizontal, false, false, state);
                 int at = EDGES.length + size.ordinal();
@@ -142,12 +171,123 @@ final class AnchorLayout {
                         Float.isNaN(value) ? TaffyDimension.AUTO : TaffyDimension.length(value * zoom));
                 moved = true;
             }
-            if (moved) {
-                taffy.markDirty(box.taffyId);
-                again = true;
+            if (moved) taffy.markDirty(box.taffyId);
+            return moved;
+    }
+
+    /**
+     * Leaves {@code box} at its own style where that fits, else at the first fallback that does, laying it out with each
+     * one: as Chromium does for a fallback that sizes or insets the box.
+     */
+    private void choose(TaffyTree taffy, Box box, Runnable relayout) {
+        ComputedStyle style = box.node.computedStyle();
+        List<PositionTry.Fallback> fallbacks = style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks();
+        boolean lays = false;
+        for (PositionTry.Fallback each : fallbacks) {
+            PositionTryRule rule = rule(box, each);
+            lays |= rule != null && rule.laysOut();
+        }
+        if (!lays) return;
+        for (int i = -1; i < fallbacks.size(); i++) {
+            PositionTry.Fallback fallback = i < 0 ? null : fallbacks.get(i);
+            PositionTryRule rule = fallback == null ? null : rule(box, fallback);
+            if (fallback != null && fallback.name() != null && rule == null) continue;
+            write(taffy, box, style, rule == null ? null : rule.values());
+            relayout.run();
+            if (fits(box, style, fallback, rule)) {
+                kept.put(box, fallback);
+                return;
             }
         }
-        return again;
+        write(taffy, box, style, null);
+        kept.put(box, null);
+        relayout.run();
+    }
+
+    @Nullable
+    private static PositionTryRule rule(Box box, PositionTry.Fallback fallback) {
+        StyleEngine styles = box.node.styleEngine();
+        return fallback.name() == null || styles == null ? null : styles.positionTry(fallback.name());
+    }
+
+    /** Puts {@code values} over {@code box}'s style, and takes off what was over it. */
+    private void write(TaffyTree taffy, Box box, ComputedStyle style, @Nullable Map<StyleProperty<?>, Object> values) {
+        Map<StyleProperty<?>, Object> was = values == null ? over.remove(box) : over.put(box, values);
+        if (was == null && values == null) return;
+        Set<StyleProperty<?>> moved = new LinkedHashSet<>();
+        if (was != null) moved.addAll(was.keySet());
+        if (values != null) moved.addAll(values.keySet());
+        float zoom = box.zoom();
+        for (Edge edge : EDGES) {
+            if (!moved.contains(edge.property)) continue;
+            LengthPercentageAuto value = said(box, style, edge.property);
+            if (expression(value) != null) continue;
+            edge.write.accept(box.bridge,
+                    value != null && value.isLength() ? LengthPercentageAuto.length(value.getValue() * zoom) : value);
+        }
+        for (Size size : SIZES) {
+            if (!moved.contains(size.property)) continue;
+            TaffyDimension value = said(box, style, size.property);
+            if (expression(value) != null) continue;
+            size.write.accept(box.bridge,
+                    value != null && value.isLength() ? TaffyDimension.length(value.getValue() * zoom) : value);
+        }
+        if (moved.contains(LayoutProperties.ALIGN_SELF)) {
+            box.bridge.setAlignSelf(said(box, style, LayoutProperties.ALIGN_SELF));
+        }
+        if (moved.contains(LayoutProperties.JUSTIFY_SELF)) {
+            box.bridge.setJustifySelf(said(box, style, LayoutProperties.JUSTIFY_SELF));
+        }
+        Measured state = measured.get(box);
+        boolean anchors = false;
+        if (values != null) {
+            for (Object value : values.values()) {
+                anchors |= value instanceof LengthPercentageAuto inset && expression(inset) != null
+                        || value instanceof TaffyDimension size && expression(size) != null;
+            }
+        }
+        if (state != null || anchors) {
+            unshift(box, state);
+            state = new Measured();
+            Arrays.fill(state.written, Float.NEGATIVE_INFINITY);
+            measured.put(box, state);
+            measure(taffy, box, state);
+        }
+        taffy.markDirty(box.taffyId);
+    }
+
+    /** Whether {@code box}, as just laid out, is inside its containing block. */
+    private boolean fits(Box box, ComputedStyle style, @Nullable PositionTry.Fallback fallback,
+                         @Nullable PositionTryRule rule) {
+        Box host = box.placedIn();
+        if (host == null) return true;
+        PositionArea own = style.get(StylePropertyRegistry.POSITION_AREA);
+        Box anchor = own.isNone() ? null : anchorOf(box, anchorName(box, style));
+        if (anchor != null) {
+            PositionArea area = rule == null || rule.area() == null ? own : rule.area();
+            if (fallback != null) area = fallback.from(area);
+            bounds(host);
+            return at(box, absoluteX(anchor), absoluteY(anchor), anchor, area, fallback, rule);
+        }
+        return box.x - box.margin.left >= host.border.left - 0.5f && box.y - box.margin.top >= host.border.top - 0.5f
+                && box.x + box.width + box.margin.right <= host.width - host.border.right + 0.5f
+                && box.y + box.height + box.margin.bottom <= host.height - host.border.bottom + 0.5f;
+    }
+
+    /** {@code host}'s padding box, where {@link #at} asks whether a box fits. */
+    private void bounds(Box host) {
+        float x = absoluteX(host), y = absoluteY(host);
+        left = x + host.border.left;
+        top = y + host.border.top;
+        right = x + host.width - host.border.right;
+        bottom = y + host.height - host.border.bottom;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> T said(Box box, ComputedStyle style, StyleProperty<T> property) {
+        Map<StyleProperty<?>, Object> values = over.get(box);
+        Object value = values == null ? null : values.get(property);
+        return value == null ? style.get(property) : (T) value;
     }
 
     /** In CSS pixels against {@code box}'s containing block, or NaN where it has no anchor and no fallback. */
@@ -306,10 +446,7 @@ final class AnchorLayout {
     private void place(BoxTree tree, Box box, Box host, Box anchor, ComputedStyle style) {
         float ax = absoluteX(anchor), ay = absoluteY(anchor);
         float hostX = absoluteX(host), hostY = absoluteY(host);
-        left = hostX + host.border.left;
-        top = hostY + host.border.top;
-        right = hostX + host.width - host.border.right;
-        bottom = hostY + host.height - host.border.bottom;
+        bounds(host);
         PositionArea own = style.get(StylePropertyRegistry.POSITION_AREA);
         List<PositionTry.Fallback> fallbacks = style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks();
         TryOrder order = style.get(StylePropertyRegistry.POSITION_TRY_ORDER);
@@ -323,11 +460,17 @@ final class AnchorLayout {
             return;
         }
 
-        boolean fits = at(box, ax, ay, anchor, own, null, null);
+        // One chosen by laying out is the only one asked about
+        boolean decided = kept.containsKey(box);
+        PositionTry.Fallback chosen = kept.get(box);
+        if (decided && chosen != null) {
+            fallbacks = List.of(chosen);
+        }
+        boolean fits = at(box, ax, ay, anchor, own, null, null) && (!decided || chosen == null);
         float atX = x, atY = y;
         // With an order, the roomiest candidate that fits; without one, the first
         float best = fits ? room(anchor, ax, ay, own, order) : -1f;
-        for (int i = 0; i < fallbacks.size() && !(fits && order == TryOrder.NORMAL); i++) {
+        for (int i = 0; i < fallbacks.size() && !(fits && order == TryOrder.NORMAL) && !(decided && chosen == null); i++) {
             PositionTry.Fallback fallback = fallbacks.get(i);
             PositionTryRule rule = null;
             if (fallback.name() != null) {
@@ -336,7 +479,14 @@ final class AnchorLayout {
                 if (rule == null) continue;
             }
             PositionArea area = fallback.from(rule == null || rule.area() == null ? own : rule.area());
-            if (!at(box, ax, ay, anchor, area, fallback, rule)) continue;
+            boolean took = at(box, ax, ay, anchor, area, fallback, rule);
+            if (decided) {
+                atX = x;
+                atY = y;
+                fits = took;
+                break;
+            }
+            if (!took) continue;
             float roomy = room(anchor, ax, ay, area, order);
             if (!fits || roomy > best) {
                 atX = x;

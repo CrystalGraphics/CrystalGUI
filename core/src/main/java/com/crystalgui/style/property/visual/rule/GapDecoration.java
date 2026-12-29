@@ -81,6 +81,30 @@ public final class GapDecoration {
         return mixed != null ? mixed : t < 0.5f ? from : to;
     }
 
+    /**
+     * One rule list added to another, entry by entry, for {@code animation-composition}; {@code over} where the two
+     * have nothing to add.
+     *
+     * <pre>{@code
+     * GapDecoration.add(oneWidthList("10px"), oneWidthList("10px"));   // 20px
+     * }</pre>
+     */
+    @SuppressWarnings("unchecked")
+    public static RuleList<?> add(RuleList<?> under, RuleList<?> over) {
+        if (over.first() instanceof CssLength) {
+            RuleList<CssLength> sum = RuleList.blend((RuleList<CssLength>) under, (RuleList<CssLength>) over,
+                    (a, b) -> a.unit() == b.unit() ? new CssLength(a.value() + b.value(), b.unit()) : null,
+                    CssLength::toString);
+            return sum != null ? sum : over;
+        }
+        if (over.first() instanceof StyleColor) {
+            RuleList<StyleColor> sum = RuleList.blend((RuleList<StyleColor>) under, (RuleList<StyleColor>) over,
+                    StyleColor::add, GapDecoration::written);
+            return sum != null ? sum : over;
+        }
+        return over;
+    }
+
     private static boolean listed(RuleList<?> list) {
         return list.items().size() > 1 || list.items().get(0).values().size() > 1;
     }

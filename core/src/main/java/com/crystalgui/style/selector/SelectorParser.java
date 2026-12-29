@@ -440,7 +440,7 @@ final class SelectorParser {
         Matcher read = ATTRIBUTE.matcher(inside);
         if (!read.matches()) throw wrong("'[" + inside + "]' isn't an attribute selector");
         String name = read.group(1);
-        if (name.equalsIgnoreCase("id")) throw wrong("write an id as '#name'");
+        if (name.equalsIgnoreCase("id")) name = "id";
         if (name.equalsIgnoreCase("class")) name = "class";
         if (read.group(2) == null) return SimpleSelector.attribute(name, null);
         String value = read.group(3) != null ? read.group(3) : read.group(4) != null ? read.group(4) : read.group(5);

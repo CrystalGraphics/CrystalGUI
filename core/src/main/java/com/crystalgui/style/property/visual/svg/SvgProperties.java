@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.svg;
 
+import com.crystalgui.style.property.CssNumbers;
 import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -144,7 +145,7 @@ public final class SvgProperties {
     public static final StyleProperty<Float> FLOOD_OPACITY = opacity("flood-opacity");
     public static final StyleProperty<StyleColor> LIGHTING_COLOR = StylePropertyRegistry.create(
             new StyleColorProperty("lighting-color", StyleColor.of(0xFFFFFFFF)));
-    /** {@code marker-start}, {@code -mid}, {@code -end}: {@code none} or a {@code url(#id)}; kept as written. */
+    /** {@code marker-start}, {@code -mid}, {@code -end}: {@code none} or a {@code url()}; kept as written. */
     public static final StyleProperty<String> MARKER_START = marker("marker-start");
     public static final StyleProperty<String> MARKER_MID = marker("marker-mid");
     public static final StyleProperty<String> MARKER_END = marker("marker-end");
@@ -171,14 +172,14 @@ public final class SvgProperties {
     }
 
     private static StyleProperty<Float> opacity(String name) {
-        return StylePropertyRegistry.create(name, 1f).setRange(0f, 1f);
+        return StylePropertyRegistry.create(name, 1f).setRange(0f, 1f).parsing(CssNumbers::alpha);
     }
 
     private static StyleProperty<String> marker(String name) {
         return StylePropertyRegistry.create(name, String.class, "none", raw -> {
             String text = raw.trim();
             return StyleValue.of(raw, text.equalsIgnoreCase("none") ? "none"
-                    : text.matches("(?i)url\\(\\s*[\"']?[^)\"'\\s]*#[^)\"'\\s]+[\"']?\\s*\\)") ? text : null);
+                    : text.matches("(?i)url\\(\\s*(\"[^\"]*\"|'[^']*'|[^)\"'\\s]*)\\s*\\)") ? text : null);
         }).setInheritable(true);
     }
 }

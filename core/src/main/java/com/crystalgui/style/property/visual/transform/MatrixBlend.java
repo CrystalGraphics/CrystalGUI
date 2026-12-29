@@ -50,7 +50,13 @@ final class MatrixBlend {
     /** Two matrices accumulated, or null where either cannot be taken apart. */
     @Nullable
     static Transform.Op accumulate(Transform.Op under, Transform.Op over) {
-        Parts x = Parts.of(matrix(List.of(under), 0f, 0f)), y = Parts.of(matrix(List.of(over), 0f, 0f));
+        return accumulate(List.of(under), List.of(over));
+    }
+
+    /** What is left of two lists, as two matrices accumulated; a percentage in either counts for nothing. */
+    @Nullable
+    static Transform.Op accumulate(List<Transform.Op> under, List<Transform.Op> over) {
+        Parts x = Parts.of(matrix(under, 0f, 0f)), y = Parts.of(matrix(over, 0f, 0f));
         if (x == null || y == null) return null;
         List<Float> sixteen = new ArrayList<>(16);
         for (float cell : x.plus(y).compose().get(new float[16])) sixteen.add(cell);

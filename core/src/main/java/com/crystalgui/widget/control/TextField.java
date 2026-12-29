@@ -73,10 +73,12 @@ import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
 import javax.annotation.Nullable;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.ui.box.Box;
+import dev.vfyjxf.taffy.geometry.FloatRect;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.service.Drag;
@@ -352,7 +354,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             if (shortcodes != null) shortcodes.hide();
             // A RIGHT PRESS KEEPS THE SELECTION, as a browser's does, so the menu it opens can copy it
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
-            float localX = toLocal(event.getPosition().x(), event.getPosition().y()).x();
+            float localX = lineXAt(event.getPosition().x(), event.getPosition().y());
             if (emojiButton && hasEmojiShortcodes() && onEmojiButton(localX)) {
                 event.preventDefault();
                 // A TOGGLE: open, a press on it closes, and light dismiss spares a picker opened by this same press
@@ -386,7 +388,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             if (window == null) return;
             Drag.start(this,
                     event.getPosition().x(), event.getPosition().y(),
-                    (mouseX, mouseY, startX, startY, dx, dy) -> moveCaret(indexAt(mouseX), true));
+                    (mouseX, mouseY, startX, startY, dx, dy) -> moveCaret(indexAt(alongLine(mouseX, mouseY)), true));
         });
 
         this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
@@ -1141,7 +1143,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Whether {@code localX} is on the emoji button: the right padding, where it is drawn. */
     private boolean onEmojiButton(float localX) {
         Box box = box();
-        return box != null && localX >= box.width() - box.padding().right;
+        return box != null && localX >= lineWidth(box) - box.alongLines(box.padding()).right;
     }
 
     @Override
@@ -1184,7 +1186,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             boolean takes = takesDrop(event);
             setState(TransferProvider.DROP_STATE, takes);
             if (!takes) return;
-            moveCaret(indexAt(toLocal(event.getPosition().x(), event.getPosition().y()).x()), false);
+            moveCaret(indexAt(lineXAt(event.getPosition().x(), event.getPosition().y())), false);
             event.preventDefault();
         });
         events.getGroup(DragEvent.Leave.class).connect(event -> {
@@ -1196,7 +1198,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             event.preventDefault();
             var window = document();
             if (window != null) window.focus().requestFocus(this);
-            moveCaret(indexAt(toLocal(event.getPosition().x(), event.getPosition().y()).x()), false);
+            moveCaret(indexAt(lineXAt(event.getPosition().x(), event.getPosition().y())), false);
             UiClipboard.process().drop(this, event.getPayload(), dropped -> insert(accepted(dropped)));
         });
     }
@@ -1329,9 +1331,11 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         Box self = box();
         float[] local = paintedCaret;
         if (self == null || local == null) return null;
-        Vector3f top = new Vector3f(local[0], local[1], 0f).mulPosition(self.localToWorld());
-        Vector3f bottom = new Vector3f(local[0], local[1] + local[2], 0f).mulPosition(self.localToWorld());
-        return new float[] { top.x, top.y, 1f, Math.max(1f, bottom.y - top.y) };
+        Vector2f from = self.fromLines(local[0], local[1]), to = self.fromLines(local[0], local[1] + local[2]);
+        Vector3f top = new Vector3f(from.x, from.y, 0f).mulPosition(self.localToWorld());
+        Vector3f bottom = new Vector3f(to.x, to.y, 0f).mulPosition(self.localToWorld());
+        return new float[] { Math.min(top.x, bottom.x), Math.min(top.y, bottom.y),
+                Math.max(1f, Math.abs(bottom.x - top.x)), Math.max(1f, Math.abs(bottom.y - top.y)) };
     }
 
     /**
@@ -1598,7 +1602,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         ensureMeasured();
         // Must subtract the same nudge paintOverlay adds, or click-to-caret lands off by it.
         float target = localX - textOriginX() - alignShift()
-                - getStyle().getGeneralGroup().textOffsetX().resolve(box() == null ? 0f : box().width())
+                - getStyle().getGeneralGroup().textOffsetX().resolve(box() == null ? 0f : lineWidth(box()))
                 + displayOffset;
         int best = 0;
         float bestDistance = Float.MAX_VALUE;
@@ -1611,6 +1615,28 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             }
         }
         return best;
+    }
+
+    // A vertical field is one line turned: everything here is along that line and across it, as measure() is asked
+
+    private static float lineWidth(Box box) {
+        return box.writing() == null ? box.width() : box.height();
+    }
+
+    private static float lineRoom(Box box) {
+        if (box.writing() == null) return box.contentBoxWidth();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        return Math.max(0f, box.height() - border.left - border.right - padding.left - padding.right);
+    }
+
+    private float alongLine(float x, float y) {
+        Box self = box();
+        return self == null || self.writing() == null ? x : self.inLines(x, y).x;
+    }
+
+    private float lineXAt(float screenX, float screenY) {
+        Vector2f local = toLocal(screenX, screenY);
+        return alongLine(local.x, local.y);
     }
 
     /**
@@ -1626,7 +1652,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private float textOriginX() {
         Box layout = box();
         if (layout == null) return 0f;
-        return layout.border().left + layout.padding().left;
+        return layout.alongLines(layout.border()).left + layout.alongLines(layout.padding()).left;
     }
 
     /** How far {@code text-align} moves what the field shows: nothing once it overflows, as a browser's input has it. */
@@ -1635,7 +1661,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
         if (layout == null || fraction == 0f) return 0f;
         float shown = text.isEmpty() ? measure(placeholder, measuredFontSize) : caretX(text.length());
-        return Math.max(0f, layout.contentBoxWidth() - shown) * fraction;
+        return Math.max(0f, lineRoom(layout) - shown) * fraction;
     }
 
     /**
@@ -1654,7 +1680,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      */
     private void ensureCaretVisible() {
         // A DIVISOR, so max(1) and never 0 -- see Slider.travelLength.
-        float inner = box() == null ? 1f : Math.max(1f, box().contentBoxWidth());
+        float inner = box() == null ? 1f : Math.max(1f, lineRoom(box()));
         displayOffset = scrollOffsetFor(drawsFocused(), caretX(caret), caretX(text.length()),
                 inner, displayOffset);
     }
@@ -1738,12 +1764,18 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
         var styleGen = getStyle().getGeneralGroup();
         var layout = box();
+        boolean turned = box.writing() != null;
+        if (turned) {
+            ctx.canvas().save();
+            box.turn(ctx.canvas());
+        }
+        float length = lineWidth(box), across = turned ? box.width() : box.height();
 
         // `text-offset-*` applies to the text, the caret and the selection band together — they are
         // one visual unit, and nudging only the glyphs would leave the caret sitting beside them.
         // Not applied to the scissor below, which clips the field, not its contents.
-        float offsetX = styleGen.textOffsetX().resolve(box.width());
-        float offsetY = styleGen.textOffsetY().resolve(box.height());
+        float offsetX = styleGen.textOffsetX().resolve(length);
+        float offsetY = styleGen.textOffsetY().resolve(across);
 
         float originX = textOriginX() + alignShift() - displayOffset + offsetX;
 
@@ -1767,15 +1799,15 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         // Capitals and digits are centred in the whole field (CSS's `text-box: trim-both cap alphabetic`). Centring
         // the line box leaves them high by half the font's line gap, and by however its ascender and descender differ.
         // Not the content box: padding often leaves it shorter than the text.
-        float originY = (box.height() + metrics.getCapHeight()) / 2f - metrics.getAscender() + offsetY;
+        float originY = (across + metrics.getCapHeight()) / 2f - metrics.getAscender() + offsetY;
 
         // Clip HORIZONTALLY ONLY. The point of the clip is to stop a long string spilling past the
         // field's sides; clipping vertically to the content box would slice the glyphs, because that
         // box is routinely shorter than the line height (a 14px field with 3px padding leaves 8px for
         // 10px text). The full element height is used instead.
         ctx.canvas().save().clip(textOriginX(), 0f,
-                Math.max(0f, layout.contentBoxWidth()),
-                Math.max(0f, box.height()));
+                Math.max(0f, lineRoom(layout)),
+                Math.max(0f, across));
 
         // Focused, not merely selected. A blurred field keeps its selection INDICES — browsers do too,
         // so refocusing restores the range — but painting it while something else has focus reads as a
@@ -1804,7 +1836,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // next frame. @see CgUiPaintContext#textDegradedDrawCount
             long degradedBefore = ctx.canvas().degradedDraws();
             CgFontFamily family = resolveFamily();
-            if (!showingPlaceholder) shown = cutToFit(shown, family, layout.contentBoxWidth());
+            if (!showingPlaceholder) shown = cutToFit(shown, family, lineRoom(layout));
             int shownColor = showingPlaceholder ? placeholderColor(styleGen.color()) : styleGen.color();
             CgTextDraw draw = ctx.canvas().textDraw()
                     .at(originX, originY)
@@ -1818,7 +1850,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                     : shownColor;
             if (selected != shownColor) {
                 float from = originX + prefixWidths[getSelectionStart()];
-                ctx.canvas().save().clip(from, 0f, originX + prefixWidths[getSelectionEnd()] - from, box.height());
+                ctx.canvas().save().clip(from, 0f, originX + prefixWidths[getSelectionEnd()] - from, across);
                 CgTextDraw again = ctx.canvas().textDraw().at(originX, originY).layout(laid(shown, family))
                         .family(family);
                 textStyle.applyTo(again, family, styleGen, computedStyle(), selected);
@@ -1868,16 +1900,17 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
         // The emoji button, centred in the right padding: the field draws itself, so its button is drawn here too
         if (emojiButton && hasEmojiShortcodes()) {
-            float right = box.padding().right;
+            float right = box.alongLines(box.padding()).right;
             CgFontFamily family = resolveFamily();
             String face = "\uD83D\uDE00";
             float width = CgTextLayout.of(face, family).build().totalWidth();
             CgTextDraw button = ctx.canvas().textDraw()
-                    .at(box.width() - right + (right - width) / 2f, originY)
+                    .at(length - right + (right - width) / 2f, originY)
                     .text(face)
                     .family(family);
             textStyle.applyTo(button, family, styleGen, computedStyle(), styleGen.color());
             button.submit();
         }
+        if (turned) ctx.canvas().restore();
     }
 }
