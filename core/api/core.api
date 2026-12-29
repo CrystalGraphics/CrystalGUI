@@ -15067,6 +15067,8 @@ com/crystalgui/style/property/visual/ScrollbarColor
   method public track ()Lcom/crystalgui/style/property/visual/color/StyleColor;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static add (Lcom/crystalgui/style/property/visual/ScrollbarColor;Lcom/crystalgui/style/property/visual/ScrollbarColor;)Lcom/crystalgui/style/property/visual/ScrollbarColor;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/ScrollbarColor;Lcom/crystalgui/style/property/visual/ScrollbarColor;F)Lcom/crystalgui/style/property/visual/ScrollbarColor;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/ScrollbarColor;
 com/crystalgui/style/property/visual/ScrollbarColor$Value
   access public,final
@@ -15538,6 +15540,8 @@ com/crystalgui/style/property/visual/color/StyleColor
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static add (Lcom/crystalgui/style/property/visual/color/StyleColor;Lcom/crystalgui/style/property/visual/color/StyleColor;)Lcom/crystalgui/style/property/visual/color/StyleColor;
+  method public,static addArgb (II)I
   method public,static lerp (Lcom/crystalgui/style/property/visual/color/StyleColor;Lcom/crystalgui/style/property/visual/color/StyleColor;F)Lcom/crystalgui/style/property/visual/color/StyleColor;
   method public,static of (I)Lcom/crystalgui/style/property/visual/color/StyleColor;
   method public,static written (Ljava/lang/String;I)Lcom/crystalgui/style/property/visual/color/StyleColor;
@@ -16190,6 +16194,7 @@ com/crystalgui/style/property/visual/rule/GapDecoration
   field public,static,final COLUMN Lcom/crystalgui/style/property/visual/rule/GapDecoration$Axis;
   field public,static,final OVERLAP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROW Lcom/crystalgui/style/property/visual/rule/GapDecoration$Axis;
+  method public,static add (Lcom/crystalgui/style/property/visual/rule/RuleList;Lcom/crystalgui/style/property/visual/rule/RuleList;)Lcom/crystalgui/style/property/visual/rule/RuleList;
   method public,static oneColor (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/color/StyleColor;
   method public,static oneStyle (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/OutlineStyle;
   method public,static oneWidth (Ljava/lang/String;)Lcom/crystalgui/style/CssLength;
