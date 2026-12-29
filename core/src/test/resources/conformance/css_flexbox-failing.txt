@@ -46,14 +46,6 @@ css/css-flexbox/alignment/flex-align-baseline-table-003.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/multiline-align-self.html
   every element is where Chrome puts it
-css/css-flexbox/aspect-ratio-intrinsic-size-005.html
-  every element is where Chrome puts it
-css/css-flexbox/aspect-ratio-intrinsic-size-011.html
-  every element is where Chrome puts it
-css/css-flexbox/aspect-ratio-intrinsic-size-012.html
-  every element is where Chrome puts it
-css/css-flexbox/aspect-ratio-intrinsic-size-013.html
-  every element is where Chrome puts it
 css/css-flexbox/aspect-ratio-nonreplaced-max-content-contribution-001.html
   every element is where Chrome puts it
 css/css-flexbox/balance/balance-line-break-crash.html
@@ -206,8 +198,6 @@ css/css-flexbox/image-as-flexitem-size-007.html
   every element is where Chrome puts it
 css/css-flexbox/image-as-flexitem-size-007v.html
   every element is where Chrome puts it
-css/css-flexbox/image-nested-within-definite-column-flexbox.html
-  every element is where Chrome puts it
 css/css-flexbox/inline-flex-editing-crash.html
   every element is where Chrome puts it
 css/css-flexbox/inline-flex-editing-with-updating-text-crash.html
@@ -230,8 +220,6 @@ css/css-flexbox/intrinsic-size/auto-min-size-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-baseline-001.html
   every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-dynamic-002.html
-  every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-compat-001.html
   every element is where Chrome puts it
 css/css-flexbox/justify-content-sideways-001.html
@@ -249,8 +237,6 @@ css/css-flexbox/overflow-auto-002.html
 css/css-flexbox/overflow-top-left.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-heights-013.html
-  every element is where Chrome puts it
-css/css-flexbox/percentage-heights-022.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-padding-001.html
   every element is where Chrome puts it
