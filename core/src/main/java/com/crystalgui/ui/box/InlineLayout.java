@@ -559,13 +559,15 @@ final class InlineLayout {
                 float width = !Float.isNaN(known.width) ? known.width
                         : available.width.isDefinite() ? available.width.getValue() : Float.NaN;
                 // The narrowest a paragraph can be: broken after every word
-                boolean narrowest = Float.isNaN(known.width) && available.width.isMinContent();
+                boolean narrowest = Float.isNaN(known.width)
+                        && (available.width.isMinContent() || available.width.isDefinite() && width <= 0f);
                 if (narrowest && web(run)) {
                     fresh(run);
                     // One line cut short is no narrower for it: only what clips it is
                     if (run.cuts && !run.wraps) narrowest = false;
                 }
-                if (narrowest) width = 0.01f;
+                // Below this a flow of 0 would be read as no limit at all
+                if (narrowest || width <= 0f) width = 0.01f;
                 Flowed flowed = narrowest ? narrowest(run, width / zoom) : flow(run, Float.isNaN(width) ? 0f : width / zoom);
                 // Whole pixels up: the engine rounds, and a hair under its own width would wrap the last word. A browser's
                 // layout keeps 64ths of one, and so does ours on its values

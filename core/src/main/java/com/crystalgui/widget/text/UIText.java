@@ -13,6 +13,7 @@ import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.ui.box.TextHit;
 import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.box.TextLine;
+import com.crystalgraphics.text.unicode.CgGraphemes;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
@@ -1361,7 +1362,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (!Float.isNaN(minContent)) return minContent;
         String content = content();
         CgFontFamily family = resolveFamily();
-        int[] breaks = CgWebLineBreaks.opportunities(content);
+        // anywhere breaks between any two characters, and unlike break-word that counts here
+        int[] breaks = computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) == OverflowWrap.ANYWHERE
+                ? CgGraphemes.boundaries(content) : CgWebLineBreaks.opportunities(content);
         float widest = 0f;
         for (int i = 0, from = 0; i <= breaks.length; from = i < breaks.length ? breaks[i] : from, i++) {
             int to = i < breaks.length ? breaks[i] : content.length();
