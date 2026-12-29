@@ -122,10 +122,6 @@ css/css-tables/tentative/padding-percentage.html
   every element is where Chrome puts it
 css/css-tables/tentative/rowspan-height-redistribution.html
   every element is where Chrome puts it
-css/css-tables/tentative/section-no-tbody-fixed-distribution.html
-  every element is where Chrome puts it
-css/css-tables/tentative/section-no-tbody-percent-distribution.html
-  every element is where Chrome puts it
 css/css-tables/tentative/table-fixed-minmax.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-height-redistribution.html
