@@ -313,8 +313,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     public int over(CgDragDrop.Incoming drag) {
         ExternalDrag payload = outside != null ? outside : (outside = ExternalDrag.of(drag));
         float x = drag.x(), y = drag.y();
+        int modifiers = drag.modifiers();
         return ask(() -> {
-            ForeignDrag in = document.input().foreignDrag();
+            ForeignDrag in = document.input().foreignDrag().holding(modifiers);
             in.move(payload, x, y);
             return in.accepted() ? CgDragDrop.COPY : CgDragDrop.NONE;
         });
@@ -332,8 +333,9 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         ExternalDrag payload = ExternalDrag.of(drag);
         outside = null;
         float x = drag.x(), y = drag.y();
+        int modifiers = drag.modifiers();
         return ask(() -> {
-            ForeignDrag in = document.input().foreignDrag();
+            ForeignDrag in = document.input().foreignDrag().holding(modifiers);
             in.move(payload, x, y);
             return in.drop(x, y) ? CgDragDrop.COPY : CgDragDrop.NONE;
         });

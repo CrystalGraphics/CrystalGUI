@@ -2195,8 +2195,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     }
 
     /**
-     * Takes a drag as text, at the pointer: anything from another program, and a drag of this one's with Shift held,
-     * which without it is left to whatever opens it.
+     * Takes a drag as text, at the pointer. A file, and anything of this program's, is taken only with Shift held:
+     * without it, it is left to whatever opens it.
      */
     private void installDrops() {
         events.getGroup(DragEvent.Over.class).connect(event -> {
@@ -2226,8 +2226,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     private boolean takesAsText(DragEvent event) {
         if (isReadOnly()) return false;
-        if (!(event.getPayload() instanceof ExternalDrag) && !CgModifiers.hasShift(Input.modifiersNow())) return false;
         Object payload = event.getPayload();
+        boolean opens = !(payload instanceof ExternalDrag) || TransferData.find(payload, TransferFiles.class) != null;
+        // Its own document's: a drag from another program is asked about with no document current
+        if (opens && !CgModifiers.hasShift(document().input().modifiers())) return false;
         return TransferData.find(payload, String.class) != null || TransferData.find(payload, TransferFiles.class) != null
                 || TransferData.find(payload, TransferPicture.class) != null
                 || TransferData.find(payload, TransferHtml.class) != null;

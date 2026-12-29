@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.fs.client.ContentProviders;
 
 import com.crystalgui.fs.client.Project;
 import com.crystalgui.workbench.preview.FilePreviews;
@@ -713,6 +714,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         super(NAME);
         this.project = project;
         this.workspace = project.workspace();
+        ContentProviders.contribute(LocalFiles.SCHEME, LocalFiles.INSTANCE);
         this.files = workspace.files();
         this.documents = new WorkspaceDocuments(workspace, kinds);
         this.editors = new EditorService(workspace, documents, kinds);

@@ -1,8 +1,10 @@
 package com.crystalgui.workbench;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.job.reply.CgReplyError;
@@ -13,7 +15,6 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.render.texture.asset.FileIconTheme;
-import com.crystalgui.text.PathText;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.display.SymbolIcon;
@@ -247,7 +248,7 @@ public final class DocumentTabs {
         Resource resource = viewedResource(panel);
         if (resource == null) return null;
         CgPath path = resource.asPath();
-        if (path == null) return Workbench.LIBRARY_DECORATION;
+        if (path == null) return isLocal(resource) ? null : Workbench.LIBRARY_DECORATION;
         // NULL IS THE ORDINARY ANSWER -- an undecorated file is the state nearly every file is in, and
         // resolve() says so with null rather than with an empty decoration.
         FileDecoration decoration = workbench.decorations().resolve(path, false);
@@ -358,6 +359,10 @@ public final class DocumentTabs {
         if (viewed == null) return null;
         CgPath path = viewed.asPath();
         if (path != null) return projectCaption(source, path);
+        if (isLocal(viewed)) {
+            Path file = LocalFiles.file(viewed);
+            return caption(null, viewed.name(), Objects.toString(file.getParent(), null));
+        }
         // A qualified name is its own path: everything up to the last dot is the package, and the
         // display name is already the file-shaped form of the last segment ("JarFile.java"), so
         // neither half has to be reassembled from the other.
@@ -389,10 +394,15 @@ public final class DocumentTabs {
         return out.toString();
     }
 
+    private static boolean isLocal(Resource resource) {
+        return LocalFiles.SCHEME.equals(resource.scheme());
+    }
+
     @Nullable
     static String tabTooltipFor(DockPanelRef panel) {
         Resource viewed = viewedResource(panel);
-        return viewed == null ? null : PathText.breakable(viewed.path());
+        if (viewed == null) return null;
+        return isLocal(viewed) ? LocalFiles.file(viewed).toString() : viewed.path();
     }
 
     /**

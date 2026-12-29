@@ -1312,6 +1312,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
      * carries none; with no toolkit (a headless test) nothing is held.
      */
     public int modifiers() {
+        if (foreignDrag != null && foreignDrag.held() >= 0) return foreignDrag.held();
         if (!heldFromEvents) return CgInput.modifiers();
         int held = CgModifiers.NONE;
         if (heldKeys[CgKeyCodes.KEY_LSHIFT] || heldKeys[CgKeyCodes.KEY_RSHIFT]) held |= CgModifiers.SHIFT;
