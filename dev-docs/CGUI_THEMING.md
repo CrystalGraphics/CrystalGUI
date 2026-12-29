@@ -716,14 +716,14 @@ Islands Dark's own colours.
 | `--notifications-link-hover-fg` | `var(--accent-hover)` | base.css |
 | `--notifications-title-fg` | `var(--fg-secondary)` | base.css |
 | `--page-stack-empty-fg` | `var(--fg-hint)` | base.css |
-| `--palette-bg` | `var(--surface-panel)` | base.css |
+| `--palette-bg` | `transparent` | base.css |
 | `--palette-border` | `var(--border-base)` | base.css |
 | `--palette-category-fg` | `var(--fg-secondary)` | base.css |
 | `--palette-close-motion` | `180ms cubic-bezier(0.4, 0, 1, 1)` | base.css |
 | `--palette-field-bg` | `var(--surface-recessed)` | base.css |
 | `--palette-field-border` | `var(--border-field)` | base.css |
 | `--palette-field-focus-border` | `var(--accent)` | base.css |
-| `--palette-glass` | `none` | base.css |
+| `--palette-glass` | `var(--menu-glass)` | base.css |
 | `--palette-hover-bg` | `var(--hover-bg)` | base.css |
 | `--palette-icon-fg` | `var(--fg-secondary)` | base.css |
 | `--palette-key-bg` | `var(--surface-raised)` | base.css |

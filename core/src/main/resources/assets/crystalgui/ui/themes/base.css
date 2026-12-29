@@ -576,10 +576,11 @@ theme {
     --nav-link-fg: color-mix(in srgb, var(--accent-hover) 78%, var(--fg));
 
     /* The command palette and prompts */
-    --palette-bg: var(--surface-panel);
+    /* Glass, as menus are: see --menu-glass */
+    --palette-bg: transparent;
     --palette-radius: var(--radius-control);
     --palette-shadow: var(--shadow-popup);
-    --palette-glass: none;
+    --palette-glass: var(--menu-glass);
     /* How it drops in, unfolds and goes, and the light that runs once round its edge */
     --palette-open-motion: 450ms spring(0.35);
     --palette-unfold-motion: 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
