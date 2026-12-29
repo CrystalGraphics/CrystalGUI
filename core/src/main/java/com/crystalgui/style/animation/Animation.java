@@ -744,6 +744,9 @@ public final class Animation {
         if (element instanceof UINode node && !node.isConnected()) {
             throw new IllegalStateException("an element that is not in a document has no styles to commit");
         }
+        // The web's commit updates style first, so a change waiting on it starts its transition
+        StyleEngine styles = element.styleEngine();
+        if (styles != null) styles.flush();
         if (engine != null) engine.commit(element, one);
     }
 
