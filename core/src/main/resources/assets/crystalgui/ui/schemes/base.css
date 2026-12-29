@@ -21,6 +21,17 @@ theme {
      *   The zoom indicator: --editor-zoom-link, --editor-zoom-link-pressed
      */
 
+    /* Others editing the same text, one colour each, and their names on it */
+    --editor-peer-0: #CE443C;
+    --editor-peer-1: #E27237;
+    --editor-peer-2: #3BA55C;
+    --editor-peer-3: #2DBCAD;
+    --editor-peer-4: #3895E1;
+    --editor-peer-5: #4A6FD8;
+    --editor-peer-6: #7854AD;
+    --editor-peer-7: #C24B7A;
+    --editor-peer-fg: #FFFFFF;
+
     /* Keywords, and what reads as one */
     --syntax-keyword-weight: normal;
     --syntax-keyword-control: var(--syntax-keyword);

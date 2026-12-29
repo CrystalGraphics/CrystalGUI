@@ -2,7 +2,7 @@
  * <b>The server's workspace</b> — authorisation, etags, the trash, presence and watching.
  *
  * <p>{@link com.crystalgui.fs.server.WorkspaceBinding} is one connection's end;
- * {@link com.crystalgui.fs.server.WatchHub} is the one subscription table the whole server shares.
+ * {@link com.crystalgui.fs.server.ProjectManager} is the one table of followed projects the server shares.
  * The package exists
  * now so the tier ordering {@code LayeringTest.theFilesystemTiersDoNotReachUpward} asserts is in place
  * before anything is written into it, rather than being added after the first violation.</p>

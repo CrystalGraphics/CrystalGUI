@@ -1,5 +1,6 @@
 package com.crystalgui.app.crystaleditor;
 
+import com.crystalgui.workbench.projects.WelcomeApplication;
 import com.crystalgui.fs.client.WorkspaceClient;
 
 import java.util.List;
@@ -83,7 +84,7 @@ public final class CrystalEditor {
      * methods that took them: nothing read either, so the manifest read like a searchable declaration
      * against a desktop that has no search. They come back at W8 beside the thing that consults them.</p>
      */
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal Editor").needs(WorkspaceClient.class)
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal Editor").needs(WorkspaceClient.class).windowPerResource()
             .icon("crystalgui:apps/crystal-editor").pinnedToStart().startFolder("Create")
             .keywords("code", "editor", "ide", "workbench", "shader", "graph")
             // WHAT IT DECLARES ITSELF THE HANDLER FOR. Answerable with nothing running, which is the
@@ -103,6 +104,7 @@ public final class CrystalEditor {
             // THE LOGO IS THE NAME: the caption carries the icon, and the taskbar and switcher read the title.
             .window(win -> win.untitled())
             .launch(context -> {
+                if (WorkbenchApplication.projectOf(context.launchedWith()) == null) return new WelcomeApplication(context);
                 WorkbenchApplication editor = WorkbenchApplication.of(context).with(EXTENSIONS).start();
                 editor.addClass(EDITOR_CLASS);
                 return editor;

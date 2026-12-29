@@ -240,11 +240,12 @@ com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemExcept
   .protocol                    FsMethods, FsMessages (records with codecs), FsError, FsHello (the greeting)
   .server                      WorkspaceService (authorise, etag, cap, trash), WorkspacePermission, WorkspaceActor,
                                WorkspaceOperation, WorkspaceTrash, WorkspacePresence, WorkspaceConflictException,
-                               WorkspaceBinding (one connection's end), WatchHub (one subscription
-                               table; update() once a tick), WorkspaceAudit, RecentOperations
+                               WorkspaceBinding (one connection's end), ProjectManager (the followed
+                               projects; update() once a tick), FileLane (the file thread),
+                               WorkspaceAudit, RecentOperations
   .client                      Workspace (one per connection, on the services sequence), WorkspaceClient (one per
                                application: files(), presence(), capabilities(), health(), and the provider door
-                               UiBudget times), FileOperations, FsCall, WorkspaceDocuments, ContentProvider +
+                               UiBudget times), ProjectCopy (a followed project's tree), FileOperations, FsCall, WorkspaceDocuments, ContentProvider +
                                ContentProviders, Backup (hot exit), LocalHistory, Health
 
 com.crystalgui.html            HTML pages, nothing at its root: .tree (HtmlNode, a parsed page), .parser
@@ -291,7 +292,7 @@ per capability, each read through its owner and carrying its own absent value.
 | Modifier, key and button state, **from UI code** | `document.input().modifiers()`/`isKeyDown`/`isButtonDown`, or `Input.modifiersNow()` | `ui/service/Input`: as of the event being handled; a document on its own thread reconciles with the platform once a host frame |
 | What is held, in the engine's codes | `CgInput`: hosts, and `Input` for a document on the client thread | `platform/input/CgInput` |
 | The clipboard | on the client thread: `CgHostThread.CLIENT.run(() -> CgClipboard.set(text))`, and `CgHostThread.CLIENT.call(CgClipboard::get).then(paste)`, answered on the document's thread | `platform/input/CgClipboard` |
-| UI sounds | `CgSounds.play2D`, from any thread | `com.crystalgraphics.audio.CgSounds` |
+| UI sounds | `CgSounds.play2D`, from any thread | `com.crystalgraphics.media.audio.CgSounds` |
 | Raw event sink (`Input` implements it) | — | `platform/input/CgSystemInput` |
 | Code constants | — | `platform/input/CgKeyCodes`, `CgMouseCodes`, `CgModifiers` |
 | **Presenting a cursor** | `CursorService.setCursor(...)`, from any thread (the last asked wins) | `core.cursor`, ours (`core/cursor/CLAUDE.md`) |

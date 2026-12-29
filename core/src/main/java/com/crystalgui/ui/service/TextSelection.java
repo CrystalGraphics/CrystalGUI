@@ -31,6 +31,7 @@ import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.widget.overlay.Menu;
 import com.crystalgui.widget.surface.EdgePan;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyFloat;
@@ -117,6 +118,8 @@ public final class TextSelection {
         document.addDataProvider(key -> key == UiDataKeys.PICTURE_ADDRESS ? menuPicture : null);
         ContextMenu.attach(document, Commands.process(), this::menuFor);
         document.addStructureListener(where -> pageChanged());
+        // What is drawn is kept, and the focus moving turns it grey or back
+        document.focus().onDidChangeFocus.connect(focused -> coloursChanged());
         document.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (!event.isDefaultPrevented() && key(event.getKeyCode(), event.getModifiers())) event.preventDefault();
         }, false, true);
@@ -181,6 +184,24 @@ public final class TextSelection {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether the focus has moved away from what is selected, which is then drawn grey: it is neither around the text
+     * nor inside what bounds it. A press that gave the focus to nothing has not moved it, and nor has a menu.
+     *
+     * <pre>{@code
+     * String token = document.selection().isUnfocused() ? "--selection-inactive-bg" : "--text-selection-bg";
+     * }</pre>
+     */
+    public boolean isUnfocused() {
+        UIElement focused = document.focus().focused();
+        if (focused == null || anchor == null || !anchor.node().isConnected()) return false;
+        for (UIElement at = focused; at != null; at = at.composedParent()) {
+            if (at instanceof Menu) return false;
+        }
+        UIElement bounds = scopeOf(anchor.node());
+        return !holds(focused, anchor.node()) && (bounds == document || !holds(bounds, focused));
     }
 
     private static boolean holds(UIElement outer, UIElement inner) {
@@ -447,7 +468,7 @@ public final class TextSelection {
 
     private boolean recolouring;
 
-    /** Some highlight rule changed: what shows any of the selection is drawn again, once the pass is over. */
+    /** A highlight rule or the focus changed: what shows any of the selection is drawn again, once the pass is over. */
     public void coloursChanged() {
         if (shown.isEmpty() && pictures.isEmpty() || recolouring) return;
         recolouring = true;
@@ -716,6 +737,34 @@ public final class TextSelection {
             place = found;
         }
         return place;
+    }
+
+    /**
+     * Whether selectable words are under a surface point, {@code hit} being what the pointer is on: where a browser
+     * shows its I-beam and a drag takes text.
+     *
+     * <pre>{@code
+     * Box hit = document.box().hitTest(x, y);
+     * if (hit != null && document.selection().wordsAt(hit.node(), x, y)) return;   // leave the drag to the selection
+     * }</pre>
+     */
+    public boolean wordsAt(UIElement hit, float x, float y) {
+        Box box = hit.box();
+        if (box == null) return false;
+        boolean text = hit instanceof TextPlace.Text && UserSelects.used(hit) != UserSelect.NONE;
+        // An inline box is only under the pointer where its words are
+        if (box.isInline()) return text;
+        Vector2f at = hit.toLocal(x, y);
+        if (TextLine.scrolls(box)) at.add(box.scrollLeft(), box.scrollTop());
+        Vector2f in = box.inLines(at.x(), at.y());
+        boolean[] lines = {false}, over = {false};
+        TextLine.of(box, line -> {
+            lines[0] = true;
+            if (over[0] || line.distance(in.x(), in.y()) > 0f) return;
+            TextPlace place = line.placeAt(in.x(), in.y());
+            over[0] = place != null && UserSelects.used(place.node()) != UserSelect.NONE;
+        });
+        return lines[0] ? over[0] : text;
     }
 
     private boolean inTopLayer(UIElement node) {

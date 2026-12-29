@@ -1,5 +1,7 @@
 package com.crystalgui.language.java.classpath;
 
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.java.JavaLanguageServices;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
@@ -65,7 +67,7 @@ public final class ClasspathTypeSearch implements TypeSearch {
         }
 
         long timed = CgTrace.stamp(UiTrace.FLOW);
-        TypeIndex.Match matched = index.matching(query);
+        TypeIndex.Match matched = index.matching(query, everyProject());
         CgTrace.spanDone(UiTrace.FLOW, "index.matching -> " + matched.entries().size(), timed);
         timed = CgTrace.stamp(UiTrace.FLOW);
         List<Result> out = new ArrayList<>(Math.min(limit, matched.entries().size()));
@@ -83,4 +85,24 @@ public final class ClasspathTypeSearch implements TypeSearch {
         CgTrace.spanDone(UiTrace.FLOW, "kindOf x" + out.size(), timed);
         return new Results(out, matched.truncated());
     }
+    /** Every project's types: this search lists, so names that collide are both worth showing. */
+    private static ProjectSources everyProject() {
+        return new ProjectSources() {
+            @Override
+            public String sourceOf(String qualifiedName) {
+                return null;
+            }
+
+            @Override
+            public boolean declaresPackage(String packageName) {
+                return false;
+            }
+
+            @Override
+            public List<String> declaredTypes() {
+                return ProjectSourcesRegistry.allDeclaredTypes();
+            }
+        };
+    }
+
 }

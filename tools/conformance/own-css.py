@@ -35,7 +35,7 @@ def jars():
             sys.exit(name + " isn't in Gradle's cache")
         out.append(found[-1])
     for base in (ROOT, RHI):
-        for jar in (base / "CrystalGraphics/freetype-msdfgen-harfbuzz-bindings/build/libs").glob("*-0.0.1.jar"):
+        for jar in (base / "CrystalGraphics/natives/fonts/build/libs").glob("*-0.0.1.jar"):
             return [*out, jar]
     sys.exit("no jar of the font bindings: Gradle has to build it once")
 

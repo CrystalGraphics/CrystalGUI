@@ -5,10 +5,12 @@ import com.crystalgui.core.search.SearchMatcher;
 import com.crystalgui.core.search.SearchQuery;
 import com.crystalgui.text.TextRange;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Where a {@link QuickPick}'s rows come from — asked afresh for every query.
@@ -180,7 +182,16 @@ public interface QuickPickSource {
      * opens does not need to rebuild the source. It is <b>not</b> re-read mid-query.</p>
      */
     static QuickPickSource of(List<QuickPickItem> items) {
-        return new StaticSource(items);
+        return new StaticSource(items, false);
+    }
+
+    /**
+     * {@link #of(List)}, whose query also finds a row by its {@link QuickPickItem#accelerator keys}: {@code "F5"},
+     * {@code "ctrl+s"} or {@code "shift"}. For a list of commands; a picker that puts something else in that column
+     * uses {@link #of(List)}.
+     */
+    static QuickPickSource matchingKeys(List<QuickPickItem> items) {
+        return new StaticSource(items, true);
     }
 
     /** {@link #of(List)}'s implementation, named so a stack trace says which source produced a row. */
@@ -219,8 +230,11 @@ public interface QuickPickSource {
 
         private final List<QuickPickItem> items;
 
-        StaticSource(List<QuickPickItem> items) {
+        private final boolean keys;
+
+        StaticSource(List<QuickPickItem> items, boolean keys) {
             this.items = items == null ? List.of() : items;
+            this.keys = keys;
         }
 
         @Override
@@ -243,13 +257,15 @@ public interface QuickPickSource {
                 SearchMatch onCategory =
                         SearchMatcher.match(query, item.category(), SearchMatch.FIELD_CONTEXT);
                 SearchMatch best = SearchMatch.best(onLabel, onCategory);
+                if (best == null) best = keys ? onKeys(query, item.accelerator()) : null;
                 if (best == null) continue;
                 // Highlight the field that WON, not every field that matched. Lighting up both would
                 // claim the category contributed to the ranking when a label hit outranks it outright.
                 boolean labelWon = best == onLabel;
+                boolean categoryWon = best == onCategory;
                 scored.add(new Scored(item, best,
                         labelWon ? toRanges(best) : List.of(),
-                        labelWon ? List.of() : toRanges(best)));
+                        categoryWon ? toRanges(best) : List.of()));
             }
 
             // MATCHED IN FULL BEFORE ANYTHING IS PUSHED, and that is not a missed streaming opportunity.
@@ -277,6 +293,23 @@ public interface QuickPickSource {
             for (Scored s : scored) {
                 if (!sink.accept(new QuickPickEntry(s.item, s.labelRanges, s.categoryRanges))) return;
             }
+        }
+
+        /**
+         * A match only where the query is written in the keys, starting at a key: not the scattered letters a
+         * name matches by, or {@code se} would list everything on {@code Shift+E}.
+         */
+        @Nullable
+        private static SearchMatch onKeys(SearchQuery query, @Nullable String accelerator) {
+            String typed = query.text().replace(" ", "").toLowerCase(Locale.ROOT);
+            if (accelerator == null || typed.length() < 2) return null;
+            String chord = accelerator.replace(" ", "").toLowerCase(Locale.ROOT);
+            for (int at = chord.indexOf(typed); at >= 0; at = chord.indexOf(typed, at + 1)) {
+                if (at == 0 || chord.charAt(at - 1) == '+') {
+                    return SearchMatcher.match(query, accelerator, SearchMatch.FIELD_CONTEXT);
+                }
+            }
+            return null;
         }
 
         private static List<TextRange> toRanges(SearchMatch match) {

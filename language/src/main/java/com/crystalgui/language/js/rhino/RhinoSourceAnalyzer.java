@@ -1,5 +1,7 @@
 package com.crystalgui.language.js.rhino;
 
+import java.util.concurrent.ConcurrentHashMap;
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.JsSourceAnalyzer;
 import com.crystalgui.language.engine.bridge.LiveScopeSnapshot;
 import com.crystalgui.language.engine.bridge.MemberNameMapper;
@@ -80,7 +82,29 @@ public final class RhinoSourceAnalyzer implements JsSourceAnalyzer {
      * class means the same thing in every open document, so sharing it is what makes the second file to
      * mention {@code java.util.ArrayList} free.</p>
      */
-    private volatile InteropResolver interop;
+    /**
+     * One resolver per project, since each caches what it resolved by class name. The plain one, for no
+     * project, stands for whether there is a Java engine at all.
+     */
+    private final Map<ProjectSources, InteropResolver> interop = new ConcurrentHashMap<>();
+    private volatile JavaEngineUse java;
+
+    private record JavaEngineUse(SourceAnalyzer analyzer, List<String> classpath, int releaseLevel) {
+    }
+
+    /** Null without a Java engine. */
+    private InteropResolver interopFor(ProjectSources project) {
+        JavaEngineUse use = java;
+        if (use == null) return null;
+        return interop.computeIfAbsent(project, each -> {
+            InteropResolver opened = new InteropResolver(use.analyzer().inProject(each), use.classpath(),
+                    use.releaseLevel(), each);
+            opened.restrictTo(allowsClass);
+            opened.restrictMembersTo(allowsMember);
+            opened.useMemberNames(memberNames);
+            return opened;
+        });
+    }
 
     /**
      * Measured against this band's own parser, once. @see JsKeywords
@@ -127,13 +151,9 @@ public final class RhinoSourceAnalyzer implements JsSourceAnalyzer {
 
     @Override
     public void useJavaEngine(SourceAnalyzer java, List<String> classpath, int releaseLevel) {
-        InteropResolver previous = interop;
-        InteropResolver opened = new InteropResolver(java, classpath, releaseLevel);
-        opened.restrictTo(allowsClass);
-        opened.restrictMembersTo(allowsMember);
-        opened.useMemberNames(memberNames);
-        interop = opened;
-        if (previous != null) previous.close();
+        this.java = java == null ? null : new JavaEngineUse(java, classpath, releaseLevel);
+        for (InteropResolver previous : interop.values()) previous.close();
+        interop.clear();
     }
 
     /** What a script may reach, or null for everything. @see JsSourceAnalyzer#restrictTo */
@@ -148,22 +168,19 @@ public final class RhinoSourceAnalyzer implements JsSourceAnalyzer {
     @Override
     public void useMemberNames(MemberNameMapper mapper) {
         memberNames = mapper == null ? MemberNameMapper.IDENTITY : mapper;
-        InteropResolver current = interop;
-        if (current != null) current.useMemberNames(memberNames);
+        for (InteropResolver current : interop.values()) current.useMemberNames(memberNames);
     }
 
     @Override
     public void restrictMembersTo(BiPredicate<String, String> policy) {
         this.allowsMember = policy;
-        InteropResolver current = interop;
-        if (current != null) current.restrictMembersTo(policy);
+        for (InteropResolver current : interop.values()) current.restrictMembersTo(policy);
     }
 
     @Override
     public void restrictTo(Predicate<String> policy) {
         this.allowsClass = policy;
-        InteropResolver current = interop;
-        if (current != null) current.restrictTo(policy);
+        for (InteropResolver current : interop.values()) current.restrictTo(policy);
     }
 
     @Override
@@ -174,17 +191,24 @@ public final class RhinoSourceAnalyzer implements JsSourceAnalyzer {
     @Override
     public Analysis analyze(String sourceName, String source, long version,
                             LiveScopeSnapshot liveScope) {
+        return analyze(sourceName, source, version, liveScope, ProjectSources.NONE);
+    }
+
+    @Override
+    public Analysis analyze(String sourceName, String source, long version,
+                            LiveScopeSnapshot liveScope, ProjectSources project) {
         // THE ENGINE LOADER, ON THE THREAD, BEFORE ANY RHINO CLASS IS TOUCHED. This is not the class
         // that evaluates regular expressions and it is still the one that usually initialises `Context`
         // first -- an editor analyses on every keystroke and runs a script rarely -- so whichever
         // adapter gets there first decides whether regexes work for the life of the loader.
         // @see RhinoThread, which is where that whole argument lives.
         return RhinoThread.with(() -> parse(sourceName, source, version,
-                liveScope == null ? LiveScopeSnapshot.EMPTY : liveScope));
+                liveScope == null ? LiveScopeSnapshot.EMPTY : liveScope,
+                project == null ? ProjectSources.NONE : project));
     }
 
     private Analysis parse(String sourceName, String source, long version,
-                           LiveScopeSnapshot liveScope) {
+                           LiveScopeSnapshot liveScope, ProjectSources project) {
         String text = source == null ? "" : source;
         String name = sourceName == null || sourceName.isEmpty() ? "script.js" : sourceName;
 
@@ -257,7 +281,7 @@ public final class RhinoSourceAnalyzer implements JsSourceAnalyzer {
             bindings = new LinkedHashMap<>(hostBindings);
             bindings.putAll(scanned.imported());
         }
-        RhinoResolution resolution = new RhinoResolution(root, scopes, text, lines, liveScope, interop,
+        RhinoResolution resolution = new RhinoResolution(root, scopes, text, lines, liveScope, interopFor(project), project,
                 name, JsKeywords.measuredBy(RhinoSourceAnalyzer::parses), bindings,
                 scanned.imported().keySet());
         return new ParsedScript(version, text, root, scopes, reported, parsed, resolution,

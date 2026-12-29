@@ -1,7 +1,9 @@
 package com.crystalgui.fs.server;
 
+import java.nio.file.Path;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.fs.protocol.FsMessages.CreateProjectRequest;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.project.ProjectFolders;
@@ -11,6 +13,7 @@ import com.crystalgui.fs.project.Excludes;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.ContentHash;
 import com.crystalgui.fs.provider.CgFileCapability;
 import com.crystalgui.fs.provider.CgFileEntry;
 import com.crystalgui.fs.provider.CgFileEvent;
@@ -53,10 +56,18 @@ import javax.annotation.Nullable;
  */
 public final class WorkspaceService {
 
+    private final ProjectIcons icons = new ProjectIcons();
+
+    ProjectIcons icons() {
+        return icons;
+    }
+
     private final ProjectRegistry projects;
     @Nullable
     private volatile ProjectFolders folders;
     private volatile Consumer<WorkspaceProject> onCreated = project -> { };
+    private volatile Consumer<WorkspaceProject> onDeleting = project -> { };
+    private volatile Consumer<WorkspaceProject> onDeleted = project -> { };
     private final CgFileSystem files;
     private final WorkspacePermission permission;
 
@@ -85,8 +96,6 @@ public final class WorkspaceService {
         if (projects == null || files == null) throw new IllegalArgumentException();
         this.projects = projects;
         this.files = files;
-        // THE PROVIDER'S, not a host's to remember. @see CgFileSystem#eventSource
-        this.events = files == null ? CgFileEvent.Source.NONE : files.eventSource();
         this.trash = trash == null ? WorkspaceTrash.NONE : trash;
         // A host that registers projects and forgets the callback gets a workspace nobody can open,
         // rather than one everybody can.
@@ -105,14 +114,30 @@ public final class WorkspaceService {
     }
 
     /**
+     * Hears of each delete, on the thread deleting, so whatever holds the project's folder can let go of it.
+     *
+     * <pre>{@code
+     * service.onProjectDeleting(this::unmount, this::deleted);
+     * }</pre>
+     *
+     * @param before before the folder is moved
+     * @param after  once it has been, or could not be
+     */
+    public WorkspaceService onProjectDeleting(Consumer<WorkspaceProject> before, Consumer<WorkspaceProject> after) {
+        this.onDeleting = before;
+        this.onDeleted = after;
+        return this;
+    }
+
+    /**
      * Makes a project called {@code name}, with {@code src/main/java} and {@code src/main/js} as asked.
      *
      * @throws CgFileSystemException for a name that is taken or unusable, or an actor who may not write
      * @see ProjectFolders#create
      */
-    public ProjectInfo createProject(WorkspaceActor actor, String name, boolean java, boolean js) {
-        ProjectFolders target = folders;
-        if (target == null) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
+    /** Throws unless {@code actor} may make a project called {@code name} here. */
+    void authoriseCreate(WorkspaceActor actor, String name) {
+        if (folders == null) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
         String id = ProjectFolders.idFor(name);
         if (!id.isEmpty()) {
             // Asked about the project that would exist, so a permission per project answers for it too
@@ -121,9 +146,49 @@ public final class WorkspaceService {
                 throw CgFileSystemException.denied(CgPath.ofProject(id));
             }
         }
-        WorkspaceProject made = target.create(name, java, js);
+    }
+
+    public ProjectInfo createProject(WorkspaceActor actor, String name, boolean java, boolean js) {
+        return createProject(actor, new CreateProjectRequest(name, java, js));
+    }
+
+    /** As {@link #createProject(WorkspaceActor, String, boolean, boolean)}; copying one also takes reading it. */
+    public ProjectInfo createProject(WorkspaceActor actor, CreateProjectRequest request) {
+        authoriseCreate(actor, request.name());
+        if (!request.copyFrom().isEmpty()) {
+            authorise(actor, CgPath.ofProject(request.copyFrom()), WorkspaceOperation.READ);
+        }
+        ProjectFolders target = folders;
+        WorkspaceProject made = target.create(request.name(), request.java(), request.js(), request.color(),
+                request.copyFrom(), request.copyIcon());
         onCreated.accept(made);
         return made.info();
+    }
+
+    /** Throws unless {@code actor} may open {@code folder} of this computer as a project. */
+    void authoriseOpen(WorkspaceActor actor, String folder) {
+        // Any folder the server can read, so only for who sits at it
+        if (folders == null || !actor.onThisComputer()) throw CgFileSystemException.denied(CgPath.ofProject("projects"));
+        Path name = Paths.get(folder).getFileName();
+        if (name != null) authoriseCreate(actor, name.toString());
+    }
+
+    /**
+     * Lists a folder of this computer as a project, where it is.
+     *
+     * @throws CgFileSystemException for an actor who is not on this computer, or what cannot be opened
+     * @see ProjectFolders#open
+     */
+    public ProjectInfo openFolder(WorkspaceActor actor, String folder) {
+        authoriseOpen(actor, folder);
+        WorkspaceProject made = folders.open(Paths.get(folder));
+        onCreated.accept(made);
+        return made.info();
+    }
+
+    boolean isOpenedFolder(String project) {
+        ProjectFolders target = folders;
+        return target != null && target.isOpened(project);
     }
 
     /**
@@ -133,6 +198,27 @@ public final class WorkspaceService {
      * project is not there" look identical from outside — which is the same reason
      * {@link ProjectRegistry#require} answers {@code FILE_NOT_FOUND}.</p>
      */
+    /**
+     * This workspace with every permission granted, for work whose permission was already checked on the server
+     * thread: a {@link WorkspacePermission} may ask the game, which only that thread may.
+     */
+    WorkspaceService trusted() {
+        WorkspaceService known = trusted;
+        if (known == null) {
+            trusted = known = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL, trash)
+                    .setWorkspaceId(workspaceId);
+        }
+        known.folders = folders;
+        known.onCreated = onCreated;
+        known.onWritten = onWritten;
+        known.onDeleting = onDeleting;
+        known.onDeleted = onDeleted;
+        return known;
+    }
+
+    @Nullable
+    private volatile WorkspaceService trusted;
+
     public List<ProjectInfo> projects(WorkspaceActor actor) {
         List<ProjectInfo> visible = new ArrayList<>();
         for (WorkspaceProject project : projects.all()) {
@@ -144,41 +230,51 @@ public final class WorkspaceService {
         return visible;
     }
 
-    /**
-     * Attaches an OS-level event source — Phase 6.2.
-     *
-     * <p><b>One per project, not one per peer.</b> Every watch costs an OS handle and Linux caps them at
-     * 8,192 per user by default, so N players sharing a workspace must not mean N watchers on the same
-     * directory. It lives here for the same reason presence does: this is the one object every
-     * every connection's binding already shares.</p>
-     */
-    public void attachEvents(CgFileEvent.Source source) {
-        this.events = source == null ? CgFileEvent.Source.NONE : source;
+    /** Changes to one project from outside this workspace; the caller closes it. */
+    CgFileEvent.Source watch(String project) {
+        return files.watch(projects.require(CgPath.ofProject(project)));
     }
 
-    /**
-     * Everything the filesystem has done since the last call. <b>Call once per tick, from one place.</b>
-     *
-     * <p>Draining is destructive, so a second caller would silently steal the first one's events — which
-     * is why this is on the shared service and the per-peer watchers are handed the batch rather than
-     * each asking for their own.</p>
-     */
-    public List<CgFileEvent> drainFileEvents() {
-        return events.drain();
+    /** Every project there is, whoever may see it. */
+    List<ProjectInfo> projectInfos() {
+        return projects.infos();
     }
 
-    private CgFileEvent.Source events = CgFileEvent.Source.NONE;
+    /** A project's folder on the server's disk, or empty for one that is not there. */
+    String folderOf(String project) {
+        Path root = projects.require(CgPath.ofProject(project)).root();
+        return root == null ? "" : root.toAbsolutePath().toString();
+    }
 
-    /**
-     * Releases the watch handles this service holds. <b>Call it when the workspace goes away.</b>
-     *
-     * <p>A watch is an OS handle and Linux caps them per user, so a host torn down and rebuilt — a world
-     * unloaded, a server stopped in place — leaks one tree's worth every time it happens. Nothing closed
-     * the source at all before, because nothing owned it.</p>
-     */
-    public void close() {
-        events.close();
-        events = CgFileEvent.Source.NONE;
+    /** The project {@code actor} may read. */
+    WorkspaceProject readable(WorkspaceActor actor, String project) {
+        CgPath root = CgPath.ofProject(project);
+        authorise(actor, root, WorkspaceOperation.READ);
+        return projects.require(root);
+    }
+
+    public ProjectInfo renameProject(WorkspaceActor actor, String id, String name) {
+        authoriseChange(actor, id);
+        return folders.rename(id, name).info();
+    }
+
+    /** Moves the project aside, where it can be got back by hand. */
+    public void deleteProject(WorkspaceActor actor, String id) {
+        authoriseChange(actor, id);
+        WorkspaceProject project = projects.require(CgPath.ofProject(id));
+        onDeleting.accept(project);
+        try {
+            folders.delete(id);
+        } finally {
+            onDeleted.accept(project);
+        }
+    }
+
+    /** Throws unless {@code actor} may rename or delete {@code id}: only a project this server made. */
+    void authoriseChange(WorkspaceActor actor, String id) {
+        CgPath root = CgPath.ofProject(id);
+        authorise(actor, root, WorkspaceOperation.WRITE);
+        if (folders == null || !folders.holds(id)) throw CgFileSystemException.denied(root);
     }
 
     /**
@@ -323,52 +419,32 @@ public final class WorkspaceService {
         }
     }
 
-    /** One path's metadata, or why there is none: exactly one of {@code entry} and {@code failure} is set. */
-    public record Stat(CgPath path, @Nullable CgFileEntry entry, @Nullable CgFileSystemException failure) {
+    /** The version of what is at {@code path}: a file's {@link ContentHash}, a folder's time stamp. */
+    public String version(WorkspaceActor actor, CgPath path) {
+        authorise(actor, path, WorkspaceOperation.READ);
+        return versionOf(path);
     }
 
-    /**
-     * Stats for many paths, authorised now and read later, on any thread.
-     *
-     * <pre>{@code
-     * Supplier<List<Stat>> reads = service.statsFor(actor, paths);   // on the thread that owns the actor
-     * executor.execute(() -> deliver(reads.get()));                   // the filesystem, anywhere
-     * }</pre>
-     *
-     * <p>Authorisation runs in this call because a permission may read host state that is only safe on
-     * its own thread (a server's operator list). The supplier touches the filesystem alone, whose
-     * {@code stat} may run on any thread. A refused path comes back as a {@link Stat} carrying the refusal.</p>
-     */
-    public Supplier<List<Stat>> statsFor(WorkspaceActor actor, List<CgPath> paths) {
-        List<CgPath> allowed = new ArrayList<>(paths.size());
-        List<Stat> refused = new ArrayList<>();
-        for (CgPath path : paths) {
-            try {
-                authorise(actor, path, WorkspaceOperation.READ);
-                allowed.add(path);
-            } catch (CgFileSystemException denied) {
-                refused.add(new Stat(path, null, denied));
-            }
+    private String versionOf(CgPath path) {
+        CgFileEntry entry = files.stat(path);
+        return entry.isDirectory() ? entry.etag() : hash(path, entry.size());
+    }
+
+    /** The {@link ContentHash} of the file at {@code path}, read a piece at a time. */
+    String hash(CgPath path, long size) {
+        ContentHash hash = new ContentHash();
+        for (long offset = 0; offset < size; ) {
+            byte[] piece = files.read(path, offset, HASH_PIECE);
+            if (piece.length == 0) break;
+            hash.add(piece);
+            offset += piece.length;
         }
-        CgFileSystem reader = files;
-        return () -> {
-            List<Stat> out = new ArrayList<>(refused);
-            for (CgPath path : allowed) {
-                try {
-                    out.add(new Stat(path, reader.stat(path), null));
-                } catch (CgFileSystemException failed) {
-                    out.add(new Stat(path, null, failed));
-                } catch (RuntimeException failed) {
-                    // Per path, so one bad path costs only its own answer rather than every other one's.
-                    out.add(new Stat(path, null,
-                            new CgFileSystemException(CgFileError.UNKNOWN, "cannot stat " + path, failed)));
-                }
-            }
-            return out;
-        };
+        return hash.value();
     }
 
-    /** A file, with the etag a later write must quote back. */
+    private static final int HASH_PIECE = 1 << 18;
+
+    /** A file, with the version a later write must quote back. */
     public FileContent read(WorkspaceActor actor, CgPath path) {
         authorise(actor, path, WorkspaceOperation.READ);
         // STAT BEFORE READ, and the etag comes from the stat. Taking it afterwards would describe the
@@ -379,7 +455,8 @@ public final class WorkspaceService {
         if (entry.size() > MAX_FILE_BYTES) {
             throw CgFileSystemException.tooLarge(path, entry.size(), MAX_FILE_BYTES);
         }
-        return new FileContent(path, files.read(path), entry.etag());
+        byte[] content = files.read(path);
+        return new FileContent(path, content, ContentHash.of(content));
     }
 
     /**
@@ -422,7 +499,7 @@ public final class WorkspaceService {
         requireUnchanged(path, expectedEtag);
         files.write(path, content, false, true);
         onWritten.accept(path);
-        return files.stat(path).etag();
+        return versionOf(path);
     }
 
     /**
@@ -437,7 +514,7 @@ public final class WorkspaceService {
      */
     private void requireUnchanged(CgPath path, String expectedEtag) {
         if (expectedEtag == null) return;
-        String actual = files.stat(path).etag();   // throws FILE_NOT_FOUND if it vanished
+        String actual = versionOf(path);   // throws FILE_NOT_FOUND if it vanished
         if (!expectedEtag.equals(actual)) {
             throw new WorkspaceConflictException(path, expectedEtag, actual);
         }
@@ -453,7 +530,7 @@ public final class WorkspaceService {
         authorise(actor, path, WorkspaceOperation.WRITE);
         files.write(path, content, true, false);
         onWritten.accept(path);
-        return files.stat(path).etag();
+        return versionOf(path);
     }
 
     public void mkdir(WorkspaceActor actor, CgPath path) {
@@ -527,7 +604,7 @@ public final class WorkspaceService {
      * <p>Authorising the <em>destination</em> rather than the id is the point: an id says nothing about
      * permissions, and a restore is a write to wherever the file used to live.</p>
      */
-    private CgPath trashPathOf(String trashId) {
+    CgPath trashPathOf(String trashId) {
         for (WorkspaceTrash.Entry entry : trash.list("")) {
             if (entry.id().equals(trashId)) return entry.originalPath();
         }
@@ -619,7 +696,7 @@ public final class WorkspaceService {
      * <p>Refusal is {@link CgFileError#NO_PERMISSIONS} with a message that does not say whether the path
      * exists. Anything more specific is an oracle a client can probe to map a server's disk.</p>
      */
-    private void authorise(WorkspaceActor actor, CgPath path, WorkspaceOperation operation) {
+    void authorise(WorkspaceActor actor, CgPath path, WorkspaceOperation operation) {
         WorkspaceProject project = projects.require(path);
         if (!permission.allows(actor, project, path, operation)) {
             throw CgFileSystemException.denied(path);

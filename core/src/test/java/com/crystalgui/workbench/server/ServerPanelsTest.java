@@ -67,7 +67,7 @@ public class ServerPanelsTest extends UiDocumentTestBase {
         FURNACES.put("north", a);
         rig = AppTestRig.of(1, KIND);
         rig.tick(4);
-        workbench = new Workbench(WorkspaceClient.of(rig.client(0).net().connection()));
+        workbench = new Workbench(WorkspaceClient.of(rig.client(0).net().connection()).project("panels"));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

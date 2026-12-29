@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 
 import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgraphics.harness.ui.HarnessThemes;
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.CgImage;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.StyleEngine;

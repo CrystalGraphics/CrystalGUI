@@ -78,7 +78,7 @@ public abstract class DesktopRun extends CgGauntletController {
                         added.getDetail().isEmpty() ? "" : " -- " + added.getDetail().replace('\n', ' '));
             });
             if (bare) CgUiScreen.open();
-            else CgUiScreen.openApplication();
+            else GauntletProject.openEditor();
             markHeartbeatActive("desktop opened" + (bare ? ", bare" : ""));
             onOpened();
             return;

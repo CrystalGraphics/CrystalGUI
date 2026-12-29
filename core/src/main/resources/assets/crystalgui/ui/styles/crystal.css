@@ -46,6 +46,7 @@
 @import "widgets/page-stack.css" layer(widgets);
 @import "widgets/navigator.css" layer(widgets);
 @import "widgets/empty-state.css" layer(widgets);
+@import "widgets/image-picker.css" layer(widgets);
 @import "widgets/progress-bar.css" layer(widgets);
 @import "widgets/chart.css" layer(widgets);
 
@@ -103,6 +104,7 @@
 @import "apps/app-inspector.css" layer(apps);
 @import "apps/vfx-lab.css" layer(apps);
 @import "apps/cues.css" layer(apps);
+@import "apps/projects.css" layer(apps);
 @import "apps/gallery.css" layer(apps);
 
 @import "desktop/desktop.css" layer(desktop);

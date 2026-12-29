@@ -21,8 +21,9 @@ public class SheetVariablesWorkTest {
     private static final CgPath OWN = CgPath.of("p", "ui/panel.css"), COLORS = CgPath.of("p", "ui/colors.css");
 
     private final Map<CgPath, String> texts = new HashMap<>();
+    private final ProjectIndex index = new ProjectIndex(List::of, null, texts::get, null, null);
     private final SheetVariables variables = new SheetVariables(null,
-            new ProjectIndex(List::of, null, texts::get, null, null));
+            project -> index);
 
     private VariableTable table() {
         return variables.tablesOf(List.of(OWN), List.of(OWN, COLORS), ResolvedTheme.NONE).get(OWN);

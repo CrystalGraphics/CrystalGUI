@@ -27,7 +27,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -74,7 +75,7 @@ public class EditorServiceTest {
     private CgProtocolConnection<Object> serverSide;
     private CgProtocolConnection<Object> clientSide;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
     private WorkspaceDocuments documents;
@@ -84,19 +85,19 @@ public class EditorServiceTest {
     @Before
     public void setUp() {
         CgProtocols.resetForTesting();
-        InMemoryFileSystem files = new InMemoryFileSystem()
+        InMemoryFileSystem files = new InMemoryFileSystem().seed("proj:data.blob", "data\n")
                 .seed("proj:src/Main.java", "class Main {}\n")
                 .seed("proj:README.md", "# hi\n");
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
 
         workspace = WorkspaceClient.of(clientSide).setStorage(new CgInMemoryConfigStorage());
         kinds = new DocumentKinds();
@@ -106,6 +107,9 @@ public class EditorServiceTest {
                 .files(DocumentKind.FilePatterns.extension("java"),
                         DocumentKind.FilePatterns.extension("md"))
                 .model(TextDocumentModel::of));
+        kinds.contribute(Owner.PROCESS, DocumentKind.of("test:blob", "Blob")
+                .files(DocumentKind.FilePatterns.extension("blob"))
+                .model(BlobModel::new));
         documents = new WorkspaceDocuments(workspace, kinds);
         editors = new EditorService(workspace, documents, kinds);
         pump();
@@ -126,14 +130,7 @@ public class EditorServiceTest {
     }
 
     private void notifyChange(CgPath path, CgFileEvent.Kind kind) {
-        Map<Object, List<FsMessages.FileChange>> byPeer =
-                hub.tick(WorkspaceActor.LOCAL, List.of(CgFileEvent.of(kind, path)));
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (!mine.isEmpty()) {
-            serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                    FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                            new FsMessages.ChangedNotification(mine))));
-        }
+        hub.update(3f);
         pump();
     }
 
@@ -304,12 +301,12 @@ public class EditorServiceTest {
 
     @Test
     public void anExternalChangeUnderADirtyTabConflicts() {
-        EditorService.Tab tab = open(MAIN);
-        tab.document().as(TextDocumentModel.class).buffer().insert(0, "// mine\n");
+        EditorService.Tab tab = open(Resource.of(CgPath.parse("proj:data.blob")));
+        tab.document().as(BlobModel.class).edit("mine\n".getBytes(StandardCharsets.UTF_8));
 
-        service.write(WorkspaceActor.LOCAL, MAIN_PATH,
+        service.write(WorkspaceActor.LOCAL, CgPath.parse("proj:data.blob"),
                 "theirs\n".getBytes(StandardCharsets.UTF_8), null);
-        notifyChange(MAIN_PATH, CgFileEvent.Kind.MODIFIED);
+        notifyChange(CgPath.parse("proj:data.blob"), CgFileEvent.Kind.MODIFIED);
 
         assertEquals(DocumentState.CONFLICTING, tab.state());
     }
@@ -336,12 +333,7 @@ public class EditorServiceTest {
         CgPath renamed = CgPath.parse("proj:src/Renamed.java");
 
         service.rename(WorkspaceActor.LOCAL, MAIN_PATH, renamed, false);
-        Map<Object, List<FsMessages.FileChange>> byPeer = Map.of("alice",
-                List.of(hub.noteRenamed(MAIN_PATH, renamed,
-                        service.stat(WorkspaceActor.LOCAL, renamed).etag())));
-        serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                        new FsMessages.ChangedNotification(byPeer.get("alice")))));
+        hub.update(3f);
         pump();
 
         assertEquals("the tab reads the DOCUMENT's address, not the one it was opened with",
@@ -421,7 +413,7 @@ public class EditorServiceTest {
 
     /** And saving what was given back is what finally consumes the offer. */
     @Test
-    public void savingRestoredWorkDiscardsTheBackup() {
+    public void restoredWorkIsTheServersOnceItArrives() {
         EditorService.Tab tab = open(MAIN);
         tab.document().as(TextDocumentModel.class).buffer().insert(0, "// half-typed\n");
         editors.closeAll();
@@ -429,8 +421,9 @@ public class EditorServiceTest {
         pump();
 
         EditorService.Tab back = editors.tabFor(EditorInput.of(MAIN));
-        assertEquals("the offer stands until it is written", 1,
-                workspace.backup().restorable().size());
+        assertTrue("the server holds it, so there is nothing left to back up",
+                workspace.backup().restorable().isEmpty());
+        assertTrue(back.document().isDirty());
 
         documents.save(back.document());
         pump();
@@ -448,9 +441,8 @@ public class EditorServiceTest {
      * without a word, where quoting the backup's makes it a conflict a person can act on.</p>
      */
     @Test
-    public void restoredWorkQuotesTheEtagItWasInStepWith() {
+    public void restoredWorkMergesWithAWriteMadeWhileAway() {
         EditorService.Tab tab = open(MAIN);
-        String beforeTheyWrote = tab.document().etag();
         tab.document().as(TextDocumentModel.class).buffer().insert(0, "// mine\n");
         editors.closeAll();
 
@@ -462,14 +454,12 @@ public class EditorServiceTest {
         pump();
         EditorService.Tab back = editors.tabFor(EditorInput.of(MAIN));
 
-        assertEquals("the backup's etag, not the one on the server now",
-                beforeTheyWrote, back.document().etag());
-
-        List<CgReplyError> errors = new ArrayList<>();
-        documents.save(back.document()).onError(errors::add);
+        documents.save(back.document());
         pump();
-        assertFalse("so the save is refused rather than silently winning", errors.isEmpty());
-        assertEquals(FsError.CONFLICT, errors.get(0).code());
+
+        String saved = new String(service.read(WorkspaceActor.LOCAL, MAIN_PATH).content(), StandardCharsets.UTF_8);
+        assertTrue(saved, saved.contains("// mine") && saved.contains("theirs"));
+        assertEquals("neither side is written twice", saved.indexOf("// mine"), saved.lastIndexOf("// mine"));
     }
 
     /** A restore must not resurrect work for a file no kind claims — the counter-control on the count. */

@@ -1,5 +1,6 @@
 package com.crystalgui.language.js.host;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.core.async.JobScheduler;
@@ -144,7 +145,14 @@ public final class JsHost implements ScriptRuntime {
      * else, which is exactly the kind of fault that survives a release.</p>
      */
     @Override
-    public Compiled compileScript(String scriptName, String source, Map<String, String> bindingTypes) {
+    public ScriptRuntime.Compiled compileScript(String scriptName, String source,
+                                                Map<String, String> bindingTypes) {
+        return compileScript(scriptName, source, bindingTypes, ProjectSources.NONE);
+    }
+
+    @Override
+    public Compiled compileScript(String scriptName, String source, Map<String, String> bindingTypes,
+                                                ProjectSources project) {
         String name = scriptName == null || scriptName.isEmpty() ? "script.js" : scriptName;
         // BINDING TYPES ARE NOT NEEDED TO COMPILE. A binding is declared to the Java compiler as a typed
         // field because Java needs one; JavaScript takes the VALUE at run time and has nothing to declare,
@@ -152,7 +160,7 @@ public final class JsHost implements ScriptRuntime {
         // reads the same declarations, through `JsSourceAnalyzer.useHostBindings`, which is what lets a
         // binding be coloured as a global and its Java members offered before anything has run.
         String text = source == null ? "" : source;
-        return new JsCompiled(this, executor.compile(name, text), text);
+        return new JsCompiled(this, executor.compile(name, text, project), text);
     }
 
     // ── Run ─────────────────────────────────────────────────────────────────────────────────────

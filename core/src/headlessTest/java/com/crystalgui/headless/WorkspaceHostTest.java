@@ -1,5 +1,10 @@
 package com.crystalgui.headless;
 
+import java.util.stream.Collectors;
+import java.util.ArrayList;
+import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.fs.protocol.FsMethods;
+import com.crystalgui.fs.protocol.FsMessages.ProjectDelta;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -27,9 +32,11 @@ import com.crystalgraphics.util.io.CgIO;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.ProjectCopy;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.ScriptingMode;
+import com.crystalgui.fs.server.FileLane;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceHost;
 import com.crystalgui.fs.server.WorkspaceOperation;
@@ -56,7 +63,7 @@ public class WorkspaceHostTest {
     @Rule
     public final TemporaryFolder folder = new TemporaryFolder();
 
-    private static final String PROJECT = WorkspaceHost.DEFAULT_PROJECT_ID;
+    private static final String PROJECT = "workspace";
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd;
@@ -109,6 +116,11 @@ public class WorkspaceHostTest {
     private WorkspaceHost.Host hostOver(Path root) {
         return new WorkspaceHost.Host() {
             @Override
+            public FileLane files() {
+                return FileLane.inline();
+            }
+
+            @Override
             @Nullable
             public Path root() {
                 return root;
@@ -142,6 +154,13 @@ public class WorkspaceHostTest {
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
     }
 
+    /** A projects folder holding {@link #PROJECT}. */
+    private Path oneProject() throws IOException {
+        Path root = folder.getRoot().toPath().resolve("crystalgui/projects");
+        Files.createDirectories(root.resolve(PROJECT));
+        return root;
+    }
+
     private void pump() {
         for (int i = 0; i < 8; i++) {
             link[0].deliver();
@@ -153,7 +172,9 @@ public class WorkspaceHostTest {
 
     @Test
     public void aClientListsWhatTheServerIsServing() throws IOException {
-        Path root = folder.getRoot().toPath().resolve("crystalgui/workspace");
+        Path root = folder.getRoot().toPath().resolve("crystalgui/projects");
+        Files.createDirectories(root.resolve(PROJECT));
+        Files.write(root.resolve(PROJECT).resolve("README.md"), "# Here".getBytes(StandardCharsets.UTF_8));
         serve(root);
 
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
@@ -164,15 +185,24 @@ public class WorkspaceHostTest {
         assertEquals("one project, the one this host serves", 1, projects.result().size());
         assertEquals(PROJECT, projects.result().get(0).id());
 
-        // THE SEEDED README, which is the whole reason there is one: an empty tree and a broken tree
-        // look identical, so the first launch needs something in it that proves a listing crossed.
-        assertTrue("a first project was made", Files.isDirectory(root.resolve(PROJECT)));
-        CgReply<FsMessages.ListResponse> listing =
-                workspace.files().list(Resource.of(CgPath.of(PROJECT, "")));
+        CgReply<ProjectCopy> listing = workspace.follow(PROJECT);
         pump();
         assertNotNull("the directory listing failed: " + listing.error(), listing.result());
         assertTrue("the README is there and the client can see it",
-                listing.result().entries().stream().anyMatch(e -> e.name().equals("README.md")));
+                listing.result().all().stream().anyMatch(e -> e.path().equals("README.md")));
+    }
+
+    /** A new world has no project: the editor asks for one. */
+    @Test
+    public void nothingIsMadeUntilSomebodyAsks() throws IOException {
+        Path projects = folder.getRoot().toPath();
+        serve(projects);
+        WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
+
+        CgReply<List<FsMessages.ProjectEntry>> listed = workspace.projects();
+        pump();
+        assertTrue(listed.result().isEmpty());
+        assertFalse(Files.exists(projects.resolve(PROJECT)));
     }
 
     @Test
@@ -201,6 +231,83 @@ public class WorkspaceHostTest {
         pump();
         assertEquals(FsError.ALREADY_EXISTS, taken.error().code());
         assertEquals(FsError.INVALID_PATH, nameless.error().code());
+    }
+
+    @Test
+    public void aCopiedProjectHasItsFilesAndItsOwnNameAndColour() throws IOException {
+        Path projects = folder.getRoot().toPath();
+        Files.createDirectories(projects.resolve("older/.crystal"));
+        Files.write(projects.resolve("older/notes.txt"), new byte[] {1});
+        Files.write(projects.resolve("older/.crystal/icon.png"), new byte[] {2});
+        Files.write(projects.resolve("older/.crystal/project.json"), "{\"name\":\"Older\",\"color\":1}".getBytes("UTF-8"));
+        serve(projects);
+        WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
+
+        CgReply<FsMessages.ProjectEntry> made = workspace.createProject(
+                new FsMessages.CreateProjectRequest("Newer", false, false).copyOf("older", false).color(4));
+        CgReply<FsMessages.ProjectEntry> missing = workspace.createProject(
+                new FsMessages.CreateProjectRequest("Third", false, false).copyOf("nowhere", true));
+        pump();
+
+        assertNotNull("refused: " + made.error(), made.result());
+        assertEquals("Newer", made.result().displayName());
+        assertEquals(4, made.result().color());
+        assertTrue(Files.exists(projects.resolve("newer/notes.txt")));
+        assertFalse(Files.exists(projects.resolve("newer/.crystal/icon.png")));
+        assertEquals(FsError.NOT_FOUND, missing.error().code());
+        assertFalse(Files.exists(projects.resolve("third")));
+    }
+
+    @Test
+    public void aSubscriberGetsTheTreeOnceAndThenOnlyWhatChanges() throws Exception {
+        Path projects = folder.getRoot().toPath();
+        Path notes = projects.resolve("notes");
+        Files.createDirectories(notes.resolve("docs"));
+        Files.write(notes.resolve("docs/a.txt"), "one".getBytes(StandardCharsets.UTF_8));
+        serve(projects);
+        List<ProjectDelta> pushed = new ArrayList<>();
+        clientEnd.onNotify(FsMethods.PROJECT_CHANGED,
+                args -> pushed.add(FsMessages.PROJECT_DELTA.decode(CgPlainOps.INSTANCE, args.encode())));
+
+        ProjectDelta first = subscribe("notes", "", 0);
+        assertTrue(first.full());
+        assertEquals(List.of("docs", "docs/a.txt"), paths(first));
+        ProjectDelta again = subscribe("notes", first.epoch(), first.revision());
+        assertTrue("nothing to send", !again.full() && again.entries().isEmpty() && again.removed().isEmpty());
+
+        // Written by something else: no request says so
+        Files.write(notes.resolve("docs/b.txt"), "two".getBytes(StandardCharsets.UTF_8));
+        Files.delete(notes.resolve("docs/a.txt"));
+        for (int i = 0; i < 200 && (pushed.isEmpty() || !gone(pushed, "docs/a.txt")); i++) {
+            Thread.sleep(20);
+            host.tick(0.3f);
+            pump();
+        }
+        assertTrue("never told: " + pushed, gone(pushed, "docs/a.txt"));
+        assertTrue(pushed.stream().noneMatch(ProjectDelta::full));
+        assertTrue(pushed.stream().flatMap(delta -> delta.entries().stream())
+                .anyMatch(entry -> entry.path().equals("docs/b.txt") && !entry.hash().isEmpty()));
+        assertTrue("revisions only rise", pushed.get(0).revision() > first.revision());
+    }
+
+    private ProjectDelta subscribe(String project, String epoch, long since) {
+        ProjectDelta[] reply = new ProjectDelta[1];
+        clientEnd.call(FsMethods.SUBSCRIBE.name(), new CgStateMap<>(CgPlainOps.INSTANCE,
+                        FsMessages.SUBSCRIBE_REQUEST.encode(CgPlainOps.INSTANCE,
+                                new FsMessages.SubscribeRequest(project, epoch, since))),
+                ok -> reply[0] = FsMessages.PROJECT_DELTA.decode(CgPlainOps.INSTANCE, ok.encode()),
+                error -> { throw new AssertionError(error); });
+        pump();
+        assertNotNull("no tree", reply[0]);
+        return reply[0];
+    }
+
+    private static boolean gone(List<ProjectDelta> pushed, String path) {
+        return pushed.stream().flatMap(delta -> delta.removed().stream()).anyMatch(r -> r.path().equals(path));
+    }
+
+    private static List<String> paths(ProjectDelta delta) {
+        return delta.entries().stream().map(FsMessages.TreeEntry::path).collect(Collectors.toList());
     }
 
     @Test
@@ -264,7 +371,7 @@ public class WorkspaceHostTest {
     @Test
     public void aServerSaysWhetherItsFilesMayBeRunInAClientsJvm() throws IOException {
         scripting = WorkspaceService.ScriptingPolicy.AUTHORIZED_ONLY;
-        serve(folder.getRoot().toPath().resolve("crystalgui/workspace"));
+        serve(oneProject());
 
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
         workspace.greet();
@@ -282,7 +389,7 @@ public class WorkspaceHostTest {
     /** ...and the default is what every host meant before there was a question to ask. */
     @Test
     public void aWorkspaceNobodyHasSpokenForRunsLocally() throws IOException {
-        serve(folder.getRoot().toPath().resolve("crystalgui/workspace"));
+        serve(oneProject());
         WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
         workspace.greet();
         pump();

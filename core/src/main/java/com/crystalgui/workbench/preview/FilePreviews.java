@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgraphics.media.image.codec.CgImageFormat;
 import com.crystalgui.core.async.Contributions;
 import com.crystalgui.core.async.Owner;
 import com.crystalgui.core.dispose.Disposable;
@@ -16,7 +17,6 @@ import javax.annotation.Nullable;
 /** The previews every workbench has. The last one contributed for a file is the one it gets. */
 public final class FilePreviews {
 
-    private static final String[] PICTURES = {"png", "jpg", "jpeg", "bmp", "gif", "webp", "apng"};
     private static final FilePreviews PROCESS = new FilePreviews();
 
     private final Contributions<FilePreview> contributed =
@@ -26,7 +26,9 @@ public final class FilePreviews {
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:svg", "Drawing")
                 .files(DocumentKind.FilePatterns.extension("svg")).view(PicturePreview::new));
         FilePreview pictures = FilePreview.of("crystalgui:picture", "Picture").view(PicturePreview::new);
-        for (String each : PICTURES) pictures.files(DocumentKind.FilePatterns.extension(each));
+        for (CgImageFormat format : CgImageFormat.values()) {
+            for (String each : format.extensions()) pictures.files(DocumentKind.FilePatterns.extension(each));
+        }
         contribute(Owner.PROCESS, pictures);
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:markdown", "Markdown")
                 .files(DocumentKind.FilePatterns.extension("md"), DocumentKind.FilePatterns.extension("markdown"))

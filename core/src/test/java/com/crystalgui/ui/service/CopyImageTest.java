@@ -1,6 +1,6 @@
 package com.crystalgui.ui.service;
 
-import com.crystalgraphics.image.codec.png.CgPngEncoder;
+import com.crystalgraphics.media.image.codec.png.CgPngEncoder;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.testsupport.TestPlatformService;

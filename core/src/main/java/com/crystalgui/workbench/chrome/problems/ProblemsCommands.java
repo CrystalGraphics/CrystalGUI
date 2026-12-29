@@ -55,7 +55,7 @@ public final class ProblemsCommands {
 
             registry.register(Command.of(JUMP_TO_SOURCE, "Jump to Source")
                     .icon(ActionIcons.EDIT)
-                    .binding("F5")
+                    .binding("F4")
                     .run(context -> {
                         ProblemsPanel panel = panelOf(context);
                         if (panel == null) return;

@@ -3,7 +3,6 @@ package com.crystalgui.fs.server;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
-import com.crystalgui.fs.provider.CgFileEntry;
 import com.crystalgui.fs.provider.CgFileSystem;
 
 import java.util.ArrayList;
@@ -37,19 +36,13 @@ import javax.annotation.Nullable;
  */
 public interface WorkspaceTrash {
 
-    /** One captured file: its path relative to what was deleted, and its bytes. */
-    record Item(String relativePath, byte[] content) {
-    }
-
-    /** One deletion. {@code actor} matters because a shared workspace will be asked who deleted this. */
-    record Entry(String id, CgPath originalPath, String actor, long deletedAt, boolean directory,
-                 List<Item> items) {
-
-        public long size() {
-            long total = 0;
-            for (Item item : items) total += item.content().length;
-            return total;
-        }
+    /**
+     * One deletion. {@code actor} matters because a shared workspace will be asked who deleted this.
+     *
+     * @param deletedAt milliseconds since the epoch
+     * @param size      the bytes kept
+     */
+    record Entry(String id, CgPath originalPath, String actor, long deletedAt, boolean directory, long size) {
     }
 
     /**
@@ -104,12 +97,8 @@ public interface WorkspaceTrash {
     List<Entry> list(String project);
 
     /**
-     * The default: an in-memory store, bounded by count.
-     *
-     * <p>In memory because {@code core/} has no disk and should not grow one — a host that wants trash to
-     * survive a restart implements this interface against whatever storage it already has. Bounded because
-     * an unbounded history is a leak nobody notices until it is large, which is the reason IntelliJ's Local
-     * History has a retention period at all.</p>
+     * Keeps deletions for as long as the process runs, bounded by count. For a workspace whose files are no
+     * more durable than that; a served directory uses {@link DiskTrash}.
      */
     final class InMemory implements WorkspaceTrash {
 
@@ -117,6 +106,7 @@ public interface WorkspaceTrash {
         public static final int DEFAULT_LIMIT = 64;
 
         private final Map<String, Entry> entries = new LinkedHashMap<>();
+        private final Map<String, List<TrashItems.Item>> contents = new LinkedHashMap<>();
         private final int limit;
         private long nextId;
 
@@ -130,29 +120,16 @@ public interface WorkspaceTrash {
 
         @Override
         public String capture(CgFileSystem files, CgPath path, String actor) {
-            CgFileEntry stat = files.stat(path);
-            List<Item> items = new ArrayList<>();
-            captureInto(files, path, path, items);
+            boolean directory = files.stat(path).isDirectory();
+            List<TrashItems.Item> items = TrashItems.capture(files, path);
+            long size = 0;
+            for (TrashItems.Item item : items) size += item.content().length;
 
-            // Monotonic rather than random: an id has to be stable and unique, and nothing here needs it
-            // to be unguessable -- it never leaves the server's own bookkeeping.
             String id = "trash-" + (nextId++);
-            entries.put(id, new Entry(id, path, actor, nextId, stat.isDirectory(), items));
+            entries.put(id, new Entry(id, path, actor, System.currentTimeMillis(), directory, size));
+            contents.put(id, items);
             evictOldest(path.project());
             return id;
-        }
-
-        private static void captureInto(CgFileSystem files, CgPath root, CgPath at, List<Item> out) {
-            CgFileEntry stat = files.stat(at);
-            if (stat.isDirectory()) {
-                for (CgFileEntry child : files.list(at)) {
-                    captureInto(files, root, at.resolve(child.name()), out);
-                }
-                return;
-            }
-            // "" for the deleted file itself, "sub/dir/name" for anything beneath a deleted folder.
-            String relative = at.equals(root) ? "" : at.path().substring(root.path().length() + 1);
-            out.add(new Item(relative, files.read(at)));
         }
 
         @Override
@@ -161,31 +138,14 @@ public interface WorkspaceTrash {
             if (entry == null) {
                 throw new CgFileSystemException(CgFileError.FILE_NOT_FOUND, "no such trash entry: " + id);
             }
-            if (files.exists(entry.originalPath())) {
-                // Refusing rather than overwriting: the whole promise of a trash is that using it cannot
-                // lose anything, and a restore that clobbers whatever took the name is a second deletion.
-                throw new CgFileSystemException(CgFileError.FILE_EXISTS,
-                        "something is already at " + entry.originalPath());
-            }
-            for (Item item : entry.items()) {
-                CgPath target = item.relativePath().isEmpty()
-                        ? entry.originalPath() : entry.originalPath().resolve(item.relativePath());
-                CgPath parent = target.parent();
-                if (parent != null && !parent.isProjectRoot() && !files.exists(parent)) {
-                    files.mkdir(parent);
-                }
-                files.write(target, item.content(), true, false);
-            }
-            // An empty directory captures no items, so nothing above created it.
-            if (entry.directory() && !files.exists(entry.originalPath())) {
-                files.mkdir(entry.originalPath());
-            }
-            entries.remove(id);
+            TrashItems.restore(files, entry.originalPath(), entry.directory(), contents.get(id));
+            purge(id);
             return entry.originalPath();
         }
 
         @Override
         public boolean purge(String id) {
+            contents.remove(id);
             return entries.remove(id) != null;
         }
 
@@ -204,7 +164,7 @@ public interface WorkspaceTrash {
             for (Entry entry : entries.values()) {
                 if (entry.originalPath().project().equals(project)) ids.add(entry.id());
             }
-            for (int i = 0; ids.size() - i > limit; i++) entries.remove(ids.get(i));
+            for (int i = 0; ids.size() - i > limit; i++) purge(ids.get(i));
         }
     }
 }

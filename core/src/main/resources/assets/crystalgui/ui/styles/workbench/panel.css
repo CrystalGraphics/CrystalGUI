@@ -107,6 +107,12 @@ dockgroup > tabview > .tab-panes {
     padding: 0 var(--border-width) var(--border-width);
 }
 
+/* With no tabs there is no row above, and the line would cross the panel's rounded corners */
+.panel-body tabview > .tab-strip:state(empty) ~ .tab-panes,
+dockgroup > tabview > .tab-strip:state(empty) ~ .tab-panes {
+    border-top-width: 0;
+}
+
 /* ── Header ──────────────────────────────────────────────────────────── */
 
 .panel-header {

@@ -1,5 +1,7 @@
 package com.crystalgui.application;
 
+import java.util.List;
+import com.crystalgui.fs.Resource;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 
@@ -64,6 +66,8 @@ public final class AppContext {
     @Nullable
     private final WorkspaceClient workspace;
 
+    private List<Resource> launchedWith = List.of();
+
     /** The theme it is in now, or null for the player's. */
     @Nullable
     private volatile String theme;
@@ -80,6 +84,15 @@ public final class AppContext {
         this.cache = cache;
         this.workspace = workspace;
         this.theme = kind.theme();
+    }
+
+    /** What it was launched with, which its factory may build itself around; empty for a plain launch. */
+    public List<Resource> launchedWith() {
+        return launchedWith;
+    }
+
+    void launchedWith(List<Resource> resources) {
+        launchedWith = List.copyOf(resources);
     }
 
     /**

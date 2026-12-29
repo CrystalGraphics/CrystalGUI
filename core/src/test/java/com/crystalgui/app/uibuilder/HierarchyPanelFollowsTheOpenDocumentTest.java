@@ -35,7 +35,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspaceService;
@@ -99,16 +100,22 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host",
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         // THE PRODUCT'S OWN LIST, not just the builder's id: the panel came up empty in the running
         // editor while a minimal fixture passed, and the only difference left was what else is on.
-        workbench = new Workbench(WorkspaceClient.of(clientEnd), CrystalEditor.EXTENSIONS);
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT), CrystalEditor.EXTENSIONS);
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
+        frame();
+        // Neither is open on a fresh workspace; most of these read them already up
+        assertFalse(workbench.isPanelOpen(UiBuilderContribution.HIERARCHY_PANEL));
+        assertFalse(workbench.isPanelOpen(InspectorExtension.TYPE));
+        workbench.revealPanelQuietly(UiBuilderContribution.HIERARCHY_PANEL);
+        workbench.revealPanelQuietly(InspectorExtension.TYPE);
         frame();
     }
 
@@ -154,7 +161,7 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         workbench.toolWindowManager().hidePanel(InspectorExtension.TYPE);
         frameAndPump();
 
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 16; i++) frameAndPump();
 
         assertTrue(workbench.isPanelOpen(UiBuilderContribution.HIERARCHY_PANEL));
@@ -164,9 +171,9 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
         workbench.toolWindowManager().hidePanel(UiBuilderContribution.HIERARCHY_PANEL);
         workbench.toolWindowManager().hidePanel(InspectorExtension.TYPE);
         frameAndPump();
-        workbench.openFile(OTHER);
+        workbench.open(Resource.of(OTHER));
         for (int i = 0; i < 16; i++) frameAndPump();
-        workbench.openFile(FILE);
+        workbench.open(Resource.of(FILE));
         for (int i = 0; i < 16; i++) frameAndPump();
         assertFalse(workbench.isPanelOpen(UiBuilderContribution.HIERARCHY_PANEL));
         assertFalse(workbench.isPanelOpen(InspectorExtension.TYPE));

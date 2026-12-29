@@ -1,5 +1,16 @@
 package com.crystalgui.fs.client;
 
+import java.nio.file.Paths;
+import java.nio.file.Path;
+import java.util.HashMap;
+import com.crystalgui.fs.CgPath;
+import com.crystalgraphics.job.reply.CgPendingReply;
+import com.crystalgui.fs.protocol.FsError;
+import com.crystalgui.core.notify.Notifications;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.async.JobScheduler;
+import com.crystalgui.core.async.SerialQueue;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.storage.config.CgConfigStorage;
@@ -67,6 +78,23 @@ public final class Workspace {
 
     /** The server's subscriptions, one per resource however many applications watch it. */
     private final Map<Resource, Subscription> watches = new LinkedHashMap<>();
+    private final Map<String, Followed> followed = new ConcurrentHashMap<>();
+    private final ContentCache cache = new ContentCache();
+
+    // Made here and not yet shown: the window that opens one first takes it
+    private final Set<String> newProjects = ConcurrentHashMap.newKeySet();
+
+    void markNew(String project) {
+        newProjects.add(project);
+    }
+
+    boolean takeNew(String project) {
+        return newProjects.remove(project);
+    }
+    /** Writes in flight, and the changes to their files held until they settle. */
+    private final Map<Resource, List<FsMessages.FileChange>> writing = new HashMap<>();
+    private final Map<Resource, String> lastWritten = new HashMap<>();
+    private volatile List<FsMessages.ProjectEntry> projects = List.of();
     /** What each application has unsaved, for the others' presence. */
     private final Map<WorkspaceClient, Set<Resource>> editing = new IdentityHashMap<>();
 
@@ -84,6 +112,8 @@ public final class Workspace {
 
     @Nullable
     private volatile Backup backup;
+
+    private final SerialQueue writes = backgroundWrites();
     @Nullable
     private volatile LocalHistory history;
     @Nullable
@@ -205,10 +235,17 @@ public final class Workspace {
     }
 
     private void greetNow() {
-        calls.coalesced("hello", FsMethods.HELLO, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(""), FsHello.CODEC)
+        calls.coalesced("hello", FsMethods.HELLO, new FsMessages.HelloRequest(FsHello.VERSION))
+                .onError(error -> {
+                    if (error.is(FsError.VERSION_MISMATCH)) refuse(error.detail());
+                })
                 .then(answer -> {
                     if (answer == null) return;
+                    if (answer.protocolVersion() != FsHello.VERSION) {
+                        refuse("the server speaks workspace protocol " + answer.protocolVersion()
+                                + " and this client " + FsHello.VERSION);
+                        return;
+                    }
                     hello = answer;
                     greeted = true;
                     // The greeting names this workspace, which is what its backups and history are filed under.
@@ -218,9 +255,14 @@ public final class Workspace {
                 });
     }
 
+    /** Says why nothing in this workspace will work: one notice, not a failure per request. */
+    private void refuse(String why) {
+        CrystalGuiCore.LOGGER.warn("[cgui-fs] {}", why);
+        Notifications.show(Notification.error("This server's CrystalGUI is a different version").withDetail(why));
+    }
+
     private void askCapabilities() {
-        calls.coalesced("capabilities", FsMethods.CAPABILITIES, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(""), FsMessages.CAPABILITIES_NOTIFICATION)
+        calls.coalesced("capabilities", FsMethods.CAPABILITIES, new FsMessages.PathRequest(""))
                 .then(answer -> {
                     if (answer != null) applyCapabilities(answer);
                 });
@@ -252,8 +294,10 @@ public final class Workspace {
     public Workspace setStorage(@Nullable CgConfigStorage storage) {
         // A DIRECTORY EACH, and not tidiness: both stores own everything in the store they are given --
         // Backup#discardAll clears it, LocalHistory sweeps it to a file cap.
-        this.backup = storage == null ? null : new Backup(storage.scoped(CrystalGuiStorage.BACKUPS));
-        this.history = storage == null ? null : new LocalHistory(storage.scoped(CrystalGuiStorage.HISTORY));
+        if (backup != null) writes.flush();
+        this.backup = storage == null ? null : new Backup(storage.scoped(CrystalGuiStorage.BACKUPS), writes);
+        this.history = storage == null ? null : new LocalHistory(storage.scoped(CrystalGuiStorage.HISTORY), writes);
+        cache.store(storage == null ? null : storage.scoped(CrystalGuiStorage.CONTENT), writes);
         return this;
     }
 
@@ -313,6 +357,27 @@ public final class Workspace {
         }
 
         @Override
+        public CgReply<FileOperations.Content> load(Resource resource) {
+            return delegate.load(resource);
+        }
+
+        @Override
+        public CgReply<String> write(Resource resource, byte[] content, @Nullable String expected) {
+            return delegate.write(resource, content, expected);
+        }
+
+        @Override
+        public @Nullable Path diskPath(Resource resource) {
+            return delegate.diskPath(resource);
+        }
+
+        @Override
+        @Nullable
+        public Watcher watch(Resource resource) {
+            return delegate.watch(resource);
+        }
+
+        @Override
         public Disposable onDidResolveSymbol(Consumer<Resource> listener) {
             return delegate.onDidResolveSymbol(listener);
         }
@@ -361,14 +426,14 @@ public final class Workspace {
     void watch(WorkspaceClient who, Resource resource, boolean recursive) {
         onServices(() -> {
             Subscription have = watches.get(resource);
-            boolean send = have == null || (recursive && !have.recursive);
+            boolean send = have == null;
             if (have == null) {
                 have = new Subscription();
                 watches.put(resource, have);
             }
             have.recursive |= recursive;
             have.holders.add(who);
-            if (send) sendWatch(resource, have.recursive);
+            if (send) sendWatch(resource);
             presenceMoved();
         });
     }
@@ -381,32 +446,182 @@ public final class Workspace {
             have.holders.remove(who);
             if (have.holders.isEmpty()) {
                 watches.remove(resource);
-                calls.send(FsMethods.UNWATCH, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(resource.toString()), FsMessages.ETAG_RESPONSE);
+                if (resource.isProject() && !resource.asPath().isProjectRoot()) {
+                    calls.send(FsMethods.CLOSE, new FsMessages.PathRequest(resource.toString()));
+                }
             }
             presenceMoved();
         });
     }
 
-    private void sendWatch(Resource resource, boolean recursive) {
-        calls.send(FsMethods.WATCH, FsMessages.PATH_REQUEST,
-                new FsMessages.PathRequest(resource.toString(), recursive ? "recursive" : ""),
-                FsMessages.ETAG_RESPONSE);
+    /** Follows the resource's project, and says a file in it is open. */
+    private void sendWatch(Resource resource) {
+        CgPath path = resource.asPath();
+        if (path == null) return;
+        follow(path.project());
+        if (!path.isProjectRoot()) calls.send(FsMethods.OPEN, new FsMessages.PathRequest(resource.toString()));
+    }
+
+    /**
+     * This project's tree, kept current from now on. The same copy every time it is asked for.
+     *
+     * <pre>{@code
+     * workspace.follow("notes").then(copy -> show(copy.children("")));
+     * }</pre>
+     */
+    public CgReply<ProjectCopy> follow(String project) {
+        synchronized (lock) {
+            Followed known = followed.get(project);
+            if (known != null) return known.ready;
+            Followed made = new Followed(new ProjectCopy(project));
+            followed.put(project, made);
+            subscribe(made);
+            return made.ready;
+        }
+    }
+
+    /** The copy of a project that is followed, or null. */
+    @Nullable
+    public ProjectCopy copy(String project) {
+        synchronized (lock) {
+            Followed known = followed.get(project);
+            return known == null ? null : known.copy;
+        }
+    }
+
+    private static final class Followed {
+        final ProjectCopy copy;
+        CgPendingReply<ProjectCopy> ready = new CgPendingReply<>(null);
+
+        Followed(ProjectCopy copy) {
+            this.copy = copy;
+        }
+    }
+
+    private void subscribe(Followed each) {
+        ProjectCopy copy = each.copy;
+        calls.send(FsMethods.SUBSCRIBE,
+                        new FsMessages.SubscribeRequest(copy.project(), copy.epoch(), copy.revision()))
+                .onError(error -> {
+                    // Asked for afresh next time
+                    followed.remove(copy.project(), each);
+                    each.ready.fail(error);
+                })
+                .then(delta -> {
+                    applyDelta(delta);
+                    if (!each.ready.isDone()) each.ready.resolve(copy);
+                });
+    }
+
+    private void applyDelta(FsMessages.ProjectDelta delta) {
+        Followed each = followed.get(delta.project());
+        if (each == null) return;
+        List<FsMessages.FileChange> changes = each.copy.apply(delta);
+        List<FsMessages.FileChange> now = new ArrayList<>(changes.size());
+        for (FsMessages.FileChange change : changes) {
+            List<FsMessages.FileChange> held = writing.get(Resource.parse(change.path()));
+            // Perhaps our own write, seen before its answer: settled when the answer is
+            if (held != null) held.add(change);
+            else now.add(change);
+        }
+        if (!now.isEmpty()) changed(now);
+    }
+
+    Runnable writingTo(Resource resource) {
+        synchronized (lock) {
+            writing.computeIfAbsent(resource, key -> new ArrayList<>());
+        }
+        return () -> onServices(() -> {
+            List<FsMessages.FileChange> held = writing.remove(resource);
+            if (held == null || held.isEmpty()) return;
+            String ours = lastWritten.get(resource);
+            held.removeIf(change -> change.kind() == FsMessages.ChangeKind.MODIFIED && change.etag().equals(ours));
+            if (!held.isEmpty()) changed(held);
+        });
+    }
+
+    void wrote(Resource resource, String version, byte[] content) {
+        CgPath path = resource.asPath();
+        if (path == null) return;
+        cache.put(version, content);
+        synchronized (lock) {
+            lastWritten.put(resource, version);
+            Followed each = followed.get(path.project());
+            if (each != null) each.copy.written(path.path(), version, content.length);
+        }
+    }
+
+    @Nullable
+    FileOperations.Content cached(Resource resource) {
+        CgPath path = resource.asPath();
+        if (path == null) return null;
+        ProjectCopy copy = copy(path.project());
+        FsMessages.TreeEntry entry = copy == null ? null : copy.entry(path.path());
+        if (entry == null || entry.directory() || entry.hash().isEmpty()) return null;
+        byte[] content = cache.get(entry.hash());
+        return content == null ? null : new FileOperations.Content(content, entry.hash());
+    }
+
+    ContentCache cache() {
+        return cache;
+    }
+
+    /** The server's projects, as last heard; empty before the first {@link WorkspaceClient#projects()}. */
+    public List<FsMessages.ProjectEntry> projects() {
+        return projects;
+    }
+
+    /** The folders of the projects whose server is on this computer, by id. */
+    private final Map<String, String> folders = new ConcurrentHashMap<>();
+
+    void heardFolders(List<FsMessages.ProjectEntry> now) {
+        for (FsMessages.ProjectEntry entry : now) {
+            if (entry.folder().isEmpty()) folders.remove(entry.id());
+            else folders.put(entry.id(), entry.folder());
+        }
+    }
+
+    boolean onThisComputer() {
+        return !folders.isEmpty();
+    }
+
+    @Nullable
+    Path folderOf(String project) {
+        String folder = folders.get(project);
+        return folder == null ? null : Paths.get(folder);
+    }
+
+    private void heardProjects(List<FsMessages.ProjectEntry> now) {
+        projects = List.copyOf(now);
+        heardFolders(now);
+        eachClient(client -> client.onDidChangeProjects.emit());
     }
 
     // ── What the server pushes ──────────────────────────────────────────────────────────────────
 
     private void subscribe(WorkspaceClient.Subscriber subscriber) {
         CgDynamicOps<Object> wireOps = ops;
-        subscriber.subscribe(FsMethods.CHANGED, args -> {
-            FsMessages.ChangedNotification n = FsMessages.CHANGED_NOTIFICATION.decode(wireOps, args.encode());
-            onServices(() -> changed(n.changes()));
+        subscriber.subscribe(FsMethods.PROJECT_CHANGED, args -> {
+            FsMessages.ProjectDelta delta = FsMessages.PROJECT_DELTA.decode(wireOps, args.encode());
+            onServices(() -> applyDelta(delta));
+        });
+        subscriber.subscribe(FsMethods.PROJECTS_CHANGED, args -> {
+            FsMessages.ProjectsResponse n = FsMessages.PROJECTS_RESPONSE.decode(wireOps, args.encode());
+            onServices(() -> heardProjects(n.projects()));
+        });
+        subscriber.subscribe(FsMethods.TEXT_STATE, args -> {
+            FsMessages.TextState state = FsMessages.TEXT_STATE.decode(wireOps, args.encode());
+            onServices(() -> eachClient(client -> client.onDidChangeText.emit(state)));
+        });
+        subscriber.subscribe(FsMethods.TEXT_PEER, args -> {
+            FsMessages.TextPeer peer = FsMessages.TEXT_PEER.decode(wireOps, args.encode());
+            onServices(() -> eachClient(client -> client.onDidMovePeer.emit(peer)));
         });
         subscriber.subscribe(FsMethods.PRESENCE, args -> {
             FsMessages.PresenceNotification n = FsMessages.PRESENCE_NOTIFICATION.decode(wireOps, args.encode());
             onServices(() -> applyPresence(n));
         });
-        subscriber.subscribe(FsMethods.CAPABILITIES, args -> {
+        subscriber.subscribe(FsMethods.CAPABILITIES.name(), args -> {
             FsMessages.CapabilitiesNotification n = FsMessages.CAPABILITIES_NOTIFICATION.decode(wireOps, args.encode());
             onServices(() -> applyCapabilities(n));
         });
@@ -524,9 +739,9 @@ public final class Workspace {
             serverEditing = Map.of();
             greeted = false;
             greetNow();
-            for (Map.Entry<Resource, Subscription> each : new ArrayList<>(watches.entrySet())) {
-                sendWatch(each.getKey(), each.getValue().recursive);
-            }
+            // Each project from the revision its copy is at, so only what changed meanwhile is sent
+            for (Followed each : new ArrayList<>(followed.values())) subscribe(each);
+            for (Resource resource : new ArrayList<>(watches.keySet())) sendWatch(resource);
             eachClient(WorkspaceClient::wireMoved);
         });
     }
@@ -550,5 +765,12 @@ public final class Workspace {
     public void dispose() {
         if (contributions != null) contributions.disconnect();
         for (WorkspaceClient each : new ArrayList<>(clients)) each.dispose();
+    }
+
+    /** The store writes' queue, which finishes what is left when the process exits. */
+    private static SerialQueue backgroundWrites() {
+        SerialQueue queue = SerialQueue.on(JobScheduler::shared);
+        Runtime.getRuntime().addShutdownHook(new Thread(queue::flush, "cgui-store-flush"));
+        return queue;
     }
 }

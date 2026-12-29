@@ -1,6 +1,8 @@
 package com.crystalgui.workbench;
 
 
+import com.crystalgui.fs.client.Project;
+import com.crystalgui.workbench.chrome.status.Breadcrumbs;
 import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.explorer.ExplorerCommands;
@@ -10,7 +12,6 @@ import com.crystalgui.workbench.extension.ProblemsExtension;
 import com.crystalgui.workbench.extension.NotificationsExtension;
 import com.crystalgui.workbench.extension.SessionSlice;
 import java.nio.file.Path;
-import com.crystalgraphics.util.io.CgIO;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.workbench.dock.WorkbenchOpener;
@@ -115,6 +116,7 @@ import com.crystalgui.core.undo.UndoCommands;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.workbench.projects.ProjectIcon;
 
 /**
  * <b>The workbench engine</b> - a dock, the documents open in it, and the services an extension builds on.
@@ -224,6 +226,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * prefix — a name outside it would be applied and never removed.</p>
      */
     public static final String LIBRARY_DECORATION = "decoration-library";
+    /** The class on the tab of a file that is not in the project. */
+    public static final String OUTSIDE_DECORATION = "decoration-outside";
 
     // `onStatus` is gone. It was one Signal.Value<String>, so every writer overwrote every other and the
     // last one to speak won -- the shader graph's line-owner readout fires on every caret move and erased
@@ -234,6 +238,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     // (keyed per writer, replaced rather than accumulated). See com.crystalgui.core.notify.
 
     public final WorkspaceClient workspace;
+    private final Project project;
 
     /** Who this workbench is to the process-wide registries: what it contributes leaves when it is disposed. */
     private final Owner owner = Owner.of("workbench");
@@ -279,7 +284,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /**
      * The ONE open lane's shell half — extracted at W5.
      *
-     * <p>{@code open}, {@code openFile}, {@code openResource} and their {@code At} variants, the
+     * <p>Opening a resource, the
      * extension bindings, the ref a path maps to, and which dock a placement lands in. Editor-service
      * work that had grown onto the shell because the shell is what owns the dock.</p>
      */
@@ -339,101 +344,21 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      */
     private ToolWindowManager toolWindowManager;
 
-    /**
-     * What this workspace declares, by qualified name — the project half of resolution.
-     *
-     * <p>Registered into {@link com.crystalgui.text.lang.ProjectSourcesRegistry} so an engine can reach
-     * it without {@code core/} ever naming an engine, the same inversion {@code TypeSearch} uses for the
-     * classpath. It pulls rather than being pushed to: the crawl, the project listing and the watcher all
-     * land on their own schedules, and an index that had to be told about each would be silently short of
-     * whichever one somebody forgot. @see ProjectIndex</p>
-     */
-    private final ProjectIndex projectIndex;
-
     /** What the open stylesheets' variables are. */
     public final SheetVariables sheetVariables;
 
-    /**
-     * An open document's CURRENT text, or null when nothing has it open.
-     *
-     * <p>The buffer beats the file, always: a compiler resolving against saved text reports errors about
-     * code the author has already fixed, in the one place they are looking.</p>
-     *
-     * <p>Encoded on demand rather than cached. That is a real cost for a large file asked about often, and
-     * it is the cost §24.6 names as S4's performance work — pinning it here first would be optimising a
-     * path nothing has measured yet.</p>
-     */
-    @Nullable
-    public String openBufferText(CgPath path) {
-        Document document = documents.get(Resource.of(path));
-        if (document == null) return null;
-        byte[] bytes = document.model().encode();
-        return bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
+    ExplorerBinding explorerBinding() {
+        return explorerBinding;
     }
 
+    /** What the language engines see of this workbench's projects, and the files behind it. */
+    public ProjectSourcesIndex sourceIndex() {
+        return projectSources;
+    }
 
-    /**
-     * Anything an open document resolves against has changed — ask the editors again.
-     *
-     * <p>Three causes, one flag, deliberately: a read landing ({@link #onProjectIndexFilled}), the crawl
-     * settling at a new size, and an open buffer moving. They are indistinguishable downstream — every one
-     * of them means "a name that did not resolve might now" — and coalescing them is the point, since a
-     * single frame routinely carries all three.</p>
-     *
-     * <p>Volatile because {@link #onProjectIndexFilled} runs on whatever thread the workspace client
-     * answers on; drained by {@link #tick} on the UI thread.</p>
-     */
-    public volatile boolean projectSourcesMoved;
-
-    // ── What the index is allowed to see ────────────────────────────────────────────────────────
-    //
-    // Three snapshots, all written on the UI thread by refreshProjectIndexInputs() and read from the
-    // ANALYSIS thread by ProjectIndex. Volatile references to immutable values, so a reader either sees
-    // the whole previous snapshot or the whole next one and never a map mid-write.
-    //
-    // This is the same hazard the run panel's Stop button hit from the other direction: there a worker
-    // thread reached INTO the cascade, here a worker thread reads state the cascade owns. Both fail as a
-    // ConcurrentModificationException or worse from a thread with nothing recognisable in its trace --
-    // and here it would not even throw where anyone could see it, because ProjectSourcesRegistry's view
-    // catches a provider's RuntimeException by design, turning the fault into "no, that type does not
-    // exist". Identical to the symptom of having no index at all.
-
-    /** Every file the crawl has reached, as of the last frame. */
-    public volatile List<CgPath> crawledFiles = List.of();
-
-    /** Project id to declared source roots, as of the last frame. */
-    public volatile Map<String, List<String>> projectRoots = Map.of();
-
-    /** Open documents' text, as of the last frame — the tier that beats the file on disk. */
-    public volatile Map<CgPath, String> bufferSnapshot = Map.of();
-
-    /** A buffer's CONTENT moved since the snapshot was taken. UI thread only. */
-    /**
-     * The open documents whose text has moved since the snapshot was taken — <b>which ones</b>, not
-     * whether any.
-     *
-     * <p>It was a boolean, and the rebuild below is over every open document, so one keystroke re-encoded
-     * every buffer in the workbench. The signal that sets this carries the path that changed and the
-     * boolean threw it away; keeping it means a keystroke re-encodes the document it landed in and reuses
-     * the string already held for the others.</p>
-     */
-    public final Set<CgPath> dirtyBuffers = new HashSet<>();
-
-    /** Which documents the snapshot covers, so opening or closing one is noticed. UI thread only. */
-    public final Set<CgPath> snapshotOver = new HashSet<>();
-
-    /** The tree source revision these snapshots were taken at. @see WorkspaceTreeSource#indexRevision() */
-    public int lastIndexRevision = -1;
-
-    /** Whether the workspace's own inputs moved on the PREVIOUS frame. @see #refreshProjectIndexInputs */
-    public boolean workspaceMovedLastFrame;
-
-
-
-
-    /** What the workspace declares. @see ProjectIndex */
-    public ProjectSources projectSources() {
-        return projectIndex;
+    /** What one project declares. @see ProjectIndex */
+    public ProjectSources projectSources(String project) {
+        return projectSources.indexOf(project);
     }
 
     /**
@@ -466,7 +391,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /**
      * Files opened most recently — what {@code File ▸ Open Recent} lists.
      *
-     * <p>Recorded at {@link #openFile}, which is the ONE place a file becomes a tab, so nothing else has
+     * <p>Recorded at {@link #open}, which is the ONE place a file becomes a tab, so nothing else has
      * to remember to call it. Recording at the call sites instead is how a recent list ends up missing
      * the paths opened by the palette, by a problem row, or by a session restore.</p>
      */
@@ -537,6 +462,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      */
     public static final DataKey<Workbench> WORKBENCH =
             DataKey.create("workbench.new", Workbench.class);
+
+    /** The file a menu was opened on, where that is neither a tab nor a tree row. */
+    public static final DataKey<Resource> MENU_FILE = DataKey.create("menuFile", Resource.class);
 
     @Override
     public Object getData(DataKey<?> key) {
@@ -627,7 +555,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // rebuilds the strip. Same group, because this is a listener on a process-lived static too.
         for (ContentProvider provider : workspace.providers()) {
             Disposable subscription = provider.onDidResolveSymbol(
-                    resource -> projectSourcesMoved = true);
+                    resource -> projectSources.markSourcesMoved());
             capabilityWatch.add(subscription::dispose);
         }
         current.addDataProvider(this);
@@ -651,6 +579,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     protected void registerCommands(Commands registry) {
         ExplorerCommands.register();
         EditorTabCommands.register();
+        OpenInCommands.register();
+        FileRowMenu.register();
         // THE PROJECT INDEX IS *NOT* CONTRIBUTED HERE, and it was, and that was the whole of S4 being
         // dead on arrival. This method runs from UIElement's INSTANCE INITIALISER -- before the Workbench
         // constructor body -- so `projectIndex` was still null, and `contribute` opens with
@@ -703,41 +633,15 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     }
 
     @Override
-    public void openFile(CgPath path) {
-        opener.openFile(path);
+    public void open(Resource resource) {
+        opener.open(resource, EditorOpenOptions.DEFAULT);
     }
 
     @Override
-    public void openFile(CgPath path, @Nullable Runnable onOpened) {
-        opener.openFile(path, onOpened);
+    public void open(Resource resource, EditorOpenOptions options) {
+        opener.open(resource, options);
     }
 
-    @Override
-    public void openResource(Resource resource) {
-        opener.openResource(resource);
-    }
-
-    @Override
-    public void openResource(Resource resource, @Nullable Runnable onOpened) {
-        opener.openResource(resource, onOpened);
-    }
-
-    /** Opens {@code path} and puts the caret at {@code at}. */
-    public void openFileAt(CgPath path, @Nullable TextPoint at) {
-        opener.openFileAt(path, at);
-    }
-
-    /** Opens {@code resource} and puts the caret at {@code at}. */
-    public void openResourceAt(Resource resource, @Nullable TextPoint at) {
-        opener.openResourceAt(resource, at);
-    }
-
-    /** ...and reveals {@code member} once the document is there, for a declaration with no position. */
-    public void openResourceAt(Resource resource, @Nullable TextPoint at, @Nullable String member) {
-        opener.openResourceAt(resource, at, member);
-    }
-
-    /** Who else is EDITING it, phrased for a human. @see SaveActions#phrase */
     @Override
     @Nullable
     public String othersEditing(@Nullable CgPath target) {
@@ -782,14 +686,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         return toolWindowManager != null && toolWindowManager.showPanel(typeId, false);
     }
 
-    /**
-     * Opens the file a restored session had in front. The same open as {@link #openFile}, except that it reveals none of
-     * the kind's tool windows: a restore brings those back as they were left. @see DocumentKind#revealsToolWindows
-     */
-    void openRestoredFile(CgPath path) {
-        opener.openFile(path, null, false);
-    }
-
     /** Reveals the Problems panel. What a failing status readout points at. */
     /** @deprecated @see ProblemsExtension#SHOW */
     @Deprecated
@@ -801,11 +697,19 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     public static final String SHOW_NOTIFICATIONS = NotificationsExtension.SHOW;
 
     /**
-     * A workbench with every contributed extension on — which is what a test and a harness scene mean,
-     * and what a host meant before applications existed.
+     * A workbench over one project, with every contributed extension.
+     *
+     * <pre>{@code
+     * Workbench workbench = new Workbench(workspace.project("quest-board"));
+     * }</pre>
      */
-    public Workbench(WorkspaceClient workspace) {
-        this(workspace, null);
+    public Workbench(Project project) {
+        this(project, null);
+    }
+
+    /** What this workbench shows. */
+    public Project project() {
+        return project;
     }
 
     /**
@@ -813,10 +717,15 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      *                     everything contributed. An application's manifest is what names them, which is
      *                     how two applications on one desktop enable different sets
      */
-    public Workbench(WorkspaceClient workspace, @Nullable List<String> extensionIds) {
+    public Workbench(Project project, @Nullable List<String> extensionIds) {
         super(NAME);
-        if (workspace == null) throw new IllegalArgumentException("A Workbench needs a workspace");
-        this.workspace = workspace;
+        this.project = project;
+        this.workspace = project.workspace();
+        // Where each project is on disk, for Open In
+        this.workspace.projects();
+        // On this workspace rather than contributed to the process: a contribution arrives a turn later, and a
+        // restored tab is opened before that. Never taken back, since every workbench over it uses the one.
+        workspace.registerScheme(LocalFiles.SCHEME, LocalFiles.INSTANCE);
         this.files = workspace.files();
         this.documents = new WorkspaceDocuments(workspace, kinds);
         this.editors = new EditorService(workspace, documents, kinds);
@@ -824,27 +733,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // a definite-assignment error, not a nullable read.
         // SNAPSHOTS, not live views. Everything below is read from the ANALYSIS thread, inside a compile,
         // while the UI thread is mutating the tree's listing maps and the open-document map. @see #refreshProjectIndexInputs
-        this.projectIndex = new ProjectIndex(
-                () -> crawledFiles,
-                id -> projectRoots.getOrDefault(id, SourceRoots.CONVENTION),
-                // A LAMBDA, NEVER `bufferSnapshot::get`. A bound method reference captures the object the
-                // field points at WHEN THE REFERENCE IS MADE -- here the empty map, in this constructor --
-                // so every snapshot taken afterwards is invisible to it. It compiles, it reads as an
-                // accessor, and the buffer tier silently never answers: an open document's unsaved text
-                // loses to whatever is on disk, with nothing to see. The two lines above are lambdas for
-                // exactly this reason.
-                path -> bufferSnapshot.get(path),
-                (path, onText) -> workspace.files().readWhole(Resource.of(path))
-                        .then(read -> onText.accept(new String(read.bytes(), StandardCharsets.UTF_8)))
-                        .onError(error -> onText.accept(null)),
-                projectSources::onProjectIndexFilled);
-        // REGISTERED HERE, where the field exists. Contributed rather than set, because two workbenches in
-        // one process are two projects rather than a fight over one slot -- which is also why this cannot
-        // live in registerCommands, which runs once per CLASS: the second workbench would never register
-        // its own index and the first would answer from a file tree nobody is looking at.
-        ProjectSourcesRegistry.contribute(projectIndex);
-        this.sheetVariables = new SheetVariables(this, projectIndex);
-        this.projectListing = new WorkspaceTreeSource(workspace);
+        this.sheetVariables = new SheetVariables(this, projectSources::indexOf);
+        this.projectListing = new WorkspaceTreeSource(workspace, project.id());
         // PROBLEMS AS A DECORATION. Everything for this already existed -- the weights, the
         // `.decoration-error` classes, the tree's own resolve-and-apply -- and nothing read Markers.
         //
@@ -857,6 +747,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // operations and another client's alike -- see Q11 in the chrome plan, and why two paths into
         // one model always end up disagreeing.
         lifetime.add(files.onDidRun.connect(documentTabs::refreshAfter));
+        lifetime.add(statusBar.breadcrumbs().onSegmentChosen.connect(this::openCrumb));
         // AND THE TABS FOLLOW THE DOCUMENTS. @see #followDocuments
         documentTabs.followDocuments();
         // ANOTHER CLIENT'S CHANGES, through the same path as our own -- which is the whole reason the
@@ -879,7 +770,12 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // this a reconnect would keep the previous server's projects for the life of the screen -- the
         // standing rule that a one-shot ask keys its latch on the CONNECTION rather than on a boolean.
         lifetime.add(workspace.onDidReconnect.connect(projectListing::markProjectsStale));
-        fileDecorations.addProvider(externalChanges);
+        // Renamed, made or deleted: the names are re-read
+        lifetime.add(workspace.onDidChangeProjects().connect(() -> {
+            projectListing.markProjectsStale();
+            projectListing.loadProjects(() -> { }, () -> { });
+        }));
+        fileDecorations.addProvider(explorerBinding.externalChanges());
 
         // A RECONNECT INVALIDATES EVERYTHING AT ONCE, and for a different reason than a change does --
         // CrystalOS W11. The client survives a disconnect and rejoin so that a window retained across one
@@ -955,7 +851,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         lifetime.add(dock.onDidClosePanel.connect(documentTabs::releaseClosedPanel));
         // ...AND ITS PLACEHOLDER RECORD, which is keyed by a ref and would otherwise outlive the
         // panel and be read against whatever reopened under the same name.
-        lifetime.add(dock.onDidClosePanel.connect(closed -> placeholders.remove(closed.panel())));
+        lifetime.add(dock.onDidClosePanel.connect(closed -> documentTabs.forgetPlaceholder(closed.panel())));
         /*
          * A TAB'S VIEW ARRIVING IS A PANEL THAT HAS TO BE BUILT AGAIN.
          *
@@ -965,7 +861,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
          * that frame -- and DockGroup MEMOISES what it built, which is right for every other reason and
          * fatal here. Nothing rebuilt it, so the file was blank for ever.
          *
-         * `openResource` cannot reach this, because it adds the ref inside the read's own `then`. A
+         * `open` cannot reach this, because it adds the ref inside the read's own `then`. A
          * SESSION RESTORE can and does: the record names files nothing has read, the dock builds first,
          * and the factory is what starts the read. Every tab from the previous session came back empty.
          *
@@ -1003,17 +899,17 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // the difference. It just runs once per edit now instead of once per frame.
         lifetime.add(documents.onDidChangeState.connect((document, state) -> {
             CgPath path = document.resource().asPath();
-            if (path == null) return;
             // A FILE THAT IS GONE TAKES ITS TAB, whoever removed it. The document layer only ORPHANS it
             // -- it may not name a tab -- so the decision is made here, and it is the same one an in-app
             // delete makes. A tab holding unsaved work is kept: closeDeleted skips it, because that
             // buffer is the only copy of the text left anywhere its author can see it.
             if (state == DocumentState.ORPHANED) editors.closeDeleted(document.resource());
             documentTabs.refreshDirtyMarkers();
+            if (path == null) return;
             // AND THE INDEX'S VIEW OF IT. This signal means "content moved", which is exactly when a
             // snapshot of that content stops being true. Marked rather than re-encoded, so a burst of
             // keystrokes costs one encode on the next frame instead of one each.
-            dirtyBuffers.add(path);
+            projectSources.bufferChanged(path);
         }));
         // EVERY FILE FAILURE IS REPORTED FROM ONE PLACE, and this is the whole of the change that made it
         // so. FileOperations already announces each one through onDidFail, carrying the resource --
@@ -1253,9 +1149,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** What each {@link WorkbenchExtension} handed back from {@code activate}. @see #dispose() */
     private final List<Disposable> activeExtensions = new ArrayList<>();
 
-    /** One recursive watch per project root, keyed by the root it covers. @see #watchProjectRoots */
-    public final Map<CgPath, RootWatch> rootWatches = new HashMap<>();
-
     /**
      * Lets go of everything: the listeners, the watches, the registry entry, and the open tabs.
      *
@@ -1282,12 +1175,11 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         lifetime.disconnectAll();
         markerWatch.disconnectAll();
         capabilityWatch.disconnectAll();
-        for (RootWatch watch : rootWatches.values()) watch.dispose();
-        rootWatches.clear();
+        explorerBinding.dispose();
         // WITHDRAWN, not left: this is a process-wide list, and an index kept in it after its workbench
         // is gone answers questions about a workspace nobody is looking at -- with the whole tree behind
         // it still reachable.
-        ProjectSourcesRegistry.remove(projectIndex);
+        projectSources.dispose();
         sheetVariables.dispose();
         // The tabs, and with them every DocumentReference they hold: a document is disposed by its LAST
         // holder, so a workbench that never closed its tabs kept every file it had ever opened.
@@ -1301,30 +1193,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // so they outlive this workbench by exactly as long as the surface does, each one capturing it.
         for (StripeView stripe : stripes()) stripe.dispose();
     }
-
-    /**
-     * A workspace-wide watch and the listener reading it, released together.
-     *
-     * <p>Both halves are needed: a {@code Watch} is shared by everything that asked for the same
-     * resource, so disposing it only unwatches when the last holder lets go — and until then this
-     * workbench's listener would go on being called on a signal it no longer has any business reading.</p>
-     */
-    public static final class RootWatch implements Disposable {
-        private final WorkspaceClient.Watch watch;
-        private final Connection listener;
-
- public RootWatch(WorkspaceClient.Watch watch, Connection listener) {
-            this.watch = watch;
-            this.listener = listener;
-        }
-
-        @Override
-        public void dispose() {
-            listener.disconnect();
-            watch.dispose();
-        }
-    }
-
 
     public DockPanelRegistry<UIElement> panels() {
         return registry;
@@ -1693,15 +1561,20 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         for (CgPath root : projects().roots()) {
             if (shown == null || file != null && root.project().equals(file.project())) shown = root;
         }
-        if (Objects.equals(shown, shownProject)) return;
+        String name = shown == null ? null : projects().displayNameOf(shown);
+        String drawn = project().icon().hash() + project().iconDark().hash();
+        if (Objects.equals(shown, shownProject) && Objects.equals(name, shownName) && drawn.equals(shownIcon)) return;
+        shownIcon = drawn;
         shownProject = shown;
+        shownName = name;
         if (shown == null) menuBar.setProject(null, null);
-        else menuBar.setProject(projects().displayNameOf(shown),
-                CgIO.projectNamespace(shown.project()) + ":" + shown.project());
+        else menuBar.setProject(name, ProjectIcon.of(project(), name, project().info().color()));
     }
 
     @Nullable
     private CgPath shownProject;
+    private String shownName;
+    private String shownIcon = "";
 
     /** What the active tab shows, project file or not. */
     @Nullable
@@ -1841,6 +1714,27 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         statusBar.breadcrumbs().setCrumbs(saveActions.trailFor(activeResource()));
     }
 
+    /**
+     * {@code resource} as this window knows it: a file of this computer that lies in the open project is the
+     * project's file, so one file is never two documents.
+     */
+    public Resource inProject(Resource resource) {
+        if (!LocalFiles.SCHEME.equals(resource.scheme())) return resource;
+        Path root = workspace.diskPath(Resource.of(CgPath.of(project.id(), "")));
+        if (root == null) return resource;
+        Path folder = LocalFiles.real(root), file = LocalFiles.file(resource);
+        if (!file.startsWith(folder) || file.equals(folder)) return resource;
+        return Resource.of(CgPath.of(project.id(), folder.relativize(file).toString().replace('\\', '/')));
+    }
+
+    /** The status bar drops the front of a long trail, so a segment is counted from the file's end. */
+    private void openCrumb(int segment) {
+        Resource resource = activeResource();
+        if (resource == null) return;
+        int shown = Math.min(saveActions.trailFor(resource).size(), Breadcrumbs.MAX_SEGMENTS);
+        CrumbPopup.show(this, resource, shown - 1 - segment);
+    }
+
     /** Tells the editors which of them the dock shows: the front document of every group. */
     private void syncVisibleTabs(List<DockPanelRef> shown) {
         List<EditorInput> inputs = new ArrayList<>();
@@ -1875,59 +1769,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         EditorService.Tab tab = editors.tabFor(EditorInput.of(document.resource()));
         return tab == null ? null : tab.editor();
     }
-
-
-
-
-
-    /**
-     * The badge an externally-changed or deleted file carries — Phase 6.3.
-     *
-     * <p>Through {@code FileDecorations} rather than a second marking mechanism, so it reaches the tab
-     * <b>and</b> the file tree from one place, merges with the other providers by weight, and bubbles to
-     * the containing folder like everything else. A decoration written straight onto the tab would have
-     * needed a second one for the tree, and the two would have disagreed.</p>
-     *
-     * <p><b>It bubbles</b>, so a folder says one of its files moved without the user opening it. The
-     * recorded rule applies: the colour climbs and the badge does not — a folder wearing a
-     * {@code ✕} would be claiming the folder itself was deleted.</p>
-     */
-    private final FileDecorationProvider externalChanges = new FileDecorationProvider() {
-        @Override
-        public String label() {
-            return "Changed on the server";
-        }
-
-        @Override
-        @Nullable
-        public FileDecoration decorationFor(CgPath path) {
-            if (externallyDeleted.contains(path)) {
-                return FileDecoration.of(90, "decoration-deleted", "✕", "Deleted on the server")
-                        .withStrikethrough(true).withBubble(true);
-            }
-            if (externallyChanged.contains(path)) {
-                return FileDecoration.of(80, "decoration-conflict", "!",
-                        "Changed on the server since you opened it").withBubble(true);
-            }
-            return null;
-        }
-
-        @Override
-        public Collection<CgPath> decorated() {
-            if (externallyChanged.isEmpty() && externallyDeleted.isEmpty()) return List.of();
-            List<CgPath> all =
-                    new ArrayList<>(externallyChanged.size() + externallyDeleted.size());
-            all.addAll(externallyChanged);
-            all.addAll(externallyDeleted);
-            return all;
-        }
-    };
-
-    /** Files that moved on the server under a DIRTY buffer, so the tab can say so. @see #externalChange */
-    public final Set<CgPath> externallyChanged = new LinkedHashSet<>();
-
-    /** Files deleted on the server while still open here. @see #externalChange */
-    public final Set<CgPath> externallyDeleted = new LinkedHashSet<>();
 
 
 
@@ -2014,20 +1855,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
 
 
 
-    /**
-     * What the panel factory last built a <b>placeholder</b> for, by ref — and no entry once a real
-     * view is up.
-     *
-     * <p>One writer (the factory) and one reader ({@link #refreshPanelForTab}), so the two cannot drift.
-     * The alternative was to interrogate the element on screen, which cannot survive a banner wrapping
-     * it and would rebuild the editor on every keystroke the moment one did.</p>
-     */
-    public final Map<DockPanelRef, DocumentState> placeholders = new HashMap<>();
-
-
-
-
-
     // ── Unsaved changes (E16) ───────────────────────────────────────────────────────────────────
 
     /**
@@ -2082,9 +1909,6 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * </p>
      */
     public final Signal.Action onDidJoinWindow = new Signal.Action();
-
-
-    List<CgPath> lastDirty = new ArrayList<>();
 
 
     /**
@@ -2205,6 +2029,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         if (document() == null) { self.disconnect(); return; }
         // A VIEW BUILT THIS FRAME SAYS SO ON THE NEXT ONE, once the dock has it in the tree.
         editors.flushPendingActivation();
+        documents.pollOutside();
         // A few directories a frame, until the workspace is walked. Go to File searches what this has
         // reached, so warming it in the background is what makes the first Ctrl+P useful rather than
         // empty -- and it warms the tree's own listing cache, so there is no second index to keep in step.

@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 
 import java.util.Collections;
 import java.util.Locale;
+import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Set;
 
@@ -310,12 +311,17 @@ public class SymbolIcon extends UIElement {
      * }</pre>
      */
     public SymbolIcon showFile(String fileName, @Nullable SymbolInfo declared) {
+        return showFile(fileName, declared, null);
+    }
+
+    /** {@link #showFile} for a file on this computer at {@code here}, so a program shows its own icon. */
+    public SymbolIcon showFile(String fileName, @Nullable SymbolInfo declared, @Nullable Path here) {
         FileIconTheme theme = FileIconTheme.getDefault();
         String type = null;
         if (declared != null && declared.kind() != null) {
             show(declared.kind(), declared.modifiers());
         } else {
-            showPicture(theme.imageFor(fileName, false, false));
+            showPicture(CgUiImage.findIcon(theme.iconFor(fileName, () -> here)));
             type = theme.classFor(fileName, false);
         }
         if (fileType != null) removeClass(fileType);

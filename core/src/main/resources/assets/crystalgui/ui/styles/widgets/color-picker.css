@@ -1,4 +1,4 @@
-/* The colour picker, and the dialog a colour's swatch opens it in.
+/* The colour picker, and the glass dialog a colour's swatch opens it in. In a dialog the picker has no panel of its own.
  *
  *   dialog.color-picker-dialog
  *   colorselector
@@ -7,55 +7,85 @@
  *         .color-ring               the hues
  *         .color-square             how strong and how bright
  *         .color-ring-handle, .color-square-handle
- *     .color-channel-column
- *       dropdown                    HSV or RGB
- *       .color-swatches
+ *       .color-swatches             drawn under the wheel
  *         .color-swatch-original, .color-swatch-new
+ *     .color-channel-column
+ *       .color-modes                a button for each mode, :state(chosen)
+ *         .color-mode-mark          the highlight, which slides to the chosen one
  *       .color-channels
  *         .color-channel            its letter, a slider and a text box
  *       .color-hex-row
  *
- * A theme sets --color-picker-* and --dialog-picker-bg.
+ * A theme sets --color-picker-*.
  */
 
 dialog.color-picker-dialog {
     flex-shrink: 0;
-    background: var(--dialog-picker-bg);
+    outline-color: var(--launcher-border);
+    border-radius: var(--launcher-radius);
+    background: transparent;
+    backdrop-filter: var(--color-picker-glass) fallback(var(--launcher-bg));
+    box-shadow: var(--launcher-shadow);
+    color: var(--launcher-fg);
+
+    .dialog-title-bar {
+        min-height: 48px;
+        padding: 0 16px;
+        gap: 12px;
+        border-width: 0;
+        border-radius: var(--launcher-radius) var(--launcher-radius) 0 0;
+        background: transparent;
+    }
+
+    .dialog-title {
+        width: 0;
+        flex-grow: 1;
+        font-size: var(--font-size-body);
+        font-weight: 600;
+    }
+
+    > .dialog-content {
+        padding: 0 16px 16px;
+        outline-width: 0;
+    }
+
+    colorselector {
+        padding: 0;
+        background: transparent;
+    }
 }
 
 colorselector {
-    width: 376px;
+    width: 392px;
     flex-shrink: 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    gap: 12px;
-    padding: 6px;
+    gap: 16px;
+    padding: 12px;
     border-radius: var(--radius-card);
     background: var(--color-picker-bg);
 
     text,
     textfield {
-        font-size: 12px;
+        font-size: var(--font-size-caption);
     }
 
-    /* ── The wheel ───────────────────────────────────────────────────── */
+    /* ── The wheel, and the colour before and after ──────────────────── */
 
     .color-wheel-column {
-        width: 146px;
+        width: 160px;
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 12px;
     }
 
     .color-wheel {
-        width: 146px;
-        height: 0;
-        min-height: 146px;
-        flex-grow: 1;
+        width: 160px;
+        height: 160px;
         flex-shrink: 0;
         position: relative;
         display: flex;
@@ -66,8 +96,8 @@ colorselector {
 
     .color-ring {
         position: relative;
-        width: 146px;
-        height: 146px;
+        width: 160px;
+        height: 160px;
         flex-shrink: 0;
     }
 
@@ -82,28 +112,52 @@ colorselector {
     }
 
     .color-ring-handle,
-    .color-square-handle {
-        position: absolute;
+    .color-square-handle,
+    .color-channel slider::part(thumb) {
+        box-sizing: border-box;
+        flex-shrink: 0;
         border: 2px solid var(--color-picker-handle-ring);
         border-radius: 50%;
+        box-shadow: 0 1px 4px var(--color-picker-handle-shadow);
     }
 
     .color-ring-handle {
+        position: absolute;
         width: 18px;
         height: 18px;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        margin-left: -8px;
-        margin-top: -8px;
+        margin-left: -9px;
+        margin-top: -9px;
     }
 
     .color-square-handle {
-        width: 10px;
-        height: 10px;
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        margin-left: -6px;
+        margin-top: -6px;
+    }
+
+    .color-swatches {
+        order: 1;
+        width: 100%;
+        height: 32px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        margin-left: -4px;
-        margin-top: -4px;
+        display: flex;
+        flex-direction: row;
+        border-radius: var(--radius-control);
+        overflow: hidden;
+    }
+
+    .color-swatch-original,
+    .color-swatch-new {
+        width: 0;
+        height: 32px;
+        flex-grow: 1;
+        flex-shrink: 0;
+    }
+
+    .color-swatch-original {
+        cursor: pointer;
     }
 
     /* ── The channels ────────────────────────────────────────────────── */
@@ -114,140 +168,160 @@ colorselector {
         display: flex;
         flex-direction: column;
         flex-grow: 1;
-        justify-content: center;
-        gap: 6px;
-        padding-top: 16px;
+        justify-content: space-between;
+        gap: 12px;
     }
 
-    dropdown {
-        --dropdown-option-size: var(--font-size-caption);
-
-        width: auto;
-        height: 18px;
-        min-width: 90px;
-        min-height: 18px;
+    .color-modes {
+        position: relative;
+        width: 100%;
+        height: 28px;
         flex-shrink: 0;
-        align-self: flex-end;
-        padding-left: 6px;
-        padding-right: 6px;
-
-        &::part(label) {
-            font-size: 12px;
-            text-align: center;
-        }
-
-        &::part(menu) {
-            min-width: 66px;
-            padding: 2px;
-        }
-
-        &::part(option) {
-            height: 18px;
-            min-height: 18px;
-        }
-    }
-
-    .color-swatches {
-        width: 70px;
-        height: 20px;
-        flex-shrink: 0;
+        box-sizing: border-box;
         display: flex;
         flex-direction: row;
-    }
+        gap: 2px;
+        padding: 2px;
+        border-radius: var(--radius-control);
+        background: var(--color-picker-field);
 
-    .color-swatch-original,
-    .color-swatch-new {
-        width: 0;
-        height: 20px;
-        flex-grow: 1;
-        flex-shrink: 0;
-    }
+        > .color-mode-mark {
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            /* A third of what's inside the padding and the two gaps */
+            width: calc((100% - 8px) / 3);
+            height: 24px;
+            border-radius: 6px;
+            background: var(--color-picker-mode-on);
+            transition: transform var(--motion-move-fast);
+        }
 
-    /* Over the original's edge, so no line shows between them */
-    .color-swatch-new {
-        margin-left: -2px;
+        &:has(> button:nth-of-type(2):state(chosen)) > .color-mode-mark {
+            transform: translateX(calc(100% + 2px));
+        }
+
+        &:has(> button:nth-of-type(3):state(chosen)) > .color-mode-mark {
+            transform: translateX(calc(200% + 4px));
+        }
+
+        > button {
+            /* Positioned, so it draws over the mark */
+            position: relative;
+            width: 0;
+            height: 24px;
+            min-width: 0;
+            min-height: 0;
+            flex-grow: 1;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            border-color: transparent;
+            /* Inside the track's, by its padding */
+            border-radius: 6px;
+            background: transparent;
+            color: var(--color-picker-channel-fg);
+            font-size: var(--font-size-caption);
+            cursor: pointer;
+            transition: color var(--motion-fade), transform var(--motion-fade-fast);
+
+            &:hover {
+                color: var(--launcher-fg);
+            }
+
+            &:active {
+                background: transparent;
+                transform: scale(0.94);
+            }
+
+            &:state(chosen) {
+                color: var(--launcher-fg);
+                font-weight: 600;
+            }
+        }
     }
 
     .color-channels {
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
     }
 
-    .color-channel {
+    .color-channel,
+    .color-hex-row {
         width: 100%;
-        height: 22px;
         flex-shrink: 0;
         display: flex;
         flex-direction: row;
         align-items: center;
-        gap: 4px;
+        gap: 8px;
 
-        text {
-            width: 14px;
+        > text {
+            width: 10px;
             flex-shrink: 0;
-        }
-
-        textfield {
-            width: 44px;
+            color: var(--color-picker-channel-fg);
+            font-weight: 600;
+            text-align: center;
         }
     }
 
-    .color-hex-row {
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-
-        text {
-            flex-shrink: 0;
-        }
-
-        textfield {
-            width: 70px;
-        }
+    .color-channel {
+        height: 24px;
     }
 
     .color-channel textfield,
     .color-hex-row textfield {
-        height: 18px;
+        height: 24px;
         min-width: 0;
-        min-height: 18px;
+        min-height: 24px;
         flex-shrink: 0;
+        padding: 4px 8px;
+        border-radius: var(--radius-control);
+        background: var(--color-picker-field);
+        text-align: center;
+    }
+
+    .color-channel textfield {
+        width: 48px;
         padding: 4px;
     }
 
-    /* ColorSelector paints a gradient of the channel behind each slider */
-    slider {
+    .color-hex-row textfield {
         width: 0;
-        height: 18px;
+        height: 32px;
+        flex-grow: 1;
+        text-align: left;
+    }
+
+    /* ColorSelector paints a gradient of the channel behind each slider */
+    .color-channel slider {
+        width: 0;
+        height: 16px;
         min-width: 0;
-        min-height: 18px;
+        min-height: 16px;
         flex-grow: 1;
         flex-shrink: 0;
-        padding-left: 3px;
-        padding-right: 3px;
-        border-radius: 0;
+        /* Half the handle, so it stays on the track at both ends */
+        padding: 0 8px;
+        border-radius: var(--radius-pill);
 
         &::part(fill),
         &::part(spacer),
         &:disabled::part(fill),
         &:disabled::part(spacer) {
-            height: 18px;
+            height: 16px;
             background: transparent;
         }
 
         &::part(thumb) {
-            width: 6px;
-            height: 18px;
-            margin-left: -3px;
-            margin-right: -3px;
-            border: 2px solid var(--color-picker-thumb-ring);
-            border-radius: var(--radius-small);
-            background: var(--color-picker-thumb);
+            width: 16px;
+            height: 16px;
+            margin-left: -8px;
+            margin-right: -8px;
+            background: transparent;
         }
     }
 }

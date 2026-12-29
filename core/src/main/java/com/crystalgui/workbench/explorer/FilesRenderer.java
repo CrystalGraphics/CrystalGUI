@@ -219,7 +219,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // The tree asks the question and never the engine, so neither can grow its own opinion.
         SymbolInfo declared = directory ? null : declaredIn(item);
         if (directory) parts.icon().showNothing();
-        else parts.icon().showFile(item.name(), declared);
+        else parts.icon().showFile(item.name(), declared, tree.workspace().diskPath(Resource.of(item)));
         // A FOLDER'S IS ITS OVERLAY, which its role's rule replaces.
         //
         // EMPTY, never null: null is how the cascade spells "nobody set this", so writing it would leave

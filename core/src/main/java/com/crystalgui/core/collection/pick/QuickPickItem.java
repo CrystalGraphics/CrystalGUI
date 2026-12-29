@@ -95,12 +95,13 @@ import java.util.Set;
  * @param modifiers   refines {@code kind}: an abstract class draws differently, and one that can run has a run mark
  * @param iconName    optional {@code "ns:name"} icon for a row that is not a symbol. Ignored when
  *                    {@code kind} is set, so the two can never both draw
+ * @param iconClass   see {@link #withIconClass}
  * @param contextual  whether this row is available because of where the picker was opened. Ranking only
  */
 public record QuickPickItem(String id, String label, @Nullable String description,
                             @Nullable String category, @Nullable String accelerator, boolean enabled,
                             @Nullable SymbolKind kind, Set<SymbolModifier> modifiers, @Nullable String iconName,
-                            boolean contextual) {
+                            boolean contextual, @Nullable String iconClass) {
 
     public QuickPickItem {
         if (id == null) throw new IllegalArgumentException("QuickPickItem id must not be null");
@@ -112,20 +113,20 @@ public record QuickPickItem(String id, String label, @Nullable String descriptio
     public QuickPickItem(String id, String label, @Nullable String description,
                          @Nullable String category, @Nullable String accelerator, boolean enabled,
                          @Nullable SymbolKind kind, boolean isAbstract, @Nullable String iconName) {
-        this(id, label, description, category, accelerator, enabled, kind, abstractOnly(isAbstract), iconName, false);
+        this(id, label, description, category, accelerator, enabled, kind, abstractOnly(isAbstract), iconName, false, null);
     }
 
     /** The shape every caller before symbols existed used, unchanged. */
     public QuickPickItem(String id, String label, @Nullable String category,
                          @Nullable String accelerator, boolean enabled) {
-        this(id, label, null, category, accelerator, enabled, null, Set.of(), null, false);
+        this(id, label, null, category, accelerator, enabled, null, Set.of(), null, false, null);
     }
 
     /** Enabled by default — a source that never sets it gets rows that all work, which is the common case
      * for anything that is not a command. */
     public QuickPickItem(String id, String label, @Nullable String category,
                          @Nullable String accelerator) {
-        this(id, label, null, category, accelerator, true, null, Set.of(), null, false);
+        this(id, label, null, category, accelerator, true, null, Set.of(), null, false, null);
     }
 
     private static Set<SymbolModifier> abstractOnly(boolean isAbstract) {
@@ -149,35 +150,47 @@ public record QuickPickItem(String id, String label, @Nullable String descriptio
 
     public QuickPickItem withAccelerator(@Nullable String accelerator) {
         return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
-                iconName, contextual);
+                iconName, contextual, iconClass);
     }
 
     public QuickPickItem withEnabled(boolean enabled) {
         return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
-                iconName, contextual);
+                iconName, contextual, iconClass);
     }
 
     public QuickPickItem withDescription(@Nullable String description) {
         return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
-                iconName, contextual);
+                iconName, contextual, iconClass);
     }
 
     /** @see com.crystalgui.ui.elements.SymbolIcon */
     public QuickPickItem withKind(@Nullable SymbolKind kind, Set<SymbolModifier> modifiers) {
         return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
-                iconName, contextual);
+                iconName, contextual, iconClass);
     }
 
     /** @see #iconName */
     public QuickPickItem withIconName(@Nullable String iconName) {
         return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
-                iconName, contextual);
+                iconName, contextual, iconClass);
+    }
+
+    /**
+     * A style class for the file glyph, so a sheet can draw something more exact than {@link #iconName}:
+     *
+     * <pre>{@code
+     * QuickPickItem.of(id, "resources").withIconName(folderIcon).withIconClass("noderole-resources-root");
+     * }</pre>
+     */
+    public QuickPickItem withIconClass(@Nullable String iconClass) {
+        return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
+                iconName, contextual, iconClass);
     }
 
     /** @see #contextual */
     public QuickPickItem withContextual(boolean contextual) {
         return new QuickPickItem(id, label, description, category, accelerator, enabled, kind, modifiers,
-                iconName, contextual);
+                iconName, contextual, iconClass);
     }
 
     /** {@code Category: Label}, or just the label. What a row reads as, and what a test asserts on. */

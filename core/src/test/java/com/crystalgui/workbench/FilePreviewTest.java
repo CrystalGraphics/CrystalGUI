@@ -34,10 +34,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
-import com.crystalgraphics.image.codec.webp.CgWebpMux;
+import com.crystalgraphics.media.image.codec.webp.CgWebpMux;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
@@ -52,7 +52,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -119,8 +120,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE).installOn(serverEnd);
-        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE).installOn(serverEnd);
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);
@@ -154,7 +155,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     }
 
     private PreviewSplit open() throws InterruptedException {
-        workbench.openFile(ICON);
+        workbench.open(Resource.of(ICON));
         frames(12);
         PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(ICON))).editor();
         until(() -> canvas(split).pictureWidth() > 0f);
@@ -253,11 +254,11 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertTrue("the preview has it", canvas(split).box().width() > group.box().width() - 6f);
         assertEquals("the next one opens the same", PreviewLayout.PREVIEW, WorkbenchSettings.previewLayout(workbench));
 
-        workbench.openFileAt(ICON, new TextPoint(0, 5));
+        workbench.open(Resource.of(ICON), EditorOpenOptions.DEFAULT.at(new TextPoint(0, 5)).focusing());
         frames(3);
         assertEquals("a place in the text brings the text back", PreviewLayout.BOTH, split.layout());
 
-        workbench.openFile(PLAIN);
+        workbench.open(Resource.of(PLAIN));
         frames(12);
         assertFalse("a file with no preview has no buttons", workbench.dock().activeGroup().hasState(DockGroup.ACTIONS_STATE));
     }
@@ -265,7 +266,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     @Test
     public void restingOnAPicturesAddressShowsIt() throws InterruptedException {
         open();
-        workbench.openFile(SHEET);
+        workbench.open(Resource.of(SHEET));
         frames(12);
         TextEditor editor = workbench.editorFor(SHEET);
         int address = editor.getText().indexOf("../icon"), inside = editor.getText().indexOf("icon.svg") + 6;
@@ -301,7 +302,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Its controls work from the file's own times, whichever size of it is decoded to be drawn. */
     @Test
     public void aMovingPictureStepsAndSeeks() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         PictureCanvas canvas = preview.canvas();
@@ -349,7 +350,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** The triangle's two halves become the two bars, and not all at once. */
     @Test
     public void thePlayMarkTurnsIntoThePauseMark() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         CgImage image = preview.canvas().image();
@@ -371,7 +372,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Every control leaves the keys with the picture, and the play button takes a press anywhere on it. */
     @Test
     public void itsControlsLeaveTheKeysWithThePicture() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         CgImage image = preview.canvas().image();
@@ -428,7 +429,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** A held step runs on through the frames; a held toggle is one press. */
     @Test
     public void aHeldKeyStepsAndNeverToggles() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         CgImage image = preview.canvas().image();
@@ -448,7 +449,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Out of the picture's way once the pointer rests, held or playing, and back for a step. */
     @Test
     public void itFadesWhilePausedToo() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         CgImage image = preview.canvas().image();
@@ -481,7 +482,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** A hover fades in on every button of the player, and only the play button dips when it is pressed. */
     @Test
     public void itsButtonsAnswerToAPress() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         until(() -> preview.canvas().image() != null && preview.canvas().image().timeline() != null);
@@ -530,7 +531,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Pointing along the timeline shows the frame there and leaves the picture where it is; a press goes to it. */
     @Test
     public void pointingAtTheTimelineShowsTheFrameThere() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         CgImage image = preview.canvas().image();
@@ -563,7 +564,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Closing a preview's tab leaves nothing of it: no picture at any size, no view, no copy of the file. */
     @Test
     public void closingOneLetsGoOfItAll() throws InterruptedException {
-        workbench.openFile(PLAIN);
+        workbench.open(Resource.of(PLAIN));
         List<WeakReference<Object>> held = List.of(openedAndClosed(FILM), openedAndClosed(ICON));
         frames(5);
         for (int i = 0; i < 40 && held.stream().anyMatch(each -> each.get() != null); i++) {
@@ -578,7 +579,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     }
 
     private WeakReference<Object> openedAndClosed(CgPath path) throws InterruptedException {
-        workbench.openFile(path);
+        workbench.open(Resource.of(path));
         frames(12);
         DocumentEditor view = workbench.editors().tabFor(EditorInput.of(Resource.of(path))).editor();
         PicturePreview preview = (PicturePreview) (view instanceof PreviewSplit split ? split.preview() : view);
@@ -596,15 +597,15 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Behind another tab for a while, it keeps nothing decoded, and comes back where it was. */
     @Test
     public void oneLeftBehindIsPutAway() throws InterruptedException {
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         frames(12);
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         until(() -> preview.canvas().image() != null && preview.canvas().image().timeline() != null);
         preview.canvas().image().playback().pause();
         preview.canvas().image().playback().seek(300);
-        workbench.openFile(PLAIN);
+        workbench.open(Resource.of(PLAIN));
         until(() -> preview.canvas().image() == null);
-        workbench.openFile(FILM);
+        workbench.open(Resource.of(FILM));
         until(() -> preview.canvas().image() != null);
         assertEquals(300, preview.canvas().image().playback().positionMs());
         assertTrue(preview.canvas().image().playback().paused());
@@ -613,7 +614,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** The page follows each edit and the text's scrolling, and its own scrolling leaves the text alone. */
     @Test
     public void aMarkdownPageFollowsItsTextAndNeverLeadsIt() throws InterruptedException {
-        workbench.openFile(GUIDE);
+        workbench.open(Resource.of(GUIDE));
         frames(12);
         PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
         MarkdownPreview preview = (MarkdownPreview) split.preview();
@@ -657,7 +658,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Pointing at the line between them moves nothing, whatever fraction of a pixel the two halves end on. */
     @Test
     public void pointingAtTheDividerMovesNothing() throws InterruptedException {
-        workbench.openFile(GUIDE);
+        workbench.open(Resource.of(GUIDE));
         frames(12);
         PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
         SplitView root = (SplitView) split.view();
@@ -687,7 +688,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
     @Test
     public void choosingBothAgainTurnsThem() throws InterruptedException {
-        workbench.openFile(GUIDE);
+        workbench.open(Resource.of(GUIDE));
         frames(12);
         PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
         ActionButton both = ((EditorActionsContributor) split.view()).editorActions().get(PreviewLayout.BOTH.ordinal());
@@ -709,7 +710,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** Ctrl and the wheel over a page change its text's size, for every preview and not for the text. */
     @Test
     public void theWheelZoomsThePageAloneAndSaysSo() throws InterruptedException {
-        workbench.openFile(GUIDE);
+        workbench.open(Resource.of(GUIDE));
         frames(12);
         PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
         MarkdownPreview preview = (MarkdownPreview) split.preview();
@@ -754,7 +755,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         List<Double> left = new ArrayList<>();
         document.input().onWheelLeft(left::add);
         for (CgPath file : List.of(GUIDE, PAGE)) {
-            workbench.openFile(file);
+            workbench.open(Resource.of(file));
             frames(12);
             PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(file))).editor();
             PagePreview preview = (PagePreview) split.preview();
@@ -793,7 +794,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     @Test
     public void aLinkIntoAnotherFileOpensItAtThatPart() throws InterruptedException {
         CgPath start = CgPath.of(PROJECT, "notes/start.md");
-        workbench.openFile(start);
+        workbench.open(Resource.of(start));
         frames(12);
         MarkdownPreview from = (MarkdownPreview) ((PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(start))).editor()).preview();
         until(() -> from.page().page() != null);
@@ -819,16 +820,16 @@ public class FilePreviewTest extends UiDocumentTestBase {
     /** An HTML file is a page as wide as its half of the tab, in the colours its stylesheet has now, saved or not. */
     @Test
     public void anHtmlPageFollowsItsTextAndItsStylesheet() throws InterruptedException {
-        workbench.openFile(PAGE);
+        workbench.open(Resource.of(PAGE));
         frames(12);
         PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(PAGE))).editor();
         HtmlPreview preview = (HtmlPreview) split.preview();
         until(() -> preview.page().page() != null && colour(preview) == 0xFFFF0000);
 
-        workbench.openFile(LOOK);
+        workbench.open(Resource.of(LOOK));
         frames(12);
         type(workbench.editorFor(LOOK), "#ff0000", "#0000ff");
-        workbench.openFile(PAGE);
+        workbench.open(Resource.of(PAGE));
         until(() -> colour(preview) == 0xFF0000FF);
 
         type(split.text().editor(), "Wolves", "Foxes");
@@ -882,8 +883,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
     @Test
     public void aLinkIsFollowedAndCompletedInTheText() throws InterruptedException {
         CgPath start = CgPath.of(PROJECT, "notes/start.md");
-        workbench.openFile(start);
-        until(() -> workbench.editorFor(start) != null && workbench.crawledFiles.size() > 5);
+        workbench.open(Resource.of(start));
+        until(() -> workbench.editorFor(start) != null && workbench.sourceIndex().crawledFiles().size() > 5);
         TextEditor editor = workbench.editorFor(start);
 
         DeclarationSite section = follows(editor, "thirty");

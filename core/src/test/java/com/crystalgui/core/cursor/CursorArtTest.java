@@ -1,7 +1,7 @@
 package com.crystalgui.core.cursor;
 
-import com.crystalgraphics.image.CgImagePlayback;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.frames.CgImagePlayback;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.platform.service.CgCursorService;
 import org.junit.Test;
 

@@ -1,6 +1,6 @@
 package com.crystalgui.widget.overlay;
 
-import com.crystalgraphics.audio.CgSounds;
+import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;
@@ -73,6 +73,16 @@ import lombok.Getter;
  * author's {@code !important} can still pin a dialog in place.</p>
  */
 public class Dialog extends UIElement {
+
+    /**
+     * The class of a glass dialog, one that floats over what opened it: its close button is a rounded square.
+     *
+     * <pre>{@code
+     * Dialog picker = new Dialog("Icon color");
+     * picker.addClass(Dialog.FLOATING_CLASS);
+     * }</pre>
+     */
+    public static final String FLOATING_CLASS = "dialog-floating";
 
     public static final Name NAME = Name.of("dialog");
 
@@ -822,7 +832,23 @@ public class Dialog extends UIElement {
         return fitTo(container -> AnchoredPlacement.anchorRectIn(anchor, container), side, gap);
     }
 
-    private Dialog fitTo(Function<Box, AnchoredPlacement.Rect> anchor, AnchoredPlacement.Side side, float gap) {
+    /**
+     * Centres the dialog over {@code under}, fitted inside its containing block: a second page over the dialog that
+     * asked for it, wherever that one has been dragged.
+     *
+     * <pre>{@code
+     * picker.show();
+     * picker.placeOver(settings);
+     * }</pre>
+     *
+     * <p>Deferred until measured, like {@link #placeAt}. It places once: moving {@code under} later moves nothing.</p>
+     */
+    public Dialog placeOver(UIElement under) {
+        return fitTo(container -> AnchoredPlacement.anchorRectIn(under, container), null, 0f);
+    }
+
+    private Dialog fitTo(Function<Box, AnchoredPlacement.Rect> anchor, @Nullable AnchoredPlacement.Side side,
+                         float gap) {
         placed = true;
         pendingAnchor = anchor;
         pendingSide = side;
@@ -836,7 +862,9 @@ public class Dialog extends UIElement {
     @Nullable
     private Function<Box, AnchoredPlacement.Rect> pendingAnchor;
 
-    private AnchoredPlacement.Side pendingSide = AnchoredPlacement.Side.BOTTOM;
+    /** Null to centre over the anchor. */
+    @Nullable
+    private AnchoredPlacement.Side pendingSide;
     private float pendingGap;
 
     /** The pending placement, once both boxes can answer. @see #centreIfUnplaced for the same trap. */
@@ -850,8 +878,11 @@ public class Dialog extends UIElement {
         AnchoredPlacement.Rect rect = pendingAnchor.apply(container);
         if (rect == null) return;
         pendingAnchor = null;
-        Vector2f at = AnchoredPlacement.resolve(rect, self.width(), self.height(),
-                container.width(), container.height(), pendingSide, pendingGap);
+        Vector2f at = pendingSide == null
+                ? new Vector2f(rect.x() + (rect.width() - self.width()) * 0.5f,
+                        rect.y() + (rect.height() - self.height()) * 0.5f)
+                : AnchoredPlacement.resolve(rect, self.width(), self.height(),
+                        container.width(), container.height(), pendingSide, pendingGap);
         applyPosition(at.x(), at.y());
     }
 

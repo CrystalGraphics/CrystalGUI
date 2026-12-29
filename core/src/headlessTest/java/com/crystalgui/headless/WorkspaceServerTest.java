@@ -240,7 +240,7 @@ public class WorkspaceServerTest {
     public void aWriteRetriedAfterATimeoutIsNotAConflict() {
         WorkspaceService service = service();
         RecentOperations operations = new RecentOperations();
-        String before = service.stat(ALICE, FILE).etag();
+        String before = service.version(ALICE, FILE);
 
         // The write happens and its answer is recorded. Then the answer is lost on the wire.
         String etag = service.write(ALICE, FILE, "changed".getBytes(), before);

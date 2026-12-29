@@ -2,6 +2,7 @@ package com.crystalgui.workbench.app;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
@@ -10,9 +11,19 @@ import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.Notifications;
+import com.crystalgui.document.Document;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.workbench.LinkedFiles;
+import com.crystalgui.ui.service.LinkedPicture;
+import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
+import com.crystalgui.workbench.editor.FilePaste;
 
 /**
  * <b>What every workbench application offers</b> - saving the active file, and saving or restoring the
@@ -24,8 +35,10 @@ import com.crystalgui.workbench.chrome.palette.CommandPalette;
  *
  * <ul>
  *   <li>{@code workbench.saveFile} - {@code Mod+S}</li>
+ *   <li>{@code workbench.openFile} - the system's open dialog, where there is one</li>
  *   <li>{@code workbench.saveLayout} - {@code Mod+Shift+S}</li>
  *   <li>{@code workbench.restoreLayout}</li>
+ *   <li>{@code workbench.openPasted} - {@code Mod+V} where nothing pastes: opens the files on the clipboard</li>
  * </ul>
  *
  * <h3>Commands rather than key handling</h3>
@@ -48,8 +61,10 @@ import com.crystalgui.workbench.chrome.palette.CommandPalette;
 public final class WorkbenchApplicationCommands {
 
     public static final String SAVE_FILE = "workbench.saveFile";
+    public static final String OPEN_FILE = "workbench.openFile";
     public static final String SAVE_LAYOUT = "workbench.saveLayout";
     public static final String RESTORE_LAYOUT = "workbench.restoreLayout";
+    public static final String OPEN_PASTED = "workbench.openPasted";
 
     private WorkbenchApplicationCommands() {
     }
@@ -74,11 +89,42 @@ public final class WorkbenchApplicationCommands {
                 .binding("Mod+S")
                 .menu(MenuId.MAIN_FILE, "3_save", 10)
                 .run(context -> applicationFor(context).workbench().saveActiveFile())
-                // Greyed when the active tab is not a file, so the palette says so rather than offering a
-                // command that would report "no file tab active" after the fact.
+                // Greyed when the active tab has nothing to write: a panel, a diff, a library class
                 .enabledWhen(context -> {
                     WorkbenchApplication application = applicationFor(context);
-                    return application != null && application.workbench().activeFilePath() != null;
+                    if (application == null) return false;
+                    Document active = application.workbench().activeDocument();
+                    return active != null && !application.workbench().workspace().isReadOnly(active.resource());
+                }));
+
+        registry.register(Command.of(OPEN_FILE, "Open File\u2026")
+                .menu(MenuId.MAIN_FILE, "2_open", 20)
+                .run(context -> {
+                    Workbench workbench = applicationFor(context).workbench();
+                    UiFileDialog.show(CgFileDialog.files(),
+                            chosen -> FilePaste.open(workbench, new TransferFiles(chosen, false)));
+                })
+                .enabledWhen(context -> applicationFor(context) != null && CgFileDialog.isAvailable()));
+
+        // Where nothing under focus pastes: a preview, an empty editor area
+        registry.register(Command.of(OPEN_PASTED, "Open Copied Files")
+                .binding("Mod+V")
+                .run(context -> {
+                    Workbench workbench = applicationFor(context).workbench();
+                    UiClipboard.process().read(TransferFiles.class).then(files -> {
+                        if (files != null) {
+                            FilePaste.open(workbench, files);
+                            return;
+                        }
+                        // A copied picture's address opens as the file it downloads to
+                        UiClipboard.process().read(String.class).then(text -> {
+                            if (LinkedPicture.is(text)) LinkedFiles.fetch(text, got -> FilePaste.open(workbench, got));
+                        });
+                    });
+                })
+                .enabledWhen(context -> {
+                    ClipboardActions pasting = context.data().get(UiDataKeys.CLIPBOARD);
+                    return applicationFor(context) != null && (pasting == null || !pasting.canPaste());
                 }));
 
         registry.register(Command.of(SAVE_LAYOUT, "Save Window Layout")

@@ -4,6 +4,7 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.undo.UndoStack;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.text.diagnostic.DiagnosticSet;
+import java.util.function.BooleanSupplier;
 import java.util.Objects;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,6 +42,8 @@ public final class Document {
     private String etag;
     private int references;
     private boolean disposed;
+    @Nullable
+    private BooleanSupplier dirtyCheck;
 
     /** {@code (from, to)} — the one rename event. Every store that keys by document subscribes. */
     public final Signal.Pair<Resource, Resource> onDidChangeResource = new Signal.Pair<>();
@@ -119,7 +122,22 @@ public final class Document {
      * mean writing a whole shader graph to JSON to decide whether a tab needs an asterisk.</p>
      */
     public boolean isDirty() {
-        return model.contentVersion() != savedVersion;
+        return dirtyCheck != null ? dirtyCheck.getAsBoolean() : model.contentVersion() != savedVersion;
+    }
+
+    /**
+     * Says what unsaved means where this document's own versions can't, such as a text the server holds and others
+     * edit. Null puts the versions back. {@link #refreshState} after its answer changes.
+     */
+    public void setDirtyCheck(@Nullable BooleanSupplier check) {
+        this.dirtyCheck = check;
+        refreshState();
+    }
+
+    /** Moves between clean and modified to match {@link #isDirty}. */
+    public void refreshState() {
+        if (state == DocumentState.CLEAN && isDirty()) setState(DocumentState.DIRTY);
+        else if (state == DocumentState.DIRTY && !isDirty()) setState(DocumentState.CLEAN);
     }
 
     public int version() {
@@ -253,8 +271,7 @@ public final class Document {
     }
 
     private void modelChanged() {
-        if (state == DocumentState.CLEAN && isDirty()) setState(DocumentState.DIRTY);
-        else if (state == DocumentState.DIRTY && !isDirty()) setState(DocumentState.CLEAN);
+        refreshState();
         onDidChange.emit();
     }
 

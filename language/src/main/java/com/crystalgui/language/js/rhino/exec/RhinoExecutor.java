@@ -1,5 +1,7 @@
 package com.crystalgui.language.js.rhino.exec;
 
+import java.util.function.BiFunction;
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.JsExecutor;
 import com.crystalgui.language.engine.bridge.LiveScopeSnapshot;
 import com.crystalgui.language.engine.bridge.MemberNameMapper;
@@ -152,6 +154,11 @@ public final class RhinoExecutor implements JsExecutor {
 
     @Override
     public Compiled compile(String sourceName, String source) {
+        return compile(sourceName, source, ProjectSources.NONE);
+    }
+
+    @Override
+    public Compiled compile(String sourceName, String source, ProjectSources project) {
         String name = sourceName == null || sourceName.isEmpty() ? "script.js" : sourceName;
         String text = source == null ? "" : source;
         // BLANKED BEFORE THE PARSER, because `import` is a reserved word in Rhino and a script carrying
@@ -163,7 +170,7 @@ public final class RhinoExecutor implements JsExecutor {
             Context cx = FACTORY.enterContext();
             try {
                 return new CompiledScript(cx.compileString(scanned.source(), name, 1, null),
-                        List.of(), scanned.imported());
+                        List.of(), scanned.imported(), project);
             } catch (EvaluatorException refused) {
                 // AN ORDINARY OUTCOME, not an exception the shell has to catch. The analyser has usually
                 // already put the same problem on the same offsets in the editor; this is only the gate
@@ -304,7 +311,7 @@ public final class RhinoExecutor implements JsExecutor {
         if (imported.isEmpty()) return;
         // A PROJECT SCRIPT FIRST, THEN A JAVA TYPE -- and the modules holder is built per run, so nothing
         // a previous execution imported is reachable from this one. @see JsModules
-        new JsModules(scope, allowsClass).bindInto(cx, scope, imported);
+        new JsModules(scope, allowsClass, ((CompiledScript) compiled).project).bindInto(cx, scope, imported);
     }
 
     /**
@@ -323,7 +330,7 @@ public final class RhinoExecutor implements JsExecutor {
     /**
      * How a project JAVA type is reached — lent by the host, never built here.
      *
-     * <p>A {@code Function<String, Class<?>>} and nothing richer, because this class is loaded by the
+     * <p>A {@code BiFunction<String, ProjectSources, Class<?>>} and nothing richer, because this class is loaded by the
      * ENGINE BAND: it may name JDK types, the bridge package and {@code com.crystalgui.text.*}, and a
      * {@code ScriptHost} is none of those. The same rule {@code TypeBytes} follows, and the same one
      * {@code MemberNameMapper} states for its mapping set — compose host-side, cross with JDK types.</p>
@@ -334,17 +341,17 @@ public final class RhinoExecutor implements JsExecutor {
      */
     // QUALIFIED ON PURPOSE: this file imports Rhino's own `Function`, and a script's `function` is
     // the more important of the two here. Three lines is cheaper than renaming that.
-    private static volatile java.util.function.Function<String, Class<?>> projectClasses;
+    private static volatile java.util.function.BiFunction<String, ProjectSources, Class<?>> projectClasses;
 
     /** @see #projectClasses */
     @Override
-    public void useProjectClasses(java.util.function.Function<String, Class<?>> loader) {
+    public void useProjectClasses(java.util.function.BiFunction<String, ProjectSources, Class<?>> loader) {
         projectClasses = loader;
     }
 
     /** The lent loader, or null. @see #projectClasses */
     @Nullable
-    static java.util.function.Function<String, Class<?>> projectClasses() {
+    static java.util.function.BiFunction<String, ProjectSources, Class<?>> projectClasses() {
         return projectClasses;
     }
 
@@ -690,11 +697,15 @@ public final class RhinoExecutor implements JsExecutor {
          */
         private final Map<String, String> imported;
 
+        private final ProjectSources project;
+
         CompiledScript(Script script, List<String> messages) {
-            this(script, messages, Map.of());
+            this(script, messages, Map.of(), ProjectSources.NONE);
         }
 
-        CompiledScript(Script script, List<String> messages, Map<String, String> imported) {
+        CompiledScript(Script script, List<String> messages, Map<String, String> imported,
+                       ProjectSources project) {
+            this.project = project;
             this.script = script;
             this.messages = messages;
             this.imported = imported == null ? Map.of() : imported;

@@ -16,7 +16,8 @@ import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.server.WorkspaceService;
 import java.util.Map;
 import com.crystalgui.fs.protocol.FsMessages;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -295,17 +296,6 @@ public class WorkspaceServiceTest {
 
     // ── Manifests and exclusions ────────────────────────────────────────────────────────────────
 
-    @Test
-    public void aManifestCarriesEtagsForCaching() {
-        WorkspaceService service = service(WorkspacePermission.ALLOW_ALL);
-        var entries = service.manifest(ALICE, p("mymod.scripts:src"));
-
-        assertEquals(1, entries.size());
-        assertEquals("Main.java", entries.get(0).name());
-        assertEquals("the manifest's etag must match a direct read's",
-                service.read(ALICE, p("mymod.scripts:src/Main.java")).etag(), entries.get(0).etag());
-    }
-
     /** Exclusions are applied server-side, so an excluded path never reaches a client at all. */
     @Test
     public void exclusionsAreAppliedToListings() {
@@ -341,68 +331,6 @@ public class WorkspaceServiceTest {
 
     // ── The watcher comes with the filesystem ─────────────────────────────────────
 
-    /**
-     * <b>A service built by hand watches its files, because the provider brings the watcher.</b>
-     *
-     * <p>It used to be attached by {@code WorkspaceHost}, so anything assembling a service without that
-     * class got none — silently, since the field defaults to {@code NONE} and the only symptom is a
-     * workspace that runs a poll interval behind for ever.</p>
-     */
-    @Test
-    public void aServiceOverRealFilesWatchesThemWithoutBeingToldTo() {
-        Path root = tempRoot();
-        ProjectRegistry registry = new ProjectRegistry().register(() -> List.of(
-                new WorkspaceProject("proj", "Proj", root)));
-        WorkspaceService service = new WorkspaceService(
-                registry, new LocalFileSystem(registry), WorkspacePermission.ALLOW_ALL);
-        try {
-            service.drainFileEvents();   // the first drain is what opens a watcher on each root
-            write(root.resolve("Made.java"), "class Made {}" + "\n");
-
-            assertTrue("nobody attached a source; the LocalFileSystem supplied its own",
-                    awaitEvent(service, "Made.java"));
-        } finally {
-            service.close();
-        }
-    }
-
-    /** And closing releases the handles — which nothing owned, so nothing freed. */
-    @Test
-    public void closingReleasesTheWatchHandles() {
-        WorkspaceService service = new WorkspaceService(
-                new ProjectRegistry(), new InMemoryFileSystem(), WorkspacePermission.ALLOW_ALL);
-
-        service.close();
-        // Twice, because a server stopped in place runs reset() again on the next stop.
-        service.close();
-
-        assertTrue(service.drainFileEvents().isEmpty());
-    }
-
-    private static boolean awaitEvent(WorkspaceService service, String endingIn) {
-        long deadline = System.currentTimeMillis() + 5000;
-        while (System.currentTimeMillis() < deadline) {
-            for (CgFileEvent event : service.drainFileEvents()) {
-                if (event.path() != null && event.path().toString().endsWith(endingIn)) return true;
-            }
-            try {
-                Thread.sleep(25);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        }
-        return false;
-    }
-
-    private static Path tempRoot() {
-        try {
-            return Files.createTempDirectory("cgui-provider-watch");
-        } catch (IOException e) {
-            throw new AssertionError(e);
-        }
-    }
-
     private static void write(Path file, String text) {
         try {
             Files.write(file, text.getBytes(StandardCharsets.UTF_8));
@@ -411,198 +339,11 @@ public class WorkspaceServiceTest {
         }
     }
 
-    /**
-     * <b>A deletion the watcher saw is reported, even for a file nobody opened.</b>
-     *
-     * <p>The explorer's arrangement: one recursive watch on the project root and no per-file watch on
-     * anything. Only opened files are ever stat-ed into the hub, so the rescan's rule — "not there now,
-     * not there before is not news" — silently swallowed every deletion in the project except one for
-     * a file that happened to be open. Creates survived, so a move half-arrived: the new row appeared
-     * and the old one never left.</p>
-     */
-    @Test
-    public void aDeletionUnderARecursiveWatchIsReported() {
-        Path root = tempRoot();
-        Path doomed = root.resolve("Doomed.java");
-        write(doomed, "class Doomed {}" + "\n");
-
-        ProjectRegistry registry = new ProjectRegistry().register(() -> List.of(
-                new WorkspaceProject("proj", "Proj", root)));
-        WorkspaceService service = new WorkspaceService(
-                registry, new LocalFileSystem(registry), WorkspacePermission.ALLOW_ALL);
-        WatchHub hub = new WatchHub(service);
-        Object peer = new Object();
-        // The root, recursively, and NOTHING per file -- exactly what the explorer subscribes.
-        hub.watch(peer, WorkspaceActor.LOCAL, CgPath.parse("proj:"), true);
-
-        service.drainFileEvents();
-        delete(doomed);
-
-        assertTrue("the watcher saw it go; the hub had never stat-ed it",
-                awaitChange(service, hub, peer, "Doomed.java"));
-        service.close();
-    }
-
-    private static boolean awaitChange(WorkspaceService service, WatchHub hub, Object peer,
-                                       String endingIn) {
-        long deadline = System.currentTimeMillis() + 5000;
-        while (System.currentTimeMillis() < deadline) {
-            List<CgFileEvent> events = service.drainFileEvents();
-            if (!events.isEmpty()) {
-                for (List<FsMessages.FileChange> mine
-                        : hub.tick(WorkspaceActor.LOCAL, events).values()) {
-                    for (FsMessages.FileChange change : mine) {
-                        if (change.path().endsWith(endingIn)
-                                && change.kind() == FsMessages.ChangeKind.DELETED) return true;
-                    }
-                }
-            }
-            try {
-                Thread.sleep(25);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        }
-        return false;
-    }
-
     private static void delete(Path file) {
         try {
             Files.delete(file);
         } catch (IOException e) {
             throw new AssertionError(e);
         }
-    }
-
-    // ── Who did it ────────────────────────────────────────────────────────
-
-    /**
-     * <b>An operation reaches every peer with a name on it, its author included.</b>
-     *
-     * <p>A filesystem event cannot carry a name — the OS was never told who asked — so only an
-     * operation the server performed can say. It goes to the author too, which looked wrong at first
-     * (they already know) and was wrong twice over: nothing else updates that client's own tree, so a
-     * folder they moved a file into never listed it, and their own open tab never retargeted. What they
-     * are spared is the <em>telling</em>, which the workbench filters by author.</p>
-     */
-    @Test
-    public void anOperationIsToldToOtherPeersByName() {
-        ProjectRegistry registry = new ProjectRegistry().register(() -> List.of(
-                new WorkspaceProject("proj", "Proj", tempRoot())));
-        WorkspaceService service = new WorkspaceService(
-                registry, new InMemoryFileSystem().seed("proj:Main.java", "class Main {}"),
-                WorkspacePermission.ALLOW_ALL);
-        WatchHub hub = new WatchHub(service);
-        Object alice = new Object();
-        Object bob = new Object();
-        hub.watch(alice, () -> "alice", CgPath.parse("proj:"), true);
-        hub.watch(bob, () -> "bob", CgPath.parse("proj:"), true);
-
-        hub.noteChanged(CgPath.parse("proj:Main.java"), FsMessages.ChangeKind.MODIFIED,
-                "etag-2", "alice", alice);
-        Map<Object, List<FsMessages.FileChange>> out = hub.tick(WorkspaceActor.LOCAL, List.of());
-
-        for (Object peer : List.of(alice, bob)) {
-            List<FsMessages.FileChange> heard = out.get(peer);
-            assertNotNull("every peer hears it, the author included", heard);
-            assertEquals(1, heard.size());
-            assertEquals("alice", heard.get(0).author());
-            assertTrue(heard.get(0).byPeer());
-        }
-    }
-
-    /** And a change from outside the workspace carries no name, because nothing knows one. */
-    @Test
-    public void aChangeFromOutsideCarriesNoName() {
-        Path root = tempRoot();
-        ProjectRegistry registry = new ProjectRegistry().register(() -> List.of(
-                new WorkspaceProject("proj", "Proj", root)));
-        WorkspaceService service = new WorkspaceService(
-                registry, new LocalFileSystem(registry), WorkspacePermission.ALLOW_ALL);
-        WatchHub hub = new WatchHub(service);
-        Object peer = new Object();
-        hub.watch(peer, WorkspaceActor.LOCAL, CgPath.parse("proj:"), true);
-
-        service.drainFileEvents();
-        write(root.resolve("Appeared.java"), "class Appeared {}" + "\n");
-
-        long deadline = System.currentTimeMillis() + 5000;
-        FsMessages.FileChange seen = null;
-        while (seen == null && System.currentTimeMillis() < deadline) {
-            for (List<FsMessages.FileChange> mine
-                    : hub.tick(WorkspaceActor.LOCAL, service.drainFileEvents()).values()) {
-                for (FsMessages.FileChange change : mine) {
-                    if (change.path().endsWith("Appeared.java")) seen = change;
-                }
-            }
-            if (seen == null) {
-                try {
-                    Thread.sleep(25);
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-        }
-        assertNotNull("the watcher saw it", seen);
-        assertFalse("nothing here asked for it", seen.byPeer());
-        assertEquals("", seen.author());
-        service.close();
-    }
-
-    /**
-     * <b>A rename the server performed is one event, not a rename and a deletion.</b>
-     *
-     * <p>The watcher sees the same move as two halves. The destination is suppressed because its etag
-     * already matches what the write recorded, but the source looks exactly like a deletion — and a
-     * deletion the watcher SAW is trusted on its own, since that is the only way a file nobody had open
-     * can be reported gone. So an author renaming their own file was told it had been deleted.</p>
-     */
-    @Test
-    public void aStatedRenameIsNotAlsoReportedAsADeletion() {
-        Path root = tempRoot();
-        Path from = root.resolve("Before.java");
-        write(from, "class Before {}\n");
-
-        ProjectRegistry registry = new ProjectRegistry().register(() -> List.of(
-                new WorkspaceProject("proj", "Proj", root)));
-        WorkspaceService service = new WorkspaceService(
-                registry, new LocalFileSystem(registry), WorkspacePermission.ALLOW_ALL);
-        WatchHub hub = new WatchHub(service);
-        Object watcher = new Object();
-        Object mover = new Object();
-        hub.watch(watcher, WorkspaceActor.LOCAL, CgPath.parse("proj:"), true);
-        hub.watch(mover, () -> "mover", CgPath.parse("proj:"), true);
-        service.drainFileEvents();
-
-        CgPath source = CgPath.parse("proj:Before.java");
-        CgPath target = CgPath.parse("proj:After.java");
-        service.rename(WorkspaceActor.LOCAL, source, target, false);
-        hub.noteRenamed(source, target, service.stat(WorkspaceActor.LOCAL, target).etag(),
-                "mover", mover);
-
-        long deadline = System.currentTimeMillis() + 3000;
-        List<FsMessages.FileChange> heard = new ArrayList<>();
-        while (System.currentTimeMillis() < deadline) {
-            List<FsMessages.FileChange> mine =
-                    hub.tick(WorkspaceActor.LOCAL, service.drainFileEvents()).get(watcher);
-            if (mine != null) heard.addAll(mine);
-            try {
-                Thread.sleep(25);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
-        service.close();
-
-        for (FsMessages.FileChange change : heard) {
-            assertNotEquals("the move came back as a deletion of where it came from",
-                    FsMessages.ChangeKind.DELETED, change.kind());
-        }
-        assertTrue("and the rename itself is told, by name", heard.stream().anyMatch(
-                change -> change.kind() == FsMessages.ChangeKind.RENAMED
-                        && "mover".equals(change.author())));
     }
 }

@@ -16,8 +16,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -54,8 +57,7 @@ public final class ProjectImport {
                 .job(CgJobKey.of(new Object(), "import"), CgJobLane.LATENCY, context -> read(files, context))
                 .onDone(items -> {
                     if (items == null) {
-                        Notifications.show(Notification.info("Nothing was pasted")
-                                .withDetail("More than " + (MOST_BYTES >> 20) + " MB or " + MOST_FILES + " files"));
+                        tooMuch();
                         return;
                     }
                     create(workbench, folder, items, done);
@@ -71,6 +73,66 @@ public final class ProjectImport {
                     if (!added.isEmpty()) done.accept(added.get(0));
                 }))
                 .submit();
+    }
+
+    /**
+     * Copies {@code files}, folders and all, into {@code folder} of this computer, for a file that is in no project.
+     * The callback gets the new top-level names.
+     *
+     * <pre>{@code
+     * ProjectImport.onDisk(clipboardFiles.files(), readme.getParent(), names -> {});
+     * }</pre>
+     */
+    public static void onDisk(List<Path> files, Path folder, Consumer<List<String>> done) {
+        JobScheduler.shared()
+                .job(CgJobKey.of(new Object(), "import"), CgJobLane.LATENCY, context -> {
+                    List<Item> items = read(files, context);
+                    return items == null ? null : write(folder, items);
+                })
+                .onDone(added -> {
+                    if (added == null) tooMuch();
+                    else done.accept(added);
+                })
+                .submit();
+    }
+
+    /** Saves {@code picture} into {@code folder} of this computer as a PNG; the callback gets its name. */
+    public static void onDisk(TransferPicture picture, Path folder, Consumer<String> done) {
+        JobScheduler.shared()
+                .job(CgJobKey.of(new Object(), "picture"), CgJobLane.INTERACTIVE,
+                        context -> {
+                            context.progress().begin("Saving picture", 1);
+                            return write(folder, List.of(new Item("image.png", picture.png())));
+                        })
+                .onDone(added -> done.accept(added.get(0)))
+                .submit();
+    }
+
+    /** Never over a file that is there: a taken name gets a free one. */
+    private static List<String> write(Path folder, List<Item> items) throws IOException {
+        List<String> taken = new ArrayList<>();
+        try (var there = Files.list(folder)) {
+            there.forEach(path -> taken.add(path.getFileName().toString()));
+        }
+        Map<String, String> names = new LinkedHashMap<>();
+        for (Item item : items) {
+            int slash = item.path().indexOf('/');
+            String head = slash < 0 ? item.path() : item.path().substring(0, slash);
+            String renamed = names.computeIfAbsent(head, name -> {
+                String free = FileOperations.incrementalName(name, taken);
+                taken.add(free);
+                return free;
+            });
+            Path path = folder.resolve(renamed + (slash < 0 ? "" : item.path().substring(slash)));
+            if (item.bytes() == null) Files.createDirectory(path);
+            else Files.write(path, item.bytes(), StandardOpenOption.CREATE_NEW);
+        }
+        return new ArrayList<>(names.values());
+    }
+
+    private static void tooMuch() {
+        Notifications.show(Notification.info("Nothing was pasted")
+                .withDetail("More than " + (MOST_BYTES >> 20) + " MB or " + MOST_FILES + " files"));
     }
 
     /** Null when there is more than a paste carries. */

@@ -21,7 +21,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -75,11 +76,11 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host",
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         // EVERY EXTENSION, because the subject is one of them and how it is wired is the question.
-        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);
@@ -149,9 +150,9 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
      * file they are about arrives.</p>
      */
     private void openBothWithProblems() {
-        workbench.openFile(ONE);
+        workbench.open(Resource.of(ONE));
         for (int i = 0; i < 16; i++) frameAndPump();
-        workbench.openFile(TWO);
+        workbench.open(Resource.of(TWO));
         for (int i = 0; i < 16; i++) frameAndPump();
         give(ONE, "wrong in One");
         give(TWO, "wrong in Two");
@@ -161,7 +162,7 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
     @Test
     public void openingAFileNarrowsTheProblemsPanelToIt() {
         openBothWithProblems();
-        workbench.openFile(ONE);
+        workbench.open(Resource.of(ONE));
         for (int i = 0; i < 16; i++) frameAndPump();
 
         ProblemsPanel panel = problems();
@@ -183,7 +184,7 @@ public class ProblemsFollowsTheActiveFileTest extends UiDocumentTestBase {
         assertEquals("opening the second file did not move the panel", List.of(Resource.of(TWO)),
                 shownFiles());
 
-        workbench.openFile(ONE);
+        workbench.open(Resource.of(ONE));
         for (int i = 0; i < 16; i++) frameAndPump();
         assertEquals("clicking back to a file that was already open left the panel on the other one",
                 List.of(Resource.of(ONE)), shownFiles());

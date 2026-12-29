@@ -279,6 +279,7 @@ public class MainPreviewPanel extends UIElement implements Disposable {
             // A POSITIVE notch means the wheel rolled DOWN — the one sign in this engine that is
             // routinely taken at face value and inverted. ScrollerView is the statement of it.
             zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * (event.getScroll() > 0 ? 0.9f : 1.1f)));
+            event.preventDefault();
             event.stopPropagation();
         });
     }

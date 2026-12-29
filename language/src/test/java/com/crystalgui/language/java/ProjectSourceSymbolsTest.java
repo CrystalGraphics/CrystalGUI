@@ -25,7 +25,7 @@ import static org.junit.Assert.assertTrue;
 public class ProjectSourceSymbolsTest {
 
     private static SymbolInfo declared(String source) {
-        return ProjectSourceSymbols.declaredIn(source, "com.example.Thing");
+        return ProjectSourceSymbols.declaredIn(source, "com.example.Thing", ProjectSourcesRegistry.of("proj"));
     }
 
     /** What opening a Java document does first: the scan never builds the index itself. */
@@ -93,7 +93,7 @@ public class ProjectSourceSymbolsTest {
                 return "com.example".startsWith(packageName);
             }
         };
-        ProjectSourcesRegistry.contribute(project);
+        ProjectSourcesRegistry.contribute("proj", project);
         try {
             assertEquals(SymbolKind.EXCEPTION,
                     kindOf("package com.example;\npublic class Thing extends Failure { }\n"));

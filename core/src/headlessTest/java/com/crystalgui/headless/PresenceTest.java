@@ -22,7 +22,8 @@ import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -78,7 +79,7 @@ public class PresenceTest {
     private static final WorkspaceActor BOB = actor("bob", "Bob");
 
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
 
     private Peer alice;
     private Peer bob;
@@ -97,7 +98,7 @@ public class PresenceTest {
             server = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, who.id());
             client = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
             binding = new WorkspaceBinding<>(service, hub, who, who, CgPlainOps.INSTANCE);
-            binding.installOn(server::onRequest);
+            binding.installOn(server);
             workspace = WorkspaceClient.over(client::call, client::onNotify, CgPlainOps.INSTANCE)
                     .setStorage(new CgInMemoryConfigStorage());
             DocumentKinds kinds = new DocumentKinds();
@@ -132,7 +133,7 @@ public class PresenceTest {
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("p", "P", Paths.get("/srv/p"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         alice = new Peer(ALICE);
         bob = new Peer(BOB);

@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import java.util.function.Function;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.core.async.JobScheduler;
@@ -59,7 +60,7 @@ public final class SheetVariables {
     }
 
     private final Workbench workbench;
-    private final ProjectIndex index;
+    private final Function<String, ProjectIndex> indexOf;
     private final Signal.Action changed = new Signal.Action();
     /** Read by the job, so a sheet nobody edited is parsed once. */
     private final Map<CgPath, Sheet> read = new ConcurrentHashMap<>();
@@ -78,9 +79,9 @@ public final class SheetVariables {
     /** The open sheets' and pages' text at the last job. */
     private Map<CgPath, String> open = Map.of();
 
-    public SheetVariables(Workbench workbench, ProjectIndex index) {
+    public SheetVariables(Workbench workbench, Function<String, ProjectIndex> indexOf) {
         this.workbench = workbench;
-        this.index = index;
+        this.indexOf = indexOf;
     }
 
     /** Keeps {@code editor} told of the variables {@code resource} sees, for as long as it is on the screen. */
@@ -101,7 +102,7 @@ public final class SheetVariables {
 
     /** A file was written, by this client or anything else: what was read of it is out of date. */
     public void fileChanged(CgPath path) {
-        index.invalidate(path);
+        indexOf.apply(path.project()).invalidate(path);
         if (hasRules(path)) moved = sheetMoved = true;
     }
 
@@ -112,15 +113,15 @@ public final class SheetVariables {
         boolean sheetsMoved = now != themes || sheetMoved || waiting;
         moved = sheetMoved = false;
         themes = now;
-        if (files != workbench.crawledFiles) {
-            files = workbench.crawledFiles;
+        if (files != workbench.sourceIndex().crawledFiles()) {
+            files = workbench.sourceIndex().crawledFiles();
             List<CgPath> found = files.stream().filter(SheetVariables::isSheet).toList();
             sheetsMoved |= !found.equals(sheets);
             // The same list while it says the same, as what is nearest is kept by it
             if (!found.equals(sheets)) sheets = found;
         }
         Map<CgPath, String> opened = new HashMap<>();
-        workbench.bufferSnapshot.forEach((path, text) -> {
+        workbench.sourceIndex().forEachUnsaved((path, text) -> {
             if (hasRules(path)) opened.put(path, text);
         });
         sheetsMoved |= !opened.equals(open);
@@ -220,7 +221,7 @@ public final class SheetVariables {
 
     /** None until its text is here: the index says when it is. */
     private Definitions definitionsAt(CgPath path, boolean[] missing) {
-        String text = index.textOf(path);
+        String text = indexOf.apply(path.project()).textOf(path);
         if (text == null) {
             missing[0] = true;
             return Definitions.NONE;

@@ -1,5 +1,6 @@
 package com.crystalgui.core.undo;
 
+import java.util.function.UnaryOperator;
 import com.crystalgui.core.signal.Signal;
 import lombok.Getter;
 
@@ -206,6 +207,29 @@ public final class UndoStack {
      * not when they take effect. Deferring application would mean the screen lagging behind the drag
      * that is producing the edits.</p>
      */
+    /**
+     * Replaces the recorded edits in place, each stack from its top: what moves a history over a change somebody
+     * else made. An operator answering null drops that one entry.
+     *
+     * @param done   for edits that are applied, and can be undone
+     * @param undone for edits that were undone, and can be redone
+     */
+    public void rewrite(UnaryOperator<Edit> done, UnaryOperator<Edit> undone) {
+        assertNotApplying("rewrite");
+        rewrite(undoStack, done);
+        rewrite(redoStack, undone);
+        onChanged.emit();
+    }
+
+    private static void rewrite(Deque<Edit> stack, UnaryOperator<Edit> each) {
+        List<Edit> topFirst = new ArrayList<>(stack);
+        stack.clear();
+        for (Edit edit : topFirst) {
+            Edit next = each.apply(edit);
+            if (next != null) stack.addLast(next);
+        }
+    }
+
     public void beginTransaction(String label) {
         assertNotApplying("beginTransaction");
         transactions.add(new Transaction(label, new ArrayList<>()));

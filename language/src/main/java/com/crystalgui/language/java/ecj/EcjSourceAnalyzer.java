@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.ecj;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.SourceAnalyzer;
 import com.crystalgui.language.java.assist.AttachedSources;
 import com.crystalgui.language.java.assist.JavaSignatures;
@@ -115,6 +116,22 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
      * and read on every analysis thereafter — which is a scheduler lane, not that thread.</p>
      */
     private volatile TypeBytes types = TypeBytes.NONE;
+    private final ProjectSources project;
+
+    public EcjSourceAnalyzer() {
+        this(ProjectSources.NONE);
+    }
+
+    private EcjSourceAnalyzer(ProjectSources project) {
+        this.project = project;
+    }
+
+    @Override
+    public SourceAnalyzer inProject(ProjectSources project) {
+        EcjSourceAnalyzer bound = new EcjSourceAnalyzer(project == null ? ProjectSources.NONE : project);
+        bound.types = types;
+        return bound;
+    }
 
     @Override
     public SourceAnalyzer resolveAgainst(TypeBytes types) {
@@ -146,7 +163,7 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
         boolean probe = "$Probe".equals(className);
         return new EcjAnalysis(unit, source, version, releaseLevel,
                 AttachedSources.forClasspath(classpath), keep[0],
-                probe ? null : name -> describeName(name, classpath, releaseLevel));
+                probe ? null : name -> describeName(name, classpath, releaseLevel), project);
     }
 
     /**
@@ -195,7 +212,7 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
         TypeBytes available = types;
         INameEnvironment environment = null;
         try {
-            environment = EcjCompilation.environmentFor(classpath, releaseLevel, available,
+            environment = EcjCompilation.environmentFor(classpath, releaseLevel, available, project,
                     SourcePackages.binaryName(className, source).replace('.', '/'));
             CompilationUnit unit = DomResolution.resolve(new InMemoryUnit(className, source),
                     source.toCharArray(), environment, compilerOptions(releaseLevel),
@@ -475,13 +492,19 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
         EcjAnalysis(CompilationUnit unit, String source, long version, int releaseLevel,
                     AttachedSources attached, INameEnvironment environment,
                     Function<String, SymbolInfo> describer) {
+            this(unit, source, version, releaseLevel, attached, environment, describer, ProjectSources.NONE);
+        }
+
+        EcjAnalysis(CompilationUnit unit, String source, long version, int releaseLevel,
+                    AttachedSources attached, INameEnvironment environment,
+                    Function<String, SymbolInfo> describer, ProjectSources project) {
             this.describer = describer;
             this.environment = environment;
             this.unit = unit;
             this.source = source == null ? "" : source;
             this.version = version;
             this.releaseLevel = releaseLevel;
-            this.signatures = new JavaSignatures(unit, this.source, this::captureFor, attached);
+            this.signatures = new JavaSignatures(unit, this.source, this::captureFor, attached, project);
             this.reassigned = unit == null ? Set.of() : collectReassigned(unit);
         }
 

@@ -136,11 +136,15 @@ statusbarview {
 .status-bar-left breadcrumbs {
     min-width: 0;
     flex-shrink: 1;
-    gap: 4px;
+    gap: 3px;
 
     .breadcrumb-item {
         color: var(--status-bar-crumb-fg);
         font-size: var(--font-size-caption);
+
+        &:hover {
+            color: var(--fg);
+        }
     }
 
     .breadcrumb-icon {

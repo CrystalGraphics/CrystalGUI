@@ -123,40 +123,6 @@ graphview {
     }
 }
 
-/* ── The colour picker a node opens: its popup is still inside the graph ─────────────────────────────────────────── */
-
-graphview colorselector {
-    .color-channel text,
-    .color-hex-row text { color: var(--color-picker-channel-fg); }
-
-    .color-channel textfield,
-    .color-hex-row textfield {
-        border-radius: var(--radius-control);
-        background: var(--graph-field);
-        color: var(--graph-text-bright);
-        font-size: var(--font-size-caption);
-    }
-
-    .color-channel slider {
-        outline: 2px solid var(--graph-hairline);
-        outline-offset: 0;
-
-        &::part(thumb) { outline: none; }
-    }
-
-    .color-ring-handle,
-    .color-square-handle {
-        outline: 2px solid var(--color-picker-handle-shadow);
-        outline-offset: 0;
-    }
-
-    .color-swatches {
-        border-radius: var(--radius-control);
-        outline: 2px solid var(--graph-hairline);
-        outline-offset: 0;
-    }
-}
-
 nodewirelayer {
     display: flex;
     flex-direction: column;

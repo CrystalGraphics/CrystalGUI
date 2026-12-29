@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.ecj;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.TypeBytes;
 
 import org.eclipse.jdt.core.compiler.CategorizedProblem;
@@ -61,7 +62,7 @@ final class EcjCompilation {
     }
 
     static Output compile(String className, String source, List<String> classpath, int releaseLevel,
-                          TypeBytes types) {
+                          TypeBytes types, ProjectSources project) {
         Output output = new Output();
         ScriptNameEnvironment environment = null;
         try {
@@ -71,7 +72,7 @@ final class EcjCompilation {
             // MAY WAIT: this method compiles in order to RUN. The analyser builds its own environment
             // through `environmentFor` and does not. @see ProjectSources#awaitSourceOf
             environment = new ScriptNameEnvironment(fileSystemFor(classpath, releaseLevel), types,
-                    com.crystalgui.text.lang.ProjectSourcesRegistry.view(),
+                    project,
                     SourcePackages.binaryName(className, source).replace('.', '/'), true);
 
             final Output collecting = output;
@@ -152,9 +153,10 @@ final class EcjCompilation {
      * The name is <b>internal form</b> — slashes — because that is what the environment compares against.</p>
      */
     static ScriptNameEnvironment environmentFor(List<String> classpath, int releaseLevel,
-                                                TypeBytes types, String selfInternalName) {
+                                                TypeBytes types, ProjectSources project,
+                                                String selfInternalName) {
         return new ScriptNameEnvironment(fileSystemFor(classpath, releaseLevel), types,
-                com.crystalgui.text.lang.ProjectSourcesRegistry.view(), selfInternalName);
+                project, selfInternalName);
     }
 
     private static INameEnvironment fileSystemFor(List<String> classpath, int releaseLevel) {

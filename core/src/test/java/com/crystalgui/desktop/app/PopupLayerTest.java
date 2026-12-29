@@ -129,6 +129,35 @@ public class PopupLayerTest {
     }
 
     @Test
+    public void aMenuOverAPopupFiltersThatPopupItself() {
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(".glass { backdrop-filter: blur(8px); }"));
+        UIElement under = popup(20f, 10f, 100f, 60f);
+        UIElement over = popup(80f, 40f, 90f, 50f);
+        over.addClass("glass");
+        applicationDocument.update(400, 300);
+        applicationDocument.update(400, 300);
+        layer.committed();
+        assertEquals(1, layer.glass().size());
+        float[][] own = over.backdropOver();
+        assertNotNull("it blurs only the window", own);
+        assertEquals(1, own.length);
+        // Its top left quarter is over the other, in its own pixels
+        float unit = over.box().width() / 90f;
+        assertEquals(0f, own[0][0], 0.5f);
+        assertEquals(0f, own[0][1], 0.5f);
+        assertEquals(40f * unit, own[0][2], 0.5f);
+        assertEquals(30f * unit, own[0][3], 0.5f);
+        assertNull(under.backdropOver());
+
+        applicationDocument.demote(under);
+        applicationDocument.remove(under);
+        applicationDocument.update(400, 300);
+        layer.committed();
+        assertNull(over.backdropOver());
+        assertTrue(over.isBackdropBehind());
+    }
+
+    @Test
     public void nothingIsOccupiedUntilSomethingIsShown() {
         applicationDocument.update(400, 300);
         layer.committed();

@@ -1,0 +1,781 @@
+/*
+ * Projects: choosing one and making one.
+ *
+ *   .welcome-view               the view, centring its column
+ *     .welcome-column           the title, the search and the list
+ *       .welcome-head           "Projects" and New Project
+ *       .welcome-list
+ *         .project-row
+ *     .welcome-empty            in the column's place with no project
+ *   .project-icon               initials on .project-color-0 to -7, or :state(drawn) and the project's own picture
+ *   menu.projects-popup         the title bar widget's: New Project, then .menu-heading over each group
+ *     menuitem.project-item     .project-icon, .project-name
+ *   .project-row                a button: .project-icon, .project-name, .project-mark
+ *   dialog.open-project         .open-project-actions, .open-project-here
+ *   dialog.new-project          floating glass; :state(covered) under the picture window
+ *     .new-project-form
+ *       .new-project-identity   .new-project-head, one field holding .new-project-tile and the name, :state(error);
+ *                               .new-project-note under it, only when the name can't be used
+ *       .new-project-kinds      .new-project-kind cards, :state(on): their marks and two lines
+ *       .new-project-group      .new-project-option rows: a label and its control
+ *       .new-project-foot       .new-project-create
+ *   popover.new-project-icon-menu   .new-project-swatches (the last .new-project-custom, :state(filled) with its
+ *                                   colour), .new-project-picture-row: .new-project-choose (its glyph or
+ *                                   .new-project-thumb, and label), .new-project-remove
+ *   dialog.new-project.new-project-picture   the same glass round an imagepicker, over the first
+ */
+
+.welcome-view {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    padding: 40px 16px 0;
+    background: var(--surface-base);
+    color: var(--fg);
+}
+
+.welcome-column {
+    width: 100%;
+    max-width: 760px;
+    height: 0;
+    flex-grow: 1;
+    gap: 16px;
+}
+
+.welcome-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.welcome-title {
+    padding-bottom: 2px;
+    font-size: var(--font-size-heading);
+    font-weight: 600;
+}
+
+button.welcome-new,
+button.open-project-here {
+    padding: 8px 20px;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--fg-on-accent);
+}
+
+.welcome-buttons {
+    flex-direction: row;
+    gap: 8px;
+}
+
+button.welcome-open {
+    padding: 8px 20px;
+}
+
+/* The one field on the screen, sized to the button above it */
+.welcome-column > textfield {
+    min-height: 24px;
+    padding-left: 8px;
+}
+
+.welcome-list {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+button.project-row {
+    width: 100%;
+    padding: 10px 14px;
+    border-color: transparent;
+    background: transparent;
+    text-align: left;
+
+    &::part(button-content) {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+    }
+
+    &:hover {
+        background: var(--hover-bg);
+    }
+
+    &:focus-visible {
+        background: var(--accent-soft);
+    }
+}
+
+.project-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.project-row .project-name {
+    width: 0;
+    flex-grow: 1;
+}
+
+.welcome-note {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-small);
+}
+
+.project-mark {
+    padding: 2px 10px;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-pill);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+.welcome-empty {
+    height: 0;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+/* Registered, so an icon fades from one colour to the next */
+@property --project-from {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --project-to {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+}
+
+/* An icon's two colours, on the icon or on a swatch */
+.project-color-0 { --project-from: #D9364C; --project-to: #F5923A; }
+.project-color-1 { --project-from: #DE5A2B; --project-to: #F2B731; }
+.project-color-2 { --project-from: #1E8A63; --project-to: #8CCB45; }
+.project-color-3 { --project-from: #0C86A6; --project-to: #3FD89A; }
+.project-color-4 { --project-from: #2E62DC; --project-to: #3CCBE6; }
+.project-color-5 { --project-from: #4340C4; --project-to: #55A0F5; }
+.project-color-6 { --project-from: #6A3CC0; --project-to: #CF6BD8; }
+.project-color-7 { --project-from: #B52F8C; --project-to: #F47C7A; }
+
+.project-icon {
+    --project-icon-fg: #FFFFFF;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--project-from), var(--project-to));
+    color: var(--project-icon-fg);
+    font-family: var(--font-ui);
+    font-weight: 700;
+    /* Sharp at every size a tile is, and while one grows under the pointer */
+    text-raster: msdf;
+    transition: --project-from var(--motion-fade), --project-to var(--motion-fade);
+
+    /* The initials keep one share of the tile at both its sizes */
+    & text {
+        font-size: var(--font-size-title);
+    }
+
+    &:state(drawn) {
+        background: none;
+    }
+
+    & image {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        object-fit: cover;
+    }
+
+    /* Only a project with a second one for dark themes has these two */
+    & .project-icon-dark {
+        display: none;
+    }
+}
+
+/* A menu as File's is; only its rows with a project's icon are its own */
+@media (prefers-color-scheme: dark) {
+    .project-icon .project-icon-light {
+        display: none;
+    }
+
+    .project-icon .project-icon-dark {
+        display: flex;
+    }
+}
+
+menu.projects-popup {
+    min-width: 280px;
+    max-width: 420px;
+
+    /* As wide as a project's icon, so New Project's words start where the names do */
+    & menuitem::part(pre-icon) {
+        width: 24px;
+        height: 16px;
+    }
+
+    & menuitem.project-item {
+        min-height: 40px;
+        padding-left: 8px;
+
+        &::part(label) {
+            font-size: var(--font-size-label);
+        }
+
+        /* The icon is what is appended to the row, so it goes before the label */
+        &::part(button-content) {
+            order: -1;
+            margin-right: 8px;
+        }
+    }
+}
+
+dialog.open-project {
+    width: 520px;
+
+    & checkbox {
+        padding-top: 14px;
+    }
+}
+
+.open-project-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 14px;
+
+    & button {
+        padding: 8px 20px;
+    }
+}
+
+/* The title bar widget's and its menu's, smaller than a row's */
+.menu-bar-project .project-icon,
+menu.projects-popup .project-icon,
+menuitem .project-icon,
+dialog.new-project dropdown .project-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-small);
+
+    /* Said here too: a row of a dropdown's list gets the tile in no flex layout of its own */
+    display: flex;
+
+    /* By margin: a row of a dropdown's list loses the tile's own centring */
+    & text {
+        margin: auto;
+        /* A letter drawn as part of the picture, sized to the tile */
+        font-size: var(--font-size-small);
+    }
+}
+
+/* The "Copy from" list, roomier than a tool's dropdown */
+dialog.new-project dropdown::part(menu) {
+    padding: 6px;
+}
+
+dialog.new-project dropdown::part(option) {
+    min-height: 34px;
+    padding: 4px 20px 4px 10px;
+}
+
+/* "Copy from" none of them, on the list's row and on the closed box */
+menuitem .new-project-none,
+dialog.new-project dropdown .new-project-none {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border: var(--border-width) dashed var(--image-picker-well-edge);
+    border-radius: var(--radius-small);
+}
+
+/* Glass as the launcher's, with no chrome of a dialog's own */
+dialog.new-project {
+    width: 540px;
+    padding-bottom: 4px;
+    outline-color: var(--launcher-border);
+    border-radius: var(--launcher-radius);
+    background: transparent;
+    backdrop-filter: var(--new-project-glass) fallback(var(--launcher-bg));
+    box-shadow: var(--launcher-shadow);
+    color: var(--launcher-fg);
+
+    &:state(covered) > .dialog-title-bar,
+    &:state(covered) > .dialog-content {
+        opacity: 0.45;
+    }
+
+    text {
+        font-size: var(--font-size-label);
+        white-space: pre;
+    }
+
+    .dialog-title-bar {
+        min-height: 62px;
+        padding: 0 16px;
+        gap: 8px;
+        border-width: 0;
+        border-radius: var(--launcher-radius) var(--launcher-radius) 0 0;
+        background: transparent;
+    }
+
+    .dialog-title {
+        width: 0;
+        flex-grow: 1;
+        font-size: var(--font-size-title);
+        font-weight: 600;
+        text-align: center;
+    }
+
+    > .dialog-content {
+        padding: 0 24px 20px;
+        outline-width: 0;
+    }
+
+    /* The title stays centred against the close button */
+    .dialog-title {
+        padding-left: 38px;
+    }
+}
+
+/* The icon's own menu, in a menu's look */
+/* A picture: the way to choose one, then its bin */
+.new-project-picture-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    /* From the first dot to the last */
+    padding: 0 10px 6px;
+}
+
+popover.new-project-icon-menu button.new-project-choose {
+    width: 0;
+    flex-grow: 1;
+    min-height: 36px;
+    justify-content: center;
+    padding: 0 10px;
+    border-color: transparent;
+    background: var(--hover-bg);
+    font-size: var(--font-size-small);
+
+    &:hover,
+    &:focus-visible {
+        background: var(--pressed-bg);
+    }
+}
+
+.new-project-picture-content {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.new-project-picture-glyph,
+.new-project-thumb {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.new-project-picture-glyph {
+    overlay: icon("crystalgui:files/image");
+}
+
+.new-project-thumb {
+    border-radius: var(--radius-small);
+}
+
+popover.new-project-icon-menu button.new-project-remove {
+    width: 36px;
+    height: 36px;
+    min-width: 0;
+    flex-shrink: 0;
+    padding: 0;
+    border-color: transparent;
+    background: var(--hover-bg);
+    color: var(--fg-secondary);
+    overlay: icon("crystalgui:actions/delete");
+    overlay-size: 16px;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--pressed-bg);
+        color: var(--fg);
+    }
+}
+
+.new-project-swatches {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    /* Room for the chosen one's ring, and in line with the picture row under it */
+    padding: 10px 10px 12px;
+}
+
+popover button.new-project-swatch {
+    width: 22px;
+    height: 22px;
+    /* A button's own minimum would stretch the dot */
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--project-from), var(--project-to));
+    transition: scale var(--motion-fade-fast);
+
+    &:hover {
+        scale: 1.15;
+    }
+
+    &:state(on) {
+        outline: var(--border-width) solid var(--fg);
+        outline-offset: 3px;
+    }
+
+    &:focus-visible {
+        outline: var(--border-width) solid var(--accent);
+        outline-offset: 3px;
+    }
+}
+
+/* Smaller than the window under it, both ways, so it reads as lying on top */
+dialog.new-project.new-project-picture {
+    z-index: 6;
+    /* The window it opens over gives it its size */
+    min-height: 440px;
+
+    > .dialog-content {
+        height: 0;
+        flex-grow: 1;
+    }
+
+    imagepicker {
+        /* One height empty or chosen, so nothing moves once it has been placed */
+        height: 0;
+        flex-grow: 1;
+        gap: 12px;
+
+        text {
+            max-width: 100%;
+            white-space: normal;
+            text-align: center;
+        }
+
+        .image-picker-well {
+            box-sizing: border-box;
+            padding: 0 24px;
+            border-radius: var(--radius-control);
+        }
+
+        .image-picker-title {
+            font-size: var(--font-size-label);
+        }
+
+        .image-picker-ways button {
+            border-radius: var(--radius-control);
+        }
+
+        /* Nothing to do yet but close, which the title bar does */
+        .image-picker-foot {
+            display: none;
+        }
+
+        .image-picker-stage {
+            border-radius: var(--radius-control);
+        }
+
+        .image-picker-hole {
+            width: 200px;
+            height: 200px;
+        }
+
+        &:state(chosen) .image-picker-foot {
+            display: flex;
+        }
+
+        button.image-picker-use {
+            border-radius: var(--radius-control);
+        }
+
+        /* The title bar's close does it */
+        button.image-picker-cancel {
+            display: none;
+        }
+    }
+}
+
+.new-project-form {
+    width: 100%;
+    gap: 16px;
+}
+
+.new-project-identity {
+    position: relative;
+    width: 100%;
+}
+
+/* One field: the icon, then the name */
+.new-project-head {
+    width: 100%;
+    box-sizing: border-box;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    /* The icon the same distance from the field's three edges */
+    padding: 0 7px;
+    border: var(--border-width) solid var(--new-project-line);
+    border-radius: var(--radius-control);
+    transition: border-color var(--motion-fade-fast);
+
+    &:focus-within {
+        border-color: var(--accent);
+    }
+
+    &:state(error) {
+        border-color: var(--error);
+    }
+}
+
+dialog.new-project button.new-project-tile {
+    position: relative;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-width: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+
+    /* No ring: the field's edge and the edit mark say where the keyboard is */
+    &:focus-visible {
+        outline: none;
+    }
+
+    .project-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-control);
+
+        text {
+            font-size: var(--font-size-title);
+        }
+    }
+
+    /* Over the icon while the pointer is on it: says it can be changed */
+    .new-project-badge {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius-control);
+        background: var(--dialog-backdrop);
+        overlay: icon("crystalgui:actions/edit");
+        overlay-size: 22px 22px;
+        color: var(--fg-on-accent);
+        opacity: 0;
+        transition: opacity var(--motion-fade-fast);
+    }
+
+    &:hover .new-project-badge,
+    &:focus-visible .new-project-badge {
+        opacity: 1;
+    }
+}
+
+dialog.new-project textfield.new-project-name {
+    width: 0;
+    flex-grow: 1;
+    height: 48px;
+    padding: 0 12px;
+    border-color: transparent;
+    background: transparent;
+    outline: none;
+    font-size: var(--font-size-body);
+    font-weight: 600;
+}
+
+dialog.new-project text.new-project-note,
+dialog.new-project text.new-project-kind-line {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+/* In the gap under the field, so nothing below moves when it shows */
+dialog.new-project text.new-project-note {
+    position: absolute;
+    left: 2px;
+    top: 65px;
+    display: none;
+    color: var(--error);
+    white-space: normal;
+
+    &:state(error) {
+        display: flex;
+    }
+}
+
+.new-project-kinds {
+    width: 100%;
+    flex-direction: row;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+dialog.new-project button.new-project-kind {
+    width: 0;
+    flex-grow: 1;
+    padding: 10px 4px 8px;
+    border: var(--border-width) solid var(--new-project-line);
+    border-radius: var(--radius-control);
+    background: transparent;
+    transition: background-color var(--motion-fade-fast), border-color var(--motion-fade-fast),
+                opacity var(--motion-fade-fast);
+
+    &::part(button-content) {
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+    &:hover {
+        background: var(--new-project-card-hover-bg);
+    }
+
+    &:state(on) {
+        border-color: var(--accent);
+        background: var(--new-project-card-on-bg);
+    }
+
+    &:focus-visible {
+        border-color: var(--accent);
+    }
+
+    &:disabled {
+        opacity: 0.35;
+    }
+}
+
+.new-project-marks {
+    height: 28px;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 4px;
+}
+
+.new-project-java,
+.new-project-js,
+.new-project-folder {
+    width: 28px;
+    height: 28px;
+}
+
+.new-project-java { overlay: icon("crystalgui:files/java"); }
+.new-project-js { overlay: icon("crystalgui:files/javascript"); }
+.new-project-folder { overlay: icon("crystalgui:files/folder"); }
+
+/* The two of Both, in one card's room */
+.new-project-kind:state(both) .new-project-java,
+.new-project-kind:state(both) .new-project-js {
+    width: 24px;
+    height: 24px;
+}
+
+.new-project-group {
+    width: 100%;
+    border-radius: var(--radius-control);
+    background: var(--new-project-card-bg);
+}
+
+.new-project-option {
+    width: 100%;
+    min-height: 48px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+
+    & + .new-project-option {
+        border-top: var(--border-width) solid var(--new-project-line);
+    }
+
+    & dropdown {
+        padding-right: 0;
+        border-color: transparent;
+        background: transparent;
+        font-size: var(--font-size-label);
+
+        &::part(post-icon) {
+            overlay: icon("crystalgui:actions/fold");
+        }
+    }
+
+    & switch:checked {
+        background: var(--accent);
+    }
+}
+
+.new-project-foot {
+    width: 100%;
+    flex-direction: row;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+dialog.new-project .new-project-foot button {
+    width: 0;
+    flex-grow: 1;
+    min-height: 40px;
+    border-color: transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    font-size: var(--font-size-label);
+
+    &:hover {
+        background: var(--new-project-card-hover-bg);
+    }
+}
+
+dialog.new-project imagepicker button {
+    border-radius: var(--radius-control);
+    font-size: var(--font-size-label);
+}
+
+dialog.new-project .new-project-foot button.new-project-create {
+    background: var(--accent);
+    color: var(--fg-on-accent);
+
+    &:hover {
+        filter: brightness(1.1);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+    }
+}
+
+/* A colour of one's own: a + on the colour wheel until one is picked. After the swatch's own rules, to win over its fill */
+popover button.new-project-swatch.new-project-custom {
+    --wheel: conic-gradient(#E5484D, #F2B731, #46A758, #12A594, #3E63DD, #8E4EC6, #E5484D);
+    --swatch-fill: var(--wheel);
+    --plus: linear-gradient(var(--fg-on-accent), var(--fg-on-accent));
+    /* The plus is two bars: the add icon's cross sits half a pixel off its box's middle */
+    background-image: var(--plus), var(--plus), var(--swatch-fill);
+    background-size: 10px 2px, 2px 10px, auto;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    &:state(filled) {
+        --swatch-fill: linear-gradient(135deg, var(--project-from), var(--project-to));
+    }
+}

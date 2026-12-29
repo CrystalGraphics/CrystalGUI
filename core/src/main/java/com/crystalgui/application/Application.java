@@ -44,6 +44,14 @@ public interface Application extends Disposable {
     }
 
     /**
+     * Whether this instance is the one for {@code resource}: asked of a
+     * {@link ApplicationKind#isWindowPerResource window-per-resource} kind before another is launched.
+     */
+    default boolean claims(Resource resource) {
+        return false;
+    }
+
+    /**
      * Opens {@code resource} in this instance: what "open with" resolves to, and what a second open of a
      * single-instance kind does with its argument.
      *

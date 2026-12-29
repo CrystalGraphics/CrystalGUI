@@ -53,6 +53,13 @@ public final class MenuId {
     public static final MenuId TOOL_WINDOW_VIEW_MODE =
             of("toolwindow/options/viewMode").nestedIn(TOOL_WINDOW_OPTIONS, "View Mode", "9_view", 0);
 
+    /** The Project tool window's rows at the top of its ⋮ menu. */
+    public static final MenuId PROJECT_OPTIONS = of("explorer/options");
+
+    /** {@code Appearance}, in the Project tool window's ⋮ menu: how the tree draws. */
+    public static final MenuId PROJECT_APPEARANCE =
+            of("explorer/options/appearance").nestedIn(PROJECT_OPTIONS, "Appearance", "1_view", 0);
+
     /** Right-click on a node graph's canvas. */
     public static final MenuId GRAPH_CONTEXT = of("graph/context");
 
@@ -102,6 +109,20 @@ public final class MenuId {
 
     /** {@code Open In}, in the text editor's right-click menu: where else its file can be shown. */
     public static final MenuId EDITOR_OPEN_IN = of("editor/context/open").nestedIn(EDITOR_CONTEXT, "Open In", "6_open", 10);
+
+    /** {@code Open In} in an editor tab's right-click menu. */
+    public static final MenuId EDITOR_TAB_OPEN_IN =
+            of("editor/tab/context/open").nestedIn(EDITOR_TAB_CONTEXT, "Open In", "4_window", 5);
+
+    /** {@code Open In} in the project tree's right-click menu. */
+    public static final MenuId EXPLORER_OPEN_IN =
+            of("explorer/context/open").nestedIn(EXPLORER_CONTEXT, "Open In", "3_paths", 30);
+
+    /** A picker's file row, such as a breadcrumb's list or Go to File. */
+    public static final MenuId FILE_ROW_CONTEXT = of("file/row/context");
+
+    /** {@code Open In} on a picker's file row. */
+    public static final MenuId FILE_ROW_OPEN_IN = of("file/row/context/open").nestedIn(FILE_ROW_CONTEXT, "Open In", "2_open", 10);
 
     /**
      * A window's system menu — {@code Alt+Space}, a right-click on its title bar, a right-click on its

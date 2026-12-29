@@ -5,7 +5,6 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.project.SourceRoots;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.protocol.FsMessages;
@@ -114,6 +113,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
 
     private final WorkspaceClient workspace;
     private final List<CgPath> roots = new ArrayList<>();
+    @Nullable private final String only;
     private final Map<String, String> projectNames = new HashMap<>();
     private final Map<CgPath, List<CgPath>> children = new HashMap<>();
     private final Set<CgPath> directories = new HashSet<>();
@@ -199,8 +199,15 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     @Nullable
     private String failure;
 
+    /** Every project the workspace lists. */
     public WorkspaceTreeSource(WorkspaceClient workspace) {
+        this(workspace, null);
+    }
+
+    /** One project of the workspace, or every one where {@code only} is null. */
+    public WorkspaceTreeSource(WorkspaceClient workspace, @Nullable String only) {
         this.workspace = workspace;
+        this.only = only;
     }
 
     /** The last failure, for a status line. Null when nothing has gone wrong. */
@@ -306,6 +313,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             CrystalGuiCore.LOGGER.info("[cgui-fs] project list: {} project(s)", infos.size());
             roots.clear();
             for (FsMessages.ProjectEntry info : infos) {
+                if (only != null && !only.equals(info.id())) continue;
                 CgPath root = CgPath.of(info.id(), "");
                 roots.add(root);
                 directories.add(root);
@@ -692,15 +700,19 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
      * Whether a single-child directory chain renders as one row — VS Code's
      * {@code explorer.compactFolders}, IntelliJ's <i>Compact Empty Middle Packages</i>.
      *
-     * <p><b>Off for now</b>, and that is a gap rather than a decision. It is on in VS Code and the reason
-     * is arithmetic — {@code src/main/java/com/crystalgui} is five rows and one useful one — but there is
-     * no setting to turn it back on with, so shipping it on means a reader who wants the packages spelled
-     * out cannot have them. It goes back to {@code true} the day it is settable.</p>
+     * <p>Packages are joined with dots and folders with slashes: {@code src/main/java}, then
+     * {@code com.example.name}. Off unless {@code explorer.compactFolders} says otherwise.</p>
      */
     private boolean compactFolders = false;
 
     /** The displayed label for a compacted row — {@code "main/java/com/crystalgui"}. */
     private final Map<CgPath, String> compactLabels = new HashMap<>();
+
+    /** A chain's first directory → the row it ended at last time, so a chain that changed leaves nothing behind. */
+    private final Map<CgPath, CgPath> chainEnds = new HashMap<>();
+
+    /** A chain's end → the directories it swallowed. @see #standsFor */
+    private final Map<CgPath, List<CgPath>> chains = new HashMap<>();
 
     /** Every path swallowed by a chain → the row that now stands for it. @see #visibleRowFor */
     private final Map<CgPath, CgPath> chainOwner = new HashMap<>();
@@ -710,6 +722,8 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         this.compactFolders = value;
         compactLabels.clear();
         chainOwner.clear();
+        chainEnds.clear();
+        chains.clear();
         dirty = true;
         return this;
     }
@@ -744,6 +758,22 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     public CgPath visibleRowFor(CgPath path) {
         CgPath owner = chainOwner.get(path);
         return owner != null ? owner : path;
+    }
+
+    @Override
+    public List<CgPath> standsFor(CgPath path) {
+        List<CgPath> swallowed = chains.get(path);
+        return swallowed != null ? swallowed : List.of();
+    }
+
+    private void forgetChain(CgPath top) {
+        CgPath end = chainEnds.remove(top);
+        if (end == null) return;
+        compactLabels.remove(end);
+        List<CgPath> swallowed = chains.remove(end);
+        if (swallowed != null) {
+            for (CgPath inner : swallowed) chainOwner.remove(inner);
+        }
     }
 
     /**
@@ -785,15 +815,14 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
                 // the root for exactly this reason. @see SourceRoots#roleOf
                 if (roleOf(end) != SourceRoots.Role.PACKAGE && roleOf(end) != SourceRoots.Role.FOLDER) break;
                 swallowed.add(end);
+                label.append(roleOf(end) == SourceRoots.Role.PACKAGE ? '.' : '/').append(only.name());
                 end = only;
-                label.append('/').append(only.name());
             }
-            if (swallowed.isEmpty()) {
-                // No longer a chain -- a sibling appeared, or the filter changed. Left behind, the stale
-                // label would render a path that is no longer true.
-                compactLabels.remove(child);
-                chainOwner.remove(child);
-            } else {
+            // A sibling appeared or the chain grew: what it was last time is no longer true
+            forgetChain(child);
+            if (!swallowed.isEmpty()) {
+                chainEnds.put(child, end);
+                chains.put(end, swallowed);
                 compactLabels.put(end, label.toString());
                 for (CgPath inner : swallowed) chainOwner.put(inner, end);
             }
@@ -950,26 +979,28 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         return listed == null || !listed.isEmpty() || item.equals(pendingNewParent());
     }
 
+    /** Reads a folder from this client's copy of its project, following the project the first time. */
     private void request(CgPath directory) {
         if (!requested.add(directory)) return;
         inFlight.add(directory);
-        workspace.files().list(Resource.of(directory)).then(listing -> {
+        workspace.follow(directory.project()).then(copy -> {
             inFlight.remove(directory);
-            List<FsMessages.Entry> entries = listing.entries();
-            List<CgPath> paths = new ArrayList<>(entries.size());
-            for (FsMessages.Entry entry : entries) {
-                CgPath child = directory.resolve(entry.name());
+            FsMessages.TreeEntry own = directory.isProjectRoot() ? null : copy.entry(directory.path());
+            if (!directory.isProjectRoot() && (own == null || !own.directory())) {
+                requested.remove(directory);
+                return;
+            }
+            List<CgPath> paths = new ArrayList<>();
+            for (FsMessages.TreeEntry entry : copy.children(directory.path())) {
+                CgPath child = CgPath.of(directory.project(), entry.path());
                 paths.add(child);
                 if (entry.directory()) directories.add(child);
+                else directories.remove(child);
             }
-            // Sorted AFTER every child has been recorded as a directory or not -- the comparator asks
-            // `directories`, so sorting inside the loop above would order against a set still being built.
+            // Once every child is known to be a folder or not: the comparator asks `directories`
             paths.sort(this::compare);
             children.put(directory, paths);
             indexRevision++;
-            // Whatever this listing revealed becomes the next thing to walk. Feeding the queue HERE is what
-            // makes the crawl resume for a folder that appears later -- a deeper listing, or one somebody
-            // just created -- rather than depending on a step happening to look in the right place.
             for (CgPath child : paths) {
                 if (directories.contains(child)) enqueueForIndex(child);
             }
@@ -977,16 +1008,11 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             onDidLoadListing.emit(directory);
         }).onError(failed -> {
             inFlight.remove(directory);
-            // Retryable rather than latched -- the listing may have failed because the directory was
-            // being written to.
             requested.remove(directory);
             if (!failed.is(FsError.NOT_FOUND)) {
                 children.put(directory, List.of());
                 indexRevision++;
-                // Announced too. A refused listing is still an ANSWER about this directory, and a
-                // restore waiting on it has to learn that it arrived and was empty -- otherwise the one
-                // case that never resolves is the one where the folder is gone, which is exactly the
-                // case the retry budget exists for.
+                // A refusal is still an answer: a restore waiting on this folder has to hear it arrived empty
                 onDidLoadListing.emit(directory);
             }
         });

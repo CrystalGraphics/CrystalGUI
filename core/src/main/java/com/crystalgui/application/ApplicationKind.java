@@ -94,6 +94,7 @@ public final class ApplicationKind {
     @Nullable
     private final Function<AppContext, Application> factory;
     private final boolean multiInstance;
+    private final boolean windowPerResource;
     private final boolean preventPinning;
     private final @Nullable String startGroup;
     private final String startFolder;
@@ -141,6 +142,7 @@ public final class ApplicationKind {
         this.opens = List.copyOf(b.opens);
         this.factory = b.factory;
         this.multiInstance = b.multiInstance;
+        this.windowPerResource = b.windowPerResource;
         this.preventPinning = b.preventPinning;
         this.startGroup = b.startGroup;
         this.startFolder = b.startFolder;
@@ -222,6 +224,11 @@ public final class ApplicationKind {
     /** One instance a key: opening it again brings the open one back. False for {@link Builder#multiInstance()}. */
     public boolean isSingleInstance() {
         return !multiInstance;
+    }
+
+    /** One instance per resource it is launched with: {@link Builder#windowPerResource()}. */
+    public boolean isWindowPerResource() {
+        return windowPerResource;
     }
 
     /** Whether a pin could start it again: it has a launch factory and does not {@link Builder#preventPinning}. */
@@ -778,6 +785,7 @@ public final class ApplicationKind {
         @Nullable
         private Function<AppContext, Application> factory;
         private boolean multiInstance;
+        private boolean windowPerResource;
         private boolean preventPinning;
         private @Nullable String startGroup;
         private String startFolder = "Other";
@@ -1073,6 +1081,20 @@ public final class ApplicationKind {
         /** An application that owns more than its page: {@code factory} answers it, and its {@code content()}. */
         public Builder launch(Function<AppContext, Application> factory) {
             this.factory = factory;
+            return this;
+        }
+
+        /**
+         * One instance for each resource it is launched with, as an editor keeps one window a folder.
+         * Launching with a resource an instance {@link Application#claims claims} brings that one forward;
+         * launching with none brings forward whichever runs.
+         *
+         * <pre>{@code
+         * applications.launch(EDITOR, workspace, List.of(Resource.of(CgPath.of("quest-board", ""))));
+         * }</pre>
+         */
+        public Builder windowPerResource() {
+            this.windowPerResource = true;
             return this;
         }
 

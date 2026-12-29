@@ -62,7 +62,7 @@ import com.crystalgui.workbench.toolwindow.ToolWindowManager;
  * }</pre>
  *
  * <p>The main groups: the workspace and its {@link #projectListing()}; documents, tabs and
- * {@link #openFile}; the {@link #dock()} and {@link #registerToolWindow}; the {@link #statusBar()};
+ * {@link #open}; the {@link #dock()} and {@link #registerToolWindow}; the {@link #statusBar()};
  * {@link #kinds()} for file types; {@link #registerSessionSlice} for anything to remember between runs;
  * and settings resolution, since it extends {@code SettingsScope}.</p>
  *
@@ -197,13 +197,11 @@ public interface WorkbenchContext extends SettingsScope {
 
     // ── Opening and saving ──────────────────────────────────────────────────────────────────────
 
-    void openFile(CgPath path);
+    /** Shows {@code resource} in a tab, its own if it has one already. */
+    void open(Resource resource);
 
-    void openFile(CgPath path, @Nullable Runnable onOpened);
-
-    void openResource(Resource resource);
-
-    void openResource(Resource resource, @Nullable Runnable onOpened);
+    /** As above, landing where {@code options} says. */
+    void open(Resource resource, EditorOpenOptions options);
 
     /** @return whether there was something to save */
     boolean saveActiveFile();

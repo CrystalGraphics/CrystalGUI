@@ -209,6 +209,7 @@ public final class StyleEngine {
     @Nullable
     private ThemeSet themes;
     private long adopted = -1;
+    private int seenStale;
     /** What an element that inherits from nothing starts from: the player's theme. */
     private StyleEnvironment top = StyleEnvironment.EMPTY;
 
@@ -884,6 +885,12 @@ public final class StyleEngine {
      * marks nothing.</p>
      */
     private void adoptIfNew() {
+        // A sheet importing from the web has no rules until it lands, and nothing else says it has
+        int stale = StyleSheet.goneStale();
+        if (stale != seenStale) {
+            seenStale = stale;
+            if (readSheets()) markAllDirty();
+        }
         Published.Generation<ThemeSet> latest = ThemeSet.PUBLISHED.generation();
         if (latest.number() == adopted) return;
         adopted = latest.number();

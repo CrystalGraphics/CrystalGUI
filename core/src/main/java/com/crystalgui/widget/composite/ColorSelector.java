@@ -1,6 +1,5 @@
 package com.crystalgui.widget.composite;
 
-import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Signal;
@@ -14,9 +13,9 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Drag;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
-import com.crystalgui.widget.overlay.Dropdown;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 import java.util.ArrayList;
@@ -25,7 +24,8 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 
 /**
- * A colour picker: a hue ring around a saturation/value square, four channel sliders, and a hex field.
+ * A colour picker: a hue ring around a saturation/value square, a switch between RGB and HSV, four channel sliders,
+ * and a hex field.
  *
  * <h3>One model, many views — which is the whole design</h3>
  * <p>Every control here is a <b>projection of one colour</b>, never an independent value. Drag the R
@@ -124,6 +124,10 @@ public class ColorSelector extends UIElement {
     public static final String CHANNELS_CLASS = "color-channels";
     public static final String CHANNEL_ROW_CLASS = "color-channel";
     public static final String HEX_ROW_CLASS = "color-hex-row";
+    /** The switch between modes: a button each, {@code :state(chosen)} on the one in use. */
+    public static final String MODES_CLASS = "color-modes";
+    /** The highlight behind the switch's buttons, which a sheet slides to the chosen one. */
+    public static final String MODE_MARK_CLASS = "color-mode-mark";
     /** The before/after pair above the channels. */
     public static final String SWATCHES_CLASS = "color-swatches";
     public static final String SWATCH_ORIGINAL_CLASS = "color-swatch-original";
@@ -137,14 +141,17 @@ public class ColorSelector extends UIElement {
      * use and converting in your head is precisely what a picker should save you.</p>
      */
     public enum Mode {
-        RGB_255("RGB 0-255"),
-        RGB_01("RGB 0-1.0"),
-        HSV("HSV");
+        RGB_255("RGB 0-255", "RGB"),
+        RGB_01("RGB 0-1.0", "0-1"),
+        HSV("HSV", "HSV");
 
         private final String label;
+        /** What the picker's own switch has room for. */
+        private final String shortLabel;
 
-        Mode(String label) {
+        Mode(String label, String shortLabel) {
             this.label = label;
+            this.shortLabel = shortLabel;
         }
 
         public String label() {
@@ -191,7 +198,8 @@ public class ColorSelector extends UIElement {
     private final UIElement squareHandle = new UIElement();
     private final UIElement side = new UIElement();
     private final UIElement channels = new UIElement();
-    private final Dropdown modeChooser = new Dropdown("Mode");
+    private final UIElement modes = new UIElement();
+    private final Button[] modeButtons = new Button[Mode.values().length];
     private final TextField hexField = new TextField();
     private final UIElement swatches = new UIElement();
     private final UIElement originalSwatch = new UIElement();
@@ -244,7 +252,7 @@ public class ColorSelector extends UIElement {
         buildSwatches();
         buildWheel();
         append(left);
-        buildModeChooser();
+        buildModes();
         buildChannels();
         buildHexRow();
         append(side);
@@ -418,14 +426,24 @@ public class ColorSelector extends UIElement {
         left.append(swatches);
     }
 
-    private void buildModeChooser() {
-        for (Mode m : Mode.values()) modeChooser.addOption(m.label());
-        modeChooser.select(mode.label());
-        modeChooser.attachSelectionListener(index -> {
-            if (index < 0 || index >= Mode.values().length) return;
-            setMode(Mode.values()[index]);
-        });
-        side.append(modeChooser);
+    private void buildModes() {
+        modes.addClass(MODES_CLASS);
+        UIElement mark = new UIElement();
+        mark.addClass(MODE_MARK_CLASS);
+        mark.setHitTest(false);
+        modes.append(mark);
+        for (Mode m : Mode.values()) {
+            Button button = new Button(m.shortLabel);
+            button.onPressed.connect(() -> setMode(m));
+            modeButtons[m.ordinal()] = button;
+            modes.append(button);
+        }
+        showMode();
+        side.append(modes);
+    }
+
+    private void showMode() {
+        for (Mode m : Mode.values()) modeButtons[m.ordinal()].setState("chosen", m == mode);
     }
 
     private void buildChannels() {
@@ -441,7 +459,7 @@ public class ColorSelector extends UIElement {
     private void buildHexRow() {
         UIElement row = new UIElement();
         row.addClass(HEX_ROW_CLASS);
-        UIText label = new UIText("Hexadecimal");
+        UIText label = new UIText("#");
         label.setHitTest(false);
         // IMMEDIATE, not the ON_COMMIT default. A picker's fields are a live view of one colour: a hex
         // that only published on Enter looked completely inert, because the ring, square and four
@@ -515,7 +533,7 @@ public class ColorSelector extends UIElement {
     public ColorSelector setMode(Mode value) {
         if (value == null || value == this.mode) return this;
         this.mode = value;
-        modeChooser.select(value.label());
+        showMode();
         refresh();
         notifyStateChanged();
         return this;
@@ -571,10 +589,8 @@ public class ColorSelector extends UIElement {
         try {
             int argb = color.get();
             paintWheel();
-            // originalSwatch is added first (see buildSwatches), so it sits on the LEFT — its own outer
-            // edge is the left one, and the new swatch's is the right.
-            paintSwatch(newSwatch, argb, false);
-            paintSwatch(originalSwatch, originalColor, true);
+            paintSwatch(newSwatch, argb);
+            paintSwatch(originalSwatch, originalColor);
             for (ChannelRow row : rows) row.refresh(argb);
             hexField.setText(toHex(argb));
         } finally {
@@ -582,29 +598,12 @@ public class ColorSelector extends UIElement {
         }
     }
 
-    /** Matches {@code .color-swatch-original} and {@code .color-swatch-new}'s CSS radius —
-     * kept here rather than read back out of the cascade because there is nothing to read: see
-     * {@link ColorField#corners(CgCornerRadii)}'s
-     * own doc for why this specific shape can't go through {@code border-radius} at all. */
-    private static final float SWATCH_CORNER_RADIUS = 6f;
-
     /**
-     * A flat fill that still shows its alpha, by being a gradient with both stops the same.
-     *
-     * <p>A plain {@code background: #RRGGBBAA} would be blended against whatever is behind the widget,
-     * so a 50%-alpha colour would render as a darker opaque one and the two swatches would be
-     * indistinguishable at every alpha. The checkerboard is the only thing that makes transparency
-     * legible as transparency, and {@code GRADIENT} already composites over it.</p>
-     *
-     * <p>Rounded only on its OWN outer edge — left for the original swatch, right for the new one — so
-     * the pair still reads as one pill with a straight seam down the middle, the same shape the CSS
-     * {@code border-*-radius} pair on colour-backed swatches elsewhere in this sheet
-     * gets for free. This one can't get it for free: see {@code setCornerRadius}'s own doc.</p>
+     * A flat fill that still shows its alpha: a ramp whose two stops are the colour, over the checkerboard. A plain
+     * {@code background: #RRGGBBAA} would blend with whatever is behind the picker and read as a darker opaque colour.
      */
-    private static void paintSwatch(UIElement swatch, int argb, boolean roundLeft) {
-        float r = SWATCH_CORNER_RADIUS;
-        CgUiImage field = ColorField.ramp(argb, argb)
-                .corners(roundLeft ? CgCornerRadii.of(r, 0f, 0f, r) : CgCornerRadii.of(0f, r, r, 0f)).image();
+    private static void paintSwatch(UIElement swatch, int argb) {
+        CgUiImage field = ColorField.ramp(argb, argb).image();
         swatch.generalStyle(g -> g.background(field));
     }
 

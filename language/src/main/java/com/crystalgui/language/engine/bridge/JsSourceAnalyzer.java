@@ -1,5 +1,6 @@
 package com.crystalgui.language.engine.bridge;
 
+import com.crystalgui.text.lang.ProjectSources;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,6 +55,12 @@ public interface JsSourceAnalyzer {
     default Analysis analyze(String sourceName, String source, long version,
                              LiveScopeSnapshot liveScope) {
         return analyze(sourceName, source, version);
+    }
+
+    /** As above, for a file of the project {@code project} answers for. */
+    default Analysis analyze(String sourceName, String source, long version,
+                             LiveScopeSnapshot liveScope, ProjectSources project) {
+        return analyze(sourceName, source, version, liveScope);
     }
 
     /**

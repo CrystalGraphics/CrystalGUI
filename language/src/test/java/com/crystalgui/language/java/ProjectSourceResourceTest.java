@@ -41,7 +41,7 @@ public class ProjectSourceResourceTest {
         ProjectSourcesRegistry.resetForTesting();
         ContentProviders.resetForTesting();
         workspace = new TestWorkspace(".java");
-        ProjectSourcesRegistry.contribute(workspace);
+        ProjectSourcesRegistry.contribute("proj", workspace);
         ProjectSourceSymbols.register();
     }
 

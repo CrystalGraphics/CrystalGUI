@@ -1,5 +1,7 @@
 package com.crystalgui.widget.config.control;
 
+import com.crystalgraphics.platform.CgFileDialog;
+import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.widget.config.ConfigControlContracts;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.StateTypes;
@@ -24,20 +26,19 @@ import java.util.function.Consumer;
  *
  * <pre>{@code
  * AssetControl sound = new AssetControl(ConfigDescriptor.asset("sound", "Sound"), "mymod:sounds/howl.ogg");
- * sound.onBrowse.connect(() -> openPicker(sound::choose));
- * // A pasted file sets its path; a project copies it in instead
+ * // A file that is pasted, or picked with "...", sets its path; a project copies it in instead
  * sound.takesFiles(file -> copyIn(file, sound::choose));
  * }</pre>
  *
  * <p>Unity reference: the material/texture reference rows in
  * {@code docs/research/unity-inspector/04-inspector-custom-function.png}.</p>
  *
- * <h3>The browser is deliberately not here</h3>
- * <p>P6.1.10's asset browser does not exist yet, and this control does not wait on it: {@link #onBrowse}
- * fires when the {@code ...} button is pressed and a host that has a browser connects to it, exactly the
- * way {@link ConfigControl#changed changed} reports an edit without this class knowing what a document
- * or an undo stack is. Until then the field is still fully usable — a path is text, and typing one in is
- * a legitimate way to set an asset reference whether or not a picker exists yet.</p>
+ * <p>{@code ...} asks for a file of this computer with the system's dialog. Something with a browser of its own, such
+ * as a list of a project's assets, takes the button instead:</p>
+ *
+ * <pre>{@code
+ * sound.browses(() -> openSoundList(sound::choose));
+ * }</pre>
  */
 public class AssetControl extends ValueControl<String> {
 
@@ -62,14 +63,11 @@ public class AssetControl extends ValueControl<String> {
         this(ConfigDescriptor.text("", ""), null);
     }
 
-    /** Fires when the {@code ...} button is pressed. Never fires from typing — that goes through
-     * {@link ConfigControl#changed changed} like every other edit. */
-    public final Signal.Action onBrowse = new Signal.Action();
-
     private final TextField field = new TextField();
     private final Button browse = new Button("...");
 
     private Consumer<Path> takes = file -> choose(file.toString());
+    private Runnable browsing = this::askForFile;
 
     public AssetControl(ConfigDescriptor descriptor, @Nullable String defaultValue) {
         this(NAME, descriptor, defaultValue);
@@ -83,7 +81,8 @@ public class AssetControl extends ValueControl<String> {
         field.attachListener(this::commit);
 
         browse.addClass(BROWSE_CLASS);
-        browse.attachListener(onBrowse::emit);
+        browse.attachListener(() -> browsing.run());
+        browse.setEnabled(CgFileDialog.isAvailable());
 
         append(field);
         append(browse);
@@ -99,7 +98,23 @@ public class AssetControl extends ValueControl<String> {
         commit(path);
     }
 
-    /** What a pasted file does, in place of setting the value to its path. */
+    /** The dialog the {@code ...} button shows: any file. */
+    protected CgFileDialog fileDialog() {
+        return CgFileDialog.file();
+    }
+
+    private void askForFile() {
+        UiFileDialog.show(fileDialog(), chosen -> takes.accept(chosen.get(0)));
+    }
+
+    /** What {@code ...} does, in place of the system's dialog. */
+    public AssetControl browses(Runnable open) {
+        browsing = open;
+        browse.setEnabled(true);
+        return this;
+    }
+
+    /** What a pasted or picked file does, in place of setting the value to its path. */
     public AssetControl takesFiles(Consumer<Path> take) {
         takes = take;
         return this;
@@ -115,7 +130,7 @@ public class AssetControl extends ValueControl<String> {
         return field;
     }
 
-    /** The {@code ...} button, for a host wiring a real picker on top of {@link #onBrowse}. */
+    /** The {@code ...} button. */
     public Button browseButton() {
         return browse;
     }

@@ -52,6 +52,19 @@ public final class ForeignDrag {
         this.document = document;
     }
 
+    /** The modifiers the host reported, or -1 to use the document's own. */
+    private int held = -1;
+
+    /** The {@code CgModifiers} held as this drag moves, where another program has the keyboard. */
+    public ForeignDrag holding(int modifiers) {
+        held = modifiers;
+        return this;
+    }
+
+    int held() {
+        return held;
+    }
+
     /** Whether a drag is over this document now. */
     public boolean active() {
         return payload != null;
@@ -109,10 +122,12 @@ public final class ForeignDrag {
         payload = null;
         target = null;
         accepted = false;
-        if (left == null) return;
-        for (UIElement at = was; at != null; at = at.composedParent()) {
-            input.send(at, new DragEvent.Leave(at, position, SOURCE, left));
+        if (left != null) {
+            for (UIElement at = was; at != null; at = at.composedParent()) {
+                input.send(at, new DragEvent.Leave(at, position, SOURCE, left));
+            }
         }
+        held = -1;
     }
 
     @Nullable

@@ -1,5 +1,6 @@
 package com.crystalgui.harness;
 
+import com.crystalgui.fs.Resource;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
@@ -99,7 +100,7 @@ public final class FilePictureProbe {
             if (at++ >= 0 && done()) return null;
             stage = 0;
             run(() -> {
-                workbench.openFile(shots.get(at).file());
+                workbench.open(Resource.of(shots.get(at).file()));
                 if (OPTIONS != null) workbench.showPanel(OPTIONS);
                 if (SIDE > 0f) workbench.regions().setWeight(DockRegion.SIDEBAR, SIDE);
             });

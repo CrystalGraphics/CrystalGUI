@@ -1,5 +1,10 @@
 package com.crystalgui.workbench;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.job.reply.CgReplyError;
@@ -10,7 +15,6 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.render.texture.asset.FileIconTheme;
-import com.crystalgui.text.PathText;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.display.SymbolIcon;
@@ -40,6 +44,20 @@ import javax.annotation.Nullable;
  * captured when the tab was made.</p>
  */
 public final class DocumentTabs {
+
+    /** Tabs showing a placeholder, and the state each was drawn for. */
+    private final Map<DockPanelRef, DocumentState> placeholders = new HashMap<>();
+    private List<CgPath> lastDirty = new ArrayList<>();
+
+    /** A tab is showing a placeholder for {@code state}, so it is rebuilt when that changes. */
+    public void placeholderShown(DockPanelRef ref, DocumentState state) {
+        placeholders.put(ref, state);
+    }
+
+    public void forgetPlaceholder(DockPanelRef ref) {
+        placeholders.remove(ref);
+    }
+
 
     private final Workbench workbench;
 
@@ -111,7 +129,7 @@ public final class DocumentTabs {
         // FAILED and the panel built later is an empty placeholder with nothing to replace it.
         if (closeIfTheFileIsGone(tab, ref)) return;
         if (workbench.dock.builtContentFor(ref) == null) return;   // not on screen; nothing to replace
-        DocumentState placeholder = workbench.placeholders.get(ref);
+        DocumentState placeholder = placeholders.get(ref);
         if (tab.editor() != null) {
             if (placeholder != null) workbench.dock.rebuildPanel(ref);
             // A TAB THAT HAS JUST GAINED A VIEW IS A TAB THAT CAN NOW BE TOLD IT IS IN FRONT. The status
@@ -138,7 +156,7 @@ public final class DocumentTabs {
      * it. That one keeps its banner. The code is the discriminator rather than the message, which is
      * what {@code FsError} carries a code FOR.</p>
      *
-     * <p>Silent, deliberately. {@code openResource} notifies on a failed open because somebody just
+     * <p>Silent, deliberately. {@code open} notifies on a failed open because somebody just
      * asked for that file; this fires for a tab nobody asked for today, and a notification per deleted
      * file on every launch is noise about something that was already true.</p>
      *
@@ -148,7 +166,7 @@ public final class DocumentTabs {
         if (tab.state() != DocumentState.FAILED) return false;
         CgReplyError why = tab.failure();
         if (why == null || !why.is(FsError.NOT_FOUND)) return false;
-        workbench.placeholders.remove(ref);
+        placeholders.remove(ref);
         workbench.editors.close(tab);
         workbench.dock.removePanel(ref);
         return true;
@@ -179,7 +197,9 @@ public final class DocumentTabs {
             CgReplyError why = tab.failure();
             return Notification.error(about.name() + " could not be opened")
                     .withDetail(why == null ? "the read failed" : why.detail())
-                    .withAction("Retry", tab::retry);
+                    .withAction("Retry", tab::retry)
+                    // A session or a recent file can name one that has gone since
+                    .withAction("Close", () -> workbench.dock.closePanelDiscarding(panel));
         });
     }
 
@@ -230,7 +250,7 @@ public final class DocumentTabs {
         Resource resource = viewedResource(panel);
         if (resource == null) return null;
         CgPath path = resource.asPath();
-        if (path == null) return Workbench.LIBRARY_DECORATION;
+        if (path == null) return isLocal(resource) ? Workbench.OUTSIDE_DECORATION : Workbench.LIBRARY_DECORATION;
         // NULL IS THE ORDINARY ANSWER -- an undecorated file is the state nearly every file is in, and
         // resolve() says so with null rather than with an empty decoration.
         FileDecoration decoration = workbench.decorations().resolve(path, false);
@@ -253,7 +273,8 @@ public final class DocumentTabs {
             // asks for first. This is the fallback for a viewer showing a FILE: a `.java` tab takes the
             // file icon, exactly as one in the project does.
             String name = viewerDisplayName(viewed);
-            return name == null ? null : FileIconTheme.getDefault().iconFor(name, false, false);
+            return name == null ? null
+                    : FileIconTheme.getDefault().iconFor(name, () -> workbench.workspace.diskPath(viewed));
         }
         return null;
     }
@@ -341,6 +362,10 @@ public final class DocumentTabs {
         if (viewed == null) return null;
         CgPath path = viewed.asPath();
         if (path != null) return projectCaption(source, path);
+        if (isLocal(viewed)) {
+            Path file = LocalFiles.file(viewed);
+            return caption(null, viewed.name(), Objects.toString(file.getParent(), null));
+        }
         // A qualified name is its own path: everything up to the last dot is the package, and the
         // display name is already the file-shaped form of the last segment ("JarFile.java"), so
         // neither half has to be reassembled from the other.
@@ -372,10 +397,15 @@ public final class DocumentTabs {
         return out.toString();
     }
 
+    private static boolean isLocal(Resource resource) {
+        return LocalFiles.SCHEME.equals(resource.scheme());
+    }
+
     @Nullable
     static String tabTooltipFor(DockPanelRef panel) {
         Resource viewed = viewedResource(panel);
-        return viewed == null ? null : PathText.breakable(viewed.path());
+        if (viewed == null) return null;
+        return isLocal(viewed) ? LocalFiles.file(viewed).toString() : viewed.path();
     }
 
     /**
@@ -525,8 +555,8 @@ public final class DocumentTabs {
      */
     void refreshDirtyMarkers() {
         List<CgPath> dirty = workbench.saveActions.unsavedFiles();
-        if (!dirty.equals(workbench.lastDirty)) {
-            workbench.lastDirty = dirty;
+        if (!dirty.equals(lastDirty)) {
+            lastDirty = dirty;
             refreshTabTitles();
         }
     }

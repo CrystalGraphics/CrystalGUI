@@ -1,6 +1,8 @@
 package com.crystalgui.workbench.explorer;
 
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.workbench.LinkedFiles;
+import com.crystalgui.ui.service.LinkedPicture;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.workbench.ProjectImport;
@@ -267,7 +269,8 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
     @Override
     public boolean canDropForeign(Object payload, CgPath folder) {
         return mayWrite(folder) && (TransferData.find(payload, TransferFiles.class) != null
-                || TransferData.find(payload, TransferPicture.class) != null);
+                || TransferData.find(payload, TransferPicture.class) != null
+                || LinkedPicture.is(TransferData.find(payload, String.class)));
     }
 
     @Override
@@ -278,7 +281,16 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             return;
         }
         TransferPicture picture = TransferData.find(payload, TransferPicture.class);
-        if (picture != null) ProjectImport.picture(workbench, picture, into.parent(), path -> { });
+        if (picture != null) {
+            ProjectImport.picture(workbench, picture, into.parent(), path -> { });
+            return;
+        }
+        String link = TransferData.find(payload, String.class);
+        if (LinkedPicture.is(link)) download(link, into.parent());
+    }
+
+    private void download(String link, CgPath folder) {
+        LinkedFiles.fetch(link, files -> ProjectImport.files(workbench, files.files(), folder, added -> { }));
     }
 
     @Override
@@ -289,7 +301,13 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
                 return;
             }
             UiClipboard.process().read(TransferPicture.class).then(picture -> {
-                if (picture != null) ProjectImport.picture(workbench, picture, into.parent(), path -> { });
+                if (picture != null) {
+                    ProjectImport.picture(workbench, picture, into.parent(), path -> { });
+                    return;
+                }
+                UiClipboard.process().read(String.class).then(text -> {
+                    if (LinkedPicture.is(text)) download(text, into.parent());
+                });
             });
         });
     }

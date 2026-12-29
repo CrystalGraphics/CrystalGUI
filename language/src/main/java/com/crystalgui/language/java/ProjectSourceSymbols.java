@@ -1,5 +1,6 @@
 package com.crystalgui.language.java;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.fs.Resource;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.client.ContentProvider;
@@ -104,18 +105,23 @@ public final class ProjectSourceSymbols implements ContentProvider {
         if (path == null || !path.endsWith(".java")) return null;
         // NULL FOR ANYTHING OUTSIDE A SOURCE ROOT, which `nameOf` answers by construction -- a `.java`
         // file in a scratch directory is a file, not a declaration the project makes.
-        String qualifiedName = ProjectSourcesRegistry.view().nameOf(resource.toString());
+        ProjectSources project = ProjectSourcesRegistry.of(resource);
+        String qualifiedName = project.nameOf(resource.toString());
         if (qualifiedName == null) return null;
 
-        String source = ProjectSourcesRegistry.view().sourceOf(qualifiedName);
+        String source = project.sourceOf(qualifiedName);
         if (source == null || source.isEmpty()) return null;
-        return declaredIn(source, qualifiedName);
+        return declaredIn(source, qualifiedName, project);
     }
 
     /** The scan. Package-private so a test can drive it without a workspace. */
     @Nullable
     static SymbolInfo declaredIn(String source, String qualifiedName) {
-        SymbolInfo declared = declaredIn(source, qualifiedName, 0);
+        return declaredIn(source, qualifiedName, ProjectSources.NONE);
+    }
+
+    static SymbolInfo declaredIn(String source, String qualifiedName, ProjectSources project) {
+        SymbolInfo declared = declaredIn(source, qualifiedName, 0, project);
         if (declared == null || JavaEntryPoint.in(source) == null) return declared;
         Set<SymbolModifier> modifiers = EnumSet.of(SymbolModifier.RUNNABLE);
         modifiers.addAll(declared.modifiers());
@@ -123,7 +129,7 @@ public final class ProjectSourceSymbols implements ContentProvider {
     }
 
     @Nullable
-    private static SymbolInfo declaredIn(String source, String qualifiedName, int depth) {
+    private static SymbolInfo declaredIn(String source, String qualifiedName, int depth, ProjectSources project) {
         if (source == null || source.isEmpty()) return null;
 
         Set<SymbolModifier> modifiers = EnumSet.noneOf(SymbolModifier.class);
@@ -180,7 +186,7 @@ public final class ProjectSourceSymbols implements ContentProvider {
                 case "class":
                     String superclass = superclassAt(source, at);
                     boolean exception = superclass != null
-                            && isThrowable(superclass, imports, containerOf(qualifiedName), depth);
+                            && isThrowable(superclass, imports, containerOf(qualifiedName), depth, project);
                     return symbol(exception ? SymbolKind.EXCEPTION : SymbolKind.CLASS,
                             modifiers, qualifiedName);
                 case "interface":
@@ -266,16 +272,16 @@ public final class ProjectSourceSymbols implements ContentProvider {
      * an on-demand import, {@code java.lang}.</p>
      */
     private static boolean isThrowable(String written, List<String> imports, @Nullable String pkg,
-                                       int depth) {
+                                       int depth, ProjectSources project) {
         if (depth > MAX_HIERARCHY_HOPS || written.equals("Object") || written.equals("java.lang.Object")) {
             return false;
         }
         TypeIndex index = null;
         boolean asked = false;
         for (String candidate : candidatesFor(written, imports, pkg)) {
-            String projectSource = ProjectSourcesRegistry.view().sourceOf(candidate);
+            String projectSource = project.sourceOf(candidate);
             if (projectSource != null) {
-                SymbolInfo parent = declaredIn(projectSource, candidate, depth + 1);
+                SymbolInfo parent = declaredIn(projectSource, candidate, depth + 1, project);
                 return parent != null && parent.kind() == SymbolKind.EXCEPTION;
             }
             if (!asked) {

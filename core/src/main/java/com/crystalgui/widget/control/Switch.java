@@ -1,6 +1,6 @@
 package com.crystalgui.widget.control;
 
-import com.crystalgraphics.audio.CgSounds;
+import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;

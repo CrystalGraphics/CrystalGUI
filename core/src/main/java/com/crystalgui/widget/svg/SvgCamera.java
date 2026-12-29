@@ -7,6 +7,8 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.svg.SvgBounds;
 import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.render.SvgPainter;
+import com.crystalgui.ui.service.Input;
+import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -165,7 +167,12 @@ final class SvgCamera {
         if (!on || wired) return;
         wired = true;
         svg.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
-            if (players && wheel(event.getScroll(), svg.pointer())) event.stopPropagation();
+            if (!players) return;
+            // Mod+wheel stays the drawing's at either end too, where a plain one scrolls the page
+            if (wheel(event.getScroll(), svg.pointer()) || KeyStroke.hasMod(Input.modifiersNow())) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
         });
     }
 

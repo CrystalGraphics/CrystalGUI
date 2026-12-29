@@ -56,10 +56,10 @@ public record CursorImages(List<CursorPicture> pictures) {
         CgUiImage image = ImageValue.parse(url);
         if (image instanceof CgUiImage.ImageSet options) image = actualSize(options);
         if (!(image instanceof CgUiImage.Picture file)) return null;
-        if (tokens.size() == 1) return new CursorPicture(file.path(), 0, 0);
+        if (tokens.size() == 1) return new CursorPicture(file.path(), CursorPicture.FROM_FILE, CursorPicture.FROM_FILE);
         try {
-            return new CursorPicture(file.path(), Math.round(Float.parseFloat(tokens.get(1))),
-                    Math.round(Float.parseFloat(tokens.get(2))));
+            return new CursorPicture(file.path(), Math.max(0, Math.round(Float.parseFloat(tokens.get(1)))),
+                    Math.max(0, Math.round(Float.parseFloat(tokens.get(2)))));
         } catch (NumberFormatException notNumbers) {
             return null;
         }
@@ -77,7 +77,7 @@ public record CursorImages(List<CursorPicture> pictures) {
         StringJoiner out = new StringJoiner(", ");
         for (CursorPicture each : pictures) {
             String url = "url(\"" + each.path() + "\")";
-            out.add(each.hotspotX() == 0 && each.hotspotY() == 0 ? url
+            out.add(each.hotspotX() == CursorPicture.FROM_FILE ? url
                     : url + " " + each.hotspotX() + " " + each.hotspotY());
         }
         return out.toString();

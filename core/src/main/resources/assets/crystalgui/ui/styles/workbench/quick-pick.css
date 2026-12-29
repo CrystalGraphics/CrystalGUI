@@ -4,6 +4,7 @@
  *     .quick-pick-content
  *       .quick-pick-header
  *         .quick-pick-title
+ *         breadcrumbs               a trail of places, where a title would be
  *         .quick-pick-header-spacer
  *         .quick-pick-truncated        shown when there were too many results
  *       .quick-pick-search             a searchfield
@@ -137,6 +138,40 @@ quickpick {
     font-weight: bold;
     white-space: pre;
     text-overflow: ellipsis;
+}
+
+/* A trail of places where a title would be */
+.quick-pick-header > breadcrumbs {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    gap: 3px;
+    margin-left: -7px;
+
+    /* Quieter than where you are, and still read through the glass */
+    .breadcrumb-item {
+        color: var(--palette-crumb-fg);
+
+        &:hover {
+            color: var(--fg);
+        }
+
+        &:state(current) {
+            color: var(--fg);
+        }
+    }
+
+    /* As big as the rows' below */
+    .breadcrumb-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .breadcrumb-separator {
+        width: 18px;
+        height: 18px;
+        color: var(--palette-crumb-fg);
+    }
 }
 
 .quick-pick-header-spacer,

@@ -1,5 +1,6 @@
 package com.crystalgui.language.java;
 
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.language.engine.EngineBand;
 import com.crystalgui.language.engine.EngineSource;
 import com.crystalgui.language.engine.JavaEngine;
@@ -71,12 +72,12 @@ public class MemberCompletionShapeTest {
     private List<String> completionsAt(String source, int offset, String analysed) {
         TextBuffer buffer = new TextBuffer(source);
         AtomicReference<Analysis> held = new AtomicReference<>();
-        held.set(engine.analyzer().analyze("Script", analysed, HostClasspath.detect(),
+        held.set(engine.analyzer().inProject(ProjectSourcesRegistry.of("proj")).analyze("Script", analysed, HostClasspath.detect(),
                 engine.releaseLevel(), 1L));
 
         JavaCompletionProvider provider = new JavaCompletionProvider(buffer, held::get,
-                JavaLanguageServices.typeIndexFor(HostClasspath.detect()),
-                text -> engine.analyzer().analyze("Script", text, HostClasspath.detect(),
+                JavaLanguageServices.typeIndexFor(HostClasspath.detect()), ProjectSourcesRegistry.of("proj"),
+                text -> engine.analyzer().inProject(ProjectSourcesRegistry.of("proj")).analyze("Script", text, HostClasspath.detect(),
                         engine.releaseLevel(), 1L));
 
         List<String> keys = new ArrayList<>();

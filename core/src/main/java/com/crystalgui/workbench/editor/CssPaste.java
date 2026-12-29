@@ -7,6 +7,7 @@ import com.crystalgui.ui.event.PasteEvent;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.TransferProvider;
+import com.crystalgui.workbench.LinkedFiles;
 import com.crystalgui.workbench.ProjectImport;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.WorkbenchContext;
@@ -28,6 +29,11 @@ final class CssPaste {
         if (folder == null) return;
         editor.events.getGroup(PasteEvent.class).connect(event -> {
             if (editor.isReadOnly()) return;
+            if (event.has(String.class)) {
+                event.offerForPictureLink("Download and use as url()", link -> LinkedFiles.fetch(link, files ->
+                        ProjectImport.files(workbench, files.files(), folder,
+                                added -> editor.pasteAtCaret(urls(resources(added), folder)))));
+            }
             if (event.has(DraggedResources.class)) {
                 event.offer(TransferProvider.of(DraggedResources.class, "Use as url()", dragged ->
                         editor.pasteAtCaret(urls(dragged.resources(), folder))));

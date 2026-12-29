@@ -78,6 +78,10 @@ public final class WorkbenchSettings {
                     .description("Ask before deleting a file. There is no version control underneath, so "
                             + "a delete is final.");
 
+    public static final Setting<Boolean> COMPACT_FOLDERS =
+            Setting.bool("explorer.compactFolders", "Compact middle packages", false)
+                    .description("Show folders that hold only one folder as one row, such as com.example.mod.");
+
     /**
      * Spelled with the enum's own constant names, so the two cannot disagree.
      *
@@ -85,6 +89,17 @@ public final class WorkbenchSettings {
      * has to be a compile-time enum cannot come from a registry — so the bridge back is
      * {@link #sortOrder()}, which is the only place the name is turned into the constant.</p>
      */
+    /** Which window a project opens in. @see ProjectWindows.OpenIn */
+    public static final Setting<String> OPEN_PROJECTS_IN =
+            Setting.select("projects.openIn", "Open a project in",
+                            List.of("ASK", "THIS_WINDOW", "NEW_WINDOW"), "ASK")
+                    .description("Ask, or always use this window or a new one, when a project is opened from a window "
+                            + "that shows another.");
+
+    public static final Setting<Boolean> REOPEN_PROJECTS =
+            Setting.bool("projects.reopen", "Reopen projects on startup", true)
+                    .description("Open the projects that were open when the editor was last closed.");
+
     public static final Setting<String> SORT_ORDER =
             Setting.select("explorer.sortOrder", "Sort order", names(), "DEFAULT")
                     .description("How entries are ordered inside a folder.");
@@ -166,6 +181,14 @@ public final class WorkbenchSettings {
     public static final Setting<Integer> PREVIEW_FONT_SIZE =
             Setting.integer("editor.previewFontSize", "Font size of a Markdown preview", 20)
                     .description("In pixels. Ctrl and the wheel over a preview change it.");
+
+    public static boolean compactFolders(Workbench workbench) {
+        return workbench.resolve(COMPACT_FOLDERS);
+    }
+
+    public static void keepCompactFolders(Workbench workbench, boolean compact) {
+        keep(workbench, COMPACT_FOLDERS, compact);
+    }
 
     private static <T> void keep(Workbench workbench, Setting<T> setting, T value) {
         host(workbench, workbench).set(EDITED_AT, setting, value);
@@ -257,6 +280,9 @@ public final class WorkbenchSettings {
         registry.register(AUTO_REVEAL);
         registry.register(CONFIRM_DELETE);
         registry.register(SORT_ORDER);
+        registry.register(COMPACT_FOLDERS);
+        registry.register(OPEN_PROJECTS_IN);
+        registry.register(REOPEN_PROJECTS);
         registry.register(FOLDING);
         registry.register(SCROLL_BEYOND_LAST_LINE);
         registry.register(TAB_SIZE);
@@ -372,6 +398,7 @@ public final class WorkbenchSettings {
         // THE ORDER IS THE MODEL'S and setting it invalidates, which ANNOUNCES -- so the panel
         // showing the listing redraws itself and this no longer names a widget.
         workbench.projectListing().setSortOrder(sortOrder(workbench));
+        workbench.projectListing().setCompactFolders(workbench.resolve(COMPACT_FOLDERS));
         workbench.dock().setTabOverflow(tabOverflow(workbench));
 
         for (CgPath path : workbench.openPaths()) {

@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import java.util.function.Predicate;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -24,7 +25,6 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.inspector.InspectorSubject;
 import com.crystalgui.workbench.Workbench;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -509,13 +509,18 @@ public final class EditorService implements Disposable {
      *         and restores nothing: the comparison needs the document, which arrives asynchronously
      */
     public int restoreUnsavedWork() {
+        return restoreUnsavedWork(resource -> true);
+    }
+
+    /** As above, for the backups {@code which} accepts; the others stay on disk. */
+    public int restoreUnsavedWork(Predicate<Resource> which) {
         int restored = 0;
         for (Backup.Entry entry : documents.restorable()) {
             // LEFT ON DISK, not discarded. Nothing here can open it, so nothing here can compare it
             // against the file -- and a kind is absent because an extension did not load as often as
             // because it is gone, so discarding would throw away work that a later launch could give
             // back. It costs one stale file per resource; the alternative costs somebody's work.
-            if (kinds.forResource(entry.resource()) == null) continue;
+            if (kinds.forResource(entry.resource()) == null || !which.test(entry.resource())) continue;
             // THE BYTES, once the document is there. Opening alone reads the SERVER's copy and settles
             // CLEAN, so the work this method exists to give back was read from the store, counted, and
             // thrown away -- and the count is what the covering test asserted, so it passed throughout.
@@ -525,30 +530,8 @@ public final class EditorService implements Disposable {
             open(EditorInput.of(entry.resource()), false).then(tab -> {
                 Document document = tab.document();
                 if (document == null) return;
-                // COMPARED AGAINST THE FILE, because a backup is a CLAIM that there is unsaved work and
-                // not proof of it. `adoptUnsaved` marks the document DIRTY by contract -- that is what it
-                // is for -- so restoring a backup whose content is what the file already holds opens a
-                // file the author has not touched with a modified marker on it, on every launch, until
-                // somebody edits and saves it. Reported exactly that way: "Main.java opened with the
-                // asterisk and I didn't touch it, and it doesn't happen for all files" -- only the ones
-                // with a backup.
-                //
-                // The encode is affordable here and nowhere else: once per restored document at launch,
-                // against a document that was just read anyway.
-                if (Arrays.equals(entry.content(), document.model().encode())) {
-                    // AND THE BACKUP GOES. It says nothing the file does not, so keeping it means making
-                    // the same empty offer every launch.
-                    documents.discardBackup(entry.resource());
-                    return;
-                }
-                // READ BEFORE THE ADOPT, which replaces it with the backup's. This is the etag the
-                // file has right now, and comparing the two is the only way to know the file moved while
-                // this client was away -- the read has just been done, so it costs nothing.
-                String fileEtag = document.etag();
-                document.adoptUnsaved(entry.content(), entry.etag());
-                boolean moved = fileEtag != null && entry.etag() != null
-                        && !fileEtag.equals(entry.etag());
-                onDidRestoreUnsavedWork.emit(new Restored(entry.resource(), moved));
+                documents.restore(document, entry,
+                        moved -> onDidRestoreUnsavedWork.emit(new Restored(entry.resource(), moved)));
             });
             restored++;
         }

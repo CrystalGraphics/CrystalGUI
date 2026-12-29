@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 
 import com.crystalgui.language.java.ecj.EcjOptions;
 import com.crystalgui.text.lang.ProjectSources;
-import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import org.eclipse.jdt.core.dom.ASTParser;
 import org.eclipse.jdt.core.dom.CompilationUnit;
 
@@ -206,7 +205,7 @@ public final class AttachedSources {
      * parse, which serialises two <em>different</em> types being resolved at once — acceptable, since
      * the alternative is parsing the same unit twice and keeping whichever finished last.</p>
      */
-    synchronized Attached unitFor(String topLevelName) {
+    synchronized Attached unitFor(String topLevelName, ProjectSources project) {
         if (topLevelName == null || topLevelName.isEmpty()) return null;
 
         // THE WORKSPACE FIRST, and never from the cache below.
@@ -220,8 +219,6 @@ public final class AttachedSources {
         // It outranks the archives for the reason the name environment does: a workspace file beats a jar
         // publishing the same name, or adding a dependency would silently change which source you are
         // shown for your own code.
-        // ONE VIEW for both questions, so a provider registered between them cannot answer half of it.
-        ProjectSources project = ProjectSourcesRegistry.view();
         String projectPath = project.pathOf(topLevelName);
         if (projectPath != null) {
             String text = project.sourceOf(topLevelName);
@@ -269,7 +266,7 @@ public final class AttachedSources {
      * nobody ever hovers.</p>
      */
     public void warmParser() {
-        unitFor("java.lang.Object");
+        unitFor("java.lang.Object", ProjectSources.NONE);
     }
 
     /**

@@ -1,7 +1,7 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImageTimeline;
+import com.crystalgraphics.media.image.CgImage;
+import com.crystalgraphics.media.image.frames.CgImageTimeline;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;

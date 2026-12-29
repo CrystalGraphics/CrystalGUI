@@ -1,9 +1,10 @@
 package com.crystalgui.workbench.chrome.menu;
 
 
-import com.crystalgui.desktop.window.WindowIcon;
+import com.crystalgui.workbench.projects.ProjectIcon;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -23,11 +24,13 @@ import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.text.TextRange;
+import com.crystalgui.widget.overlay.Popover;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * The main menu bar — File, Edit, View, … — as a query over {@link Commands}.
@@ -140,7 +143,7 @@ public class MenuBarView extends UIElement {
 
     private MenuBarView add(Title title) {
         titles.add(title);
-        insertAt(indexOf(project), title);
+        append(title);
         // THE NEW TITLE TAKES THE BAR'S CURRENT PRESENTATION. The burger is built in the constructor and
         // every title arrives after it, so the collapse applied at construction saw an empty list -- a
         // bar that was a burger by every other measure still laid its titles out beside it. Harmless
@@ -438,39 +441,74 @@ public class MenuBarView extends UIElement {
 
     // ── The project ─────────────────────────────────────────────────────────────────────────────
 
-    /** The project's icon and name, after the menus. */
+    /** The project's icon and name, before the menus. */
     public static final String PROJECT_CLASS = "menu-bar-project";
-    public static final String PROJECT_ICON_CLASS = "menu-bar-project-icon";
     public static final String PROJECT_NAME_CLASS = "menu-bar-project-name";
+    public static final String PROJECT_CHEVRON_CLASS = "menu-bar-project-chevron";
 
     private final UIElement project = new UIElement();
-    private final WindowIcon projectIcon = new WindowIcon();
+    private final UIElement projectChevron = new UIElement();
+    @Nullable
+    private ProjectIcon projectIcon;
+    @Nullable
+    private Function<UIElement, Popover> projectMenu;
+    @Nullable
+    private Popover openProjectMenu;
     private final UIText projectName = new UIText("");
 
     private void buildProject() {
-        // A press on it is one on the title bar, which moves the window
+        // Without a menu to open, a press on it is one on the title bar, which moves the window
         project.addClass(PROJECT_CLASS).setHitTest(false);
-        projectIcon.addClass(PROJECT_ICON_CLASS);
+        project.setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         projectName.addClass(PROJECT_NAME_CLASS).setHitTest(false);
-        project.append(projectIcon);
+        projectChevron.addClass(PROJECT_CHEVRON_CLASS).setHitTest(false);
+        projectChevron.setDisplayed(false);
         project.append(projectName);
+        project.append(projectChevron);
         project.setDisplayed(false);
+        project.onMouseDown.connect(event -> {
+            if (projectMenu == null || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            event.stopPropagation();
+            // The menu is inside the widget, so a press on a row arrives here too
+            if (openProjectMenu != null && openProjectMenu.contains((UINode) event.getTarget())) return;
+            // As a title: a second press closes what the first opened
+            if (project.hasState(OPEN_STATE)) openProjectMenu.hide();
+            else openProjectMenu = projectMenu.apply(project);
+        });
         append(project);
+    }
+
+    /**
+     * Makes the project a button that opens {@code menu} under it, and closes it on a second press. The menu sets
+     * {@code :state(open)} on the widget while it shows.
+     *
+     * <pre>{@code
+     * bar.setProjectMenu(widget -> ProjectsPopup.show(widget, projects));
+     * }</pre>
+     */
+    public MenuBarView setProjectMenu(Function<UIElement, Popover> menu) {
+        projectMenu = menu;
+        project.setHitTest(true);
+        projectChevron.setDisplayed(true);
+        return this;
     }
 
     /**
      * Shows which project is open, or none.
      *
      * <pre>{@code
-     * bar.setProject("Orrery", "@orrery:orrery");     // its icon: ui/icons/orrery.svg in its resources
+     * bar.setProject("Orrery", ProjectIcon.of(project, "Orrery", 3));
      * bar.setProject(null, null);
      * }</pre>
-     *
-     * @param icon an icon's name. One that doesn't load is the first letter of {@code name} instead
      */
-    public MenuBarView setProject(@Nullable String name, @Nullable String icon) {
+    public MenuBarView setProject(@Nullable String name, @Nullable ProjectIcon icon) {
         projectName.setText(name == null ? "" : name);
-        projectIcon.show(icon, name);
+        if (projectIcon != null) projectIcon.removeSelf();
+        projectIcon = icon;
+        if (projectIcon != null) {
+            projectIcon.setHitTest(false);
+            project.insertAt(0, projectIcon);
+        }
         applyVisibility();
         return this;
     }

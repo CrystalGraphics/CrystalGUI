@@ -71,7 +71,7 @@ public class JsProjectImportTest {
         Sink.WRITTEN.clear();
         ProjectSourcesRegistry.resetForTesting();
         workspace = new TestWorkspace(".js");
-        ProjectSourcesRegistry.contribute(workspace);
+        ProjectSourcesRegistry.contribute("proj", workspace);
     }
 
     @After
@@ -80,7 +80,7 @@ public class JsProjectImportTest {
     }
 
     private void run(String source) throws Throwable {
-        ScriptRuntime.Compiled compiled = host.compileScript("Main.js", source, Map.of());
+        ScriptRuntime.Compiled compiled = host.compileScript("Main.js", source, Map.of(), ProjectSourcesRegistry.of("proj"));
         assertTrue("did not compile: " + compiled.messages(), compiled.successful());
         host.run(compiled, Map.of());
     }
@@ -312,7 +312,7 @@ public class JsProjectImportTest {
     @Test
     public void aModuleNobodyHasOpenIsWaitedForRatherThanSkipped() throws Throwable {
         ProjectSourcesRegistry.resetForTesting();
-        ProjectSourcesRegistry.contribute(
+        ProjectSourcesRegistry.contribute("proj", 
                 new NotYet().holding("util.Cold", "exports.word = function () { return 'cold'; };\n"));
 
         run("import util.Cold;\n" + SINK + ".write(Cold.word());\n");

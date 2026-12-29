@@ -49,14 +49,12 @@ public final class InspectorExtension implements WorkbenchExtension {
                 "— Select a node in a graph, as in a .shadergraph file");
         ConnectionGroup lifetime = new ConnectionGroup();
 
-        // ONE DECLARATION, which is the whole of what this says about the panel: where it goes, what
-        // builds it, and that it is open on a fresh workspace.
+        // Not open on a fresh workspace: a document kind it has something to show for reveals it
         Disposable panel = workbench.registerToolWindow(
                 ToolWindowKind.of(TYPE, "Inspector")
                         .icon("crystalgui:elements/configurator")
                         .region(DockRegion.AUXILIARY)
-                        .view(inspector)
-                        .openByDefault());
+                        .view(inspector));
 
         // A SEED, NOT THE POLICY. The workbench states what it just put in front so a restored tab has a
         // subject before anything has been focused; focus supersedes it the moment there is one.

@@ -4,6 +4,7 @@ import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.core.notify.Notification;
+import com.crystalgui.workbench.extension.InspectorExtension;
 import com.crystalgui.workbench.dock.panel.DockPanelDescriptor;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
 import com.crystalgui.widget.config.inspector.InspectorSubject;
@@ -101,6 +102,8 @@ public final class ShaderGraphContribution implements WorkbenchExtension {
 
         workbench.contribute(DocumentKind.of(GRAPH_TYPE, "Shader Graph")
                 .files(DocumentKind.FilePatterns.extension("shadergraph"))
+                // A node's properties are edited there
+                .revealsToolWindows(InspectorExtension.TYPE)
                 .model((resource, bytes) -> {
                     ShaderGraphDocument graph = new ShaderGraphDocument();
                     graph.setResource(resource);
@@ -155,7 +158,7 @@ public final class ShaderGraphContribution implements WorkbenchExtension {
                     "Generated from the shader graph. Edit the graph, not this file.");
             if (graph == null || graph.resource() == null || !graph.resource().isProject()) return banner;
             return banner.withAction("Open Graph",
-                    () -> workbench.openFile(graph.resource().asPath()));
+                    () -> workbench.open(Resource.of(graph.resource().asPath())));
         });
 
         // THE INSPECTOR SECTIONS ARE NOT REGISTERED HERE. They were, and their lifetime was this

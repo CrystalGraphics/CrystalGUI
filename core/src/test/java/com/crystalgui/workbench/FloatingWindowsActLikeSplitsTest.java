@@ -27,7 +27,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -74,10 +75,10 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host",
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
-        workbench = new Workbench(WorkspaceClient.of(clientEnd));
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);
@@ -109,7 +110,7 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void aSplitThatWasWorkedInGetsTheNextFile() {
-        workbench.openFile(TOP);
+        workbench.open(Resource.of(TOP));
         frames(12);
         DockPanelRef bottom = workbench.refFor(BOTTOM);
         workbench.dock().layout().drop(leafOf(TOP), DockDropZone.SPLIT_DOWN, new DockLeaf(bottom));
@@ -118,15 +119,15 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
         workbench.dock().activatePanel(bottom);
         frames(4);
 
-        workbench.openFile(NEXT);
+        workbench.open(Resource.of(NEXT));
         frames(12);
         assertSame("opened in the central group instead of the one in use", leafOf(BOTTOM), leafOf(NEXT));
     }
 
     @Test
     public void aTornOutWindowThatWasWorkedInGetsTheNextFile() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
         frames(12);
         DockPanelRef bottom = workbench.refFor(BOTTOM);
         workbench.dock().layout().leafContaining(bottom).remove(bottom);
@@ -136,14 +137,14 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
         workbench.dock().activatePanel(bottom);
         frames(4);
 
-        workbench.openFile(NEXT);
+        workbench.open(Resource.of(NEXT));
         frames(12);
         assertSame("opened behind the window being worked in", leafOf(BOTTOM), leafOf(NEXT));
 
         // BACK IN THE MAIN WINDOW, the next file follows.
         workbench.dock().activatePanel(workbench.refFor(TOP));
         frames(4);
-        workbench.openFile(LAST);
+        workbench.open(Resource.of(LAST));
         frames(12);
         assertSame(leafOf(TOP), leafOf(LAST));
     }
@@ -164,8 +165,8 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void aRestoredWindowShowsItsEditorsOnceTheyLoad() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
         frames(12);
         tearOut(BOTTOM);
         WorkbenchSession session = new WorkbenchSession(workbench);
@@ -190,8 +191,8 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void closingATabInAWindowReleasesItsDocument() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
         frames(12);
         DockWindow torn = tearOut(BOTTOM);
         assertNotNull(tabOf(BOTTOM));
@@ -234,7 +235,7 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void aFileDroppedInAGroupOpensThere() {
-        workbench.openFile(TOP);
+        workbench.open(Resource.of(TOP));
         frames(12);
         dropFiles(workbench.dock(), leafOf(TOP), 0.5f, 0.5f, NEXT);
         assertSame("the middle of a group merges into it", leafOf(TOP), leafOf(NEXT));
@@ -243,7 +244,7 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void aFileDroppedNearAnEdgeSplitsThere() {
-        workbench.openFile(TOP);
+        workbench.open(Resource.of(TOP));
         frames(12);
         DockLeaf top = leafOf(TOP);
         dropFiles(workbench.dock(), top, 0.8f, 0.5f, NEXT);
@@ -253,8 +254,8 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void aFileDroppedOnAWindowOpensInIt() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
         frames(12);
         DockWindow torn = tearOut(BOTTOM);
         dropFiles(torn.area(), leafOf(BOTTOM), 0.5f, 0.5f, NEXT);
@@ -263,8 +264,8 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
     @Test
     public void anOpenFileDroppedElsewhereMovesItsTab() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
         frames(12);
         DockWindow torn = tearOut(TOP);
         dropFiles(torn.area(), leafOf(TOP), 0.5f, 0.5f, BOTTOM);
@@ -276,8 +277,8 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
     /** How tabs overflow is one choice for every group: the main dock's, a window's, and one split off later. */
     @Test
     public void theTabOverflowReachesEveryGroup() {
-        workbench.openFile(TOP);
-        workbench.openFile(BOTTOM);
+        workbench.open(Resource.of(TOP));
+        workbench.open(Resource.of(BOTTOM));
         frames(12);
         DockWindow torn = tearOut(BOTTOM);
         workbench.dock().setTabOverflow(TabView.TabOverflow.WRAP);

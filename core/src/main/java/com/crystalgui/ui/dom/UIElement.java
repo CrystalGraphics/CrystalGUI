@@ -2801,10 +2801,32 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** @see #isBackdropBehind */
     public final void setBackdropBehind(boolean behind) {
-        if (backdropBehind == behind) return;
+        setBackdropBehind(behind, null);
+    }
+
+    /**
+     * {@link #setBackdropBehind(boolean)}, except over {@code ownOver}: {x, y, width, height} rectangles in this box's
+     * CSS pixels where this element's picture holds something of its own to filter, such as a popup under a menu.
+     *
+     * <pre>{@code
+     * menu.setBackdropBehind(true, new float[][] {{0f, 0f, 120f, 40f}});   // blurs the popup under its top left
+     * }</pre>
+     */
+    public final void setBackdropBehind(boolean behind, @Nullable float[][] ownOver) {
+        float[][] over = behind ? ownOver : null;
+        if (backdropBehind == behind && Arrays.deepEquals(backdropOver, over)) return;
         backdropBehind = behind;
+        backdropOver = over;
         repaint();
     }
+
+    /** Where a backdrop drawn {@linkplain #isBackdropBehind behind} is still this element's too; null for nowhere. */
+    @Nullable
+    public final float[][] backdropOver() {
+        return backdropOver;
+    }
+
+    private float[][] backdropOver;
 
     public final boolean isHitTest() {
         return get(Attribute.HIT_TEST);

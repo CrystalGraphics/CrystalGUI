@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.core.async.SerialQueue;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.fs.Resource;
 
@@ -36,8 +37,15 @@ public final class Backup {
 
     private final CgConfigStorage storage;
 
+    private final SerialQueue writes;
+
     public Backup(CgConfigStorage storage) {
+        this(storage, SerialQueue.inline());
+    }
+
+    Backup(CgConfigStorage storage, SerialQueue writes) {
         this.storage = Objects.requireNonNull(storage, "storage");
+        this.writes = writes;
     }
 
     /**
@@ -48,6 +56,10 @@ public final class Backup {
      */
     public void save(Resource resource, byte[] content, @Nullable String etag) {
         if (!storage.isWritable()) return;
+        writes.run(() -> write(resource, content, etag));
+    }
+
+    private void write(Resource resource, byte[] content, @Nullable String etag) {
         Map<String, String> record = new LinkedHashMap<>();
         record.put("v", String.valueOf(VERSION));
         record.put("resource", resource.toString());
@@ -69,15 +81,24 @@ public final class Backup {
      */
     public void rename(Resource from, Resource to) {
         if (from.equals(to) || !storage.isWritable()) return;
+        writes.run(() -> move(from, to));
+    }
+
+    private void move(Resource from, Resource to) {
         Entry entry = read(ResourceKeys.nameFor(from));
         if (entry == null) return;
-        save(to, entry.content(), entry.etag());
+        write(to, entry.content(), entry.etag());
         storage.delete(ResourceKeys.nameFor(from));
+    }
+
+    /** Finishes every write still waiting. */
+    void flush() {
+        writes.flush();
     }
 
     /** Drops one — what a successful save does. */
     public void discard(Resource resource) {
-        storage.delete(ResourceKeys.nameFor(resource));
+        writes.run(() -> storage.delete(ResourceKeys.nameFor(resource)));
     }
 
     /**
@@ -87,6 +108,7 @@ public final class Backup {
      * else. A record that will not read is dropped by {@link #read} rather than skipped here.</p>
      */
     public List<Entry> restorable() {
+        writes.flush();
         List<Entry> out = new ArrayList<>();
         for (String name : storage.list()) {
             Entry entry = read(name);
@@ -97,11 +119,14 @@ public final class Backup {
 
     @Nullable
     public Entry get(Resource resource) {
+        writes.flush();
         return read(ResourceKeys.nameFor(resource));
     }
 
     public void discardAll() {
-        for (String name : storage.list()) storage.delete(name);
+        writes.run(() -> {
+            for (String name : storage.list()) storage.delete(name);
+        });
     }
 
     /**

@@ -120,6 +120,7 @@ public class FrameScrollbar extends UIElement implements Measurable {
             if (!target.isZoomed() || event.getScroll() == 0f) return;
             // A POSITIVE notch is the wheel rolled DOWN, which reads as LATER along a horizontal bar.
             target.panBy(event.getScroll() * target.visible() * 0.1d);
+            event.preventDefault();
             event.stopPropagation();
         });
     }

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.image;
 
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.image.MaterialArguments;
 import java.util.ArrayList;
@@ -615,9 +616,6 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         return mark == null ? null : CgUiImage.mark(mark);
     }
 
-    private static final Set<String> IMAGE_TYPES = Set.of("image/png", "image/apng", "image/jpeg", "image/gif",
-            "image/webp", "image/svg+xml");
-
     /**
      * {@code image-set([<image> | <string>] <resolution>? type(<string>)?, ...)}: a bare string is a URL, a missing
      * resolution is {@code 1x}, an option of a {@code type()} nothing here reads is dropped, and of two at one
@@ -651,7 +649,7 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
                     return null;
                 }
             }
-            if (type != null && !IMAGE_TYPES.contains(type)) continue;
+            if (type != null && !CgImageTypes.isPictureType(type)) continue;
             float at = resolution == null ? 1f : resolution;
             // One of no resolution would be drawn without end
             if (at > 0f && taken.add(at)) options.add(new CgUiImage.ImageSet.Option(image, at));

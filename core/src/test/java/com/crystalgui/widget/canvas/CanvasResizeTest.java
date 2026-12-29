@@ -9,6 +9,9 @@ import dev.vfyjxf.taffy.style.FlexDirection;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -53,6 +56,20 @@ public class CanvasResizeTest extends UiDocumentTestBase {
             frame();
         frame();
         }
+    }
+
+    /** A canvas's zoom is its own: a notch it took is not the application's to zoom with as well. */
+    @Test
+    public void theWheelItZoomsWithGoesNoFurther() {
+        List<Double> left = new ArrayList<>();
+        document.input().onWheelLeft(left::add);
+        float before = graph.getZoom();
+
+        wheel(100f, 100f, -1f);
+        frame();
+
+        assertTrue("it zoomed", graph.getZoom() > before);
+        assertTrue("and kept the notch", left.isEmpty());
     }
 
     /** The precondition. If this fails the rest of the file is testing nothing. */

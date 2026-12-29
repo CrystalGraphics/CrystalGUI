@@ -13,6 +13,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.render.texture.asset.SystemIcons;
 
 import dev.vfyjxf.taffy.style.CalcExpression;
 
@@ -75,6 +76,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     static Icon findIcon(@Nullable String name) {
         if (name == null || name.isEmpty()) return null;
         Icon icon = icon(name);
+        if (SystemIcons.is(name)) return icon;
         try {
             return SvgPicture.of(icon.path(FileIconTheme.Variant.DARK)) != null ? icon : null;
         } catch (IllegalArgumentException refused) {
@@ -893,7 +895,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /** An untinted icon takes the element's colour; a tinted one keeps its own. */
         @Override
         public boolean followsColor() {
-            return tint == 0xFFFFFFFF;
+            return tint == 0xFFFFFFFF && !SystemIcons.is(source);
         }
 
         @Override

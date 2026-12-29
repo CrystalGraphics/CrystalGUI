@@ -105,7 +105,7 @@ public final class CommandPalette {
         pick.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         pick.setPlaceholder(PLACEHOLDER);
         pick.setTitle(TITLE);
-        pick.setSource(QuickPickSource.of(items));
+        pick.setSource(QuickPickSource.matchingKeys(items));
         pick.onAccepted.connect(id -> registry.run(id, CommandContext.of(source)));
         pick.onClosed.connect(() -> pick.resultList().dispose());
         // Not at once: the sheet's way out needs it in the tree
@@ -170,13 +170,19 @@ public final class CommandPalette {
         return root;
     }
 
-    /** {@code dock.splitRight} → {@code "Dock"}. Null when the id carries no namespace, which lists the
+    /** {@code dock.splitRight} → {@code "Dock"}, {@code openIn.terminal} → {@code "Open In"}. Null when the id carries no namespace, which lists the
      * command with no category rather than inventing one. */
     @Nullable
     static String categoryOf(String commandId) {
         int dot = commandId.indexOf('.');
         if (dot <= 0) return null;
         String namespace = commandId.substring(0, dot);
-        return Character.toUpperCase(namespace.charAt(0)) + namespace.substring(1).toLowerCase(Locale.ROOT);
+        StringBuilder words = new StringBuilder().append(Character.toUpperCase(namespace.charAt(0)));
+        for (int i = 1; i < namespace.length(); i++) {
+            char c = namespace.charAt(i);
+            if (Character.isUpperCase(c) && Character.isLowerCase(namespace.charAt(i - 1))) words.append(' ');
+            words.append(c);
+        }
+        return words.toString();
     }
 }

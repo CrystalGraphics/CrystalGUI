@@ -54,11 +54,14 @@ scheduler.cancelAll(document);         // closing a document
   500 ms. An announced job that fails raises a notification.
 - **Staleness is the caller's**: compare `buffer.version()`; the scheduler only guarantees a superseded result
   never lands.
+- **Work that runs elsewhere is followed, never waited for.** `follow(key, work)` gives a download the same row,
+  cancel and key rules while holding no worker. A job that waits on a `CgWebResource` can starve the pool its own
+  lookup runs on.
 
 Rules:
 
 - `drain()` on the UI thread, once per frame; it returns whether anything is outstanding.
-- Off the UI thread, own a scheduler and drain it yourself (`WatchHub` is the reference): `shared()` is drained by
+- Off the UI thread, own a scheduler and drain it yourself (`FileLane` is the reference): `shared()` is drained by
   the UI frame, which a dedicated server lacks. Inside a document's sequence `shared()` is the sequence's own.
 - Never touch UI or document state from a body: return an immutable value; snapshot first.
 - `cancelAll(owner)` when a document closes.
@@ -272,7 +275,7 @@ Constructing a widget registers its commands. The only `bindDefaults` left (`Gra
 
 - `UINode.onWindowChanged(previous, current)`: what an element must do once it has a window, and undo on detach.
 - `UIDocument.addDataProvider(...)`: IntelliJ's frame-level provider, asked **after** the element walk. It answers
-  when nothing is focused (a window that just opened), which is when `Ctrl+P` and `F5` are pressed.
+  when nothing is focused (a window that just opened), which is when `Ctrl+P` and `Ctrl+Alt+Y` are pressed.
 
 ### Menus are queried, not written
 
@@ -418,7 +421,7 @@ deactivation. Tests: `NotifyTest` (headless), `StatusBarViewTest`.
 ```java
 Notifications.show(Notification.error("Open failed")
         .withDetail(path.name() + " — " + failure.code())
-        .withAction("Retry", () -> openFile(path)));
+        .withAction("Retry", () -> workbench.open(Resource.of(path))));
 service.clear();             // "Clear all"
 service.markAllRead();        // the bell, keeping the history
 ```
@@ -456,8 +459,24 @@ filesystem SPI. `fs.server`: the workspace over it: authorisation, etags, trash,
 sequence and keeps the greeting, the capabilities, the watches (one subscription per path), the backup and history
 stores and the provider table. `workspace.client("Crystal Editor")` on an application's sequence returns its handle;
 replies and events come back there, and the registry disposes it when the application quits. Document models are per
-client: two applications agree **through the file**, a dirty copy conflicting on its next save, and each sees the
-other in `presence()`.
+client: text files are [edited together](#editing-a-text-file-together), other documents agree **through the file**,
+a dirty copy conflicting on its next save. Each application sees the other in `presence()`.
+
+**Nothing typed or deleted is only in memory.** The server's trash is on disk (`DiskTrash`,
+`<projects>/.crystal/trash`, bounded by count, age and size). The client backs a document up on its first edit,
+then at most once a second, and `WorkspaceDocuments.flushBackups()` writes what is waiting; backup and history
+writes run on an ordered queue off the app's thread, and every read finishes them first.
+
+**The protocol.** Each request is one `FsMethods` constant naming its argument and answer types; the server serves it
+in `WorkspaceBinding`. Permission is checked on the server thread and disk work runs on the host's one file thread
+(`FileLane`), so a `WorkspacePermission` may ask the game and nothing on the tick waits for a disk. A client of
+another `FsHello.VERSION` is refused everything (`VERSION_MISMATCH`): bump it when a message changes.
+
+**Following a project.** `FsMethods.SUBSCRIBE` answers a `ProjectDelta`: the whole tree, or only what changed since
+the epoch and revision of the copy the client holds. Each file carries its content hash, and `fs/projectChanged`
+pushes further deltas until `UNSUBSCRIBE`. On the server `ProjectManager` keeps one tree per project that somebody
+follows, and watches no other. `RENAME_PROJECT` changes a project's name, not its id; `DELETE_PROJECT` moves its
+folder to `.deleted`.
 
 A tab's input need not be a file: it is a `Resource` with a scheme (VS Code's `URI`, IntelliJ's `VirtualFile`).
 
@@ -471,15 +490,26 @@ Resource.parse(text)                                  // round-trips all of the 
 ### Projects
 
 `WorkspaceHost` serves every folder of one directory (`Host.root()`) as a project whose id is the folder's name
-(`ProjectFolders`); `Host.providers()` adds others. With none at all it makes `workspace`. `project.json` holds the
+(`ProjectFolders`); `Host.providers()` adds others. With none at all it makes `workspace`. `.crystal/project.json` holds the
 name shown and the icon's colour.
 
 ```java
 workspace.projects();                               // every project this actor may see
 workspace.createProject("Quest Board", true, false); // quest-board/, with src/main/java and src/main/resources
+workspace.createProject(new CreateProjectRequest("Quest Board 2", false, false)
+        .copyOf("quest-board", true)                 // its files and icon; also takes reading it
+        .color(3));                                  // the icon's colour, below ProjectFolders.COLORS
 ```
 
 Creating needs write permission. A name that is taken answers `ALREADY_EXISTS`, one with nothing usable `INVALID_PATH`.
+
+A folder anywhere on the server's computer can be listed as a project where it is. Only an actor whose
+`onThisComputer()` is true may, and deleting one takes it off the list and leaves the folder alone
+(`ProjectEntry.opened()`). The list is `<projects>/.crystal/opened.txt`.
+
+```java
+workspace.openFolder("C:/Users/sam/notes");          // a ProjectEntry, id "notes"
+```
 
 ### Running code loads a project's files by name
 
@@ -497,8 +527,9 @@ document.styles().addStylesheet(StyleSheetRegistry.of("@orrery:orrery"));   // @
 Saving a file updates whatever uses it. It is the *saved* file: an unsaved edit reaches only the editors that share its
 document. A client of a dedicated server has none of them, and a file a server sent can't name one. How it is read and watched: `CrystalGraphics/docs/ENGINE_API.md` § *Resource I/O*.
 
-**The title bar shows the project being worked on**, through `MenuBarView.setProject(name, icon)`. Its icon is the one
-named after it in its own resources, `ui/icons/<project id>.svg`. Without one, it's the first letter of its name.
+**The title bar shows the window's project**, through `MenuBarView.setProject(name, icon, color)`, before the menus.
+Its icon is the one named after it in its own resources, `ui/icons/<project id>.svg`. Without one, it's the initials of
+its name on its colour. Pressing it opens the projects (below), once `setProjectMenu` has given it something to open.
 
 ### The project scheme keeps `CgPath`'s exact text
 
@@ -519,7 +550,9 @@ ContentProviders.contribute("library", new LibrarySources()); // the process's
 ```
 
 A provider answers `read` (the content), `symbolOf` (what the resource is: a tab's glyph) and `locate` (where a
-member is declared), each a `CgReply`. Contribute to the process when you register before any world is joined (a
+member is declared), each a `CgReply`. One whose content can change under an editor also answers `load` (the content
+with its etag), `write(resource, bytes, expectedEtag)` (failing `FsError.conflict` when it moved), `watch` (a
+`Watcher` the documents poll each frame) and `diskPath`. Contribute to the process when you register before any world is joined (a
 language stack at mod init); each workspace drains the contributions into its own table.
 
 ### Rules
@@ -528,17 +561,202 @@ language stack at mod init); each workspace drains the contributions into its ow
 - An unregistered scheme is read-only.
 - `read()` answers when the origin is gone: empty bytes, never a throw.
 - Registration returns a `Disposable`.
+- A contribution arrives a turn later. Register on the workspace what must answer at once, as the workbench does for
+  `local`.
 
-### The server's watcher — `WatchHub.update`
+### Files outside the project
+
+A file of this computer is the `local` scheme (`LocalFiles`): opened where it is, never imported. Only a drop or a
+paste on the project tree copies it in.
 
 ```java
-fanOut(hub.update(serverActor, deltaSeconds));   // events, what the server did, the reconcile
+workbench.open(LocalFiles.resource(Paths.get("C:/shots/notes.md")));
+workbench.workspace().diskPath(resource);      // local or project; null when the server is on another computer
+workbench.inProject(resource);                 // the project's resource for a local file inside the project
+LocalFiles.beside(resource, "shots/a.png");    // what a preview's relative address means; null for a project file
 ```
 
-`update` drains the filesystem's events itself; nothing else may. Every `WatchHub.RECONCILE_SECONDS` it re-stats
-the watched files as a job: authorised on the calling thread, stat-ed on the pool, judged on a later `update` ahead
-of that tick's events, so a deletion can still pair into a rename. A path whose etag moved during the sweep is
-skipped.
+- Saving writes that file, and is refused with the conflict dialog if something else changed it since it was read.
+- Changed elsewhere, a clean tab reloads. Deleted or renamed, its tab closes, unless it holds unsaved work.
+- The session, unsaved work and Recent Files keep it like any other. Its tab is tinted (`--decoration-outside-bg`).
+- Only the person at the keyboard opens one. A server message or a link in a project file never reaches this computer.
+- A preview reads the pictures and linked stylesheets beside it, and follows a changed sheet. A linked stylesheet on the
+  web loads in any page, outside or not.
+- A picture or files pasted into an outside Markdown file are saved beside it (`ProjectImport.onDisk`).
+
+**The system's open dialog** is `UiFileDialog`, for any app: it answers on the UI's thread, with paths on the player's
+computer. *File ▸ Open File…* and *Open Folder…* are its two users here (`ProjectWindows.openFolder`).
+
+```java
+UiFileDialog.show(CgFileDialog.files().filter("Pictures", "*.png"), chosen -> chosen.forEach(this::add));
+UiFileDialog.show(CgFileDialog.folder(), chosen -> export(chosen.get(0)));
+browse.setEnabled(CgFileDialog.isAvailable());       // false with no desktop library, or no XDG portal
+```
+
+**Open In** (`OpenInCommands`, over `SystemFiles`) offers the file manager, the associated application, the path and a
+terminal for any resource with a `diskPath`. A project's folder is sent only to an actor whose
+`WorkspaceActor.onThisComputer()` is true.
+
+A picker that lists files gets their right-click menu (Copy, the Copy Paths, Open In) in one call, and stays open
+behind it. A command is about the row's file through `Workbench.MENU_FILE`; another row is a contribution to
+`MenuId.FILE_ROW_CONTEXT`.
+
+```java
+FileRowMenu.attach(pick, workbench, id -> files.get(id));   // null for a row that is no file
+```
+A breadcrumb's list heads itself with the same trail (`QuickPick.setHeading`), and a folder row takes the tree's
+role icon through `QuickPickItem.withIconClass`.
+
+**File icons** are `FileIconTheme`'s. A type it ships none for takes the operating system's (`SystemIcons`), and a
+program or shortcut its own, so ask with where the file is:
+
+```java
+FileIconTheme.getDefault().iconFor(name, () -> workspace.diskPath(resource));
+```
+
+### The client's copy
+
+```java
+workspace.follow("notes").then(copy -> show(copy.children("")));   // no request after the first
+workspace.onDidChangeProjects.connect(() -> redraw(workspace.service().projects()));
+```
+
+Every project of every source, as one object each for as long as it is listed:
+
+```java
+ProjectCatalog catalog = new ProjectCatalog();
+catalog.add(workspace);                        // a WorkspaceClient is a ProjectSource
+catalog.find("server", "notes").open();
+```
+
+A file's version (`etag`) is its `ContentHash`, so a save is refused only if the bytes moved. `read` sends the
+version held and the server answers "unchanged" without the bytes. Contents over 256 KB upload in pieces.
+Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a
+creation of the same bytes are one rename.
+
+### A workbench over one project
+
+```java
+Workbench workbench = new Workbench(workspace.project("quest-board"));
+WorkbenchApplication.of(context).project("quest-board").with(extensions).start();
+```
+
+One window a project: an application kind declared `windowPerResource()` is launched with a project's
+root, which its window `claims`, so launching it again brings that window forward.
+
+```java
+desktop.applications().launch(CrystalEditor.KIND, workspace, List.of(Resource.of(CgPath.of("quest-board", ""))));
+```
+
+Each keeps its own arrangement and restores only its own unsaved files.
+
+`workspace.project(id)` needs no listing first, so a window can be restored by id. Its tree, index,
+watches and saved session are that project's alone. There is no workbench over no project: the builder takes it
+from `project(id)` or from the resource the launch was given, and refuses to build with neither.
+
+### No project yet: the welcome screen
+
+A kind launched with no project shows `WelcomeApplication` in the window a project's editor would have had:
+every project, most recently opened first, and New Project. Choosing one launches the kind with that
+project's root and closes the welcome window. Nothing makes a project until somebody asks, on a server either.
+
+```java
+.windowPerResource()
+.launch(context -> WorkbenchApplication.projectOf(context.launchedWith()) == null
+        ? new WelcomeApplication(context)
+        : WorkbenchApplication.of(context).with(EXTENSIONS).start())
+```
+
+| | |
+|---|---|
+| Open a project from a command or a tool | `CgUiScreen.openApplication(List.of(Resource.of(CgPath.ofProject(id))))` opens the screen on it |
+| Which were opened last | `new RecentProjects(store).ids()`, kept by the client per workspace (`WorkbenchApplication.identityFor`) |
+| Make one in code | `workspace.createProject(name, java, javaScript)` writes the chosen starters and `src/main/resources/`; a `CreateProjectRequest` also sets the colour or copies another project |
+| Ask the player for one | `NewProjectDialog.open(...)`, or `ProjectWindows.create()`, which also opens it |
+
+### Switching projects
+
+A window shows one project. The title bar's project opens `ProjectsPopup`; File has *New Project…*, *Rename Project…*
+and *Close Project*; a right press on a project's row has *Open in New Window*, *Rename…* and *Delete…*.
+
+```java
+ProjectWindows projects = ProjectWindows.of(context, application, content, "quest-board");
+projects.preference(() -> remembered, chosen -> remembered = chosen);
+projects.open("orrery", "Orrery");       // asks "this window or a new one?", unless told
+projects.openInNewWindow("orrery");
+projects.closeProject();                 // the window becomes the welcome screen
+```
+
+| | |
+|---|---|
+| Already in a window | it's brought forward; nothing is asked and nothing opens twice |
+| Ctrl or Shift on a row | a new window |
+| The answer remembered | `WorkbenchSettings.OPEN_PROJECTS_IN` (`ASK`, `THIS_WINDOW`, `NEW_WINDOW`) |
+| Unsaved changes | stay with their project, and come back when it's opened again |
+| Deleted, by anyone | every window on it becomes the welcome screen |
+| From a command | `context.data().get(ProjectWindows.KEY)` |
+| On the server | `workspace.renameProject(id, name)`, `workspace.deleteProject(id)` (its folder moves to `.deleted`) |
+| Holding its folder open | let go of it in `onProjectDeleting(before, after)`: Windows refuses to move a folder with a watch or an open file inside |
+
+#### Reopening
+
+Starting the editor brings back the projects it was closed with. Kept by the client per workspace
+(`RecentProjects.toReopen()`); *Reopen projects on startup* (`WorkbenchSettings.REOPEN_PROJECTS`) turns it off.
+
+| What happens | Reopened next time |
+|---|---|
+| One window of several is closed | the others |
+| The last window is closed | that one |
+| The game quits, or the server is left | every one that had a window |
+| *Close Project*, or the project is deleted | not that one |
+
+The first welcome window of a run is what reopens them, so a launch that names a project opens only that one.
+
+### What a project declares
+
+```java
+ProjectSourcesRegistry.contribute("notes", index);                  // the workbench, one index per project
+engine.analyzer().inProject(ProjectSourcesRegistry.of(resource));   // whoever analyses a file
+```
+
+A name resolves only within its own project. `SourceAnalyzer` and `ScriptCompiler` without `inProject`, and
+`compileScript` without sources, see no project types.
+
+### A project's icon
+
+`.crystal/icon` in the project, and `icon_dark` for dark themes: SVG, PNG, APNG, GIF, WebP, JPEG or BMP, at most
+10 MB, 16 to 512 pixels on a side and 256 MB with every frame unpacked (a large animation streams, so it is never held whole). One that breaks a rule is left out and the
+server's log says why. `.crystal` shows in the tree like any folder.
+
+```java
+ProjectIcon.of(project, "Orrery", 3);                                   // its picture, or "O"
+workspace.iconAddress("orrery", project.icon()).then(address -> ...);   // a data: address, marked as the server's
+```
+
+The project list names each icon by file and hash (`ProjectEntry.icon`), so it is fetched once. A saved icon
+re-sends the list.
+
+### Editing a text file together
+
+Every text document opened from a project is shared: two players, or two applications, type into one text. Nothing
+to call — `documents.open(resource)` joins it.
+
+```java
+document.as(TextDocumentModel.class).buffer().insert(0, "// hi\n");  // everyone on the file sees it
+document.isDirty();                                              // the server's text is unsaved, or this is unsent
+documents.save(document);                                        // the server writes its text; anybody may
+documents.discardOnClose(resource);                              // "Don't Save": dropped only if nobody else has it
+```
+
+- **The server holds the text** (`fs.server.SharedTexts`). A keystroke applies here at once and goes up one push at a
+  time; others' edits are moved over what is unsent (`text.collab`, after CodeMirror's collab).
+- **Undo takes back only what was typed here.** `TextBuffer.applyForeign` moves the history over others' edits.
+- **A change on disk merges in** as another writer's edit, so a text document never conflicts.
+- **Unsaved text outlives everyone closing it** and a server restart (`<projects>/.crystal/unsaved`). The client
+  backs up only what the server does not have yet.
+- **A model that isn't `TextDocumentModel` is not shared.** Its changes on disk still conflict.
+- Files over 4 MB, and backups taken against an older file, are edited alone.
+- A new foreign-edit listener on a `TextBuffer` that keeps positions maps them on `onWillApplyForeign`.
 
 ### The document is the identity; the resource is a property of it
 
@@ -922,7 +1140,7 @@ is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 | A player's preference is a `Setting`, not storage | the kind declares it (`.settings(HINTS)`) and Settings lists it under the application; a page reads it with `resolve(HINTS)`. What the server remembers of a player is a `perHolder()`, `persisted()` networked object (`CGUI_BUILDING_UIS.md` §4.5) |
 | Server state and server commands are the runtime's, not the workbench's | an application's replicas, sessions and `.commands(c -> c.server(...))` live in `application` and reach a workbench through `ApplicationRuntime` (`commands()`) and `ServerPanels` (§ Tabs over a server's state); a workbench never opens a session of its own |
 | `cache/` is disposable | `AppContext.cache()` is `crystalgui/cache/apps/<id>/`; deleting it loses nothing. Only `CrystalGuiStorage` spells the tree |
-| A session is keyed by (application id, workspace identity) | the identity is the server's `workspaceId`, or a hash of the sorted project ids |
+| A session is keyed by (application id, project) under its workspace's store | the workspace is the server's `workspaceId` (`identityFor`), `local` where it gives none |
 | An id nothing contributed is a logged absence | `crystalgui:scripting` is simply missing on a host with no engine band |
 | A `Workbench` built directly activates every extension | only an application filters |
 | The window knows its application | `WindowFrame.setApplication(kind)`; the taskbar groups by it |
@@ -948,7 +1166,7 @@ public final class NotesKind implements WorkbenchExtension {
 
 - One class per feature; keep the declaration a `static final` so a launcher can read it without activating.
 - The engine's own panels (Project, Problems, Notifications, Presence, the Inspector) are extensions too:
-  `new Workbench(workspace, List.of())` has no tool windows.
+  `new Workbench(workspace.project(id), List.of())` has no tool windows.
 - A line in the jar's `CrystalGuiPlugin` (`add.workbenchExtension(MyFeature::new)`) says the jar has the feature; a manifest's
   `with(...)` enables it. `WorkbenchExtensions.contribute(extension)` is for one built at run time.
 - An extension is written against `WorkbenchContext`, never `Workbench` (`LayeringTest`).
@@ -1078,7 +1296,7 @@ if (fields != null && fields.owns(node)) {
 ```java
 DockBanners.register(panel -> SOURCE_TYPE.equals(panel.typeId())
         ? Notification.info("Generated from the shader graph. Edit the graph, not this file.")
-                .withAction("Open Graph", () -> workbench.openFile(origin))
+                .withAction("Open Graph", () -> workbench.open(Resource.of(origin)))
         : null);
 ```
 
@@ -1374,6 +1592,17 @@ ProjectImport.picture(workbench, picture, folder, path -> editor.pasteAtCaret("!
 
 Copies from the player's disk (never moves) or saves a picture as a PNG, under free names, as one undo step, up to
 256 MiB and 10,000 files. A Markdown editor uses it to link what is pasted into it.
+
+### A picture pasted as its address — `LinkedPicture`, `LinkedFiles`
+
+```java
+if (LinkedPicture.is(text)) LinkedFiles.fetch(text, files -> FilePaste.open(workbench, files));
+```
+
+`ui.service.LinkedPicture.fetch` downloads one `http(s)` or `data:image/` address and hands on the file as sent, so a
+GIF stays moving. A web page gives the picture it names for its link preview (`og:image`); a video, or a page naming none, is refused by name. `LinkedFiles` writes it beside the clipboard's temporary files,
+so whatever takes pasted files takes it. The tree, the empty editor area and the image drop pad paste the picture; a
+text editor keeps the address, and Markdown and CSS also offer to download it (`PasteEvent.offerForPictureLink`).
 
 Renaming is an input in the row (VS Code's `FilesRenderer.renderInputBox`); `InputDialog` is the fallback with no
 tree on screen.

@@ -3,8 +3,8 @@
  *   menubarview              :state(in-caption) inside a window's title bar, :state(collapsed)
  *     .menu-bar-title        :state(open), :disabled
  *     .menu-bar-burger       in place of the titles while they're collapsed
- *     .menu-bar-project      which project is open, after the menus
- *       .menu-bar-project-icon, .menu-bar-project-name
+ *     .menu-bar-project      which project is open, before the menus; a press opens the projects. :state(open)
+ *       .project-icon, .menu-bar-project-name, .menu-bar-project-chevron
  *
  * A theme sets --menu-bar-*.
  */
@@ -86,27 +86,49 @@ menubarview {
 
 .menu-bar-project {
     min-width: 0;
-    height: 100%;
+    height: 32px;
     display: flex;
     flex-direction: row;
     flex-shrink: 1;
     align-items: center;
+    align-self: center;
     gap: 8px;
-    padding-inline: 20px 12px;
+    margin-inline: 4px 12px;
+    padding-inline: 6px 8px;
+    border-radius: var(--radius-control);
+
+    &:hover,
+    &:state(open) {
+        background: var(--menu-bar-hover-bg);
+    }
 }
 
-.menu-bar-project-icon {
-    width: 24px;
-    height: 24px;
-    box-sizing: border-box;
-    padding: 4px;
-    border-radius: var(--window-icon-radius);
+/* The gaps either side of the burger, set by eye */
+menubarview:state(in-caption) .menu-bar-burger {
+    margin-inline-start: -1px;
+}
+
+menubarview:state(collapsed) .menu-bar-project {
+    margin-inline-start: 19px;
+}
+
+.menu-bar-project-chevron {
+    position: relative;
+    /* Down to the letters' middle, and back over the gap: the icon has room of its own round the mark */
+    top: 2px;
+    margin-inline-start: -8px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    overlay: icon("crystalgui:actions/fold");
+    color: var(--menu-bar-burger-fg);
 }
 
 .menu-bar-project-name {
     min-width: 0;
     color: var(--menu-bar-fg);
-    font-size: var(--font-size-label);
+    /* The menu titles' size */
+    font-size: var(--font-size-small);
     white-space: pre;
     text-overflow: ellipsis;
 }
