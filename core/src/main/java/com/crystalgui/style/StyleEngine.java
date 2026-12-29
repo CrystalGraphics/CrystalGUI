@@ -806,6 +806,12 @@ public final class StyleEngine {
         animationEngine.onElementDetached(element);
     }
 
+    /** It moved to another place in the tree: as on the web, its transitions stop and its next style is a first one. */
+    public void onElementMoved(Styleable element) {
+        element.getStyle().unrendered = true;
+        animationEngine.cancelTransitions(element);
+    }
+
     /** Called from {@code UIDocument.frame}, before layout is recomputed — and again afterwards for
      * as long as {@link #hasPendingMatches()} reports work that layout itself created. */
     public void calculateStyle(float deltaSeconds) {
@@ -1369,8 +1375,9 @@ public final class StyleEngine {
                 start(element, starting, environment);
                 style.overStarting = true;
             }
+            style.unseen = transitionsDeclared && unseen(element, parent, matched, environment);
             apply(element, matched, environment);
-            style.overStarting = false;
+            style.overStarting = style.unseen = false;
             noteRendered(element);
         }
         if (parent == null) {
@@ -1418,6 +1425,17 @@ public final class StyleEngine {
         // Java's own `display` is in the style before this pass, so what was not rendered is remembered
         if (!style.unrendered && style.computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
         return displayIn(element, matched, environment) != TaffyDisplay.NONE;
+    }
+
+    /** Whether {@code element} will not be rendered once {@code match} is on it, with no transition on its way there. */
+    private boolean unseen(Styleable element, @Nullable Styleable parent, Match match, StyleEnvironment environment) {
+        if (parent != null && parent.getStyle().unrendered) return true;
+        if (displayIn(element, match, environment) != TaffyDisplay.NONE) return false;
+        for (TransitionSpec spec : transitionsOf(element, match, environment)) {
+            String name = spec.propertyNameOrAll();
+            if (name.equals("display") || name.equals("all")) return false;
+        }
+        return true;
     }
 
     /** The {@code display} {@code match} would give {@code element}. */

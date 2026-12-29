@@ -590,8 +590,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 relinked(newParent);
                 // What matches, which sheets reach it and what it inherits all come from its parents. In its shadow
                 // trees too, as a scope can end between the old parent and the new.
-                if (old != newParent && document != null) {
+                if (document != null) {
                     for (UIElement node : UIDocument.nodesIn(this)) {
+                        document.styles().onElementMoved(node);
                         document.styles().markDirty(node);
                         if (node instanceof UISlot slot) slot.markSlotted(document.styles());
                     }
@@ -1245,6 +1246,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (made == generatedBefore) generatedBefore = null;
             else if (made == generatedAfter) generatedAfter = null;
             else generatedMarker = null;
+            // Its events are still its owner's once it is gone
+            made.generatedOrigin = this;
             generatedRoot.remove(made);
             structureChanged();
             made = null;
@@ -2151,6 +2154,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (content || property == StylePropertyRegistry.COUNTER_RESET || property == StylePropertyRegistry.COUNTER_SET
                     || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale(owner);
         }
+        // A list item made or unmade: its marker is counted again
+        if (property == StylePropertyRegistry.INLINE_DISPLAY && document != null) document.countersStale(this);
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them

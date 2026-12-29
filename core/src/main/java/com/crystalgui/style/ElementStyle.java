@@ -601,7 +601,7 @@ public final class ElementStyle {
             engine.transitionsDeclared = true;
         }
         // A starting style is where a transition runs from, never the end of one
-        if ((wasResolved && !arriving || cascaded) && !starting && engine != null) {
+        if ((wasResolved && !arriving || cascaded) && !starting && (overStarting || !unrendered && !unseen) && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, overStarting, wasInherit);
@@ -875,6 +875,8 @@ public final class ElementStyle {
     boolean unrendered;
     /** Set while the rules go on over a starting style: an {@code inherit} there is where the parent is going. */
     boolean overStarting;
+    /** Set while the rules go on an element that will not be rendered: nothing transitions. */
+    boolean unseen;
 
     @Nullable
     private StyleEnvironment environment;

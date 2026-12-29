@@ -877,7 +877,7 @@ public final class AnimationEngine {
             one.begun = false;
             startSlot(element, one.transitioned, one.from);
             animated(element).shown.put(one.transitioned, one.from);
-            element.transitionEvent(one.transitioned.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN));
+            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN)));
         }
     }
 
@@ -1365,7 +1365,7 @@ public final class AnimationEngine {
         // Shown at once: the new value never shows for a frame before the tick samples it
         startSlot(element, property, animateFrom);
         animated.shown.put(property, animateFrom);
-        element.transitionEvent(property.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN));
+        transitionEvents.add(new TransitionEvent(element, property.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN)));
         return true;
     }
 
@@ -1825,8 +1825,10 @@ public final class AnimationEngine {
         List<Running> kept = null;
         for (int i = 0; i < gone.transitions.size(); i++) {
             Running one = gone.transitions.get(i);
-            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.CANCEL,
-                    elapsedAt(one, TransitionPhase.CANCEL)));
+            if (!unsaid(element, one)) {
+                transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.CANCEL,
+                        elapsedAt(one, TransitionPhase.CANCEL)));
+            }
             one.cancelled = true;
             if (one.handle != null) one.handle.orphaned();
         }
@@ -1867,6 +1869,33 @@ public final class AnimationEngine {
 
     private boolean reading;
 
+    /** Stops every transition on {@code element}: what it was moving shows its own value at once. */
+    public void cancelTransitions(Styleable element) {
+        Animated animated = active.get(element);
+        if (animated != null) cancelTransitions(element, animated);
+    }
+
+    private void cancelTransitions(Styleable element, Animated animated) {
+        List<Running> transitions = animated.transitions;
+        while (!transitions.isEmpty()) {
+            Running one = transitions.remove(transitions.size() - 1);
+            // Hidden before anyone heard it run: as on the web, where both are one style change, nothing is said
+            if (unsaid(element, one)) {
+                one.cancelled = true;
+                if (one.handle != null) one.handle.orphaned();
+            } else {
+                transitionCancelled(element, one);
+            }
+            endSlot(element, animated, one.transitioned);
+        }
+    }
+
+    /** Takes back {@code one}'s queued {@code transitionrun}: false where it has already been heard. */
+    private boolean unsaid(Styleable element, Running one) {
+        return transitionEvents.removeIf(event -> event.element() == element && event.phase() == TransitionPhase.RUN
+                && event.property().equals(one.transitioned.name));
+    }
+
     /** {@code display: none} cancels transitions too, unless {@code display} is one of them. */
     private void cancelHiddenTransitions() {
         for (var entry : active.entrySet()) {
@@ -1875,11 +1904,7 @@ public final class AnimationEngine {
             if (transitions.isEmpty() || transitionOf(animated, LayoutProperties.DISPLAY) != null) continue;
             Styleable element = entry.getKey();
             if (!undisplayed(element) && !undisplayedParent(element)) continue;
-            while (!transitions.isEmpty()) {
-                Running one = transitions.remove(transitions.size() - 1);
-                transitionCancelled(element, one);
-                endSlot(element, animated, one.transitioned);
-            }
+            cancelTransitions(element, animated);
         }
     }
 
