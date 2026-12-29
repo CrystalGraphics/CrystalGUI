@@ -10,6 +10,7 @@ import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.Notifications;
+import com.crystalgui.document.Document;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.workbench.chrome.palette.CommandPalette;
@@ -74,11 +75,12 @@ public final class WorkbenchApplicationCommands {
                 .binding("Mod+S")
                 .menu(MenuId.MAIN_FILE, "3_save", 10)
                 .run(context -> applicationFor(context).workbench().saveActiveFile())
-                // Greyed when the active tab is not a file, so the palette says so rather than offering a
-                // command that would report "no file tab active" after the fact.
+                // Greyed when the active tab has nothing to write: a panel, a diff, a library class
                 .enabledWhen(context -> {
                     WorkbenchApplication application = applicationFor(context);
-                    return application != null && application.workbench().activeFilePath() != null;
+                    if (application == null) return false;
+                    Document active = application.workbench().activeDocument();
+                    return active != null && !application.workbench().workspace().isReadOnly(active.resource());
                 }));
 
         registry.register(Command.of(SAVE_LAYOUT, "Save Window Layout")

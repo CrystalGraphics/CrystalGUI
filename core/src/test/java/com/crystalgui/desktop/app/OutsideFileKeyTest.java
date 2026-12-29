@@ -1,0 +1,145 @@
+package com.crystalgui.desktop.app;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import com.crystalgraphics.net.CgInMemoryTransport;
+import com.crystalgraphics.net.protocol.CgProtocolConnection;
+import com.crystalgraphics.net.protocol.CgProtocols;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgraphics.serialization.CgPlainOps;
+import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.core.dispose.Disposer;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.document.Document;
+import com.crystalgui.document.TextDocumentModel;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.project.ProjectRegistry;
+import com.crystalgui.fs.project.WorkspaceProject;
+import com.crystalgui.fs.provider.InMemoryFileSystem;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
+import com.crystalgui.fs.server.WorkspaceActor;
+import com.crystalgui.fs.server.WorkspaceBinding;
+import com.crystalgui.fs.server.WorkspacePermission;
+import com.crystalgui.fs.server.WorkspaceService;
+import com.crystalgui.style.theme.UiThemeManager;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.text.Change;
+import com.crystalgui.text.ChangeSet;
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.widget.config.inspector.InspectorRegistry;
+import com.crystalgui.workbench.LocalFiles;
+import com.crystalgui.workbench.app.WorkbenchApplication;
+
+/** Ctrl+S on a file outside the project, pressed in the running editor application. */
+public class OutsideFileKeyTest extends UiDocumentTestBase {
+
+    private static final ApplicationKind KIND = ApplicationKind.define("test:outside").title("Outside").multiInstance()
+            .needs(WorkspaceClient.class)
+            .launch(context -> WorkbenchApplication.of(context).project("scratch").start()).build();
+
+    @Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
+
+    private CgInMemoryTransport<Object>[] link;
+    private CgProtocolConnection<Object> serverEnd, clientEnd;
+    private Desktop desktop;
+    private WorkbenchApplication app;
+
+    @Before
+    public void launch() throws IOException {
+        CgProtocols.resetForTesting();
+        WorkspaceService service = new WorkspaceService(
+                new ProjectRegistry().register(() -> List.of(
+                        new WorkspaceProject("scratch", "Scratch", Paths.get("/srv/scratch")))),
+                new InMemoryFileSystem(), WorkspacePermission.ALLOW_ALL);
+        link = CgInMemoryTransport.pair();
+        serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
+        clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
+                CgPlainOps.INSTANCE).installOn(serverEnd);
+        WorkspaceClient workspace = WorkspaceClient.of(clientEnd);
+        desktop = Desktop.of(document);
+        desktop.runtime().useStorage(folder.newFolder("home").toPath());
+        desktop.applications().install(KIND);
+        app = (WorkbenchApplication) desktop.applications().launch(KIND, workspace, new CgInMemoryConfigStorage());
+        assertNotNull(app);
+        pump(10);
+    }
+
+    @After
+    public void close() {
+        releaseModifiers();
+        for (Application running : desktop.applications().running()) running.dispose();
+        UiThemeManager.getInstance().resetForTesting();
+        InspectorRegistry.resetForTesting();
+        ProjectSourcesRegistry.resetForTesting();
+        Disposer.resetForTesting();
+        CgProtocols.resetForTesting();
+    }
+
+    @Test
+    public void ctrlSWritesAFileOutsideTheProject() throws IOException {
+        Path file = folder.newFile("to do.txt").toPath();
+        Files.write(file, "first".getBytes(StandardCharsets.UTF_8));
+        app.workbench().open(LocalFiles.resource(file));
+        waitFor(() -> app.workbench().activeDocument() != null);
+        Document open = app.workbench().activeDocument();
+        ((TextDocumentModel) open.model()).buffer()
+                .edit(ChangeSet.of(5, new Change(0, 0, "mine ")));
+        pump(5);
+
+        assertTrue("Ctrl+S was not handled", chord(CgKeyCodes.KEY_S, CgModifiers.CTRL));
+
+        waitFor(() -> "mine first".equals(read(file)));
+        assertEquals("mine first", read(file));
+    }
+
+    private static String read(Path file) {
+        try {
+            return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        } catch (IOException gone) {
+            return null;
+        }
+    }
+
+    private void waitFor(BooleanSupplier done) {
+        for (int i = 0; i < 400 && !done.getAsBoolean(); i++) {
+            pump(1);
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                throw new AssertionError(e);
+            }
+        }
+    }
+
+    private void pump(int count) {
+        for (int i = 0; i < count; i++) {
+            frame();
+            link[0].deliver();
+            link[1].deliver();
+            serverEnd.tick();
+            clientEnd.tick();
+        }
+    }
+}
