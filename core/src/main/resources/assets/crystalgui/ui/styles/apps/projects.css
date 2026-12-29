@@ -7,10 +7,10 @@
  *       .welcome-list
  *         .project-row
  *     .welcome-empty            in the column's place with no project
- *   .project-icon               initials on .project-color-0 to -8
- *   .projects-popup             the title bar widget's: .projects-new, the search, .projects-rows
- *     .projects-heading         "Open Projects", "Recent Projects"
- *   .project-row                a button: .project-icon, .project-who, .project-mark
+ *   .project-icon               initials on .project-color-0 to -8, or :state(drawn) and the project's own window-icon
+ *   menu.projects-popup         the title bar widget's: New Project, then .menu-heading over each group
+ *     menuitem.project-item     .project-icon, .project-name
+ *   .project-row                a button: .project-icon, .project-name, .project-mark
  *   dialog.open-project         .open-project-actions, .open-project-here
  *   dialog.new-project
  *     .new-project-line         a label and its fields
@@ -91,20 +91,17 @@ button.project-row {
     }
 }
 
-.project-who {
-    width: 0;
-    flex-grow: 1;
-    gap: 4px;
-}
-
-.project-name,
-.project-where {
+.project-name {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.project-where,
+.project-row .project-name {
+    width: 0;
+    flex-grow: 1;
+}
+
 .welcome-note {
     color: var(--fg-secondary);
     font-size: var(--font-size-small);
@@ -138,6 +135,15 @@ button.project-row {
     font-family: var(--font-mono);
     font-weight: 600;
 
+    &:state(drawn) {
+        background: none;
+    }
+
+    & window-icon {
+        width: 100%;
+        height: 100%;
+    }
+
     &.project-color-0 { --project-from: #CE443C; --project-to: #E77E41; }
     &.project-color-1 { --project-from: #E27237; --project-to: #E8A83E; }
     &.project-color-2 { --project-from: #3BA55C; --project-to: #6CCB6B; }
@@ -149,54 +155,33 @@ button.project-row {
     &.project-color-8 { --project-from: #C24B7A; --project-to: #E87AA4; }
 }
 
-.projects-popup {
-    width: 420px;
-    padding: 8px;
-    gap: 6px;
-    border: var(--border-width) solid var(--prompt-border);
-    border-radius: var(--radius-panel);
-    background: var(--prompt-bg);
-    color: var(--fg);
+/* A menu as File's is; only its rows with a project's icon are its own */
+menu.projects-popup {
+    min-width: 280px;
+    max-width: 420px;
 
-    & textfield {
-        min-height: 24px;
-        padding-left: 8px;
+    /* As wide as a project's icon, so New Project's words start where the names do */
+    & menuitem::part(pre-icon) {
+        width: 24px;
+        height: 16px;
     }
 
-    & button.project-row {
-        padding: 6px 8px;
+    & menuitem.project-item {
+        min-height: 34px;
+        padding-left: 8px;
+
+        /* The icon is what is appended to the row, so it goes before the label */
+        &::part(button-content) {
+            order: -1;
+            margin-right: 8px;
+        }
     }
 
     & .project-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
     }
-}
-
-button.projects-new {
-    width: 100%;
-    padding: 8px 10px;
-    border-color: transparent;
-    background: transparent;
-    justify-content: flex-start;
-
-    &:hover,
-    &:focus-visible {
-        background: var(--accent-soft);
-    }
-}
-
-/* Scrolls once the list is taller than this */
-.projects-rows {
-    width: 100%;
-    max-height: 420px;
-}
-
-.projects-heading {
-    padding: 8px 8px 4px;
-    color: var(--fg-secondary);
-    font-size: var(--font-size-small);
 }
 
 dialog.open-project {

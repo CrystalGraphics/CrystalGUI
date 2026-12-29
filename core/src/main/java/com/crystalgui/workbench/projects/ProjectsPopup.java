@@ -1,110 +1,82 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.fs.protocol.FsMessages;
-import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.control.TextField;
-import com.crystalgui.widget.overlay.Popover;
-import com.crystalgui.widget.scroll.ScrollerView;
-import com.crystalgui.widget.text.UIText;
-import org.jetbrains.annotations.Nullable;
+import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.widget.overlay.Menu;
+import com.crystalgui.widget.overlay.MenuItem;
+import com.crystalgui.workbench.chrome.menu.MenuBarView;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
- * What the title bar's project widget opens: <em>New Project…</em>, the projects in windows and the others, filtered
- * as you type. Enter opens the first one listed.
+ * The menu the title bar's project widget opens: <em>New Project…</em>, then the projects in windows and the others.
+ * A right press on one offers what can be done with it.
  *
  * <pre>{@code
  * ProjectsPopup.show(widget, projects);
  * }</pre>
  */
-public final class ProjectsPopup extends Popover {
+public final class ProjectsPopup extends Menu {
 
     public static final String CLASS = "projects-popup";
 
     private final ProjectWindows projects;
-    private final TextField search = new TextField();
-    private final ScrollerView rows = new ScrollerView();
-    private List<FsMessages.ProjectEntry> entries = List.of();
 
     private ProjectsPopup(ProjectWindows projects) {
         this.projects = projects;
         addClass(CLASS);
-        setMode(Mode.AUTO);
-        Button create = new Button("+  New Project\u2026");
-        create.addClass("projects-new");
-        create.onPressed.connect(() -> {
-            hide();
-            projects.create();
-        });
-        append(create);
-        search.setPlaceholder("Search projects");
-        search.setPlaceholderShownUnfocused(true);
-        search.onTextChanged.connect(typed -> list());
-        search.onSubmit.connect(typed -> {
-            List<FsMessages.ProjectEntry> found = matching();
-            if (!found.isEmpty()) choose(found.get(0));
-        });
-        append(search);
-        rows.addClass("projects-rows");
-        append(rows);
+        MenuItem create = addItem("New Project\u2026").setIcon("crystalgui:actions/add", null);
+        create.onPressed.connect(projects::create);
         removeWhenHidden();
     }
 
-    /** Under {@code anchor}. A second press on the anchor closes it. */
+    /** Under {@code anchor}, once the project list has been answered. {@code anchor} is {@code :state(open)} while it shows. */
     public static ProjectsPopup show(UIElement anchor, ProjectWindows projects) {
-        ProjectsPopup popup = new ProjectsPopup(projects);
-        UIDocument window = anchor.document();
-        if (window == null) return popup;
-        projects.list(listed -> {
-            popup.entries = listed;
-            popup.list();
+        ProjectsPopup menu = new ProjectsPopup(projects);
+        projects.list(entries -> {
+            if (anchor.document() == null) return;
+            menu.group("Open Projects", entries.stream().filter(entry -> projects.isOpen(entry.id())).toList());
+            menu.group("Recent Projects", entries.stream().filter(entry -> !projects.isOpen(entry.id())).toList());
+            // Whole before it shows, or it grows while it fades in
+            menu.showFor(anchor, anchor);
+            anchor.setState(MenuBarView.OPEN_STATE, true);
+            menu.onClosed.connect(() -> anchor.setState(MenuBarView.OPEN_STATE, false));
         });
-        popup.showFor(anchor, anchor);
-        window.focus().requestFocus(popup.search);
-        return popup;
+        return menu;
     }
 
-    private List<FsMessages.ProjectEntry> matching() {
-        String typed = search.getText().trim().toLowerCase(Locale.ROOT);
-        List<FsMessages.ProjectEntry> open = new ArrayList<>();
-        List<FsMessages.ProjectEntry> closed = new ArrayList<>();
+    private void group(String heading, List<FsMessages.ProjectEntry> entries) {
+        if (entries.isEmpty()) return;
+        addSeparator();
+        addHeading(heading);
         for (FsMessages.ProjectEntry entry : entries) {
-            if (!entry.displayName().toLowerCase(Locale.ROOT).contains(typed)) continue;
-            (projects.isOpen(entry.id()) ? open : closed).add(entry);
-        }
-        open.addAll(closed);
-        return open;
-    }
-
-    private void list() {
-        rows.removeAll();
-        String heading = null;
-        for (FsMessages.ProjectEntry entry : matching()) {
-            String group = projects.isOpen(entry.id()) ? "Open Projects" : "Recent Projects";
-            if (!group.equals(heading)) {
-                heading = group;
-                UIText title = new UIText(group);
-                title.addClass("projects-heading");
-                rows.append(title);
-            }
-            ProjectRow row = new ProjectRow(entry, mark(entry));
-            row.onPressed.connect(() -> choose(entry));
-            rows.append(row);
+            Item item = new Item(entry);
+            item.onPressed.connect(() -> projects.open(entry.id(), entry.displayName()));
+            addItem(item);
         }
     }
 
-    private String mark(FsMessages.ProjectEntry entry) {
-        @Nullable String here = projects.project();
-        return entry.id().equals(here) ? "This window" : "";
-    }
+    private static final class Item extends MenuItem implements DataProvider {
 
-    private void choose(FsMessages.ProjectEntry entry) {
-        hide();
-        projects.open(entry.id(), entry.displayName());
+        private final FsMessages.ProjectEntry entry;
+
+        Item(FsMessages.ProjectEntry entry) {
+            // The label is what a typed letter finds; the icon is appended, and the sheet puts it first
+            super(entry.displayName());
+            this.entry = entry;
+            addClass("project-item");
+            setPreIcon(null);
+            append(new ProjectIcon(entry.displayName(), entry.color(), ProjectIcon.own(entry.id())));
+            ContextMenu.attach(this, Commands.process(), pressed -> ContextMenu.of(ProjectRow.MENU));
+        }
+
+        @Override
+        public Object getData(DataKey<?> key) {
+            return key == ProjectRow.ENTRY ? entry : null;
+        }
     }
 }

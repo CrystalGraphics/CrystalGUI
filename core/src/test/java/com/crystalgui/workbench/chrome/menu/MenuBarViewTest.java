@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.chrome.menu;
 
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.workbench.projects.ProjectIcon;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
@@ -510,7 +511,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         assertTrue(project.isDisplayed());
         assertEquals("after the burger, though a menu is added later", project, bar.children().get(1));
         assertEquals("Orrery", ((UIText) projectPart(MenuBarView.PROJECT_NAME_CLASS)).getText());
-        assertFalse("no such icon, so its initials", projectPart(MenuBarView.PROJECT_ICON_CLASS).isDisplayed());
+        assertFalse("no such icon, so its initials", ((ProjectIcon) projectPart(ProjectIcon.CLASS)).hasState(ProjectIcon.DRAWN_STATE));
         assertNotNull(find(project, "project-color-4"));
 
         bar.toggleMainMenu();

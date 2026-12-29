@@ -26097,6 +26097,7 @@ com/crystalgui/widget/overlay/Menu
   field public,static,final DEFAULT_SUBMENU_DELAY F
   field public,static,final HAS_CHECKABLE_STATE Ljava/lang/String;
   field public,static,final HAS_ICONS_STATE Ljava/lang/String;
+  field public,static,final HEADING_CLASS Ljava/lang/String;
   field public,static,final ITEMS_PART Ljava/lang/String;
   field public,static,final ITEM_SLOT_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -26109,6 +26110,7 @@ com/crystalgui/widget/overlay/Menu
   method protected onOpened ()V
   method public <init> ()V
   method public addCheckableItem (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/MenuItem;
+  method public addHeading (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public addItem (Lcom/crystalgui/widget/overlay/MenuItem;)Lcom/crystalgui/widget/overlay/MenuItem;
   method public addItem (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/MenuItem;
   method public addItemAt (Lcom/crystalgui/widget/overlay/MenuItem;I)Lcom/crystalgui/widget/overlay/MenuItem;
@@ -28856,7 +28858,6 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   field public,static,final OPEN_STATE Ljava/lang/String;
   field public,static,final PROJECT_CHEVRON_CLASS Ljava/lang/String;
   field public,static,final PROJECT_CLASS Ljava/lang/String;
-  field public,static,final PROJECT_ICON_CLASS Ljava/lang/String;
   field public,static,final PROJECT_NAME_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method protected connected ()V
@@ -28872,7 +28873,7 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   method public openMenu ()Lcom/crystalgui/core/command/MenuId;
   method public setCollapsed (Z)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
   method public setProject (Ljava/lang/String;Ljava/lang/String;I)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
-  method public setProjectMenu (Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
+  method public setProjectMenu (Ljava/util/function/Function;)Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
   method public tickFrame (F)Z
   method public toggleMainMenu ()V
   method public,static mnemonicIndexOf (Ljava/lang/String;)I
@@ -30349,7 +30350,9 @@ com/crystalgui/workbench/projects/ProjectIcon
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CLASS Ljava/lang/String;
-  method public <init> (Ljava/lang/String;I)V
+  field public,static,final DRAWN_STATE Ljava/lang/String;
+  method public <init> (Ljava/lang/String;ILjava/lang/String;)V
+  method public,static own (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/workbench/projects/ProjectWindows
   access public,final
   extends java/lang/Object
@@ -30376,7 +30379,7 @@ com/crystalgui/workbench/projects/ProjectWindows$OpenIn
   method public,static values ()[Lcom/crystalgui/workbench/projects/ProjectWindows$OpenIn;
 com/crystalgui/workbench/projects/ProjectsPopup
   access public,final
-  extends com/crystalgui/widget/overlay/Popover
+  extends com/crystalgui/widget/overlay/Menu
   field public,static,final CLASS Ljava/lang/String;
   method public,static show (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/workbench/projects/ProjectWindows;)Lcom/crystalgui/workbench/projects/ProjectsPopup;
 com/crystalgui/workbench/projects/RecentProjects

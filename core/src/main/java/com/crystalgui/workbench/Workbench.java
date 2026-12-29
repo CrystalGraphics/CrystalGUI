@@ -1,7 +1,6 @@
 package com.crystalgui.workbench;
 
 
-import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.fs.client.Project;
 import com.crystalgui.workbench.chrome.status.Breadcrumbs;
 import com.crystalgui.workbench.preview.FilePreviews;
@@ -117,6 +116,7 @@ import com.crystalgui.core.undo.UndoCommands;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.workbench.projects.ProjectIcon;
 
 /**
  * <b>The workbench engine</b> - a dock, the documents open in it, and the services an extension builds on.
@@ -1562,7 +1562,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         shownProject = shown;
         shownName = name;
         if (shown == null) menuBar.setProject(null, null, 0);
-        else menuBar.setProject(name, CgIO.projectNamespace(shown.project()) + ":" + shown.project(),
+        else menuBar.setProject(name, ProjectIcon.own(shown.project()),
                 project().info().color());
     }
 

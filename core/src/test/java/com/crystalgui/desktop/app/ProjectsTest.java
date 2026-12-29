@@ -2,6 +2,8 @@ package com.crystalgui.desktop.app;
 
 import java.util.Collections;
 import java.nio.charset.StandardCharsets;
+import com.crystalgui.widget.overlay.Menu;
+import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.workbench.projects.ProjectsPopup;
 import com.crystalgui.workbench.projects.ProjectWindows;
 import com.crystalgui.workbench.chrome.menu.MenuBarView;
@@ -13,6 +15,7 @@ import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.dispose.Disposer;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
@@ -49,12 +52,15 @@ import java.util.ArrayList;
 import java.util.List;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.event.MouseEvent;
+import org.joml.Vector2f;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -145,6 +151,12 @@ public class ProjectsTest {
         List<String> names = new ArrayList<>();
         for (UIElement name : surface.querySelectorAll(".project-name")) names.add(((UIText) name).getText());
         return names;
+    }
+
+    private void mouseDown(UIElement element) {
+        element.document().input().send(element,
+                new MouseEvent.Down(element, new ReadOnlyVec2f(new Vector2f()), 0, 1));
+        frames(10);
     }
 
     private void press(String selector) {
@@ -287,11 +299,21 @@ public class ProjectsTest {
         frames(10);
 
         List<String> listed = new ArrayList<>();
-        for (UIElement row : surface.querySelector(".projects-popup .projects-rows").querySelectorAll("text")) {
-            UIText text = (UIText) row;
-            if (text.hasClass("projects-heading") || text.hasClass("project-name")) listed.add(text.getText());
+        for (UIElement row : surface.querySelector(".projects-popup").children()) {
+            if (row.hasClass(Menu.HEADING_CLASS)) listed.add(((UIText) row).getText());
+            if (row.hasClass("project-item")) listed.add(((MenuItem) row).getText());
         }
         assertEquals(List.of("Open Projects", "alpha", "Recent Projects", "beta"), listed);
+
+        assertTrue(widget.hasState(MenuBarView.OPEN_STATE));
+        ((Menu) surface.querySelector(".projects-popup")).hide();
+        assertFalse(widget.hasState(MenuBarView.OPEN_STATE));
+
+        // Pressed twice, it opens and closes, as a menu title does
+        mouseDown(widget);
+        assertTrue(widget.hasState(MenuBarView.OPEN_STATE));
+        mouseDown(widget);
+        assertFalse(widget.hasState(MenuBarView.OPEN_STATE));
     }
 
     @Test

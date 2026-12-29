@@ -8,10 +8,9 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
-import com.crystalgui.ui.dom.UIElement;
 
 /**
- * One project as a row to press: its icon, name and folder, and a mark such as <em>Open</em>. A right press offers
+ * One project as a row to press: its icon and name, and a mark such as <em>Open</em>. A right press offers
  * what can be done with it, for a {@link ProjectWindows} above the row.
  */
 final class ProjectRow extends Button implements DataProvider {
@@ -29,16 +28,10 @@ final class ProjectRow extends Button implements DataProvider {
         super("");
         this.entry = entry;
         addClass(CLASS);
-        append(new ProjectIcon(entry.displayName(), entry.color()));
-        UIElement who = new UIElement();
-        who.addClass("project-who");
+        append(new ProjectIcon(entry.displayName(), entry.color(), ProjectIcon.own(entry.id())));
         UIText name = new UIText(entry.displayName());
         name.addClass("project-name");
-        UIText where = new UIText("crystalgui/projects/" + entry.id());
-        where.addClass("project-where");
-        who.append(name);
-        who.append(where);
-        append(who);
+        append(name);
         if (!mark.isEmpty()) {
             UIText marked = new UIText(mark);
             marked.addClass("project-mark");
