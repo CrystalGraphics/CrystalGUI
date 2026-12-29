@@ -44,11 +44,20 @@ public final class LocalFiles implements ContentProvider {
     private LocalFiles() {
     }
 
-    /** The resource for {@code file}. */
+    /** The resource for {@code file}: one per file, however the path was spelled. */
     public static Resource resource(Path file) {
-        String path = file.toAbsolutePath().normalize().toString().replace('\\', '/');
+        String path = real(file).toString().replace('\\', '/');
         // A leading slash keeps "C:/..." from reading as a project's path
         return Resource.of(SCHEME, path.startsWith("/") ? path : "/" + path);
+    }
+
+    /** Links followed and the file system's own capitals; a file that is not there is taken as written. */
+    static Path real(Path file) {
+        try {
+            return file.toRealPath();
+        } catch (IOException gone) {
+            return file.toAbsolutePath().normalize();
+        }
     }
 
     /** The file a {@link #SCHEME} resource names, spelled as this computer does. */

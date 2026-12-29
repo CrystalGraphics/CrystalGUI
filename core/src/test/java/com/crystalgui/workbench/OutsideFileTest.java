@@ -207,6 +207,14 @@ public class OutsideFileTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aDroppedProjectFileIsTheProjectsFile() {
+        Resource main = Resource.of(CgPath.of("scratch", "src/Main.java"));
+        waitFor("the project's folder", () -> workbench.workspace().diskPath(main) != null);
+        assertEquals(main, workbench.inProject(LocalFiles.resource(Paths.get("/srv/scratch/src/Main.java"))));
+        assertEquals(resource, workbench.inProject(resource));
+    }
+
+    @Test
     public void closingAnUnsavedTabAsksFirst() {
         type("mine ");
         frames(4);

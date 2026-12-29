@@ -204,6 +204,7 @@ public final class WorkbenchOpener {
                 DraggedResources dragged = TransferData.find(payload, DraggedResources.class);
                 List<DockPanelRef> panels = new ArrayList<>();
                 for (Resource resource : dragged != null ? dragged.resources() : localFiles(payload)) {
+                    resource = workbench.inProject(resource);
                     // open's rule: a resource nothing can read opens nothing.
                     if (!resource.isProject() && workbench.workspace.providerFor(resource) == null) continue;
                     panels.add(workbench.refForResource(resource));
@@ -277,6 +278,8 @@ public final class WorkbenchOpener {
     public void open(Resource resource, EditorOpenOptions options) {
         if (resource == null) return;
         if (!resource.isProject() && workbench.workspace.providerFor(resource) == null) return;
+        resource = workbench.inProject(resource);
+        Resource target = resource;
         CgPath path = resource.asPath();
         if (path != null) workbench.recentFiles.record(path);
         DockPanelRef ref = workbench.refForResource(resource);
@@ -290,9 +293,9 @@ public final class WorkbenchOpener {
             return;
         }
         if (options.revealsToolWindows()) revealToolWindowsFor(resource);
-        workbench.editors.open(EditorInput.of(resource))
-                .onError(failure -> Notifications.show(workbench.saveActions.openFailed(resource, failure)
-                        .withAction("Retry", () -> open(resource, options))))
+        workbench.editors.open(EditorInput.of(target))
+                .onError(failure -> Notifications.show(workbench.saveActions.openFailed(target, failure)
+                        .withAction("Retry", () -> open(target, options))))
                 .then(tab -> {
                     open(DockInput.of(ref));
                     workbench.runWhenReady(tab, then);

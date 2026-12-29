@@ -1706,6 +1706,19 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         statusBar.breadcrumbs().setCrumbs(saveActions.trailFor(activeResource()));
     }
 
+    /**
+     * {@code resource} as this window knows it: a file of this computer that lies in the open project is the
+     * project's file, so one file is never two documents.
+     */
+    public Resource inProject(Resource resource) {
+        if (!LocalFiles.SCHEME.equals(resource.scheme())) return resource;
+        Path root = workspace.diskPath(Resource.of(CgPath.of(project.id(), "")));
+        if (root == null) return resource;
+        Path folder = LocalFiles.real(root), file = LocalFiles.file(resource);
+        if (!file.startsWith(folder) || file.equals(folder)) return resource;
+        return Resource.of(CgPath.of(project.id(), folder.relativize(file).toString().replace('\\', '/')));
+    }
+
     /** The status bar drops the front of a long trail, so a segment is counted from the file's end. */
     private void openCrumb(int segment) {
         Resource resource = activeResource();
