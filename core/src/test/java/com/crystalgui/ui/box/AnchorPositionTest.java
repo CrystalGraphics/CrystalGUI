@@ -56,6 +56,29 @@ public class AnchorPositionTest extends UiDocumentTestBase {
         assertTipAt(300f, 95f);
     }
 
+    /** Held against the page from inside static ancestors, it has a static position too, which `position-area` replaces. */
+    @Test
+    public void aBoxHeldAboveStaticAncestorsGoesToItsAnchorNotItsStaticPosition() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".anchor { position: static; width: 100px; height: 40px; anchor-name: --a; } "
+                        + ".tip { position: absolute; width: 60px; height: 30px; position-anchor: --a; position-area: right center; }"));
+        anchor = new UIElement().addClass("anchor");
+        tip = new UIElement().addClass("tip");
+        anchor.append(tip);
+        document.append(anchor);
+        document.update(400, 300);
+        document.update(400, 300);
+        assertEquals(anchor.box().worldX() + 100f, tip.box().worldX(), 0.01f);
+    }
+
+    @Test
+    public void importantBeatsATriedDeclaration() {
+        document.styles().addStylesheet(StyleSheet.parse("@position-try --narrow { position-area: left; width: 20px; }"));
+        lay("left: 360px; top: 100px;",
+                "position-area: right; position-try-fallbacks: --narrow; width: 50px !important;");
+        assertEquals(50f, tip.box().width(), 0.01f);
+    }
+
     @Test
     public void anchorFunctionsPlaceAndSizeTheBox() {
         lay("left: 100px; top: 100px;", "top: calc(anchor(bottom) + 4px); left: anchor(--a left); width: anchor-size(width);");

@@ -173,6 +173,8 @@ public final class Box {
     Box fixedIn;
     /** It is held as {@code position: fixed}, so its holder's own scroll doesn't move it either. */
     boolean screenFixed;
+    /** {@code position-area} has put it on its anchor. */
+    boolean onAnchor;
     /** A held box's stand-in in its own parent's layout, what it was last sized from, and where the layout put it. */
     @Nullable
     NodeId stand;

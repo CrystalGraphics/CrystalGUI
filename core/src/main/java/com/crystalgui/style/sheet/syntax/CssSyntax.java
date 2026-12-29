@@ -299,7 +299,8 @@ public final class CssSyntax {
         }
         if (atRule != null && (atRule.equalsIgnoreCase("@media") || atRule.equalsIgnoreCase("@container")
                 || atRule.equalsIgnoreCase("@navigation")
-                || atRule.equalsIgnoreCase(STARTING)) && depth == 0 && conditions < MAX_NESTED_SCOPES) {
+                || atRule.equalsIgnoreCase(STARTING) && source.substring(atRuleEnd, tokens.start()).isBlank())
+                && depth == 0 && conditions < MAX_NESTED_SCOPES) {
             String outer = media;
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             // A container's question keeps its keyword, which says what to ask it of

@@ -1678,6 +1678,20 @@ public final class StyleEngine {
         float fontSize = general.fontSize();
         Resolved resolved = towardSettled(element, match, environment,
                 resolutionOf(match, environment, fontSize, element), fontSize);
+        // `currentcolor` beside the `color` these rules set: resolved against it before either is put, or a transition
+        // starts from the old colour's answer
+        if (resolved.currentColor() != null) {
+            Applied before = element.getStyle().applied;
+            Integer coming = element.getStyle().colourComing(before == null ? Collections.emptyList() : before.put(),
+                    resolved.slots());
+            if (coming != null && coming != general.color()) {
+                comingColourOf = element;
+                comingColour = coming;
+                resolved = towardSettled(element, match, environment,
+                        resolutionOf(match, environment, fontSize, element), fontSize);
+                comingColourOf = null;
+            }
+        }
         put(element, match, resolved);
         element.restyled();
         if (resolved.measured()) measured.add(element);
@@ -1729,6 +1743,11 @@ public final class StyleEngine {
     }
 
     private boolean counts;
+
+    /** While one element is resolved again against the {@code color} it is about to have. */
+    @Nullable
+    private Styleable comingColourOf;
+    private int comingColour;
 
     private static boolean counts(@Nullable HighlightStyle pseudo) {
         return pseudo != null && pseudo.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).counts();
@@ -1983,10 +2002,11 @@ public final class StyleEngine {
     }
 
     /** The element's colour and the one it inherits: what {@code currentcolor} is, on any property and on {@code color}. */
-    private static long colours(Styleable element) {
+    private long colours(Styleable element) {
         Styleable from = valuesFrom(element);
         int inherited = from == null ? element.getStyle().startingValue(StylePropertyRegistry.COLOR) : from.getStyle().getGeneralGroup().color();
-        return (long) element.getStyle().getGeneralGroup().color() << 32 | inherited & 0xFFFFFFFFL;
+        int own = element == comingColourOf ? comingColour : element.getStyle().getGeneralGroup().color();
+        return (long) own << 32 | inherited & 0xFFFFFFFFL;
     }
 
     /** The content size container units are measured against for {@code element}, NaN before any layout. */

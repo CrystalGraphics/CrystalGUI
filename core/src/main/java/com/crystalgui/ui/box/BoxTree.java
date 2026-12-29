@@ -1008,7 +1008,8 @@ public final class BoxTree {
         ComputedStyle style = box.node.computedStyle();
         boolean across = style.get(LayoutProperties.LEFT).isAuto() && style.get(LayoutProperties.RIGHT).isAuto();
         boolean down = style.get(LayoutProperties.TOP).isAuto() && style.get(LayoutProperties.BOTTOM).isAuto();
-        if (!across && !down) return;
+        // `position-area` says where it goes, not where it would have been
+        if (!across && !down || box.onAnchor) return;
         Box host = box.naturalHost;
         float x = box.standX - host.deviceScrollLeft();
         float y = box.standY - host.deviceScrollTop();

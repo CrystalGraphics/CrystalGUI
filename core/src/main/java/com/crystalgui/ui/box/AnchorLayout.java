@@ -96,6 +96,7 @@ final class AnchorLayout {
         if (asks) {
             placed.add(box);
         } else if (placed.remove(box)) {
+            box.onAnchor = false;
             // Back to where layout put it, which an unchanged node would not be read again for
             box.read = false;
             box.layoutHidden = false;
@@ -212,6 +213,11 @@ final class AnchorLayout {
 
     /** Puts {@code values} over {@code box}'s style, and takes off what was over it. */
     private void write(TaffyTree taffy, Box box, ComputedStyle style, @Nullable Map<StyleProperty<?>, Object> values) {
+        // A tried declaration is an author's, and `!important` beats it
+        if (values != null && values.keySet().stream().anyMatch(box.node.getStyle()::declaredImportant)) {
+            values = new LinkedHashMap<>(values);
+            values.keySet().removeIf(box.node.getStyle()::declaredImportant);
+        }
         Map<StyleProperty<?>, Object> was = values == null ? over.remove(box) : over.put(box, values);
         if (was == null && values == null) return;
         Set<StyleProperty<?>> moved = new LinkedHashSet<>();
@@ -419,6 +425,7 @@ final class AnchorLayout {
             ComputedStyle style = box.node.computedStyle();
             Box anchor = anchorOf(box, anchorName(box, style));
             if (host == null || anchor == null) {
+                box.onAnchor = false;
                 boolean hidden = anchor == null && style.get(StylePropertyRegistry.POSITION_VISIBILITY).anchorValid();
                 if (hidden != box.layoutHidden) {
                     box.layoutHidden = hidden;
@@ -460,6 +467,7 @@ final class AnchorLayout {
             return;
         }
 
+        box.onAnchor = true;
         // One chosen by laying out is the only one asked about
         boolean decided = kept.containsKey(box);
         PositionTry.Fallback chosen = kept.get(box);

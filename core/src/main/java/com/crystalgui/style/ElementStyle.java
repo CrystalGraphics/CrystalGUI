@@ -716,6 +716,27 @@ public final class ElementStyle {
         slots.add(made);
         return made;
     }
+    /**
+     * The {@code color} this element will have once {@code fresh} takes {@code old}'s place, where {@code fresh} names
+     * one that wins; else null. What {@code currentcolor} is resolved against before they are put.
+     */
+    @Nullable
+    Integer colourComing(List<StyleSlot<?>> old, List<StyleSlot<?>> fresh) {
+        StyleSlot<?> best = null;
+        for (StyleSlot<?> slot : fresh) {
+            if (slot.property() == StylePropertyRegistry.COLOR
+                    && (best == null || StyleSlot.compare(best, slot) < 0)) best = slot;
+        }
+        if (best == null || best.unset() || !(best.value() instanceof Integer argb)) return null;
+        List<StyleSlot<?>> others = candidates.get(StylePropertyRegistry.COLOR);
+        if (others != null) {
+            for (StyleSlot<?> slot : others) {
+                if (!old.contains(slot) && StyleSlot.compare(best, slot) < 0) return null;
+            }
+        }
+        return argb;
+    }
+
     public <T> StyleSlot<T> computeCandidateSlot(StyleProperty<T> p) {
         return computeCandidateSlot(p, false);
     }

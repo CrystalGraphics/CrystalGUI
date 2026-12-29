@@ -177,8 +177,6 @@ public final class AnimationEngine {
         CgUiImage.Material material;
         /** Two pictures with nothing between them: the value swaps halfway. */
         boolean flips;
-        /** It has sent {@code transitionstart}. */
-        boolean begun;
         /**
          * The velocity it carries from the motion it interrupted, as terms each added on top of it; null for none. A
          * spring's response to each, or a timed curve's {@link #hermite}, so it leaves at the speed the other had.
@@ -682,7 +680,9 @@ public final class AnimationEngine {
         if (one.playPending && !one.aborting && one.pausedAt < 0) one.pausedAt = time.getAsLong();
         anchor(one, ref(one), nanos);
         // One taken off for being over is back to be sampled
-        if (one.replaced && !one.cancelled && !one.spec.forwards()) {
+        // A transition over was taken off, and a time set inside it brings it back
+        boolean over = one.transitioned != null && !listed(element, one);
+        if ((one.replaced && !one.spec.forwards() || over) && !one.cancelled) {
             one.ended = false;
             reinstate(element, one);
         }
@@ -844,7 +844,9 @@ public final class AnimationEngine {
             if (animated != null && animated.transitions.remove(one)) {
                 double cancelledAt = elapsedAt(one, TransitionPhase.CANCEL);
                 if (one.handle != null) one.handle.cancelledByEngine();
-                element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL, cancelledAt);
+                if (cancelHeardBy(one)) {
+                    element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL, cancelledAt);
+                }
                 endSlot(element, animated, one.transitioned);
             }
             return;
@@ -880,10 +882,9 @@ public final class AnimationEngine {
         one.userPlayState = true;
         reinstate(element, one);
         if (one.transitioned != null) {
-            one.begun = false;
             startSlot(element, one.transitioned, one.from);
             animated(element).shown.put(one.transitioned, one.from);
-            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN)));
+            queueRun(element, one);
         }
     }
 
@@ -1022,7 +1023,10 @@ public final class AnimationEngine {
     }
 
     void timeline(Styleable element, Running one, AnimationTimeline timeline) {
-        if (timeline.kind() == AnimationTimeline.Kind.NONE) cancelHeard(element, one);
+        if (timeline.kind() == AnimationTimeline.Kind.NONE) {
+            if (one.transitioned == null) cancelHeard(element, one);
+            else if (cancelHeardBy(one)) queue(element, one, TransitionPhase.CANCEL, 0);
+        }
         one.spec = one.spec.withTimeline(timeline);
         one.heldTiming |= AnimationSpec.TIMELINE;
         stale(element);
@@ -1372,7 +1376,7 @@ public final class AnimationEngine {
         // Shown at once: the new value never shows for a frame before the tick samples it
         startSlot(element, property, animateFrom);
         animated.shown.put(property, animateFrom);
-        transitionEvents.add(new TransitionEvent(element, property.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN)));
+        queueRun(element, one);
         return true;
     }
 
@@ -1464,29 +1468,77 @@ public final class AnimationEngine {
 
     private void transitionCancelled(Styleable element, Running one) {
         double elapsed = elapsedAt(one, TransitionPhase.CANCEL);
+        // Past its end by the clock, though no frame has said so: it finished, and nothing cancels it
+        if (finishedByNow(one)) {
+            reachedTransition(element, one, AFTER);
+            one.ended = true;
+            one.cancelled = false;
+            return;
+        }
         one.cancelled = true;
         if (one.handle != null) one.handle.cancelledByEngine();
-        element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL, elapsed);
+        if (cancelHeardBy(one)) element.transitionEvent(one.transitioned.name, TransitionPhase.CANCEL, elapsed);
+    }
+
+    /** Whether cancelling {@code one} is heard: not where it was over or never ran. It is idle from here. */
+    private static boolean cancelHeardBy(Running one) {
+        byte from = one.at;
+        one.at = IDLE;
+        return from == BEFORE || from == ACTIVE;
+    }
+
+    private boolean finishedByNow(Running one) {
+        if (one.rate <= 0 || one.at == IDLE) return false;
+        long local = cur(one, one.pausedAt >= 0 ? one.pausedAt : time.getAsLong());
+        return local != UNRESOLVED && local >= one.spec.delay() + one.spec.duration();
+    }
+
+    private void queueRun(Styleable element, Running one) {
+        one.at = BEFORE;
+        queue(element, one, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN));
+    }
+
+    private void queue(Styleable element, Running one, TransitionPhase phase, double elapsed) {
+        transitionEvents.add(new TransitionEvent(element, one.transitioned.name, phase, elapsed));
+    }
+
+    /** The events of getting from the phase the last sample found to {@code to}, as CSS Transitions 2 tables them. */
+    private void reachedTransition(Styleable element, Running one, byte to) {
+        byte from = one.at;
+        if (from == to) return;
+        one.at = to;
+        AnimationSpec spec = one.spec;
+        long active = spec.duration(), over = Math.max(spec.delay() + active + spec.delayEnd(), 0);
+        double first = Math.max(Math.min(-spec.delay(), active), 0) / 1e6;
+        double last = Math.max(Math.min(over - spec.delay(), active), 0) / 1e6;
+        if (from == IDLE) queue(element, one, TransitionPhase.RUN, first);
+        if (to == ACTIVE) {
+            queue(element, one, TransitionPhase.START, from == AFTER ? last : first);
+        } else if (to == AFTER) {
+            if (from != ACTIVE) queue(element, one, TransitionPhase.START, first);
+            queue(element, one, TransitionPhase.END, last);
+        } else if (from == ACTIVE) {
+            queue(element, one, TransitionPhase.END, first);
+        } else if (from == AFTER) {
+            queue(element, one, TransitionPhase.START, last);
+            queue(element, one, TransitionPhase.END, first);
+        }
     }
 
     /** {@code one} at {@code now}, into {@link #sampled}, and the events it reached since the last. */
     private void sampleTransition(Styleable element, Running one, long now) {
-        long elapsed = cur(one, now) - one.spec.delay();
-        if (elapsed >= 0 && !one.begun) {
-            one.begun = true;
-            transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.START, elapsedAt(one, TransitionPhase.START)));
-        }
+        if (one.spec.timeline().kind() == AnimationTimeline.Kind.NONE) return;
+        long local = cur(one, now), delay = one.spec.delay();
+        long over = Math.max(delay + one.spec.duration() + one.spec.delayEnd(), 0);
+        long opens = Math.max(Math.min(delay, over), 0), closes = Math.max(Math.min(delay + one.spec.duration(), over), 0);
+        byte phase = local < opens || one.rate < 0 && local == opens ? BEFORE
+                : local > closes || one.rate >= 0 && local == closes ? AFTER : ACTIVE;
+        reachedTransition(element, one, phase);
+        one.ended = phase == AFTER;
+        // Run forward to its end it is over, and taken off; played back to its start it stays
+        if (one.ended && one.rate > 0) return;
+        long elapsed = local - delay;
         double progress = transitionProgress(one, now);
-        if (progress >= 1) {
-            if (!one.ended) {
-                one.ended = true;
-                transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.END, elapsedAt(one, TransitionPhase.END)));
-            }
-            // Run forward to its end it is over, and taken off; played back to its start it stays
-            if (one.rate > 0) return;
-        } else {
-            one.ended = false;
-        }
         // Its keyframes set from Java: it plays them as any animation does, still a transition by its events
         if (!twoValued(one)) {
             double at = keyframeAt(one.spec, elapsed);
@@ -1859,10 +1911,8 @@ public final class AnimationEngine {
         List<Running> kept = null;
         for (int i = 0; i < gone.transitions.size(); i++) {
             Running one = gone.transitions.get(i);
-            if (!unsaid(element, one)) {
-                transitionEvents.add(new TransitionEvent(element, one.transitioned.name, TransitionPhase.CANCEL,
-                        elapsedAt(one, TransitionPhase.CANCEL)));
-            }
+            double elapsed = elapsedAt(one, TransitionPhase.CANCEL);
+            if (!unsaid(element, one) && cancelHeardBy(one)) queue(element, one, TransitionPhase.CANCEL, elapsed);
             one.cancelled = true;
             if (one.handle != null) one.handle.orphaned();
         }
