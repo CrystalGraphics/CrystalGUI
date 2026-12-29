@@ -3,6 +3,9 @@ package com.crystalgui.style.sheet;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.animation.AnimationGrammar;
 import com.crystalgui.style.variable.VariableProperty;
+import com.crystalgui.style.property.StyleProperty;
+import java.util.Objects;
+import java.util.HashSet;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import com.crystalgui.style.animation.AnimationRange;
@@ -286,6 +289,29 @@ public final class StyleSheet {
         for (StyleEngine engine : each) engine.keyframesEdited();
     }
 
+    private static void add(List<Keyframes.Frame> frames, Keyframes.Frame next) {
+        Set<StyleProperty<?>> named = new HashSet<>();
+        for (StyleRule.Declaration each : next.declarations()) named.add(each.property());
+        int alike = -1;
+        for (int i = 0; i < frames.size(); i++) {
+            Keyframes.Frame had = frames.get(i);
+            if (had.offset() != next.offset() || had.phase() != next.phase()) continue;
+            if (Objects.equals(had.easing(), next.easing()) && Objects.equals(had.composition(), next.composition())) alike = i;
+            List<StyleRule.Declaration> kept = new ArrayList<>(had.declarations());
+            if (kept.removeIf(each -> named.contains(each.property()))) {
+                frames.set(i, new Keyframes.Frame(had.offset(), List.copyOf(kept), had.easing(), had.composition(), had.phase()));
+            }
+        }
+        if (alike < 0) {
+            frames.add(next);
+            return;
+        }
+        Keyframes.Frame had = frames.get(alike);
+        List<StyleRule.Declaration> both = new ArrayList<>(had.declarations());
+        both.addAll(next.declarations());
+        frames.set(alike, new Keyframes.Frame(had.offset(), List.copyOf(both), had.easing(), had.composition(), had.phase()));
+    }
+
     /** {@code rule} was edited: its frames are made again, and every document with this sheet matches again. */
     void keyframesEdited(KeyframesRule rule) {
         Optional<Keyframes> read = rule.rules().isEmpty() ? Optional.of(new Keyframes(rule.name(), List.of()))
@@ -567,10 +593,8 @@ public final class StyleSheet {
             CrystalGuiCore.LOGGER.warn("{} needs a name and a block — skipping", place.of("@keyframes"));
             return Optional.empty();
         }
-        // Plain frames by offset, then each phase's by its offset: the order a keyframes rule keeps them in
-        TreeMap<FrameKey, List<StyleRule.Declaration>> frames = new TreeMap<>(
-                java.util.Comparator.comparingInt((FrameKey key) -> key.phase == null ? -1 : key.phase.ordinal())
-                        .thenComparingDouble(key -> key.offset));
+        // Blocks at one offset are one frame where they ease and compose alike; a later one takes a property from the others
+        List<Keyframes.Frame> out = new ArrayList<>();
         for (CssSyntax.Rule frame : CssSyntax.rules(written.substring(open + 1, close))) {
             List<StyleRule.Declaration> declarations = new ArrayList<>();
             for (CssSyntax.Declaration declared : frame.declarations()) {
@@ -589,12 +613,13 @@ public final class StyleSheet {
                     CrystalGuiCore.LOGGER.warn("{}: '{}' is no keyframe: from, to, a percentage or a timeline range and a percentage",
                             place.of(name), selector.text());
                 } else {
-                    frames.computeIfAbsent(key, k -> new ArrayList<>()).addAll(declarations);
+                    add(out, Keyframes.Frame.of(key.offset, key.phase, declarations));
                 }
             }
         }
-        List<Keyframes.Frame> out = new ArrayList<>();
-        frames.forEach((key, declarations) -> out.add(Keyframes.Frame.of(key.offset, key.phase, declarations)));
+        // Plain frames by offset, then each phase's by its offset: the order a keyframes rule keeps them in
+        out.sort(java.util.Comparator.<Keyframes.Frame>comparingInt(each -> each.phase() == null ? -1 : each.phase().ordinal())
+                .thenComparingDouble(Keyframes.Frame::offset));
         return Optional.of(new Keyframes(name, List.copyOf(out)));
     }
 
