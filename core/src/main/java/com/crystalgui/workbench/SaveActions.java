@@ -1,9 +1,11 @@
 package com.crystalgui.workbench;
 
+import java.nio.file.Path;
 import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.document.Document;
+import com.crystalgui.document.DocumentState;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.widget.display.SymbolIcon;
@@ -183,13 +185,18 @@ public final class SaveActions {
 
     /** Writes the active tab back. A stale write is reported distinctly — it has a recovery path. */
     public boolean saveActiveFile() {
-        CgPath target = workbench.activeFilePath();
+        Resource target = workbench.activeResource();
         if (target == null) {
             Notifications.show(Notification.warning("No file tab active"));
             return false;
         }
-        Document document = workbench.documents.get(Resource.of(target));
+        Document document = workbench.documents.get(target);
         if (document == null) return false;
+        // Saving is where a conflict is decided
+        if (document.state() == DocumentState.CONFLICTING) {
+            askWhichVersionSurvives(target, document.model().encode());
+            return true;
+        }
         if (!document.state().isSaveable()) {
             Notifications.show(Notification.error("Refusing to save")
                     .withDetail(target.name() + " — " + document.state()));
@@ -214,11 +221,12 @@ public final class SaveActions {
      * bytes were taken</b>, not at the version it holds now, so an edit made while the write crossed the
      * wire leaves it dirty afterwards. This is only what the workbench has to do afterwards.
      */
-    private void saved(CgPath target) {
+    private void saved(Resource target) {
         // THE DISAGREEMENT IS OVER, whichever way it was resolved -- a successful write means this
         // buffer is now what the server holds. Leaving the mark would show a conflict badge on a file
         // that has none, which teaches people to ignore the badge.
-        workbench.explorerBinding().forgetExternalChange(target);
+        CgPath path = target.asPath();
+        if (path != null) workbench.explorerBinding().forgetExternalChange(path);
         workbench.documentTabs.refreshTabTitles();
     }
 
@@ -270,7 +278,7 @@ public final class SaveActions {
         return people.get(0) + " and " + (people.size() - 1) + " others";
     }
 
-    private void askWhichVersionSurvives(CgPath target, byte[] written) {
+    private void askWhichVersionSurvives(Resource target, byte[] written) {
         // CAPTURED BEFORE ANYTHING READS: finishRead overwrites cachedContent with whatever the server
         // now holds, so a base fetched after the read is the SERVER version wearing the name of the
         // ancestor -- and a three-way merge against that reports every one of my own edits as a conflict.
@@ -279,10 +287,10 @@ public final class SaveActions {
         // holds, so a base fetched after the conflicting read is THEIRS wearing the ancestor's name --
         // and a three-way merge against that reports every one of my own edits as a conflict.
         byte[] base = workbench.workspace.history() == null
-                ? null : workbench.workspace.history().mergeBase(Resource.of(target));
-        ConflictDialog.ask(workbench, target, othersEditing(target),
+                ? null : workbench.workspace.history().mergeBase(target);
+        ConflictDialog.ask(workbench, target, othersEditing(target.asPath()),
                 () -> overwrite(target, written),
-                () -> workbench.open(Resource.of(target)),
+                () -> takeTheirs(target),
                 // No base, no merge. A file that was never read has no common ancestor, and offering the
                 // option and then failing is worse than not offering it.
                 base == null ? null : () -> openMerge(target, written, base));
@@ -294,13 +302,18 @@ public final class SaveActions {
      * <p>The read is what makes this asynchronous: {@code written} and {@code base} are both already in
      * hand, and only <em>theirs</em> has to come off the wire.</p>
      */
-    private void openMerge(CgPath target, byte[] written, byte[] base) {
-        workbench.files.readWhole(Resource.of(target))
+    private void takeTheirs(Resource target) {
+        Document document = workbench.documents.get(target);
+        if (document != null) workbench.documents.revert(document).then(ok -> saved(target));
+    }
+
+    private void openMerge(Resource target, byte[] written, byte[] base) {
+        workbench.workspace.read(target)
                 .then(theirs -> showMerge(target, base, written, theirs.bytes()))
                 .onError(failure -> Notifications.show(saveFailed(target, failure)));
     }
 
-    private void showMerge(CgPath target, byte[] base, byte[] mine, byte[] theirs) {
+    private void showMerge(Resource target, byte[] base, byte[] mine, byte[] theirs) {
         UIDocument window = workbench.document();
         if (window == null) return;
 
@@ -352,16 +365,16 @@ public final class SaveActions {
      * resolution path ends up being the one nobody checks.</p>
      */
     public boolean overwriteActiveFile() {
-        CgPath target = workbench.activeFilePath();
+        Resource target = workbench.activeResource();
         if (target == null) return false;
-        Document document = workbench.documents.get(Resource.of(target));
+        Document document = workbench.documents.get(target);
         if (document == null || !document.state().isSaveable()) return false;
         overwrite(target, document.model().encode());
         return true;
     }
 
-    private void overwrite(CgPath target, byte[] written) {
-        Document document = workbench.documents.get(Resource.of(target));
+    private void overwrite(Resource target, byte[] written) {
+        Document document = workbench.documents.get(target);
         if (document == null) return;
         workbench.documents.save(document, WorkspaceDocuments.SaveReason.EXPLICIT, true)
                 .then(ok -> saved(target))
@@ -384,7 +397,7 @@ public final class SaveActions {
     }
 
     /** @see #openFailed */
-    private static Notification saveFailed(CgPath path, CgReplyError failure) {
+    private static Notification saveFailed(Resource path, CgReplyError failure) {
         return Notification.error("Save failed").withDetail(path.name() + " — " + failure.detail());
     }
 
@@ -442,12 +455,12 @@ public final class SaveActions {
     public int saveAll() {
         int issued = 0;
         for (Document document : workbench.documents.dirty()) {
-            CgPath path = document.resource().asPath();
-            if (path == null) continue;
+            Resource resource = document.resource();
+            if (workbench.workspace.isReadOnly(resource)) continue;
             issued++;
             workbench.documents.save(document)
                     .then(ok -> workbench.documentTabs.refreshTabTitles())
-                    .onError(failure -> Notifications.show(saveFailed(path, failure)));
+                    .onError(failure -> Notifications.show(saveFailed(resource, failure)));
         }
         if (issued == 0) Notifications.show(Notification.info("Nothing to save"));
         return issued;
@@ -467,8 +480,9 @@ public final class SaveActions {
     boolean confirmClose(DockPanelRef panel) {
         String state = panel.state(Workbench.PATH_STATE, "");
         if (state.isEmpty()) return true;
-        CgPath path = CgPath.parse(state);
-        if (!isDirty(path)) return true;
+        Resource resource = Resource.parse(state);
+        Document document = workbench.documents.get(resource);
+        if (document == null || !document.isDirty()) return true;
         // ANOTHER PANE STILL SHOWS IT, and the unsaved work with it: closing one of two views discards nothing.
         int shown = 0;
         for (DockPanelRef open : workbench.dock.allPanels()) {
@@ -477,9 +491,9 @@ public final class SaveActions {
         if (shown > 1) return true;
 
         InputDialog.confirm(workbench, "Unsaved changes",
-                path.name() + " has unsaved changes — Enter to discard, Escape to keep editing",
+                resource.name() + " has unsaved changes — Enter to discard, Escape to keep editing",
                 () -> {
-                    workbench.documents.discardOnClose(Resource.of(path));
+                    workbench.documents.discardOnClose(resource);
                     workbench.dock.closePanelDiscarding(panel);
                 });
         return false;

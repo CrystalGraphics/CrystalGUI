@@ -133,6 +133,8 @@ public final class WorkspaceDocuments implements Disposable {
                 edited.close();
                 closing.removeIf(SharedDocument::hasLeft);
             }
+            ContentProvider.Watcher watcher = outside.remove(document);
+            if (watcher != null) watcher.dispose();
             // THE UNWATCH TAKES THIS CLIENT OUT OF THE PATH'S PRESENCE, so there is nothing to
             // withdraw -- only the memo of what the server was told, which describes a document that
             // no longer exists.
@@ -185,6 +187,8 @@ public final class WorkspaceDocuments implements Disposable {
         closing.clear();
         for (Attachment held : watches.values()) release(held);
         watches.clear();
+        for (ContentProvider.Watcher watcher : outside.values()) watcher.dispose();
+        outside.clear();
     }
 
     // ── Opening ─────────────────────────────────────────────────────────────────────────────────
@@ -260,16 +264,20 @@ public final class WorkspaceDocuments implements Disposable {
                     document.setEtag(content.etag());
                     document.setState(DocumentState.CLEAN);
                     DocumentReference reference = documents.open(resource, ignored -> document);
+                    // THE SERVER'S FILES, AND A PROVIDER'S THAT SOMETHING ELSE CAN WRITE. A decompiled class is
+                    // neither, so watching one subscribes to an event that can never arrive.
+                    ContentProvider.Watcher watcher = null;
                     if (fromServer) {
-                        // AND ONLY THE SERVER'S FILES ARE WATCHED. Nothing on the far side knows about a
-                        // decompiled class, so a watch on one is a subscription to an event that can
-                        // never arrive -- and it would cost a real subscription slot to say nothing.
-                        attach(document);
                         if (document.model() instanceof TextDocumentModel text) {
                             shared.put(document,
                                     new SharedDocument(workspace, document, text, this::sharedMoved));
                         }
+                    } else {
+                        ContentProvider provider = workspace.providerFor(resource);
+                        if (provider != null) watcher = provider.watch(resource);
+                        if (watcher != null) outside.put(document, watcher);
                     }
+                    if (fromServer || watcher != null) attach(document);
                     opened.resolve(reference);
                 });
         return opened;
@@ -315,8 +323,20 @@ public final class WorkspaceDocuments implements Disposable {
         document.onDidChange.connect(() -> backupSoon(document));
     }
 
+    /** Applies what was done to the watched files that are not the server's. Once a frame. */
+    public void pollOutside() {
+        if (outside.isEmpty()) return;
+        for (Map.Entry<Document, ContentProvider.Watcher> each : new ArrayList<>(outside.entrySet())) {
+            FsMessages.FileChange change = each.getValue().poll();
+            if (change != null) applyChange(each.getKey(), change);
+        }
+    }
+
+    private final Map<Document, ContentProvider.Watcher> outside = new LinkedHashMap<>();
+
     /** Subscribes to wherever the document is now, and files it under that. */
     private void watchFor(Document document) {
+        if (!document.resource().isProject()) return;
         WorkspaceClient.Watch watch = workspace.watch(document.resource(), false);
         Connection listening = watch.onChanged.connect(changes -> {
             for (FsMessages.FileChange change : changes) {
@@ -383,7 +403,13 @@ public final class WorkspaceDocuments implements Disposable {
                 // ALREADY WHAT WE HOLD. Every client hears about its own writes, so this is mostly a
                 // document being told about the save it just made -- and re-reading the file it just
                 // wrote is a round trip to arrive where it already is.
-                if (!change.etag().isEmpty() && change.etag().equals(document.etag())) return;
+                if (!change.etag().isEmpty() && change.etag().equals(document.etag())) {
+                    // Put back as it was: there is a file to save to again
+                    if (document.state() == DocumentState.ORPHANED) {
+                        document.setState(document.isDirty() ? DocumentState.DIRTY : DocumentState.CLEAN);
+                    }
+                    return;
+                }
                 if (document.isDirty()) {
                     // UNSAVED WORK. Only a person can say what happens to it, and until they do the
                     // document is left exactly as it is.

@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
 import java.util.concurrent.ConcurrentHashMap;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -221,16 +222,14 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         // THE SCHEME BEFORE THE TABLE: a provider is there to say what the file declares, not to serve it.
         if (resource.isProject()) return files.readWhole(resource);
         ContentProvider provider = providerFor(resource);
-        // A PROVIDER HAS NO ETAG, and the empty string is how it says so rather than a null nobody checks.
-        if (provider != null) return provider.read(resource).map(bytes ->
-                new FileOperations.Content(bytes, ""));
+        if (provider != null) return provider.load(resource);
         return files.readWhole(resource);
     }
 
-    /** Writes any resource, routed as {@link #read} is. A provider has no etags. */
+    /** Writes any resource, routed as {@link #read} is, and refused with a conflict if it is no longer {@code etag}. */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
         ContentProvider provider = resource.isProject() ? null : providerFor(resource);
-        return provider == null ? files.write(resource, content, etag) : provider.write(resource, content);
+        return provider == null ? files.write(resource, content, etag) : provider.write(resource, content, etag);
     }
 
     /** Whether this resource refuses writes. An unregistered non-project scheme is read-only. */

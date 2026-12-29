@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.diff;
 
-import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.control.Button;
@@ -69,7 +69,7 @@ public final class ConflictDialog {
      * @param onKeepMine  overwrite the server's copy with what is on screen
      * @param onTakeTheirs discard the unsaved edits and reload
      */
-    public static void ask(@Nullable UIElement from, CgPath path, @Nullable String otherEditor,
+    public static void ask(@Nullable UIElement from, Resource path, @Nullable String otherEditor,
                            Runnable onKeepMine, Runnable onTakeTheirs) {
         ask(from, path, otherEditor, onKeepMine, onTakeTheirs, null);
     }
@@ -86,7 +86,7 @@ public final class ConflictDialog {
      *                against — a file that was never read has no common ancestor, so the option is omitted
      *                rather than offered and then refused
      */
-    public static void ask(@Nullable UIElement from, CgPath path, @Nullable String otherEditor,
+    public static void ask(@Nullable UIElement from, Resource path, @Nullable String otherEditor,
                            Runnable onKeepMine, Runnable onTakeTheirs, @Nullable Runnable onMerge) {
         UIDocument window = from == null ? null : from.document();
         if (window == null) {
@@ -99,7 +99,7 @@ public final class ConflictDialog {
         Dialog dialog = new Dialog("Conflict");
         dialog.addClass(CLASS);
 
-        UIText message = new UIText(path.name() + " changed on the server since you opened it.");
+        UIText message = new UIText(path.name() + (path.isProject() ? " changed on the server" : " changed on disk") + " since you opened it.");
         message.addClass(MESSAGE_CLASS);
         dialog.getContent().append(message);
 

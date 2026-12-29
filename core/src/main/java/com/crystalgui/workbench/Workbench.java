@@ -1,7 +1,7 @@
 package com.crystalgui.workbench;
 
-import com.crystalgui.fs.client.ContentProviders;
 
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.fs.client.Project;
 import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.ui.service.FrameScheduler;
@@ -12,7 +12,6 @@ import com.crystalgui.workbench.extension.ProblemsExtension;
 import com.crystalgui.workbench.extension.NotificationsExtension;
 import com.crystalgui.workbench.extension.SessionSlice;
 import java.nio.file.Path;
-import com.crystalgraphics.util.io.CgIO;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.workbench.dock.WorkbenchOpener;
@@ -714,7 +713,9 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         super(NAME);
         this.project = project;
         this.workspace = project.workspace();
-        ContentProviders.contribute(LocalFiles.SCHEME, LocalFiles.INSTANCE);
+        // On this workspace rather than contributed to the process: a contribution arrives a turn later, and a
+        // restored tab is opened before that. Never taken back, since every workbench over it uses the one.
+        workspace.registerScheme(LocalFiles.SCHEME, LocalFiles.INSTANCE);
         this.files = workspace.files();
         this.documents = new WorkspaceDocuments(workspace, kinds);
         this.editors = new EditorService(workspace, documents, kinds);
@@ -887,13 +888,13 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // the difference. It just runs once per edit now instead of once per frame.
         lifetime.add(documents.onDidChangeState.connect((document, state) -> {
             CgPath path = document.resource().asPath();
-            if (path == null) return;
             // A FILE THAT IS GONE TAKES ITS TAB, whoever removed it. The document layer only ORPHANS it
             // -- it may not name a tab -- so the decision is made here, and it is the same one an in-app
             // delete makes. A tab holding unsaved work is kept: closeDeleted skips it, because that
             // buffer is the only copy of the text left anywhere its author can see it.
             if (state == DocumentState.ORPHANED) editors.closeDeleted(document.resource());
             documentTabs.refreshDirtyMarkers();
+            if (path == null) return;
             // AND THE INDEX'S VIEW OF IT. This signal means "content moved", which is exactly when a
             // snapshot of that content stops being true. Marked rather than re-encoded, so a burst of
             // keystrokes costs one encode on the next frame instead of one each.
@@ -1994,6 +1995,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         if (document() == null) { self.disconnect(); return; }
         // A VIEW BUILT THIS FRAME SAYS SO ON THE NEXT ONE, once the dock has it in the tree.
         editors.flushPendingActivation();
+        documents.pollOutside();
         // A few directories a frame, until the workspace is walked. Go to File searches what this has
         // reached, so warming it in the background is what makes the first Ctrl+P useful rather than
         // empty -- and it warms the tree's own listing cache, so there is no second index to keep in step.

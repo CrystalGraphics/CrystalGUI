@@ -7,20 +7,26 @@ import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.ContentProvider;
+import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.fs.protocol.FsError;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.regex.Pattern;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Files on the player's own computer that belong to no project, such as one dropped from a file manager: a tab opens on
  * the file where it is, and saving writes it there.
  *
  * <pre>{@code
- * workbench.opener().openResource(LocalFiles.resource(Paths.get("C:/shots/notes.md")), null);
+ * workbench.open(LocalFiles.resource(Paths.get("C:/shots/notes.md")));
  * }</pre>
  *
  * <p>Nothing of such a file is sent to the server.</p>
@@ -53,17 +59,17 @@ public final class LocalFiles implements ContentProvider {
 
     @Override
     public CgReply<byte[]> read(Resource resource) {
-        CgPendingReply<byte[]> reply = new CgPendingReply<>(null);
-        JobScheduler.shared()
-                .job(CgJobKey.of(new Object(), "local-read"), CgJobLane.LATENCY, context -> {
-                    Path file = file(resource);
-                    if (Files.size(file) > MOST_BYTES) throw new IOException("over " + (MOST_BYTES >> 20) + " MB");
-                    return Files.readAllBytes(file);
-                })
-                .onDone(reply::resolve)
-                .submit()
-                .onError(error -> reply.fail(FsError.of(FsError.FAILED, resource.name() + ": " + error)));
-        return reply;
+        return load(resource).map(FileOperations.Content::bytes);
+    }
+
+    @Override
+    public CgReply<FileOperations.Content> load(Resource resource) {
+        return onJob(resource, "local-read", () -> {
+            Path file = file(resource);
+            if (Files.size(file) > MOST_BYTES) throw new IOException("over " + (MOST_BYTES >> 20) + " MB");
+            byte[] bytes = Files.readAllBytes(file);
+            return new FileOperations.Content(bytes, versionOf(bytes));
+        });
     }
 
     @Override
@@ -73,20 +79,62 @@ public final class LocalFiles implements ContentProvider {
 
     @Override
     public boolean isReadOnly(Resource resource) {
-        return !Files.isWritable(file(resource));
+        Path file = file(resource);
+        return Files.exists(file) && !Files.isWritable(file);
     }
 
     @Override
     public CgReply<String> write(Resource resource, byte[] content) {
+        return write(resource, content, null);
+    }
+
+    @Override
+    public CgReply<String> write(Resource resource, byte[] content, @Nullable String expected) {
         CgPendingReply<String> reply = new CgPendingReply<>(null);
+        onJob(resource, "local-write", () -> {
+            Path file = file(resource);
+            // A file that has gone is written back: there is nothing to overwrite
+            if (expected != null && !expected.isEmpty() && Files.exists(file)) {
+                String now = versionOf(Files.readAllBytes(file));
+                if (!now.equals(expected)) return new Written(now, false);
+            }
+            // In place, so the file keeps its permissions and links
+            Files.write(file, content);
+            return new Written(versionOf(content), true);
+        }).onError(reply::fail).then(written -> {
+            if (written.done()) reply.resolve(written.version());
+            else reply.fail(FsError.conflict(resource.name() + " changed on disk", written.version()));
+        });
+        return reply;
+    }
+
+    @Override
+    public Watcher watch(Resource resource) {
+        return new LocalFileWatcher(resource, file(resource));
+    }
+
+    private record Written(String version, boolean done) {
+    }
+
+    private interface Work<T> {
+        T run() throws IOException;
+    }
+
+    private static <T> CgReply<T> onJob(Resource resource, String kind, Work<T> work) {
+        CgPendingReply<T> reply = new CgPendingReply<>(null);
         JobScheduler.shared()
-                .job(CgJobKey.of(new Object(), "local-write"), CgJobLane.LATENCY, context -> {
-                    Files.write(file(resource), content);
-                    return "";
-                })
+                .job(CgJobKey.of(new Object(), kind), CgJobLane.LATENCY, context -> work.run())
                 .onDone(reply::resolve)
                 .submit()
                 .onError(error -> reply.fail(FsError.of(FsError.FAILED, resource.name() + ": " + error)));
         return reply;
+    }
+
+    static String versionOf(byte[] content) {
+        try {
+            return new BigInteger(1, MessageDigest.getInstance("SHA-256").digest(content)).toString(16);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

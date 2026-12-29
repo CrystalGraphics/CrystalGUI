@@ -1,5 +1,7 @@
 package com.crystalgui.fs.client;
 
+import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.HashMap;
 import com.crystalgui.fs.CgPath;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -341,6 +343,22 @@ public final class Workspace {
         @Override
         public CgReply<String> write(Resource resource, byte[] content) {
             return delegate.write(resource, content);
+        }
+
+        @Override
+        public CgReply<FileOperations.Content> load(Resource resource) {
+            return delegate.load(resource);
+        }
+
+        @Override
+        public CgReply<String> write(Resource resource, byte[] content, @Nullable String expected) {
+            return delegate.write(resource, content, expected);
+        }
+
+        @Override
+        @Nullable
+        public Watcher watch(Resource resource) {
+            return delegate.watch(resource);
         }
 
         @Override
