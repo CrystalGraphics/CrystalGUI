@@ -789,18 +789,83 @@ public final class AnimationEngine {
         }
     }
 
+    /**
+     * The web's commitStyles(): what the stack up to {@code one} shows, over the underlying value, as the element's
+     * inline style. Nothing later than it counts, and it counts itself unless it is cancelled.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     void commit(Styleable element, Running one) {
-        Animated animated = active.get(element);
-        if (animated == null) return;
-        for (StyleProperty property : one.named) {
-            Object value = animated.shown.get(typed(property));
-            if (value != null && property instanceof VariableProperty) {
-                element.getStyle().setInlineVariable(property.name, (String) settled(typed(property), value));
-                continue;
-            }
-            if (value != null) element.getStyle().getGeneralGroup().setInline(property, value);
+        if (undisplayed(element) || undisplayedParent(element)) {
+            throw new IllegalStateException("an element that is not rendered has no styles to commit");
         }
+        // A listener can ask while a pass still holds what it sampled
+        List<StyleProperty<?>> heldProperties = new ArrayList<>(sampled);
+        List<Object> heldValues = new ArrayList<>(sampledValues);
+        sampled.clear();
+        sampledValues.clear();
+        long now = time.getAsLong();
+        Animated animated = active.get(element);
+        if (animated != null) {
+            for (int i = 0; i < animated.transitions.size() && animated.transitions.get(i) != one; i++) {
+                contribute(element, animated.transitions.get(i), now, false);
+            }
+            for (int i = 0; one.transitioned == null && i < animated.running.size(); i++) {
+                Running each = animated.running.get(i);
+                if (each == one || each.scripted && (!one.scripted || each.order > one.order)) break;
+                contribute(element, each, now, false);
+            }
+        }
+        if (!one.cancelled) contribute(element, one, now, true);
+        for (StyleProperty property : one.named) {
+            int had = sampled.indexOf(typed(property));
+            Object value = had < 0 ? underlying(element, typed(property)) : sampledValues.get(had);
+            if (value == null) continue;
+            if (property instanceof VariableProperty) {
+                element.getStyle().setInlineVariable(property.name, (String) settled(typed(property), value));
+            } else {
+                element.getStyle().getGeneralGroup().setInline(property, value);
+            }
+        }
+        sampled.clear();
+        sampled.addAll(heldProperties);
+        sampledValues.clear();
+        sampledValues.addAll(heldValues);
+    }
+
+    /**
+     * Puts what {@code one} shows at {@code now} on the values sampled so far, saying and changing nothing.
+     * {@code committed}: it is the one being committed, which stopped exactly at its end still counts.
+     */
+    private void contribute(Styleable element, Running one, long now, boolean committed) {
+        AnimationSpec spec = one.spec;
+        long ref = one.pausedAt >= 0 ? one.pausedAt : now;
+        if (one.transitioned != null && twoValued(one)) {
+            double progress = transitionProgress(one, ref);
+            if (progress >= 1 && one.rate > 0 && !spec.forwards()) return;
+            show(one.transitioned, snapped(element, one.transitioned, transitionValue(one, progress)),
+                    sampled.indexOf(one.transitioned));
+            return;
+        }
+        if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO) {
+            if (spec.timeline().kind() != AnimationTimeline.Kind.NONE) scrolledValues(element, one);
+            return;
+        }
+        if (one.parent != null && cur(one, ref) == UNRESOLVED) return;
+        // Its current time, which holds at the end once finished
+        long elapsed = spec.trigger() != null ? one.held - spec.delay()
+                : (committed && one.parent == null ? timeNanos(one) : cur(one, ref)) - spec.delay();
+        if (spec.trigger() != null && !one.triggered) elapsed = -1;
+        boolean atEnd = committed && one.rate >= 0 && !Double.isInfinite(spec.iterations())
+                && elapsed == EffectTiming.active(spec.duration(), spec.iterations()) + Math.min(0, spec.delayEnd());
+        double at = keyframeAt(spec, elapsed, spec.forwards() || atEnd);
+        if (Double.isNaN(at)) return;
+        // Which iteration this is, for one that accumulates: a seek may not have been sampled yet
+        long had = one.iteration;
+        double position = elapsed < 0 ? 0 : spec.duration() <= 0 ? spec.iterations() : elapsed / (double) spec.duration();
+        double total = Math.min(position, spec.iterations()) + spec.iterationStart();
+        one.iteration = (long) (position >= spec.iterations() ? Math.max(0, Math.ceil(total) - 1) : total);
+        values(element, one, at, stepsBefore(spec, elapsed));
+        one.iteration = had;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -822,7 +887,7 @@ public final class AnimationEngine {
      * {@code effect}'s target, moved there from {@code was}'s list where that is another element.
      */
     void effect(Styleable was, Running one, KeyframeEffect effect) {
-        Styleable target = effect.target();
+        Styleable target = effect.effectTarget();
         if (was != target) {
             Animated from = active.get(was);
             if (from != null && from.running.remove(one)) {
@@ -2183,6 +2248,10 @@ public final class AnimationEngine {
      * without a backwards fill, past its end without a forwards one). Pure, so the compositor samples by it too.
      */
     static double keyframeAt(AnimationSpec spec, long elapsed) {
+        return keyframeAt(spec, elapsed, spec.forwards());
+    }
+
+    private static double keyframeAt(AnimationSpec spec, long elapsed, boolean forwards) {
         double iterations = spec.iterations();
         if (elapsed < 0) return spec.backwards() ? directed(spec, 0, 0) : Double.NaN;
         double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
@@ -2190,7 +2259,7 @@ public final class AnimationEngine {
         boolean cut = spec.delayEnd() < 0 && spec.duration() > 0
                 && elapsed >= EffectTiming.active(spec.duration(), iterations) + spec.delayEnd();
         if (position >= iterations || cut) {
-            if (!spec.forwards()) return Double.NaN;
+            if (!forwards) return Double.NaN;
             // The end of the last iteration, part of one for a fractional count
             double total = Math.min(position, iterations) + spec.iterationStart();
             if (Double.isInfinite(total)) {
@@ -2286,11 +2355,12 @@ public final class AnimationEngine {
         one.resolved = one.frames.ranged() ? placed(element, one) : null;
         double progress = one.position;
         if (progress == -Double.MAX_VALUE) return;
-        double iterations = Double.isInfinite(spec.iterations()) ? 1 : spec.iterations();
-        if (progress < 0) {
-            if (spec.backwards()) values(element, one, directed(spec, 0, 0), !spec.reverse());
-            return;
-        }
+        if (progress >= 0) scrolledEvents(element, one, progress);
+        scrolledValues(element, one);
+    }
+
+    private void scrolledEvents(Styleable element, Running one, double progress) {
+        AnimationSpec spec = one.spec;
         if (one.iteration < 0) {
             one.iteration = 0;
             emit(element, spec.name(), AnimationPhase.START);
@@ -2300,10 +2370,23 @@ public final class AnimationEngine {
                 one.ended = true;
                 emit(element, spec.name(), AnimationPhase.END);
             }
-            if (!spec.forwards()) return;
-            progress = 1;
         } else {
             one.ended = false;
+        }
+    }
+
+    private void scrolledValues(Styleable element, Running one) {
+        AnimationSpec spec = one.spec;
+        double progress = one.position;
+        if (progress == -Double.MAX_VALUE) return;
+        double iterations = Double.isInfinite(spec.iterations()) ? 1 : spec.iterations();
+        if (progress < 0) {
+            if (spec.backwards()) values(element, one, directed(spec, 0, 0), !spec.reverse());
+            return;
+        }
+        if (progress > 1) {
+            if (!spec.forwards()) return;
+            progress = 1;
         }
         double position = progress * iterations;
         long iteration = (long) Math.max(0, Math.min(Math.ceil(iterations) - 1, Math.floor(position)));
@@ -2336,6 +2419,8 @@ public final class AnimationEngine {
         at = effectEased(one.spec, at, notBegun);
         for (StyleProperty<?> named : one.named) {
             StyleProperty<?> property = typed(named);
+            // A transition beats !important, an animation loses to it
+            if (one.transitioned == null && element.getStyle().declaredImportant(property)) continue;
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
             Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under,
@@ -2696,7 +2781,7 @@ public final class AnimationEngine {
         }
         if (one.named == null || one.named.length == 0) return false;
         for (StyleProperty<?> property : one.named) {
-            if (!CompositorAnimation.compositable(property)) return false;
+            if (!CompositorAnimation.compositable(property) || element.getStyle().declaredImportant(property)) return false;
         }
         if (spec.composition() != Composition.Mode.REPLACE) return false;
         Keyframes frames = one.resolved != null ? one.resolved : one.frames;

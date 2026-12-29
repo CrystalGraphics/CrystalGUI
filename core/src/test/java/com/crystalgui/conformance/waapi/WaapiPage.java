@@ -11,6 +11,8 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.animation.EffectTiming;
@@ -80,6 +82,28 @@ abstract class WaapiPage {
 
     final void leaveOut(String name, String why) {
         leftOut.add(why);
+    }
+
+    private int rules;
+
+    /** The page's {@code element.style.property = css}, as a rule of its own, under what Java writes inline. */
+    final void inline(UIElement element, String property, String css) {
+        String name = "w" + rules++;
+        element.addClass(name);
+        document.styles().addStylesheet(StyleSheet.parse("." + name + " { " + property + ": " + css + " }"));
+    }
+
+    /** {@code element}'s computed value is what an element given {@code css} computes. */
+    final void assertStyle(UIElement element, String property, String css) {
+        UIElement reference = createDiv();
+        inline(reference, "font-size", "10px");
+        inline(reference, property, css);
+        frame(0);
+        assertEquals(computed(reference, property), computed(element, property));
+    }
+
+    static String computed(UIElement element, String property) {
+        return String.valueOf((Object) element.getStyle().getComputed(StylePropertyRegistry.byName(property)));
     }
 
     /** A new document, a frame old. */

@@ -15,7 +15,8 @@ IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliber
 - **`USER_AGENT`** is the built-in sheet, `ui/styles/crystal.css` and what it imports, sitting *below* author sheets so a theme always wins at any
   specificity — exactly how a browser's UA sheet behaves.
 - **`ANIMATION`** sits *above* `IMPORTANT` because a transition must be able to override an
-  `!important` value mid-flight. Matches CSS Cascade L4/5.
+  `!important` value mid-flight. An animation doesn't, as CSS Cascade L4/5 has it: `AnimationEngine` skips a
+  property `ElementStyle.declaredImportant` names (a widget's own `importantPipeline` write is no declaration).
 
 ### `ElementStyle` — two winner maps, not one
 
