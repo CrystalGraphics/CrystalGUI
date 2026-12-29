@@ -21386,6 +21386,7 @@ com/crystalgui/ui/dom/UIDocument
   method public focus ()Lcom/crystalgui/ui/service/Focus;
   method public frame (FFF)V
   method public getAnimations ()Ljava/util/List;
+  method public getAnimationsWithParts ()Ljava/util/List;
   method public getCommands ()Lcom/crystalgui/core/command/Commands;
   method public getElementById (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public hasTopLayerContent ()Z
@@ -21492,12 +21493,12 @@ com/crystalgui/ui/dom/UIElement
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
   method protected blockTrimChanged ()V
   method protected generatedString (Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/GeneratedContent;)Ljava/lang/String;
+  method protected getAnimationsWithParts ()Ljava/util/List;
   method protected languageChanged ()V
   method protected setBackdrop (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final attributeTextChanged (Ljava/lang/String;)V
   method protected,final becomeTextNode ()V
-  method protected,final getAnimationsWithParts ()Ljava/util/List;
   method protected,final heldAnimations ()Ljava/util/List;
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
