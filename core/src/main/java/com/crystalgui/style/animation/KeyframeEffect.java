@@ -37,6 +37,8 @@ import java.util.List;
  */
 public final class KeyframeEffect extends AnimationEffect {
 
+    /** The animation that plays it, which another taking it over leaves with nothing. */
+    Animation player;
     private Styleable target;
     @Nullable
     private String pseudoElement;
