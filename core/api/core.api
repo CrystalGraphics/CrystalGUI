@@ -13444,6 +13444,7 @@ com/crystalgui/style/property/CssNumbers
   method public,static blendRatio (FFF)F
   method public,static blendZoom (FFF)F
   method public,static lcm (II)I
+  method public,static number (Ljava/lang/String;)Z
   method public,static plain (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public,static ratio (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public,static zoom (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
