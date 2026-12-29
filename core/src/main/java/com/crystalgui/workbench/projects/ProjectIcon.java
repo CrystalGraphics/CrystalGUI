@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.projects;
 
 import com.crystalgui.fs.client.Project;
+import com.crystalgui.fs.project.ProjectFolders;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.dom.UIElement;
@@ -31,7 +32,7 @@ public final class ProjectIcon extends UIElement {
     public ProjectIcon(String name, int color) {
         this.color = color;
         addClass(CLASS);
-        addClass("project-color-" + color);
+        paint(this, color);
         append(new UIText(initials(name)));
     }
 
@@ -40,13 +41,31 @@ public final class ProjectIcon extends UIElement {
      *
      * <pre>{@code
      * icon.setColor(4);
+     * icon.setColor(ProjectFolders.customColor(0x0F766E));
      * }</pre>
      */
     public ProjectIcon setColor(int color) {
         removeClass("project-color-" + this.color);
         this.color = color;
-        addClass("project-color-" + color);
+        paint(this, color);
         return this;
+    }
+
+    // A preset's pair is the theme's, by class; a custom colour's is set on the element, towards a lighter one
+    static void paint(UIElement tile, int color) {
+        boolean custom = ProjectFolders.isCustomColor(color);
+        if (!custom) tile.addClass("project-color-" + color);
+        tile.setVariable("--project-from", custom ? hex(color, 0f) : null);
+        tile.setVariable("--project-to", custom ? hex(color, 0.28f) : null);
+    }
+
+    private static String hex(int color, float towardWhite) {
+        int out = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int channel = color >> shift & 0xFF;
+            out |= Math.round(channel + (255 - channel) * towardWhite) << shift;
+        }
+        return String.format("#%06X", out);
     }
 
     /** As {@code project} was last listed. */

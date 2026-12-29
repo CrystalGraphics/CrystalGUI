@@ -7,7 +7,7 @@
  *       .welcome-list
  *         .project-row
  *     .welcome-empty            in the column's place with no project
- *   .project-icon               initials on .project-color-0 to -8, or :state(drawn) and the project's own picture
+ *   .project-icon               initials on .project-color-0 to -7, or :state(drawn) and the project's own picture
  *   menu.projects-popup         the title bar widget's: New Project, then .menu-heading over each group
  *     menuitem.project-item     .project-icon, .project-name
  *   .project-row                a button: .project-icon, .project-name, .project-mark
@@ -19,7 +19,9 @@
  *       .new-project-kinds      .new-project-kind cards, :state(on): their marks and two lines
  *       .new-project-group      .new-project-option rows: a label and its control
  *       .new-project-foot       .new-project-create
- *   popover.new-project-icon-menu   .new-project-swatches, .new-project-choose, .new-project-remove
+ *   popover.new-project-icon-menu   .new-project-swatches (the last .new-project-custom, :state(filled) with its
+ *                                   colour), .new-project-choose, .new-project-remove
+ *   dialog.new-project-color        the colour picker the + swatch opens
  *   dialog.new-project.new-project-picture   the same glass round an imagepicker, over the first
  */
 
@@ -147,9 +149,8 @@ button.project-row {
 .project-color-3 { --project-from: #2DBCAD; --project-to: #35D6A4; }
 .project-color-4 { --project-from: #3895E1; --project-to: #51C5EA; }
 .project-color-5 { --project-from: #4A6FD8; --project-to: #6C93F5; }
-.project-color-6 { --project-from: #7854AD; --project-to: #897AE6; }
-.project-color-7 { --project-from: #8F4593; --project-to: #B572E3; }
-.project-color-8 { --project-from: #C24B7A; --project-to: #E87AA4; }
+.project-color-6 { --project-from: #8F4593; --project-to: #B572E3; }
+.project-color-7 { --project-from: #C24B7A; --project-to: #E87AA4; }
 
 .project-icon {
     --project-icon-fg: #FFFFFF;
@@ -722,4 +723,24 @@ dialog.new-project .new-project-foot button.new-project-create {
     &:disabled {
         opacity: 0.4;
     }
+}
+
+/* A colour of one's own: a dashed + until one is picked. After the swatch's own rules, to win over its fill */
+popover button.new-project-swatch.new-project-custom {
+    box-sizing: border-box;
+    border: var(--border-width) dashed var(--fg-secondary);
+    background: transparent;
+    color: var(--fg);
+    overlay: icon("crystalgui:actions/add");
+    overlay-size: 14px;
+
+    &:state(filled) {
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--project-from), var(--project-to));
+    }
+}
+
+dialog.new-project-color {
+    border-radius: var(--launcher-radius);
+    background: var(--dialog-picker-bg);
 }

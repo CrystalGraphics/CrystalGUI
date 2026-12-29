@@ -8262,7 +8262,9 @@ com/crystalgui/fs/project/ProjectFolders
   method public projects ()Ljava/util/List;
   method public rename (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/fs/project/WorkspaceProject;
   method public revision ()J
+  method public,static customColor (I)I
   method public,static idFor (Ljava/lang/String;)Ljava/lang/String;
+  method public,static isCustomColor (I)Z
 com/crystalgui/fs/project/ProjectInfo
   access public,final,record
   extends java/lang/Record

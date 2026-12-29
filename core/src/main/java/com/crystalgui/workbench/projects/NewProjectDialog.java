@@ -19,6 +19,7 @@ import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.image.ImagePicker;
 import com.crystalgui.widget.image.PickedImage;
+import com.crystalgui.widget.composite.ColorSelector;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Dropdown;
 import com.crystalgui.widget.overlay.Popover;
@@ -51,6 +52,9 @@ public final class NewProjectDialog {
     public static final String CLASS = "new-project";
 
     private static final String ON = "on";
+    /** On the "+" swatch once it holds a colour of one's own. */
+    private static final String FILLED = "filled";
+    private static final String COLOR_WINDOW = "new-project-color";
     private static final String COVERED = "covered";
     private static final String ICON_MENU = "new-project-icon-menu";
 
@@ -100,6 +104,9 @@ public final class NewProjectDialog {
     private PickedImage picture;
     @Nullable
     private Popover iconMenu;
+    /** The colour picker while it is open. */
+    @Nullable
+    private Dialog colors;
     @Nullable
     private ProjectIcon icon;
     /** What {@link #icon} was built from. */
@@ -196,6 +203,19 @@ public final class NewProjectDialog {
             swatches.add(swatch);
             row.append(swatch);
         }
+        Button own = new Button("");
+        own.addClass("new-project-swatch");
+        own.addClass("new-project-custom");
+        if (ProjectFolders.isCustomColor(color)) {
+            own.setState(ON, true);
+            own.setState(FILLED, true);
+            ProjectIcon.paint(own, color);
+        }
+        own.onPressed.connect(() -> {
+            menu.hide();
+            enterColors();
+        });
+        row.append(own);
         menu.append(row);
         menu.append(menuRow("Choose picture\u2026", "new-project-choose", () -> {
             menu.hide();
@@ -212,6 +232,34 @@ public final class NewProjectDialog {
         window.topLayerNode().append(menu);
         menu.setPreferredSide(AnchoredPlacement.Side.BOTTOM, 4f);
         menu.showFor(tile, tile);
+    }
+
+    /** Any colour at all, from the picker floating under the tile; the icon follows it as it is dragged. */
+    private void enterColors() {
+        UIDocument window = tile.document();
+        if (window == null || colors != null) return;
+        ColorSelector selector = new ColorSelector();
+        selector.setInitialColor(shownColor());
+        selector.onColorChanged.connect(argb -> {
+            color = ProjectFolders.customColor(argb);
+            refresh();
+        });
+        Dialog over = new Dialog("Icon color");
+        over.addClass(COLOR_WINDOW);
+        over.getContent().append(selector);
+        colors = over;
+        over.onClosed.connect(() -> colors = null);
+        window.addOverlay(over, null);
+        over.removeWhenClosed();
+        over.show();
+        over.placeBeside(tile, AnchoredPlacement.Side.BOTTOM, 4f);
+    }
+
+    /** The colour the tile shows now, a preset's as the theme has it. */
+    private int shownColor() {
+        String from = icon == null ? null : icon.variable("--project-from");
+        boolean hex = from != null && from.length() == 7 && from.charAt(0) == '#';
+        return 0xFF000000 | (hex ? Integer.parseInt(from.substring(1), 16) : 0xFFFFFF);
     }
 
     private static Button menuRow(String label, String name, Runnable pressed) {
@@ -250,6 +298,9 @@ public final class NewProjectDialog {
         ShadowRoot list = copy.shadowRoot();
         window.styles().addStylesheet(icons, list);
         dialog.onClosed.connect(() -> window.styles().removeStylesheet(icons, list));
+        dialog.onClosed.connect(() -> {
+            if (colors != null) colors.close();
+        });
     }
 
     /** The grouped list under the cards, or null when there is nothing to ask. */

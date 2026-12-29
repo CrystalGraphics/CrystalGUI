@@ -43,7 +43,31 @@ public final class ProjectFolders implements ProjectProvider {
     public static final String MANIFEST = "project.json";
 
     /** How many icon colours there are; {@link ProjectInfo#color()} is below this. */
-    public static final int COLORS = 9;
+    public static final int COLORS = 8;
+
+    // A preset is its index, so a colour of one's own is marked by an alpha no preset or -1 has
+    private static final int CUSTOM_COLOR = 0x01000000;
+
+    /**
+     * An icon colour of one's own, to use wherever a preset's index goes.
+     *
+     * <pre>{@code
+     * CreateProjectRequest teal = new CreateProjectRequest("Orrery", true, false)
+     *         .color(ProjectFolders.customColor(0x0F766E));
+     * }</pre>
+     */
+    public static int customColor(int rgb) {
+        return CUSTOM_COLOR | rgb & 0xFFFFFF;
+    }
+
+    /** Whether {@code color} was made by {@link #customColor}; its low 24 bits are then the RGB. */
+    public static boolean isCustomColor(int color) {
+        return color >>> 24 == 1;
+    }
+
+    private static int asColor(int color) {
+        return isCustomColor(color) ? color : Math.floorMod(color, COLORS);
+    }
 
     private static final String JAVA_STARTER = "public class Main {\n"
             + "    public static void main(String[] args) {\n"
@@ -129,7 +153,7 @@ public final class ProjectFolders implements ProjectProvider {
         Path source = copyFrom.isEmpty() ? null : require(copyFrom);
         JsonObject manifest = new JsonObject();
         manifest.addProperty("name", name.trim());
-        manifest.addProperty("color", color < 0 ? folders().size() % COLORS : color % COLORS);
+        manifest.addProperty("color", color == -1 ? folders().size() % COLORS : asColor(color));
         try {
             if (source != null) copy(source, folder, copyIcon);
             Files.createDirectories(folder.resolve(SourceRoots.RESOURCES));
@@ -232,7 +256,7 @@ public final class ProjectFolders implements ProjectProvider {
                 JsonObject json = new JsonParser()
                         .parse(new String(Files.readAllBytes(manifest), StandardCharsets.UTF_8)).getAsJsonObject();
                 if (json.has("name")) name = json.get("name").getAsString();
-                if (json.has("color")) color = Math.floorMod(json.get("color").getAsInt(), COLORS);
+                if (json.has("color")) color = asColor(json.get("color").getAsInt());
             } catch (IOException | RuntimeException unreadable) {
                 CrystalGuiCore.LOGGER.warn("[cgui-fs] ignoring {}: {}", manifest, unreadable.getMessage());
             }

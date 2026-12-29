@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.widget.composite.ColorSelector;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -28,6 +29,7 @@ import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.project.ProjectFolders;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.server.FileLane;
 import com.crystalgui.fs.provider.LocalFileSystem;
@@ -464,9 +466,20 @@ public class ProjectsTest {
         frames(20);
         frames(10);
         ((TextField) surface.querySelector(".new-project textfield.new-project-name")).setText("Beta");
+        // A colour of its own, from the + after the swatches
+        press(".new-project-tile");
+        press(".new-project-custom");
+        ColorSelector selector = (ColorSelector) surface.querySelector(".new-project-color colorselector");
+        selector.setColor(0xFF0F766E);
+        frames(20);
+        UIElement tinted = surface.querySelector(".new-project-tile ." + ProjectIcon.CLASS);
+        assertEquals("#0F766E", tinted.variable("--project-from"));
         press(".new-project-create");
         frames(20);
         assertTrue(Files.exists(projects.resolve("beta/notes.txt")));
+        String manifest = Files.readString(projects.resolve("beta/" + ProjectFolders.MANIFEST));
+        assertTrue(manifest, manifest.contains(String.valueOf(ProjectFolders.customColor(0x0F766E))));
+        assertNull("the picker closes with the window", surface.querySelector(".new-project-color"));
         assertTrue(Files.exists(projects.resolve("beta/.crystal/icon.png")));
     }
 
