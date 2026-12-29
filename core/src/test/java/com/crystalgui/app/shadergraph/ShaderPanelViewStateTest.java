@@ -1,5 +1,8 @@
 package com.crystalgui.app.shadergraph;
 
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
@@ -23,8 +26,10 @@ public class ShaderPanelViewStateTest extends UiDocumentTestBase {
     private static final String RECT = "40.0,60.0,300.0,200.0";
 
     private ShaderGraphView open() {
+        ColumnBoxes.remove(document);
         ShaderGraphView editor = new ShaderGraphView();
-        UIElement root = new UIElement().layout(l -> l.width(800).height(500));
+        UIElement root = new UIElement().layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN)
+                .width(800).height(500));
         root.append(editor);
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);

@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
@@ -16,6 +17,10 @@ import org.junit.Test;
 public class ContentVisibilityAutoTest {
 
     private final UIDocument document = new UIDocument();
+
+    {
+        ColumnBoxes.install(document);
+    }
     private final UIElement view = new UIElement().addClass("view");
     private final UIElement[] rows = new UIElement[100], inside = new UIElement[100];
 

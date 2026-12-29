@@ -1,5 +1,8 @@
 package com.crystalgui.widget.composite.emoji;
 
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.scroll.Scroller;
@@ -39,10 +42,12 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         EmojiMemory.forgetForTesting();
         modifiers = 0;
         TestPlatformService.install().devices(TestPlatformService.holding(() -> modifiers, button -> false));
+        ColumnBoxes.remove(document);
         withDefaultStyles();
         field = new TextField();
         field.layout(l -> l.width(300).height(32));
-        UIElement root = new UIElement().layout(l -> l.width(600).height(600));
+        UIElement root = new UIElement().layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN)
+                .width(600).height(600));
         root.append(field);
         document.append(root);
         frame();

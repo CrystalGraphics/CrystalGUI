@@ -1,22 +1,27 @@
 package com.crystalgui.ui.box;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
+import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
 public class BoxBesideFloatTest extends UiDocumentTestBase {
 
+    @Before
+    public void webBoxes() {
+        ColumnBoxes.remove(document);
+    }
+
     @Test
     public void aBoxInALineStartsBesideAFloatAtEitherSide() {
         document.styles().addStylesheet(StyleSheet.parse(".block { display: block; width: 300px; } "
                 + ".float { float: left; width: 50px; height: 40px; } .right { float: right; } "
-                + ".item { display: inline-block; width: 20px; height: 10px; }"));
+                + ".item { display: inline-block; width: 20px; height: 10px; } text { display: inline; }"));
         UIElement block = new UIElement();
         block.addClass("block");
         UIElement floated = new UIElement();
@@ -76,7 +81,6 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
     /** CSS paints a float over the backgrounds of the blocks after it, so the pointer finds it there. */
     @Test
     public void aFloatIsOverALaterBlocksBackground() {
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.styles().addStylesheet(StyleSheet.parse("body { margin: 0; } "
                 + ".float { float: left; width: 50px; height: 40px; } .block { height: 40px; background: red; }"));
         UIElement floated = new UIElement();
@@ -93,7 +97,6 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
     /** A float of an earlier block pushes later blocks' lines aside, until they are past it. */
     @Test
     public void linesFlowRoundAnEarlierBlocksFloat() {
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.styles().addStylesheet(StyleSheet.parse("body, .page { margin: 0; } .page { width: 300px; } "
                 + ".float { float: left; width: 50px; height: 15px; } "
                 + ".item { display: inline-block; width: 100px; height: 10px; vertical-align: top; } "
@@ -124,7 +127,6 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
     /** A web table's cell forms lines, so an auto table takes the room beside a float. */
     @Test
     public void aTableBesideAFloatFillsWhatIsLeft() {
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.styles().addStylesheet(StyleSheet.parse("body, .page { margin: 0; } .page { width: 300px; } "
                 + ".table { display: table; border-spacing: 0; } .row { display: table-row; } "
                 + ".cell { display: table-cell; } .float { float: left; width: 100px; height: 100px; } "
@@ -154,7 +156,6 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
     /** A shrink-to-fit box is as wide as its right float and the line beside it together. */
     @Test
     public void aShrunkBoxHasRoomForARightFloatAndItsLine() {
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.styles().addStylesheet(StyleSheet.parse("body { margin: 0; } .shrunk { float: left; } "
                 + ".float { float: right; width: 100px; height: 40px; } "
                 + ".item { display: inline-block; width: 100px; height: 40px; vertical-align: top; }"));
@@ -173,7 +174,6 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
     /** A float in a paragraph's own line hangs out of it: what follows the paragraph starts beside it. */
     @Test
     public void aFloatInALineBelongsToTheFormattingContext() {
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.styles().addStylesheet(StyleSheet.parse(".page { display: flow-root; width: 300px; line-height: 20px; font-size: 10px; } "
                 + ".float { float: left; width: 50px; height: 70px; } .block { display: block; } .item { display: inline-block; width: 20px; height: 10px; }"));
         UIElement page = new UIElement(), first = new UIElement(), second = new UIElement(), after = new UIElement(), floated = new UIElement();

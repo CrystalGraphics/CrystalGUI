@@ -6,9 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import com.crystalgraphics.api.text.CgBakedGlyphs;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -19,7 +17,7 @@ public class InlineLayoutTest {
     private static UIDocument styled(String css, UIElement root) {
         UIDocument document = new UIDocument();
         document.styles().addStylesheet(StyleSheet.DEFAULT);
-        document.styles().addStylesheet(StyleSheet.parse(css));
+        document.styles().addStylesheet(StyleSheet.parse("text { display: inline; } " + css));
         document.append(root);
         document.update(400, 300);
         return document;
@@ -241,7 +239,6 @@ public class InlineLayoutTest {
         UIElement row = new UIElement().addClass("row"), left = new UIElement().addClass("l"),
                 right = new UIElement().addClass("r"), next = new UIElement().addClass("l");
         row.append(left).append(right).append(next);
-        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         styled(".row { display: flow-root; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
                 + " .r { float: right; width: 30px; height: 10px; }", row);
         assertEquals(70f, right.box().x(), 0.5f);
@@ -256,7 +253,6 @@ public class InlineLayoutTest {
         UIElement row = new UIElement().addClass("row");
         UIElement[] cells = new UIElement[4];
         for (int i = 0; i < 4; i++) row.append(cells[i] = new UIElement().addClass("c"));
-        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIDocument document = styled(".row { display: block; width: 200px; } .c { float: left; width: 30%; height: 10px; margin-right: 4px; }", row);
         document.update(400, 300);
         assertEquals(64f, cells[1].box().x(), 0.5f);
@@ -296,7 +292,7 @@ public class InlineLayoutTest {
         UIElement column = new UIElement().addClass("c");
         UIText a = new UIText("first"), b = new UIText("second");
         column.append(a).append(b);
-        styled(".c { width: 200px; }", column);
+        styled(".c { display: flex; flex-direction: column; width: 200px; }", column);
         assertTrue(b.box().y() > a.box().y());
     }
 
@@ -326,9 +322,8 @@ public class InlineLayoutTest {
     }
 
     @Test
-    public void onTheWebsDefaultsAPseudoElementStartsInline() {
+    public void aPseudoElementStartsInline() {
         UIElement p = new UIElement().addClass("p");
-        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement i = new UIElement().addClass("i");
         i.append(new UIText("b"));
         p.append(i);
@@ -353,12 +348,11 @@ public class InlineLayoutTest {
 
     /** A browser's normal line takes the font's ascent, descent and gap each in whole pixels, as Chrome's does. */
     @Test
-    public void aBrowsersNormalLineIsInWholePixels() {
+    public void aNormalLineIsInWholePixels() {
         UIElement p = new UIElement().addClass("p");
         UIText words = new UIText("words");
         p.append(words);
         UIDocument document = new UIDocument();
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.styles().addStylesheet(StyleSheet.parse(".p { display: block; width: 300px; font-size: 16px; }"));
         document.append(p);
         document.update(400, 300);
@@ -366,10 +360,8 @@ public class InlineLayoutTest {
     }
 
     @Test
-    public void onTheWebsDefaultsPreservedSpacesAtTheStartOfALineStay() {
+    public void preservedSpacesAtTheStartOfALineStay() {
         UIElement p = new UIElement().addClass("p"), q = new UIElement().addClass("p");
-        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
-        q.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIText afterBare = new UIText("y"), afterIndented = new UIText("y");
         p.append(new UIText("x")).append(afterBare);
         q.append(new UIText("    x")).append(afterIndented);

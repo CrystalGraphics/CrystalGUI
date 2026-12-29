@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.AlignItems;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import com.crystalgui.style.CssDefaults;
@@ -2158,8 +2159,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
-        // Whether its children have an order at all, on the web's set
-        if (property == LayoutProperties.DISPLAY && getStyle().webDefaults()) structureChanged();
+        // On the web's set the other display changes rebuild the tree. A show or hide stays local unless the children have an order
+        if (property == LayoutProperties.DISPLAY && getStyle().webDefaults()
+                && (oldValue == null || oldValue != TaffyDisplay.NONE && newValue != TaffyDisplay.NONE || hostsOrdered())) {
+            structureChanged();
+        }
         // It takes the contents' boxes away, so it changes what the box tree walks. auto starts with them out, and the
         // first layout says whether it is near
         if (property == WebCompat.CONTENT_VISIBILITY) {
@@ -2819,6 +2823,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /** Says only this node's box may appear or go: the box tree re-syncs this subtree rather than the document. */
+    private boolean hostsOrdered() {
+        Box box = box();
+        if (box == null) return false;
+        for (Box child : box.children()) {
+            Integer order = child.node().getStyle().getComputed(StylePropertyRegistry.ORDER);
+            if (order != null && order != 0) return true;
+        }
+        return false;
+    }
+
     private void displayChanged() {
         UIDocument doc = document();
         if (doc != null) doc.fireStructureChanged(this);

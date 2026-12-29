@@ -40,6 +40,8 @@ import java.util.Set;
 final class TableLayout {
 
     private final Set<Box> tables = new LinkedHashSet<>();
+    /** Cells of taffy's tables with {@code empty-cells: hide}, hidden while they hold nothing. */
+    private final Set<Box> hiding = new LinkedHashSet<>();
 
     static TableDisplay roleOf(Box box) {
         return box.node.computedStyle().get(StylePropertyRegistry.TABLE_DISPLAY);
@@ -51,6 +53,12 @@ final class TableLayout {
         // The web layout's tables are taffy's
         if (box.bridge.style.webLayout) {
             tables.remove(box);
+            if (role == TableDisplay.CELL && style.get(StylePropertyRegistry.EMPTY_CELLS) == EmptyCells.HIDE
+                    && style.get(StylePropertyRegistry.BORDER_COLLAPSE) != BorderCollapse.COLLAPSE) {
+                hiding.add(box);
+            } else if (hiding.remove(box)) {
+                hide(box, false);
+            }
             return;
         }
         if (role == TableDisplay.CELL) align(box);
@@ -125,11 +133,18 @@ final class TableLayout {
     }
 
     boolean isEmpty() {
-        return tables.isEmpty();
+        return tables.isEmpty() && hiding.isEmpty();
     }
 
     void removed(Box box) {
         tables.remove(box);
+        hiding.remove(box);
+    }
+
+    private static void hide(Box cell, boolean hidden) {
+        if (cell.layoutHidden == hidden) return;
+        cell.layoutHidden = hidden;
+        cell.tree().transformsChanged(cell);
     }
 
     /** Before layout: a table something changed in measures its cells again. */
@@ -151,6 +166,7 @@ final class TableLayout {
     boolean apply(TaffyTree taffy) {
         boolean again = false;
         for (Box table : tables) again |= apply(taffy, table);
+        for (Box cell : hiding) hide(cell, cell.hosted.isEmpty());
         return again;
     }
 
@@ -237,10 +253,7 @@ final class TableLayout {
                 }
                 boolean empty = !collapse && cell.hosted.isEmpty()
                         && cell.node.computedStyle().get(StylePropertyRegistry.EMPTY_CELLS) == EmptyCells.HIDE;
-                if (cell.layoutHidden != empty) {
-                    cell.layoutHidden = empty;
-                    cell.tree().transformsChanged(cell);
-                }
+                hide(cell, empty);
             }
         }
         if (!again) order(table);

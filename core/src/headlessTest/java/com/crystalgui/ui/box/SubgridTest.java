@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -21,6 +22,10 @@ public class SubgridTest {
             """;
 
     private final UIDocument document = new UIDocument();
+
+    {
+        ColumnBoxes.install(document);
+    }
     private final UIElement shop = element("shop");
     private final UIElement first = element("offer"), second = element("offer");
 

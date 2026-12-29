@@ -1392,7 +1392,7 @@ public final class StyleEngine {
         Styleable from = element.defaultsSource();
         if (from != null) parent = from;
         ElementStyle above = parent == null ? null : parent.getStyle();
-        boolean inside = above != null && above.webDefaultsInside();
+        boolean inside = above == null || above.webDefaultsInside();
         CssDefaults told = element.cssDefaults();
         boolean own;
         if (told != CssDefaults.INHERITED) {

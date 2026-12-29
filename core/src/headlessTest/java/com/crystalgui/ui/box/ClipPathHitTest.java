@@ -5,6 +5,7 @@ import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -15,6 +16,7 @@ public class ClipPathHitTest {
     @Test
     public void aStackedChildIsCutByAnAncestorsClipPath() {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse(".clipped { width: 100px; height: 100px; clip-path: inset(0 50px 0 0); }"
                 + " .child { position: absolute; z-index: 2; left: 0px; top: 0px; width: 100px; height: 100px; }"));
         UIElement clipped = new UIElement().addClass("clipped");

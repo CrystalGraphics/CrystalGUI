@@ -22,6 +22,8 @@
 diffview {
     width: 1800px;
     height: 1040px;
+    display: flex;
+    flex-direction: column;
 }
 
 .diff-toolbar {
@@ -55,6 +57,11 @@ diffview {
     width: 100%;
     height: 0;
     flex-grow: 1;
+}
+
+.diff-pane {
+    display: flex;
+    flex-direction: column;
 }
 
 .diff-pane-title {

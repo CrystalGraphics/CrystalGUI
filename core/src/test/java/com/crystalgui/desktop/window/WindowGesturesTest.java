@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.window;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.SnapPreview;
@@ -63,6 +64,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
 
     @Before
     public void setUpDesktop() {
+        ColumnBoxes.remove(document);
         // ANIMATIONS OFF, said out loud. This fixture asserts geometry on the frame after a gesture,
         // and every one of those numbers is mid-flight while a timeline is running -- a snap preview
         // read one frame in measures 301.6 where the half it is easing towards is 400. It used to pass

@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import java.util.List;
 import org.junit.Test;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
@@ -18,6 +19,8 @@ public class TabViewRailTest extends UiDocumentTestBase {
 
     @Test
     public void aSideRailScrollsItsTabsBetweenAPinnedHeaderAndFooter() {
+        ColumnBoxes.remove(document);
+        withDefaultStyles();
         TabView tabs = new TabView().setTabSide(TabView.TabSide.LEFT);
         tabs.layout(l -> l.width(300).height(200));
         tabs.strip().layout(l -> l.width(100));

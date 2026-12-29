@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -20,7 +21,7 @@ public class ScrollSnapTest extends UiDocumentTestBase {
     private <T extends UIElement> T strip(T view, String css) {
         document.styles().addStylesheet(StyleSheet.parse(".view { width: 150px; height: 40px; flex-direction: row;"
                 + " overflow: hidden; scroll-behavior: auto; scroll-snap-type: x mandatory; }"
-                + " .view::part(content) { flex-direction: row; } .card { width: 100px; height: 40px; } " + css));
+                + " .view::part(content) { display: flex; flex-direction: row; } .card { width: 100px; height: 40px; } " + css));
         view.addClass("view");
         for (int i = 0; i < 5; i++) view.append(new UIElement().addClass("card"));
         document.append(view);
@@ -65,6 +66,8 @@ public class ScrollSnapTest extends UiDocumentTestBase {
 
     @Test
     public void aScrollerViewsTargetSnapsToo() {
+        ColumnBoxes.remove(document);
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
         ScrollerView view = strip(new ScrollerView(), ".card { scroll-snap-align: start; }");
         view.setScroll(70f, 0f);
         frame();

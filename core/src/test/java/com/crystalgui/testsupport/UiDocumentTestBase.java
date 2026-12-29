@@ -123,6 +123,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     public final void buildDocument() {
         document = new UIDocument().markFrameThread();
         document.timeline().virtualClock(() -> documentNanos);
+        ColumnBoxes.install(document);
     }
 
     /** Installs the user-agent sheet. NOT automatic: a test that asserts on it must say so. */

@@ -1,5 +1,7 @@
 package com.crystalgui.desktop;
 
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.visual.Overflow;
@@ -27,6 +29,7 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
 
     @Before
     public void openADesktop() {
+        ColumnBoxes.remove(document);
         Desktop.setAnimationsEnabled(false);
         withDefaultStyles();
         desktop = Desktop.of(document);
@@ -105,9 +108,10 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
     /** In a layout that fills its window, a toolbar of content-sized controls states no width, yet cannot be narrower than its controls laid side by side. */
     @Test
     public void aRowOfContentSizedControlsHoldsTheWidth() {
-        UIElement root = new UIElement();
-        UIElement toolbar = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).gapColumn(8f));
+        UIElement root = new UIElement().layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
+        UIElement toolbar = new UIElement().layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).gapColumn(8f));
         UIText play = new UIText("Play"), speed = new UIText("Speed 1.00x"), target = new UIText("Target 30m");
+        for (UIText label : new UIText[] {play, speed, target}) label.layout(l -> l.flexShrink(0f));
         toolbar.append(play);
         toolbar.append(speed);
         toolbar.append(target);

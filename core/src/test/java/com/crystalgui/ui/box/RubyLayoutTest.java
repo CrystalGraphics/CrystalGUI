@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -13,11 +14,12 @@ import com.crystalgui.widget.text.UIText;
 /** {@code display: ruby}: columns in the line, each annotation over its base. */
 public class RubyLayoutTest {
 
-    private static final String CSS = ".p { display: block; width: 300px; } .r { display: ruby; }"
+    private static final String CSS = "text { display: inline; } .p { display: block; width: 300px; } .r { display: ruby; }"
             + " .rt { display: ruby-text; font-size: 6px; }";
 
     private static void lay(String css, UIElement root) {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         document.styles().addStylesheet(StyleSheet.parse(CSS + css));
         document.append(root);

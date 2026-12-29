@@ -2,9 +2,12 @@ package com.crystalgui.ui.box;
 
 import static org.junit.Assert.assertEquals;
 
+import org.joml.Vector2f;
+import org.junit.Before;
 import org.junit.Test;
 
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -14,6 +17,11 @@ public class TableLayoutTest extends UiDocumentTestBase {
     private UIElement table;
     private UIElement[][] cells;
     private UIElement[][] content;
+
+    @Before
+    public void webBoxes() {
+        ColumnBoxes.remove(document);
+    }
 
     private void lay(String css, float[][] widths) {
         document.styles().addStylesheet(StyleSheet.parse(".scores { display: table; " + css + " }"
@@ -36,6 +44,10 @@ public class TableLayoutTest extends UiDocumentTestBase {
         document.update(400, 300);
     }
 
+    private Vector2f inTable(UIElement cell) {
+        return Box.originIn(cell.box(), table.box());
+    }
+
     private void assertColumns(float... expected) {
         for (UIElement[] row : cells) {
             for (int c = 0; c < expected.length; c++) assertEquals("column " + c, expected[c], row[c].box().width(), 0.01f);
@@ -48,7 +60,7 @@ public class TableLayoutTest extends UiDocumentTestBase {
         assertColumns(40f, 90f);
         assertEquals(130f, table.box().width(), 0.01f);
         assertEquals(40f, table.box().height(), 0.01f);
-        assertEquals(40f, cells[1][1].box().x(), 0.01f);
+        assertEquals(40f, inTable(cells[1][1]).x, 0.01f);
     }
 
     @Test
@@ -69,8 +81,8 @@ public class TableLayoutTest extends UiDocumentTestBase {
     @Test
     public void spacingSitsAroundEveryCell() {
         lay("border-spacing: 4px 6px;", new float[][] {{40f, 40f}, {40f, 40f}});
-        assertEquals(4f, cells[0][0].box().x(), 0.01f);
-        assertEquals(48f, cells[0][1].box().x(), 0.01f);
+        assertEquals(4f, inTable(cells[0][0]).x, 0.01f);
+        assertEquals(48f, inTable(cells[0][1]).x, 0.01f);
         assertEquals(92f, table.box().width(), 0.01f);
         assertEquals(58f, table.box().height(), 0.01f);
     }
@@ -92,7 +104,8 @@ public class TableLayoutTest extends UiDocumentTestBase {
         table.insertAt(0, foot);
         table.insertAt(0, caption);
         document.update(400, 300);
-        assertEquals("neighbours share a border", cells[0][0].box().width() - 2f, cells[0][1].box().x(), 0.01f);
+        assertEquals("each cell has half of the border between them", 42f, cells[0][0].box().width(), 0.01f);
+        assertEquals(cells[0][0].box().width(), inTable(cells[0][1]).x - inTable(cells[0][0]).x, 0.01f);
         float bottom = table.children().get(3).box().y();
         assertEquals("the footer is below the last row", true, foot.box().y() > bottom);
         assertEquals("the caption is below the footer", true, caption.box().y() >= foot.box().y() + foot.box().height() - 0.01f);

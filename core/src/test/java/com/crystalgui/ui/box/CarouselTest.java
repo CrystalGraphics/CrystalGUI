@@ -30,7 +30,7 @@ public class CarouselTest extends UiDocumentTestBase {
                 + " .slide::scroll-marker:target-current { width: 20px; }"
                 + " .view::scroll-button(right) { content: \">\"; width: 10px; height: 10px; }"
                 + " .view::scroll-button(left) { content: \"<\"; width: 10px; height: 10px; }"
-                + " .view::scroll-button(*):disabled { width: 4px; } " + css));
+                + " .view::scroll-button(*):disabled { width: 4px; } .view::scroll-marker-group { display: flex; } " + css));
         view = new UIElement().addClass("view");
         for (int i = 0; i < 3; i++) view.append(new UIElement().addClass("slide"));
         document.append(view);

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -12,6 +13,10 @@ import com.crystalgui.ui.dom.UIElement;
 public class ContentSizingTest {
 
     private final UIDocument document = new UIDocument();
+
+    {
+        ColumnBoxes.install(document);
+    }
 
     private static final String WORDS = " .words { flex-direction: row; flex-wrap: wrap; } .word { width: 40px; height: 10px; }";
 

@@ -46,8 +46,3 @@ foreignobject {
     right: 100%;
     white-space: pre;
 }
-
-/* A carousel's markers run along it. */
-*::scroll-marker-group {
-    flex-direction: row;
-}

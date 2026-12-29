@@ -1,5 +1,8 @@
 package com.crystalgui.workbench;
 
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.text.lang.CompletionItem;
 import com.crystalgui.text.lang.CompletionList;
 import com.crystalgui.text.lang.CompletionProvider;
@@ -106,6 +109,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
     @Before
     public void openWorkbench() {
+        ColumnBoxes.remove(document);
         CgProtocols.resetForTesting();
         InMemoryFileSystem files = new InMemoryFileSystem().seed(ICON.toString(), SVG).seed(PLAIN.toString(), "one")
                 .seed(SHEET.toString(), "a { background: url(\"../icon.svg\"); }\nb { background: url(\"gone.svg\"); }");
@@ -121,7 +125,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE).installOn(serverEnd);
         workbench = new Workbench(WorkspaceClient.of(clientEnd));
-        UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
+        UIElement root = new UIElement().layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN)
+                .width(1200).height(800));
         root.append(workbench);
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
