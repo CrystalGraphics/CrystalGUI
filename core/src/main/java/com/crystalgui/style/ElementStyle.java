@@ -18,6 +18,7 @@ import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.variable.DeferredValue;
+import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.VarText;
 import lombok.Getter;
@@ -902,10 +903,20 @@ public final class ElementStyle {
      */
     public boolean declaredImportant(StyleProperty<?> p) {
         if (applied == null) return false;
+        if (p instanceof VariableProperty) return applied.match().important().contains(p.name);
         List<StyleSlot<?>> put = applied.put();
         for (int i = 0; i < put.size(); i++) {
             StyleSlot<?> slot = put.get(i);
             if (slot.property() == p && slot.origin() == StyleOrigin.IMPORTANT) return true;
+        }
+        return false;
+    }
+
+    /** Whether a matched rule gives {@code p} through a {@code var()}. */
+    public boolean declaredFromVariables(StyleProperty<?> p) {
+        if (applied == null) return false;
+        for (StyleEngine.Matched each : applied.match().declarations()) {
+            if (each.slot().property() == p && each.value() instanceof DeferredValue) return true;
         }
         return false;
     }

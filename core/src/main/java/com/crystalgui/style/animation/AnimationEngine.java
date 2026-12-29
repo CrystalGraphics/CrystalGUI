@@ -1813,10 +1813,18 @@ public final class AnimationEngine {
         var styles = element.styleEngine();
         if (styles == null || ticking || reading) return;
         styles.flush();
+        noticeHidden();
         readChanged(time.getAsLong());
     }
 
     private boolean reading;
+
+    private void noticeHidden() {
+        for (var entry : active.entrySet()) {
+            Animated animated = entry.getValue();
+            if (animated.hidden != hidden(entry.getKey(), animated)) changed.add(entry.getKey());
+        }
+    }
 
     private void readChanged(long now) {
         if (changed.isEmpty()) return;
@@ -1832,10 +1840,7 @@ public final class AnimationEngine {
 
     public void tick() {
         long now = time.getAsLong();
-        for (var entry : active.entrySet()) {
-            Animated animated = entry.getValue();
-            if (animated.hidden != hidden(entry.getKey(), animated)) changed.add(entry.getKey());
-        }
+        noticeHidden();
         readChanged(now);
         withdrawn.clear();
         for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
@@ -2060,7 +2065,7 @@ public final class AnimationEngine {
         animated.hidden = !specs.isEmpty() && hidden(element, animated);
         // One that moves `display` starts on an element going out of sight, which it keeps there: a leaving
         if (animated.hidden && !wasHidden && !undisplayedParent(element) && !goneAsPseudo(element)
-                && movesDisplay(specs)) {
+                && movesDisplay(element, specs)) {
             animated.hidden = false;
         }
         // As Blink: `display: none` cancels them, and shown again they are new ones
@@ -2150,7 +2155,7 @@ public final class AnimationEngine {
 
     /** Whether {@code element}, or anything it is in, is {@code display: none}: not where its own animation moves {@code display}. */
     private static boolean hidden(Styleable element, Animated animated) {
-        return undisplayed(element) && !movesDisplay(animated) || undisplayedParent(element) || goneAsPseudo(element);
+        return undisplayed(element) && !movesDisplay(element, animated) || undisplayedParent(element) || goneAsPseudo(element);
     }
 
     /** A pseudo-element its own rules give no box: the web makes none, whatever its animations say of {@code display}. */
@@ -2170,18 +2175,29 @@ public final class AnimationEngine {
         return element.getStyle().getComputed(LayoutProperties.DISPLAY) == TaffyDisplay.NONE;
     }
 
-    private boolean movesDisplay(List<AnimationSpec> specs) {
+    private boolean movesDisplay(Styleable element, List<AnimationSpec> specs) {
         for (int i = 0; i < specs.size(); i++) {
             Keyframes frames = keyframes.apply(specs.get(i).name());
-            if (frames != null && Arrays.asList(named(frames)).contains(LayoutProperties.DISPLAY)) return true;
+            if (frames != null && movesDisplay(element, named(frames))) return true;
         }
         return false;
     }
 
-    private static boolean movesDisplay(Animated animated) {
+    /** {@code display} itself, or a variable its {@code display} is made from. */
+    private static boolean movesDisplay(Styleable element, StyleProperty<?>[] named) {
+        for (StyleProperty<?> each : named) {
+            if (each == LayoutProperties.DISPLAY) return true;
+            if (each instanceof VariableProperty && element.getStyle().declaredFromVariables(LayoutProperties.DISPLAY)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean movesDisplay(Styleable element, Animated animated) {
         for (int i = 0; i < animated.running.size(); i++) {
             Running one = animated.running.get(i);
-            if (!one.ended && moves(one, LayoutProperties.DISPLAY)) return true;
+            if (!one.ended && movesDisplay(element, one.named)) return true;
         }
         return false;
     }

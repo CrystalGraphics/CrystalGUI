@@ -66,6 +66,10 @@ abstract class CssPage extends WaapiPage {
 
     /** {@code element.style[property] = value}; {@code ""} takes it off. */
     final void style(UIElement element, String property, String value) {
+        if (property.startsWith("--")) {
+            element.setVariable(property, value.isEmpty() ? null : value);
+            return;
+        }
         // Taken off, it is its initial value again, nothing else setting these
         ElementDeclarations.inline(element,
                 DeclarationParser.parseBlock(property + ": " + (value.isEmpty() ? "initial" : value)));
