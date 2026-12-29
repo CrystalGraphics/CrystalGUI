@@ -22,6 +22,7 @@ public final class WaapiSuite {
         pages.addAll(List.of(new CssEffectGetKeyframes()));
         pages.addAll(List.of(new CssEventDispatch()));
         pages.addAll(List.of(new CssEventOrder(), new CssCancelOnRemove(), new CssEventTypes(), new CssEventPseudo()));
+        pages.addAll(List.of(new CssDisplayNoneFinished(), new CssDisplayNonePseudo(), new CssDisplayNoneKeeps(), new CssDisplayNoneSubtree(), new CssDisplayNoneToBlock(), new CssDisplayNoneReturns(), new CssImportant(), new CssImportantTransition(), new CssComposition(), new CssCompositionKeyframes()));
         pages.addAll(TransitionPropertiesPage.pages());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut(each));
