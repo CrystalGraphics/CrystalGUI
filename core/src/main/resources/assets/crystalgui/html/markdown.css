@@ -30,8 +30,6 @@ kbd, tr { border: 1px solid var(--markdown-separator); }
 h6 { color: var(--markdown-info); }
 blockquote { border-left: 2px solid color-mix(in srgb, var(--markdown-link) 40%, transparent); }
 /* As GitHub and IntelliJ */
-.footnote-ref > a::before { content: "["; }
-.footnote-ref > a::after { content: "]"; }
 .footnotes { border-top-color: var(--markdown-separator); }
 input[type="checkbox"]:checked { border-color: var(--markdown-link); background-color: var(--markdown-link); }
 /* Centred at any zoom: IntelliJ's own offsets come out even only at some. Turned, the tick is 14.1% of its height low */
