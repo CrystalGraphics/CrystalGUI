@@ -10,6 +10,7 @@ import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.scroll.ScrollerView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -28,6 +29,10 @@ public final class WelcomeView extends UIElement implements DataProvider {
     public static final String CLASS = "welcome-view";
     public static final String ROW_CLASS = "welcome-row";
     public static final String NEW_CLASS = "welcome-new";
+    public static final String OPEN_CLASS = "welcome-open";
+
+    // One in the list's head and one on the empty screen
+    private final List<Button> openFolders = new ArrayList<>(2);
 
     private final Consumer<FsMessages.ProjectEntry> open;
     private final UIElement column = new UIElement();
@@ -50,7 +55,11 @@ public final class WelcomeView extends UIElement implements DataProvider {
         UIText title = new UIText("Projects");
         title.addClass("welcome-title");
         head.append(title);
-        head.append(newProject(create));
+        UIElement buttons = new UIElement();
+        buttons.addClass("welcome-buttons");
+        buttons.append(openFolder());
+        buttons.append(newProject(create));
+        head.append(buttons);
         column.append(head);
         search.setPlaceholder("Search projects");
         search.setPlaceholderShownUnfocused(true);
@@ -63,13 +72,26 @@ public final class WelcomeView extends UIElement implements DataProvider {
         UIText none = new UIText("No projects yet");
         none.addClass("welcome-title");
         empty.append(none);
-        empty.append(newProject(create));
+        UIElement either = new UIElement();
+        either.addClass("welcome-buttons");
+        either.append(openFolder());
+        either.append(newProject(create));
+        empty.append(either);
         UIText note = new UIText("Projects are saved with this world, in crystalgui/projects.");
         note.addClass("welcome-note");
         empty.append(note);
     }
 
     /** What a row's commands act through. */
+    private Button openFolder() {
+        Button button = new Button("Open Folder\u2026");
+        button.addClass(OPEN_CLASS);
+        button.setEnabled(false);
+        button.onPressed.connect(() -> projects.openFolder());
+        openFolders.add(button);
+        return button;
+    }
+
     void provide(ProjectWindows projects) {
         this.projects = projects;
     }
@@ -91,6 +113,7 @@ public final class WelcomeView extends UIElement implements DataProvider {
     public void show(List<FsMessages.ProjectEntry> entries, Predicate<String> openAlready) {
         this.entries = List.copyOf(entries);
         this.openAlready = openAlready;
+        for (Button button : openFolders) button.setEnabled(projects != null && projects.canOpenFolder());
         UIElement wanted = entries.isEmpty() ? empty : column;
         if (wanted.parentElement() != this) {
             (entries.isEmpty() ? column : empty).removeSelf();

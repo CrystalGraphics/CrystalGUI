@@ -22,6 +22,9 @@ import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.InputDialog;
 
 import com.crystalgui.workbench.EditorTabCommands;
+import com.crystalgraphics.platform.CgFileDialog;
+import com.crystalgui.ui.service.UiFileDialog;
+import com.crystalgui.workbench.ProjectImport;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.WorkbenchSettings;
 import com.crystalgui.workbench.search.GoToFile;
@@ -61,6 +64,7 @@ public final class ExplorerCommands {
 
     public static final String NEW_FILE = "explorer.newFile";
     public static final String NEW_FOLDER = "explorer.newFolder";
+    public static final String ADD_FILES = "explorer.addFiles";
 
     /** The New ▸ presets, offered only where they make sense. @see #contributeNewMenu */
     public static final String NEW_PACKAGE = "explorer.newPackage";
@@ -163,6 +167,19 @@ public final class ExplorerCommands {
                                 destinationFor(workbenchFor(context), context))));
 
         // CUT, COPY, PASTE, RENAME AND DELETE are TreeEditing's, over the whole selection, and
+        registry.register(Command.of(ADD_FILES, "Add Files\u2026")
+                .menu(MenuId.EXPLORER_CONTEXT, "1_new", 20)
+                .run(context -> {
+                    Workbench workbench = workbenchFor(context);
+                    CgPath folder = destinationFor(workbench, context);
+                    UiFileDialog.show(CgFileDialog.files().title("Add Files"),
+                            chosen -> ProjectImport.files(workbench, chosen, folder, added -> { }));
+                })
+                .enabledWhen(context -> CgFileDialog.isAvailable() && workbenchFor(context) != null
+                        && destinationFor(workbenchFor(context), context) != null
+                        && mayWrite(workbenchFor(context),
+                                destinationFor(workbenchFor(context), context))));
+
         // ProjectExtension contributes their rows to this menu. @see ExplorerEditModel
 
         registry.register(Command.of(RESTORE_DELETED, "Restore Deleted File…")

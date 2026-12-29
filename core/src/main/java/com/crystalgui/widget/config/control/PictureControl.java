@@ -1,5 +1,7 @@
 package com.crystalgui.widget.config.control;
 
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.StateTypes;
@@ -66,6 +68,11 @@ public class PictureControl extends AssetControl {
     public PictureControl keepsPictures(BiConsumer<TransferPicture, Consumer<String>> keep) {
         TransferProvider.of(TransferPicture.class, "Use this picture", picture -> keep.accept(picture, this::choose)).on(this);
         return this;
+    }
+
+    @Override
+    protected CgFileDialog fileDialog() {
+        return CgFileDialog.file().filter("Pictures", CgImageTypes.globs()).filter("All files", "*.*");
     }
 
     @Override

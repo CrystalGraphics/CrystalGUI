@@ -24435,16 +24435,17 @@ com/crystalgui/widget/config/control/ArrayControl
 com/crystalgui/widget/config/control/AssetControl
   access public
   extends com/crystalgui/widget/config/ValueControl
-  field public,final onBrowse Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final BROWSE_CLASS Ljava/lang/String;
   field public,static,final CHANGED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FIELD_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method protected fileDialog ()Lcom/crystalgraphics/platform/CgFileDialog;
   method protected writeToWidgets (Ljava/lang/String;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;Ljava/lang/String;)V
   method public browseButton ()Lcom/crystalgui/widget/control/Button;
+  method public browses (Ljava/lang/Runnable;)Lcom/crystalgui/widget/config/control/AssetControl;
   method public choose (Ljava/lang/String;)V
   method public field ()Lcom/crystalgui/widget/control/TextField;
   method public takesFiles (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/config/control/AssetControl;
@@ -24592,6 +24593,7 @@ com/crystalgui/widget/config/control/PictureControl
   field public,static,final EMPTY_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final THUMBNAIL_CLASS Ljava/lang/String;
+  method protected fileDialog ()Lcom/crystalgraphics/platform/CgFileDialog;
   method protected writeToWidgets (Ljava/lang/String;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;Ljava/lang/String;)V
@@ -25887,6 +25889,9 @@ com/crystalgui/widget/image/ImagePicker
   method public claimsKey (ICI)Z
   method public clear ()V
   method public paste ()V
+  method public take (Lcom/crystalgui/ui/service/TransferFiles;)V
+  method public take (Lcom/crystalgui/ui/service/TransferPicture;)V
+  method public take (Ljava/lang/String;)V
   method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/image/PickedImage
   access public,final,record
@@ -25895,9 +25900,6 @@ com/crystalgui/widget/image/PickedImage
   method public address ()Ljava/lang/String;
   method public bytes ()[B
   method public extension ()Ljava/lang/String;
-  method public take (Lcom/crystalgui/ui/service/TransferFiles;)V
-  method public take (Lcom/crystalgui/ui/service/TransferPicture;)V
-  method public take (Ljava/lang/String;)V
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -28683,6 +28685,8 @@ com/crystalgui/workbench/ProjectImport
   access public,final
   extends java/lang/Object
   method public,static files (Lcom/crystalgui/workbench/WorkbenchContext;Ljava/util/List;Lcom/crystalgui/fs/CgPath;Ljava/util/function/Consumer;)V
+  method public,static onDisk (Lcom/crystalgui/ui/service/TransferPicture;Ljava/nio/file/Path;Ljava/util/function/Consumer;)V
+  method public,static onDisk (Ljava/util/List;Ljava/nio/file/Path;Ljava/util/function/Consumer;)V
   method public,static picture (Lcom/crystalgui/workbench/WorkbenchContext;Lcom/crystalgui/ui/service/TransferPicture;Lcom/crystalgui/fs/CgPath;Ljava/util/function/Consumer;)V
 com/crystalgui/workbench/SaveActions
   access public,final
@@ -28692,8 +28696,6 @@ com/crystalgui/workbench/SaveActions
   method public othersEditing (Lcom/crystalgui/fs/CgPath;)Ljava/lang/String;
   method public othersViewing (Lcom/crystalgui/fs/CgPath;)Ljava/lang/String;
   method public overwriteActiveFile ()Z
-  method public,static onDisk (Lcom/crystalgui/ui/service/TransferPicture;Ljava/nio/file/Path;Ljava/util/function/Consumer;)V
-  method public,static onDisk (Ljava/util/List;Ljava/nio/file/Path;Ljava/util/function/Consumer;)V
   method public saveActiveFile ()Z
   method public saveAll ()I
   method public unsavedFiles ()Ljava/util/List;
@@ -30068,6 +30070,7 @@ com/crystalgui/workbench/explorer/ExplorerBinding
 com/crystalgui/workbench/explorer/ExplorerCommands
   access public,final
   extends java/lang/Object
+  field public,static,final ADD_FILES Ljava/lang/String;
   field public,static,final CONFIGURE_EDITOR_TABS Ljava/lang/String;
   field public,static,final COPY_PATH Ljava/lang/String;
   field public,static,final COPY_RELATIVE_PATH Ljava/lang/String;
@@ -30584,6 +30587,7 @@ com/crystalgui/workbench/projects/WelcomeView
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final NEW_CLASS Ljava/lang/String;
+  field public,static,final OPEN_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method public <init> (Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
