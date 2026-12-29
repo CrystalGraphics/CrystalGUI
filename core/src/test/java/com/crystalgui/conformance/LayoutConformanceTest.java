@@ -11,6 +11,7 @@ import java.util.Set;
 import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Measurable;
@@ -88,6 +89,7 @@ public class LayoutConformanceTest {
 
     private static UIElement element(JsonObject node, StringBuilder css, List<JsonObject> nodes, List<UIElement> elements) {
         UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural"))
+                : node.has("viewBox") ? drawing(node.getAsJsonArray("viewBox"))
                 : node.has("spans") ? spanning(node.getAsJsonArray("spans")) : new UIElement();
         element.setId("n" + nodes.size());
         css.append("#n").append(nodes.size()).append(" { ");
@@ -117,6 +119,11 @@ public class LayoutConformanceTest {
                 return rows;
             }
         };
+    }
+
+    /** An {@code svg} with a {@code viewBox} and no size. */
+    private static UIElement drawing(JsonArray size) {
+        return new SvgElement().viewBox(0f, 0f, size.get(0).getAsFloat(), size.get(1).getAsFloat());
     }
 
     /** An {@code img} or a {@code canvas}: a UIImage whose picture is this size. */

@@ -142,7 +142,9 @@
       else if (e.tagName === 'CANVAS') n.natural = [e.width, e.height];
       else if (e.tagName === 'svg') {
         const box = e.viewBox.baseVal, set = ['width', 'height'].map(a => parseFloat(e.getAttribute(a)));
-        n.natural = set.every(v => v >= 0) ? set : box && box.width ? [box.width, box.height] : [300, 150];
+        // With neither side of its own, a viewBox is a shape and no size
+        if (!set.some(v => v >= 0) && box && box.width) n.viewBox = [box.width, box.height];
+        else n.natural = set.every(v => v >= 0) ? set : box && box.width ? [box.width, box.height] : [300, 150];
       }
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
       // Its shapes are drawing, not boxes
