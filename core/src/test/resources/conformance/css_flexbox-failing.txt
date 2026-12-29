@@ -174,8 +174,6 @@ css/css-flexbox/interactive/flexbox_interactive_break-before-column-item.html
   every element is where Chrome puts it
 css/css-flexbox/interactive/flexbox_interactive_break-natural.html
   every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/auto-min-size-001.html
-  every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-baseline-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-compat-001.html

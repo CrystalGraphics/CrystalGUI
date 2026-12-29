@@ -1211,6 +1211,11 @@ public final class BoxTree {
                 public boolean replaced() {
                     return measurable.replaced();
                 }
+
+                @Override
+                public boolean compressible() {
+                    return measurable.compressible();
+                }
             });
         }
         return id;

@@ -995,6 +995,11 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
     }
 
     @Override
+    public boolean compressible() {
+        return true;
+    }
+
+    @Override
     public Size measure(Constraints constraints) {
         float[] vb = document.viewBox();
         float w = vb == null ? DEFAULT_WIDTH : vb[2], h = vb == null ? DEFAULT_HEIGHT : vb[3];

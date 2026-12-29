@@ -188,6 +188,11 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox, Data
     }
 
     @Override
+    public boolean compressible() {
+        return true;
+    }
+
+    @Override
     public Size measure(Constraints constraints) {
         readNaturalSize();
         float w = knownWidth, h = knownHeight;
