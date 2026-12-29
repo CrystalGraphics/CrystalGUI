@@ -53,16 +53,18 @@ public class GridTemplateValue extends StyleValue<GridTemplate> {
         Tracks tracks = tracks(tokens, true);
         if (tracks == null) return null;
         int repeating = 0;
-        boolean fixed = true;
+        boolean fixed = true, flexible = false;
         for (GridTemplateComponent component : tracks.components) {
             if (component.isAutoRepetition()) repeating++;
             for (TrackSizingFunction track : component.isSingle() ? List.of(component.getSingle())
                     : component.getRepeat().getTracks()) {
                 fixed &= isFixed(track);
+                flexible |= track.isFlexible();
             }
         }
-        // auto-fill counts how many fit, so every track needs a size to count with
-        if (repeating > 1 || repeating == 1 && !fixed) return null;
+        // auto-fill counts how many fit, so every track needs a size to count with: its own, or in grid lanes its
+        // contents'. A grid container makes no tracks of an intrinsic one
+        if (repeating > 1 || repeating == 1 && !fixed && flexible) return null;
         return new GridTemplate(tracks.components, tracks.names);
     }
 
