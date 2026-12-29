@@ -1190,6 +1190,9 @@ public final class CgUiImagePainter {
     /** Brushes kept per icon. */
     private static final int BRUSHES_PER_ICON = 8;
 
+    /** A system icon's natural size: what our own file icons are drawn at. */
+    private static final float SYSTEM_ICON_SIZE = 16f;
+
     /**
      * The icon's document now: read again when a document changed, or when a reload may have added or removed its
      * {@code _dark} file, which changes no document.
@@ -1450,6 +1453,7 @@ public final class CgUiImagePainter {
                 CgBrush b = sheet(s);
                 yield b == null ? -1f : b.regionWidth();
             }
+            case CgUiImage.Icon i when SystemIcons.is(i.source()) -> SYSTEM_ICON_SIZE;
             case CgUiImage.Icon i -> {
                 SvgPicture svg = iconDocument(i);
                 // icon() has its viewBox's: the size a file from an icon set states is no size for ours
@@ -1477,6 +1481,7 @@ public final class CgUiImagePainter {
                 CgBrush b = sheet(s);
                 yield b == null ? -1f : b.regionHeight();
             }
+            case CgUiImage.Icon i when SystemIcons.is(i.source()) -> SYSTEM_ICON_SIZE;
             case CgUiImage.Icon i -> {
                 SvgPicture svg = iconDocument(i);
                 yield svg == null ? -1f : i.named() ? svg.height() : svg.naturalHeight();
@@ -1509,6 +1514,7 @@ public final class CgUiImagePainter {
 
     @Nullable
     private SvgPicture iconDocument(CgUiImage.Icon i) {
+        if (SystemIcons.is(i.source())) return null;
         Icon state = state(i);
         synchronized (state) {
             return document(i, state);
