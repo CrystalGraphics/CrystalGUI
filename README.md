@@ -67,10 +67,11 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
 | **Reading&nbsp;CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (29,342 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
 | **Computed&nbsp;values** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (14,492 of 14,492) | a value is worked out to the same answer as Chrome's, such as `calc(10px - 0.5em)` in `40px` text, which is `-10px` |
+| **Web&nbsp;Animations&nbsp;API** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (5,134 of 5,134) | animations made and controlled from code behave as in Chrome. The tests are JavaScript, rewritten in Java |
 | **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (53,980 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
-| **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **100%** (711 of 711) | every element is where Chrome puts it, to within a pixel |
-| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **100%** (713 of 713) | the same |
-| **SVG&nbsp;pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **85%** (646 of 753) | our picture is the one the test asks for, and matches Chrome's |
+| **Flexbox** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **95%** (1,948 of 2,043) | every element is where Chrome puts it, to within a pixel |
+| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (844 of 845) | the same |
+| **SVG&nbsp;pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **86%** (648 of 753) | our picture is the one the test asks for, and matches Chrome's |
 | **SVG&nbsp;animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (73 of 74) | the same, partway through the animation |
 
 **What we can't do yet counts against us.**

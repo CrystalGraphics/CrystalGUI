@@ -53,7 +53,7 @@ One group:
 ./gradlew conformance --suite=grid
 ```
 
-The groups are `names`, `reading`, `movement`, `grid`, `flexbox`, `css_flexbox`, `block`, `float`, `grid_lanes`, `text`, `svg_pictures`, `svg_animations` and
+The groups are `names`, `reading`, `computed`, `movement`, `web_animations`, `grid`, `flexbox`, `css_flexbox`, `block`, `float`, `grid_lanes`, `text`, `svg_pictures`, `svg_animations` and
 `css_pictures`. The last is about 21,000 pictures, so it only runs when you name it.
 
 The picture groups need a graphics card, and download web-platform-tests the first time (about 70 MB, 350 MB on disk).
@@ -107,6 +107,7 @@ same in all of them. It started in 2010, and it's
 | **[Reading CSS](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Is `color: #FEDCBA` a colour?* Values that are nearly right are in there too, and those have to be refused. The tests are in the `parsing` folder of each part of CSS, [such as colours](https://github.com/web-platform-tests/wpt/tree/master/css/css-color/parsing) |
 | **[Computed values](https://github.com/web-platform-tests/wpt/tree/master/css)** | *In `40px` text, how much is `calc(10px - 0.5em)`?* Half of `40px` is `20px`, so it has to come to `-10px`. Reading a value only asks whether it's allowed, and this asks what it comes to. They're the files in the `parsing` folders with `computed` in their names, [such as the one for the space between letters](https://github.com/web-platform-tests/wpt/blob/master/css/css-text/parsing/letter-spacing-computed.html) |
 | **[Movement](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Something turns from 100 to 180 degrees. An eighth of the way through, is it at 110?* They're in the `animation` folders, [such as the one for turning and moving](https://github.com/web-platform-tests/wpt/tree/master/css/css-transforms/animation) |
+| **[Web Animations API](https://github.com/web-platform-tests/wpt/tree/master/web-animations)** | *Pause an animation halfway, then run it backwards. Where is it, and what does it say it's doing?* They're written in JavaScript, so we rewrote them in Java |
 | **[SVG pictures and animations](https://github.com/web-platform-tests/wpt/tree/master/svg)** | *Does this drawing look the same as it does in Chrome?* Nearly half of the pictures, and nearly all of the animations, are from [the W3C's own SVG test suite](https://www.w3.org/Graphics/SVG/Test/20110816/) of 2011. The W3C sets the SVG standard, and the group behind it published them to check that a program follows it |
 | **[CSS pictures](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Does this page look the same as the page it says it should, and as it does in Chrome?* About 21,000 of them, so they only run when you name them |
 | **[The part of grid that's about subgrids](https://github.com/web-platform-tests/wpt/tree/master/css/css-grid/subgrid)** | *Do the insides of separate cards line up with each other?* |

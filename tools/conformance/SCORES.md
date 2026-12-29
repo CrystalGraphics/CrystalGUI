@@ -4,14 +4,14 @@ web-platform-tests `0a65532a3871`.
 
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
-| block | 309 | 327 | 94.4% |  |
+| block | 327 | 327 | 100.0% |  |
 | computed | 14,492 | 14,492 | 100.0% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
-| css_flexbox | 1,132 | 1,321 | 85.6% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
-| css_tables | 172 | 338 | 50.8% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
-| flexbox | 711 | 711 | 100.0% | 11: scrollbars that take up room, as a browser's own do |
-| float | 61 | 63 | 96.8% |  |
-| grid | 713 | 713 | 100.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
-| grid_lanes | 48 | 119 | 40.3% |  |
+| css_flexbox | 1,226 | 1,321 | 92.8% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
+| css_tables | 271 | 338 | 80.1% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
+| flexbox | 722 | 722 | 100.0% |  |
+| float | 63 | 63 | 100.0% |  |
+| grid | 726 | 726 | 100.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 2: the page can't be recorded |
+| grid_lanes | 118 | 119 | 99.1% |  |
 | movement | 53,980 | 53,980 | 100.0% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
@@ -26,5 +26,6 @@ web-platform-tests `0a65532a3871`.
 | text-lines | 19,346 | 19,346 | 100.0% |  |
 | text-lines-java8 | 19,346 | 19,346 | 100.0% |  |
 | text-words | 1,944 | 1,944 | 100.0% |  |
+| webanimations | 5,134 (6 of them extras of ours) | 5,134 | 100.0% | 365: Chrome fails it too; 36: Chrome has no such property; 1: Java has no cancel event, only finished(), which the web rejects at once; 2: Java has no prototype to list an interface's members from; 3: Java has no realms or documents in frames; 1: Java's signals are heard as the call is made; 64: Java's types can't express it; 2: NaN is how auto is said here; 6: a Java TimelineTrigger is one range, given at construction; 1: a move within the document keeps the element's animations here, as moveBefore() does; 7: a pseudo-element with no content is never made here; 2: a pseudo-element with no content is not made; 1: a pseudo-element's list takes no subtree; 12: a value CSS refuses throws here; 9: an effect here always has a target; 11: an effect here animates ::before, ::after and ::marker; 1: keyframe values come back as written; 1: math is kept worked out, not as written; 2: nothing here is a visited link; 4: there are no frames within a document here; 2: there is no default font size for each font family; 4: there is no document without a window here; 2: there is no event object here: the signal gives the Animation |
 
 Recorded again: `grid_lanes`, whose score isn't comparable with its earlier one.
