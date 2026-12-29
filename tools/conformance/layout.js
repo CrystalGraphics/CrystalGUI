@@ -96,8 +96,10 @@
       }
       // A lanes container's `normal` tolerance is its font's size, which only the browser's page knows
       if (/grid-lanes/.test(c.display)) out['fit-tolerance'] ||= em + 'px';
-      // What the browser's own stylesheet gives a heading, a paragraph or a rule
-      if (/^(P|H[1-6]|HR)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      // What the browser's own stylesheet gives a heading, a paragraph, a rule, a list or other block text
+      if (/^(P|H[1-6]|HR|PRE|UL|OL|DL|BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      if (/^(BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['left', 'right']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      if (/^(UL|OL)$/.test(e.tagName)) for (const side of ['left', 'right']) out[`padding-${side}`] ||= c[`padding-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
         'inline-end': c.direction === 'rtl' ? 'left' : 'right' };
       for (const [from, to] of vertical ? [] : Object.entries(logical)) {
