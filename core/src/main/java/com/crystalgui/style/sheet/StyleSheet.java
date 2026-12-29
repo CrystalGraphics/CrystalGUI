@@ -628,7 +628,7 @@ public final class StyleSheet {
     }
 
     @Nullable
-    private static FrameKey keyOf(String selector) {
+    static FrameKey keyOf(String selector) {
         String[] words = selector.trim().split("\\s+");
         if (words.length == 2) {
             AnimationRange.Phase phase = AnimationRange.phase(words[0].toLowerCase(java.util.Locale.ROOT));
