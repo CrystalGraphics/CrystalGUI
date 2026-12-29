@@ -78,6 +78,9 @@ public final class UiDataKeys {
     /** The link at this position. */
     public static final DataKey<PageLink> LINK = DataKey.create("link", PageLink.class);
 
+    /** The address of the picture at this position: a resource id, a file or a {@code data:} URL. */
+    public static final DataKey<String> PICTURE_ADDRESS = DataKey.create("pictureAddress", String.class);
+
     /** The emoji picker for the text at this position, where emoji may be typed: what {@code Mod+E} and Emoji… open. */
     public static final DataKey<EmojiPicker> EMOJI_PICKER =
             DataKey.create("emojiPicker", EmojiPicker.class);

@@ -17,7 +17,7 @@ import java.util.Set;
 public final class AnimationShorthand implements Shorthand {
 
     private static final Set<String> DIRECTIONS = Set.of("normal", "reverse", "alternate", "alternate-reverse");
-    private static final Set<String> FILLS = Set.of("forwards", "backwards", "both");
+    private static final Set<String> FILLS = Set.of("none", "forwards", "backwards", "both");
     private static final Set<String> STATES = Set.of("running", "paused");
 
     @Override
@@ -47,8 +47,9 @@ public final class AnimationShorthand implements Shorthand {
                 String word = token.toLowerCase(Locale.ROOT);
                 int at;
                 if (AnimationSpec.time(token) != null) at = part[1] == null ? 1 : 3;
-                else if (AnimationSpec.easing(token) != null) at = 2;
-                else if (word.equals("infinite") || word.matches("\\d*\\.?\\d+")) at = 4;
+                // A second word of a kind already said is the name: `ease ease` plays `ease` eased
+                else if (AnimationSpec.easing(token) != null && part[2] == null) at = 2;
+                else if ((word.equals("infinite") || word.matches("\\d*\\.?\\d+")) && part[4] == null) at = 4;
                 else if (DIRECTIONS.contains(word) && part[5] == null) at = 5;
                 else if (FILLS.contains(word) && part[6] == null) at = 6;
                 else if (STATES.contains(word) && part[7] == null) at = 7;

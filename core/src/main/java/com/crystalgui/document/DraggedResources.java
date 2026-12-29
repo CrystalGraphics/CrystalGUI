@@ -1,6 +1,7 @@
 package com.crystalgui.document;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.service.TransferData;
@@ -26,6 +27,11 @@ public record DraggedResources(List<Resource> resources) implements TransferData
 
     @Override
     public <D> D as(Class<D> type) {
+        if (type == String.class) {
+            // As text, their paths: what a text field or another program takes
+            return type.cast(resources.stream().map(each -> each.isProject() ? each.asPath().path() : each.toString())
+                    .collect(Collectors.joining("\n")));
+        }
         return type.isInstance(this) ? type.cast(this) : null;
     }
 

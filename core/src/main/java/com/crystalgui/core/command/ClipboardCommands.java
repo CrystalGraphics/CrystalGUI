@@ -1,7 +1,9 @@
 package com.crystalgui.core.command;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.TransferHtml;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.dom.PageHtml;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.PageLink;
 import com.crystalgui.core.data.ClipboardActions;
@@ -34,6 +36,8 @@ public final class ClipboardCommands {
     public static final String PASTE = "edit.paste";
     public static final String SELECT_ALL = "edit.selectAll";
     public static final String OPEN_LINK = "link.open";
+    /** Copies the picture under {@code UiDataKeys.PICTURE_ADDRESS}. */
+    public static final String COPY_IMAGE = "image.copy";
     public static final String COPY_LINK = "link.copy";
 
     /** Registers into {@link Commands#global()}. Idempotent. */
@@ -80,6 +84,13 @@ public final class ClipboardCommands {
                     ClipboardActions actions = data.get(UiDataKeys.CLIPBOARD);
                     if (actions != null && actions.canSelectPage()) actions.selectPage();
                 }));
+        registry.register(Command.of(COPY_IMAGE, "Copy Image")
+                .icon(ActionIcons.COPY)
+                .enabledWhereData(data -> data.get(UiDataKeys.PICTURE_ADDRESS) != null)
+                .runWithData(data -> {
+                    String address = data.get(UiDataKeys.PICTURE_ADDRESS);
+                    if (address != null) UiClipboard.process().copyImage(address);
+                }));
         registry.register(Command.of(OPEN_LINK, "Open Link")
                 .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)
                 .runWithData(data -> {
@@ -90,8 +101,19 @@ public final class ClipboardCommands {
                 .enabledWhereData(data -> data.get(UiDataKeys.LINK) != null)
                 .runWithData(data -> {
                     PageLink link = data.get(UiDataKeys.LINK);
-                    if (link != null) CgHostThread.CLIENT.run(() -> CgClipboard.set(link.address()));
+                    if (link != null) copy(link);
                 }));
+    }
+
+    /** The address, and beside it the titled link for a program that keeps formatting. */
+    private static void copy(PageLink link) {
+        String address = link.address(), title = link.title();
+        if (title.isEmpty() || title.equals(address) || !address.contains(":")) {
+            UiClipboard.process().setText(address);
+            return;
+        }
+        String html = "<a href=\"" + PageHtml.escape(address) + "\">" + PageHtml.escape(title) + "</a>";
+        UiClipboard.process().put(TransferData.of(new TransferHtml(html), address));
     }
 
     /** Greyed when nothing here provides a clipboard at all, which is an honest answer rather than a

@@ -312,6 +312,8 @@ flamechart {
     gap: 8px;
     padding: 16px;
     overflow: scroll;
+    /* No bar over the chart: the wheel and a drag move it */
+    scrollbar-width: none;
     border-radius: var(--radius-panel);
     background: var(--profiler-panel-bg);
 

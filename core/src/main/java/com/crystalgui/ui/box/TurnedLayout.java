@@ -126,7 +126,8 @@ final class TurnedLayout {
             }
             TaffyStyle outer = box.bridge.style.copy();
             if (holder(box).writing != null) turn(outer, holder(box).writing);
-            outer.blockStartsRight = box.writing == null ? null : rightToLeft(box.writing);
+            // A horizontal box in a vertical one has its lines across that one's columns, stacking from its start
+            outer.blockStartsRight = box.writing != null && rightToLeft(box.writing);
             taffy.setStyle(box.proxy, outer);
         } else {
             remove(taffy, box);
@@ -278,7 +279,14 @@ final class TurnedLayout {
     void apply(TaffyTree taffy, Consumer<Box> read) {
         for (int i = 0; i < roots.size(); i++) {
             Box box = roots.get(i);
-            FloatSize given = taffy.getLayout(box.proxy).size();
+            Layout stood = taffy.getLayout(box.proxy);
+            FloatSize given = stood.size();
+            // A root is placed where its stand-in is, so one that only moved is read again too
+            if (stood.location().x != box.givenX || stood.location().y != box.givenY) {
+                box.givenX = stood.location().x;
+                box.givenY = stood.location().y;
+                box.read = false;
+            }
             if (!box.pinnedTurn || given.width != box.givenWidth || given.height != box.givenHeight
                     || taffy.isDirty(box.taffyId)) {
                 box.pinnedTurn = true;
@@ -333,15 +341,40 @@ final class TurnedLayout {
     // ── Turning ───────────────────────────────────────────────────────────────
 
     /** Writes a physical style into the logical space of {@code mode}. */
-    /** A grid lines vertical boxes up in a column by where their lines' first and last content starts. */
+    /** A grid or a column flex box lines vertical boxes up by the middles of their first and last lines. */
     private static void baselines(TaffyTree taffy, Box box, float across, TaffyStyle stand) {
-        stand.blockBaseline = stand.lastBlockBaseline = Float.NaN;
-        for (NodeId child : taffy.getChildren(box.taffyId)) {
+        stand.blockBaseline = lineMiddle(taffy, box, false);
+        stand.lastBlockBaseline = across - lineMiddle(taffy, box, true);
+    }
+
+    /**
+     * Where the middle of {@code box}'s first line, or its last, comes down from its top while it is still unturned; NaN
+     * with nothing in it. An empty element stands for a line by its own middle.
+     */
+    private static float lineMiddle(TaffyTree taffy, Box box, boolean last) {
+        List<NodeId> children = taffy.getChildren(box.taffyId);
+        for (int i = 0; i < children.size(); i++) {
+            NodeId child = children.get(last ? children.size() - 1 - i : i);
             if (taffy.getStyle(child).position == TaffyPosition.ABSOLUTE) continue;
-            float start = taffy.getLayout(child).location().y;
-            if (Float.isNaN(stand.blockBaseline)) stand.blockBaseline = start;
-            stand.lastBlockBaseline = across - start;
+            Layout at = taffy.getLayout(child);
+            float top = at.location().y, height = at.size().height;
+            Box own = hosted(box, child);
+            if (own == null) {
+                float line = InlineLayout.lineThickness(box, child, at.size().width, last);
+                if (Float.isNaN(line)) return top + height / 2f;
+                return last ? top + height - line / 2f : top + line / 2f;
+            }
+            float inner = lineMiddle(taffy, own, last);
+            return top + (Float.isNaN(inner) ? height / 2f : inner);
         }
+        return Float.NaN;
+    }
+
+    private static Box hosted(Box box, NodeId node) {
+        for (Box child : box.hosted) {
+            if (node.equals(child.taffyId)) return child;
+        }
+        return null;
     }
 
     static void turn(TaffyStyle style, WritingMode mode) {

@@ -10,6 +10,7 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.input.CgDragDrop;
 import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgui.ui.box.Box;
 import com.crystalgraphics.loading.CgLoadingScreen;
@@ -442,6 +443,27 @@ public final class CgUiScreen {
         return installed && CgScreens.isOpen(MENU_OWNER);
     }
 
+    /** What is dragged over the window from another program, taken while the desktop's screen is in front. */
+    private static final CgDragDrop.Target DROPS = new CgDragDrop.Target() {
+        @Override
+        public int over(CgDragDrop.Incoming drag) {
+            CgUiViewport shown = viewport;
+            return shown != null && isOpen() ? shown.over(drag) : CgDragDrop.NONE;
+        }
+
+        @Override
+        public void leave() {
+            CgUiViewport shown = viewport;
+            if (shown != null) shown.leave();
+        }
+
+        @Override
+        public int drop(CgDragDrop.Incoming drag) {
+            CgUiViewport shown = viewport;
+            return shown != null && isOpen() ? shown.drop(drag) : CgDragDrop.NONE;
+        }
+    };
+
     private CgUiScreen() {
     }
 
@@ -768,8 +790,18 @@ public final class CgUiScreen {
         CgTrace.zoneDone(UiTrace.FLOW, "screen:tick", ticking);
     }
 
+    private static boolean takingDrops;
+
+    // Only while our screen is in front: a target on the window also takes the drops the game's own screens would
+    private static void takeDrops(boolean take) {
+        if (take == takingDrops) return;
+        takingDrops = take;
+        CgDragDrop.watch(take ? DROPS : null);
+    }
+
     /** The next frame's mode, from what is up and what the newest frame says the desktop holds. */
     private static void decideMode(boolean ours) {
+        takeDrops(ours);
         CgUiViewport shown = viewport;
         if (shown == null) {
             mode = Mode.NONE;
@@ -972,6 +1004,7 @@ public final class CgUiScreen {
         ScreenUp screenUp = gameScreen;
         gameScreen = null;
         if (screenUp != null) screenUp.dispose();
+        takeDrops(false);
         CgUiViewport shown = viewport;
         if (shown == null) down.run();
         else {

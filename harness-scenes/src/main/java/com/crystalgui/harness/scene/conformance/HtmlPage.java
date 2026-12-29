@@ -57,7 +57,8 @@ final class HtmlPage implements Page, HtmlHost {
     }
 
     static Source file(Path file) throws IOException {
-        String text = Files.readString(file, StandardCharsets.UTF_8).replace("url(", "url(wpt:").replace("url(wpt:\"data", "url(\"data");
+        // A file's address is one of the mounted set; a data: address is its own, quoted or not
+        String text = Files.readString(file, StandardCharsets.UTF_8).replaceAll("url\\(([\"']?)(?!data:)", "url($1wpt:");
         return new Source(HtmlParser.document(text), "");
     }
 

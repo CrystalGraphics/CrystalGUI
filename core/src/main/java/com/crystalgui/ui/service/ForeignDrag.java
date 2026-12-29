@@ -1,5 +1,7 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.core.data.ReadOnlyVec2f;
+import org.joml.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -41,6 +43,9 @@ public final class ForeignDrag {
     @Nullable
     private Object payload;
     private boolean accepted;
+    /** Where this drag is: the pointer's own position stays where the mouse last was. */
+    private final Vector2f at = new Vector2f();
+    private final ReadOnlyVec2f position = new ReadOnlyVec2f(at);
 
     ForeignDrag(Input input, UIDocument document) {
         this.input = input;
@@ -52,22 +57,28 @@ public final class ForeignDrag {
         return payload != null;
     }
 
+    /** Whether the element under the last {@link #move} would take a drop. */
+    public boolean accepted() {
+        return accepted;
+    }
+
     /** The pointer is at ({@code x}, {@code y}) with {@code payload}: enters, leaves and asks the element under it. */
     public void move(Object payload, float x, float y) {
         this.payload = payload;
+        at.set(x, y);
         Focus focus = document.focus();
         Box box = document.boxes().hitTest(x, y, b -> focus.isInert(b.node()));
         UIElement under = box == null ? null : box.node();
         if (under != target) {
             UIElement common = commonAncestor(target, under);
             for (UIElement at = target; at != null && at != common; at = at.composedParent()) {
-                input.send(at, new DragEvent.Leave(at, input.pointer(), SOURCE, payload));
+                input.send(at, new DragEvent.Leave(at, position, SOURCE, payload));
             }
             List<UIElement> entered = new ArrayList<>();
             for (UIElement at = under; at != null && at != common; at = at.composedParent()) entered.add(at);
             for (int i = entered.size() - 1; i >= 0; i--) {
                 UIElement at = entered.get(i);
-                input.send(at, new DragEvent.Enter(at, input.pointer(), SOURCE, payload));
+                input.send(at, new DragEvent.Enter(at, position, SOURCE, payload));
             }
             target = under;
         }
@@ -75,7 +86,7 @@ public final class ForeignDrag {
             accepted = false;
             return;
         }
-        DragEvent.Over over = new DragEvent.Over(target, input.pointer(), SOURCE, payload);
+        DragEvent.Over over = new DragEvent.Over(target, position, SOURCE, payload);
         input.send(target, over);
         accepted = over.isDefaultPrevented();
     }
@@ -83,9 +94,10 @@ public final class ForeignDrag {
     /** The button came up over the document: drops on the element that accepted, if one did. @return whether one did */
     public boolean drop(float x, float y) {
         if (payload == null) return false;
+        at.set(x, y);
         Object dropped = payload;
         UIElement on = accepted ? target : null;
-        if (on != null) input.send(on, new DragEvent.Drop(on, input.pointer(), SOURCE, dropped));
+        if (on != null) input.send(on, new DragEvent.Drop(on, position, SOURCE, dropped));
         leave();
         return on != null;
     }
@@ -99,7 +111,7 @@ public final class ForeignDrag {
         accepted = false;
         if (left == null) return;
         for (UIElement at = was; at != null; at = at.composedParent()) {
-            input.send(at, new DragEvent.Leave(at, input.pointer(), SOURCE, left));
+            input.send(at, new DragEvent.Leave(at, position, SOURCE, left));
         }
     }
 

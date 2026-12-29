@@ -1496,6 +1496,19 @@ file service: one batch, one undo step, a failure named per file.
 - Every path out of a paste iteration calls its `batch.track()` runnable, refusals included, or the undo group stays
   open.
 
+- Cut and copy go to `UiClipboard`, with temporary copies of the files for other programs. Paste takes a tree's own
+  copy first, then files or a picture from elsewhere.
+
+### Bringing files in — `ProjectImport`
+
+```java
+ProjectImport.files(workbench, clipboardFiles.files(), folder, added -> {});
+ProjectImport.picture(workbench, picture, folder, path -> editor.pasteAtCaret("![](" + path.name() + ")"));
+```
+
+Copies from the player's disk (never moves) or saves a picture as a PNG, under free names, as one undo step, up to
+256 MiB and 10,000 files. A Markdown editor uses it to link what is pasted into it.
+
 Renaming is an input in the row (VS Code's `FilesRenderer.renderInputBox`); `InputDialog` is the fallback with no
 tree on screen.
 

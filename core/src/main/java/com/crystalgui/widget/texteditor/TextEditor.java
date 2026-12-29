@@ -1,9 +1,18 @@
 package com.crystalgui.widget.texteditor;
 
 import com.crystalgui.widget.texteditor.part.PeersPart;
+import com.crystalgui.ui.service.TransferProvider;
+import com.crystalgui.ui.service.TransferHtml;
+import com.crystalgui.ui.service.TransferPicture;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.ExternalDrag;
+import com.crystalgui.ui.event.DragEvent;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.ui.dom.PageHtml;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
@@ -12,8 +21,6 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgui.ui.dom.UIElement;
 import org.joml.Vector3f;
 import org.joml.Vector2f;
@@ -621,6 +628,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** Where a box selection was started, or -1. @see #applyColumnSelection */
     private int columnAnchor = -1;
+
+    /** A drag this editor would write is over it. */
+    private boolean dropping;
 
     /** Last pointer position in this element's space, for autoscroll while dragging. */
     private float pointerX, pointerY;
@@ -1572,6 +1582,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // Safe to widen: these handlers read `event.getPosition()`, which is surface pixels and says
         // nothing about what was hit, and the Down handler ends by stopping propagation -- so a control
         // INSIDE the editor that wants its own press still takes it first and this never sees it.
+        installDrops();
         events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
@@ -2181,6 +2192,45 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             return content + Math.max(0f, viewportHeight() - lineHeight());
         }
         return content + horizontalBarThickness();
+    }
+
+    /**
+     * Takes a drag as text, at the pointer: anything from another program, and a drag of this one's with Shift held,
+     * which without it is left to whatever opens it.
+     */
+    private void installDrops() {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
+            boolean takes = takesAsText(event);
+            setState(TransferProvider.DROP_STATE, takes);
+            dropping = takes;
+            rememberPointer(event.getPosition().x(), event.getPosition().y());
+            if (!takes) return;
+            setCaret(offsetAt(event.getPosition().x(), event.getPosition().y()));
+            event.preventDefault();
+        });
+        events.getGroup(DragEvent.Leave.class).connect(event -> {
+            if (event.getTarget() != this) return;
+            setState(TransferProvider.DROP_STATE, false);
+            dropping = false;
+        });
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
+            setState(TransferProvider.DROP_STATE, false);
+            dropping = false;
+            if (!takesAsText(event) || event.isDefaultPrevented()) return;
+            event.preventDefault();
+            requestFocusHere();
+            setCaret(offsetAt(event.getPosition().x(), event.getPosition().y()));
+            UiClipboard.process().drop(this, event.getPayload(), this::pasteAtCaret);
+        });
+    }
+
+    private boolean takesAsText(DragEvent event) {
+        if (isReadOnly()) return false;
+        if (!(event.getPayload() instanceof ExternalDrag) && !CgModifiers.hasShift(Input.modifiersNow())) return false;
+        Object payload = event.getPayload();
+        return TransferData.find(payload, String.class) != null || TransferData.find(payload, TransferFiles.class) != null
+                || TransferData.find(payload, TransferPicture.class) != null
+                || TransferData.find(payload, TransferHtml.class) != null;
     }
 
     /** Document offset nearest a point in this element's own space. */
@@ -3959,17 +4009,21 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * unresponsive near the edge and uncontrollable far from it.</p>
      */
     private void autoScrollDuringDrag(float deltaSeconds) {
-        if (!selecting) return;
+        if (!selecting && !dropping) return;
         float viewport = viewportHeight();
+        // A drop's pointer cannot leave the editor, so its caret scrolls from a band inside each end
+        float band = dropping ? Math.min(24f, viewport / 4f) : 0f;
         float outside = 0f;
-        if (pointerY < 0f) outside = pointerY;
-        else if (pointerY > viewport) outside = pointerY - viewport;
+        if (pointerY < band) outside = pointerY - band;
+        else if (pointerY > viewport - band) outside = pointerY - viewport + band;
         if (outside == 0f) return;
 
         // Roughly a line per 10px outside per second, which is about what VS Code feels like.
         float step = Math.signum(outside) * Math.min(Math.abs(outside), 200f) * deltaSeconds * 1.5f;
         setScrollNow(scrollLeft(), scrollTop() + step);
-        extendDragTo(offsetAtLocal(pointerX, Math.max(0f, Math.min(pointerY, viewport))));
+        int under = offsetAtLocal(pointerX, Math.max(0f, Math.min(pointerY, viewport)));
+        if (dropping) setCaret(under);
+        else extendDragTo(under);
     }
 
     // ── Input-method composition ────────────────────────────────────────────────────────────────
@@ -4319,6 +4373,46 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * of another one. It is also why this cannot be built from {@code getSelectedText} plus a range — the
      * newline belongs to the operation, not to the text.</p>
      */
+    /** The most that is copied with its colours, as VS Code limits it. */
+    private static final int MOST_COLOURED = 65536;
+
+    /**
+     * The selection as HTML with the colours it is shown in, for pasting into a word processor or a mail. Empty where
+     * there is no single selection, or the text has no language to colour it.
+     */
+    public String selectionAsHtml() {
+        if (!hasSelection() || selections.count() > 1 || tokenizer == SyntaxTokenizer.NONE || realisedLines.isEmpty()) return "";
+        int from = selections.primary().start(), to = selections.primary().end();
+        if (to - from > MOST_COLOURED) return "";
+        UIText row = textOf(realisedLines.values().iterator().next());
+        String[] names = new String[to - from];
+        for (SyntaxToken token : tokenizer.tokenize(buffer.document(), from, to)) {
+            String name = token.generalName() == null || !document().styles().highlightStyle(row, token.name()).isEmpty()
+                    ? token.name() : token.generalName();
+            for (int i = Math.max(from, token.start()); i < Math.min(to, token.end()); i++) names[i - from] = name;
+        }
+        StringBuilder out = new StringBuilder("<pre data-cg-code style=\"font-family:'JetBrains Mono',Consolas,monospace;color:")
+                .append(cssColour(row.computedStyle().get(StylePropertyRegistry.COLOR)));
+        int background = computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
+        if (background >>> 24 != 0) out.append(";background-color:").append(cssColour(background));
+        out.append("\">");
+        String text = buffer.document().slice(from, to).toString();
+        for (int start = 0, end; start < text.length(); start = end) {
+            end = start + 1;
+            while (end < text.length() && Objects.equals(names[end], names[start])) end++;
+            String run = PageHtml.escape(text.substring(start, end));
+            Integer colour = names[start] == null ? null
+                    : document().styles().highlightStyle(row, names[start]).get(StylePropertyRegistry.COLOR, null);
+            if (colour == null) out.append(run);
+            else out.append("<span style=\"color:").append(cssColour(colour)).append("\">").append(run).append("</span>");
+        }
+        return out.append("</pre>").toString();
+    }
+
+    private static String cssColour(int argb) {
+        return String.format("#%06x", argb & 0xFFFFFF);
+    }
+
     public String selectionOrTouchedLines() {
         if (hasSelection()) return getSelectedText();
         StringBuilder out = new StringBuilder();
@@ -7075,9 +7169,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void cut() {
-            String copied = getSelectedText();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-            deleteSelections();
+            UiClipboard.process().cut(TextEditor.this, getSelectedText(), () -> deleteSelections());
         }
 
         @Override
@@ -7087,8 +7179,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void copy() {
-            String copied = getSelectedText();
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            UiClipboard.process().copy(TextEditor.this, getSelectedText());
         }
 
         @Override
@@ -7100,8 +7191,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         @Override
         public void paste() {
-            CgHostThread.CLIENT.call(CgClipboard::get).then(pending -> {
-                if (pending.isEmpty() || isReadOnly()) return;
+            pasting.paste(pending -> {
+                if (isReadOnly()) return;
                 // RE-INDENTED TO WHERE IT LANDS, so a method copied out of one class arrives at the new
                 // one's depth. A shift and not a reformat -- see TypeOperations.reindentForPaste.
                 if (byRules(rules -> rules.pasted(buffer.document(), selections.primary(), pending))) return;
@@ -7110,6 +7201,26 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             });
         }
     };
+
+    private final EditorPaste pasting = new EditorPaste(this);
+
+    /**
+     * Pastes as {@code Mod+V} does: what an element offers for the clipboard, with a button for the other ways, or the
+     * text at the caret.
+     */
+    public void paste() {
+        if (!isReadOnly()) pasting.paste(this::pasteAtCaret);
+    }
+
+    /** Pastes the clipboard's text, whatever else it holds. */
+    public void pastePlain() {
+        if (!isReadOnly()) pasting.pastePlain(this::pasteAtCaret);
+    }
+
+    /** Asks how to paste, then does. */
+    public void pasteAs() {
+        if (!isReadOnly()) pasting.pasteAs(this::pasteAtCaret);
+    }
 
     /**
      * Routes {@link UiDataKeys#UNDO_STACK} through the same walk everything else uses.

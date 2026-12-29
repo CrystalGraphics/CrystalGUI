@@ -362,6 +362,7 @@ tasks.register("assembleConsumerRuntime") {
     dependsOn(":core:jar", ":taffy:jar", "$MODERN_TREE:common:1.20.1:jar", "$MODERN_TREE:forge:1.20.1:jar")
 
     listOf(":core:jar", ":platform:jar", ":freetype-msdfgen-harfbuzz-bindings:jar",
+           ":loader:jar", ":desktop:jar", ":runtime:lwjgl:desktop-host:jar",
            "$MODERN_TREE:common:1.20.1:jar", "$MODERN_TREE:forge:1.20.1:jar")
         .forEach { dependsOn(gradle.includedBuild("CrystalGraphics").task(it)) }
 }

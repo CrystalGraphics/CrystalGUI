@@ -571,7 +571,7 @@ public final class ViewTransition {
         String kind = element == capture.group ? "group" : element == capture.pair ? "image-pair"
                 : element == capture.children ? "group-children" : element instanceof Old ? "old" : "new";
         element.onAnimation.connect(event -> scope.onAnimation.emit(new AnimationEvent(event.name(), event.phase(),
-                "::view-transition-" + kind + "(" + capture.name + ")")));
+                "::view-transition-" + kind + "(" + capture.name + ")", event.elapsedTime())));
         element.addClass("_vt-" + capture.name);
         if (capture.web) element.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String name : capture.classes) element.addClass("_vtc-" + name);

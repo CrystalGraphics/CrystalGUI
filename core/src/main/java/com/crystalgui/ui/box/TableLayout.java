@@ -2,6 +2,7 @@ package com.crystalgui.ui.box;
 
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.ZoomedLengths;
@@ -89,7 +90,9 @@ final class TableLayout {
         return new TableStyle(part, style.get(StylePropertyRegistry.TABLE_LAYOUT) == TableSizing.FIXED,
                 style.get(StylePropertyRegistry.BORDER_COLLAPSE) == BorderCollapse.COLLAPSE,
                 spacing(style, true, font, zoom), spacing(style, false, font, zoom),
-                style.get(StylePropertyRegistry.CAPTION_SIDE) == CaptionSide.BOTTOM);
+                style.get(StylePropertyRegistry.CAPTION_SIDE) == CaptionSide.BOTTOM,
+                style.get(StylePropertyRegistry.VISIBILITY) == Visibility.COLLAPSE,
+                VerticalAlign.BASELINE.equals(style.get(StylePropertyRegistry.VERTICAL_ALIGN)));
     }
 
     /** {@code border-spacing} on one axis, which the old one-axis name replaces. */

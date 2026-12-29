@@ -31,7 +31,6 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.service.Drag;
-import com.crystalgui.widget.collection.tree.TreeClipboard;
 import com.crystalgui.widget.collection.tree.TreeEditing;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.widget.collection.tree.TreeSearch;
@@ -100,9 +99,6 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
 
     /** This panel, for a command that acts on one. */
     public static final DataKey<HierarchyPanel> HIERARCHY = DataKey.create("uibuilder.hierarchy", HierarchyPanel.class);
-
-    /** One for every hierarchy, so a node cut in one document pastes — as a copy — into another. */
-    private static final TreeClipboard<UIElement> CLIPBOARD = new TreeClipboard<>();
 
     private final BuilderContext builder;
 
@@ -176,8 +172,7 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
         append(content);
         content.append(tree);
 
-        this.editing = new TreeEditing<>(tree, this::itemForRow, () -> withoutWritingBack(tree::refresh),
-                CLIPBOARD);
+        this.editing = new TreeEditing<>(tree, this::itemForRow, () -> withoutWritingBack(tree::refresh));
         editing.setModel(new HierarchyEditModel(builder));
         editing.attachContextMenu(Commands.process(), () -> ContextMenu.of(CONTEXT_MENU));
         // ON THE TREE, NOT DECLARED: Ctrl+Shift+C is already Inspect Element application-wide, and an

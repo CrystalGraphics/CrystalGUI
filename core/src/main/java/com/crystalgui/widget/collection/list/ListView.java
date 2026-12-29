@@ -1,7 +1,6 @@
 package com.crystalgui.widget.collection.list;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -1236,7 +1235,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             out.append(renderer.copyTextFor(model.get(index)));
         }
         String copied = out.toString();
-        CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+        UiClipboard.process().setText(copied);
     }
 
     @Override

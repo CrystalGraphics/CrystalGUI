@@ -73,13 +73,17 @@ public class HtmlElement extends UIElement implements HtmlTag, DataProvider {
     @Override
     @Nullable
     public String attributeText(String name) {
-        return name.equals("is-target") ? super.attributeText(name) : html.get(name);
+        if (name.equals("is-target")) return super.attributeText(name);
+        // setId() does not write the map, and an empty id="" is only in the map
+        if (name.equals("id") && !getId().isEmpty()) return getId();
+        return html.get(name);
     }
 
     /** One written with no value is there: {@code <details open>}. */
     @Override
     public boolean hasAttribute(String name) {
-        return name.equals("is-target") ? super.hasAttribute(name) : html.has(name);
+        if (name.equals("is-target")) return super.hasAttribute(name);
+        return name.equals("id") ? attributeText(name) != null : html.has(name);
     }
 
     /** {@code html} is a page's {@code :root}, though it is in the view's shadow tree. */

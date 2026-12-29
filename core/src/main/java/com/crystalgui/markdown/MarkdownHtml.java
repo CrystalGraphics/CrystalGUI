@@ -487,7 +487,8 @@ public final class MarkdownHtml {
             int number = new ArrayList<>(named.keySet()).indexOf(note) + 1;
             page.start("sup", new HtmlAttribute("class", "footnote-ref"));
             page.start("a", new HtmlAttribute("href", "#fn-" + name(note)), new HtmlAttribute("id", back(note, times)));
-            page.text(String.valueOf(number)).end("a").end("sup");
+            // Typed, not CSS: selected and copied with the number
+            page.text("[" + number + "]").end("a").end("sup");
         }
 
         private static String name(FootnoteDefinition note) {

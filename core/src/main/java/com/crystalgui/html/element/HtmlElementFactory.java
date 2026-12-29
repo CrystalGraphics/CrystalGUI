@@ -5,6 +5,8 @@ import com.crystalgui.html.element.form.HtmlBar;
 import com.crystalgui.html.element.form.HtmlInput;
 import com.crystalgui.html.element.media.HtmlImage;
 import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.ui.dom.TextPlace;
+import com.crystalgui.ui.dom.TextReader;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.event.MouseEvent;
@@ -235,6 +237,11 @@ public final class HtmlElementFactory {
             public String address() {
                 String address = link.attribute("href");
                 return address == null ? "" : address;
+            }
+
+            @Override
+            public String title() {
+                return TextReader.read(TextPlace.of(link, 0), TextPlace.of(link, link.composedChildren().size())).trim();
             }
 
             @Override

@@ -62,7 +62,8 @@ Each is empty, and costs a check, in a tree that asks for none of it.
 
 | Pass | When | What it may do |
 |---|---|---|
-| `ColumnLayout`, `TableLayout`, `LanesLayout`, `ShrinkToFit` | after a layout that measured | write widths and heights and lay out again, three passes at most; `ShrinkToFit` (`max-content-sizing`) unpins its widths before the first compute |
+| `ColumnLayout`, `TableLayout`, `ShrinkToFit` | after a layout that measured | write widths and heights and lay out again, three passes at most; `ShrinkToFit` (`max-content-sizing`) unpins its widths before the first compute |
+| `Scrollbars` | as a box is styled, and after a layout with the passes above | the engine's bars, only in an app on the web's values: write the gutter and overflow Taffy sees, and lay out again where an `auto` box started or stopped overflowing. Painted by `BoxPainter`, dragged from `Input` |
 | `AnchorLayout.apply` | after a layout, with the passes above | work out `anchor()` and `anchor-size()` against the anchor's box, write the insets, margins and sizes that moved, and lay out again |
 | `InlineLayout` | before the compute (boxes in lines), inside it (one anonymous leaf per run), and after each | form runs in `display: block` containers, and write every inline item's geometry, scrolled and clipped by the container |
 | `AnchorLayout` | between layout and compose | move and hide a `position-area` box, and move an `anchor()` inset's box as far as its anchor moved since `apply`; never resize, so a scroll needs no layout |

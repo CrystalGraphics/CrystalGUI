@@ -18,7 +18,8 @@ import java.util.Set;
 
 /**
  * The colours an element's selected text is drawn in: its {@code ::selection} rule, or that of what holds it, as a
- * highlight is inherited; else the theme's {@code --text-selection-bg} behind the text's own colour.
+ * highlight is inherited; else the theme's {@code --text-selection-bg} behind the text's own colour, grey once the focus or the window has left it. On an HTML page,
+ * where {@code --page-selection} is {@code on}, it is a browser's blue behind white letters instead.
  *
  * <pre>{@code
  * canvas.fill(x, y, width, height, SelectionPaint.background(element));
@@ -38,6 +39,9 @@ public final class SelectionPaint {
     /** Where no theme is in reach: a browser's blue, half seen through. */
     private static final int FALLBACK = 0x803390FF;
 
+    /** Chrome's highlight behind white letters: #3367d1 over white, and darker over a darker page. */
+    private static final int PAGE = 0xCC0041C6;
+
     private SelectionPaint() {
     }
 
@@ -46,9 +50,8 @@ public final class SelectionPaint {
         if (rule != null) return rule;
         // As in CSS, the two colours come as a pair: a rule giving the letters one has no background unless it says
         if (find(node, StylePropertyRegistry.COLOR) != null) return 0;
-        UIDocument document = node.document();
-        // A page whose window is behind another is grey: its document can't see the window that holds it
-        boolean behind = document != null && document.hasState("window-behind");
+        boolean behind = behind(node);
+        if (!behind && browsers(node)) return PAGE;
         Integer theme = ColorValue.parseCssColor(node.variable(behind ? "--selection-inactive-bg" : "--text-selection-bg"));
         return theme != null ? theme : FALLBACK;
     }
@@ -110,10 +113,26 @@ public final class SelectionPaint {
         return rule == null ? 0 : rule;
     }
 
+    // Grey in a window behind another, which its document can't see for itself, and once the focus has left the view.
+    // A field's selection is its own, not the page's
+    private static boolean behind(UIElement node) {
+        UIDocument document = node.document();
+        return document != null && (document.hasState("window-behind")
+                || !node.consumesTextInput() && document.selection().isUnfocused());
+    }
+
+    /** Whether {@code node} is on a page, highlighted as a browser does it where no rule says otherwise. */
+    private static boolean browsers(UIElement node) {
+        return "on".equals(node.variable("--page-selection"));
+    }
+
     /** Null where the selected letters are drawn as they were. */
     @Nullable
     public static Look look(UIElement node) {
         Integer color = find(node, StylePropertyRegistry.COLOR);
+        if (color == null && !behind(node) && browsers(node) && find(node, StylePropertyRegistry.BACKGROUND_COLOR) == null) {
+            color = 0xFFFFFFFF;
+        }
         ShadowList shadow = find(node, StylePropertyRegistry.TEXT_SHADOW);
         Set<TextDecorationLine> lines = find(node, StylePropertyRegistry.TEXT_DECORATION_LINE);
         if (color == null && shadow == null && (lines == null || lines.isEmpty())) return null;

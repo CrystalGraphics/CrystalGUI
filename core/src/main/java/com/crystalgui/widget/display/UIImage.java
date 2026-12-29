@@ -1,5 +1,8 @@
 package com.crystalgui.widget.display;
 
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPictureField;
@@ -69,9 +72,16 @@ import java.util.regex.Pattern;
  *   <li>A picture still loading measures zero and is laid out again when it lands.</li>
  * </ul>
  */
-public class UIImage extends UIElement implements Measurable, GeneratedBox {
+public class UIImage extends UIElement implements Measurable, GeneratedBox, DataProvider {
 
     public static final Name NAME = Name.of("image");
+
+    /** A picture from a file is offered to Copy Image; a CSS image, such as a gradient, is no file. */
+    @Override
+    public Object getData(DataKey<?> key) {
+        String address = src.get();
+        return key == UiDataKeys.PICTURE_ADDRESS && !address.isBlank() && address.indexOf('(') < 0 ? address : null;
+    }
 
     /** {@code .cgui}'s {@code src}. */
     public static final State<UIImage, String> SRC = State.<UIImage, String>of("src", StateTypes.STRING,
@@ -175,6 +185,11 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
             CrystalGuiCore.LOGGER.warn("[cgui] image src is not an image: " + src + ": " + refused.getMessage());
         }
         return CgUiImage.NONE;
+    }
+
+    @Override
+    public boolean compressible() {
+        return true;
     }
 
     @Override

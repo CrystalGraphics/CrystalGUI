@@ -53,7 +53,7 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     private static final float[][] NONE = new float[0][];
 
     /**
-     * A popup's {@code backdrop-filter}, for the shell to draw under it: this picture holds nothing of what is behind a
+     * A popup's {@code backdrop-filter}, for the shell to draw under it: this picture holds nothing of the window behind a
      * popup. In the document's logical pixels, with the popup's opacity as it fades. One radius does for all its corners.
      */
     record Glass(float x0, float y0, float x1, float y1, CgBackdropFilter filter, float radius, float opacity) {
@@ -153,12 +153,30 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
             float radius = style.get(BorderRadiusProperties.TOP_LEFT_X).resolve(each.width()) * each.zoom() / layer.zoom();
             out.add(new Glass(r[0], r[1], r[2], r[3], filter, radius, each.opacity()));
             now.add(each.node());
+            each.node().setBackdropBehind(true, under(drawn, i, each.zoom() / layer.zoom()));
         }
         for (UIElement was : glazed) if (!now.contains(was)) was.setBackdropBehind(false);
-        for (UIElement each : now) each.setBackdropBehind(true);
         glazed.clear();
         glazed.addAll(now);
         return out;
+    }
+
+    /**
+     * Where popup {@code i} is over popups shown before it, in its own pixels: there it filters them itself, as the
+     * shell's glass is under the whole picture. Null where it is over none.
+     */
+    @Nullable
+    private static float[][] under(float[][] drawn, int i, float zoom) {
+        float[] r = drawn[i];
+        List<float[]> out = new ArrayList<>();
+        for (int j = 0; j < i; j++) {
+            float x0 = Math.max(r[0], drawn[j][0]), y0 = Math.max(r[1], drawn[j][1]);
+            float x1 = Math.min(r[2], drawn[j][2]), y1 = Math.min(r[3], drawn[j][3]);
+            if (x1 > x0 && y1 > y0) {
+                out.add(new float[] {(x0 - r[0]) / zoom, (y0 - r[1]) / zoom, (x1 - x0) / zoom, (y1 - y0) / zoom});
+            }
+        }
+        return out.isEmpty() ? null : out.toArray(new float[0][]);
     }
 
     private static float[] union(float[][] rects) {

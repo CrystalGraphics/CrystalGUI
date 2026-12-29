@@ -42,7 +42,8 @@ public final class HtmlFrame extends UIElement implements CursorSource {
     public static final Name NAME = Name.of("htmlframe");
 
     private static final StyleSheet LOOK = StyleSheet.parse("""
-            .html-frame { width: 100%; height: 100%; position: relative; isolation: isolate; }
+            /* The window below a short page is the page's too: a selection starts there */
+            .html-frame { width: 100%; height: 100%; position: relative; isolation: isolate; user-select: contain; }
             .html-frame > htmlview { display: block; width: 100%; height: 100%; }
             """, "html-frame");
 

@@ -89,6 +89,7 @@ css = """
 .say::before { content: open-quote; color: gold; }
 .say::after { content: close-quote; color: gold; }
 .french { quotes: "«" "»" "‹" "›"; }
+.card text { white-space: pre; }
 """
 on = ".scene"
 crop = ".scene"

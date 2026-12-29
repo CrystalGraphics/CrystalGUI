@@ -13,11 +13,13 @@ import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.ui.box.TextHit;
 import com.crystalgui.ui.box.SelectionPaint;
 import com.crystalgui.ui.box.TextLine;
+import com.crystalgraphics.text.unicode.CgGraphemes;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationLook;
 import com.crystalgraphics.api.text.CgDecorationRules;
+import com.crystalgui.style.property.visual.text.TextCombineUpright;
 import com.crystalgui.style.property.visual.text.CjkValues;
 import com.crystalgui.style.property.visual.text.TextEmphasis;
 import com.crystalgui.style.property.visual.text.DecorationInset;
@@ -365,6 +367,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      */
     @Override
     public Size measure(Constraints constraints) {
+        // Upright in its vertical line: an em across it and a line along it, however wide the text. Said in the
+        // line's own space, as every turned box is measured
+        if (combined()) {
+            if (content().isEmpty()) return Size.ZERO;
+            float line = ensureShaped().layout(0f, 0f).totalHeight();
+            return new Size(line, getStyle().getGeneralGroup().fontSize());
+        }
         float width = constraints.wrapWidth();
         boolean wraps = wraps();
         if (Float.isNaN(width)) width = wraps && constraints.wantsMinContentWidth() ? minContentWidth() : 0f;
@@ -805,6 +814,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || property == StylePropertyRegistry.WORD_BREAK
                 || property == LayoutProperties.WRITING_MODE
                 || property == LayoutProperties.TEXT_ORIENTATION
+                || property == StylePropertyRegistry.TEXT_COMBINE_UPRIGHT
                 || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.MAX_LINES
@@ -907,7 +917,16 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** The cascade's colour, stroke and shadows as a text style, rebuilt when they change. */
     private final CssTextStyle textStyle = new CssTextStyle();
 
+    /** Whether this is {@code text-combine-upright}'s square: an item of its line, its text drawn horizontally. */
+    public boolean combined() {
+        ComputedStyle style = computedStyle();
+        if (style.get(StylePropertyRegistry.TEXT_COMBINE_UPRIGHT) != TextCombineUpright.ALL) return false;
+        WritingMode mode = style.get(LayoutProperties.WRITING_MODE);
+        return mode == WritingMode.VERTICAL_RL || mode == WritingMode.VERTICAL_LR;
+    }
+
     private boolean wraps() {
+        if (combined()) return false;
         // THE COMPUTED STYLE, not the authored group. `white-space` INHERITS -- a container sets it
         // for a whole subtree -- and the group answers only for what was written on this node, so an
         // inherited `nowrap` never arrived and the text went on wrapping with the rule plainly there.
@@ -1029,7 +1048,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgTextOrientation orientation() {
         ComputedStyle style = computedStyle();
         WritingMode mode = style.get(LayoutProperties.WRITING_MODE);
-        if (mode != WritingMode.VERTICAL_RL && mode != WritingMode.VERTICAL_LR) return CgTextOrientation.HORIZONTAL;
+        if (combined() || mode != WritingMode.VERTICAL_RL && mode != WritingMode.VERTICAL_LR) return CgTextOrientation.HORIZONTAL;
         return switch (style.get(LayoutProperties.TEXT_ORIENTATION)) {
             case MIXED -> CgTextOrientation.MIXED;
             case UPRIGHT -> CgTextOrientation.UPRIGHT;
@@ -1055,8 +1074,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 .wholePixelLines(wholePixels())
                 .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
-                .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
-                .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
+                .letterSpacing(combined() ? 0f : computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
+                .wordSpacing(combined() ? 0f : computedStyle().get(StylePropertyRegistry.WORD_SPACING))
                 .wordBreak(computedStyle().get(StylePropertyRegistry.WORD_BREAK))
                 .breakLongWords(computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != OverflowWrap.NORMAL)
                 .underlineThickness(ownDecorationThickness())
@@ -1361,7 +1380,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (!Float.isNaN(minContent)) return minContent;
         String content = content();
         CgFontFamily family = resolveFamily();
-        int[] breaks = CgWebLineBreaks.opportunities(content);
+        // anywhere breaks between any two characters, and unlike break-word that counts here
+        int[] breaks = computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) == OverflowWrap.ANYWHERE
+                ? CgGraphemes.boundaries(content) : CgWebLineBreaks.opportunities(content);
         float widest = 0f;
         for (int i = 0, from = 0; i <= breaks.length; from = i < breaks.length ? breaks[i] : from, i++) {
             int to = i < breaks.length ? breaks[i] : content.length();
@@ -1818,7 +1839,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (box.isInline()) return;
         var general = getStyle().getGeneralGroup();
         // A vertical box's words are placed as its lines see it, and turned to it as they are drawn
-        boolean vertical = box.writing() != null;
+        boolean vertical = box.writing() != null || combined();
         float width = vertical ? box.height() : box.width(), height = vertical ? box.width() : box.height();
         FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
         float contentWidth = lineRoom(box);
@@ -1845,9 +1866,27 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             paintWords(ctx, box, family, layout, contentX, contentY, contentWidth, leftover);
             return;
         }
+        if (combined()) {
+            paintCombined(ctx, box, family, layout);
+            return;
+        }
         float x = contentX, y = contentY, room = contentWidth;
         CgTextLayout turned = layout;
         box.drawTurned(ctx.canvas(), y, turned, () -> paintWords(ctx, box, family, turned, x, y, room, leftover));
+    }
+
+    /** The text centred in its square, narrowed where it is wider. Blink's {@code LayoutTextCombine}. */
+    private void paintCombined(CgUiPaintContext ctx, Box box, CgFontFamily family, CgTextLayout layout) {
+        float wide = layout.totalWidth(), room = box.contentBoxWidth();
+        // Up to a tenth over an em is left alone
+        float em = getStyle().getGeneralGroup().fontSize(), scale = wide > em * 1.1f ? em / wide : 1f;
+        ctx.canvas().save().translate(box.border().left + box.padding().left + (room - wide * scale) / 2f,
+                box.border().top + box.padding().top).scale(scale, 1f);
+        try {
+            paintWords(ctx, box, family, layout, 0f, 0f, wide, 0f);
+        } finally {
+            ctx.canvas().restore();
+        }
     }
 
     /** How long a line of {@code box} may be. */

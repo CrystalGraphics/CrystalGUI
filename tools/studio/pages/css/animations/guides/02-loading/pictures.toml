@@ -14,6 +14,9 @@ crop = "window"
 
 [[picture]]
 name = "opening"
+rules = '''
+.ghosts { position: relative; }
+'''
 moving = true
 opening = true
 clip = { seconds = 12.4, fps = 30, start = [["point", "window", 330, 200]], later = [[5.6, ["glide", "window", 220, 438, 0.5]], [6.4, ["click", "window", 220, 438]], [6.8, ["glide", "window", 380, 300, 0.6]]] }
@@ -37,6 +40,7 @@ rules = '''
 .board .ghosts, .board .track, .board .progress { flex-direction: column; display: flex; margin: 0; }
 .board .sent { animation: fill-up 5.6s linear infinite; }
 @keyframes fill-up { from { clip-path: inset(0 100% 0 0 round 6px); } 80%, 100% { clip-path: inset(0 0 0 0 round 6px); } }
+.ghosts { position: relative; }
 '''
 moving = true
 clip = { seconds = 5.6, fps = 30 }
@@ -94,6 +98,9 @@ rules = '''
 .ghost:nth-child(3) .own::before { animation-delay: -0.7s; }
 .ghost-name.own::before { animation-duration: 1.2s; }
 .ghost-size.own::before { animation-duration: 0.8s; }
+.ghosts { position: relative; }
+.ghost { position: relative; }
+.grey { position: relative; }
 '''
 moving = true
 clip = { seconds = 4.2, fps = 30 }

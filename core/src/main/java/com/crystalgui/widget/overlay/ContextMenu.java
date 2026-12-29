@@ -319,9 +319,9 @@ public final class ContextMenu {
             // could never close the tree's own menu.
             var local = window.toLocal(
                     event.getPosition().x(), event.getPosition().y());
-            // WITHIN the site, though: opening it then closes only what the site is not in, never a launcher or a
-            // picker the right-clicked field sits in
-            menu.openedWithin(on);
+            // WITHIN what was clicked: opening it then closes only what that is not in, never a launcher, a picker or a
+            // popup it sits in. The site may be the whole document, which nothing holds
+            menu.openedWithin(target.isConnected() ? target : on);
             // TYPING GOES ON INTO THE FIELD, closing the menu, as it would with no menu over it
             menu.typingGoesTo(looksFocused);
             menu.showAt(local.x(), local.y(), null);

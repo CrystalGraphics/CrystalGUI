@@ -253,6 +253,7 @@ theme {
     --list-selected-inactive-bg: var(--selection-inactive-bg);
     --tree-dimmed-fg: var(--fg-hint);
     --tree-drop-border: var(--accent);
+    --tree-drop-bg: var(--accent-soft);
     --tree-editor-bg: var(--surface-recessed);
     --tree-editor-border: var(--accent);
     --tree-match-fg: var(--fg);

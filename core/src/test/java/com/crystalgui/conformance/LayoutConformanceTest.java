@@ -11,6 +11,7 @@ import java.util.Set;
 import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Measurable;
@@ -44,7 +45,6 @@ public class LayoutConformanceTest {
             Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS));
 
     private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
-    private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");
 
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
@@ -88,7 +88,9 @@ public class LayoutConformanceTest {
     }
 
     private static UIElement element(JsonObject node, StringBuilder css, List<JsonObject> nodes, List<UIElement> elements) {
-        UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural")) : new UIElement();
+        UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural"))
+                : node.has("viewBox") ? drawing(node.getAsJsonArray("viewBox"))
+                : node.has("spans") ? spanning(node.getAsJsonArray("spans")) : new UIElement();
         element.setId("n" + nodes.size());
         css.append("#n").append(nodes.size()).append(" { ");
         for (Map.Entry<String, JsonElement> each : node.getAsJsonObject("css").entrySet()) {
@@ -101,6 +103,27 @@ public class LayoutConformanceTest {
             for (JsonElement each : node.getAsJsonArray("kids")) element.append(element(each.getAsJsonObject(), css, nodes, elements));
         }
         return element;
+    }
+
+    /** A table's cell or column covering this many columns and rows. */
+    private static UIElement spanning(JsonArray spans) {
+        int columns = spans.get(0).getAsInt(), rows = spans.get(1).getAsInt();
+        return new UIElement() {
+            @Override
+            public int columnSpan() {
+                return columns;
+            }
+
+            @Override
+            public int rowSpan() {
+                return rows;
+            }
+        };
+    }
+
+    /** An {@code svg} with a {@code viewBox} and no size. */
+    private static UIElement drawing(JsonArray size) {
+        return new SvgElement().viewBox(0f, 0f, size.get(0).getAsFloat(), size.get(1).getAsFloat());
     }
 
     /** An {@code img} or a {@code canvas}: a UIImage whose picture is this size. */
@@ -152,6 +175,8 @@ public class LayoutConformanceTest {
             String name = each.getKey();
             List<String> without = new ArrayList<>();
             for (JsonElement reason : page.getAsJsonArray("skip")) without.add(reason.getAsString());
+            // The recorder notes pages with scrollbars, which an app on the web's values has and keeps room for
+            without.removeIf(why -> why.equals("scrollbar") || why.equals("overflow auto"));
             String reason = String.join(", ", without);
             if (name.equals("subgrid-item-aspect-ratio-001")) {
                 score.leaveOut("Chrome fails it too");
@@ -167,11 +192,6 @@ public class LayoutConformanceTest {
             }
             if (without.stream().anyMatch(FORMS::contains)) {
                 score.leaveOut("form controls, which only a web page has");
-                continue;
-            }
-            // The sets scored before scrollbars had to count; a new one counts them as anything else we lack
-            if (reason.contains("scrollbar") && SCROLLBARS_LEFT_OUT.contains(score.name())) {
-                score.leaveOut("scrollbars that take up room, as a browser's own do");
                 continue;
             }
             if (reason.contains("error") || reason.contains("hangs")) {

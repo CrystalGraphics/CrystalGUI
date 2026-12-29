@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import com.crystalgraphics.api.text.CgBakedGlyphs;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
@@ -61,6 +62,39 @@ public class InlineLayoutTest {
         assertEquals(90f, buttons[0].box().x(), 1f);
         assertEquals(130f, buttons[1].box().x(), 1f);
         assertEquals(buttons[0].box().y(), buttons[2].box().y(), 0.5f);
+    }
+
+    @Test
+    public void aRelativeInlineBlockMovesAndItsNeighboursDoNot() {
+        UIElement row = new UIElement().addClass("row");
+        UIElement moved = new UIElement().addClass("btn").addClass("moved"), next = new UIElement().addClass("btn");
+        row.append(moved).append(next);
+        styled(".row { display: block; width: 300px; } .btn { display: inline-block; width: 40px; height: 20px; }"
+                + " .moved { position: relative; left: 10px; bottom: 5px; }", row);
+        assertEquals(10f, moved.box().x(), 0.5f);
+        assertEquals(40f, next.box().x(), 0.5f);
+        assertEquals(next.box().y() - 5f, moved.box().y(), 0.5f);
+    }
+
+    @Test
+    public void aRelativeInlineElementMovesWithItsWordsAndTheLineStaysAsItWas() {
+        UIElement p = new UIElement().addClass("p"), span = new UIElement().addClass("s");
+        UIText a = new UIText("one "), b = new UIText("two"), c = new UIText(" three");
+        span.append(b);
+        p.append(a).append(span).append(c);
+        UIDocument document = styled(".p { display: block; width: 300px; } .s { display: inline; }"
+                + " .moved { position: relative; left: 10px; top: 5px; }", p);
+        float x = span.box().x(), y = span.box().y(), next = c.box().x(), height = p.box().height();
+        span.addClass("moved");
+        document.update(400, 300);
+        assertEquals(x + 10f, span.box().x(), 0.5f);
+        assertEquals(y + 5f, span.box().y(), 0.5f);
+        assertEquals(next, c.box().x(), 0.5f);
+        assertEquals(height, p.box().height(), 0.5f);
+        CgBakedGlyphs words = p.box().tree.inline.drawn(p.box().tree.taffy, p.box().inlineRuns.get(0)).layout().baked();
+        // The "t" of "two", after "one "
+        assertEquals(words.penX()[0] + x + 10f, words.penX()[4], 1f);
+        assertEquals(words.penY()[0] + 5f, words.penY()[4], 0.5f);
     }
 
     @Test

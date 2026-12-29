@@ -1,0 +1,7 @@
+# Checks that ask us not to do something we take on purpose
+mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing | we cross-fade a mask's image, as the docs teach
+mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing | we cross-fade a mask's image, as the docs teach
+mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing | we cross-fade a mask's image, as the docs teach
+mask-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing | we cross-fade a mask's image, as the docs teach
+mask-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing | we cross-fade a mask's image, as the docs teach
+mask-image uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing | we cross-fade a mask's image, as the docs teach

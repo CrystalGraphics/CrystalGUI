@@ -26,6 +26,7 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.ContextMenu;
@@ -67,6 +68,11 @@ public class TreeEditingTest extends UiDocumentTestBase {
         @Override
         public boolean isOrdered() {
             return ordered;
+        }
+
+        @Override
+        public boolean canDropForeign(Object payload, Node parent) {
+            return payload instanceof String;
         }
 
         @Override
@@ -150,7 +156,7 @@ public class TreeEditingTest extends UiDocumentTestBase {
         tree.layout(l -> l.width(100).height(100));
         UIElement host = new UIElement().layout(l -> l.width(100).height(100));
         host.append(tree);
-        editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh, new TreeClipboard<>());
+        editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh);
         model = new RecordingModel();
         editing.setModel(model);
         tree.setRenderer(new TreeRenderer<Node>() {
@@ -242,7 +248,7 @@ public class TreeEditingTest extends UiDocumentTestBase {
         assertTrue(editing.canPaste());
         editing.paste();
         assertEquals(List.of("move [b] -> a@1"), model.calls);
-        assertTrue("a cut survives the paste that spent it", editing.clipboard().isEmpty());
+        assertFalse("a cut survives the paste that spent it", editing.canPaste());
     }
 
     @Test
@@ -425,6 +431,38 @@ public class TreeEditingTest extends UiDocumentTestBase {
         assertTrue(rowElement(b).getStyle().computed().get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) instanceof CgUiImage.Gradient);
         assertTrue(rowElement(c).getStyle().computed().get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) instanceof CgUiImage.Gradient);
         assertEquals(0.5f, rowElement(a1).getStyle().computed().get(StylePropertyRegistry.OPACITY), 0.001f);
+    }
+
+    @Test
+    public void anOutsideDragTintsTheFolderItWouldLandInWithItsContents() {
+        model.ordered = false;
+        tree.setExpanded(a, true);
+        settle();
+        // The tree is at the surface's origin, so its rows' places are surface pixels
+        float y = 0;
+        while (y < 100 && itemForRow(under(y)) != a1) y++;
+        document.input().foreignDrag().move("files", 30, y + 2);
+        settle();
+        assertTrue("the folder's own row, though a file is under the pointer",
+                rowElement(a).hasState(TreeDragAndDrop.DROP_INTO_STATE));
+        assertTrue(rowElement(a1).hasState(TreeDragAndDrop.DROP_WITHIN_STATE));
+        assertFalse(rowElement(b).hasState(TreeDragAndDrop.DROP_WITHIN_STATE));
+
+        document.input().foreignDrag().move("files", 30, 95);
+        assertTrue("empty space takes the top folder", tree.hasState(TreeDragAndDrop.DROP_INTO_STATE));
+        assertFalse("the tree is tinted, not its rows", rowElement(a1).hasState(TreeDragAndDrop.DROP_WITHIN_STATE));
+
+        document.input().foreignDrag().leave();
+        assertFalse(tree.hasState(TreeDragAndDrop.DROP_INTO_STATE));
+        assertFalse(rowElement(c).hasState(TreeDragAndDrop.DROP_WITHIN_STATE));
+    }
+
+    private UIElement under(float y) {
+        Box box = document.boxes().hitTest(30, y);
+        for (UIElement at = box == null ? null : box.node(); at != null; at = at.composedParent()) {
+            if (itemForRow(at) != null) return at;
+        }
+        return tree;
     }
 
     private static void assertTarget(TreeDragAndDrop.Spot<Node> spot, String mark, Node parent, int index) {

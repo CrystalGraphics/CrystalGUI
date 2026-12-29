@@ -67,6 +67,8 @@ public final class ConfigDescriptor {
         MATRIX,
         /** A resource path plus a picker. */
         ASSET,
+        /** A picture's address, shown. */
+        PICTURE,
         /** Colour stops. */
         GRADIENT,
         /** A repeated value — {@link #element()} describes one entry. */
@@ -191,6 +193,10 @@ public final class ConfigDescriptor {
 
     public static ConfigDescriptor asset(String id, String label) {
         return of(id, label, Kind.ASSET);
+    }
+
+    public static ConfigDescriptor picture(String id, String label) {
+        return of(id, label, Kind.PICTURE);
     }
 
     public static ConfigDescriptor group(String label) {

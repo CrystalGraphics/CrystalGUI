@@ -44,8 +44,9 @@ public final class TimelineTrigger {
         return activation;
     }
 
+    /** The range it stays active in: the activation range where none of its own was given. */
     public AnimationRange activeRange() {
-        return active;
+        return active.equals(AnimationRange.NORMAL) ? activation : active;
     }
 
     /** The animation does {@code in} as the trigger activates, and {@code out} as it deactivates. */

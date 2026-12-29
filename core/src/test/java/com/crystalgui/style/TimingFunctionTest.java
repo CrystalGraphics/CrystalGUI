@@ -35,7 +35,7 @@ public class TimingFunctionTest {
 
     @Test
     public void aTransitionWritesThemBack() {
-        String css = "left 1000ms steps(3, jump-both), top 200ms linear(0, 0.5, 1)";
+        String css = "left 1000ms steps(3, jump-both), top 200ms linear(0 0%, 0.5 50%, 1 100%)";
         assertEquals(css, TransitionSpec.write(TransitionSpec.parse(css)));
     }
 

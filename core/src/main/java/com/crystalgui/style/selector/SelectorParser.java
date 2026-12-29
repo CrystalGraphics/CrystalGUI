@@ -84,7 +84,7 @@ final class SelectorParser {
     }
 
     private static final Pattern ATTRIBUTE = Pattern.compile(
-            "([\\w-]+)(?:\\s*([~|^$*]?=)\\s*(?:\"([^\"]*)\"|'([^']*)'|([\\w-]+))(?:\\s+([iIsS]))?)?");
+            "([\\w-]+)(?:\\s*([~|^$*]?=)\\s*(?:\"((?:[^\"\\\\]|\\\\.)*)\"|'((?:[^'\\\\]|\\\\.)*)'|((?:[\\w-]|[^\\x00-\\x7F]|\\\\.)+))(?:\\s+([iIsS]))?)?");
 
     private final String text;
     private final List<CssToken> types = new ArrayList<>();
@@ -440,12 +440,12 @@ final class SelectorParser {
         Matcher read = ATTRIBUTE.matcher(inside);
         if (!read.matches()) throw wrong("'[" + inside + "]' isn't an attribute selector");
         String name = read.group(1);
-        if (name.equalsIgnoreCase("id")) throw wrong("write an id as '#name'");
+        if (name.equalsIgnoreCase("id")) name = "id";
         if (name.equalsIgnoreCase("class")) name = "class";
         if (read.group(2) == null) return SimpleSelector.attribute(name, null);
         String value = read.group(3) != null ? read.group(3) : read.group(4) != null ? read.group(4) : read.group(5);
         return SimpleSelector.attribute(name,
-                new SimpleSelector.Value(read.group(2), value, "i".equalsIgnoreCase(read.group(6))));
+                new SimpleSelector.Value(read.group(2), CssStrings.identifier(value), "i".equalsIgnoreCase(read.group(6))));
     }
 
     private SimpleSelector pseudo(int end, Place place, boolean afterPart, int nesting) {

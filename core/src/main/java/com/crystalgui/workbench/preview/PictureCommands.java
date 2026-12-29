@@ -1,9 +1,18 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgraphics.job.CgJobKey;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgui.core.async.JobScheduler;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferPicture;
+import com.crystalgui.workbench.ClipboardFiles;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.Locale;
 import com.crystalgraphics.image.CgImagePlayback;
 import com.crystalgraphics.image.CgImageTimeline;
-import com.crystalgraphics.platform.input.CgClipboard;
-import com.crystalgraphics.job.CgHostThread;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
@@ -36,6 +45,7 @@ public final class PictureCommands {
     static final MenuId SPEED_MENU = MenuId.of("workbench/picture/speed");
     private static final double[] SPEEDS = {0.2, 0.5, 1.0, 2.0};
     public static final String COPY_SIZE = "picture.copySize";
+    public static final String COPY_IMAGE = "picture.copyImage";
 
     private PictureCommands() {
     }
@@ -68,10 +78,12 @@ public final class PictureCommands {
                 .icon(ActionIcons.TRANSPARENCY).toggledWhen(when(PictureCanvas::isTransparencyShown)).menu(MENU, "2_show", 0));
         registry.register(on(GRID, "Pixel Grid", canvas -> canvas.setGridShown(!canvas.isGridShown()))
                 .icon(ActionIcons.PIXEL_GRID).toggledWhen(when(PictureCanvas::isGridShown)).menu(MENU, "2_show", 10));
+        registry.register(on(COPY_IMAGE, "Copy Image", PictureCommands::copyImage)
+                .enabledWhen(when(canvas -> canvas.copyName() != null)).icon(ActionIcons.COPY).menu(MENU, "4_copy", 0));
         registry.register(on(COPY_SIZE, "Copy Size", canvas -> {
             String size = sizeOf(canvas);
-            CgHostThread.CLIENT.run(() -> CgClipboard.set(size));
-        }).icon(ActionIcons.COPY).menu(MENU, "4_copy", 0));
+            UiClipboard.process().setText(size);
+        }).icon(ActionIcons.COPY).menu(MENU, "4_copy", 10));
 
         registry.register(on(PLAY, "Play", canvas -> {
             CgImagePlayback playback = canvas.image().playback();
@@ -118,6 +130,19 @@ public final class PictureCommands {
             }
             return rows;
         });
+    }
+
+    /** The picture as a PNG and as its file, so a chat takes it moving and a painting program takes its pixels. */
+    static void copyImage(PictureCanvas canvas) {
+        String name = canvas.copyName();
+        byte[] file = canvas.copyBytes();
+        if (name == null || file == null) return;
+        boolean drawing = name.toLowerCase(Locale.ROOT).endsWith(".svg");
+        JobScheduler.shared().job(CgJobKey.of(PictureCommands.class, "copy"), CgJobLane.INTERACTIVE, context -> {
+            List<Path> written = ClipboardFiles.write(List.of(new ClipboardFiles.Item(name, file)), context);
+            Object form = drawing ? new String(file, StandardCharsets.UTF_8) : TransferPicture.ofFile(file).prepare();
+            return TransferData.of(form, new TransferFiles(written, false));
+        }).onDone(data -> UiClipboard.process().put(data)).submit();
     }
 
     /** {@code 64 × 48}, as a person reads it. */

@@ -37,6 +37,10 @@ scale = 3
 
 [[picture]]
 name = "sticks-out"
+rules = '''
+svg { flex-shrink: 0; }
+.words, button { flex-shrink: 0; }
+'''
 step = 2
 scale = 3
 

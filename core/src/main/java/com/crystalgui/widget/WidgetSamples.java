@@ -46,6 +46,7 @@ import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.control.AnchorControl;
 import com.crystalgui.widget.config.control.ArrayControl;
 import com.crystalgui.widget.config.control.AssetControl;
+import com.crystalgui.widget.config.control.PictureControl;
 import com.crystalgui.widget.config.control.BooleanControl;
 import com.crystalgui.widget.config.control.ClassChips;
 import com.crystalgui.widget.config.control.ColorControl;
@@ -550,6 +551,11 @@ public final class WidgetSamples {
     public static Preview assetField() {
         ConfigDescriptor texture = ConfigDescriptor.asset("texture", "Texture");
         return field(texture, () -> new AssetControl(texture, "stone"));
+    }
+
+    public static Preview pictureField() {
+        ConfigDescriptor icon = ConfigDescriptor.picture("icon", "Icon");
+        return field(icon, () -> new PictureControl(icon, "minecraft:textures/item/apple.png"));
     }
 
     public static Preview booleanField() {

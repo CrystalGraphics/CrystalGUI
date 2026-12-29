@@ -67,6 +67,12 @@ treeview {
         outline: var(--border-width) solid var(--tree-drop-border);
     }
 
+    :state(drop-into),
+    :state(drop-within),
+    &:state(drop-into) {
+        background: var(--tree-drop-bg);
+    }
+
     /* A line along one edge, as an image so that TreeDragAndDrop can start it at the row's depth */
     :state(drop-before),
     :state(drop-after) {

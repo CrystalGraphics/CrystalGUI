@@ -1,11 +1,13 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.transition.TransitionSpec;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -17,6 +19,40 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
                      AnimationTimeline timeline, AnimationRange range, Composition.Mode composition,
                      @Nullable AnimationTrigger trigger) {
 
+
+    static final int DELAY = 1, END_DELAY = 2, FILL = 4, ITERATION_START = 8, ITERATIONS = 16, DURATION = 32,
+            DIRECTION = 64, EASING = 128, TIMING = 255, TIMELINE = 256, RANGE = 512, TRIGGER = 1024, FRAME_EASING = 2048;
+
+    /** The timing members in which {@code other} differs from this one. */
+    int differing(AnimationSpec other) {
+        return (delay != other.delay ? DELAY : 0) | (delayEnd != other.delayEnd ? END_DELAY : 0)
+                | (forwards != other.forwards || backwards != other.backwards ? FILL : 0)
+                | (iterationStart != other.iterationStart ? ITERATION_START : 0)
+                | (iterations != other.iterations ? ITERATIONS : 0) | (duration != other.duration ? DURATION : 0)
+                | (reverse != other.reverse || alternate != other.alternate ? DIRECTION : 0)
+                | (!Objects.equals(effectEasing, other.effectEasing) ? EASING : 0);
+    }
+
+    /** This one, with the {@code members} of {@code held}: what a script set stays against the style. */
+    AnimationSpec keeping(AnimationSpec held, int members) {
+        if (members == 0) return this;
+        boolean fill = (members & FILL) != 0, direction = (members & DIRECTION) != 0;
+        return new AnimationSpec(name, (members & DURATION) != 0 ? held.duration : duration,
+                (members & FRAME_EASING) != 0 ? held.easing : easing,
+                (members & EASING) != 0 ? held.effectEasing : effectEasing,
+                (members & ITERATION_START) != 0 ? held.iterationStart : iterationStart,
+                (members & DELAY) != 0 ? held.delay : delay, (members & END_DELAY) != 0 ? held.delayEnd : delayEnd,
+                (members & ITERATIONS) != 0 ? held.iterations : iterations,
+                direction ? held.reverse : reverse, direction ? held.alternate : alternate,
+                fill ? held.forwards : forwards, fill ? held.backwards : backwards, paused,
+                (members & TIMELINE) != 0 ? held.timeline : timeline, (members & RANGE) != 0 ? held.range : range,
+                composition, (members & TRIGGER) != 0 ? held.trigger : trigger);
+    }
+
+    AnimationSpec withEasing(CgEasing value) {
+        return new AnimationSpec(name, duration, value, effectEasing, iterationStart, delay, delayEnd, iterations, reverse,
+                alternate, forwards, backwards, paused, timeline, range, composition, trigger);
+    }
 
     AnimationSpec withTimeline(AnimationTimeline value) {
         return new AnimationSpec(name, duration, easing, effectEasing, iterationStart, delay, delayEnd, iterations, reverse,
@@ -39,8 +75,8 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
         if (names == null) return List.of();
         List<AnimationSpec> out = new ArrayList<>(names.size());
         for (int i = 0; i < names.size(); i++) {
-            String name = names.get(i);
-            if (name.equalsIgnoreCase("none")) continue;
+            if (names.get(i).equalsIgnoreCase("none")) continue;
+            String name = CssParsingUtil.unescape(names.get(i));
             Long duration = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DURATION), i, "0s"));
             Long delay = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DELAY), i, "0s"));
             Long delayEnd = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DELAY_END), i, "0s"));

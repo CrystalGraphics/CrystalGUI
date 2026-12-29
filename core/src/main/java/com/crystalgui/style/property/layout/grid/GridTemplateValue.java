@@ -53,16 +53,23 @@ public class GridTemplateValue extends StyleValue<GridTemplate> {
         Tracks tracks = tracks(tokens, true);
         if (tracks == null) return null;
         int repeating = 0;
-        boolean fixed = true;
+        // outside: the tracks beside an auto repeat. inside: the ones it repeats
+        boolean outsideFixed = true, insideFixed = true, insideFlexible = false;
         for (GridTemplateComponent component : tracks.components) {
-            if (component.isAutoRepetition()) repeating++;
+            boolean auto = component.isAutoRepetition();
+            if (auto) repeating++;
             for (TrackSizingFunction track : component.isSingle() ? List.of(component.getSingle())
                     : component.getRepeat().getTracks()) {
-                fixed &= isFixed(track);
+                if (!auto) outsideFixed &= isFixed(track);
+                else {
+                    insideFixed &= isFixed(track);
+                    insideFlexible |= track.isFlexible();
+                }
             }
         }
-        // auto-fill counts how many fit, so every track needs a size to count with
-        if (repeating > 1 || repeating == 1 && !fixed) return null;
+        // auto-fill counts how many fit, so every other track needs a size to count with. Its own need one too, or in
+        // grid lanes their contents': a grid container makes no tracks of an intrinsic one
+        if (repeating > 1 || repeating == 1 && (!outsideFixed || !insideFixed && insideFlexible)) return null;
         return new GridTemplate(tracks.components, tracks.names);
     }
 

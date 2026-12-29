@@ -77,6 +77,19 @@ public class HtmlFrameTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aDragFromBelowAShortPageSelectsIt() {
+        show("<style>body { margin: 0 } p { margin: 0 }</style><p>one two");
+        // A page shorter than its window, as a preview can lay one out
+        frame.inner().styles().addStylesheet(StyleSheet.parse(".html-frame > htmlview { height: auto }"));
+        frames(3);
+        assertTrue(frame.page().box().height() < 60f);
+        mouse(200f, 120f, CgMouseCodes.LEFT_BUTTON, true, 0f);
+        mouse(52f, 42f, -1, false, 0f);
+        mouse(52f, 42f, CgMouseCodes.LEFT_BUTTON, false, 0f);
+        assertEquals("one two", frame.inner().selection().text());
+    }
+
+    @Test
     public void aRemIsOfItsHtml() {
         show("<style>html { font-size: 10px } p { font-size: 2rem } div { height: 100% } html, body { height: 100%; margin: 0 }</style><p>one<div></div>");
         assertEquals(20f, is("p", StylePropertyRegistry.FONT_SIZE), 0f);

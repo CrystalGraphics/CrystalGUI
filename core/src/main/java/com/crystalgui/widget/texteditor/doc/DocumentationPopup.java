@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.render.image.CgUiImage;
@@ -346,9 +347,9 @@ public final class DocumentationPopup extends Popover {
         // writing both, and the completion popup is MANUAL only because the editor has to arbitrate Escape
         // between a popup and the find bar -- this has no such competitor.
         setMode(Mode.AUTO);
-        // NEVER FOCUSED. The caret stays in the document; this is something you read, not something you
-        // are in. @see CompletionPopup, which says the same thing at more length about the same trap.
-        setFocusPolicy(FocusPolicy.NONE);
+        // Focused by a press alone, so Ctrl+A and Ctrl+C are its own after one, as in IntelliJ. Showing it never is:
+        // the caret stays in the document. @see CompletionPopup
+        setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         // DELIBERATELY NOT markAsInternal() on this element. It makes a widget unstyleable as a selector
         // SUBJECT while still working as an ancestor, so `.documentation .documentation-owner` would match
         // and `.documentation` itself would not -- the box would have no border, no padding and no
@@ -461,7 +462,9 @@ public final class DocumentationPopup extends Popover {
             // Only the MOVE is excluded below -- the pin is about intent, the move is about which gesture.
             pinned = true;
             setState(PINNED_STATE, true);
-            if (ownsItsOwnPress(((UIElement) event.getTarget()))) return;
+            // Only the primary button moves it: another asks for a menu
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            if (ownsItsOwnPress(((UIElement) event.getTarget())) || onWords(rawX, rawY)) return;
             beginMove(rawX, rawY);
         });
 
@@ -931,6 +934,13 @@ public final class DocumentationPopup extends Popover {
             if (at instanceof Resizer || at instanceof Scroller) return true;
         }
         return false;
+    }
+
+    /** Whether a drag from here selects words rather than moving the box. */
+    private boolean onWords(float rawX, float rawY) {
+        UIDocument window = document();
+        Box hit = window == null || window.box() == null ? null : window.box().hitTest(rawX, rawY);
+        return hit != null && window.selection().wordsAt(hit.node(), rawX, rawY);
     }
 
     /**

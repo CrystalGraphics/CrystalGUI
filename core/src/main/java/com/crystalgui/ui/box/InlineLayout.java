@@ -57,6 +57,7 @@ import dev.vfyjxf.taffy.tree.TaffyTree;
 
 import java.util.ArrayList;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -350,8 +351,13 @@ final class InlineLayout {
                 : cut.below(laid.baked().lineHeight()[0], halfLeading(run, laid), font.getAscender(), font.getDescender());
     }
 
+    static boolean atomicInLine(Box box) {
+        return atomic(box) && !opens(box);
+    }
+
     private static boolean atomic(Box box) {
-        return !(box.node instanceof InlineText) || floated(box) || box.node instanceof UIText text && text.isListSymbol();
+        return !(box.node instanceof InlineText) || floated(box)
+                || box.node instanceof UIText text && (text.isListSymbol() || text.combined());
     }
 
     /** Whether {@code box} is an inline element whose children flow in its own line, as a {@code <strong>} does. */
@@ -559,13 +565,15 @@ final class InlineLayout {
                 float width = !Float.isNaN(known.width) ? known.width
                         : available.width.isDefinite() ? available.width.getValue() : Float.NaN;
                 // The narrowest a paragraph can be: broken after every word
-                boolean narrowest = Float.isNaN(known.width) && available.width.isMinContent();
+                boolean narrowest = Float.isNaN(known.width)
+                        && (available.width.isMinContent() || available.width.isDefinite() && width <= 0f);
                 if (narrowest && web(run)) {
                     fresh(run);
                     // One line cut short is no narrower for it: only what clips it is
                     if (run.cuts && !run.wraps) narrowest = false;
                 }
-                if (narrowest) width = 0.01f;
+                // Below this a flow of 0 would be read as no limit at all
+                if (narrowest || width <= 0f) width = 0.01f;
                 Flowed flowed = narrowest ? narrowest(run, width / zoom) : flow(run, Float.isNaN(width) ? 0f : width / zoom);
                 // Whole pixels up: the engine rounds, and a hair under its own width would wrap the last word. A browser's
                 // layout keeps 64ths of one, and so does ours on its values
@@ -687,6 +695,8 @@ final class InlineLayout {
             if (around[i + 3] > 0f) cuts.add(new CgLineShape.Cut(top, under, around[i + 3] / zoom, true));
         }
         float bottom = 0f, across = 0f, floor = 0f;
+        // What the lines go round: the cuts, but a float's own shape where it has one
+        List<CgLineShape.Cut> beside = new ArrayList<>(cuts);
         for (Part part : run.parts) {
             Box box = part.box();
             if (!floated(box)) continue;
@@ -718,11 +728,12 @@ final class InlineLayout {
             float x = right ? Math.max(0f, (width > 0f ? width : w) - taken - w) : taken;
             floats.add(new float[] { x, y, w, h });
             cuts.add(new CgLineShape.Cut(y, y + h, taken + w, right));
+            if (!FloatShape.cuts(box, y, w, h, taken, right, width, beside)) beside.add(cuts.get(cuts.size() - 1));
             floor = y;
             bottom = Math.max(bottom, y + h);
             across += w;
         }
-        CgLineShape shape = new CgLineShape(cuts);
+        CgLineShape shape = new CgLineShape(beside);
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, shape);
         float textWidth = laid == null ? 0f : laid.totalWidth();
         float wide = floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
@@ -778,7 +789,8 @@ final class InlineLayout {
                     continue;
                 }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, part.drop(),
-                        web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item), spans);
+                        web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item),
+                        relativeShift(run, item, true) / zoom, relativeShift(run, item, false) / zoom, spans);
                 if (content instanceof TextPlace.Text words) {
                     String read = words.readText();
                     run.pieces.add(new TextLine.Piece(item.node, text.length() + content.inlineOffset(last == ' ' || last == '\n'),
@@ -892,6 +904,20 @@ final class InlineLayout {
         return inside;
     }
 
+    /** How far {@code position: relative} draws {@code item}'s words from their place: its own and each inline element's. */
+    private static float relativeShift(Run run, Box item, boolean across) {
+        float shift = 0f;
+        for (Box at = item; at != null && at != run.container; at = at.host()) shift += relative(at, run.container, across);
+        return shift;
+    }
+
+    private static float relative(Box box, Box against, boolean across) {
+        TaffyStyle style = box.bridge.style;
+        if (style.position != TaffyPosition.RELATIVE) return 0f;
+        return across ? shift(style.inset.left, style.inset.right, against.width)
+                : shift(style.inset.top, style.inset.bottom, against.height);
+    }
+
     /** How big the text of the element whose underline is on {@code item}'s words is, against theirs. */
     private static float decoratedSize(Run run, Box item) {
         for (Box at = item; at != null && at != run.container; at = at.host()) {
@@ -903,15 +929,17 @@ final class InlineLayout {
         return 1f;
     }
 
-    /** {@code spans} with room before the first and after the last, {@code drop} lower, as tall as {@code extent}, their lines {@code decorated} lower and {@code scale} as big. */
+    /** {@code spans} with room before the first and after the last, {@code drop} lower, as tall as {@code extent}, their lines {@code decorated} lower and {@code scale} as big, drawn {@code shiftX}, {@code shiftY} away. */
     private static void padded(List<CgStyleSpan> spans, float before, float after, float drop, @Nullable CgInlineExtent extent,
-                               float decorated, float scale, List<CgStyleSpan> out) {
+                               float decorated, float scale, float shiftX, float shiftY, List<CgStyleSpan> out) {
         for (int i = 0; i < spans.size(); i++) {
             CgStyleSpan span = spans.get(i);
             float start = i == 0 ? before : 0f, end = i == spans.size() - 1 ? after : 0f;
-            out.add(start == 0f && end == 0f && drop == 0f && decorated == 0f && scale == 1f && extent == null ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
+            out.add(start == 0f && end == 0f && drop == 0f && decorated == 0f && scale == 1f && extent == null
+                    && shiftX == 0f && shiftY == 0f ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
                     span.oblique(), span.decorations(), span.argbColor(), span.fontFeatures(), span.baselineShift() + drop,
-                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale, span.decorationLook()));
+                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale, span.decorationLook(),
+                    shiftX, shiftY));
         }
     }
 
@@ -943,6 +971,21 @@ final class InlineLayout {
                     : ascent - align.shift(fontSize, line);
         }
         return new CgInlineBox(width, ascent, height - ascent);
+    }
+
+    /**
+     * How thick the first line of the run that fills {@code box}'s child {@code leaf} came out, or its last, {@code width}
+     * wide; NaN where {@code leaf} is no run or has no line. In device pixels, as {@code width} is.
+     */
+    static float lineThickness(Box box, NodeId leaf, float width, boolean last) {
+        if (box.inlineRuns == null) return Float.NaN;
+        for (Run run : box.inlineRuns) {
+            if (!run.leaf.equals(leaf)) continue;
+            CgTextLayout laid = flow(run, width / box.zoom).text();
+            if (laid == null || laid.lines().isEmpty()) return Float.NaN;
+            return laid.baked().lineHeight()[last ? laid.lines().size() - 1 : 0] * box.zoom;
+        }
+        return Float.NaN;
     }
 
     /** {@code line-height} in CSS pixels, 0 for {@code normal}. */
@@ -1172,6 +1215,36 @@ final class InlineLayout {
     }
 
     /** The lines of {@code box}'s runs, in its CSS pixels. */
+    /** The stretch of a line an atomic item stands in: as wide as it, as tall as the line. */
+    interface LineSlot {
+        void slot(UIElement item, float x, float y, float width, float height);
+    }
+
+    /** Where each chosen atomic item (a picture) sits in {@code box}'s lines, in the coordinates of {@link #lines}. */
+    void atomics(Box box, Predicate<UIElement> chosen, LineSlot out) {
+        float zoom = box.zoom;
+        for (Run run : box.inlineRuns) {
+            for (int i = 0; i < run.parts.size(); i++) {
+                Part part = run.parts.get(i);
+                UIElement item = part.box().node;
+                if (!part.atomic() || floated(part.box()) || !chosen.test(item)) continue;
+                Layout leaf = box.tree.taffy.getLayout(run.leaf);
+                Flowed flowed = flow(run, leaf.size().width / zoom);
+                CgTextLayout laid = flowed.text();
+                if (laid == null) continue;
+                float top = leaf.location().y / zoom - (flowed.columns() == null ? trim(run, laid, true) : 0f);
+                for (int line = 0; line < laid.lines().size(); line++) {
+                    float[] corner = lineCorner(run, flowed, line, leaf.size().width / zoom);
+                    float x = leaf.location().x / zoom + corner[0], y = top - corner[1];
+                    float height = laid.baked().lineHeight()[line];
+                    CgTextHits.of(laid, line, run.text).spans(run.starts[i], run.starts[i] + 1,
+                            (x0, x1) -> out.slot(item, x + x0, y, x1 - x0, height));
+                    top += height;
+                }
+            }
+        }
+    }
+
     void lines(Box box, Consumer<TextHit> out) {
         float zoom = box.zoom;
         for (Run run : box.inlineRuns) {
@@ -1280,7 +1353,7 @@ final class InlineLayout {
             }
             placed.put(item, lines);
         }
-        for (Box item : run.items) write(item, placed, 0f, 0f);
+        for (Box item : run.items) write(item, run.container, placed, 0f, 0f);
     }
 
     /** How wide the spaces at the end of {@code shaped} are: glyphs a browser leaves outside the line. */
@@ -1296,7 +1369,7 @@ final class InlineLayout {
     }
 
     /** {@code box}'s rectangle from the lines, and its descendants', each relative to its host as every box is. */
-    private void write(Box box, Map<Box, TreeMap<Integer, float[]>> placed, float hostX, float hostY) {
+    private void write(Box box, Box container, Map<Box, TreeMap<Integer, float[]>> placed, float hostX, float hostY) {
         boolean element = !placed.containsKey(box);
         TreeMap<Integer, float[]> lines = element ? union(box, placed) : placed.get(box);
         if (lines == null) return;
@@ -1326,7 +1399,11 @@ final class InlineLayout {
             }
         }
         float x = all[0] - hostX, y = all[1] - hostY, width = all[2] - all[0], height = all[3] - all[1];
-        if (x != box.x || y != box.y || width != box.width || height != box.height
+        // position: relative moves a box off its place in the line, and no neighbour; what is in it moves with it,
+        // and its words are shifted in the paragraph's spans
+        x += relative(box, container, true);
+        y += relative(box, container, false);
+        if (x != box.x|| y != box.y || width != box.width || height != box.height
                 || !Arrays.equals(fragments, box.fragments)) {
             box.x = x;
             box.y = y;
@@ -1337,11 +1414,18 @@ final class InlineLayout {
             box.node.repaint();
         }
         if (element) {
-            for (Box child : box.hosted) write(child, placed, all[0], all[1]);
+            for (Box child : box.hosted) write(child, container, placed, all[0], all[1]);
         }
     }
 
-    /** An inline element's padding and border about its words: above and below every line, not its margin at the ends. */
+    // The start inset wins; the end one pulls the other way
+    private static float shift(LengthPercentageAuto start, LengthPercentageAuto end, float against) {
+        if (!start.isAuto()) return start.isPercent() ? start.getValue() * against : start.resolveOrZero(against);
+        if (!end.isAuto()) return -(end.isPercent() ? end.getValue() * against : end.resolveOrZero(against));
+        return 0f;
+    }
+
+    /** An inline element's padding and border about its words:above and below every line, not its margin at the ends. */
     private static void edges(Box box, TreeMap<Integer, float[]> lines) {
         TaffyStyle style = box.bridge.style;
         float top = length(style.padding.top) + length(style.border.top);

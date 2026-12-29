@@ -1,11 +1,10 @@
 package com.crystalgui.app.uibuilder.panel;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.app.uibuilder.BuilderCommands;
 import com.crystalgui.app.uibuilder.document.NodeSelectors;
 import com.crystalgui.app.uibuilder.glyph.KindGlyphs;
@@ -117,7 +116,7 @@ public final class HierarchyActions {
                         selectors.add(NodeSelectors.cssPath(node, panel.documentRoot()));
                     }
                     String text = String.join("\n", selectors);
-                    CgHostThread.CLIENT.run(() -> CgClipboard.set(text));
+                    UiClipboard.process().setText(text);
                     Notifications.show(Notification.info("Copied").withDetail(text));
                 }));
     }

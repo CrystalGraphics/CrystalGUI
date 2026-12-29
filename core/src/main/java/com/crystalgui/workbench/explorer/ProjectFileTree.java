@@ -23,7 +23,6 @@ import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.core.collection.list.SelectionMode;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.widget.collection.list.RowEditing;
-import com.crystalgui.widget.collection.tree.TreeClipboard;
 import com.crystalgui.widget.collection.tree.TreeEditing;
 import com.crystalgui.widget.collection.tree.TreeSearch;
 import com.crystalgui.widget.collection.tree.TreeView;
@@ -285,7 +284,7 @@ public class ProjectFileTree extends UIElement
         // DEFERRED REBUILD, like every other refresh here: an edit begins from a key press or a menu row,
         // and a rebuild now would replace the element that dispatch is still walking. The kit also takes
         // the list's Cut/Copy/Paste, which would otherwise be a row-text copier. @see ListView#setClipboardActions
-        this.editing = new TreeEditing<>(tree, this::itemForRow, this::requestRefresh, CLIPBOARD);
+        this.editing = new TreeEditing<>(tree, this::itemForRow, this::requestRefresh);
 
         find.build();
     }
@@ -679,9 +678,6 @@ public class ProjectFileTree extends UIElement
     public static final String EDITING_CLASS = RowEditing.EDITING_STATE;
 
     private final TreeEditing<CgPath> editing;
-
-    /** One for every Project panel, so a cut in one pastes in another. */
-    private static final TreeClipboard<CgPath> CLIPBOARD = new TreeClipboard<>();
 
     /**
      * Gives the kit what performs its verbs on files. Until then drag, clipboard, rename and delete are

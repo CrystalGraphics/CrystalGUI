@@ -1,0 +1,9 @@
+getter-tests
+  <svg><defs> text contents ignored "<div><svg><defs><text>abc</text></defs></svg></div>"
+  <optgroup> in <div> "<div>a<optgroup>123</optgroup>bc"
+  Ignoring non-rendered table whitespace "<div><table·style='white-space:pre'>··<td>abc</td>··</table>"
+  display:block <script> is rendered "<div><script·style='display:block'>abc"
+  display:block <style> is rendered "<div><style·style='display:block'>abc"
+  overflow:hidden ignored even with zero width "<div·style='width:0;·overflow:hidden'>abc"
+  overflow:hidden ignored even with zero height "<div·style='height:0;·overflow:hidden'>abc"
+  text-overflow:ellipsis ignored "<div·style='width:0;·overflow:hidden;·text-overflow:ellipsis'>abc"

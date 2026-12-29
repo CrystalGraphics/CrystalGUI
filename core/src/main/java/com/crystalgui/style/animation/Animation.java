@@ -1,12 +1,14 @@
 package com.crystalgui.style.animation;
 
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -63,6 +65,12 @@ public final class Animation {
     private String id = "";
     private boolean persisted;
     private boolean finishSent, cancelSent;
+    /** {@link #finish} owes {@link #onFinish} its call, though a seek moves it off the end before the next frame. */
+    private boolean finishOwed;
+    /** Cancelled because its element left the document, so a {@link #cancel} is still to be heard. */
+    private boolean orphaned;
+    /** {@link #effect(KeyframeEffect)} took its effect away: an empty one of no length stands in. */
+    private boolean noEffect;
     private boolean removeSent;
     private CompletableFuture<Animation> finished = new CompletableFuture<>();
     /** Resolved once nothing is pending; a new one for each play or pause that waits for a frame. */
@@ -92,11 +100,20 @@ public final class Animation {
     private long updatedAt = Long.MIN_VALUE;
 
     /** One the engine already plays. */
+    /**
+     * The web's order across elements: transitions, then CSS animations, then Java's in the order they were made. A
+     * stable sort by it keeps the first two in the order they were found.
+     */
+    public static final Comparator<Animation> COMPOSITE_ORDER = Comparator
+            .<Animation>comparingInt(each -> each.one == null ? 2 : each.one.scripted ? 2 : each.one.transitioned != null ? 0 : 1)
+            .thenComparingInt(each -> each.one != null && each.one.scripted ? each.one.order : 0);
+
     Animation(AnimationEngine engine, Styleable element, AnimationEngine.Running one) {
         this.engine = engine;
         this.element = element;
         this.one = one;
-        this.ready = pending() ? new CompletableFuture<>() : CompletableFuture.completedFuture(this);
+        if (one.effect != null) one.effect.player = this;
+        this.ready = waiting() ? new CompletableFuture<>() : CompletableFuture.completedFuture(this);
     }
 
     /**
@@ -115,6 +132,8 @@ public final class Animation {
             KeyframeEffect frames = (KeyframeEffect) effect;
             this.element = frames.target();
             this.one = AnimationEngine.scripted(frames, timeline);
+            if (frames.player != null) frames.player.effect((KeyframeEffect) null);
+            frames.player = this;
         }
         this.one.cancelled = true;
         this.one.handle = this;
@@ -124,6 +143,12 @@ public final class Animation {
     /** As {@link #Animation(AnimationEffect, AnimationTimeline)}, on the document's clock. */
     public Animation(AnimationEffect effect) {
         this(effect, AnimationTimeline.AUTO);
+    }
+
+    /** As {@link #Animation(AnimationEffect, AnimationTimeline)}, on a timeline object. */
+    public Animation(AnimationEffect effect, Timeline timeline) {
+        this(effect, timeline.spec());
+        timeline.adopt(this);
     }
 
     /** What was asked of it before its target was in a document, in order: done once that is. */
@@ -181,6 +206,15 @@ public final class Animation {
             engine.adopt(this, one);
         }
         return engine;
+    }
+
+    /**
+     * The element whose style made a CSS animation, which its effect may since have been pointed away from; null for
+     * any other animation.
+     */
+    @Nullable
+    public Styleable owningElement() {
+        return one == null ? null : one.owner;
     }
 
     /** The element it animates. */
@@ -263,12 +297,27 @@ public final class Animation {
     /** What it plays: keyframes ({@link KeyframeEffect}), or a {@link GroupEffect} of others. */
     public AnimationEffect effect() {
         if (one.group != null) return one.group;
+        if (noEffect) return null;
         return engine == null ? one.effect : engine.effect(element, one);
     }
 
-    /** Plays {@code effect} from now on, at the time it is at: its target may be another element. */
-    public void effect(KeyframeEffect effect) {
+    /**
+     * Plays {@code effect} from now on, at the time it is at: its target may be another element. Null plays nothing,
+     * and an effect another animation plays is taken from that one.
+     *
+     * <pre>{@code
+     * animation.effect(new KeyframeEffect(card, frames, EffectTiming.of(300)));
+     * animation.effect(null);   // finished, showing nothing
+     * }</pre>
+     */
+    public void effect(@Nullable KeyframeEffect effect) {
         if (one.group != null) throw new IllegalStateException("a group's animation plays its group: make another");
+        noEffect = effect == null;
+        if (effect == null) effect = new KeyframeEffect(element, List.of(), EffectTiming.of(0));
+        else {
+            if (effect.player != null && effect.player != this) effect.player.effect((KeyframeEffect) null);
+            effect.player = this;
+        }
         Styleable was = element;
         element = effect.target();
         if (engine == null) {
@@ -290,6 +339,19 @@ public final class Animation {
     public void timeline(AnimationTimeline timeline) {
         if (engine == null) one.spec = one.spec.withTimeline(timeline);
         else engine.timeline(element, one, timeline);
+    }
+
+    /**
+     * Runs it on a timeline object, as {@code element.animate(effect, timeline)} does at its start.
+     *
+     * <pre>{@code
+     * animation.timeline(new ScrollTimeline(list));
+     * animation.timeline(document.timeline());         // back on the clock
+     * }</pre>
+     */
+    public void timeline(Timeline timeline) {
+        timeline(timeline.spec());
+        timeline.adopt(this);
     }
 
     /** Where on its timeline it starts: the range of a scroll or view timeline it runs over. */
@@ -319,7 +381,9 @@ public final class Animation {
             return Double.isNaN(progress) ? null : Math.max(0, Math.min(1, progress));
         }
         long end = AnimationEngine.endNanos(one);
-        if (end == Long.MAX_VALUE || end <= 0) return null;
+        if (noEffect || currentTime() == null) return null;
+        if (end == Long.MAX_VALUE) return 0.0;
+        if (end <= 0) return timeNanos() < 0 ? 0.0 : 1.0;
         return Math.max(0, Math.min(1, timeNanos() / (double) end));
     }
 
@@ -344,7 +408,10 @@ public final class Animation {
      */
     @Nullable
     public Double currentTime() {
-        return one.cancelled ? null : timeNanos() / 1e6;
+        if (one.cancelled) return null;
+        // With no timeline there is no time, unless one is held
+        if (one.spec.timeline().kind() == AnimationTimeline.Kind.NONE && one.pausedAt < 0 && !one.playPending) return null;
+        return timeNanos() / 1e6;
     }
 
     /** Seeks to {@code ms}. A paused animation stays paused there; an idle one is held there, paused. */
@@ -356,6 +423,7 @@ public final class Animation {
             cancelSent = false;
         }
         engine.seek(element, one, (long) (ms * 1e6));
+        unfinish();
         readyIfSettled();
     }
 
@@ -365,8 +433,10 @@ public final class Animation {
      */
     @Nullable
     public Double startTime() {
-        if (one.cancelled || one.pausedAt >= 0 || one.playPending) return null;
-        return engine().now() / 1e6 - engine().runNanos(one) / 1e6 / one.rate;
+        if (one.cancelled || one.pausedAt >= 0 || one.playPending && !one.aborting) return null;
+        double now = (engine().now() - one.origin) / 1e6;
+        if (one.rate == 0) return now;
+        return now - engine().runNanos(one) / 1e6 / one.rate;
     }
 
     /**
@@ -379,9 +449,19 @@ public final class Animation {
      * }</pre>
      */
     public void startTime(@Nullable Double ms) {
+        overriding(() -> startTimeNow(ms));
+    }
+
+    private void startTimeNow(@Nullable Double ms) {
         if (early(() -> startTime(ms))) return;
-        engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
+        // With no time to hold, an unresolved start leaves it idle
+        if (ms == null && currentTime() == null) {
+            if (!one.cancelled) engine().cancel(element, one);
+            return;
+        }
+        engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6) + one.origin);
         cancelSent = false;
+        unfinish();
         readyIfSettled();
     }
 
@@ -389,13 +469,20 @@ public final class Animation {
         return one.rate;
     }
 
-    /** Plays faster ({@code 2}), slower, or backwards ({@code -1}); the time it is at stays. */
+    /**
+     * Plays faster ({@code 2}), slower, or backwards ({@code -1}); the time it is at stays. At {@code 0} it is running
+     * and stands still.
+     */
     public void playbackRate(double rate) {
-        if (rate == 0 || Double.isNaN(rate) || Double.isInfinite(rate)) {
-            throw new IllegalArgumentException("playbackRate " + rate + ": pause() holds an animation");
+        if (Double.isNaN(rate) || Double.isInfinite(rate)) {
+            throw new IllegalArgumentException("playbackRate " + rate + " is not a finite number");
         }
-        if (engine == null) one.rate = rate;
-        else engine.rate(element, one, rate);
+        if (engine == null) {
+            one.rate = rate;
+            return;
+        }
+        engine.rate(element, one, rate);
+        unfinish();
     }
 
     /**
@@ -403,27 +490,58 @@ public final class Animation {
      * {@link #playbackRate()} reports the old rate and {@link #pending()} is true until then.
      */
     public void updatePlaybackRate(double rate) {
-        if (rate == 0 || Double.isNaN(rate) || Double.isInfinite(rate)) {
-            throw new IllegalArgumentException("playbackRate " + rate + ": pause() holds an animation");
+        if (Double.isNaN(rate) || Double.isInfinite(rate)) {
+            throw new IllegalArgumentException("playbackRate " + rate + " is not a finite number");
         }
         if (early(() -> updatePlaybackRate(rate))) return;
-        engine().pendingRate(element, one, rate);
+        // Finished, there is nothing running to carry the old rate to the next frame
+        if (!pending() && (playState() == PlayState.FINISHED || currentTime() == null && !one.cancelled)) playbackRate(rate);
+        else engine().pendingRate(element, one, rate);
         renewReady();
     }
 
+    /**
+     * Runs {@code call}, which holds against the CSS {@code animation-play-state} from now only if it paused or
+     * unpaused the animation, as on the web.
+     */
+    private void overriding(Runnable call) {
+        sync();
+        boolean overrode = one.userPlayState;
+        boolean paused = state() == PlayState.PAUSED;
+        call.run();
+        one.userPlayState = overrode || paused != (state() == PlayState.PAUSED);
+    }
+
+    /** A CSS animation or transition answers for the style as written, not as last framed. */
+    private void sync() {
+        if (engine != null && element != null && !one.scripted) engine.sync(element);
+    }
+
     public PlayState playState() {
+        sync();
+        return state();
+    }
+
+    /** {@link #playState()} of what the engine holds now, the style not read again. */
+    PlayState state() {
         if (waitsForDocument) return waitsPaused ? PlayState.PAUSED : PlayState.RUNNING;
         if (one.cancelled) return PlayState.IDLE;
         if (one.pausePending) return PlayState.PAUSED;
-        if (one.playPending) return PlayState.RUNNING;
-        if (one.pausedAt >= 0) return PlayState.PAUSED;
+        // A play still pending is finished where it has nowhere to go
+        if (!one.playPending && one.pausedAt >= 0) return PlayState.PAUSED;
         return reachedEnd() ? PlayState.FINISHED : PlayState.RUNNING;
+    }
+
+    /** The rate it is about to have: {@link #updatePlaybackRate}'s until it is taken. */
+    private double effectiveRate() {
+        return Double.isNaN(one.pendingRate) ? one.rate : one.pendingRate;
     }
 
     private boolean reachedEnd() {
         long end = AnimationEngine.endNanos(one);
         long time = timeNanos();
-        return one.rate > 0 ? end != Long.MAX_VALUE && time >= end : one.rate < 0 && time <= 0;
+        double rate = effectiveRate();
+        return rate > 0 ? end != Long.MAX_VALUE && time >= end : rate < 0 && time <= 0;
     }
 
     /**
@@ -431,12 +549,18 @@ public final class Animation {
      * {@code pending}. {@link #ready()} resolves when it is false again.
      */
     public boolean pending() {
+        sync();
+        return waiting();
+    }
+
+    private boolean waiting() {
         return waitsForDocument || one.playPending || one.pausePending || !Double.isNaN(one.pendingRate) || one.waitsFor != null;
     }
 
     public ReplaceState replaceState() {
         if (persisted) return ReplaceState.PERSISTED;
-        return one.replaced ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
+        // With no effect there is nothing to be replaced
+        return one.superseded && !noEffect ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
     }
 
     /**
@@ -444,24 +568,37 @@ public final class Animation {
      * document it waits, and plays as that is first shown.
      */
     public void play() {
+        overriding(() -> playNow());
+    }
+
+    private void playNow() {
         if (early(this::play)) {
             waitForDocument(false);
             return;
         }
         AnimationEngine engine = engine();
-        if (one.cancelled) {
+        double rate = effectiveRate();
+        long end = AnimationEngine.endNanos(one);
+        boolean idle = one.cancelled;
+        long at = idle ? 0 : timeNanos();
+        // Outside what it plays, in the direction it is to go: from the other end
+        boolean rewind = rate > 0 ? !idle && (at < 0 || end != Long.MAX_VALUE && at >= end)
+                : rate < 0 && (idle || at <= 0 || end != Long.MAX_VALUE && at > end);
+        if (rewind && rate < 0 && end == Long.MAX_VALUE) {
+            throw new IllegalStateException("an animation that repeats for ever has no end to play back from");
+        }
+        if (idle) {
             engine.restart(element, one);
             cancelSent = false;
-            renewReady();
-            return;
         }
-        long end = AnimationEngine.endNanos(one);
-        boolean seeked = true;
-        if (reachedEnd()) engine.seek(element, one, one.rate > 0 ? 0 : end);
-        // Played backwards from its start, or from past its end: from its end
-        else if (one.rate < 0 && (timeNanos() <= 0 || end != Long.MAX_VALUE && timeNanos() > end)) engine.seek(element, one, end);
-        else seeked = false;
-        engine.resume(element, one, seeked);
+        if (rewind) engine.seek(element, one, rate > 0 ? 0 : end);
+        // Run past its end it is held there, so a new direction starts from the end and not from the clock's time
+        else if (!idle && at != engine.runNanos(one)) engine.seek(element, one, at);
+        engine.resume(element, one, rewind);
+        if (finished.isDone() && !reachedEnd()) {
+            finished = new CompletableFuture<>();
+            finishSent = false;
+        }
         renewReady();
     }
 
@@ -472,34 +609,102 @@ public final class Animation {
         }
         AnimationEngine engine = engine();
         if (one.cancelled) {
+            // Run backwards, it is held at its end
+            long end = effectiveRate() < 0 ? AnimationEngine.endNanos(one) : 0;
+            if (end == Long.MAX_VALUE) {
+                throw new IllegalStateException("an animation that repeats for ever has no end to pause at");
+            }
             engine.restart(element, one);
             cancelSent = false;
+            if (end != 0) engine.seek(element, one, end);
         }
         engine.pause(element, one);
         renewReady();
     }
 
+    /** A new finished promise where a change took it off its end. */
+    private void unfinish() {
+        if (one.cancelled || !finished.isDone() || reachedEnd()) return;
+        finished = new CompletableFuture<>();
+        finishSent = false;
+    }
+
+    /** Its effect's timing changed: finished, or no longer, from this call. */
+    void timingChanged() {
+        if (one.cancelled || pending() || one.pausedAt >= 0) return;
+        if (!reachedEnd()) {
+            unfinish();
+        } else if (!finished.isDone()) {
+            finished.complete(this);
+            finishSent = finishOwed = true;
+        }
+    }
+
+    boolean playedBy(AnimationEngine by) {
+        return engine == by;
+    }
+
+    /** The engine dropped it because its element left the document. */
+    void orphaned() {
+        cancelledByEngine();
+        orphaned = true;
+    }
+
+    /** On a document timeline with its time zero at {@code nanos}. */
+    void origin(long nanos) {
+        if (engine == null) one.origin = nanos;
+        else engine.origin(element, one, nanos);
+    }
+
+    /** The effect's target was changed: it plays on that from now on. */
+    void retargeted() {
+        Styleable was = element;
+        element = one.effect.effectTarget();
+        engine.effect(was, one, one.effect);
+    }
+
+    /** Whether its finish is heard before {@code other}'s: by when each is due, then by which was made first. */
+    boolean finishesBefore(Animation other) {
+        long mine = due(), theirs = other.due();
+        return mine != theirs ? mine < theirs : one.order < other.one.order;
+    }
+
+    private long due() {
+        long end = AnimationEngine.endNanos(one);
+        return end == Long.MAX_VALUE || one.rate <= 0 ? Long.MAX_VALUE : one.start + (long) (end / one.rate);
+    }
+
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
     public void cancel() {
+        // A finish() not yet heard is still heard, and first
+        if (finishOwed) {
+            finishOwed = false;
+            onFinish.emit(this);
+        }
         if (askedEarly != null) askedEarly.clear();
         if (waitsForDocument) {
             waitsForDocument = false;
             cancelledByEngine();
         }
-        if (one.cancelled) return;
-        engine().cancel(element, one);
+        if (one.cancelled) {
+            if (!orphaned) return;
+            cancelSent = false;
+        } else {
+            engine().cancel(element, one);
+        }
+        orphaned = false;
         cancelledByEngine();
     }
 
     /** A new ready promise where a play or pause made it wait for a frame; the same one where it already waited. */
-    private void renewReady() {
-        if (pending() && ready.isDone()) ready = new CompletableFuture<>();
+    void renewReady() {
+        if (waiting() && ready.isDone()) ready = new CompletableFuture<>();
         else readyIfSettled();
     }
 
     /** Resolves the ready promise once nothing is pending. The engine calls it after a frame settles what was. */
     void readyIfSettled() {
-        if (!pending() && !ready.isDone()) ready.complete(this);
+        if (!waiting() && !ready.isDone()) ready.complete(this);
     }
 
     /** The engine took it off, or {@link #cancel} did: tells the listeners, once until it plays again. */
@@ -507,20 +712,23 @@ public final class Animation {
         if (cancelSent) return;
         cancelSent = true;
         finishSent = false;
-        finished.completeExceptionally(new CancellationException("animation cancelled"));
-        finished = new CompletableFuture<>();
         one.playPending = one.pausePending = false;
         one.pendingRate = Double.NaN;
+        // Ready before finished, as the web rejects them
         if (!ready.isDone()) ready.completeExceptionally(new CancellationException("animation cancelled"));
         ready = CompletableFuture.completedFuture(this);
+        finished.completeExceptionally(new CancellationException("animation cancelled"));
+        finished = new CompletableFuture<>();
         onCancel.emit(this);
     }
 
     /** Seeks to the end (the start, played backwards); an animation without an end cannot. */
     public void finish() {
         long end = AnimationEngine.endNanos(one);
-        if (one.rate > 0 && end == Long.MAX_VALUE) {
-            throw new IllegalStateException("an animation that repeats for ever has no end to finish at");
+        double rate = effectiveRate();
+        if (rate == 0 || rate > 0 && end == Long.MAX_VALUE) {
+            throw new IllegalStateException(rate == 0 ? "an animation at a rate of 0 never finishes"
+                    : "an animation that repeats for ever has no end to finish at");
         }
         if (early(this::finish)) return;
         AnimationEngine engine = engine();
@@ -528,24 +736,62 @@ public final class Animation {
             engine.restart(element, one);
             cancelSent = false;
         }
-        engine.seek(element, one, one.rate > 0 ? end : 0);
+        engine.applyPendingRate(one);
+        engine.seek(element, one, rate > 0 ? end : 0);
         engine.resumeNow(element, one);
+        // The stage settles now; the listeners hear at the next frame
         readyIfSettled();
+        finished.complete(this);
+        finishSent = finishOwed = true;
     }
 
-    /** Plays it the other way, from where it is. */
+    /** Plays it the other way, from where it is: the new rate is taken at the next frame. */
     public void reverse() {
-        playbackRate(-one.rate);
-        play();
+        if (early(this::reverse)) return;
+        if (one.spec.timeline().kind() == AnimationTimeline.Kind.NONE) {
+            throw new IllegalStateException("an animation with no timeline cannot be reversed");
+        }
+        double was = one.pendingRate;
+        one.pendingRate = -effectiveRate();
+        try {
+            play();
+        } catch (IllegalStateException e) {
+            one.pendingRate = was;
+            throw e;
+        }
     }
 
     /** Keeps it after a later animation would have replaced it. */
     public void persist() {
-        persisted = true;
+        persisted = one.persisted = true;
+        if (one.superseded && !one.cancelled && !noEffect && engine != null) engine.reinstate(element, one);
     }
 
-    /** Writes what it shows now as the element's own inline style, which outlasts it. */
+    /**
+     * Writes what the element shows up to this animation as its own inline style, which outlasts it: the web's
+     * {@code commitStyles()}. Animations made after this one don't count.
+     *
+     * <pre>{@code
+     * Animation move = card.animate(slide, EffectTiming.of(300).fill(EffectTiming.Fill.FORWARDS));
+     * move.finished().thenRun(() -> {
+     *     move.commitStyles();   // the card keeps where it ended
+     *     move.cancel();
+     * });
+     * }</pre>
+     *
+     * @throws IllegalStateException where the element is not in a document, is under {@code display: none}, or is a
+     *         pseudo-element
+     */
     public void commitStyles() {
+        if (one.effect != null && one.effect.pseudoElement() != null) {
+            throw new IllegalStateException("a pseudo-element has no inline style to commit to");
+        }
+        if (element instanceof UINode node && !node.isConnected()) {
+            throw new IllegalStateException("an element that is not in a document has no styles to commit");
+        }
+        // The web's commit updates style first, so a change waiting on it starts its transition
+        StyleEngine styles = element.styleEngine();
+        if (styles != null) styles.flush();
         if (engine != null) engine.commit(element, one);
     }
 
@@ -563,6 +809,7 @@ public final class Animation {
      * }</pre>
      */
     public CompletionStage<Animation> ready() {
+        sync();
         return ready;
     }
 
@@ -577,6 +824,11 @@ public final class Animation {
             // What a listener sought to has been heard of
             updatedAt = timeNanos();
         }
+        if (finishOwed) {
+            finishOwed = false;
+            onFinish.emit(this);
+            if (one.cancelled) return;
+        }
         boolean over = reachedEnd() && one.pausedAt < 0;
         if (over && !finishSent) {
             finishSent = true;
@@ -586,7 +838,11 @@ public final class Animation {
             finishSent = false;
             finished = new CompletableFuture<>();
         }
-        if (!removeSent && replaceState() == ReplaceState.REMOVED) {
+    }
+
+    /** Called by the engine after every animation was polled: sends its removal. */
+    void pollRemoved() {
+        if (!one.cancelled && !removeSent && replaceState() == ReplaceState.REMOVED) {
             removeSent = true;
             onRemove.emit(this);
         }

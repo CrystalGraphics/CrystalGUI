@@ -562,6 +562,74 @@ slot.append(new UIText("label"));
 - Tag `text` · no shadow parts
 - Scenes: `cgui-text` (wrapping, font fallback, live binding), `cgui-gallery`
 
+### Selecting text across elements (`ui.service.TextSelection`)
+
+One selection per document, over any text `user-select` allows. The built-in CSS turns it off on the whole app
+(`:root { user-select: none; }`), so a view that is read says so; a page (`htmlview`) is `contain` already.
+
+```css
+.log-line { user-select: text; }
+.message  { user-select: contain; }   /* a drag that starts here stays here */
+```
+
+```java
+document.selection().selectAll(panel);
+String copied = document.selection().text();
+document.selection().onChanged.connect(this::showQuoteButton);
+page.events.getGroup(CopyEvent.class).connect(event -> event.setText(event.text() + "\n\nFrom the wiki"));
+```
+
+- `::selection` colours it: `background-color`, `color`, `text-shadow`, `text-decoration`.
+- Drag, double and triple click, Shift+click, the arrow keys, Ctrl+A, Ctrl+C and the right-click menu come with it.
+- A widget that draws its own text takes part by implementing `SelectableText`.
+- A listener on the document sees a shadow host, not the element inside it: hit-test the pointer for the real one.
+
+The highlight is the theme's `--text-selection-bg` behind the text's own colour. An HTML page with no `::selection`
+rule of its own is highlighted as a browser does it, blue behind white letters: `--page-selection: on`, set by
+`html/html.css` and off again for a Markdown preview.
+
+### Copy and paste (`ui.service.UiClipboard`)
+
+Text, HTML and files cross to other programs; any other type stays in the app unless a `TransferFormat` is registered
+for it. A widget's cut, copy and paste go through the clipboard so that listeners and providers get a say:
+
+```java
+UiClipboard.process().copy(this, selected());                      // a CopyEvent first
+UiClipboard.process().cut(this, selected(), this::deleteSelection); // a CutEvent first
+UiClipboard.process().paste(this, this::insert);                   // PasteEvent, providers, then the text
+
+UiClipboard.process().put(TransferData.of(new TransferHtml("<b>Five</b>"), "Five"));
+UiClipboard.process().read(TransferFiles.class).then(files -> { if (files != null) add(files.files()); });
+
+TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.files())).on(chat);
+```
+
+- A provider on an element takes what is pasted on it or inside it, instead of the widget's own paste.
+- Never call `CgClipboard` from a widget: the listeners and providers are skipped, and it is the wrong thread.
+- How much reaches other programs depends on the host's toolkit; one that only carries text keeps the text form.
+
+### Drops
+
+A provider taken with `on(...)` answers a drag as well as a paste, and marks the element `:state(drop-target)` while
+one it would take is over it. For anything else, `DragEvent.Over` accepts with `preventDefault()` and `Drop` takes it:
+
+```java
+TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.files())).on(chat);   // paste and drop
+
+field.events.getGroup(DragEvent.Drop.class).connect(event -> {
+    if (event.isDefaultPrevented()) return;                        // something inside took it
+    event.preventDefault();
+    UiClipboard.process().drop(field, event.getPayload(), field::insert);   // providers, then the text
+});
+```
+
+- A drag from another program is an ordinary `DragEvent` whose payload is an `ExternalDrag`; read it with
+  `TransferData.find(payload, TransferFiles.class)` as you would any payload.
+- It arrives only on a host with a desktop library (`CgDragDrop`); elsewhere nothing is dragged in.
+- A `TextEditor` writes what comes from outside; a drag from the app itself needs Shift, and is otherwise left to
+  whatever opens it.
+- `TextField`, `TextEditor`, the project tree and the config kit's picture and file fields take drops already.
+
 ## 6b. `EmptyState` — what a vacant panel says (`widget.display`)
 
 A heading and short lines over the middle of a panel (IntelliJ's `StatusText`). It never wraps: a narrow panel clips
@@ -1007,8 +1075,11 @@ per wire. Stroke width is clamped against zoom so a wire never vanishes zoomed o
 
 `widget.config` · tags `configuratorpanel` / `configurator` / `configuratorgroup` and one per control
 (`numbercontrol`, `slidercontrol`, `booleancontrol`, `selectcontrol`, `textcontrol`, `colorcontrol`, `vectorcontrol`,
-`matrixcontrol`, `maskcontrol`, `assetcontrol`, `arraycontrol`, `anchorcontrol`, `infocontrol`, `notecontrol`,
+`matrixcontrol`, `maskcontrol`, `assetcontrol`, `picturecontrol`, `arraycontrol`, `anchorcontrol`, `infocontrol`, `notecontrol`,
 `headercontrol`) · `cgui-new-gallery` → config kit
+
+A pasted file sets an `assetcontrol`'s path (`takesFiles` to copy it in instead). A `picturecontrol` shows what it
+names, and takes a pasted picture once `keepsPictures` says where one is kept.
 
 Blender's `layout.prop`, drawn as Unity's inspector. A `ConfigDescriptor` says what a field is, a `Property` where its
 value lives, and a form builds the control and binds it: an inspector tab, a settings page, a tuning window and a
@@ -1179,9 +1250,7 @@ and delete, over the selection, from keys, the Edit menu and a right-click. The 
 model performs it.
 
 ```java
-private static final TreeClipboard<Node> CLIPBOARD = new TreeClipboard<>();   // one per KIND of tree
-
-editing = new TreeEditing<>(tree, this, this::itemForRow, tree::refresh, CLIPBOARD);
+editing = new TreeEditing<>(tree, this::itemForRow, tree::refresh);
 editing.setModel(new NodeModel());
 editing.attachContextMenu(Commands.process(), () -> ContextMenu.of(NODE_MENU));
 TreeEditing.contributeMenu(Commands.process(), NODE_MENU);   // once, by the feature; dispose it with the feature
@@ -1216,6 +1285,9 @@ final class NodeModel implements TreeEditModel<Node> {
 | Row mark | `:state(drop-before)`, `:state(drop-into)`, `:state(drop-after)` | `:state(drop-into)` |
 
 - **Every verb acts on the selection**, outermost items only, in tree order.
+- **Cut and Copy go to `UiClipboard`**: trees whose model answers the same `clipboardKind()` paste into each other,
+  and the text pastes anywhere. A model adds other forms in `copiedOut`, and takes what was copied elsewhere with
+  `takesForeign` and `pasteForeign`; the Project panel does both, for files.
 - **Cut is performed at paste**; until then the rows have `:state(cut)`. A copy stays for the next paste; a cut is spent
   by one.
 - **Keys are on the tree's own keymap** (Mod+X/C/V, Mod+D, F2, Delete). Every tree also answers `TreeViewCommands`:

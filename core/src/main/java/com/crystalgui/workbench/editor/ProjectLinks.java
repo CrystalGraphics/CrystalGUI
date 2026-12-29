@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
 
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +19,7 @@ public final class ProjectLinks {
         CgPath folder = name.startsWith("/") ? CgPath.of(here.project(), "") : here.parent();
         try {
             return folder == null ? null : folder.resolve(name.startsWith("/") ? name.substring(1) : name);
-        } catch (IllegalArgumentException outside) {
+        } catch (CgFileSystemException outside) {
             return null;
         }
     }

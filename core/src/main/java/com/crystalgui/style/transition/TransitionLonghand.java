@@ -33,7 +33,8 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
         // The keywords compute to lower case, a property's name keeps its own
         List<String> out = CssParsingUtil.splitTopLevelCommas(raw).stream().map(String::trim)
                 .map(item -> item.equalsIgnoreCase("all") || item.equalsIgnoreCase("none")
-                        ? item.toLowerCase(Locale.ROOT) : item).toList();
+                        ? item.toLowerCase(Locale.ROOT) : item)
+                .map(item -> accepts.test(item) ? TransitionSpec.computedText(item) : item).toList();
         // `none` stands alone, in whichever list it is
         if (out.size() > 1 && out.stream().anyMatch(item -> item.equalsIgnoreCase("none"))) return null;
         return out.isEmpty() || !out.stream().allMatch(accepts) ? null : out;

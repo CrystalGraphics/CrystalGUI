@@ -1,5 +1,8 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
+import dev.vfyjxf.taffy.style.TaffyFloat;
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
@@ -146,6 +149,11 @@ public final class Box {
         return inlineRun != null;
     }
 
+    /** Whether this box is on a line as one piece, as a button or a picture in a sentence is. */
+    public boolean isAtomicInLine() {
+        return inlineRun != null && InlineLayout.atomicInLine(this);
+    }
+
     // Geometry, as the layout engine reported it.
     /** Device pixels, as Taffy laid them out; the public accessors answer CSS pixels, divided by {@link #zoom}. */
     float x, y, width, height, contentWidth, contentHeight;
@@ -173,7 +181,11 @@ public final class Box {
     /** Its stand-in in its host's Taffy tree, where its lines run the other way: see {@link TurnedLayout}. */
     @Nullable NodeId proxy;
     /** As a root of its own: the content size it measured, and the size it was last given. */
-    float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    float turnedWidth, turnedHeight, givenWidth, givenHeight, givenX, givenY;
+    /** A table cell that a collapsed row or column takes part of. */
+    boolean cutByCollapse;
+    /** How far down a table cell's content goes to share its row's baseline, in device pixels. */
+    float cellShift;
     /**
      * As a root of its own in a grid: its length on screen at its narrowest and as it was measured, and the length of
      * the row or column it was fitted to, or 0.
@@ -300,6 +312,8 @@ public final class Box {
 
     /** What its own-paint segments were last recorded under; null until it first paints. */
     BoxReplay replay;
+    /** Draws by where it is on the page, as a {@code fixed} background does: painted each time, never replayed. */
+    boolean paintsByPlace;
     /** The frame {@code image-animation: paused} or {@code stopped} holds its animated pictures on, kept while it applies. */
     com.crystalgraphics.api.canvas.CgFrameHold animationHold;
     AcceptedProperties.ImageAnimation animationHoldMode = AcceptedProperties.ImageAnimation.NORMAL;
@@ -537,6 +551,41 @@ public final class Box {
     }
 
     /** Painted and hit-tested from a stacking context's lists rather than where it sits. @see StackingOrder */
+    /**
+     * {@link #hosted} in the order they're painted, which hit testing walks backwards. CSS paints a float over the
+     * backgrounds of the blocks around it and under their words: in a block with floats, the children that paint
+     * something behind come first, then the floats, then the rest.
+     */
+    List<Box> paintOrder() {
+        boolean floats = false;
+        for (int i = 0; i < hosted.size() && !floats; i++) floats = hosted.get(i).floating();
+        if (!floats || node.computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.BLOCK) return hosted;
+        if (floatOrder == null) floatOrder = new ArrayList<>(hosted.size());
+        floatOrder.clear();
+        for (Box child : hosted) if (!child.floating() && child.paintsBehind()) floatOrder.add(child);
+        for (Box child : hosted) if (child.floating()) floatOrder.add(child);
+        for (Box child : hosted) if (!child.floating() && !child.paintsBehind()) floatOrder.add(child);
+        return floatOrder;
+    }
+
+    private @Nullable List<Box> floatOrder;
+
+    private boolean floating() {
+        return !positioned && node.computedStyle().get(LayoutProperties.FLOAT) != TaffyFloat.NONE;
+    }
+
+    /** Whether this box, or a block in it, draws a background or a border. */
+    private boolean paintsBehind() {
+        if (inlineRun != null) return false;
+        ComputedStyle style = node.computedStyle();
+        FloatRect edge = border();
+        if (style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 != 0
+                || style.get(StylePropertyRegistry.BACKGROUND_IMAGE) != CgUiImage.NONE
+                || edge.left + edge.top + edge.right + edge.bottom > 0f) return true;
+        for (Box child : hosted) if (!child.floating() && child.paintsBehind()) return true;
+        return false;
+    }
+
     boolean isZOrdered() {
         return stackingContext || positioned;
     }
@@ -1022,6 +1071,20 @@ public final class Box {
         return new Vector2f(writing == WritingMode.SIDEWAYS_LR ? height() - y : y, leftwards ? width() - x : x);
     }
 
+    /** Where a point of line space is in a vertical box: {@link #inLines} undone. */
+    public Vector2f fromLines(float x, float y) {
+        if (writing == null) return new Vector2f(x, y);
+        if (writing == WritingMode.SIDEWAYS_LR) return new Vector2f(y, height() - x);
+        boolean leftwards = writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
+        return new Vector2f(leftwards ? width() - y : y, x);
+    }
+
+    /** Turns {@code canvas} to line space, for content of one line; the caller saves and restores it. */
+    public void turn(CgCanvas canvas) {
+        if (writing == WritingMode.SIDEWAYS_LR) canvas.translate(0f, height()).rotate(-90f);
+        else if (writing != null) canvas.translate(width(), 0f).rotate(90f);
+    }
+
     /**
      * Draws a vertical box's lines, which are laid out horizontal: turned a quarter, so {@code draw} works in line
      * space, x along a line and y across the lines, {@code height()} by {@code width()}.
@@ -1035,8 +1098,7 @@ public final class Box {
      */
     public void drawTurned(CgCanvas canvas, float top, CgTextLayout layout, Runnable draw) {
         canvas.save();
-        if (writing == WritingMode.SIDEWAYS_LR) canvas.translate(0f, height()).rotate(-90f);
-        else canvas.translate(width(), 0f).rotate(90f);
+        turn(canvas);
         float[] lines = layout.baked().lineHeight();
         if (writing != WritingMode.VERTICAL_LR) {
             draw.run();
@@ -1308,13 +1370,23 @@ public final class Box {
         return Math.max(0f, height - border.top - border.bottom - padding.top - padding.bottom) / zoom;
     }
 
-    /** The visible width — the padding box, which is what content scrolls within. */
+    /** The room {@link Scrollbars} keep for the vertical bar and the horizontal one, in device pixels. */
+    float barWidth, barHeight;
+    /** Which bars an {@code auto} box's content asked for at the last layout. */
+    boolean autoBarX, autoBarY;
+
+    /** Whether it has a scrollbar of the engine's, which moves with its scroll. @see Scrollbars */
+    public boolean hasScrollbars() {
+        return barWidth > 0f || barHeight > 0f;
+    }
+
+    /** The visible width — the padding box less any scrollbar, which is what content scrolls within. */
     public float clientWidth() {
-        return Math.max(0f, width - border.left - border.right) / zoom;
+        return Math.max(0f, width - border.left - border.right - barWidth) / zoom;
     }
 
     public float clientHeight() {
-        return Math.max(0f, height - border.top - border.bottom) / zoom;
+        return Math.max(0f, height - border.top - border.bottom - barHeight) / zoom;
     }
 
     /**
@@ -1435,11 +1507,29 @@ public final class Box {
     public Transform transform() {
         if (transformOverride != null) return transformOverride;
         ComputedStyle style = node.computedStyle();
+        if (style.webDefaults() && untransformable(style)) return Transform.IDENTITY;
         if (style != transformStyle) {
             transformStyle = style;
             composed = Transform.composed(style);
         }
         return composed;
+    }
+
+    /** Whether CSS gives this box no transform: an inline box with content of its own that isn't a replaced element. */
+    private boolean untransformable(ComputedStyle style) {
+        InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
+        if (level != InlineDisplay.INLINE && level != InlineDisplay.RUBY && level != InlineDisplay.RUBY_TEXT) return false;
+        return (isInline() || inRuby()) && !hosted.isEmpty() && !(node instanceof Measurable measured && measured.replaced());
+    }
+
+    /** Whether it is in a ruby's columns, where no box is in a line of its own: {@code rb}, {@code rt}, their containers. */
+    private boolean inRuby() {
+        for (Box above = naturalHost; above != null; above = above.naturalHost) {
+            InlineDisplay level = above.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY);
+            if (level == InlineDisplay.RUBY) return true;
+            if (level != InlineDisplay.INLINE && level != InlineDisplay.RUBY_TEXT) return false;
+        }
+        return false;
     }
 
     private @Nullable ComputedStyle transformStyle;
@@ -1526,7 +1616,7 @@ public final class Box {
         ComputedStyle style = node.computedStyle();
         return style.get(StylePropertyRegistry.OVERFLOW_X) != Overflow.VISIBLE
                 || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE
-                || WebCompat.containsPaint(style);
+                || cutByCollapse || WebCompat.containsPaint(style);
     }
 
     /**
@@ -1539,7 +1629,11 @@ public final class Box {
         Overflow x = style.get(StylePropertyRegistry.OVERFLOW_X), y = style.get(StylePropertyRegistry.OVERFLOW_Y);
         if (margin.equals(OverflowClipMargin.NONE) || x != Overflow.CLIP && x != Overflow.VISIBLE
                 || y != Overflow.CLIP && y != Overflow.VISIBLE) {
-            return border();
+            if (!hasScrollbars()) return border();
+            FloatRect b = border();
+            float wide = barWidth / zoom;
+            boolean left = style.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL;
+            return new FloatRect(b.left + (left ? wide : 0f), b.right + (left ? 0f : wide), b.top, b.bottom + barHeight / zoom);
         }
         float left = 0f, right = 0f, top = 0f, bottom = 0f;
         if (margin.box() != BoxOrigin.BORDER_BOX) {
@@ -1732,7 +1826,7 @@ public final class Box {
             if (hit == null) hit = searchLifted(order.zero, box, worldX, worldY, skip, respectHitTest);
         }
         if (hit == null) {
-            List<Box> flow = box.hosted;
+            List<Box> flow = box.paintOrder();
             for (int i = flow.size() - 1; i >= 0 && hit == null; i--) {
                 Box child = flow.get(i);
                 if (child.isZOrdered()) continue;
@@ -1789,7 +1883,7 @@ public final class Box {
                 visitLifted(order.positive, descend, visit);
                 visitLifted(order.zero, descend, visit);
             }
-            List<Box> flow = box.hosted;
+            List<Box> flow = box.paintOrder();
             for (int i = flow.size() - 1; i >= 0; i--) {
                 Box child = flow.get(i);
                 if (!child.isZOrdered()) visitInHitOrder(child, descend, visit, false);

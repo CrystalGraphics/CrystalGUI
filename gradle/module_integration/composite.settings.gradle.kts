@@ -45,6 +45,9 @@ val submoduleData = listOf(
                 "projectPath" to ":runtime:lwjgl:vulkan"),
             mapOf("module" to "com.crystalgraphics:sdl",
                 "projectPath" to ":runtime:lwjgl:sdl"),
+            // The clipboard and drags over the Natives desktop library
+            mapOf("module" to "com.crystalgraphics:desktop-host",
+                "projectPath" to ":runtime:lwjgl:desktop-host"),
             // LoaderProbe and CrashVariant. CrystalGUI's hosts use CrystalGraphics' copies rather than
             // carrying their own; not a loader path, so it survives an embedded build.
             mapOf("module" to "com.crystalgraphics:mc-shared",

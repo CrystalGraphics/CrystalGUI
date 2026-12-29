@@ -276,6 +276,9 @@ shadow roots, sanitizer or incremental parsing.
 in `core/src/headlessTest/resources/com/crystalgui/html/html5lib-tests.zip` are html5lib-tests' (MIT) and
 web-platform-tests' (BSD-3-Clause), unchanged; they aren't in any jar.
 
+The HTML in `core/src/test/resources/conformance/copy.json` is from web-platform-tests' `innerText` tests
+(BSD-3-Clause), beside what Chrome copied from each; it isn't in any jar.
+
 ## The HTML Standard — what each tag looks like (BSD-3-Clause)
 
 `assets/crystalgui/html/html.css` and `core/src/main/java/com/crystalgui/html/element/HtmlHints.java` follow the
@@ -322,6 +325,12 @@ contributors. **Modified**: in Java, over this engine's own Markdown parser and 
 `SelectionPaint.wash` (`ui/box`) is Blink's `Color::BlendWithWhite` (`platform/graphics/color.cc`), the wash over a
 selected picture. Copyright The Chromium Authors, BSD-3-Clause.
 
+## Turndown — HTML to Markdown (MIT)
+
+`core/src/main/java/com/crystalgui/markdown/HtmlToMarkdown.java` follows the rules of Turndown's `commonmark-rules.js` and
+its GFM plugin — Copyright 2017 Dom Christie, MIT. **Modified**: in Java, over this engine's HTML parser, with the styled
+spans a word processor writes and cells that span columns.
+
 ## Chromium — a link's address (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/html/view/LinkBubble.java` and `ui/styles/widgets/link-bubble.css` follow
@@ -332,6 +341,12 @@ selected picture. Copyright The Chromium Authors, BSD-3-Clause.
 `core/src/main/java/com/crystalgui/widget/text/ListSymbol.java` follows Blink's `core/layout/list/list_marker.cc` and
 `TextFragmentPainter::PaintSymbol`, and `BoxPainter.shaded` follows `box_border_painter.cc`'s `CalculateInsetOutsetColor` —
 Copyright The Chromium Authors, licensed BSD-3-Clause. **Modified**: in Java, over this engine's boxes and canvas.
+
+## Chromium — grid lanes layout (BSD-3-Clause)
+
+`taffy/src/main/java/dev/vfyjxf/taffy/tree/grid/RunningPositions.java` and `Grid`'s grid-lanes sizing and stacking
+follow Blink's `core/layout/grid_lanes/grid_lanes_layout_algorithm.cc` and `grid_lanes_running_positions.cc` —
+Copyright The Chromium Authors, licensed BSD-3-Clause. **Modified**: in Java, over this fork's grid layout.
 
 ## Chromium — CSS shadow values (BSD-3-Clause)
 
@@ -452,6 +467,10 @@ it matches from, and sending a change up to the containers, are only their ideas
 `core/src/headlessTest/resources/com/crystalgui/style/custom-property-animation.tsv` holds the cases of the Web Platform Tests'
 `css/css-properties-values-api/animation` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each
 call of its helpers is one row. It does not ship.
+
+`core/src/test/java/com/crystalgui/conformance/waapi/` ports the Web Platform Tests' `web-animations/` — Copyright ©
+web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each `test()` is rewritten in Java under its own
+name, against this engine's API. It does not ship.
 
 ## Layout tests recorded from a browser (MIT, BSD-3-Clause)
 

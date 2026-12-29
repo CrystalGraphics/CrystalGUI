@@ -54,6 +54,14 @@ configurations.named("shadowImplementation") {
 // still needs answering. Solution 2 of the three Gradle offers, because it is the one that states the
 // relationship rather than merely ordering it.
 tasks.named("shadowJar") { dependsOn(":taffy:jar") }
+
+// RFG's deobfuscation transform reads a project's jar while the task graph is still being made, and a fresh clone has
+// none yet: "Transform output ... must exist". Nothing here needs it. After evaluation, as RFG sets it then too.
+afterEvaluate {
+    configurations.named("shadowImplementation") {
+        attributes.attribute(Attribute.of("rfgDeobfuscatorTransformed", Boolean::class.javaObjectType), false)
+    }
+}
 // Composite build integration — injects CrystalGraphics dev deps + RunMinecraftTask bootstrap.
 // Uses project-relative path (../gradle/...) to avoid Windows URI issues with rootProject.file().
 // Use .toURI() to ensure forward-slash paths on Windows — IntelliJ Gradle sync fails on

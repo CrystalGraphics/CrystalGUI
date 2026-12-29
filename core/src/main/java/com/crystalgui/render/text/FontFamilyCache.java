@@ -794,6 +794,19 @@ public final class FontFamilyCache {
         }
     }
 
+    /**
+     * What to file something measured from {@code stack}'s fonts under: the stack itself, or, where the page asking
+     * declares faces for one of its names, a key of those faces too, since another page's may be other files.
+     *
+     * <pre>{@code measured.computeIfAbsent(FontFamilyCache.measureKey(stack), k -> measure(stack));}</pre>
+     */
+    public static Object measureKey(List<String> stack) {
+        for (int i = 0; i < stack.size(); i++) {
+            if (!FontFaces.family(stack.get(i)).isEmpty()) return key(stack, 0f, 1f);
+        }
+        return stack;
+    }
+
     /** The stack and size, and which faces the page asking has for each name. */
     private static String key(List<String> stack, float targetPx, float width) {
         StringBuilder key = new StringBuilder().append(targetPx);

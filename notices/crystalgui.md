@@ -26,6 +26,7 @@ The repository-level index, with the full reasoning behind each entry, is
 | **IntelliJ**'s Markdown stylesheet | `assets/crystalgui/html/intellij/default.css` | MIT — © JetBrains, © Sindre Sorhus | **Unmodified.** Licence below |
 | **IntelliJ**'s Markdown colouring | `com/crystalgui/markdown/syntax/MarkdownSyntax`, `com/crystalgui/widget/texteditor/part/CodeAreasPart` | Apache 2.0 — © 2000–2026 JetBrains s.r.o. and contributors | **Ported, modified**: in Java, over CrystalGUI's own parser and editor |
 | **Chromium** a link's address | `com/crystalgui/html/view/LinkBubble` | BSD-3-Clause — © The Chromium Authors | **Ported, modified.** Licence below |
+| **Turndown** and its GFM plugin, HTML to Markdown | `com/crystalgui/markdown/HtmlToMarkdown` | MIT — © 2017 Dom Christie | **Ported source, modified.** Licence below |
 | **Octicons**, five alert icons | `assets/crystalgui/html/markdown.css` | MIT — © GitHub Inc. | **Unmodified paths.** The same licence |
 | **HTML standard**'s suggested rendering | `assets/crystalgui/html/html.css`, `com/crystalgui/html/element/HtmlHints` | BSD-3-Clause — © WHATWG (Apple, Google, Mozilla, Microsoft) | **Modified.** Licence below |
 | **Chromium (Blink)** list bullets and shaded borders | `com/crystalgui/widget/text/ListSymbol`, `com/crystalgui/ui/box/BoxPainter` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
@@ -130,6 +131,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Copyright (c) JetBrains
 Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
 Copyright (c) GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## Turndown — MIT
+
+```
+Copyright (c) 2017 Dom Christie
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

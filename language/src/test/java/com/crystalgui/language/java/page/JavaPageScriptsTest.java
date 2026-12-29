@@ -91,6 +91,8 @@ public class JavaPageScriptsTest {
         refused("R13", start("page.log(java.nio.file.Paths.get(\"x\"));"), "a path", "names java.nio.file.Paths");
         refused("R14", start("Object lock = new Object(); synchronized (lock) { page.log(1); }"), "a monitor", "synchronizes");
         refused("R15", start("") + " protected void finalize() { for (;;) {} }", "a finalizer", "declares finalize");
+        refused("R16", start("page.log(com.crystalgraphics.platform.input.CgClipboard.get());"), "the clipboard", "calls com.crystalgraphics.platform.input.CgClipboard.get");
+        refused("R17", start("com.crystalgui.ui.service.UiClipboard.process().setText(\"x\");"), "the UI's clipboard", "calls com.crystalgui.ui.service.UiClipboard.process");
     }
 
     @Test

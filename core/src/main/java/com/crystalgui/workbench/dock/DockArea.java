@@ -2,6 +2,7 @@ package com.crystalgui.workbench.dock;
 
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.desktop.app.FloatSpace;
@@ -1819,6 +1820,11 @@ public class DockArea extends UIElement implements MinimumSize {
         events.getGroup(DragEvent.Over.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
             if (payload == null) return;
+            // Taken by what is under the pointer, as an editor takes a file with Shift held
+            if (event.isDefaultPrevented()) {
+                clearPreview();
+                return;
+            }
             if (!updatePreview(payload, event.getPosition().x(), event.getPosition().y())) {
                 clearPreview();
                 return;
@@ -1827,6 +1833,7 @@ public class DockArea extends UIElement implements MinimumSize {
             // THIS event, never a latched flag. A latched accept keeps accepting after the pointer has
             // moved somewhere that should refuse.
             event.preventDefault();
+            if (previewGroup != null) previewGroup.dropHint(shiftHint(event));
         });
 
         events.getGroup(DragEvent.Leave.class).attachListener((el, event) -> clearPreview(), false, false);
@@ -1835,7 +1842,10 @@ public class DockArea extends UIElement implements MinimumSize {
             DockDragPayload payload = payloadOf(event.getPayload());
             resolvedDrag = null;
             resolvedPayload = null;
-            if (payload == null) return;
+            if (payload == null || event.isDefaultPrevented()) {
+                clearPreview();
+                return;
+            }
             if (previewZone == null) {
                 clearPreview();
                 return;
@@ -1849,6 +1859,16 @@ public class DockArea extends UIElement implements MinimumSize {
                 drop.opened(payload.panels());
             }
         });
+    }
+
+    /** Over the middle of an editor that can write what is dragged instead of opening it. */
+    private String shiftHint(DragEvent.Over event) {
+        if (previewZone != DockDropZone.MERGE || previewIsOuterEdge || previewTabIndex >= 0
+                || TransferData.find(event.getPayload(), DraggedResources.class) == null) return "";
+        for (UIElement at = (UIElement) event.getTarget(); at != null; at = at.composedParent()) {
+            if (at instanceof TextEditor editor) return editor.isReadOnly() ? "" : "Hold Shift to drop into editor";
+        }
+        return "";
     }
 
     /**

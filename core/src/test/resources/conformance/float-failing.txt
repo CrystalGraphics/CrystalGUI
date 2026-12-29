@@ -1,4 +1,0 @@
-taffy/float/xfloat_max_content.html
-  every element is where Chrome puts it
-taffy/float/xfloat_same_bfc_max_content.html
-  every element is where Chrome puts it

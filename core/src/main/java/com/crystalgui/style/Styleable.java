@@ -169,10 +169,15 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
-    default void animationEvent(String name, AnimationPhase phase) {
+    /** Numbers this element and everything in it, in tree order, its {@code ::before} and {@code ::after} first. */
+    default void treeOrder(java.util.Map<Object, Integer> into) {
+        into.put(this, into.size());
     }
 
-    default void transitionEvent(String property, com.crystalgui.style.transition.TransitionPhase phase) {
+    default void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
+    }
+
+    default void transitionEvent(String property, com.crystalgui.style.transition.TransitionPhase phase, double elapsedTime) {
     }
 
     /**
@@ -221,6 +226,14 @@ public interface Styleable extends StyleScope {
      * @see com.crystalgui.ui.dom.UIElement#webDefaultsFor()
      */
     default boolean reachedByItsWidgetRules() {
+        return false;
+    }
+
+    /**
+     * Whether it goes by the name its built-in rules are written for, wherever it is. In a shadow tree, those rules
+     * reach it only on the web's starting values, as a browser's own sheet does.
+     */
+    default boolean namedByItsWidgetRules() {
         return false;
     }
 

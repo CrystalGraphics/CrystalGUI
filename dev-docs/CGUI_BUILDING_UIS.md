@@ -117,7 +117,8 @@ content.layout(l -> l.widthPercent(100f).height(0).flexGrow(1f));   // fill the 
 ```
 
 `flex-shrink` defaults to `0` here, so a growing child needs a zero basis or it keeps its content size and
-overflows. Do not set `flexShrink(1)`: it squashes content below its own size.
+overflows. Do not set `flexShrink(1)`: it squashes content below its own size. In a subtree on the web's starting
+values (`Attribute.CSS_DEFAULTS`), it defaults to `1`, and the idiom is `flex: 1; min-height: 0`.
 
 ## 3. Styling
 

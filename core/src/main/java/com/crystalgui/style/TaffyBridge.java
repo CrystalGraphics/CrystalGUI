@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import org.jetbrains.annotations.Nullable;
+import dev.vfyjxf.taffy.style.LanesStyle;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.layout.grid.Grid;
@@ -125,6 +126,15 @@ public class TaffyBridge {
         }
     }
 
+    /** {@code atTop}: the horizontal gutter is taken at the top of the style as laid out. */
+    public void setScrollbarWidth(float width, boolean atTop) {
+        if (style.scrollbarWidth != width || style.scrollbarAtTop != atTop) {
+            style.scrollbarWidth = width;
+            style.scrollbarAtTop = atTop;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
     public void setDirection(TaffyDirection direction) {
         if (style.direction != direction) {
             style.direction = direction;
@@ -220,6 +230,22 @@ public class TaffyBridge {
             style.table = table;
             style.collapsedBorder = null;
             style.itemIsTable = table != null && table.part() == TableStyle.Part.TABLE;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    /** Whether {@code justify-self} was written and came to {@code auto}. */
+    public void setJustifySelfNormal(boolean normal) {
+        if (style.justifySelfNormal != normal) {
+            style.justifySelfNormal = normal;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    /** Set on a grid-lanes container; null for any other box. */
+    public void setLanes(@Nullable LanesStyle lanes) {
+        if (!Objects.equals(style.lanes, lanes)) {
+            style.lanes = lanes;
             styleList.markTaffyStyleDirty();
         }
     }

@@ -1170,7 +1170,7 @@ public final class BoxPainter {
         CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_KEY, t);
         // Outside the segment, which a pass of its own would keep from being replayed
         if (glass && visible(style) && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
-        if (key == SAME && !checked(box, BoxReplay.BEFORE) && replayed(box, ctx, BoxReplay.BEFORE)) {
+        if (key == SAME && !box.paintsByPlace && !checked(box, BoxReplay.BEFORE) && replayed(box, ctx, BoxReplay.BEFORE)) {
             place(box, ctx, BoxReplay.BEFORE, false);
             return;
         }
@@ -1204,6 +1204,7 @@ public final class BoxPainter {
             node.paintDecoration(ctx, box);
             paintPictureTint(box, node, ctx);
             paintOverlay(box, style, ctx);
+            if (box.hasScrollbars()) Scrollbars.paint(box, style, ctx.canvas());
             paintOutline(box, style, ctx);
         }
         CgTrace.zoneDone(UiTrace.PAINT, SEGMENT_RECORD, t);
@@ -1260,10 +1261,32 @@ public final class BoxPainter {
         UIDocument document = node.document();
         if (document == null || !document.selection().tints(node)) return;
         // Its content box alone, not its padding or border
-        float left = box.border.left + box.padding.left, top = box.border.top + box.padding.top;
-        float width = box.width - left - box.border.right - box.padding.right;
-        float height = box.height - top - box.border.bottom - box.padding.bottom;
+        FloatRect border = box.border(), padding = box.padding();
+        float left = border.left + padding.left, top = border.top + padding.top;
+        float width = box.width() - left - border.right - padding.right;
+        float height = box.height() - top - border.bottom - padding.bottom;
         ctx.canvas().fill(left, top, Math.max(0f, width), Math.max(0f, height), SelectionPaint.wash(node));
+    }
+
+    // The slot's highlight less what the picture's tint covers: two see-through layers would read as a darker square
+    private static void paintAround(CgCanvas canvas, Box paragraph, UIElement picture, float x, float y, float width,
+                                    float height) {
+        int color = SelectionPaint.background(picture);
+        Box box = picture.box();
+        if (box == null) return;
+        Vector2f at = Box.originIn(box, paragraph);
+        FloatRect border = box.border(), padding = box.padding();
+        float left = at.x + paragraph.node().scrollLeft() + border.left + padding.left;
+        float top = at.y + paragraph.node().scrollTop() + border.top + padding.top;
+        float right = left + box.width() - border.left - padding.left - border.right - padding.right;
+        float bottom = top + box.height() - border.top - padding.top - border.bottom - padding.bottom;
+        float end = x + width, foot = y + height;
+        float from = Math.max(y, Math.min(foot, top)), to = Math.max(from, Math.min(foot, bottom));
+        float near = Math.max(x, Math.min(end, left)), far = Math.max(near, Math.min(end, right));
+        if (from > y) canvas.fill(x, y, width, from - y, color);
+        if (foot > to) canvas.fill(x, to, width, foot - to, color);
+        if (near > x) canvas.fill(x, from, near - x, to - from, color);
+        if (end > far) canvas.fill(far, from, end - far, to - from, color);
     }
 
     /** A selected stretch of a line whose letters take a look of their own. */
@@ -1273,6 +1296,12 @@ public final class BoxPainter {
     /** Under the words of a paragraph, what each of its texts has selected; and where the letters change. */
     private static List<Ink> paintSelected(Box box, CgUiPaintContext ctx) {
         List<Ink> inks = new ArrayList<>(0);
+        // The line is highlighted around a selected picture too: its own tint is all that covers it
+        UIDocument document = box.node().document();
+        if (document != null && box.inlineRuns != null) {
+            box.tree.inline.atomics(box, document.selection()::tints, (item, x, y, width, height) ->
+                    paintAround(ctx.canvas(), box, item, x, y, width, height));
+        }
         box.tree.inline.lines(box, hit -> {
             TextLine line = (TextLine) hit;
             for (TextLine.Piece piece : line.pieces()) {
@@ -1462,7 +1491,8 @@ public final class BoxPainter {
      * `-dynamic`, a widget painting what the tree cannot see, which no key speaks for.
      */
     private int keyOf(Box box, UIElement node, CgUiPaintContext ctx, int segment) {
-        if (node.paintsDynamically()) {
+        // A scrollbar's thumb moves with a scroll, which changes nothing a key sees
+        if (node.paintsDynamically() || segment == BoxReplay.AFTER && box.hasScrollbars()) {
             CgTrace.add(UiTrace.FRAME, "segments-dynamic", 1);
             if (box.replay != null) box.replay.forget(segment);
             return UNKEYED;
@@ -1523,7 +1553,7 @@ public final class BoxPainter {
             }
             StackingOrder order = asContext ? box.stackingOrder() : null;
             if (order != null) paintLiftedIn(order.negative, box, ctx, content, contentBase, base);
-            List<Box> children = box.children();
+            List<Box> children = box.paintOrder();
             boolean inside = false;
             try {
                 for (int i = 0; i < children.size(); i++) {
@@ -1795,6 +1825,18 @@ public final class BoxPainter {
     private boolean paintBackdrop(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         CgBackdropFilter backdrop = backdrop(box.node(), style);
         if (backdrop == CgBackdropFilter.NONE) return false;
+        float[][] over = box.node().backdropOver();
+        if (over == null) return paintGlass(box, style, ctx, radii, backdrop);
+        boolean drawn = false;
+        for (float[] r : over) {
+            ctx.canvas().save().clip(r[0], r[1], r[2], r[3]);
+            drawn |= paintGlass(box, style, ctx, radii, backdrop);
+            ctx.canvas().restore();
+        }
+        return drawn;
+    }
+
+    private boolean paintGlass(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, CgBackdropFilter backdrop) {
         boolean solid = BackdropFilterValue.solid(backdrop);
         CgCanvasBox pane = ctx.canvas().box(0f, 0f, box.width(), box.height());
         if (solid) pane.fill(backdrop.fallback());
@@ -2245,7 +2287,17 @@ public final class BoxPainter {
     /** One tile of layer {@code index}, as its origin, size, position and attachment put it, in {@link #laid}. */
     private void layBackground(Box box, ComputedStyle painted, CgUiImage layer, int index) {
         UIElement area = box.node().backgroundArea();
-        if (area != null && area.box() != null && painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index) != BackgroundAttachment.FIXED) {
+        BackgroundAttachment attachment = painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index);
+        Box page = box.tree.root();
+        if (attachment == BackgroundAttachment.FIXED && page != null && !underTransform(box)) {
+            // The viewport is the document's box, seen from this one
+            box.paintsByPlace = true;
+            Vector2f at = Box.originIn(page, box);
+            originBox[0] = at.x;
+            originBox[1] = at.y;
+            originBox[2] = page.width() * page.zoom() / box.zoom();
+            originBox[3] = page.height() * page.zoom() / box.zoom();
+        } else if (area != null && area.box() != null) {
             originBox(area.box(), painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
             Vector2f at = Box.originIn(area.box(), box);
             originBox[0] += at.x;
@@ -2253,7 +2305,7 @@ public final class BoxPainter {
         } else {
             originBox(box, painted.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(index), originBox);
         }
-        if (painted.get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).at(index) == BackgroundAttachment.LOCAL) {
+        if (attachment == BackgroundAttachment.LOCAL) {
             // Over everything the box scrolls, and moving with it
             originBox[0] -= box.scrollLeft();
             originBox[1] -= box.scrollTop();
@@ -2267,6 +2319,14 @@ public final class BoxPainter {
         images.fit(layer, originBox[0], originBox[1], originBox[2], originBox[3], size,
                 across.factor(), across.offset(), down.factor(), down.offset(), laid);
         fitTiles(painted.get(StylePropertyRegistry.BACKGROUND_REPEAT).at(index), laid, step, originBox);
+    }
+
+    /** Whether {@code box} or what holds it is transformed: a fixed background in there moves with it, as in CSS. */
+    private static boolean underTransform(Box box) {
+        for (Box each = box; each != null; each = each.host()) {
+            if (!each.transform().isIdentity()) return true;
+        }
+        return false;
     }
 
     /** {@code mask-position} of a layer, one axis of it replaced by {@code -webkit-mask-position-x} or {@code -y} where set. */
@@ -2455,7 +2515,8 @@ public final class BoxPainter {
 
     /** The filter {@code node} draws over what is behind it: none where its window does. @see UIElement#isBackdropBehind */
     static CgBackdropFilter backdrop(UIElement node, ComputedStyle style) {
-        return node.isBackdropBehind() ? CgBackdropFilter.NONE : style.get(StylePropertyRegistry.BACKDROP_FILTER);
+        return node.isBackdropBehind() && node.backdropOver() == null ? CgBackdropFilter.NONE
+                : style.get(StylePropertyRegistry.BACKDROP_FILTER);
     }
 
     /** Whose background {@code node} paints: its own, a child's it was handed, or none when its parent paints it. */

@@ -20,6 +20,7 @@ css = """
 .scene { display: flex; flex-direction: column;
     width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
 text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+.offer { position: relative; }
 """
 panel = [
     { label = "1. selectors, to say what's what", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "offer", children = [{ kind = "text", class = "icon", text = "🧪" }, { kind = "text", class = "name", text = "Healing potion" }, { kind = "text", class = "cost", text = "12" }, { class = "buy", children = [{ kind = "text", text = "Buy" }] }] }] }] }, rules = """

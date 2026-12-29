@@ -1,5 +1,11 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferPicture;
+import com.crystalgui.workbench.ProjectImport;
+import com.crystalgui.ui.service.UiClipboard;
+import java.util.function.Consumer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -246,6 +252,46 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             text.append(path);
         }
         return text.toString();
+    }
+
+    @Override
+    public void copiedOut(List<CgPath> paths, Consumer<Object> add) {
+        ExplorerFiles.export(workbench, tree, paths, add);
+    }
+
+    @Override
+    public boolean takesForeign() {
+        return true;
+    }
+
+    @Override
+    public boolean canDropForeign(Object payload, CgPath folder) {
+        return mayWrite(folder) && (TransferData.find(payload, TransferFiles.class) != null
+                || TransferData.find(payload, TransferPicture.class) != null);
+    }
+
+    @Override
+    public void dropForeign(Object payload, Target<CgPath> into) {
+        TransferFiles files = TransferData.find(payload, TransferFiles.class);
+        if (files != null) {
+            ProjectImport.files(workbench, files.files(), into.parent(), added -> { });
+            return;
+        }
+        TransferPicture picture = TransferData.find(payload, TransferPicture.class);
+        if (picture != null) ProjectImport.picture(workbench, picture, into.parent(), path -> { });
+    }
+
+    @Override
+    public void pasteForeign(Target<CgPath> into) {
+        UiClipboard.process().read(TransferFiles.class).then(files -> {
+            if (files != null) {
+                ProjectImport.files(workbench, files.files(), into.parent(), added -> { });
+                return;
+            }
+            UiClipboard.process().read(TransferPicture.class).then(picture -> {
+                if (picture != null) ProjectImport.picture(workbench, picture, into.parent(), path -> { });
+            });
+        });
     }
 
     /** Unknown is yes: a stale answer that greys a command is worse than a refusal the server explains. */

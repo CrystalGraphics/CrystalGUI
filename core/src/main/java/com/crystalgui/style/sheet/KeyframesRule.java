@@ -103,25 +103,16 @@ public final class KeyframesRule {
         }
         CssSyntax.Rule block = read.get(0);
         String key = normalized(block.selectors().get(0).text());
-        if (!key.endsWith("%") || !validPercent(key)) {
-            throw new IllegalArgumentException("'" + key + "' is no keyframe: from, to or a percentage");
+        if (StyleSheet.keyOf(key) == null) {
+            throw new IllegalArgumentException("'" + key + "' is no keyframe: from, to, a percentage or a timeline range and a percentage");
         }
         Frame frame = new Frame(key);
         for (CssSyntax.Declaration each : block.declarations()) {
-            if (!each.important()) frame.style.put(named(each.name()), each.value());
+            if (!each.important() && keeps(each.name())) frame.style.put(named(each.name()), each.value());
         }
         rules.add(frame);
         changed();
         return frame;
-    }
-
-    private static boolean validPercent(String key) {
-        try {
-            float percent = Float.parseFloat(key.substring(0, key.length() - 1));
-            return percent >= 0f && percent <= 100f;
-        } catch (NumberFormatException e) {
-            return false;
-        }
     }
 
     /** Removes the last block whose key is {@code keyText}; nothing if there is none. */
@@ -150,6 +141,13 @@ public final class KeyframesRule {
         return out.append("\n}").toString();
     }
 
+    /** A keyframe takes no {@code animation-*} but how it eases and composes, as on the web. */
+    private static boolean keeps(String property) {
+        String name = property.toLowerCase(Locale.ROOT);
+        return !(name.equals("animation") || name.startsWith("animation-"))
+                || name.equals("animation-timing-function") || name.equals("animation-composition");
+    }
+
     /** A property's name is any case, a variable's the one it was given. */
     private static String named(String property) {
         return property.startsWith("--") ? property : property.toLowerCase(Locale.ROOT);
@@ -168,10 +166,10 @@ public final class KeyframesRule {
         for (CssSyntax.Rule block : CssSyntax.rules(atRuleText.substring(open + 1, close))) {
             for (CssSyntax.Selector selector : block.selectors()) {
                 String key = normalized(selector.text());
-                if (!key.endsWith("%") || !validPercent(key)) continue;
+                if (StyleSheet.keyOf(key) == null) continue;
                 Frame frame = out.new Frame(key);
                 for (CssSyntax.Declaration each : block.declarations()) {
-                    if (!each.important()) frame.style.put(named(each.name()), each.value());
+                    if (!each.important() && keeps(each.name())) frame.style.put(named(each.name()), each.value());
                 }
                 out.rules.add(frame);
             }

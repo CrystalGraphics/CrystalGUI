@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.dock;
 
+import com.crystalgui.widget.text.UIText;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -93,6 +94,8 @@ public class DockGroup extends UIElement {
     private final DockLeaf leaf;
     private final TabView tabs = new TabView();
     private final UIElement overlay = new UIElement();
+    /** What else a drop here could do, said in the middle of the preview. Empty most of the time. */
+    private final UIText hint = new UIText("");
     /**
      * The gap a drag opens where the tab would land.
      *
@@ -130,6 +133,9 @@ public class DockGroup extends UIElement {
         // which is what is wanted here — nothing inside a preview is interactive.
         overlay.addClass(OVERLAY_CLASS);
         overlay.setHitTest(false);
+        hint.addClass("dock-drop-hint");
+        hint.setHitTest(false);
+        overlay.append(hint);
         hideDropPreview();
         append(overlay);
         // THE WATERMARK, in the GROUP rather than in the area around it -- IntelliJ's editor watermark is
@@ -995,7 +1001,12 @@ public class DockGroup extends UIElement {
      * <p>Kept in the tree at zero opacity rather than removed: taking it out and putting it back is a
      * structural change to a subtree a drag is live over, and it is the cheaper of the two anyway.</p>
      */
+    void dropHint(String text) {
+        if (!hint.getText().equals(text)) hint.setText(text);
+    }
+
     void hideDropPreview() {
+        dropHint("");
         StyleGroup.inlinePipeline(overlay.getStyle().getLayoutGroup(), l -> l
                 .positionType(TaffyPosition.ABSOLUTE)
                 .left(0f).top(0f).width(0f).height(0f));

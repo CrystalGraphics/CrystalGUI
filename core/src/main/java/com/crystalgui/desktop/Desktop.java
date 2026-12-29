@@ -883,7 +883,9 @@ public class Desktop extends UIElement implements DataProvider {
         if (starter.hasState(WindowAnimator.OPENING)) {
             for (Animation each : starter.getAnimations()) {
                 Double through = each.overallProgress();
-                if (each.playState() == Animation.PlayState.RUNNING && through != null && through < OPEN_ENOUGH) return false;
+                // An endless one is at 0 for ever, and is not the opening
+                if (each.playState() == Animation.PlayState.RUNNING && through != null && through < OPEN_ENOUGH
+                        && Double.isFinite(each.effect().computedTiming().endTime())) return false;
             }
         }
         return !filesInFlight();

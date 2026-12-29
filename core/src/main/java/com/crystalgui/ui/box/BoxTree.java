@@ -119,8 +119,9 @@ public final class BoxTree {
     private int hostedSequence;
     private int layoutPasses;
     private int syncPasses;
-    /** Whether the last full walk met a {@code display: contents} element. */
-    private boolean hasContents;
+    /** The {@code display: contents} elements met since the last full walk, and their composed parents. */
+    private final Set<UIElement> contentsNodes = Collections.newSetFromMap(new IdentityHashMap<>()),
+            contentsHosts = Collections.newSetFromMap(new IdentityHashMap<>());
     private float viewportWidth, viewportHeight;
     /** What the root composes from: world space is the surface's device pixels. */
     private static final Matrix4f SURFACE = new Matrix4f();
@@ -346,18 +347,12 @@ public final class BoxTree {
             applyTurned();
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
-            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
-                    && calcSizes.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
-                    && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
-                    | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && shrinking.isEmpty()
+                    && calcSizes.isEmpty() && scrollbars.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
+                    && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy, () -> computeAgain(width, height))
+                    | shrinking.apply(taffy) | calcSizes.apply(taffy) | scrollbars.apply(taffy, pass)
                     | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
-                turned.measure(taffy, width, height);
-                taffy.computeLayout(root.taffyId,
-                        viewport(width, height));
-                layoutPasses++;
-                readAll();
-                if (!inline.isEmpty()) inline.place(taffy);
-                applyTurned();
+                computeAgain(width, height);
             }
             for (Box b : ruled) b.tracks = taffy.gridTracks(b.taffyId);
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
@@ -366,6 +361,16 @@ public final class BoxTree {
             scrolling.afterLayout();
         }
         composeIfDirty();
+    }
+
+    /** One more layout of what a pass wrote, read back. */
+    private void computeAgain(float width, float height) {
+        turned.measure(taffy, width, height);
+        taffy.computeLayout(root.taffyId, viewport(width, height));
+        layoutPasses++;
+        readAll();
+        if (!inline.isEmpty()) inline.place(taffy);
+        applyTurned();
     }
 
     private void applyTurned() {
@@ -463,10 +468,9 @@ public final class BoxTree {
 
     /** The columned boxes. */
     private final ColumnLayout columns = new ColumnLayout();
-    /** The grid lanes (masonry) containers. */
-    private final LanesLayout lanes = new LanesLayout();
     /** The boxes that shrink to the widest line of their text. */
     private final ShrinkToFit shrinking = new ShrinkToFit();
+    private final Scrollbars scrollbars = new Scrollbars();
     /** The boxes sized by a {@code calc-size()}, measured by their keyword and pinned. */
     private final CalcSizes calcSizes = new CalcSizes();
     /** Grids drawing gap rules, whose tracks are read after each layout. */
@@ -479,6 +483,8 @@ public final class BoxTree {
 
     /** Boxes asked to repaint since the last pass. @see Box#requestRepaint */
     private final List<Box> repaints = new ArrayList<>();
+    private final List<List<Box>> folds = new ArrayList<>();
+    private final Set<Box> folding = Collections.newSetFromMap(new IdentityHashMap<>());
 
     void repaintRequested(Box box) {
         // An inline item's words are drawn by its container
@@ -488,7 +494,7 @@ public final class BoxTree {
 
     /**
      * A pass where only repaints were asked. Every matrix still holds, so each queued box is checked on its
-     * own and its ink, revision and retainability folded up its hosts: the box and its ancestors, not the tree.
+     * own and its ink, revision and retainability folded up its hosts: the boxes and their ancestors, not the tree.
      */
     private void composeRepaints() {
         if (root == null) {
@@ -502,11 +508,28 @@ public final class BoxTree {
             if (!box.repaintRequested || !taffy.containsNode(box.taffyId)) continue;
             settle(box);
             damageCheck(box);
-            for (Box at = box; at != null; at = at.host()) foldSubtree(at);
+            queueFold(box);
         }
+        for (int depth = folds.size() - 1; depth >= 0; depth--) {
+            List<Box> level = folds.get(depth);
+            for (int i = 0; i < level.size(); i++) foldSubtree(level.get(i));
+            level.clear();
+        }
+        folding.clear();
         CgTrace.zoneDone(UiTrace.FRAME, "layout:repaint", started);
         CgTrace.add(UiTrace.FRAME, "layout-repainted-boxes", repaints.size());
         repaints.clear();
+    }
+
+    /**
+     * Each host once, filed by its depth: folded once per box under it instead, a long page's paragraphs cost the square
+     * of their number.
+     */
+    private void queueFold(Box box) {
+        int depth = -1;
+        for (Box at = box; at != null; at = at.host()) depth++;
+        while (folds.size() <= depth) folds.add(new ArrayList<>());
+        for (Box at = box; at != null && folding.add(at); at = at.host()) folds.get(depth--).add(at);
     }
 
     /**
@@ -523,7 +546,8 @@ public final class BoxTree {
 
     private void sync() {
         syncPasses++;
-        hasContents = false;
+        contentsNodes.clear();
+        contentsHosts.clear();
         Set<Box> live = Collections.newSetFromMap(new IdentityHashMap<>());
         List<Box> inOrder = new ArrayList<>();
         root = syncNode(document, null, boxes, false, live, inOrder);
@@ -636,8 +660,10 @@ public final class BoxTree {
     /** Whether a change to {@code node}'s box stays inside its subtree: no promotion or mirror reaches across it. */
     private boolean localOnly(UIElement node) {
         if (node == document || node.document() != document) return node.document() != document;
-        // A box hosted past its own parent, which only the full walk rebuilds
-        if (hasContents || contents(node)) return false;
+        // What a `display: contents` element holds is hosted past it, which only the full walk rebuilds
+        UIElement parent = node.composedParent();
+        if (contents(node) || contentsNodes.contains(node) || contentsNodes.contains(parent)
+                || contentsHosts.contains(parent)) return false;
         for (UIElement promoted : document.promotedNodes()) {
             if (UIElement.isShadowIncludingInclusiveAncestor(node, promoted)) return false;
         }
@@ -986,9 +1012,11 @@ public final class BoxTree {
         Box host = box.naturalHost;
         float x = box.standX - host.deviceScrollLeft();
         float y = box.standY - host.deviceScrollTop();
-        for (Box up = host; up != box.fixedIn; up = up.host()) {
-            x += up.x - up.host().deviceScrollLeft();
-            y += up.y - up.host().deviceScrollTop();
+        // By placedIn(), since a box on the way may itself be held elsewhere and counted from there
+        for (Box up = host; up != null && up != box.fixedIn; up = up.placedIn()) {
+            Box in = up.placedIn();
+            x += up.x - (up.screenFixed ? 0f : in.deviceScrollLeft());
+            y += up.y - (up.screenFixed ? 0f : in.deviceScrollTop());
         }
         // Its holder's scroll is applied as the box is composed, where it moves it
         if (!box.screenFixed) {
@@ -1034,7 +1062,8 @@ public final class BoxTree {
         if (node != document && !node.isDisplayed()) return null;
         if (node.isFrozen() || !node.hasLayoutBox()) return null;
         if (node != document && contents(node)) {
-            hasContents = true;
+            contentsNodes.add(node);
+            contentsHosts.add(node.composedParent());
             syncChildren(node, naturalHost, realm, mirror, live, inOrder);
             return null;
         }
@@ -1103,8 +1132,8 @@ public final class BoxTree {
         anchors.removed(box);
         scrolling.removed(box);
         columns.removed(box);
-        lanes.removed(box);
         shrinking.removed(box);
+        scrollbars.removed(box);
         calcSizes.removed(box);
         ruled.remove(box);
         floored.remove(box);
@@ -1181,6 +1210,11 @@ public final class BoxTree {
                 @Override
                 public boolean replaced() {
                     return measurable.replaced();
+                }
+
+                @Override
+                public boolean compressible() {
+                    return measurable.compressible();
                 }
             });
         }
@@ -1438,8 +1472,8 @@ public final class BoxTree {
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
-            lanes.styled(box, computed);
             shrinking.styled(box, computed);
+            scrollbars.styled(box, computed);
             calcSizes.styled(box, computed);
             if (GapRules.watch(taffy, box, computed)) {
                 ruled.add(box);
@@ -1540,6 +1574,7 @@ public final class BoxTree {
             x += taffy.getLayout(table).location().x;
             y += taffy.getLayout(table).location().y;
         }
+        if (box.naturalHost != null) y += box.naturalHost.cellShift;
         float width = layout.size().width, height = layout.size().height;
         float contentWidth = layout.contentSize().width, contentHeight = layout.contentSize().height;
         FloatRect border = layout.border(), padding = layout.padding(), margin = layout.margin();
@@ -1585,6 +1620,13 @@ public final class BoxTree {
         box.border = border;
         box.padding = padding;
         box.margin = margin;
+        box.cutByCollapse = taffy.cutByCollapse(box.taffyId);
+        float shift = taffy.cellShift(box.taffyId);
+        // What is in it moves though its own layout does not
+        if (shift != box.cellShift) {
+            box.cellShift = shift;
+            for (int i = 0; i < box.hosted.size(); i++) box.hosted.get(i).read = false;
+        }
     }
 
     /**

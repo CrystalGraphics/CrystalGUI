@@ -1,8 +1,7 @@
 package com.crystalgui.workbench.explorer;
 
-import com.crystalgraphics.job.CgHostThread;
-import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.notify.Notification;
@@ -650,7 +649,7 @@ public final class ExplorerCommands {
     public static void copyPath(@Nullable CgPath path, boolean relative) {
         if (path == null) return;
         String text = relative ? path.path() : path.toString();
-        CgHostThread.CLIENT.run(() -> CgClipboard.set(text));
+        UiClipboard.process().setText(text);
         Notifications.show(Notification.info("Copied").withDetail(text));
     }
 

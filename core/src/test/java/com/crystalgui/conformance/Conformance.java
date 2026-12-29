@@ -38,7 +38,10 @@ public final class Conformance {
     private enum Suite {
         NAMES("Property names", NamesConformanceTest.class, null, List.of("names"), List.of("names.py")),
         READING("Reading CSS", ReadingConformanceTest.class, null, List.of("reading"), List.of("record.py reading")),
+        COMPUTED("Computed values", ComputedConformanceTest.class, null, List.of("computed"), List.of("record.py reading")),
         MOVEMENT("Movement", MovementConformanceTest.class, null, List.of("movement"), List.of("record.py movement")),
+        // The web's own JavaScript tests, rewritten in Java: nothing to record
+        WEB_ANIMATIONS("Web Animations API", WebAnimationsConformanceTest.class, null, List.of("webanimations"), List.of()),
         GRID("Grid", LayoutConformanceTest.class, "grid", List.of("grid"), List.of("layout.py grid", "layout.py subgrid")),
         FLEXBOX("Flexbox", LayoutConformanceTest.class, "flexbox", List.of("flexbox"), List.of("layout.py flexbox")),
         CSS_FLEXBOX("Flexbox, web tests", LayoutConformanceTest.class, "cssFlexbox", List.of("css_flexbox"), List.of("layout.py css_flexbox")),

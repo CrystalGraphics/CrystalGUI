@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.visual.text.WhiteSpaceShorthand;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.visual.compat.WebCompat;
@@ -268,6 +269,8 @@ public final class StyleEngine {
     /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
     @Nullable
     private Styleable restyling;
+    /** Whether any element has had a transition: until one has, an inherited change is nobody's to run. */
+    boolean transitionsDeclared;
     /** An animation moved a variable since the last drain: what uses it is worked out before the frame goes on. */
     private boolean variablesMoved;
 
@@ -313,6 +316,11 @@ public final class StyleEngine {
     /** The animations on {@code element} in the web's order: its transitions, its CSS animations, then Java's. */
     public List<Animation> animationsOf(Styleable element) {
         return animationEngine.animationsOf(element);
+    }
+
+    /** As {@link #animationsOf}, and the finished ones that show nothing. */
+    public List<Animation> everyAnimationOf(Styleable element) {
+        return animationEngine.everyAnimationOf(element);
     }
 
     /** The document's animation engine: every transition and animation of it. */
@@ -789,12 +797,19 @@ public final class StyleEngine {
      * <p>What it does <b>not</b> do is forget which slots it applied — see {@link ElementStyle#applied}.</p>
      */
     public void onElementDetached(Styleable element) {
+        element.getStyle().unrendered = true;
         dirtyMatch.remove(element);
         dirtyResolve.remove(element);
         themeStarts.remove(element);
         measured.remove(element);
         uncounting(element);
         animationEngine.onElementDetached(element);
+    }
+
+    /** It moved to another place in the tree: as on the web, its transitions stop and its next style is a first one. */
+    public void onElementMoved(Styleable element) {
+        element.getStyle().unrendered = true;
+        animationEngine.cancelTransitions(element);
     }
 
     /** Called from {@code UIDocument.frame}, before layout is recomputed — and again afterwards for
@@ -851,7 +866,8 @@ public final class StyleEngine {
         timed = CgTrace.stamp(UiTrace.FRAME);
         animationEngine.tick();
         CgTrace.zoneDone(UiTrace.FRAME, "style:animations", timed);
-        if (variablesMoved) {
+        // A moved variable, or a font size something is in ems of: this frame's, not the next's
+        if (variablesMoved || !dirtyResolve.isEmpty()) {
             variablesMoved = false;
             timed = CgTrace.stamp(UiTrace.FRAME);
             drainDirtyMatch();
@@ -1019,8 +1035,31 @@ public final class StyleEngine {
     /** How many times one pass may re-drain before it gives up on settling. */
     private static final int MAX_SETTLE_ROUNDS = 8;
 
+    /**
+     * Restyles what is marked, without ticking transitions or animations: what a call that reads a computed value needs
+     * first. Does nothing during a style pass.
+     */
+    public void flush() {
+        if (draining) return;
+        adoptIfNew();
+        try (Conditions.Scope ignored = Conditions.screen(screen())) {
+            drainDirtyMatch();
+        }
+    }
+
+    private boolean draining;
+
     private void drainDirtyMatch() {
         if (!hasPendingMatches()) return;
+        draining = true;
+        try {
+            drain();
+        } finally {
+            draining = false;
+        }
+    }
+
+    private void drain() {
         // PARENTS FIRST, AND UNTIL SETTLED. A variable and an `em` both come from the parent, so the parent has to be
         // done: parents as inheritance has them, through shadow roots and slots, not as a combinator walks them. And
         // a listener may dirty more on the way (a class it sets, a font size that moved), drained again in the same
@@ -1296,6 +1335,8 @@ public final class StyleEngine {
         long began = timed ? System.nanoTime() : 0L;
         Styleable parent = element.inheritsFrom();
         boolean switched = chooseDefaults(element, parent);
+        // Which rules reach it went with its starting values
+        if (switched && widgetInShadowTree(element)) match = true;
         StyleEnvironment above = parent == null ? top : parent.getStyle().environment();
         ResolvedTheme own = ownTheme(element);
         ResolvedTheme theme = own == null ? above.theme() : own;
@@ -1313,7 +1354,7 @@ public final class StyleEngine {
         StyleEnvironment settled = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
         boolean starts = match && asked().starts() && appearing(element, before, matched, settled);
         Match starting = starts ? style.withDeclared(startingMatch(element, theme)) : null;
-        if (!asked().registered().isEmpty()) {
+        if (!asked().registered().isEmpty() || transitionsDeclared) {
             StyleEnvironment from = starts ? environmentOf(above, own, parent == null, starting, style.inlineDefinitions())
                     : style.cascaded && !style.arriving ? style.settledEnvironment() : null;
             if (from != null) glide(element, from, settled, matched);
@@ -1329,15 +1370,18 @@ public final class StyleEngine {
 
         float pageSize = style.startsPage() ? style.getGeneralGroup().fontSize() : 0f;
         if (match || resolve || switched || moved && !matched.isReady()) {
-            if (starts) start(element, starting, environment);
+            // A starting style of `display: none` renders nothing to run from
+            if (starts && displayIn(element, starting, environment) != TaffyDisplay.NONE) {
+                start(element, starting, environment);
+                style.overStarting = true;
+            }
+            style.unseen = transitionsDeclared && unseen(element, parent, matched, environment);
             apply(element, matched, environment);
+            style.overStarting = style.unseen = false;
+            noteRendered(element);
         }
         if (parent == null) {
-            float size = style.getGeneralGroup().fontSize();
-            if (size != rootFontSize) {
-                rootFontSize = size;
-                remeasure();
-            }
+            rootFontSized(style.getGeneralGroup().fontSize());
         } else if (style.startsPage() && style.getGeneralGroup().fontSize() != pageSize) {
             remeasure();
         }
@@ -1373,14 +1417,45 @@ public final class StyleEngine {
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
     private boolean appearing(Styleable element, @Nullable Applied before, Match matched, StyleEnvironment environment) {
         if (before == null) return true;
-        if (element.getStyle().computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
-        List<StyleSlot<?>> next = resolutionOf(matched, environment, element.getStyle().getGeneralGroup().fontSize(),
-                element).slots();
-        StyleSlot<?> shown = null;
-        for (StyleSlot<?> slot : next) {
-            if (slot.property() == LayoutProperties.DISPLAY && (shown == null || slot.compareTo(shown) > 0)) shown = slot;
+        ElementStyle style = element.getStyle();
+        // Java's own `display` is in the style before this pass, so what was not rendered is remembered
+        if (!style.unrendered && style.computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
+        return displayIn(element, matched, environment) != TaffyDisplay.NONE;
+    }
+
+    /** Whether {@code element} will not be rendered once {@code match} is on it, with no transition on its way there. */
+    private boolean unseen(Styleable element, @Nullable Styleable parent, Match match, StyleEnvironment environment) {
+        if (parent != null && parent.getStyle().unrendered) return true;
+        if (displayIn(element, match, environment) != TaffyDisplay.NONE) return false;
+        for (TransitionSpec spec : transitionsOf(element, match, environment)) {
+            String name = spec.propertyNameOrAll();
+            if (name.equals("display") || name.equals("all")) return false;
         }
-        return shown == null || shown.value() != TaffyDisplay.NONE;
+        return true;
+    }
+
+    /** The {@code display} {@code match} would give {@code element}. */
+    @Nullable
+    private TaffyDisplay displayIn(Styleable element, Match match, StyleEnvironment environment) {
+        List<StyleSlot<?>> next = resolutionOf(match, environment, element.getStyle().getGeneralGroup().fontSize(),
+                element).slots();
+        return upcoming(element, next, LayoutProperties.DISPLAY);
+    }
+
+    /** After a restyle: notes what is not rendered, and where it is shown again, has what is inside start over too. */
+    private void noteRendered(Styleable element) {
+        ElementStyle style = element.getStyle();
+        if (style.getComputed(LayoutProperties.DISPLAY) == TaffyDisplay.NONE) {
+            style.unrendered = true;
+        } else if (style.unrendered) {
+            style.unrendered = false;
+            if (!asked().starts()) return;
+            for (Styleable each : element.composedSubtree()) {
+                if (each == element) continue;
+                each.getStyle().unrendered = true;
+                markDirty(each);
+            }
+        }
     }
 
     /**
@@ -1408,7 +1483,7 @@ public final class StyleEngine {
 
     /**
      * Offers each registered variable that {@code element}'s rules now give another value to its {@code transition}, as
-     * they now have it. One that starts shows where it starts from at once.
+     * they now have it, and each unregistered one {@code transition} names, which only {@code allow-discrete} moves. One that starts shows where it starts from at once.
      */
     private void glide(Styleable element, StyleEnvironment from, StyleEnvironment to, Match matched) {
         if (from.equals(to)) return;
@@ -1421,6 +1496,20 @@ public final class StyleEngine {
                 if (specs == null) specs = transitionsOf(element, matched, to);
                 animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()),
                         typed(rule, was), typed(rule, now), specs);
+            }
+            if (transitionsDeclared) {
+                if (specs == null) specs = transitionsOf(element, matched, to);
+                for (TransitionSpec spec : specs) {
+                    String name = spec.propertyNameOrAll();
+                    if (!name.startsWith("--")) continue;
+                    PropertyRule rule = asked().registered().get(name);
+                    if (rule != null && !rule.syntax().equals("*")) continue;
+                    String was = from.get(name), now = to.get(name);
+                    if (Objects.equals(was, now)) continue;
+                    // Empty for one with no value, which is what it shows as
+                    animationEngine.transition(element, VariableProperty.of(name, "*"),
+                            was == null ? "" : was, now == null ? "" : now, specs);
+                }
             }
         } finally {
             restyling = null;
@@ -1473,7 +1562,8 @@ public final class StyleEngine {
     private Match matchOf(Styleable element, ResolvedTheme theme) {
         if (treeChanged) forgetMatches();
         // A generated box matches by its owner's rules, which no two of them share by their own looks
-        if (sharing == null || element.generatedFor() != null || element.backdropOf() != null) {
+        if (sharing == null || element.generatedFor() != null || element.backdropOf() != null
+                || widgetInShadowTree(element)) {
             return match(element, theme, matcher);
         }
         SharingKey key = sharingKey(element, theme);
@@ -1586,7 +1676,8 @@ public final class StyleEngine {
     private void apply(Styleable element, Match match, StyleEnvironment environment) {
         GeneralGroup general = element.getStyle().getGeneralGroup();
         float fontSize = general.fontSize();
-        Resolved resolved = resolutionOf(match, environment, fontSize, element);
+        Resolved resolved = towardSettled(element, match, environment,
+                resolutionOf(match, environment, fontSize, element), fontSize);
         put(element, match, resolved);
         element.restyled();
         if (resolved.measured()) measured.add(element);
@@ -1604,8 +1695,37 @@ public final class StyleEngine {
         // The same twice-over for `currentcolor`, whose `color` these rules may have set
         float settled = general.fontSize();
         if (settled != fontSize || resolved.currentColor() != null && resolved.currentColor() != colours(element)) {
-            put(element, match, resolutionOf(match, environment, settled, element));
+            put(element, match, towardSettled(element, match, environment,
+                    resolutionOf(match, environment, settled, element), settled));
         }
+    }
+
+    /**
+     * {@code shown}, with each property a transition runs measured against the font size being moved to and not the one
+     * on screen: the web runs one transition to where an {@code em} ends up, however the font size gets there.
+     */
+    private Resolved towardSettled(Styleable element, Match match, StyleEnvironment environment, Resolved shown,
+                                   float fontSize) {
+        if (!transitionsDeclared || !shown.fontRelative()) return shown;
+        float settled = element.getStyle().getSettled(StylePropertyRegistry.FONT_SIZE);
+        if (settled == fontSize) return shown;
+        List<StyleSlot<?>> ends = resolutionOf(match, environment, settled, element).slots();
+        if (ends.size() != shown.slots().size()) return shown;
+        List<StyleSlot<?>> slots = null;
+        for (int i = 0; i < ends.size(); i++) {
+            StyleProperty<?> property = shown.slots().get(i).property();
+            if (property == StylePropertyRegistry.FONT_SIZE || ends.get(i).property() != property
+                    || !AnimationEngine.transitions(element, property)) {
+                continue;
+            }
+            if (slots == null) slots = new ArrayList<>(shown.slots());
+            slots.set(i, ends.get(i));
+        }
+        if (slots == null) return shown;
+        return new Resolved(shown.environment(), shown.fontBits(), true, slots, shown.highlights(), shown.container(),
+                shown.measured(), shown.inheritedBits(), shown.inheritedWeight(), shown.currentColor(),
+                shown.scrollButtons(), shown.siblings(), shown.fontUnits(), shown.parentUnits(), shown.ownLine(),
+                shown.parentLine(), shown.flow(), shown.fromFont(), shown.ratio(), shown.rem());
     }
 
     private boolean counts;
@@ -2004,7 +2124,9 @@ public final class StyleEngine {
                         }
                         line = height / (sizing ? inheritedSize(element) : fontSize);
                     }
-                    value = each.slot().property().valueParser.parse(CssMath.fold(FontUnits.inEm(value.rawValue, units, line)));
+                    String inEm = CssMath.fold(FontUnits.inEm(value.rawValue, units, line));
+                    value = value instanceof FontRelativeValue<?> text ? text.written(inEm)
+                            : each.slot().property().valueParser.parse(inEm);
                 }
                 float against = fontSize;
                 // A `font-*` property is of the size around the element, not of its own, as `font-size` is
@@ -2022,7 +2144,7 @@ public final class StyleEngine {
                     // On `color` itself it is the inherited one
                     Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
                             ? currentColor.intValue() : (int) (currentColor >>> 32), environment.darkScheme());
-                    if (made != null) slots.add(coloured(each.slot(), made).exactly(exactCurrent(colour)));
+                    if (made != null) slots.add(coloured(each.slot(), made).exactly(exactCurrent(colour, made)));
                     continue;
                 }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
@@ -2042,7 +2164,7 @@ public final class StyleEngine {
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
                         Object made = colour.against((int) (currentColor >>> 32), environment.darkScheme());
-                        slot = made == null ? null : coloured(each.slot(), made).exactly(exactCurrent(colour));
+                        slot = made == null ? null : coloured(each.slot(), made).exactly(exactCurrent(colour, made));
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
@@ -2201,7 +2323,8 @@ public final class StyleEngine {
         boolean themed = anyThemeHasRules();
         for (List<Styleable> level : levels) {
             for (Styleable element : level) {
-                if (!matching.contains(element) || element.generatedFor() != null) continue;
+                // A widget in a shadow tree is matched by what its starting values are, not chosen yet here
+                if (!matching.contains(element) || element.generatedFor() != null || widgetInShadowTree(element)) continue;
                 ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
                 if (distinct.putIfAbsent(sharingKey(element, theme), element) == null) in.add(theme);
             }
@@ -2493,6 +2616,11 @@ public final class StyleEngine {
             if (proximity >= 0) {
                 collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
                         index, proximity, 0);
+            } else if (root == null && sheet.getOrigin() == StyleOrigin.USER_AGENT && widgetInShadowTree(element)
+                    // What its app chose: a widget's parts are on the web's values in today's apps too
+                    && element.getStyle().webDefaultsInside()) {
+                collect(matched, matcher, naming(sheet.candidatesFor(element), element), Via.ITSELF, element, false,
+                        element, sheet, index, StyleSlot.UNSCOPED, 0);
             }
             if (root == null) continue;
             for (int i = 0; i < slots.size() && sheet.invalidation().readsSlotted(); i++) {
@@ -2524,6 +2652,26 @@ public final class StyleEngine {
             }
         }
         return matched.build(theme);
+    }
+
+    /** Whether {@code element} is a widget of the built-in styles in another element's shadow tree. */
+    private boolean widgetInShadowTree(Styleable element) {
+        return builtInStyles && element.shadowHost() != null && !element.takesOuterRules()
+                && element.namedByItsWidgetRules();
+    }
+
+    /** Those of {@code rules} that name {@code element}'s type: all that reach it in a shadow tree. */
+    private static List<StyleRule> naming(List<StyleRule> rules, Styleable element) {
+        List<StyleRule> named = new ArrayList<>();
+        for (StyleRule rule : rules) {
+            for (SimpleSelector simple : rule.selector().subject().simple()) {
+                if (simple.kind() == SimpleSelector.Kind.TYPE && element.matchesType(simple.name())) {
+                    named.add(rule);
+                    break;
+                }
+            }
+        }
+        return named;
     }
 
     /** A generated box's rules: those written for the pseudo-element on {@code origin}, and nothing else. */
@@ -2683,7 +2831,15 @@ public final class StyleEngine {
     }
 
     /** Resolves again what was measured against the document, with nothing re-matched. */
+    /** The root's font size is {@code size}, restyled or animated: what is measured in {@code rem} is worked out again. */
+    public void rootFontSized(float size) {
+        if (size == rootFontSize) return;
+        rootFontSize = size;
+        remeasure();
+    }
+
     private void remeasure() {
+        animationEngine.remeasured();
         if (measured.isEmpty()) return;
         resolutions.clear();
         for (Styleable element : measured) markUnresolved(element);
@@ -3165,10 +3321,16 @@ public final class StyleEngine {
         return value instanceof ColorValue colour ? colour.modern() : null;
     }
 
-    /** {@code currentcolor} alone, which an animation resolves again, in the colour space it was written; a mix is its int. */
+    /**
+     * {@code currentcolor} alone, which an animation resolves again, in the colour space it was written; a mix is its int,
+     * blending in OKLab where the mix is a {@code color-mix()}.
+     */
     @Nullable
-    private static StyleColor exactCurrent(CurrentColorValue<?> value) {
-        return value.rawValue.trim().equalsIgnoreCase("currentcolor") ? StyleColor.CURRENT : null;
+    private static StyleColor exactCurrent(CurrentColorValue<?> value, Object made) {
+        if (value.rawValue.trim().equalsIgnoreCase("currentcolor")) return StyleColor.CURRENT;
+        if (!(made instanceof Integer argb)) return null;
+        StyleColor written = StyleColor.written(value.rawValue, argb);
+        return written.modern() ? written : null;
     }
 
     private static boolean isFontRelative(@Nullable StyleValue<?> value) {

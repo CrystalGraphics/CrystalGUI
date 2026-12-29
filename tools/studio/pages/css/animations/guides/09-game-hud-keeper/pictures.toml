@@ -304,6 +304,7 @@ css = '''
     }
 }
 
+.aim { position: relative; }
 '''
 moving = true
 clip = { seconds = 7.2, fps = 30 }

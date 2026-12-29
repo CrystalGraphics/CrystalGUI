@@ -189,8 +189,17 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final Signal.Value<AnimationEvent> onAnimation = new Signal.Value<>();
 
     @Override
-    public void animationEvent(String name, AnimationPhase phase) {
-        onAnimation.emit(new AnimationEvent(name, phase));
+    public void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
+        UIElement origin = pseudoOrigin();
+        if (origin != null) origin.onAnimation.emit(new AnimationEvent(name, phase, generatedName(), elapsedTime));
+        else onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
+    }
+
+    /** The element this {@code ::before}, {@code ::after} or {@code ::marker} says its events on, as the web does. */
+    @Nullable
+    private UIElement pseudoOrigin() {
+        return generatedFor() instanceof UIElement origin && (generatedName().equals("::before")
+                || generatedName().equals("::after") || generatedName().equals("::marker")) ? origin : null;
     }
 
     /**
@@ -264,13 +273,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }</pre>
      *
      * <ul>
+     *   <li>One that's over is still found, so {@code play()} replays it.</li>
      *   <li>Where the element does not play it now, an idle one that shows nothing whatever is asked of it, never null.</li>
      *   <li>A name no {@code @keyframes} has is said once in the log.</li>
      *   <li>Ask for it each time: the CSS can start another by that name.</li>
      * </ul>
      */
     public Animation getAnimation(String name) {
-        List<Animation> all = getAnimations();
+        List<Animation> all = heldAnimations();
         for (int i = all.size() - 1; i >= 0; i--) {
             if (name.equals(all.get(i).animationName())) return all.get(i);
         }
@@ -279,8 +289,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return Animation.idle(this);
     }
 
-    /** As {@link #getAnimations()}, for {@code "::before"}, {@code "::after"} or {@code "::marker"} of this element. */
+    /**
+     * As {@link #getAnimations()}, for {@code "::before"}, {@code "::after"} or {@code "::marker"} of this element.
+     *
+     * @throws IllegalArgumentException for what is no pseudo-element's name
+     */
     public List<Animation> getAnimations(String pseudoElement) {
+        if (pseudoElement.equals(":before") || pseudoElement.equals(":after")) pseudoElement = ":" + pseudoElement;
+        if (!pseudoElement.startsWith("::")) throw new IllegalArgumentException("Not a pseudo-element: '" + pseudoElement + "'");
         for (Object child : composedChildren()) {
             if (child instanceof UIElement made && made.generatedFor() == this && pseudoElement.equals(made.generatedName())) {
                 return made.getAnimations();
@@ -304,22 +320,93 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return Box.centreIn(box(), other.box());
     }
 
-    /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */
+    /** Its own animations with the finished ones that show nothing, which {@link #getAnimations()} leaves out. */
+    protected final List<Animation> heldAnimations() {
+        UIDocument owner = document();
+        return owner == null ? List.of() : owner.styles().everyAnimationOf(this);
+    }
+
+    /**
+     * The animations on this element still playing, waiting or filling, in the web's order: transitions, CSS
+     * animations, then those made from Java. One that's over and shows nothing isn't in it, as on the web.
+     */
     public List<Animation> getAnimations() {
         return getAnimations(false);
     }
 
-    /** As {@link #getAnimations()}; {@code subtree} adds those on everything inside, in tree order. */
+    /**
+     * As {@link #getAnimations()}; {@code subtree} adds those on everything inside, {@code ::before} and {@code ::after}
+     * included: transitions and CSS animations in tree order, then Java's in the order they were made. As on the web it
+     * stops at a shadow tree, whose {@link ShadowRoot#getAnimations()} has its own.
+     */
     public List<Animation> getAnimations(boolean subtree) {
         UIDocument owner = document();
-        if (owner == null) return List.of();
-        List<Animation> out = new ArrayList<>(owner.styles().animationsOf(this));
+        if (owner != null) owner.styles().animations().sync(this);
+        List<Animation> out = new ArrayList<>();
+        collectAnimations(out, subtree, false);
         if (subtree) {
-            for (Object child : composedChildren()) {
-                if (child instanceof UIElement each) out.addAll(each.getAnimations(true));
-            }
+            out.sort(Animation.COMPOSITE_ORDER);
+            orderByOwner(out);
         }
         return out;
+    }
+
+    /** {@code getAnimations(true)} with what is in shadow trees too: what a widget waits on for its own parts. */
+    protected List<Animation> getAnimationsWithParts() {
+        List<Animation> out = new ArrayList<>();
+        collectAnimations(out, true, true);
+        out.sort(Animation.COMPOSITE_ORDER);
+        return out;
+    }
+
+    /** CSS animations in the tree order of the elements that made them, where an effect has moved one off its own. */
+    private void orderByOwner(List<Animation> out) {
+        boolean moved = false;
+        for (Animation each : out) moved |= each.owningElement() != null && each.owningElement() != each.target();
+        if (!moved) return;
+        Map<Object, Integer> order = new IdentityHashMap<>();
+        treeOrder(order);
+        out.sort(Animation.COMPOSITE_ORDER.thenComparingInt(each -> order.getOrDefault(each.owningElement(), 0)));
+    }
+
+    @Override
+    public void treeOrder(Map<Object, Integer> into) {
+        into.put(this, into.size());
+        // As the web composites them: ::marker, ::before and ::after, ahead of the children
+        for (String pseudo : new String[] {"::marker", "::before", "::after"}) {
+            for (Object child : composedChildren()) {
+                if (child instanceof UIElement made && made.generatedFor() == this && pseudo.equals(made.generatedName())) {
+                    made.treeOrder(into);
+                }
+            }
+        }
+        for (Object child : composedChildren()) {
+            if (child instanceof UIElement made && made.generatedFor() == this) {
+                if (!into.containsKey(made)) made.treeOrder(into);
+            }
+        }
+        for (UINode child : children()) {
+            if (child instanceof UIElement each) each.treeOrder(into);
+        }
+    }
+
+    private void collectAnimations(List<Animation> out, boolean subtree, boolean shadows) {
+        UIDocument owner = document();
+        if (owner == null) return;
+        out.addAll(owner.styles().animationsOf(this));
+        if (!subtree) return;
+        if (shadows) {
+            for (Object child : composedChildren()) {
+                if (child instanceof UIElement each) each.collectAnimations(out, true, true);
+            }
+            return;
+        }
+        for (Object child : composedChildren()) {
+            if (child instanceof UIElement made && made.generatedFor() == this) made.collectAnimations(out, true, false);
+        }
+        for (UINode child : children()) {
+            if (child instanceof UIElement each) each.collectAnimations(out, true, false);
+        }
     }
 
     /**
@@ -362,8 +449,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final Signal.Value<TransitionEvent> onTransition = new Signal.Value<>();
 
     @Override
-    public void transitionEvent(String property, TransitionPhase phase) {
-        onTransition.emit(new TransitionEvent(property, phase));
+    public void transitionEvent(String property, TransitionPhase phase, double elapsedTime) {
+        UIElement origin = pseudoOrigin();
+        if (origin != null) origin.onTransition.emit(new TransitionEvent(property, phase, generatedName(), elapsedTime));
+        else onTransition.emit(new TransitionEvent(property, phase, null, elapsedTime));
     }
 
     @Override
@@ -501,8 +590,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 relinked(newParent);
                 // What matches, which sheets reach it and what it inherits all come from its parents. In its shadow
                 // trees too, as a scope can end between the old parent and the new.
-                if (old != newParent && document != null) {
+                if (document != null) {
                     for (UIElement node : UIDocument.nodesIn(this)) {
+                        // A reorder stops what runs, as on the web, and matches nothing
+                        if (old == newParent) {
+                            document.styles().animations().cancelTransitions(node);
+                            continue;
+                        }
+                        document.styles().onElementMoved(node);
                         document.styles().markDirty(node);
                         if (node instanceof UISlot slot) slot.markSlotted(document.styles());
                     }
@@ -633,7 +728,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
         // What already plays inside it is not the state's: a window's own content animating does not hold its close
         Set<Animation> before = everything ? null : Collections.newSetFromMap(new IdentityHashMap<>());
-        if (before != null) before.addAll(getAnimations(true));
+        if (before != null) before.addAll(getAnimationsWithParts());
         setState(name, true);
         List<Animation> started = new ArrayList<>();
         int[] ticks = {0};
@@ -642,7 +737,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             // its animations have started
             if (++ticks[0] == 1) return;
             if (ticks[0] == 2 && before != null) {
-                for (Animation each : getAnimations(true)) if (!before.contains(each)) started.add(each);
+                for (Animation each : getAnimationsWithParts()) if (!before.contains(each)) started.add(each);
             }
             if (before == null ? animationsPlaying() : anyPlaying(started)) return;
             self.disconnect();
@@ -678,17 +773,24 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
     }
 
+    /** Running, towards an end it will reach: an endless one holds nothing up. */
+    private static boolean playsToAnEnd(Animation animation) {
+        if (animation.playState() != Animation.PlayState.RUNNING || animation.overallProgress() == null) return false;
+        // Zero for one with no end on the clock, as the web answers, so the end is asked for too
+        return animation.timeline().kind() != AnimationTimeline.Kind.AUTO
+                || animation.effect().computedTiming().endTime() < Double.POSITIVE_INFINITY;
+    }
+
     private static boolean anyPlaying(List<Animation> animations) {
         for (int i = 0; i < animations.size(); i++) {
-            Animation each = animations.get(i);
-            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+            if (playsToAnEnd(animations.get(i))) return true;
         }
         return false;
     }
 
     private boolean animationsPlaying() {
-        for (Animation each : getAnimations(true)) {
-            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+        for (Animation each : getAnimationsWithParts()) {
+            if (playsToAnEnd(each)) return true;
         }
         return false;
     }
@@ -750,6 +852,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (engine != null) {
                 markBeside(engine, engine.reachOfId(had));
                 markBeside(engine, engine.reachOfId(value));
+                besideAttribute("id");
             }
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
@@ -938,7 +1041,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     @Nullable
     public String attributeText(String name) {
-        // Not a declared attribute: the classes, in the order they were added
+        // Neither is a declared attribute: the id, and the classes in the order they were added
+        if (name.equals("id")) return id.isEmpty() ? null : id;
         if (name.equals("class")) return classes.isEmpty() ? null : String.join(" ", classes);
         Attribute<?> key = Attribute.named(name);
         if (key == null) return null;
@@ -1017,6 +1121,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     public void variablesChanged() {
         repaint();
+        UIDocument owner = document();
+        if (owner != null) owner.styles().animations().underlyingChanged(this);
     }
 
     @Override
@@ -1145,6 +1251,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (made == generatedBefore) generatedBefore = null;
             else if (made == generatedAfter) generatedAfter = null;
             else generatedMarker = null;
+            // Its events are still its owner's once it is gone
+            made.generatedOrigin = this;
             generatedRoot.remove(made);
             structureChanged();
             made = null;
@@ -1429,8 +1537,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }
      * }</pre>
      *
-     * <p>It counts only where those rules reach: an element going by that name, outside another widget's shadow
-     * tree, in a document that has the built-in styles. A subclass with a name of its own, or a widget another is
+     * <p>It counts only where those rules reach: an element going by that name, in a document that has the built-in
+     * styles, and, inside another element's shadow tree, only on the web's starting values. A subclass with a name of its own, or a widget another is
      * made from, keeps what is around it.</p>
      */
     @Nullable
@@ -1440,8 +1548,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     public final boolean reachedByItsWidgetRules() {
+        return namedByItsWidgetRules() && !isPart();
+    }
+
+    @Override
+    public final boolean namedByItsWidgetRules() {
         Name written = webDefaultsFor();
-        return written != null && !isPart() && written.equals(name());
+        return written != null && written.equals(name());
     }
 
     /** A type selector may spell a default-namespace kind bare: {@code button} matches {@code crystalgui:button}. */
@@ -1969,6 +2082,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return paintsItsOwnContent();
     }
 
+    /**
+     * Whether this element's widget draws scrollbars of its own, so it gets none of the engine's and keeps no room for
+     * one. @see com.crystalgui.ui.box.Scrollbars
+     */
+    public boolean drawsOwnScrollbars() {
+        return false;
+    }
+
     /** A layout-affecting value changed: the box under it must be laid out again. */
     @Override
     public void markTreeDirty() {
@@ -1985,6 +2106,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
+        StyleEngine animated = styleEngine();
+        if (animated != null) animated.animations().parentChanged(this);
         // NOT ON THE FIRST RESOLUTION: nothing below was resolved against a size that did not exist yet, and a
         // subtree joining the document is matched parents first in one pass anyway. Walking it here matched
         // every joining subtree twice -- a tooltip or a popup, 600 elements, on a random hover.
@@ -1992,6 +2115,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             StyleEngine engine = styleEngine();
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
+                if (getParent() == null) engine.rootFontSized(getStyle().getGeneralGroup().fontSize());
             }
         }
         // A keyword's size below is of 13px or 16 by the family it inherits
@@ -2044,6 +2168,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (content || property == StylePropertyRegistry.COUNTER_RESET || property == StylePropertyRegistry.COUNTER_SET
                     || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale(owner);
         }
+        // A list item made or unmade: its marker is counted again
+        if (property == StylePropertyRegistry.INLINE_DISPLAY && document != null) document.countersStale(this);
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
@@ -2675,10 +2801,32 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** @see #isBackdropBehind */
     public final void setBackdropBehind(boolean behind) {
-        if (backdropBehind == behind) return;
+        setBackdropBehind(behind, null);
+    }
+
+    /**
+     * {@link #setBackdropBehind(boolean)}, except over {@code ownOver}: {x, y, width, height} rectangles in this box's
+     * CSS pixels where this element's picture holds something of its own to filter, such as a popup under a menu.
+     *
+     * <pre>{@code
+     * menu.setBackdropBehind(true, new float[][] {{0f, 0f, 120f, 40f}});   // blurs the popup under its top left
+     * }</pre>
+     */
+    public final void setBackdropBehind(boolean behind, @Nullable float[][] ownOver) {
+        float[][] over = behind ? ownOver : null;
+        if (backdropBehind == behind && Arrays.deepEquals(backdropOver, over)) return;
         backdropBehind = behind;
+        backdropOver = over;
         repaint();
     }
+
+    /** Where a backdrop drawn {@linkplain #isBackdropBehind behind} is still this element's too; null for nowhere. */
+    @Nullable
+    public final float[][] backdropOver() {
+        return backdropOver;
+    }
+
+    private float[][] backdropOver;
 
     public final boolean isHitTest() {
         return get(Attribute.HIT_TEST);
@@ -2897,6 +3045,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (top != scrollTop) scrolledY = Math.signum(top - scrollTop);
         this.scrollLeft = left;
         this.scrollTop = top;
+        if (box != null && box.hasScrollbars()) repaint();
         // What the box hosts moves, which only a recompose of this box shows. Widgets write offsets
         // directly during a thumb drag, so the box's own setter is not the only way in.
         Box box = box();

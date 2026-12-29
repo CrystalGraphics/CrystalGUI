@@ -113,6 +113,13 @@ configurator {
         }
     }
 
+    /* A picture is tall: its name sits by its top */
+    &:has(picturecontrol) {
+        align-items: flex-start;
+
+        > .config-label { margin-top: 8px; }
+    }
+
     &:state(list) {
         align-items: flex-start;
 
@@ -162,7 +169,8 @@ configurator:state(compact) {
         }
 
         textcontrol,
-        assetcontrol {
+        assetcontrol,
+        picturecontrol {
             width: 160px;
         }
 
@@ -557,6 +565,60 @@ assetcontrol {
     .asset-browse {
         width: var(--config-control-height);
         flex-grow: 0;
+    }
+
+    &:state(drop-target) .asset-field {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+}
+
+picturecontrol {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--config-gap);
+
+    > .picture-frame {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 96px;
+        padding: 6px;
+        box-sizing: border-box;
+        background: var(--config-field-bg);
+        border: var(--border-width) solid var(--config-field-border);
+        border-radius: var(--radius-control);
+    }
+
+    > .picture-frame > .picture-thumbnail {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    > .picture-frame > .picture-thumbnail:focus-visible {
+        outline: 1px solid var(--accent);
+    }
+
+    &:state(drop-target) > .picture-frame {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    &:state(empty) > .picture-frame::after {
+        content: "Drop or paste a picture";
+        position: absolute;
+        color: var(--config-label-fg);
+        opacity: 0.6;
+    }
+
+    > .asset-field {
+        min-width: 0;
+    }
+
+    > .asset-browse {
+        width: var(--config-control-height);
     }
 }
 

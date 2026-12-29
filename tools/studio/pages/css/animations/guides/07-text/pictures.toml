@@ -393,6 +393,7 @@ css = '''
 
 .board .neon { font-size: 34px; }
 .board .news { font-size: 19px; }
+.wrong { position: relative; }
 '''
 moving = true
 clip = { seconds = 7.2, fps = 30 }

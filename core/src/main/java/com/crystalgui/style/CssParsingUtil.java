@@ -140,7 +140,14 @@ public final class CssParsingUtil {
     }
 
     /** Just past the CSS escape starting at {@code at}: {@code \x}, or up to six hex digits and one space after them. */
-    private static int escapeEnd(String text, int at) {
+    /**
+     * Where the escape starting with the backslash at {@code at} ends, past the space that closes a hex one.
+     *
+     * <pre>{@code
+     * CssParsingUtil.escapeEnd("x\\79 z", 1);    // 5, the index of z
+     * }</pre>
+     */
+    public static int escapeEnd(String text, int at) {
         int i = at + 1;
         while (i < text.length() && i < at + 7 && Character.digit(text.charAt(i), 16) >= 0) i++;
         if (i == at + 1) return Math.min(text.length(), at + 2);

@@ -15,7 +15,8 @@ IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliber
 - **`USER_AGENT`** is the built-in sheet, `ui/styles/crystal.css` and what it imports, sitting *below* author sheets so a theme always wins at any
   specificity — exactly how a browser's UA sheet behaves.
 - **`ANIMATION`** sits *above* `IMPORTANT` because a transition must be able to override an
-  `!important` value mid-flight. Matches CSS Cascade L4/5.
+  `!important` value mid-flight. An animation doesn't, as CSS Cascade L4/5 has it: `AnimationEngine` skips a
+  property `ElementStyle.declaredImportant` names (a widget's own `importantPipeline` write is no declaration).
 
 ### `ElementStyle` — two winner maps, not one
 
@@ -243,8 +244,9 @@ column, plus `display: block` (text too), `position: static`, `overflow-wrap: no
 `webDefaultsFor()` name; the widget itself, and what an app puts in it, take the app's; and a popup or tooltip appended elsewhere its
 opener's (`defaultsSource()`). There too, `white-space: normal` collapses spaces, `font-variant-emoji: normal` is Unicode's list, and a
 `:root` inside an app (`HtmlView`'s `html`) inherits nothing of it but variables and `color-scheme` (`startsPage()`). **A stylesheet
-written for a browser is used unedited**: where it looks wrong, the engine is what to fix. **A widget declares that name once its sheet is written for the web's values**, and
-lists its selectors in `ui/styles/base/web-widgets.css`.
+written for a browser is used unedited**: where it looks wrong, the engine is what to fix. **A widget declares that name once its sheet is written for the web's values**: every
+rule in the widget's own stylesheet states the display, direction, shrink, minimum size, box sizing and position it
+needs.
 
 ### Selectors
 
@@ -474,7 +476,7 @@ or attached again they are new ones; one whose keyframes move `display` is left 
 rate, reverse, finish, cancel, `commitStyles`). An `Animation` holds the engine's own state for it (`Running`), so a CSS
 animation or transition is controlled the same way, through the same fields. `new Animation(effect, timeline)` is idle
 until it plays, which finds the engine of its effect's target; `effect(...)` and `timeline(...)` change a running one
-at the time it is at. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
+at the time it is at; a `DocumentTimeline` with another time zero keeps the start time, so the time moves. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
 so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
 `Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, and `DrivenTimeline`, whose progress Java sets and
 `DrivenTimeline.publish` names for `animation-timeline`) and `TimelineTrigger` are the Java forms of

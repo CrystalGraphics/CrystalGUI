@@ -138,7 +138,7 @@ public class Dialog extends UIElement {
             setState(PULSE_STATE, true);
             return;
         }
-        for (Animation each : getAnimations()) {
+        for (Animation each : heldAnimations()) {
             if (each.animationName() == null) continue;
             each.currentTime(0);
             each.play();
