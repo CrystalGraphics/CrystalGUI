@@ -16,6 +16,7 @@ import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.ContentProvider;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.html.element.HtmlHost;
@@ -32,6 +33,7 @@ import com.crystalgui.widget.texteditor.part.FontSizePill;
 import com.crystalgui.workbench.editor.ProjectLinks;
 import com.crystalgui.workbench.WorkbenchContext;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,8 +63,10 @@ public abstract class PagePreview implements DocumentEditor {
     private final LinkBubble bubble = new LinkBubble();
     /** What the project's pictures on another computer are, by address; empty for one that isn't there. */
     private final Map<String, String> fetched = new HashMap<>();
-    /** The stylesheets the page links to, by path. */
-    private final Map<CgPath, Linked> linked = new HashMap<>();
+    /** The files the page links to as stylesheets. */
+    private final Map<Resource, Linked> linked = new HashMap<>();
+    /** Those it links to on the web, by address. */
+    private final Map<String, StyleSheet> webSheets = new HashMap<>();
     private boolean stale = true, refetched, restyled;
     /** The newest page read, until its stylesheets are here: a page isn't shown without them, as in a browser. */
     @Nullable
@@ -186,13 +190,19 @@ public abstract class PagePreview implements DocumentEditor {
     }
 
     /**
-     * A stylesheet of the project that the page links to: as it is in an editor, or as it was last saved. Read once for
-     * each change, on a worker: a site's own can be megabytes.
+     * A stylesheet file that the page links to, of the project or beside an outside page: as it is in an editor, or as it
+     * was last saved. Read once for each change, on a worker: a site's own can be megabytes.
      */
     private final class Linked {
 
-        private final CgPath path;
+        private final Resource file;
+        /** What the sheet's relative addresses resolve against. */
+        private final String name;
+        /** A project file's; null for an outside one, whose watcher is polled. */
+        @Nullable
         private final WorkspaceClient.Watch watch;
+        @Nullable
+        private final ContentProvider.Watcher outside;
         @Nullable
         private String saved;
         /** Whether what was saved has been asked for and hasn't come. */
@@ -204,16 +214,19 @@ public abstract class PagePreview implements DocumentEditor {
         @Nullable
         private StyleSheet sheet;
 
-        Linked(CgPath path) {
-            this.path = path;
-            watch = workbench.workspace().watch(Resource.of(path), false);
-            watch.onChanged.connect(changes -> fetch());
+        Linked(Resource file) {
+            this.file = file;
+            name = file.isProject() ? file.asPath().toString() : LocalFiles.file(file).toString().replace('\\', '/');
+            ContentProvider provider = file.isProject() ? null : workbench.workspace().providerFor(file);
+            outside = provider == null ? null : provider.watch(file);
+            watch = file.isProject() ? workbench.workspace().watch(file, false) : null;
+            if (watch != null) watch.onChanged.connect(changes -> fetch());
             fetch();
         }
 
         private void fetch() {
             fetching = true;
-            workbench.workspace().read(Resource.of(path)).then(found -> {
+            workbench.workspace().read(file).then(found -> {
                 fetching = false;
                 String now = new String(found.bytes(), StandardCharsets.UTF_8);
                 if (!now.equals(saved)) saved = now;
@@ -222,7 +235,7 @@ public abstract class PagePreview implements DocumentEditor {
 
         @Nullable
         private Rope edited() {
-            Document open = workbench.documentFor(path);
+            Document open = workbench.documents().get(file);
             return open != null && open.model() instanceof TextDocumentModel text ? text.buffer().document() : null;
         }
 
@@ -232,6 +245,7 @@ public abstract class PagePreview implements DocumentEditor {
 
         /** Reads it again where its text is not what it was read from. */
         void follow() {
+            if (outside != null && outside.poll() != null) fetch();
             Rope edited = edited();
             Object now = edited != null ? edited : saved;
             if (now == null || now == source) return;
@@ -251,15 +265,16 @@ public abstract class PagePreview implements DocumentEditor {
         @Nullable
         private StyleSheet parsed(String css) {
             try {
-                return HtmlView.sheet(css, path.toString());
+                return HtmlView.sheet(css, name);
             } catch (RuntimeException wrong) {
-                CrystalGuiCore.LOGGER.warn("A page's stylesheet can't be read: {}", path, wrong);
+                CrystalGuiCore.LOGGER.warn("A page's stylesheet can't be read: {}", name, wrong);
                 return null;
             }
         }
 
         void close() {
-            watch.dispose();
+            if (watch != null) watch.dispose();
+            if (outside != null) outside.dispose();
             if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
         }
     }
@@ -290,8 +305,16 @@ public abstract class PagePreview implements DocumentEditor {
         @Override
         @Nullable
         public StyleSheet parsedStylesheet(String address) {
+            URI web = WebLink.of(address.startsWith("//") ? "https:" + address : address);
+            // As a sheet's own @import of it: fetched once, and the page restyles when it lands
+            if (web != null) {
+                return webSheets.computeIfAbsent(web.toASCIIString(),
+                        url -> HtmlView.sheet("@import url(\"" + url + "\");", "a page's link"));
+            }
+            Path outside = LocalFiles.beside(document.resource(), address);
+            if (outside != null) return linked.computeIfAbsent(LocalFiles.resource(outside), Linked::new).sheet;
             CgPath path = file(address);
-            return path == null ? null : linked.computeIfAbsent(path, Linked::new).sheet;
+            return path == null ? null : linked.computeIfAbsent(Resource.of(path), Linked::new).sheet;
         }
 
         @Override

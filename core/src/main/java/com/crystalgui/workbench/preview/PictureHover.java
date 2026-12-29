@@ -12,10 +12,12 @@ import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.text.Rope;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
+import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.Workbench;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -70,8 +72,9 @@ public final class PictureHover implements HoverCards {
         int colon = named.indexOf(':');
         if (colon >= 0 && (colon + 1 == named.length() || named.startsWith("//", colon + 1))) return null;
         CgPath path = colon < 0 ? beside(named) : ofProject(named.substring(0, colon), named.substring(colon + 1));
-        if (path == null && colon < 0) return null;
-        return new Card(start + from, ready -> load(path, named, ready));
+        Path outside = colon < 0 ? LocalFiles.beside(file, named) : null;
+        if (path == null && colon < 0 && outside == null) return null;
+        return new Card(start + from, ready -> load(path, outside, named, ready));
     }
 
     private static boolean inAddress(char c) {
@@ -109,7 +112,11 @@ public final class PictureHover implements HoverCards {
                 : CgPath.of(here.project(), SourceRoots.RESOURCES).resolve(path);
     }
 
-    private void load(@Nullable CgPath path, String address, Consumer<UIElement> ready) {
+    private void load(@Nullable CgPath path, @Nullable Path outside, String address, Consumer<UIElement> ready) {
+        if (outside != null) {
+            workbench.workspace.read(LocalFiles.resource(outside)).then(found -> read(address, found.bytes(), ready));
+            return;
+        }
         String unsaved = path == null ? null : workbench.sourceIndex().unsavedText(path);
         if (unsaved != null) read(address, unsaved.getBytes(StandardCharsets.UTF_8), ready);
         else if (path != null) workbench.workspace.read(Resource.of(path)).then(found -> read(address, found.bytes(), ready));

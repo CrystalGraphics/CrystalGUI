@@ -16,12 +16,15 @@ import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.LinkedFiles;
+import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.ProjectImport;
 import com.crystalgui.workbench.WorkbenchContext;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,6 +32,8 @@ import java.util.regex.Pattern;
  * Pasting into a Markdown file, as VS Code does: formatted text and table cells arrive as Markdown, a URL pasted over
  * a selection links it, and files and pictures are saved beside the file and linked. Text comes before a picture,
  * since a spreadsheet's copy carries a picture of its cells too. Inside a code fence everything is text.
+ *
+ * <p>A file outside the project has its pictures and files saved beside it on this computer.</p>
  */
 final class MarkdownPaste {
 
@@ -43,13 +48,20 @@ final class MarkdownPaste {
     private static final Pattern URL = Pattern.compile("(?:https?|ftp)://\\S+|mailto:\\S+");
     private static final Pattern FENCE = Pattern.compile("(?m)^ {0,3}(```|~~~)");
 
-    static void attach(TextEditor editor, WorkbenchContext workbench, CgPath file) {
-        CgPath folder = file.parent();
-        if (folder == null) return;
+    static void attach(TextEditor editor, WorkbenchContext workbench, Resource file) {
+        CgPath folder = file.isProject() ? file.asPath().parent() : null;
+        Path outside = LocalFiles.SCHEME.equals(file.scheme()) ? LocalFiles.file(file).getParent() : null;
+        if (folder == null && outside == null) return;
+        // Copy these into the file's folder and link them there
+        Consumer<List<Path>> bring = files -> {
+            if (outside != null) ProjectImport.onDisk(files, outside, names -> editor.pasteAtCaret(named(names)));
+            else ProjectImport.files(workbench, files, folder, added -> editor.pasteAtCaret(links(added)));
+        };
         editor.events.getGroup(PasteEvent.class).connect(event -> {
             if (editor.isReadOnly() || fenced(editor)) return;
             // A file of a project, dragged here from its tree: linked from where this one is, never copied
             if (event.has(DraggedResources.class)) {
+                if (folder == null) return;
                 event.offer(TransferProvider.of(DraggedResources.class, "Link", dragged ->
                         editor.pasteAtCaret(links(dragged.resources(), folder))));
                 return;
@@ -68,8 +80,8 @@ final class MarkdownPaste {
                 return;
             }
             if (event.has(String.class)) {
-                event.offerForPictureLink("Download and link", link -> LinkedFiles.fetch(link, files ->
-                        ProjectImport.files(workbench, files.files(), folder, added -> editor.pasteAtCaret(links(added)))));
+                event.offerForPictureLink("Download and link",
+                        link -> LinkedFiles.fetch(link, files -> bring.accept(files.files())));
                 if (!editor.hasSelection()) return;
                 String selected = editor.selectionOrTouchedLines();
                 event.offer(TransferProvider.of(String.class, "Paste as link", text ->
@@ -77,11 +89,15 @@ final class MarkdownPaste {
                 return;
             }
             if (event.has(TransferFiles.class)) {
-                event.offer(TransferProvider.of(TransferFiles.class, "Copy and link", files ->
-                        ProjectImport.files(workbench, files.files(), folder, added -> editor.pasteAtCaret(links(added)))));
+                event.offer(TransferProvider.of(TransferFiles.class, "Copy and link", files -> bring.accept(files.files())));
             } else if (event.has(TransferPicture.class)) {
-                event.offer(TransferProvider.of(TransferPicture.class, "Save and link", picture ->
-                        ProjectImport.picture(workbench, picture, folder, path -> editor.pasteAtCaret(links(List.of(path))))));
+                event.offer(TransferProvider.of(TransferPicture.class, "Save and link", picture -> {
+                    if (outside != null) {
+                        ProjectImport.onDisk(picture, outside, name -> editor.pasteAtCaret(named(List.of(name))));
+                    } else {
+                        ProjectImport.picture(workbench, picture, folder, path -> editor.pasteAtCaret(links(List.of(path))));
+                    }
+                }));
             }
         });
     }
@@ -155,7 +171,12 @@ final class MarkdownPaste {
 
     /** A link to each, a picture's shown in place. */
     static String links(List<CgPath> paths) {
-        return paths.stream().map(path -> link(path.name(), path.name())).collect(Collectors.joining("\n"));
+        return named(paths.stream().map(CgPath::name).collect(Collectors.toList()));
+    }
+
+    /** {@link #links} to files of the Markdown file's own folder. */
+    private static String named(List<String> names) {
+        return names.stream().map(name -> link(name, name)).collect(Collectors.joining("\n"));
     }
 
     private static String link(String name, String address) {

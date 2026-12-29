@@ -88,9 +88,7 @@ public final class TextFileKind {
                     created.setTokenizer(model.tokenizer());
                     created.setLanguageServices(model.services());
                     workbench.sheetVariables.follow(created, document.resource());
-                    if (model.language() == Language.MARKDOWN && document.resource().asPath() != null) {
-                        MarkdownPaste.attach(created, workbench, document.resource().asPath());
-                    }
+                    if (model.language() == Language.MARKDOWN) MarkdownPaste.attach(created, workbench, document.resource());
                     if (model.language() == Language.CSS && document.resource().asPath() != null) {
                         CssPaste.attach(created, workbench, document.resource().asPath());
                     }

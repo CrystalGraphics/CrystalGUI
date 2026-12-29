@@ -572,6 +572,9 @@ LocalFiles.beside(resource, "shots/a.png");    // what a preview's relative addr
 - Changed elsewhere, a clean tab reloads. Deleted or renamed, its tab closes, unless it holds unsaved work.
 - The session, unsaved work and Recent Files keep it like any other. Its tab is tinted (`--decoration-outside-bg`).
 - Only the person at the keyboard opens one. A server message or a link in a project file never reaches this computer.
+- A preview reads the pictures and linked stylesheets beside it, and follows a changed sheet. A linked stylesheet on the
+  web loads in any page, outside or not.
+- A picture or files pasted into an outside Markdown file are saved beside it (`ProjectImport.onDisk`).
 
 **Open In** (`OpenInCommands`, over `SystemFiles`) offers the file manager, the associated application, the path and a
 terminal for any resource with a `diskPath`. A project's folder is sent only to an actor whose

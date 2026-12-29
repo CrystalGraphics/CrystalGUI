@@ -3,12 +3,15 @@ package com.crystalgui.workbench;
 import static org.junit.Assert.assertNull;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgui.fs.CgPath;
+import com.crystalgraphics.job.CgJob;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +19,17 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import com.sun.net.httpserver.HttpServer;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.testsupport.TestPlatformService;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferPicture;
+import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.workbench.preview.HtmlPreview;
+import com.crystalgui.workbench.preview.PreviewSplit;
+import com.crystalgui.workbench.preview.PictureHover;
+import com.crystalgui.style.sheet.SheetUrls;
+import com.crystalgui.text.Rope;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -288,6 +302,79 @@ public class OutsideFileTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void anOutsidePageReadsTheStylesheetsItLinks() throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
+        server.createContext("/web.css", exchange -> {
+            byte[] css = "p { color: #00ff00 }".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "text/css");
+            exchange.sendResponseHeaders(200, css.length);
+            exchange.getResponseBody().write(css);
+            exchange.close();
+        });
+        server.start();
+        try {
+            Path look = folder.newFile("look.css").toPath();
+            Files.write(look, "h1 { color: #ff0000 }".getBytes(StandardCharsets.UTF_8));
+            Path page = folder.newFile("page.html").toPath();
+            Files.write(page, ("<!DOCTYPE html>\n<link rel=\"stylesheet\" href=\"look.css\">\n"
+                    + "<link rel=\"stylesheet\" href=\"http://127.0.0.1:" + server.getAddress().getPort()
+                    + "/web.css\">\n<h1>Wolves</h1><p>den</p>\n").getBytes(StandardCharsets.UTF_8));
+            Resource opened = LocalFiles.resource(page);
+            workbench.open(opened);
+            frames(20);
+            HtmlPreview preview = (HtmlPreview) ((PreviewSplit) workbench.editors().tabFor(EditorInput.of(opened)).editor()).preview();
+            waitFor("the file's sheet", () -> colour(preview, "h1") == 0xFFFF0000);
+            waitFor("the web's sheet", () -> colour(preview, "p") == 0xFF00FF00);
+            Files.write(look, "h1 { color: #0000ff }".getBytes(StandardCharsets.UTF_8));
+            waitFor("the changed sheet", () -> colour(preview, "h1") == 0xFF0000FF);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static int colour(HtmlPreview preview, String tag) {
+        if (preview.page().page() == null || preview.page().page().first(tag) == null) return 0;
+        UIElement element = preview.page().elementOf(preview.page().page().first(tag));
+        return element == null ? 0 : element.computedStyle().get(StylePropertyRegistry.COLOR);
+    }
+
+    @Test
+    public void aPictureAndFilesPastedIntoAnOutsideMarkdownFileAreSavedBesideIt() throws IOException {
+        TestPlatformService.install();
+        Path readme = folder.newFile("readme.md").toPath();
+        Path elsewhere = folder.newFolder("elsewhere").toPath().resolve("den.txt");
+        Files.write(elsewhere, "den".getBytes(StandardCharsets.UTF_8));
+        Resource opened = LocalFiles.resource(readme);
+        workbench.open(opened);
+        waitFor("the tab", () -> workbench.documents.get(opened) != null);
+        frames(10);
+        TextEditor editor = ((TextEditorView) ((PreviewSplit) workbench.editors().tabFor(EditorInput.of(opened)).editor()).text()).editor();
+
+        UiClipboard.process().put(TransferData.of(TransferPicture.ofPixels(new byte[] {1, 2, 3, -1}, 1, 1)));
+        UiClipboard.process().paste(editor, editor::pasteAtCaret);
+        waitFor("the picture's link", () -> editor.getText().equals("![image](image.png)"));
+        assertTrue(Files.size(readme.resolveSibling("image.png")) > 0);
+
+        editor.setText("");
+        UiClipboard.process().put(TransferData.of(new TransferFiles(List.of(elsewhere), false)));
+        UiClipboard.process().paste(editor, editor::pasteAtCaret);
+        waitFor("the file's link", () -> editor.getText().equals("[den](den.txt)"));
+        assertTrue(Files.exists(readme.resolveSibling("den.txt")));
+        UiClipboard.process().clear();
+    }
+
+    @Test
+    public void aPicturePathInAnOutsideFileHovers() throws IOException {
+        folder.newFile("den.png");
+        String line = "![den](den.png) ![gone](gone.png)";
+        PictureHover hover = new PictureHover(workbench, resource);
+        assertNotNull(hover.at(Rope.of(line), line.indexOf("den.png")));
+        assertNull(hover.at(Rope.of(line), line.indexOf("gone.png")));
+        // And what a sheet beside it names, on a computer with no drive letters too
+        assertEquals("url(\"/home/me/den.png\")", SheetUrls.resolve("url(den.png)", "/home/me/look.css"));
+    }
+
+    @Test
     public void closingAnUnsavedTabAsksFirst() {
         type("mine ");
         frames(4);
@@ -336,6 +423,8 @@ public class OutsideFileTest extends UiDocumentTestBase {
             link[1].deliver();
             serverEnd.tick();
             clientEnd.tick();
+            // A web fetch answers on CrystalGraphics' own loop, which a host drains each tick
+            CgJob.drain();
             try {
                 Thread.sleep(5);
             } catch (InterruptedException e) {
