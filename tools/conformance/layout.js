@@ -46,8 +46,6 @@
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       // `auto` lays out as `hidden` does until something overflows and a scrollbar takes room
       if (/auto/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) skip.push('overflow auto');
-      if (c.position === 'fixed') skip.push(c.position);
-      if (/list-item|contents/.test(d)) skip.push(d);
     }
     // A flow-root body, so no child's margin moves the whole page
     document.body.style.cssText = (flows ? 'display:flow-root'
@@ -61,6 +59,9 @@
       else if (/grid-lanes/.test(d)) e.style.setProperty('display', 'grid-lanes', 'important');
       else if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
+      // No box of its own to rewrite: its children are its parent's
+      else if (d === 'contents') continue;
+      // A list item is a block here: its marker is drawing, not a box
       else if (d !== 'none' && flows) {
         e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
         // An inline box took no width, and was as wide as its content

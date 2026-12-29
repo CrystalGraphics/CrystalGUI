@@ -36,8 +36,6 @@ css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html
   every element is where Chrome puts it
 css/css-tables/collapsed-border-vertical-rtl-overflow.html
   every element is where Chrome puts it
-css/css-tables/column-track-merging.html
-  every element is where Chrome puts it
 css/css-tables/crashtests/caption-with-multicol-table-cell.html
   every element is where Chrome puts it
 css/css-tables/crashtests/dynamic_col_width_crash.html
@@ -61,12 +59,6 @@ css/css-tables/crashtests/orthogonal-cell-borders.html
 css/css-tables/crashtests/orthogonal-cell-crash.html
   every element is where Chrome puts it
 css/css-tables/crashtests/uninitialized_read_crash.html
-  every element is where Chrome puts it
-css/css-tables/display-contents-001.html
-  every element is where Chrome puts it
-css/css-tables/display-contents-002.html
-  every element is where Chrome puts it
-css/css-tables/display-contents-003.html
   every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
   every element is where Chrome puts it
@@ -148,11 +140,7 @@ css/css-tables/tentative/table-rows-with-zero-columns.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution-fixed-padding.html
   every element is where Chrome puts it
-css/css-tables/tentative/table-width-redistribution-fixed.html
-  every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution.html
-  every element is where Chrome puts it
-css/css-tables/tentative/tbody-height-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-001.html
   every element is where Chrome puts it

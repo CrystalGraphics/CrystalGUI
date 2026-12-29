@@ -12,10 +12,6 @@ css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-002.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/position-absolute-003.html
   every element is where Chrome puts it
-css/css-flexbox/abspos/position-absolute-containing-block-001.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/position-absolute-containing-block-002.html
-  every element is where Chrome puts it
 css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
@@ -59,8 +55,6 @@ css/css-flexbox/contain-size-layout-abspos-flex-container-crash.html
 css/css-flexbox/content-height-with-scrollbars.html
   every element is where Chrome puts it
 css/css-flexbox/crashtests/fragmented-anon-box-remove.html
-  every element is where Chrome puts it
-css/css-flexbox/css-flexbox-height-animation-stretch.html
   every element is where Chrome puts it
 css/css-flexbox/css-flexbox-row-reverse-wrap-reverse.html
   every element is where Chrome puts it
@@ -106,8 +100,6 @@ css/css-flexbox/flex-basis-intrinsics-001.html
   every element is where Chrome puts it
 css/css-flexbox/flex-basis-min-content-dynamic-001.html
   every element is where Chrome puts it
-css/css-flexbox/flex-box-wrap.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-container-max-content-001.html
   every element is where Chrome puts it
 css/css-flexbox/flex-container-max-content-002.tentative.html
@@ -124,8 +116,6 @@ css/css-flexbox/flex-item-transferred-sizes-padding-border-sizing.html
   every element is where Chrome puts it
 css/css-flexbox/flex-item-transferred-sizes-padding-content-sizing.html
   every element is where Chrome puts it
-css/css-flexbox/flex-item-z-ordering-004.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-minimum-height-flex-items-025.html
   every element is where Chrome puts it
 css/css-flexbox/flex-minimum-height-flex-items-029.html
@@ -133,8 +123,6 @@ css/css-flexbox/flex-minimum-height-flex-items-029.html
 css/css-flexbox/flex-minimum-size-002.html
   every element is where Chrome puts it
 css/css-flexbox/flex-one-sets-flex-basis-to-zero-px.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-outer-flexbox-column-recalculate-height-on-resize-001.html
   every element is where Chrome puts it
 css/css-flexbox/flex-svg-no-intrinsic-column-001.html
   every element is where Chrome puts it
@@ -146,13 +134,9 @@ css/css-flexbox/flexbox-align-self-horiz-002.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-align-self-vert-rtl-004.xhtml
   every element is where Chrome puts it
-css/css-flexbox/flexbox-gap-position-absolute.html
-  every element is where Chrome puts it
 css/css-flexbox/flexbox-justify-content-wmvert-002.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox-min-height-auto-002b.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-paint-ordering-001.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-safe-overflow-position-006.html
   every element is where Chrome puts it
@@ -178,19 +162,11 @@ css/css-flexbox/flexbox-writing-mode-srl-row-mix.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_align-items-stretch-3.html
   every element is where Chrome puts it
-css/css-flexbox/flexbox_direction-row-reverse.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_display.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_first-line.html
-  every element is where Chrome puts it
 css/css-flexbox/flexbox_generated-flex.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_generated-nested-flex.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_generated.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_stf-fixpos.html
   every element is where Chrome puts it
 css/css-flexbox/image-as-flexitem-size-007.html
   every element is where Chrome puts it
@@ -226,8 +202,6 @@ css/css-flexbox/nested-flex-image-loading-invalidates-intrinsic-sizes.html
   every element is where Chrome puts it
 css/css-flexbox/overflow-auto-001.html
   every element is where Chrome puts it
-css/css-flexbox/overflow-auto-002.html
-  every element is where Chrome puts it
 css/css-flexbox/overflow-top-left.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-heights-013.html
@@ -235,8 +209,6 @@ css/css-flexbox/percentage-heights-013.html
 css/css-flexbox/percentage-padding-003.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-padding-004.html
-  every element is where Chrome puts it
-css/css-flexbox/position-fixed-001.html
   every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-003.html
   every element is where Chrome puts it
