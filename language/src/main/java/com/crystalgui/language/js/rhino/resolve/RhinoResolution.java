@@ -570,15 +570,10 @@ public final class RhinoResolution {
      */
     @Nullable
     private SymbolInfo fromProjectScript(String identifier, String qualifiedName) {
-        // ONLY A `.js` FILE, and the editor and the runtime must agree about that or a name would
-        // complete as one thing and run as another. @see com.crystalgui.language.js.rhino.exec.JsModules
-        String path = project.pathOf(qualifiedName);
-        if (path != null && !path.endsWith(".js")) return null;
-
         // `sourceOf` AND NOT `awaitSourceOf`. This runs inside an analysis, on a keystroke; the run path
         // is the one that may wait. A file nobody has open resolves on the next analysis instead, which
         // is what the workbench's re-analysis announcement exists to make happen.
-        String source = project.sourceOf(qualifiedName);
+        String source = project.modules().sourceOf(qualifiedName);
         if (source == null) return null;
         TypeRef type = JsTypeRef.module(qualifiedName, JsExports.namesIn(source));
         SymbolInfo binding = new SymbolInfo(identifier, SymbolKind.MODULE, type, qualifiedName, null,
@@ -832,7 +827,7 @@ public final class RhinoResolution {
      * different colour scheme from the rest of the file.</p>
      */
     private List<SymbolInfo> exportsOf(String qualifiedName) {
-        String source = project.sourceOf(qualifiedName);
+        String source = project.modules().sourceOf(qualifiedName);
         if (source == null) return List.of();
         List<SymbolInfo> members = new ArrayList<>();
         for (JsExports.Export export : JsExports.exportsIn(source)) {
@@ -865,9 +860,9 @@ public final class RhinoResolution {
      */
     @Nullable
     private DeclarationSite siteIn(String qualifiedName, int offset) {
-        String path = project.pathOf(qualifiedName);
+        String path = project.modules().pathOf(qualifiedName);
         if (path == null) return null;
-        String source = project.sourceOf(qualifiedName);
+        String source = project.modules().sourceOf(qualifiedName);
         if (source == null) return null;
         com.crystalgui.text.TextPoint at = new LineIndex(source).pointAt(Math.max(0, offset));
         return DeclarationSite.inProject(path, at, at);

@@ -17,15 +17,8 @@ import java.util.Map;
  *
  * <h3>The extension is not decoration</h3>
  *
- * <p>{@code SourceRoots.CONVENTION} names any file under a declared root whatever its extension, and both
- * {@code src/main/java} and {@code src/main/js} are declared — so <b>one index holds both languages'
- * names</b>, with nothing in the NAME to say which language wrote it. {@link #pathOf} is the only thing
- * that can, which is why both engines guard on it: handing a {@code .js} file to a Java compiler produces
- * a page of syntax errors about the wrong file instead of the one true thing, that there is no such type.</p>
- *
- * <p>A stand-in answering {@code null} from {@code pathOf} is <em>trusted</em> by both engines — that is
- * the documented behaviour for a provider with no paths to offer — so a fixture without this cannot test
- * either guard, and would pass against no guard at all.</p>
+ * <p>It says which of the two names a file has: a class, or a script module, which {@link #modules()} answers for.
+ * The Java engine also reads it off {@link #pathOf}, so a fixture without paths cannot test that guard.</p>
  *
  * <p>Shared because all three copies of it had become identical, down to the root-mapping rule above.
  * Three transcriptions of one convention is three chances for it to drift from {@code SourceRoots}.</p>
@@ -79,6 +72,31 @@ public final class TestWorkspace implements ProjectSources {
             if (workspacePath.equals(pathOf(name))) return name;
         }
         return null;
+    }
+
+    /** The {@code .js} files alone, as the real index keeps them. */
+    @Override
+    public ProjectSources modules() {
+        return new ProjectSources() {
+            @Override
+            public String sourceOf(String qualifiedName) {
+                return isModule(qualifiedName) ? TestWorkspace.this.sourceOf(qualifiedName) : null;
+            }
+
+            @Override
+            public String pathOf(String qualifiedName) {
+                return isModule(qualifiedName) ? TestWorkspace.this.pathOf(qualifiedName) : null;
+            }
+
+            @Override
+            public boolean declaresPackage(String packageName) {
+                return TestWorkspace.this.declaresPackage(packageName);
+            }
+        };
+    }
+
+    private boolean isModule(String qualifiedName) {
+        return ".js".equals(extensions.get(qualifiedName));
     }
 
     @Override

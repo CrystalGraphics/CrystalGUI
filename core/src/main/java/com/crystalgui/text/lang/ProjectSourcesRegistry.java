@@ -67,7 +67,7 @@ public final class ProjectSourcesRegistry {
      * bridge: a provider registered later is seen.
      */
     public static ProjectSources of(@Nullable String project) {
-        return project == null || project.isEmpty() ? ProjectSources.NONE : new View(project);
+        return project == null || project.isEmpty() ? ProjectSources.NONE : new View(project, false);
     }
 
     /** Every type every project declares, for a search that lists rather than resolves. */
@@ -77,20 +77,26 @@ public final class ProjectSourcesRegistry {
         return new ArrayList<>(merged);
     }
 
-    private static List<ProjectSources> providers(String project) {
+    private static List<ProjectSources> providers(String project, boolean modules) {
         List<ProjectSources> found = new ArrayList<>(1);
         for (Provided provided : PROVIDERS.all()) {
-            if (provided.project().equals(project)) found.add(provided.sources());
+            if (!provided.project().equals(project)) continue;
+            found.add(modules ? provided.sources().modules() : provided.sources());
         }
         return found;
     }
 
-    private record View(String project) implements ProjectSources {
+    private record View(String project, boolean onlyModules) implements ProjectSources {
+        @Override
+        public ProjectSources modules() {
+            return onlyModules ? this : new View(project, true);
+        }
+
         @Override
         @Nullable
         public String sourceOf(String qualifiedName) {
             if (qualifiedName == null || qualifiedName.isEmpty()) return null;
-            for (ProjectSources provider : providers(project)) {
+            for (ProjectSources provider : providers(project, onlyModules)) {
                 try {
                     String source = provider.sourceOf(qualifiedName);
                     if (source != null) return source;
@@ -109,7 +115,7 @@ public final class ProjectSourcesRegistry {
             if (qualifiedName == null || qualifiedName.isEmpty()) return null;
             // FIRST ANSWER WINS, exactly as sourceOf does -- the two must agree about which project owns
             // a name, or a hover would quote one file and Ctrl+B would open another.
-            for (ProjectSources provider : providers(project)) {
+            for (ProjectSources provider : providers(project, onlyModules)) {
                 try {
                     String path = provider.pathOf(qualifiedName);
                     if (path != null) return path;
@@ -124,7 +130,7 @@ public final class ProjectSourcesRegistry {
         @Nullable
         public String awaitSourceOf(String qualifiedName) {
             if (qualifiedName == null || qualifiedName.isEmpty()) return null;
-            for (ProjectSources provider : providers(project)) {
+            for (ProjectSources provider : providers(project, onlyModules)) {
                 try {
                     String source = provider.awaitSourceOf(qualifiedName);
                     if (source != null) return source;
@@ -139,7 +145,7 @@ public final class ProjectSourcesRegistry {
         @Nullable
         public String nameOf(String workspacePath) {
             if (workspacePath == null || workspacePath.isEmpty()) return null;
-            for (ProjectSources provider : providers(project)) {
+            for (ProjectSources provider : providers(project, onlyModules)) {
                 try {
                     String name = provider.nameOf(workspacePath);
                     if (name != null) return name;
@@ -153,7 +159,7 @@ public final class ProjectSourcesRegistry {
         @Override
         public boolean declaresPackage(String packageName) {
             if (packageName == null) return false;
-            for (ProjectSources provider : providers(project)) {
+            for (ProjectSources provider : providers(project, onlyModules)) {
                 try {
                     if (provider.declaresPackage(packageName)) return true;
                 } catch (RuntimeException failed) {
@@ -168,7 +174,7 @@ public final class ProjectSourcesRegistry {
             // MERGED and deduplicated, unlike sourceOf: "what exists" wants everything, and two projects
             // declaring different types is not the ambiguity one NAME resolving twice is.
             Set<String> merged = new LinkedHashSet<>();
-            for (ProjectSources provider : providers(project)) {
+            for (ProjectSources provider : providers(project, onlyModules)) {
                 try {
                     merged.addAll(provider.declaredTypes());
                 } catch (RuntimeException failed) {

@@ -135,6 +135,23 @@ public interface ProjectSources {
         return List.of();
     }
 
+    /**
+     * The project's script modules: the same questions, answered from its {@code .js} files.
+     *
+     * <p>The others answer for classes, and the two are separate names: {@code Main.java} and
+     * {@code Main.js} are both {@code Main}.</p>
+     *
+     * <pre>
+     * sources.sourceOf("util.Greeter")              // the class in util/Greeter.java
+     * sources.modules().sourceOf("util.Greeter")    // the module in util/Greeter.js
+     * </pre>
+     *
+     * <p>Defaults to this provider, for one that holds a single kind.</p>
+     */
+    default ProjectSources modules() {
+        return this;
+    }
+
     /** A project that declares nothing — what a host with no workspace open has. */
     ProjectSources NONE = new ProjectSources() {
         @Override

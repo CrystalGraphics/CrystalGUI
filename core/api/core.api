@@ -20473,6 +20473,7 @@ com/crystalgui/text/lang/ProjectSources
   field public,static,final NONE Lcom/crystalgui/text/lang/ProjectSources;
   method public awaitSourceOf (Ljava/lang/String;)Ljava/lang/String;
   method public declaredTypes ()Ljava/util/List;
+  method public modules ()Lcom/crystalgui/text/lang/ProjectSources;
   method public nameOf (Ljava/lang/String;)Ljava/lang/String;
   method public pathOf (Ljava/lang/String;)Ljava/lang/String;
   method public,abstract declaresPackage (Ljava/lang/String;)Z
@@ -30719,6 +30720,7 @@ com/crystalgui/workbench/search/ProjectIndex
   method public declaredTypes ()Ljava/util/List;
   method public declaresPackage (Ljava/lang/String;)Z
   method public invalidate (Lcom/crystalgui/fs/CgPath;)V
+  method public modules ()Lcom/crystalgui/text/lang/ProjectSources;
   method public nameOf (Ljava/lang/String;)Ljava/lang/String;
   method public pathOf (Ljava/lang/String;)Ljava/lang/String;
   method public sourceOf (Ljava/lang/String;)Ljava/lang/String;
