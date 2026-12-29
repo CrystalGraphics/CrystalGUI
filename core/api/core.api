@@ -12914,6 +12914,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public unknownKeyframes (Lcom/crystalgui/style/Styleable;Ljava/lang/String;)V
   method public variables (Ljava/util/function/Function;Ljava/util/function/Consumer;Ljava/util/function/UnaryOperator;Ljava/util/function/BiFunction;)V
   method public,static reads (Lcom/crystalgui/style/property/StyleProperty;)Z
+  method public,static transitions (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/style/animation/AnimationEvent
   access public,final,record
   extends java/lang/Record
@@ -13504,6 +13505,7 @@ com/crystalgui/style/property/FontRelativeValue
   method public <init> (Ljava/lang/String;Ljava/util/function/Function;)V
   method public isFontRelative ()Z
   method public resolveAgainst (F)Ljava/lang/Object;
+  method public written (Ljava/lang/String;)Lcom/crystalgui/style/property/FontRelativeValue;
 com/crystalgui/style/property/IValueInterpolator
   access public,abstract,interface
   extends java/lang/Object
