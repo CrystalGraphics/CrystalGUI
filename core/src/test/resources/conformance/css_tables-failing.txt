@@ -42,8 +42,6 @@ css/css-tables/crashtests/move-oof-inside-section-row-with-borders.html
   every element is where Chrome puts it
 css/css-tables/crashtests/negative_caption_margin.html
   every element is where Chrome puts it
-css/css-tables/crashtests/orthogonal-cell-borders.html
-  every element is where Chrome puts it
 css/css-tables/crashtests/orthogonal-cell-crash.html
   every element is where Chrome puts it
 css/css-tables/crashtests/uninitialized_read_crash.html
@@ -92,8 +90,6 @@ css/css-tables/tentative/colspan-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/element-sizing.html
   every element is where Chrome puts it
-css/css-tables/tentative/padding-percentage.html
-  every element is where Chrome puts it
 css/css-tables/tentative/rowspan-height-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-fixed-minmax.html
@@ -103,8 +99,6 @@ css/css-tables/tentative/table-height-redistribution.html
 css/css-tables/tentative/table-minmax.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-rows-with-zero-columns.html
-  every element is where Chrome puts it
-css/css-tables/tentative/table-width-redistribution-fixed-padding.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution.html
   every element is where Chrome puts it
