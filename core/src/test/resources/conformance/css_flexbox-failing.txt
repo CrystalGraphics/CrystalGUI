@@ -192,15 +192,9 @@ css/css-flexbox/flexbox_generated.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_stf-fixpos.html
   every element is where Chrome puts it
-css/css-flexbox/height-percentage-with-dynamic-container-size.html
-  every element is where Chrome puts it
 css/css-flexbox/image-as-flexitem-size-007.html
   every element is where Chrome puts it
 css/css-flexbox/image-as-flexitem-size-007v.html
-  every element is where Chrome puts it
-css/css-flexbox/inline-flex-editing-crash.html
-  every element is where Chrome puts it
-css/css-flexbox/inline-flex-editing-with-updating-text-crash.html
   every element is where Chrome puts it
 css/css-flexbox/inline-flexbox-absurd-block-size-crash.html
   every element is where Chrome puts it
