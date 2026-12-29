@@ -6,11 +6,13 @@ import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.platform.CgFileIcons;
 import com.crystalgraphics.platform.rhi.format.CgFormat;
+import com.crystalgraphics.svg.SvgPicture;
 
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -53,16 +55,19 @@ public final class SystemIcons {
 
     /** What a name looks like at one size. */
     public static final class Look {
-        private static final Look LOADING = new Look(null, true);
-        private static final Look NONE = new Look(null, false);
+        private static final Look LOADING = new Look(null, null, true);
+        private static final Look NONE = new Look(null, null, false);
 
-        /** Null while {@link #loading}, and where the system has no picture of its own for it. */
+        /** Its pixels; null for an SVG theme's, and with {@link #svg} null where there is no picture yet or at all. */
         @Nullable
         public final CgTexture2D texture;
+        @Nullable
+        public final SvgPicture svg;
         public final boolean loading;
 
-        private Look(@Nullable CgTexture2D texture, boolean loading) {
+        private Look(@Nullable CgTexture2D texture, @Nullable SvgPicture svg, boolean loading) {
             this.texture = texture;
+            this.svg = svg;
             this.loading = loading;
         }
     }
@@ -121,8 +126,12 @@ public final class SystemIcons {
     }
 
     private static void load(String key, String name, int size) {
-        JobScheduler.shared().job(CgJobKey.of(key, "system-icon"), CgJobLane.LATENCY, context -> ask(name, size))
-                .onDone(picture -> LOOKS.put(key, picture == null ? Look.NONE : upload(picture)))
+        JobScheduler.shared().job(CgJobKey.of(key, "system-icon"), CgJobLane.LATENCY, context -> {
+                    CgFileIcons.Picture picture = ask(name, size);
+                    return picture == null ? null : picture.svg != null ? parse(picture.svg, name) : picture;
+                })
+                .onDone(found -> LOOKS.put(key, found == null ? Look.NONE : found instanceof SvgPicture svg
+                        ? new Look(null, svg, false) : upload((CgFileIcons.Picture) found)))
                 .submit()
                 .onError(error -> {
                     LOOKS.put(key, Look.NONE);
@@ -140,12 +149,17 @@ public final class SystemIcons {
         } else {
             picture = CgFileIcons.forExtension(name.substring(EXTENSION_PREFIX.length()), size);
         }
-        if (picture == null) return null;
+        if (picture == null || picture.svg != null) return picture;
         byte[] blank = BLANK.computeIfAbsent(size, each -> {
             CgFileIcons.Picture unknown = CgFileIcons.forExtension("", each);
-            return unknown == null ? new byte[0] : unknown.rgba;
+            return unknown == null || unknown.rgba == null ? new byte[0] : unknown.rgba;
         });
         return Arrays.equals(blank, picture.rgba) ? null : picture;
+    }
+
+    /** A theme installed from anywhere, so it is read as a stranger's; a job's. */
+    private static SvgPicture parse(byte[] svg, String name) throws Exception {
+        return SvgPicture.untrusted(new String(svg, StandardCharsets.UTF_8), name, null);
     }
 
     @Nullable
@@ -165,7 +179,7 @@ public final class SystemIcons {
             ByteBuffer data = ByteBuffer.allocateDirect(picture.rgba.length);
             data.put(picture.rgba).flip();
             texture.write(0, 0, 0, picture.width, picture.height, CgFormat.RGBA8_UNORM, data);
-            return new Look(texture, false);
+            return new Look(texture, null, false);
         });
     }
 }

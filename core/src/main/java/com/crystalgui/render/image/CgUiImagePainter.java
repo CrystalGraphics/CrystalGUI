@@ -1229,6 +1229,12 @@ public final class CgUiImagePainter {
         SystemIcons.Look look = SystemIcons.look(i.source(), (int) Math.ceil(Math.min(w, h) * canvas.deviceScale()));
         if (look.loading) canvas.loading();
         CgTexture2D texture = look.texture;
+        SvgPicture svg = look.svg;
+        if (svg != null && !svg.isEmpty()) {
+            canvas.box(x, y, w, h).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
+                    .fill(CgBrush.svg(svg)).draw();
+            return;
+        }
         if (texture == null) {
             CgUiImage.Icon page = FileIconTheme.getDefault().pageIcon();
             if (page != null) icon(ctx, page, x, y, w, h, color, pictureTint);

@@ -11997,6 +11997,7 @@ com/crystalgui/render/texture/asset/SystemIcons$Look
   access public,final
   extends java/lang/Object
   field public,final loading Z
+  field public,final svg Lcom/crystalgraphics/svg/SvgPicture;
   field public,final texture Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public,static openApplication (Ljava/util/List;)V
   method public,static openBehindLoadingScreen ()V
