@@ -324,6 +324,7 @@ Islands Dark's own colours.
 | `--decoration-ignored` | `var(--fg-disabled)` | base.css |
 | `--decoration-info` | `var(--info)` | base.css |
 | `--decoration-modified` | `var(--modified)` | base.css |
+| `--decoration-outside-bg` | `#C9A2272E` | base.css |
 | `--decoration-readonly` | `var(--fg-hint)` | base.css |
 | `--decoration-renamed` | `#73C991` | base.css |
 | `--decoration-untracked` | `#73C991` | base.css |
@@ -547,6 +548,14 @@ Islands Dark's own colours.
 | `--hidden-veil` | `rgb(from var(--surface-panel) r g b / 60%)` | base.css |
 | `--hidden-veil-recessed` | `rgb(from var(--surface-recessed) r g b / 60%)` | base.css |
 | `--hover-bg` | `#2E3033` | crystal-dark.css |
+| `--image-picker-drop-bg` | `rgb(from var(--accent) r g b / 18%)` | base.css |
+| `--image-picker-frame` | `#FFFFFF` | base.css |
+| `--image-picker-key-bg` | `rgb(from var(--fg) r g b / 12%)` | base.css |
+| `--image-picker-refusal-fg` | `light-dark(#C62828, #FF8A80)` | base.css |
+| `--image-picker-scrim` | `#000000A6` | base.css |
+| `--image-picker-stage-bg` | `#00000080` | base.css |
+| `--image-picker-well-bg` | `light-dark(#FFFFFF80, #00000040)` | base.css |
+| `--image-picker-well-edge` | `rgb(from var(--fg) r g b / 22%)` | base.css |
 | `--info` | `#3794FF` | crystal-dark.css |
 | `--info-icon` | `#548AF7` | crystal-dark.css |
 | `--insert-menu-band-bg` | `var(--surface-base)` | base.css |
@@ -699,6 +708,11 @@ Islands Dark's own colours.
 | `--nav-fg` | `color-mix(in srgb, var(--fg) 93%, var(--surface-panel))` | base.css |
 | `--nav-link-fg` | `color-mix(in srgb, var(--accent-hover) 78%, var(--fg))` | base.css |
 | `--nav-selected-bg` | `var(--accent-soft)` | base.css |
+| `--new-project-card-bg` | `light-dark(#FFFFFF8C, rgb(from var(--fg) r g b / 6%))` | base.css |
+| `--new-project-card-hover-bg` | `light-dark(#FFFFFFD9, rgb(from var(--fg) r g b / 11%))` | base.css |
+| `--new-project-card-on-bg` | `rgb(from var(--accent) r g b / 18%)` | base.css |
+| `--new-project-glass` | `blur(40px) saturate(1.25) luminosity(0.3) tint(rgb(from var(--launcher-bg) r g b / 72%)) noise(0.02)` | base.css |
+| `--new-project-line` | `rgb(from var(--fg) r g b / 9%)` | base.css |
 | `--notification-bg` | `var(--surface-base)` | base.css |
 | `--notification-close-fg` | `var(--fg-hint)` | base.css |
 | `--notification-close-hover-bg` | `var(--hover-bg)` | base.css |
@@ -722,8 +736,8 @@ Islands Dark's own colours.
 | `--palette-bg` | `transparent` | base.css |
 | `--palette-border` | `var(--border-base)` | base.css |
 | `--palette-category-fg` | `var(--fg-secondary)` | base.css |
-| `--palette-crumb-fg` | `rgb(from var(--fg) r g b / 78%)` | base.css |
 | `--palette-close-motion` | `180ms cubic-bezier(0.4, 0, 1, 1)` | base.css |
+| `--palette-crumb-fg` | `rgb(from var(--fg) r g b / 78%)` | base.css |
 | `--palette-field-bg` | `var(--surface-recessed)` | base.css |
 | `--palette-field-border` | `var(--border-field)` | base.css |
 | `--palette-field-focus-border` | `var(--accent)` | base.css |

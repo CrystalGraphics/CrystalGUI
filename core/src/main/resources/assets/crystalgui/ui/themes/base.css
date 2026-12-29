@@ -202,6 +202,24 @@ theme {
     --tooltip-border: var(--border-base);
     --tooltip-shadow: none;
 
+    /* New Project: its cards and grouped list, lifted off the glass */
+    --new-project-card-bg: light-dark(#FFFFFF8C, rgb(from var(--fg) r g b / 6%));
+    --new-project-card-hover-bg: light-dark(#FFFFFFD9, rgb(from var(--fg) r g b / 11%));
+    --new-project-card-on-bg: rgb(from var(--accent) r g b / 18%);
+    --new-project-line: rgb(from var(--fg) r g b / 9%);
+    /* The launcher's glass under a denser tint, for small text */
+    --new-project-glass: blur(40px) saturate(1.25) luminosity(0.3) tint(rgb(from var(--launcher-bg) r g b / 72%)) noise(0.02);
+
+    /* The image picker */
+    --image-picker-well-bg: light-dark(#FFFFFF80, #00000040);
+    --image-picker-well-edge: rgb(from var(--fg) r g b / 22%);
+    --image-picker-drop-bg: rgb(from var(--accent) r g b / 18%);
+    --image-picker-key-bg: rgb(from var(--fg) r g b / 12%);
+    --image-picker-refusal-fg: light-dark(#C62828, #FF8A80);
+    --image-picker-stage-bg: #00000080;
+    --image-picker-scrim: #000000A6;
+    --image-picker-frame: #FFFFFF;
+
     /* Dialogs */
     --dialog-bg: var(--surface-panel);
     --dialog-border: var(--border-base);
