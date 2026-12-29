@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.lanes;
 
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
@@ -16,6 +18,21 @@ import com.crystalgui.style.property.StyleValue;
 public final class GridLanes {
 
     private GridLanes() {
+    }
+
+    /** Whether {@code style} is a grid lanes container's. */
+    public static boolean lanes(ComputedStyle style) {
+        return style.get(DISPLAY).on();
+    }
+
+    /** Whether the lanes are columns: {@code grid-lanes-direction}, else whichever template is set (columns if both). */
+    public static boolean columns(ComputedStyle style) {
+        GridLanesDirection direction = style.get(DIRECTION);
+        if (direction.axis() != GridLanesDirection.Axis.NORMAL) return direction.axis() == GridLanesDirection.Axis.COLUMN;
+        // `none` is a template set to nothing: the other axis is the lanes
+        boolean columns = !style.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).components().isEmpty();
+        boolean rows = !style.get(LayoutProperties.GRID_TEMPLATE_ROWS).components().isEmpty();
+        return columns || !rows;
     }
 
     /** Loads the class: the registry calls it, so these names register with every other property. */

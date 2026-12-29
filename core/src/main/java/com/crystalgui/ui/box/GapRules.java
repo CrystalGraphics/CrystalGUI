@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.lanes.GridLanes;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.ComputedStyle;
@@ -97,7 +98,7 @@ final class GapRules {
         // Every grid's are recorded, for Box.gridColumns()
         boolean grid = style.get(LayoutProperties.DISPLAY) == TaffyDisplay.GRID;
         taffy.watchTracks(box.taffyId, grid);
-        return grid && (draws(style) || LanesLayout.lanes(style));
+        return grid && (draws(style) || GridLanes.lanes(style));
     }
 
     static void paint(Box box, ComputedStyle style, CgCanvas canvas) {
