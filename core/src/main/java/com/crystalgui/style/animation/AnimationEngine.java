@@ -119,6 +119,8 @@ public final class AnimationEngine {
         boolean untied;
         /** Where {@code animation-name} lists it, which it goes back to when played again. */
         int listed;
+        /** Where the last sample found it, which the next one's events are measured from. */
+        byte at;
         /** Cancelled from Java: it stays so until it is played, or the CSS stops asking for it. */
         boolean cancelled;
         /** {@code play()} or {@code pause()} was called: {@code animation-play-state} no longer moves it. */
@@ -284,6 +286,9 @@ public final class AnimationEngine {
     /** The document's time, in nanoseconds. */
     private final LongSupplier time;
     /** Transition events a tick reached, sent once it is over: a listener may remove the element it is told of. */
+    /** An animation's phase at a sample: not running, in its delay, active, over. */
+    private static final byte IDLE = 0, BEFORE = 1, ACTIVE = 2, AFTER = 3;
+
     private final List<TransitionEvent> transitionEvents = new ArrayList<>();
 
     /** Animations of {@code keyframes} timed by {@code nanos}: its document's timeline ({@code DocumentTimeline::nanos}). */
@@ -751,6 +756,7 @@ public final class AnimationEngine {
         if (one.cancelled) {
             one.cancelled = false;
             one.iteration = -1;
+            one.at = IDLE;
             one.ended = false;
         }
         if (one.replaced || (root(one) ? !groups.contains(one) : !listed(element, one))) reinstate(element, one);
@@ -843,7 +849,7 @@ public final class AnimationEngine {
         if (!one.scripted) animated.parked.add(one);
         if (one.handle != null) one.handle.cancelledByEngine();
         // animationcancel and its kin are a CSS animation's alone
-        if (!one.ended && !one.scripted) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
+        cancelHeard(element, one);
         animated.stale = true;
     }
 
@@ -858,6 +864,7 @@ public final class AnimationEngine {
         one.pausePending = false;
         one.pausedAt = -1;
         one.iteration = -1;
+        one.at = IDLE;
         one.ended = false;
         one.userPlayState = true;
         reinstate(element, one);
@@ -1002,6 +1009,7 @@ public final class AnimationEngine {
     }
 
     void timeline(Styleable element, Running one, AnimationTimeline timeline) {
+        if (timeline.kind() == AnimationTimeline.Kind.NONE) cancelHeard(element, one);
         one.spec = one.spec.withTimeline(timeline);
         one.heldTiming |= AnimationSpec.TIMELINE;
         stale(element);
@@ -1055,6 +1063,7 @@ public final class AnimationEngine {
                 Running leaf = one.leaves.get(i);
                 leaf.handle = one.handle;
                 leaf.iteration = -1;
+                leaf.at = IDLE;
                 leaf.ended = false;
                 attach(leaf.home, leaf, leaf.effect);
                 reinstate(leaf.home, leaf);
@@ -1779,7 +1788,7 @@ public final class AnimationEngine {
                 kept.add(one);
                 continue;
             }
-            cancelled(element, one);
+            cancelHeard(element, one);
             one.cancelled = true;
             if (one.handle != null) one.handle.orphaned();
         }
@@ -1887,14 +1896,15 @@ public final class AnimationEngine {
     /** {@code animationstart} and its kin, held while the tick samples. */
     private final List<Runnable> cssEvents = new ArrayList<>();
 
-    private void emit(Styleable target, Running one, AnimationPhase phase) {
+    private void emit(Styleable target, Running one, AnimationPhase phase, double activeNanos) {
         // A CSS animation is heard where its style is, whatever its effect has been pointed at
         Styleable element = one.owner != null ? one.owner : target;
         String name = one.spec.name();
         // Java's animations have no name, and no CSS events
         if (name.isEmpty()) return;
-        if (ticking) cssEvents.add(() -> element.animationEvent(name, phase));
-        else element.animationEvent(name, phase);
+        double elapsed = activeNanos / 1e6;
+        if (ticking) cssEvents.add(() -> element.animationEvent(name, phase, elapsed));
+        else element.animationEvent(name, phase, elapsed);
     }
 
     /**
@@ -2082,7 +2092,7 @@ public final class AnimationEngine {
         for (Running gone : before) {
             gone.untied = true;
             if (gone.cancelled) continue;
-            cancelled(element, gone);
+            cancelHeard(element, gone);
             gone.cancelled = true;
             if (gone.handle != null) gone.handle.cancelledByEngine();
         }
@@ -2128,10 +2138,6 @@ public final class AnimationEngine {
             if (!one.ended && moves(one, LayoutProperties.DISPLAY)) return true;
         }
         return false;
-    }
-
-    private static void cancelled(Styleable element, Running one) {
-        if (!one.ended && !one.scripted) element.animationEvent(one.spec.name(), AnimationPhase.CANCEL);
     }
 
     static StyleProperty<?>[] named(Keyframes frames) {
@@ -2413,6 +2419,10 @@ public final class AnimationEngine {
         // Not yet triggered: nothing, but for a backwards fill
         if (spec.trigger() != null && !one.triggered) elapsed = -1;
         double iterations = spec.iterations();
+        double rate = one.rate;
+        if (elapsed < 0 || elapsed == 0 && rate < 0) {
+            reached(element, one, BEFORE, 0);
+        }
         if (elapsed < 0) {
             one.shownIteration = 0;
             double at = keyframeAt(spec, elapsed);
@@ -2421,32 +2431,70 @@ public final class AnimationEngine {
         }
         double position = spec.duration() <= 0 ? iterations : elapsed / (double) spec.duration();
         double begun = position + spec.iterationStart();
-        if (one.iteration < 0) {
-            one.iteration = 0;
-            emit(element, one, AnimationPhase.START);
-        }
-        if (position >= iterations) {
+        double active = EffectTiming.active(spec.duration(), iterations);
+        // Played backwards, its very end is still inside it
+        if (position >= iterations && !(rate < 0 && elapsed == active && active > 0)) {
             // The end event, and the animation being over, wait out `animation-delay-end`
-            if (!one.ended && elapsed >= EffectTiming.active(spec.duration(), iterations) + spec.delayEnd()) {
-                one.ended = true;
-                emit(element, one, AnimationPhase.END);
-            }
+            boolean over = one.at == AFTER || elapsed >= active + spec.delayEnd();
             double total = Math.min(position, iterations) + spec.iterationStart();
             one.shownIteration = Double.isInfinite(total) ? one.iteration : (long) Math.max(0, Math.ceil(total) - 1);
+            reached(element, one, over ? AFTER : ACTIVE, one.shownIteration);
             double at = keyframeAt(spec, elapsed);
             if (!Double.isNaN(at)) values(element, one, at, stepsBefore(spec, elapsed));
             return;
         }
-        // Past its end and now inside it again, by a longer effect or a seek back: it starts again
-        if (one.ended) emit(element, one, AnimationPhase.START);
-        one.ended = false;
         long iteration = (long) begun;
+        if (position >= iterations) iteration = Math.max(0, iteration - 1);
         one.shownIteration = iteration;
-        if (iteration > one.iteration) {
-            one.iteration = iteration;
-            emit(element, one, AnimationPhase.ITERATION);
-        }
+        if (elapsed > 0 || rate >= 0) reached(element, one, ACTIVE, iteration);
         values(element, one, keyframeAt(spec, elapsed), false);
+    }
+
+    /**
+     * The events of getting from where the last sample was to {@code to}, as CSS Animations' table has them: each
+     * phase it went through, either way, with the active time it happens at.
+     */
+    private void reached(Styleable element, Running one, byte to, long iteration) {
+        AnimationSpec spec = one.spec;
+        byte from = one.at;
+        long was = one.iteration;
+        one.at = to;
+        one.ended = to == AFTER;
+        if (to != BEFORE) one.iteration = iteration;
+        double active = EffectTiming.active(spec.duration(), spec.iterations());
+        double first = Math.max(Math.min(-(double) spec.delay(), active), 0);
+        double last = Math.max(Math.min(Math.max(spec.delay() + active + spec.delayEnd(), 0) - spec.delay(), active), 0);
+        if (from == to) {
+            if (to == ACTIVE && was >= 0 && iteration != was) {
+                // The boundary crossed: the start of this iteration going forwards, its end going back
+                double crossed = ((iteration > was ? iteration : iteration + 1) - spec.iterationStart()) * spec.duration();
+                emit(element, one, AnimationPhase.ITERATION, crossed);
+            }
+            return;
+        }
+        if (to == ACTIVE) {
+            emit(element, one, AnimationPhase.START, from == AFTER ? last : first);
+        } else if (to == AFTER) {
+            if (from != ACTIVE) emit(element, one, AnimationPhase.START, first);
+            emit(element, one, AnimationPhase.END, last);
+        } else if (from == ACTIVE) {
+            emit(element, one, AnimationPhase.END, first);
+        } else if (from == AFTER) {
+            emit(element, one, AnimationPhase.START, last);
+            emit(element, one, AnimationPhase.END, first);
+        }
+    }
+
+    /** {@code animationcancel}, where it was waiting to start or running, at the active time it had got to. */
+    private void cancelHeard(Styleable element, Running one) {
+        byte from = one.at;
+        one.at = IDLE;
+        if (one.scripted || from != BEFORE && from != ACTIVE) return;
+        double active = EffectTiming.active(one.spec.duration(), one.spec.iterations());
+        long local = timeNanos(one);
+        double reached = local == UNRESOLVED ? 0 : Math.max(Math.min(local - (double) one.spec.delay(), active), 0);
+        Styleable heard = one.owner != null ? one.owner : element;
+        heard.animationEvent(one.spec.name(), AnimationPhase.CANCEL, reached / 1e6);
     }
 
     /**
@@ -2541,6 +2589,7 @@ public final class AnimationEngine {
                 one.triggered = false;
                 one.ended = false;
                 one.iteration = -1;
+                one.at = IDLE;
                 return;
             }
             case REPLAY -> {
@@ -2548,6 +2597,7 @@ public final class AnimationEngine {
                 one.direction = 1;
                 one.ended = false;
                 one.iteration = -1;
+                one.at = IDLE;
             }
         }
         if (action != AnimationTrigger.Action.NONE && action != AnimationTrigger.Action.PAUSE) one.triggered = true;
@@ -2558,7 +2608,10 @@ public final class AnimationEngine {
     /** {@code one} where its timeline is, its iterations spread over the range. */
     private void scrolled(Styleable element, Running one) {
         AnimationSpec spec = one.spec;
-        if (spec.timeline().kind() == AnimationTimeline.Kind.NONE) return;
+        if (spec.timeline().kind() == AnimationTimeline.Kind.NONE) {
+            cancelHeard(element, one);
+            return;
+        }
         one.resolved = one.frames.ranged() ? placed(element, one) : null;
         double progress = one.position;
         if (progress == -Double.MAX_VALUE) return;
@@ -2567,19 +2620,7 @@ public final class AnimationEngine {
     }
 
     private void scrolledEvents(Styleable element, Running one, double progress) {
-        AnimationSpec spec = one.spec;
-        if (one.iteration < 0) {
-            one.iteration = 0;
-            emit(element, one, AnimationPhase.START);
-        }
-        if (progress > 1) {
-            if (!one.ended) {
-                one.ended = true;
-                emit(element, one, AnimationPhase.END);
-            }
-        } else {
-            one.ended = false;
-        }
+        reached(element, one, progress > 1 ? AFTER : ACTIVE, 0);
     }
 
     private void scrolledValues(Styleable element, Running one) {

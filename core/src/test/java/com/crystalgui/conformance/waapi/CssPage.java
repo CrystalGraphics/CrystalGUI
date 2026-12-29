@@ -1,5 +1,6 @@
 package com.crystalgui.conformance.waapi;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -86,6 +87,25 @@ abstract class CssPage extends WaapiPage {
             assertTrue("heard " + heard, heard.get(0).phase() == phases[i]);
             heard.remove(0);
         }
+    }
+
+    /**
+     * Two frames on, everything heard on {@code element} since the last call, and no more: each a phase's name and the
+     * active time it happened at in seconds, as {@code "START 0"}.
+     */
+    final void events(UIElement element, String... expected) {
+        frame(16);
+        frame(16);
+        List<AnimationEvent> heard = events.get(element);
+        List<String> said = new ArrayList<>();
+        for (AnimationEvent each : heard) said.add(each.phase() + " " + Math.round(each.elapsedTime()) / 1000.0);
+        heard.clear();
+        List<String> wanted = new ArrayList<>();
+        for (String each : expected) {
+            String[] part = each.split(" ");
+            wanted.add(part[0] + " " + Math.round(Double.parseDouble(part[1]) * 1000) / 1000.0);
+        }
+        assertEquals(wanted, said);
     }
 
     final List<AnimationEvent> heard(UIElement element) {

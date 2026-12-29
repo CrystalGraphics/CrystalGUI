@@ -55,7 +55,8 @@ public record AnimationTimeline(Kind kind, String name, Scroller scroller, Axis 
     }
 
     public static final AnimationTimeline AUTO = new AnimationTimeline(Kind.AUTO, "", Scroller.NEAREST, Axis.BLOCK, null, null);
-    private static final AnimationTimeline NONE = new AnimationTimeline(Kind.NONE, "", Scroller.NEAREST, Axis.BLOCK, null, null);
+    /** No timeline, as the web's {@code animation.timeline = null}: the animation shows nothing until given one. */
+    public static final AnimationTimeline NONE = new AnimationTimeline(Kind.NONE, "", Scroller.NEAREST, Axis.BLOCK, null, null);
 
     /** What each item read before came to: a trigger asks every frame. */
     private static final Map<String, AnimationTimeline> READ = new ConcurrentHashMap<>();
