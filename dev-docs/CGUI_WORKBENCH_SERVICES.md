@@ -54,6 +54,9 @@ scheduler.cancelAll(document);         // closing a document
   500 ms. An announced job that fails raises a notification.
 - **Staleness is the caller's**: compare `buffer.version()`; the scheduler only guarantees a superseded result
   never lands.
+- **Work that runs elsewhere is followed, never waited for.** `follow(key, work)` gives a download the same row,
+  cancel and key rules while holding no worker. A job that waits on a `CgWebResource` can starve the pool its own
+  lookup runs on.
 
 Rules:
 
@@ -1568,6 +1571,17 @@ ProjectImport.picture(workbench, picture, folder, path -> editor.pasteAtCaret("!
 
 Copies from the player's disk (never moves) or saves a picture as a PNG, under free names, as one undo step, up to
 256 MiB and 10,000 files. A Markdown editor uses it to link what is pasted into it.
+
+### A picture pasted as its address — `LinkedPicture`, `LinkedFiles`
+
+```java
+if (LinkedPicture.is(text)) LinkedFiles.fetch(text, files -> FilePaste.open(workbench, files));
+```
+
+`ui.service.LinkedPicture.fetch` downloads one `http(s)` or `data:image/` address and hands on the file as sent, so a
+GIF stays moving. A web page gives the picture it names for its link preview (`og:image`); a video, or a page naming none, is refused by name. `LinkedFiles` writes it beside the clipboard's temporary files,
+so whatever takes pasted files takes it. The tree, the empty editor area and the image drop pad paste the picture; a
+text editor keeps the address, and Markdown and CSS also offer to download it (`PasteEvent.offerForPictureLink`).
 
 Renaming is an input in the row (VS Code's `FilesRenderer.renderInputBox`); `InputDialog` is the fallback with no
 tree on screen.

@@ -1,9 +1,11 @@
 /* A page for choosing a square picture: an empty well to drop or paste into, then the picture under a frame.
  *
- *   imagepicker                  :state(chosen), :state(fixed) kept as it is, :state(refused), :state(drop-target)
+ *   imagepicker                  :state(chosen), :state(fixed) kept as it is, :state(refused), :state(drop-target),
+ *                                :state(fetching) a pasted address downloading
  *     .image-picker-well
  *       .image-picker-glyph, .image-picker-title, .image-picker-keys (.image-picker-key), .image-picker-paste,
  *       .image-picker-refusal, .image-picker-limits
+ *       .image-picker-fetching   while fetching: .image-picker-fetching-name, progressbar, amount, .image-picker-stop
  *     .image-picker-crop-row
  *       .image-picker-stage      the picture, under .image-picker-hole
  *       .image-picker-preview    the result, over a corner of the stage
@@ -90,6 +92,47 @@ imagepicker {
     .image-picker-limits {
         margin-top: 16px;
         text-align: center;
+    }
+
+    .image-picker-fetching {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+
+        progressbar {
+            width: 260px;
+            height: 6px;
+
+            &::part(fill) {
+                background-color: var(--accent);
+                transition: width var(--motion-move-fast);
+            }
+        }
+
+        button.image-picker-stop {
+            border: none;
+            padding: 4px 12px;
+            background: transparent;
+            color: var(--fg-secondary);
+
+            &:hover {
+                color: var(--fg);
+            }
+        }
+    }
+
+    &:state(fetching) {
+        .image-picker-fetching {
+            display: flex;
+        }
+
+        .image-picker-title,
+        .image-picker-keys,
+        button.image-picker-paste,
+        .image-picker-limits {
+            display: none;
+        }
     }
 
     .image-picker-refusal {

@@ -9,12 +9,14 @@ import com.crystalgraphics.image.codec.CgImageInfo;
 import com.crystalgraphics.image.codec.png.CgPngEncoder;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
+import com.crystalgraphics.job.progress.CgProgressState;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.image.ImageRules;
 import com.crystalgui.core.image.SquareCrop;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
@@ -23,12 +25,14 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.service.Drag;
+import com.crystalgui.ui.service.LinkedPicture;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.display.ProgressBar;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
@@ -55,7 +59,8 @@ import java.util.function.Supplier;
  * }</pre>
  *
  * <ul>
- *   <li>It takes files, copied pictures and SVG markup, from a drop or a paste.</li>
+ *   <li>It takes files, copied pictures, a picture's address and SVG markup, from a drop or a paste. An address is
+ *       downloaded ({@link LinkedPicture}), with a bar saying how far it is.</li>
  *   <li>A still picture is cut to the frame and scaled to at most the rules' largest side, then saved as PNG, so a
  *       screenshot is never too big. One already square and small enough is kept byte for byte.</li>
  *   <li>A moving picture and an SVG are kept as they are, so they must already keep the rules.</li>
@@ -70,6 +75,8 @@ public class ImagePicker extends UIElement {
     public static final String CHOSEN_STATE = "chosen";
     /** What is chosen is kept as it is, so there is nothing to move or zoom. */
     public static final String FIXED_STATE = "fixed";
+    /** A pasted address is being downloaded. */
+    public static final String FETCHING_STATE = "fetching";
     /** The last thing brought was refused; the line under the rules says why. */
     public static final String REFUSED_STATE = "refused";
 
@@ -84,6 +91,9 @@ public class ImagePicker extends UIElement {
     private final ImageRules rules;
     private final UIElement well = part("image-picker-well");
     private final UIText refused = text("", "image-picker-refusal");
+    private final UIText fetching = text("", "image-picker-fetching-name");
+    private final ProgressBar fetched = new ProgressBar();
+    private final UIText fetchedBytes = text("", "image-picker-note");
     private final UIElement cropRow = part("image-picker-crop-row");
     private final UIElement stage = part("image-picker-stage");
     private final UIElement hole = part("image-picker-hole");
@@ -96,6 +106,10 @@ public class ImagePicker extends UIElement {
 
     @Nullable
     private Loaded loaded;
+    @Nullable
+    private LinkedPicture.Download download;
+    @Nullable
+    private Connection following;
     /** The frame's centre, in the picture's own pixels. */
     private float centreX, centreY;
 
@@ -152,6 +166,15 @@ public class ImagePicker extends UIElement {
         paste.addClass("image-picker-paste");
         paste.onPressed.connect(this::paste);
         well.append(paste);
+        UIElement wait = part("image-picker-fetching");
+        wait.append(fetching);
+        wait.append(fetched);
+        wait.append(fetchedBytes);
+        Button stop = new Button("Stop");
+        stop.addClass("image-picker-stop");
+        stop.onPressed.connect(this::clear);
+        wait.append(stop);
+        well.append(wait);
         well.append(refused);
         well.append(text("PNG, JPEG, GIF, WebP or SVG\nat least " + rules.minSide() + " px, up to "
                 + (rules.maxBytes() >> 20) + " MB", "image-picker-limits"));
@@ -215,6 +238,7 @@ public class ImagePicker extends UIElement {
 
     /** Back to the empty well. */
     public void clear() {
+        stopFetching();
         loaded = null;
         setState(CHOSEN_STATE, false);
         setState(FIXED_STATE, false);
@@ -232,6 +256,7 @@ public class ImagePicker extends UIElement {
 
     private void takeFiles(TransferFiles files) {
         if (files.files().isEmpty()) return;
+        stopFetching();
         Path file = files.files().get(0);
         String name = String.valueOf(file.getFileName());
         int dot = name.lastIndexOf('.');
@@ -252,6 +277,7 @@ public class ImagePicker extends UIElement {
     }
 
     private void takePicture(TransferPicture copied) {
+        stopFetching();
         read(() -> {
             try {
                 return read("Pasted picture", "png", copied.png());
@@ -262,12 +288,77 @@ public class ImagePicker extends UIElement {
     }
 
     private void takeText(String text) {
+        if (LinkedPicture.is(text)) {
+            fetch(text);
+            return;
+        }
+        stopFetching();
         String markup = text.trim();
         if (!markup.startsWith("<") || !markup.contains("<svg")) {
             refuse("That is text, not a picture.");
             return;
         }
         read(() -> read("Pasted drawing", "svg", markup.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    // ── An address ──────────────────────────────────────────────────────────
+
+    private void fetch(String link) {
+        clear();
+        setState(FETCHING_STATE, true);
+        fetching.setText("Downloading\u2026");
+        fetchedBytes.setText("");
+        fetched.setFraction(-1f);
+        download = LinkedPicture.fetch(CgJobKey.of(this, "link"), link,
+                picture -> {
+                    endFetching();
+                    read(() -> read(picture.fileName(), picture.extension(), picture.file()));
+                },
+                why -> {
+                    endFetching();
+                    refuse(why);
+                });
+        UIDocument document = document();
+        if (document != null) following = document.scheduler().every(this, delta -> follow());
+    }
+
+    private void follow() {
+        if (download == null) return;
+        // Stopped from the status bar: neither callback runs
+        if (download.isCancelled()) {
+            endFetching();
+            return;
+        }
+        CgProgressState now = download.progress();
+        // Known from the site's header, or once that much has come
+        String tooBig = rules.sizeRefusal(Math.max(now.total(), now.done()));
+        if (tooBig != null) {
+            refuse("That picture " + tooBig + ".");
+            return;
+        }
+        fetching.setText(now.what());
+        fetched.setFraction(now.fraction());
+        String amount = now.summary();
+        fetchedBytes.setText(amount == null ? "" : amount);
+    }
+
+    private void stopFetching() {
+        boolean running = download != null;
+        endFetching();
+        if (running) JobScheduler.shared().cancel(CgJobKey.of(this, "link"));
+    }
+
+    private void endFetching() {
+        download = null;
+        if (following != null) following.disconnect();
+        following = null;
+        setState(FETCHING_STATE, false);
+    }
+
+    @Override
+    protected void disconnected() {
+        super.disconnected();
+        stopFetching();
     }
 
     private void read(Supplier<Read> work) {

@@ -4313,6 +4313,7 @@ com/crystalgui/core/async/JobScheduler
   method public cancelAll (Ljava/lang/Object;)V
   method public dispose ()V
   method public drain ()Z
+  method public follow (Lcom/crystalgraphics/job/CgJobKey;Lcom/crystalgui/core/async/JobScheduler$Followed;)V
   method public job (Lcom/crystalgraphics/job/CgJobKey;Lcom/crystalgraphics/job/CgJobLane;Lcom/crystalgraphics/job/CgJob$Work;)Lcom/crystalgui/core/async/JobScheduler$Job;
   method public loop ()Lcom/crystalgraphics/job/CgJobLoop;
   method public pendingCount ()I
@@ -4322,6 +4323,12 @@ com/crystalgui/core/async/JobScheduler
   method public,static asynchronousDocumentOpened ()V
   method public,static hasShared ()Z
   method public,static shared ()Lcom/crystalgui/core/async/JobScheduler;
+com/crystalgui/core/async/JobScheduler$Followed
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract cancel ()V
+  method public,abstract finished ()Z
+  method public,abstract progress ()Lcom/crystalgraphics/job/progress/CgProgressState;
 com/crystalgui/core/async/JobScheduler$Job
   access public,final
   extends java/lang/Object
@@ -22442,7 +22449,9 @@ com/crystalgui/ui/event/PasteEvent
   extends com/crystalgui/ui/event/UIEvent
   method public <init> (Lcom/crystalgui/ui/event/EventTarget;Ljava/util/function/Predicate;)V
   method public has (Ljava/lang/Class;)Z
+  method public linkOffers ()Ljava/util/List;
   method public offer (Lcom/crystalgui/ui/service/TransferProvider;)V
+  method public offerForPictureLink (Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public offered ()Lcom/crystalgui/ui/service/TransferProvider;
   method public offers ()Ljava/util/List;
   method public read (Ljava/lang/Class;)Lcom/crystalgraphics/job/reply/CgReply;
@@ -23010,6 +23019,27 @@ com/crystalgui/ui/service/Lifecycle
   method public destroy (Lcom/crystalgui/ui/dom/UIElement;)V
   method public freeze (Lcom/crystalgui/ui/dom/UIElement;)V
   method public thaw (Lcom/crystalgui/ui/dom/UIElement;)V
+com/crystalgui/ui/service/LinkedPicture
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;[B)V
+  method public extension ()Ljava/lang/String;
+  method public file ()[B
+  method public fileName ()Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static fetch (Lcom/crystalgraphics/job/CgJobKey;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/ui/service/LinkedPicture$Download;
+  method public,static is (Ljava/lang/String;)Z
+com/crystalgui/ui/service/LinkedPicture$Download
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/core/async/JobScheduler$Followed
+  method public cancel ()V
+  method public finished ()Z
+  method public isCancelled ()Z
+  method public progress ()Lcom/crystalgraphics/job/progress/CgProgressState;
 com/crystalgui/ui/service/RotationCursor
   access public,final
   extends java/lang/Object
@@ -23146,7 +23176,7 @@ com/crystalgui/ui/service/UiClipboard
   method public discard (Ljava/lang/Object;)V
   method public drop (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Object;Ljava/util/function/Consumer;)V
   method public has (Ljava/lang/Class;)Z
-  method public offers (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/Consumer;)V
+  method public offers (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/BiConsumer;)V
   method public paste (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/Consumer;)V
   method public pasteOr (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)V
   method public pasteText (Ljava/util/function/Consumer;)V
@@ -25832,9 +25862,11 @@ com/crystalgui/widget/image/ImagePicker
   field public,final onCancelled Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onPicked Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final CHOSEN_STATE Ljava/lang/String;
+  field public,static,final FETCHING_STATE Ljava/lang/String;
   field public,static,final FIXED_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final REFUSED_STATE Ljava/lang/String;
+  method protected disconnected ()V
   method public <init> (Lcom/crystalgui/core/image/ImageRules;)V
   method public claimsKey (ICI)Z
   method public clear ()V
@@ -28598,6 +28630,10 @@ com/crystalgui/workbench/FileRowMenu
   field public,static,final COPY Ljava/lang/String;
   method public,static attach (Lcom/crystalgui/workbench/chrome/palette/QuickPick;Lcom/crystalgui/workbench/Workbench;Ljava/util/function/Function;)V
   method public,static register ()V
+com/crystalgui/workbench/LinkedFiles
+  access public,final
+  extends java/lang/Object
+  method public,static fetch (Ljava/lang/String;Ljava/util/function/Consumer;)V
 com/crystalgui/workbench/LocalFiles
   access public,final
   extends java/lang/Object

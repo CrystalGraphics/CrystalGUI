@@ -15,6 +15,7 @@ import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.workbench.LinkedFiles;
 import com.crystalgui.workbench.ProjectImport;
 import com.crystalgui.workbench.WorkbenchContext;
 
@@ -67,6 +68,8 @@ final class MarkdownPaste {
                 return;
             }
             if (event.has(String.class)) {
+                event.offerForPictureLink("Download and link", link -> LinkedFiles.fetch(link, files ->
+                        ProjectImport.files(workbench, files.files(), folder, added -> editor.pasteAtCaret(links(added)))));
                 if (!editor.hasSelection()) return;
                 String selected = editor.selectionOrTouchedLines();
                 event.offer(TransferProvider.of(String.class, "Paste as link", text ->

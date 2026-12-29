@@ -56,6 +56,7 @@ public final class JobScheduler implements Disposable {
     private final CgJobLoop loop;
     /** Each key's latest job, until it has ended: what {@link #active()} reads. */
     private final Map<CgJobKey, CgJob<?>> live = new LinkedHashMap<>();
+    private final Map<CgJobKey, Followed> followed = new LinkedHashMap<>();
     private boolean disposed;
 
     /** A scheduler on the engine's job pool. */
@@ -203,6 +204,48 @@ public final class JobScheduler implements Disposable {
         Notifications.show(Notification.error(announced.what() + " failed: " + reason));
     }
 
+    /**
+     * Work that runs somewhere else: a download, a child process. It gets a job's row and cancel button and holds no
+     * worker, which a job waiting for it would.
+     */
+    public interface Followed {
+        /** How far it is, or null before there is anything to say. */
+        @Nullable
+        CgProgressState progress();
+
+        /** Asked at each drain, on this scheduler's thread: true once it is over, its result handed on. */
+        boolean finished();
+
+        /** Stops it; {@link #finished} is not asked again. */
+        void cancel();
+    }
+
+    /**
+     * Follows {@code work} until it is finished or cancelled by {@code key}, as a job would be. A newer one under the
+     * same key cancels it.
+     *
+     * <pre>{@code
+     * jobs.follow(CgJobKey.of(this, "fetch"), new Followed() {
+     *     public CgProgressState progress() { return resource.progress(); }
+     *     public boolean finished() { return resource.state() != State.LOADING && deliver(); }
+     *     public void cancel() { resource.release(); }
+     * });
+     * }</pre>
+     */
+    public void follow(CgJobKey key, Followed work) {
+        JobScheduler owner = route();
+        if (owner != this) {
+            owner.follow(key, work);
+            return;
+        }
+        if (disposed) {
+            work.cancel();
+            return;
+        }
+        Followed before = followed.put(key, work);
+        if (before != null) before.cancel();
+    }
+
     /** Drops a waiting job for this key and asks a running one to stop; nothing of it lands. */
     public void cancel(CgJobKey key) {
         JobScheduler owner = route();
@@ -213,6 +256,8 @@ public final class JobScheduler implements Disposable {
         // Marked, not removed: the work runs until it polls, and a row gone on the click would say it had stopped.
         Tracked shown = tracked.get(key);
         if (shown != null) shown.cancelRequested = true;
+        Followed elsewhere = followed.remove(key);
+        if (elsewhere != null) elsewhere.cancel();
         loop.cancel(key.owner(), key.kind());
     }
 
@@ -225,6 +270,9 @@ public final class JobScheduler implements Disposable {
         }
         for (Map.Entry<CgJobKey, Tracked> entry : tracked.entrySet()) {
             if (entry.getKey().owner() == owner) entry.getValue().cancelRequested = true;
+        }
+        for (CgJobKey key : new ArrayList<>(followed.keySet())) {
+            if (key.owner() == owner) cancel(key);
         }
         loop.cancelAll(owner);
     }
@@ -239,8 +287,9 @@ public final class JobScheduler implements Disposable {
      */
     public boolean drain() {
         loop.drain();
+        askFollowed();
         updateTracked(loop.nowMillis());
-        return loop.pendingCount() > 0 || !tracked.isEmpty();
+        return pendingCount() > 0 || !tracked.isEmpty();
     }
 
     /** Cancels everything and refuses new work. Does not touch the executor it was handed. */
@@ -249,13 +298,29 @@ public final class JobScheduler implements Disposable {
         if (disposed) return;
         disposed = true;
         loop.close();
+        followed.values().forEach(Followed::cancel);
+        followed.clear();
         live.clear();
         tracked.clear();
     }
 
-    /** Jobs submitted and not yet ended: waiting, running, or finished and not yet drained. */
+    /** Jobs submitted and not yet ended: waiting, running, or finished and not yet drained; and what is followed. */
     public int pendingCount() {
-        return loop.pendingCount();
+        return loop.pendingCount() + followed.size();
+    }
+
+    private void askFollowed() {
+        if (followed.isEmpty()) return;
+        // A copy: what finishing one runs may follow another
+        for (Map.Entry<CgJobKey, Followed> entry : new ArrayList<>(followed.entrySet())) {
+            if (followed.get(entry.getKey()) != entry.getValue()) continue;
+            try {
+                if (entry.getValue().finished()) followed.remove(entry.getKey(), entry.getValue());
+            } catch (RuntimeException e) {
+                followed.remove(entry.getKey(), entry.getValue());
+                CrystalGuiCore.LOGGER.warn("{} failed", entry.getKey(), e);
+            }
+        }
     }
 
     // ── Progress, and what is on screen ─────────────────────────────────────────────────────────
@@ -322,18 +387,22 @@ public final class JobScheduler implements Disposable {
                 it.remove();
                 continue;
             }
-            CgProgressState state = running ? job.progress() : null;
-            if (state == null) continue;
-            Tracked value = tracked.computeIfAbsent(entry.getKey(), key -> new Tracked());
-            value.state = state;
-            if (value.shownAtMillis == 0L && now - state.begunAtMillis() >= showAfterMillis) value.shownAtMillis = now;
+            track(entry.getKey(), running ? job.progress() : null, now);
         }
+        followed.forEach((key, work) -> track(key, work.progress(), now));
         tracked.entrySet().removeIf(entry -> {
             CgJob<?> job = live.get(entry.getKey());
-            if (job != null && job.isRunning()) return false;
+            if (job != null && job.isRunning() || followed.containsKey(entry.getKey())) return false;
             Tracked value = entry.getValue();
             return value.shownAtMillis == 0L || now - value.shownAtMillis >= minimumVisibleMillis;
         });
+    }
+
+    private void track(CgJobKey key, @Nullable CgProgressState state, long now) {
+        if (state == null) return;
+        Tracked value = tracked.computeIfAbsent(key, k -> new Tracked());
+        value.state = state;
+        if (value.shownAtMillis == 0L && now - state.begunAtMillis() >= showAfterMillis) value.shownAtMillis = now;
     }
 
     /** Owned by the draining thread and never handed out — {@link ActiveJob} is what escapes. */

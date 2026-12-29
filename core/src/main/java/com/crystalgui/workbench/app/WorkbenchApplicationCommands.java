@@ -15,6 +15,8 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.workbench.LinkedFiles;
+import com.crystalgui.ui.service.LinkedPicture;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.workbench.Workbench;
@@ -97,7 +99,14 @@ public final class WorkbenchApplicationCommands {
                 .run(context -> {
                     Workbench workbench = applicationFor(context).workbench();
                     UiClipboard.process().read(TransferFiles.class).then(files -> {
-                        if (files != null) FilePaste.open(workbench, files);
+                        if (files != null) {
+                            FilePaste.open(workbench, files);
+                            return;
+                        }
+                        // A copied picture's address opens as the file it downloads to
+                        UiClipboard.process().read(String.class).then(text -> {
+                            if (LinkedPicture.is(text)) LinkedFiles.fetch(text, got -> FilePaste.open(workbench, got));
+                        });
                     });
                 })
                 .enabledWhen(context -> {

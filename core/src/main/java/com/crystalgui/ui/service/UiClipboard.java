@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -228,10 +229,19 @@ public final class UiClipboard {
     }
 
     /**
-     * The ways of pasting offered on {@code target}, innermost first, for a menu or a button. Empty where nothing is
-     * offered; not answered where a {@link PasteEvent} listener takes the paste itself. {@link #take} applies one.
+     * The ways of pasting offered on {@code target}, for a menu or a button: first those a paste would take, innermost
+     * first, then the ones that are only ever chosen ({@link PasteEvent#offerForPictureLink}). Not answered where a
+     * {@link PasteEvent} listener takes the paste itself. {@link #take} applies one.
+     *
+     * <pre>{@code
+     * UiClipboard.process().offers(editor, (ways, chosen) -> {
+     *     if (!ways.isEmpty()) UiClipboard.process().take(ways.get(0));
+     *     else UiClipboard.process().pasteText(editor::insert);
+     *     showMenu(ways, chosen);
+     * });
+     * }</pre>
      */
-    public void offers(UIElement target, Consumer<List<TransferProvider<?>>> found) {
+    public void offers(UIElement target, BiConsumer<List<TransferProvider<?>>, List<TransferProvider<?>>> found) {
         if (!CgHostThread.CLIENT.isAvailable()) {
             offers(target, Collections.emptyList(), false, found);
             return;
@@ -240,10 +250,17 @@ public final class UiClipboard {
                 .then(now -> offers(target, now.formats(), now.ours(), found));
     }
 
-    private void offers(UIElement target, List<String> formats, boolean ours, Consumer<List<TransferProvider<?>>> found) {
+    private void offers(UIElement target, List<String> formats, boolean ours,
+                        BiConsumer<List<TransferProvider<?>>, List<TransferProvider<?>>> found) {
         PasteEvent event = new PasteEvent(target, type -> ours && has(type) || offers(formats, type));
         send(target, event);
-        if (!event.isDefaultPrevented()) found.accept(event.offers());
+        if (event.isDefaultPrevented()) return;
+        if (event.linkOffers().isEmpty() || !event.has(String.class)) {
+            found.accept(event.offers(), List.of());
+            return;
+        }
+        read(String.class).then(text -> found.accept(event.offers(),
+                LinkedPicture.is(text) ? List.copyOf(event.linkOffers()) : List.of()));
     }
 
     /** Applies one of {@link #offers}, once its form of the clipboard is read. */

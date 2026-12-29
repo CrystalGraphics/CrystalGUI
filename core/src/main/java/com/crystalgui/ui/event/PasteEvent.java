@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -25,12 +26,16 @@ import java.util.function.Predicate;
  *   <li>{@link #has} answers at once; {@link #read} later, since the system's clipboard is read where the host polls
  *       its window.</li>
  *   <li>Call {@code preventDefault()} before reading: it can't stop anything from the reply.</li>
+ *   <li>A way of taking a picture's address is {@link #offerForPictureLink}, never {@link #offer}: the text stays
+ *       what is pasted.</li>
  * </ul>
  */
 public final class PasteEvent extends UIEvent {
 
     private final Predicate<Class<?>> has;
     private final List<TransferProvider<?>> offers = new ArrayList<>(1);
+
+    private final List<TransferProvider<String>> linkOffers = new ArrayList<>(1);
 
     public PasteEvent(EventTarget target, Predicate<Class<?>> has) {
         super(target, true);
@@ -50,6 +55,19 @@ public final class PasteEvent extends UIEvent {
     /** Offers to take this. @see TransferProvider#on */
     public void offer(TransferProvider<?> provider) {
         offers.add(provider);
+    }
+
+    /**
+     * Offers another way to paste text that is a picture's address, such as downloading it. Listed with the other
+     * ways only where the text is one, and never the way a plain paste takes.
+     */
+    public void offerForPictureLink(String label, Consumer<String> take) {
+        linkOffers.add(TransferProvider.of(String.class, label, take));
+    }
+
+    /** Every {@link #offerForPictureLink}, whatever the text turns out to be. */
+    public List<TransferProvider<String>> linkOffers() {
+        return Collections.unmodifiableList(linkOffers);
     }
 
     /** Every offer, innermost element first. */
