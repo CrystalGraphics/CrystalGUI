@@ -29,6 +29,7 @@ import java.util.List;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.widget.text.UIText;
 
 /**
  * A menu — ARIA's {@code role="menu"}, and the widget behind both a dropdown list and a context menu.
@@ -86,6 +87,8 @@ public class Menu extends Popover {
 
     /** The same rule's other half, for the light tree this actually lives in. @see #addSeparator */
     public static final String SEPARATOR_CLASS = "menu-separator";
+
+    public static final String HEADING_CLASS = "menu-heading";
 
     /**
      * On a menu that contains at least one checkable row, so <b>every</b> row reserves the mark gutter.
@@ -265,6 +268,23 @@ public class Menu extends Popover {
         separator.setHitTest(false);
         append(separator);
         return separator;
+    }
+
+    /**
+     * A name over the rows that follow it. Not a row: the keys pass over it.
+     *
+     * <pre>{@code
+     * menu.addSeparator();
+     * menu.addHeading("Recent Projects");
+     * menu.addItem("orrery");
+     * }</pre>
+     */
+    public UIElement addHeading(String text) {
+        UIText heading = new UIText(text);
+        heading.addClass(HEADING_CLASS);
+        heading.setHitTest(false);
+        append(heading);
+        return heading;
     }
 
     /**
@@ -515,13 +535,13 @@ public class Menu extends Popover {
         return true;
     }
 
-    /** Empties the menu — separators included, since a menu of nothing but rules is not "cleared". */
+    /** Empties the menu — separators and headings included, since a menu of nothing but rules is not "cleared". */
     public void clearItems() {
         for (MenuItem item : new ArrayList<>(itemList)) removeItem(item);
         // Separators are not in itemList, so the loop above cannot reach them. Rebuilding a menu without
         // this leaves the old rules stacked up with no items between them.
         for (UIElement child : new ArrayList<>(children())) {
-            if (child.hasClass(SEPARATOR_CLASS)) remove(child);
+            if (child.hasClass(SEPARATOR_CLASS) || child.hasClass(HEADING_CLASS)) remove(child);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.assist;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.lang.DeclarationSite;
@@ -98,6 +99,7 @@ public final class JavaSignatures {
      * unit parsed out of {@code src.zip} has nowhere further to look, so it quotes or it does not.</p>
      */
     private final AttachedSources attached;
+    private final ProjectSources project;
 
     public JavaSignatures(CompilationUnit unit, String source, Function<SimpleName, String> nameCaptures) {
         this(unit, source, nameCaptures, null);
@@ -105,6 +107,13 @@ public final class JavaSignatures {
 
     public JavaSignatures(CompilationUnit unit, String source, Function<SimpleName, String> nameCaptures,
                    AttachedSources attached) {
+        this(unit, source, nameCaptures, attached, ProjectSources.NONE);
+    }
+
+    /** As above, for a file of the project {@code project} answers for. */
+    public JavaSignatures(CompilationUnit unit, String source, Function<SimpleName, String> nameCaptures,
+                   AttachedSources attached, ProjectSources project) {
+        this.project = project;
         this.unit = unit;
         this.source = source == null ? "" : source;
         this.nameCaptures = nameCaptures;
@@ -799,7 +808,7 @@ public final class JavaSignatures {
 
         String topLevel = topLevelSourceName(binding);
         if (topLevel == null) return null;
-        AttachedSources.Attached source = attached.unitFor(topLevel);
+        AttachedSources.Attached source = attached.unitFor(topLevel, project);
         if (source == null || source.unit() == null) return null;
 
         String key = declarationKeyOf(binding);
@@ -935,7 +944,7 @@ public final class JavaSignatures {
 
         String topLevel = topLevelSourceName(binding);
         if (topLevel == null) return null;
-        AttachedSources.Attached source = attached.unitFor(topLevel);
+        AttachedSources.Attached source = attached.unitFor(topLevel, project);
         if (source == null || source.unit() == null) return null;
         String key = declarationKeyOf(binding);
         if (key == null) return null;
@@ -1064,7 +1073,7 @@ public final class JavaSignatures {
         if (binding == null || attached == null) return null;
         String topLevel = topLevelSourceName(binding);
         if (topLevel == null) return null;
-        AttachedSources.Attached source = attached.unitFor(topLevel);
+        AttachedSources.Attached source = attached.unitFor(topLevel, project);
         if (source == null || source.unit() == null) return null;
         String key = declarationKeyOf(binding);
         if (key == null) return null;

@@ -1,5 +1,6 @@
 package com.crystalgui.headless;
 
+import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
@@ -8,6 +9,7 @@ import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
+import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.async.Owner;
 import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentKind;
@@ -26,7 +28,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.CgFileEvent;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -41,6 +44,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -64,40 +68,47 @@ public class WorkspaceDocumentsTest {
     }
 
     private static final Resource MAIN = file("src/Main.java");
+    private static final CgPath BLOB_PATH = CgPath.parse("proj:data.blob");
+    private static final Resource BLOB = Resource.of(BLOB_PATH);
     private static final CgPath MAIN_PATH = CgPath.parse("proj:src/Main.java");
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverSide;
     private CgProtocolConnection<Object> clientSide;
     private WorkspaceService service;
-    private WatchHub hub;
+    private ProjectManager hub;
     private WorkspaceBinding<Object> binding;
     private WorkspaceClient workspace;
     private WorkspaceDocuments documents;
+    private DocumentKinds kinds;
 
     @Before
     public void setUp() {
         CgProtocols.resetForTesting();
         InMemoryFileSystem files = new InMemoryFileSystem()
                 .seed("proj:src/Main.java", "class Main {}\n")
-                .seed("proj:README.md", "# hi\n");
+                .seed("proj:README.md", "# hi\n")
+                .seed("proj:data.blob", "data\n");
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        hub = new WatchHub(service);
+        hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE);
-        binding.installOn(serverSide::onRequest);
+        binding.installOn(serverSide);
 
         workspace = WorkspaceClient.of(clientSide).setStorage(new CgInMemoryConfigStorage());
-        DocumentKinds kinds = new DocumentKinds();
+        kinds = new DocumentKinds();
         kinds.contribute(Owner.PROCESS, DocumentKind.of("test:java", "Java")
                 .files(DocumentKind.FilePatterns.extension("java"),
                         DocumentKind.FilePatterns.extension("md"))
                 .model(TextDocumentModel::of));
+        kinds.contribute(Owner.PROCESS, DocumentKind.of("test:blob", "Blob")
+                .files(DocumentKind.FilePatterns.extension("blob"))
+                .model(BlobModel::new));
         documents = new WorkspaceDocuments(workspace, kinds);
         pump();
     }
@@ -123,22 +134,19 @@ public class WorkspaceDocumentsTest {
 
     /** A whole tick, through the same coalescing and per-peer filter a real one takes. */
     private void deliverTick(List<CgFileEvent> events) {
-        Map<Object, List<FsMessages.FileChange>> byPeer = hub.tick(WorkspaceActor.LOCAL, events);
-        List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-        if (!mine.isEmpty()) {
-            serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                    FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                            new FsMessages.ChangedNotification(mine))));
-        }
+        hub.update(3f);
         pump();
     }
 
     /** A rename the server states as a fact, delivered to the client. */
     private void notifyRename(CgPath from, CgPath to, String etag) {
-        FsMessages.FileChange change = hub.noteRenamed(from, to, etag);
-        serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                        new FsMessages.ChangedNotification(List.of(change)))));
+        if (!exists(from) && !exists(to)) {
+            service.create(WorkspaceActor.LOCAL, from, "closed".getBytes(StandardCharsets.UTF_8));
+            hub.update(3f);
+            pump();
+        }
+        if (exists(from)) service.rename(WorkspaceActor.LOCAL, from, to, false);
+        hub.update(3f);
         pump();
     }
 
@@ -147,6 +155,10 @@ public class WorkspaceDocumentsTest {
         pump();
         assertNotNull("the open failed: " + reply.error(), reply.result());
         return reply.result().document();
+    }
+
+    private static void blob(Document document, String text) {
+        document.as(BlobModel.class).edit(text.getBytes(StandardCharsets.UTF_8));
     }
 
     private void type(Document document, String text) {
@@ -213,6 +225,34 @@ public class WorkspaceDocumentsTest {
                         StandardCharsets.UTF_8));
     }
 
+    @Test
+    public void typingIsBackedUpOnceASecondAndAFlushDoesNotWait() {
+        AtomicLong now = new AtomicLong();
+        JobScheduler jobs = new JobScheduler(Runnable::run, now::get);
+        documents = new WorkspaceDocuments(workspace, kinds, () -> jobs);
+        Document document = open(MAIN);
+
+        type(document, "one ");
+        assertTrue("the first edit waits for nothing", backedUp().contains("one "));
+        now.addAndGet(600);
+        jobs.drain();
+        type(document, "two ");
+        assertFalse("backed up again before its turn", backedUp().contains("two "));
+
+        now.addAndGet(600);
+        jobs.drain();
+        jobs.drain();
+        assertTrue(backedUp().contains("two "));
+
+        type(document, "three ");
+        documents.flushBackups();
+        assertTrue(backedUp().contains("three "));
+    }
+
+    private String backedUp() {
+        return new String(documents.restorable().get(0).content(), StandardCharsets.UTF_8);
+    }
+
     /**
      * <b>An edit made while a save is in flight leaves the document dirty.</b>
      *
@@ -224,6 +264,7 @@ public class WorkspaceDocumentsTest {
     public void anEditDuringASaveLeavesTheDocumentDirty() {
         Document document = open(MAIN);
         type(document, "// first\n");
+        pump();
 
         CgReply<Void> saving = documents.save(document);
         // The write is on the wire. The person keeps typing.
@@ -240,9 +281,10 @@ public class WorkspaceDocumentsTest {
      * save rather than on what is left unsaved takes away the only copy of that edit.
      */
     @Test
-    public void aSaveThatLeavesWorkUnsavedKeepsItsBackup() {
+    public void anEditTheServerHasNeedsNoBackup() {
         Document document = open(MAIN);
         type(document, "// first\n");
+        pump();
 
         CgReply<Void> saving = documents.save(document);
         type(document, "// second\n");
@@ -250,7 +292,8 @@ public class WorkspaceDocumentsTest {
 
         assertNull(saving.error());
         assertTrue(document.isDirty());
-        assertEquals("the second edit is on disk nowhere else", 1, documents.restorable().size());
+        assertTrue("the server holds the second edit, so there is nothing left to back up",
+                documents.restorable().isEmpty());
     }
 
     /** A save participant may edit the document before its bytes are taken. */
@@ -329,16 +372,16 @@ public class WorkspaceDocumentsTest {
     /** <b>Dirty: it is marked and left alone.</b> Only a person can say what happens to unsaved work. */
     @Test
     public void aChangeUnderADirtyDocumentIsAConflictAndChangesNothing() {
-        Document document = open(MAIN);
-        type(document, "// mine\n");
+        Document document = open(BLOB);
+        blob(document, "mine\n");
 
-        service.write(WorkspaceActor.LOCAL, MAIN_PATH,
+        service.write(WorkspaceActor.LOCAL, BLOB_PATH,
                 "theirs\n".getBytes(StandardCharsets.UTF_8), null);
-        notifyChange(MAIN_PATH, CgFileEvent.Kind.MODIFIED);
+        notifyChange(BLOB_PATH, CgFileEvent.Kind.MODIFIED);
 
         assertEquals(DocumentState.CONFLICTING, document.state());
-        assertTrue("the buffer is untouched", document.as(TextDocumentModel.class)
-                .buffer().toString().startsWith("// mine"));
+        assertEquals("the document is untouched", "mine\n",
+                new String(document.model().encode(), StandardCharsets.UTF_8));
     }
 
     /** And reloading one is refused, rather than quietly discarding the work. */
@@ -360,9 +403,9 @@ public class WorkspaceDocumentsTest {
     /** Saving over a file that moved is a conflict carrying the etag it now holds. */
     @Test
     public void savingOverAChangedFileIsAConflictWithTheActualEtag() {
-        Document document = open(MAIN);
-        type(document, "// mine\n");
-        service.write(WorkspaceActor.LOCAL, MAIN_PATH,
+        Document document = open(BLOB);
+        blob(document, "mine\n");
+        service.write(WorkspaceActor.LOCAL, BLOB_PATH,
                 "theirs\n".getBytes(StandardCharsets.UTF_8), null);
 
         List<CgReplyError> errors = new ArrayList<>();
@@ -487,6 +530,7 @@ public class WorkspaceDocumentsTest {
         assertEquals(1, documents.restorable().size());
 
         assertTrue("the edit is undoable", document.model().history().undo());
+        pump();
         assertFalse("an undo back to the saved state leaves nothing unsaved", document.isDirty());
 
         assertTrue("a document holding no unsaved work holds no backup",
@@ -513,15 +557,15 @@ public class WorkspaceDocumentsTest {
      */
     @Test
     public void aRenameTakesTheBackupWithIt() {
-        Document document = open(MAIN);
-        type(document, "// half-typed\n");
+        Document document = open(BLOB);
+        blob(document, "half-typed\n");
         assertEquals(1, documents.restorable().size());
 
-        notifyRename(MAIN_PATH, CgPath.parse("proj:src/Renamed.java"), "etag-2");
+        notifyRename(BLOB_PATH, CgPath.parse("proj:renamed.blob"), "etag-2");
 
         assertEquals("still exactly one backup", 1, documents.restorable().size());
         assertEquals("and it is filed under where the document went",
-                file("src/Renamed.java"), documents.restorable().get(0).resource());
+                file("renamed.blob"), documents.restorable().get(0).resource());
     }
 
     /** And the history follows the file, so a renamed document is not one with no past. */
@@ -550,6 +594,8 @@ public class WorkspaceDocumentsTest {
      */
     @Test
     public void aRenameMovesTheStoresOfAFileNobodyHasOpen() {
+        workspace.follow("proj");
+        pump();
         Resource closed = file("src/Closed.java");
         workspace.history().record(closed, "was here\n".getBytes(StandardCharsets.UTF_8));
         workspace.backup().save(closed, "unsaved\n".getBytes(StandardCharsets.UTF_8), "etag-1");
@@ -622,16 +668,16 @@ public class WorkspaceDocumentsTest {
         CgReply<DocumentReference> first = documents.open(MAIN);
         pump();
         DocumentReference held = documents.reference(MAIN);
-        assertEquals(1, hub.subscriptionCount("alice"));
+        assertEquals(1, openPaths());
 
         first.result().dispose();
         pump();
-        assertEquals("a second holder keeps it open", 1, hub.subscriptionCount("alice"));
+        assertEquals("a second holder keeps it open", 1, openPaths());
 
         held.dispose();
         pump();
         assertNull(documents.get(MAIN));
-        assertEquals(0, hub.subscriptionCount("alice"));
+        assertEquals(0, openPaths());
     }
 
     /**
@@ -644,18 +690,18 @@ public class WorkspaceDocumentsTest {
     public void closingARenamedDocumentUnwatchesItToo() {
         CgReply<DocumentReference> opened = documents.open(MAIN);
         pump();
-        assertEquals(1, hub.subscriptionCount("alice"));
+        assertEquals(1, openPaths());
 
         // PERFORMED, not just announced: the re-watch subscribes to where the file now is, and the
         // server will not watch a path that does not exist.
         CgPath renamed = CgPath.parse("proj:src/Renamed.java");
         service.rename(WorkspaceActor.LOCAL, MAIN_PATH, renamed, false);
         notifyRename(MAIN_PATH, renamed, "etag-2");
-        assertEquals("still one, now on the path it moved to", 1, hub.subscriptionCount("alice"));
+        assertEquals("still one, now on the path it moved to", 1, openPaths());
 
         opened.result().dispose();
         pump();
-        assertEquals("and it goes when the document does", 0, hub.subscriptionCount("alice"));
+        assertEquals("and it goes when the document does", 0, openPaths());
     }
 
     /**
@@ -681,4 +727,18 @@ public class WorkspaceDocumentsTest {
                 "class Renamed {}",
                 document.as(TextDocumentModel.class).buffer().toString());
     }
+    /** What the client says it has open, which the others are shown. */
+    private int openPaths() {
+        return service.presence().pathsOpenBy(WorkspaceActor.LOCAL).size();
+    }
+
+    private boolean exists(CgPath path) {
+        try {
+            service.stat(WorkspaceActor.LOCAL, path);
+            return true;
+        } catch (CgFileSystemException gone) {
+            return false;
+        }
+    }
+
 }

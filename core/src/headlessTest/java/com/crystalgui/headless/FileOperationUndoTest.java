@@ -11,7 +11,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -66,8 +67,8 @@ public class FileOperationUndoTest {
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, PEER,
-                CgPlainOps.INSTANCE).installOn(serverSide::onRequest);
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, PEER,
+                CgPlainOps.INSTANCE).installOn(serverSide);
 
         workspace = WorkspaceClient.of(clientSide);
         ops = workspace.files();

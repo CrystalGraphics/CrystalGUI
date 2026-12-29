@@ -21,6 +21,7 @@ import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -58,6 +59,7 @@ public class ClientPortalTest {
 
     private boolean animationsWere;
     private Desktop desktop;
+    private UIDocument shell;
     private UIDocument applicationDocument;
     private Stub backend;
     private AppDocument document;
@@ -66,7 +68,8 @@ public class ClientPortalTest {
     public void openDesktop() {
         animationsWere = WindowAnimator.isEnabled();
         WindowAnimator.setEnabled(false);
-        desktop = Desktop.of(new UIDocument());
+        desktop = Desktop.of(shell = new UIDocument());
+        TestPlatformService.install();
         applicationDocument = new UIDocument();
         backend = new Stub();
         document = new AppDocument(applicationDocument, backend);
@@ -75,6 +78,24 @@ public class ClientPortalTest {
     @After
     public void restore() {
         WindowAnimator.setEnabled(animationsWere);
+    }
+
+    @Test
+    public void itsPageIsBehindWhileAnotherProgramHasTheKeyboard() {
+        AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own"));
+        frame();
+        assertFalse(applicationDocument.hasState("window-behind"));
+        TestPlatformService.focusWindow(false);
+        frame();
+        assertTrue(applicationDocument.hasState("window-behind"));
+        TestPlatformService.focusWindow(true);
+        frame();
+        assertFalse(applicationDocument.hasState("window-behind"));
+    }
+
+    private void frame() {
+        shell.frame(0.016f, 800, 600);
+        applicationDocument.frame(0.016f, 800, 600);
     }
 
     @Test

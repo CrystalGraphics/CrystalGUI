@@ -13,7 +13,8 @@ import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -58,20 +59,20 @@ public class WorkspaceReconnectTest {
         final CgProtocolConnection<Object> serverSide;
         final CgProtocolConnection<Object> clientSide;
         final WorkspaceService service;
-        final WatchHub hub;
+        final ProjectManager hub;
         final WorkspaceBinding<Object> binding;
 
         Server(InMemoryFileSystem files) {
             ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                     new WorkspaceProject("p", "P", Paths.get("/srv/p"))));
             service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-            hub = new WatchHub(service);
+            hub = new ProjectManager(service, FileLane.inline());
             link = CgInMemoryTransport.pair();
             serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
             clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
             binding = new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, PEER,
                     CgPlainOps.INSTANCE);
-            binding.installOn(serverSide::onRequest);
+            binding.installOn(serverSide);
         }
 
         void pump() {
@@ -85,12 +86,7 @@ public class WorkspaceReconnectTest {
 
         /** Sends whatever the hub found, the way a host's tick does. */
         void poll() {
-            Map<Object, List<FsMessages.FileChange>> byPeer = hub.poll(WorkspaceActor.LOCAL);
-            List<FsMessages.FileChange> mine = binding.changesFor(byPeer);
-            if (mine.isEmpty()) return;
-            serverSide.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                    FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                            new FsMessages.ChangedNotification(mine))));
+            hub.update(3f);
         }
     }
 
@@ -135,6 +131,19 @@ public class WorkspaceReconnectTest {
      * <b>The one that fails silently.</b> A watch the client believes it has already asked for is never
      * re-asked, so the file it was watching stops reporting changes for the rest of the session.
      */
+    @Test
+    public void aChangeMadeWhileDisconnectedArrivesOnReconnect() {
+        heard.clear();
+
+        Server next = reconnect(new InMemoryFileSystem().seed("p:a.txt", "changed while away"));
+        next.poll();
+        next.pump();
+
+        assertEquals("only the file that changed", 1, heard.size());
+        assertEquals(FILE.toString(), heard.get(0).path());
+        assertEquals(FsMessages.ChangeKind.MODIFIED, heard.get(0).kind());
+    }
+
     @Test
     public void aReboundWorkspaceIsStillWatchingWhatItHadOpen() {
         Server next = reconnect(new InMemoryFileSystem().seed("p:a.txt", "one"));

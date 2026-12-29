@@ -46,9 +46,10 @@ import com.crystalgraphics.asset.tree.CgAssetException;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.gpu.resource.CgTextureManager;
 import com.crystalgraphics.gpu.resource.CgTextureSettings;
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.CgImage;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.storage.web.CgDataUrl;
+import com.crystalgui.render.texture.asset.SystemIcons;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.CgUiPaintContext;
@@ -421,7 +422,8 @@ public final class CgUiImagePainter {
                         border).draw();
             }
             case CgUiImage.Icon i -> {
-                icon(ctx, i, x, y, width, height, color, pictureTint);
+                if (SystemIcons.is(i.source())) systemIcon(ctx, i, x, y, width, height, color, pictureTint);
+                else icon(ctx, i, x, y, width, height, color, pictureTint);
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Mark m -> {
@@ -696,7 +698,7 @@ public final class CgUiImagePainter {
                     SvgPicture.of(t.source().path()) == null && !SvgPicture.loading(t.source().path());
             case CgUiImage.Tiled t -> failed(t.source());
             case CgUiImage.Sheet s -> sheet(s) == null;
-            case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && SvgPicture.loading(i.source()));
+            case CgUiImage.Icon i -> !SystemIcons.is(i.source()) && iconDocument(i) == null && !(!i.named() && SvgPicture.loading(i.source()));
             case CgUiImage.Material m -> materialFailed(m);
             default -> false;
         };
@@ -1188,6 +1190,9 @@ public final class CgUiImagePainter {
     /** Brushes kept per icon. */
     private static final int BRUSHES_PER_ICON = 8;
 
+    /** A system icon's natural size: what our own file icons are drawn at. */
+    private static final float SYSTEM_ICON_SIZE = 16f;
+
     /**
      * The icon's document now: read again when a document changed, or when a reload may have added or removed its
      * {@code _dark} file, which changes no document.
@@ -1215,6 +1220,34 @@ public final class CgUiImagePainter {
 
     private Icon state(CgUiImage.Icon i) {
         return (variant == FileIconTheme.Variant.LIGHT ? LIGHT_ICONS : DARK_ICONS).computeIfAbsent(i, k -> new Icon());
+    }
+
+    /**
+     * The operating system's picture, fitted and centred. Its colours are its own, so only the element's opacity and
+     * {@code overlay-tint} reach it; the theme's page stands in until it arrives, and where there is none.
+     */
+    private void systemIcon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
+                            int pictureTint) {
+        CgCanvas canvas = ctx.canvas();
+        SystemIcons.Look look = SystemIcons.look(i.source(), (int) Math.ceil(Math.min(w, h) * canvas.deviceScale()));
+        if (look.loading) canvas.loading();
+        CgTexture2D texture = look.texture;
+        SvgPicture svg = look.svg;
+        if (svg != null && !svg.isEmpty()) {
+            canvas.box(x, y, w, h).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
+                    .fill(CgBrush.svg(svg)).draw();
+            return;
+        }
+        if (texture == null) {
+            CgUiImage.Icon page = FileIconTheme.getDefault().pageIcon();
+            if (page != null) icon(ctx, page, x, y, w, h, color, pictureTint);
+            return;
+        }
+        float scale = Math.min(w / texture.getWidth(), h / texture.getHeight());
+        float width = texture.getWidth() * scale, height = texture.getHeight() * scale;
+        canvas.box(x + (w - width) / 2f, y + (h - height) / 2f, width, height)
+                .tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
+                .fill(CgBrush.texture(texture)).draw();
     }
 
     private void icon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
@@ -1420,6 +1453,7 @@ public final class CgUiImagePainter {
                 CgBrush b = sheet(s);
                 yield b == null ? -1f : b.regionWidth();
             }
+            case CgUiImage.Icon i when SystemIcons.is(i.source()) -> SYSTEM_ICON_SIZE;
             case CgUiImage.Icon i -> {
                 SvgPicture svg = iconDocument(i);
                 // icon() has its viewBox's: the size a file from an icon set states is no size for ours
@@ -1447,6 +1481,7 @@ public final class CgUiImagePainter {
                 CgBrush b = sheet(s);
                 yield b == null ? -1f : b.regionHeight();
             }
+            case CgUiImage.Icon i when SystemIcons.is(i.source()) -> SYSTEM_ICON_SIZE;
             case CgUiImage.Icon i -> {
                 SvgPicture svg = iconDocument(i);
                 yield svg == null ? -1f : i.named() ? svg.height() : svg.naturalHeight();
@@ -1479,6 +1514,7 @@ public final class CgUiImagePainter {
 
     @Nullable
     private SvgPicture iconDocument(CgUiImage.Icon i) {
+        if (SystemIcons.is(i.source())) return null;
         Icon state = state(i);
         synchronized (state) {
             return document(i, state);

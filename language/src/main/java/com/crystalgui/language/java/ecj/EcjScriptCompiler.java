@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.ecj;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.language.engine.bridge.ScriptCompiler;
 import com.crystalgui.language.engine.bridge.TypeBytes;
 
@@ -37,6 +38,22 @@ public final class EcjScriptCompiler implements ScriptCompiler {
      * read on every analysis and every run thereafter — which are not that thread.</p>
      */
     private volatile TypeBytes types = TypeBytes.NONE;
+    private final ProjectSources project;
+
+    public EcjScriptCompiler() {
+        this(ProjectSources.NONE);
+    }
+
+    private EcjScriptCompiler(ProjectSources project) {
+        this.project = project;
+    }
+
+    @Override
+    public ScriptCompiler inProject(ProjectSources project) {
+        EcjScriptCompiler bound = new EcjScriptCompiler(project == null ? ProjectSources.NONE : project);
+        bound.types = types;
+        return bound;
+    }
 
     @Override
     public ScriptCompiler resolveAgainst(TypeBytes types) {
@@ -47,7 +64,7 @@ public final class EcjScriptCompiler implements ScriptCompiler {
     @Override
     public Result compile(String className, String source, List<String> classpath, int releaseLevel) {
         EcjCompilation.Output output =
-                EcjCompilation.compile(className, source, classpath, releaseLevel, types);
+                EcjCompilation.compile(className, source, classpath, releaseLevel, types, project);
         // A compile that produced no classes is a failure even without a reported error: there is
         // nothing to define, so calling it success would defer the failure to the run, where it arrives
         // as a missing class rather than as a compile problem.

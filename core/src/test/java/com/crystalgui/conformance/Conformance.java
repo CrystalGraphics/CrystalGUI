@@ -38,6 +38,7 @@ public final class Conformance {
     private enum Suite {
         NAMES("Property names", NamesConformanceTest.class, null, List.of("names"), List.of("names.py")),
         READING("Reading CSS", ReadingConformanceTest.class, null, List.of("reading"), List.of("record.py reading")),
+        COMPUTED("Computed values", ComputedConformanceTest.class, null, List.of("computed"), List.of("record.py reading")),
         MOVEMENT("Movement", MovementConformanceTest.class, null, List.of("movement"), List.of("record.py movement")),
         // The web's own JavaScript tests, rewritten in Java: nothing to record
         WEB_ANIMATIONS("Web Animations API", WebAnimationsConformanceTest.class, null, List.of("webanimations"), List.of()),

@@ -18,6 +18,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.service.DragPreview;
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.widget.layout.MinimumSize;
 import com.crystalgui.widget.layout.SplitView;
 import com.crystalgui.widget.layout.Tab;
@@ -871,6 +872,8 @@ public class DockArea extends UIElement implements MinimumSize {
         DockGroup group = activeGroup();
         DockPanelRef next = group == null ? null : group.leaf().activePanel();
         if (next != null) requestPanelFocus(next, null);
+        // Nothing left to open: the empty group takes the keyboard, so Ctrl+V and Go to File still arrive
+        else if (group != null) window.focus().requestFocus(group);
     }
 
     /**
@@ -1348,6 +1351,8 @@ public class DockArea extends UIElement implements MinimumSize {
 
     @Nullable
     private DockDragPayload resolvedPayload;
+    @Nullable
+    private Runnable resolvedRefusal;
 
     /** A tab's drag: the tab for this dock, and the file it shows for any other application it is dropped on. */
     private static Object carrying(DockDragPayload tab, DockPanelRef panel) {
@@ -1378,6 +1383,7 @@ public class DockArea extends UIElement implements MinimumSize {
         }
         resolvedDrag = dragged;
         resolvedPayload = payload;
+        resolvedRefusal = drop == null ? null : drop.refusal(dragged);
         return payload;
     }
 
@@ -1819,7 +1825,11 @@ public class DockArea extends UIElement implements MinimumSize {
         // group would mean re-attaching a listener on every strip rebuild for no gain.
         events.getGroup(DragEvent.Over.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
-            if (payload == null) return;
+            if (payload == null) {
+                // Taken only so that the drop can say why nothing opens
+                if (resolvedRefusal != null && !event.isDefaultPrevented()) event.preventDefault();
+                return;
+            }
             // Taken by what is under the pointer, as an editor takes a file with Shift held
             if (event.isDefaultPrevented()) {
                 clearPreview();
@@ -1840,8 +1850,11 @@ public class DockArea extends UIElement implements MinimumSize {
 
         events.getGroup(DragEvent.Drop.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
+            Runnable refusal = resolvedRefusal;
             resolvedDrag = null;
             resolvedPayload = null;
+            resolvedRefusal = null;
+            if (refusal != null && !event.isDefaultPrevented()) refusal.run();
             if (payload == null || event.isDefaultPrevented()) {
                 clearPreview();
                 return;
@@ -1864,7 +1877,8 @@ public class DockArea extends UIElement implements MinimumSize {
     /** Over the middle of an editor that can write what is dragged instead of opening it. */
     private String shiftHint(DragEvent.Over event) {
         if (previewZone != DockDropZone.MERGE || previewIsOuterEdge || previewTabIndex >= 0
-                || TransferData.find(event.getPayload(), DraggedResources.class) == null) return "";
+                || TransferData.find(event.getPayload(), DraggedResources.class) == null
+                && TransferData.find(event.getPayload(), TransferFiles.class) == null) return "";
         for (UIElement at = (UIElement) event.getTarget(); at != null; at = at.composedParent()) {
             if (at instanceof TextEditor editor) return editor.isReadOnly() ? "" : "Hold Shift to drop into editor";
         }

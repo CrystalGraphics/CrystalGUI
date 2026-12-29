@@ -45,6 +45,14 @@ dropdown::part(menu):open {
     transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
 }
 
+@starting-style {
+    popover:open,
+    menu:open,
+    dropdown::part(menu):open {
+        opacity: 0;
+    }
+}
+
 /* One menu of a bar for another: at once, since a fade here feels slow */
 menu:state(switching) {
     transition: none;

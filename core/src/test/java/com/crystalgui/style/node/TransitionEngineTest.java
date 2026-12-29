@@ -55,6 +55,7 @@ public class TransitionEngineTest extends UiDocumentTestBase {
 
         var engine = new AnimationEngine(name -> null, System::nanoTime);
         assertTrue(engine.transition(element, property, 0f, 100f));
+        engine.tick(); // the frame it starts at, as the web's pending transition
 
         Thread.sleep(5); // comfortably longer than the 1ms transition duration
         engine.tick();

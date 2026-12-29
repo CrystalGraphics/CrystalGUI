@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.svg.SvgPicture;
@@ -12,12 +13,13 @@ import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.text.Rope;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
+import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.Workbench;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Locale;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
@@ -36,7 +38,6 @@ import javax.annotation.Nullable;
  */
 public final class PictureHover implements HoverCards {
 
-    private static final Set<String> PICTURES = Set.of("svg", "png", "jpg", "jpeg", "bmp", "gif", "webp", "apng");
     /** What comes before an icon's name, in CSS and in Java. */
     private static final Pattern ICON = Pattern.compile("(?i)\\bicon\\(\\s*[\"']?$");
     private static final Pattern ICON_NAME = Pattern.compile("@?[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -64,14 +65,15 @@ public final class PictureHover implements HoverCards {
         if (from == to) return null;
         String address = line.substring(from, to);
         boolean icon = ICON.matcher(line.substring(0, from)).find() && ICON_NAME.matcher(address).matches();
-        if (!icon && !PICTURES.contains(extensionOf(address))) return null;
+        if (!icon && !CgImageTypes.isPicture(address)) return null;
         String named = icon ? address.replaceFirst(":", ":ui/icons/") + ".svg" : address;
 
         int colon = named.indexOf(':');
         if (colon >= 0 && (colon + 1 == named.length() || named.startsWith("//", colon + 1))) return null;
         CgPath path = colon < 0 ? beside(named) : ofProject(named.substring(0, colon), named.substring(colon + 1));
-        if (path == null && colon < 0) return null;
-        return new Card(start + from, ready -> load(path, named, ready));
+        Path outside = colon < 0 ? LocalFiles.beside(file, named) : null;
+        if (path == null && colon < 0 && outside == null) return null;
+        return new Card(start + from, ready -> load(path, outside, named, ready));
     }
 
     private static boolean inAddress(char c) {
@@ -96,7 +98,7 @@ public final class PictureHover implements HoverCards {
             } catch (IllegalArgumentException outside) {
                 continue;
             }
-            if (workbench.crawledFiles.contains(found) || workbench.bufferSnapshot.containsKey(found)) return found;
+            if (workbench.sourceIndex().crawledFiles().contains(found) || workbench.sourceIndex().unsavedText(found) != null) return found;
         }
         return null;
     }
@@ -109,8 +111,12 @@ public final class PictureHover implements HoverCards {
                 : CgPath.of(here.project(), SourceRoots.RESOURCES).resolve(path);
     }
 
-    private void load(@Nullable CgPath path, String address, Consumer<UIElement> ready) {
-        String unsaved = path == null ? null : workbench.bufferSnapshot.get(path);
+    private void load(@Nullable CgPath path, @Nullable Path outside, String address, Consumer<UIElement> ready) {
+        if (outside != null) {
+            workbench.workspace.read(LocalFiles.resource(outside)).then(found -> read(address, found.bytes(), ready));
+            return;
+        }
+        String unsaved = path == null ? null : workbench.sourceIndex().unsavedText(path);
         if (unsaved != null) read(address, unsaved.getBytes(StandardCharsets.UTF_8), ready);
         else if (path != null) workbench.workspace.read(Resource.of(path)).then(found -> read(address, found.bytes(), ready));
         else read(address, null, ready);
@@ -140,7 +146,7 @@ public final class PictureHover implements HoverCards {
                     bytes = in.readAllBytes();
                 }
             }
-            if (!extensionOf(address).equals("svg")) return new Found(bytes, null);
+            if (!CgImageTypes.isSvg(address)) return new Found(bytes, null);
             return new Found(bytes, SvgPicture.draft(new String(bytes, StandardCharsets.UTF_8), address.indexOf(':') < 0 ? null : address));
         } catch (Exception missing) {
             return null;

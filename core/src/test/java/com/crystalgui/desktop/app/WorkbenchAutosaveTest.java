@@ -31,7 +31,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -46,7 +47,7 @@ import com.crystalgui.workbench.app.WorkbenchApplication;
 public class WorkbenchAutosaveTest {
 
     private static final ApplicationKind KIND = ApplicationKind.define("test:autosave").title("Autosave").multiInstance().needs(WorkspaceClient.class)
-            .launch(context -> WorkbenchApplication.of(context).start()).build();
+            .launch(context -> WorkbenchApplication.of(context).project("scratch").start()).build();
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd, clientEnd;
@@ -69,7 +70,7 @@ public class WorkbenchAutosaveTest {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE)
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host", CgPlainOps.INSTANCE)
                 .installOn(serverEnd);
         WorkspaceClient workspace = WorkspaceClient.of(clientEnd);
 

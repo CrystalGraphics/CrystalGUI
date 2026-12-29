@@ -542,9 +542,9 @@ List<CgPath> open = workbench.openPaths();
 Opening things:
 
 ```java
-workbench.openFile(path);
-workbench.openFile(path, () -> jumpTo(line));    // after the read lands
-workbench.openResource(resource);
+workbench.open(Resource.of(path));
+workbench.open(resource, EditorOpenOptions.DEFAULT.then(() -> mark(line)));   // after the read lands
+workbench.open(resource, EditorOpenOptions.DEFAULT.at(point).focusing());     // at a place
 ```
 
 > **Never do slow work on the frame thread.** Opening an archive, compiling, indexing, probing a

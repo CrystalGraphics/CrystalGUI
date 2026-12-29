@@ -22,6 +22,9 @@ import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.InputDialog;
 
 import com.crystalgui.workbench.EditorTabCommands;
+import com.crystalgraphics.platform.CgFileDialog;
+import com.crystalgui.ui.service.UiFileDialog;
+import com.crystalgui.workbench.ProjectImport;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.WorkbenchSettings;
 import com.crystalgui.workbench.search.GoToFile;
@@ -61,6 +64,7 @@ public final class ExplorerCommands {
 
     public static final String NEW_FILE = "explorer.newFile";
     public static final String NEW_FOLDER = "explorer.newFolder";
+    public static final String ADD_FILES = "explorer.addFiles";
 
     /** The New ▸ presets, offered only where they make sense. @see #contributeNewMenu */
     public static final String NEW_PACKAGE = "explorer.newPackage";
@@ -95,6 +99,7 @@ public final class ExplorerCommands {
 
     /** The settings window, on its Editor Tabs page. */
     public static final String CONFIGURE_EDITOR_TABS = "workbench.configureEditorTabs";
+    public static final String COMPACT_FOLDERS = "explorer.compactFolders";
 
     private ExplorerCommands() {
     }
@@ -162,6 +167,19 @@ public final class ExplorerCommands {
                         && mayWrite(workbenchFor(context),
                                 destinationFor(workbenchFor(context), context))));
 
+        registry.register(Command.of(ADD_FILES, "Add Files\u2026")
+                .menu(MenuId.EXPLORER_CONTEXT, "1_new", 20)
+                .run(context -> {
+                    Workbench workbench = workbenchFor(context);
+                    CgPath folder = destinationFor(workbench, context);
+                    UiFileDialog.show(CgFileDialog.files().title("Add Files"),
+                            chosen -> ProjectImport.files(workbench, chosen, folder, added -> { }));
+                })
+                .enabledWhen(context -> CgFileDialog.isAvailable() && workbenchFor(context) != null
+                        && destinationFor(workbenchFor(context), context) != null
+                        && mayWrite(workbenchFor(context),
+                                destinationFor(workbenchFor(context), context))));
+
         // CUT, COPY, PASTE, RENAME AND DELETE are TreeEditing's, over the whole selection, and
         // ProjectExtension contributes their rows to this menu. @see ExplorerEditModel
 
@@ -191,10 +209,10 @@ public final class ExplorerCommands {
         // EVERYTHING LISTED, not the selected row's folder.
         //
         // Scoping it to the selection is what a file operation does, because an operation knows which
-        // folder it touched. A user pressing F5 knows the opposite: they are asking precisely because
+        // folder it touched. A user asking to reload knows the opposite: they are asking precisely because
         // something changed that the tree cannot know about, and they have no way to tell it where. So a
         // per-folder reload did nothing whenever the change was anywhere else -- which is most of the
-        // time -- and read first as "F5 does not work" and then as "F5 needs two presses", since a second
+        // time -- and read first as "reload does not work" and then as "reload needs two presses", since a second
         // press after clicking elsewhere would sometimes land on the right folder.
         //
         // Cost is bounded by what is already on screen: only directories that have been listed are
@@ -213,6 +231,16 @@ public final class ExplorerCommands {
                 .menu(MenuId.EDITOR_GROUP_OPTIONS, "9_configure", 10)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "4_window", 20)
                 .run(context -> openSettings(context, WorkbenchSettings.EDITOR_TABS_PAGE))
+                .enabledWhen(context -> workbenchFor(context) != null));
+
+        registry.register(Command.of(COMPACT_FOLDERS, "Compact Middle Packages")
+                .menu(MenuId.PROJECT_APPEARANCE, "1_show", 10)
+                .run(context -> {
+                    Workbench workbench = workbenchFor(context);
+                    WorkbenchSettings.keepCompactFolders(workbench, !WorkbenchSettings.compactFolders(workbench));
+                })
+                .toggledWhen(context -> workbenchFor(context) != null
+                        && WorkbenchSettings.compactFolders(workbenchFor(context)))
                 .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(SELECT_OPENED_FILE, "Select Opened File")
@@ -278,7 +306,8 @@ public final class ExplorerCommands {
         registry.register(Command.of(REFRESH, "Reload from Disk")
                 .icon(ActionIcons.REFRESH)
                 .menu(MenuId.EXPLORER_CONTEXT, "5_refresh", 10)
-                .binding("F5")
+                // IntelliJ's Synchronize. F5 is Open In
+                .binding("Mod+Alt+Y")
                 .run(context -> {
                     Workbench workbench = workbenchFor(context);
                     ProjectFileTree tree = treeFor(context);
@@ -416,7 +445,7 @@ public final class ExplorerCommands {
         NewDocumentKind.Target target =
                 new NewDocumentKind.Target(parent, name, packageOf(workbench, file));
         byte[] body = kind.contentFor(target, variant).getBytes(StandardCharsets.UTF_8);
-        workbench.files().create(Resource.of(file), body).then(etag -> workbench.openFile(file));
+        workbench.files().create(Resource.of(file), body).then(etag -> workbench.open(Resource.of(file)));
     }
 
     /** The inline row edit where there is a tree, and a dialog where there is not. */
@@ -489,12 +518,12 @@ public final class ExplorerCommands {
         return workbench != null && !workbench.projects().roots().isEmpty();
     }
 
-    // The application-wide chords -- Mod+N, Alt+Shift+S, Mod+P, F5 -- are DECLARED on the commands
+    // The application-wide chords -- Mod+N, Alt+Shift+S, Mod+P, Mod+Alt+Y -- are DECLARED on the commands
     // above rather than bound onto a root keymap here, which is what a declared binding means.
     //
     // The reasoning that put them at the root is unchanged and worth keeping: a keymap resolves outward
     // from the FOCUSED element, so a binding on the tree is unreachable while nothing in the tree has
-    // focus -- which is how the panel looks the moment it opens, and is why F5 "needed a click first".
+    // focus -- which is how the panel looks the moment it opens, and is why reload "needed a click first".
     // Reload and Go to File are exactly the verbs you reach for before touching anything. All four are
     // chords or function keys, so unlike Delete and F2 they cannot fire while typing.
     //
@@ -634,7 +663,7 @@ public final class ExplorerCommands {
                 // A FOLDER is deliberately not opened: there is nothing to edit, and revealing it would
                 // fight the selection the user is about to make inside it.
                 workbench.files().create(Resource.of(path), new byte[0])
-                        .then(etag -> workbench.openFile(path));
+                        .then(etag -> workbench.open(Resource.of(path)));
             }
         }
     }

@@ -85,6 +85,12 @@ tooltip {
     }
 }
 
+/* A tab's path stays on one line however narrow the window, as IntelliJ's does */
+tooltip.dock-tab-tip::part(label) {
+    max-width: none;
+    white-space: pre;
+}
+
 tooltip.delayed {
     tooltip-delay: 0.5s;
 }

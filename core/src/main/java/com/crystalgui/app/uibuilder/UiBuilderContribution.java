@@ -94,8 +94,7 @@ public final class UiBuilderContribution implements WorkbenchExtension {
                 ToolWindowKind.of(HIERARCHY_PANEL, "Hierarchy")
                         .icon("crystalgui:panels/hierarchy")
                         .region(DockRegion.SIDEBAR)
-                        .view(new HierarchyToolWindow(workbench))
-                        .openByDefault());
+                        .view(new HierarchyToolWindow(workbench)));
 
         Disposable libraryCommands = LibraryActions.register(Commands.process());
         LibraryToolWindow libraryWindow = new LibraryToolWindow(workbench, ID);

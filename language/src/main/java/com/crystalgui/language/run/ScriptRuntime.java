@@ -1,5 +1,6 @@
 package com.crystalgui.language.run;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.language.run.console.ConsoleFilter;
 import com.crystalgui.text.syntax.Language;
@@ -81,6 +82,12 @@ public interface ScriptRuntime extends Closeable {
      * @return the compilation, successful or not; never null
      */
     Compiled compileScript(String scriptName, String source, Map<String, String> bindingTypes);
+
+    /** As above, for a file of the project {@code project} answers for, whose types it may then use. */
+    default Compiled compileScript(String scriptName, String source, Map<String, String> bindingTypes,
+                                   ProjectSources project) {
+        return compileScript(scriptName, source, bindingTypes);
+    }
 
     /**
      * Restricts which Java classes a script may reach. Ignored by a runtime with nothing to restrict.

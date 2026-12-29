@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -156,6 +157,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     // Every client has the document's corner, but a bar isn't at its page's: put where it is seen, what the application
     // places by its boxes is in the page's pixels too
     private void placeClient() {
+        // The page is a document of its own, which no rule on the window reaches
+        WindowFrame frame = frame();
+        boolean behind = !CgInput.windowFocused() || frame != null && !frame.isActive();
+        if (behind != sentBehind) {
+            sentBehind = behind;
+            appDocument.execute(() -> client.setWindowBehind(behind));
+        }
         if (page != null && page.document() != document()) page = null;
         if (page == null) page = windowContent();
         if (page == null || page == this) return;
@@ -187,7 +195,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         });
     }
 
-    private static boolean outside(DragEvent event) {
+    /** Whether {@code event} is of a drag from another program, which the application has to be handed. */
+    static boolean outside(DragEvent event) {
         return event.getSource() == ForeignDrag.SOURCE && event.getPayload() instanceof ExternalDrag;
     }
 
@@ -402,12 +411,6 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         float s = box.zoom();
         float width = box.width() * s, height = box.height() * s;
         WindowFrame frame = frame();
-        // The page is a document of its own, which no rule on the window reaches
-        boolean behind = frame != null && !frame.isActive();
-        if (behind != sentBehind) {
-            sentBehind = behind;
-            appDocument.execute(() -> client.setWindowBehind(behind));
-        }
         float zoom = frame == null ? 0f : frame.captionZoom();
         if (width != sentWidth || height != sentHeight || zoom != sentCaptionZoom) {
             sentWidth = width;

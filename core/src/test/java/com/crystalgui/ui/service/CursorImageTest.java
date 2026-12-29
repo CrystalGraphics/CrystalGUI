@@ -1,5 +1,8 @@
 package com.crystalgui.ui.service;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Base64;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -94,6 +97,26 @@ public class CursorImageTest extends UiDocumentTestBase {
         CgCursorService.Image image = document.input().currentCursorImage();
         assertEquals(3, image.hotspotX());
         assertEquals(0, image.hotspotY());
+    }
+
+    @Test
+    public void aCursorFileSaysItsOwnHotspot() {
+        over("cursor: url(" + cursorFile(1, 1) + "), default;");
+        CgCursorService.Image image = document.input().currentCursorImage();
+        assertEquals(1, image.hotspotX());
+        assertEquals(1, image.hotspotY());
+    }
+
+    /** A 2x2 32-bit {@code .cur}, opaque white, pointing at {@code x, y}. */
+    private static String cursorFile(int x, int y) {
+        ByteBuffer file = ByteBuffer.allocate(6 + 16 + 40 + 16 + 8).order(ByteOrder.LITTLE_ENDIAN);
+        file.putShort((short) 0).putShort((short) 2).putShort((short) 1);
+        file.put((byte) 2).put((byte) 2).put((byte) 0).put((byte) 0).putShort((short) x).putShort((short) y);
+        file.putInt(40 + 16 + 8).putInt(22);
+        file.putInt(40).putInt(2).putInt(4).putShort((short) 1).putShort((short) 32);
+        file.position(22 + 40);
+        for (int i = 0; i < 4; i++) file.putInt(-1);
+        return "data:image/x-icon;base64," + Base64.getEncoder().encodeToString(file.array());
     }
 
     @Test

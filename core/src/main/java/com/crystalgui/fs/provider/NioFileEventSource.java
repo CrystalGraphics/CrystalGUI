@@ -76,6 +76,9 @@ public final class NioFileEventSource implements CgFileEvent.Source {
     /** Whether the root's watch is of everything under it. @see #watchWhole */
     private boolean whole;
 
+    /** Whether only the root itself is watched. */
+    private boolean flat;
+
     private NioFileEventSource(String project, Path root, Excludes excludes, WatchService service) {
         this.project = project;
         this.root = root;
@@ -113,6 +116,35 @@ public final class NioFileEventSource implements CgFileEvent.Source {
         }
     }
 
+    /**
+     * Watches the files of one directory and nothing under it, for a file opened on its own: {@link #open} would
+     * follow everything below it, which under a home or downloads folder is most of a disk.
+     *
+     * @return {@link CgFileEvent.Source#NONE} if the platform refused
+     */
+    public static CgFileEvent.Source openFlat(String project, Path directory) {
+        WatchService service = null;
+        try {
+            service = directory.getFileSystem().newWatchService();
+            NioFileEventSource source = new NioFileEventSource(project, directory.toAbsolutePath().normalize(),
+                    Excludes.of(java.util.Collections.emptyList()), service);
+            source.flat = true;
+            source.registered.put(source.root.register(service, StandardWatchEventKinds.ENTRY_CREATE,
+                    StandardWatchEventKinds.ENTRY_DELETE, StandardWatchEventKinds.ENTRY_MODIFY), source.root);
+            return source;
+        } catch (IOException | RuntimeException refused) {
+            CrystalGuiCore.LOGGER.warn("[cgui-fs] cannot watch {} ({})", directory, refused.toString());
+            if (service != null) {
+                try {
+                    service.close();
+                } catch (IOException ignored) {
+                    // Nothing was registered with it
+                }
+            }
+            return CgFileEvent.Source.NONE;
+        }
+    }
+
     @Override
     public List<CgFileEvent> drain() {
         if (closed) return java.util.Collections.emptyList();
@@ -144,7 +176,7 @@ public final class NioFileEventSource implements CgFileEvent.Source {
                     // A NEW DIRECTORY IS FOLLOWED NOW, not at the next re-scan. WatchService is not
                     // recursive, so a directory created and filled between two drains would otherwise
                     // have every file in it appear from nowhere -- or never, since nothing watches it.
-                    if (!whole && Files.isDirectory(child)) registerTree(child);
+                    if (!whole && !flat && Files.isDirectory(child)) registerTree(child);
                 } else if (raw.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
                     events.add(CgFileEvent.of(CgFileEvent.Kind.DELETED, path));
                 } else if (raw.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {

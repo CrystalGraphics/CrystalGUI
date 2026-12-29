@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,6 +20,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
+import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.CrystalGuiCore;
@@ -37,9 +39,8 @@ import com.crystalgui.fs.provider.LocalFileSystem;
  *
  * <p>Answer three questions through {@link Host} - <em>where</em> the projects are, <em>who</em> a peer
  * is, and <em>what</em> they may do - and this provides the rest: a {@link WorkspaceBinding} per
- * connection, one shared {@link WatchHub}, the change and presence fan-outs and per-peer cleanup. Every
- * folder of {@link Host#root} is a project ({@link ProjectFolders}); with none at all, one called
- * {@value #DEFAULT_PROJECT_ID} is made.</p>
+ * connection, one shared {@link ProjectManager}, the change and presence fan-outs and per-peer cleanup. Every
+ * folder of {@link Host#root} is a project ({@link ProjectFolders}); none is made until somebody asks.</p>
  *
  * <pre>{@code
  * WorkspaceHost host = new WorkspaceHost(myHost);
@@ -53,6 +54,11 @@ public final class WorkspaceHost {
 
     /** What only a platform can answer. Three questions; everything else is this class's. */
     public interface Host {
+        /** Where this host's disk work runs. A test answers {@link FileLane#inline()}. */
+        default FileLane files() {
+            return FileLane.background();
+        }
+
 
         /**
          * Where the workspace lives, or null while that is not yet knowable.
@@ -104,7 +110,7 @@ public final class WorkspaceHost {
      * they are a default a project can override rather than a rule it cannot.</p>
      */
     public static final List<String> DEFAULT_EXCLUDES = Arrays.asList(
-            ".git", ".gradle", ".crystalgui", "build", "out", "node_modules", "*.class",
+            ".git", ".gradle", "build", "out", "node_modules", "*.class",
             "*~", "*.swp", "*.swo", ".#*", ".DS_Store", "Thumbs.db");
 
     /** Seconds between sweeps of peers whose connection has gone. */
@@ -116,25 +122,14 @@ public final class WorkspaceHost {
     private final Map<Object, WorkspaceBinding<Object>> boundPeers = new ConcurrentHashMap<>();
     private final Map<Object, CgProtocolConnection<Object>> connections = new ConcurrentHashMap<>();
 
-    private volatile WorkspaceService service;
-    private WatchHub hub;
-    /** The project whose files this process loads by name. */
+    private volatile WorkspaceService service;    /** The project whose files this process loads by name. */
     /** The asset namespace mounted for each project, and what it was mounted from. */
     private final Map<String, Path> mounted = new ConcurrentHashMap<>();
+    /** The namespaces the sweep leaves unmounted while their project is moved away. */
+    private final Set<String> deleting = ConcurrentHashMap.newKeySet();
     @Nullable
     private volatile ProjectRegistry registry;
     private float untilCleanup = CLEANUP_SECONDS;
-
-    /**
-     * The id for a host that serves <b>one</b> workspace project, which is every host today.
-     *
-     * <p>It is part of a saved {@code Resource} — a project path keeps its exact text — so two hosts
-     * answering it differently means a document saved on one does not resolve on the other. They did:
-     * {@code minecraft.workspace} on 1.7.10 and {@code workspace} on 1.20.x, each internally consistent
-     * and so invisible to every test. A record naming the old id is discarded rather than migrated,
-     * which is this project's standing policy for an arrangement nobody chose.</p>
-     */
-    public static final String DEFAULT_PROJECT_ID = "workspace";
 
     public WorkspaceHost(Host host) {
         this(DEFAULT_EXCLUDES, host);
@@ -143,7 +138,13 @@ public final class WorkspaceHost {
     public WorkspaceHost(List<String> excludes, Host host) {
         this.excludes = excludes;
         this.host = host;
+        this.files = host.files();
     }
+
+    private final FileLane files;
+
+    @Nullable
+    private ProjectManager manager;
 
     /**
      * Offers the workspace to every connection this process opens as a server.
@@ -163,8 +164,8 @@ public final class WorkspaceHost {
         if (live == null) return;
 
         WorkspaceBinding<Object> binding = new WorkspaceBinding<>(
-                live, hub, host.actorFor(peer), peer, CgPlainOps.INSTANCE);
-        binding.installOn(connection);
+                live, manager, host.actorFor(peer), peer, CgPlainOps.INSTANCE);
+        binding.runFilesOn(files).installOn(connection);
         boundPeers.put(peer, binding);
         connections.put(peer, connection);
         CrystalGuiCore.LOGGER.info("[cgui-fs] workspace bound for {}", host.actorFor(peer).id());
@@ -180,26 +181,24 @@ public final class WorkspaceHost {
         ProjectFolders folders = new ProjectFolders(root, excludes);
         ProjectRegistry projects = new ProjectRegistry().register(folders);
         for (ProjectProvider provider : host.providers()) projects.register(provider);
-        if (projects.all().isEmpty()) seed(folders);
         registry = projects;
-        service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission())
+        service = new WorkspaceService(projects, new LocalFileSystem(projects), host.permission(),
+                new DiskTrash(root.resolve(".crystal/trash")))
                 .setScriptingPolicy(host.scripting())
                 .setWorkspaceId(identityOf(root))
-                .setProjectFolders(folders, this::mount);
+                .setProjectFolders(folders, made -> files.onServer(() -> mount(made)))
+                .onProjectDeleting(this::unmount, project -> deleting.remove(project.assetNamespace()));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
-        // The watcher comes with the filesystem -- one source per project root, opened as roots appear.
-        // It was assembled here, which meant anything building a service without this class got none.
-        // @see CgFileSystem#eventSource
-        hub = new WatchHub(service);
+        manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystal/unsaved"));
 
         mountAll();
-        service.onWritten(path -> {
+        service.onWritten(path -> files.onServer(() -> {
             List<String> in = path.segments(), under = Arrays.asList(SourceRoots.RESOURCES.split("/"));
             if (in.size() <= under.size() || !in.subList(0, under.size()).equals(under)) return;
             CgHotReload.saved(CgIO.projectNamespace(path.project()) + ":"
                     + String.join("/", in.subList(under.size(), in.size())));
-        });
+        }));
         return service;
     }
 
@@ -212,7 +211,7 @@ public final class WorkspaceHost {
 
     private void mount(WorkspaceProject project) {
         String namespace = project.assetNamespace();
-        if (project.resources().equals(mounted.get(namespace))) return;
+        if (deleting.contains(namespace) || project.resources().equals(mounted.get(namespace))) return;
         Path before = CgIO.mounts().get(namespace);
         if (before != null && !before.equals(project.resources())) {
             CrystalGuiCore.LOGGER.warn("[cgui-fs] {} is {} from now on, and no longer {}: two projects have the id {}",
@@ -222,24 +221,23 @@ public final class WorkspaceHost {
         mounted.put(namespace, project.resources());
     }
 
+    // Its assets are watched folder by folder, which keeps Windows from moving it. A delete that fails is mounted
+    // again by the next sweep
+    private void unmount(WorkspaceProject project) {
+        String namespace = project.assetNamespace();
+        deleting.add(namespace);
+        Path resources = mounted.remove(namespace);
+        if (resources != null && resources.equals(CgIO.mounts().get(namespace))) CgIO.unmount(namespace);
+    }
+
     /**
      * One tick: deliver what changed, and say who is here.
      *
-     * <p>Called from whatever the host's tick is. The hub decides everything about the watcher -- the
-     * events, the reconcile cadence, the worker the stats run on -- once for every peer: it coalesces per
-     * path and pairs a deletion and a creation carrying one etag into a RENAME, none of which can be done
-     * per peer without doing it N times.</p>
+     * <p>Called from whatever the host's tick is.</p>
      */
     public void tick(float deltaSeconds) {
-        WatchHub live = hub;
-        if (live != null) {
-            try {
-                fanOut(live.update(serverActor(), deltaSeconds));
-            } catch (RuntimeException failed) {
-                CrystalGuiCore.LOGGER.error("[cgui-fs] watcher update failed: {}", failed.getMessage());
-            }
-        }
-
+        files.deliver();
+        if (manager != null) manager.update(deltaSeconds);
         // AND WHO IS HERE, on the same tick and for the same reason: presence is what stops two people
         // finding out they were both editing when the second one saves and is refused.
         fanOutPresence();
@@ -251,25 +249,6 @@ public final class WorkspaceHost {
         mountAll();
         for (Object key : new ArrayList<>(boundPeers.keySet())) {
             if (connections.get(key) == null) boundPeers.remove(key);
-        }
-    }
-
-    /** Sends each peer its own list. A peer with nothing to hear about is absent from the map. */
-    private void fanOut(Map<Object, List<FsMessages.FileChange>> byPeer) {
-        for (Map.Entry<Object, WorkspaceBinding<Object>> entry : boundPeers.entrySet()) {
-            CgProtocolConnection<Object> connection = connections.get(entry.getKey());
-            if (connection == null) continue;
-            List<FsMessages.FileChange> mine = entry.getValue().changesFor(byPeer);
-            if (mine.isEmpty()) continue;
-            try {
-                connection.notify(FsMethods.CHANGED, new CgStateMap<>(CgPlainOps.INSTANCE,
-                        FsMessages.CHANGED_NOTIFICATION.encode(CgPlainOps.INSTANCE,
-                                new FsMessages.ChangedNotification(mine))));
-            } catch (RuntimeException failed) {
-                // One player's dispatch must not stop every other player hearing about the change.
-                CrystalGuiCore.LOGGER.error("[cgui-fs] file-event dispatch failed: {}",
-                        failed.getMessage());
-            }
         }
     }
 
@@ -297,18 +276,6 @@ public final class WorkspaceHost {
         }
     }
 
-    /**
-     * An actor for the SERVER's own re-stat, which is not any one player's.
-     *
-     * <p>The hub reads a file to answer whether it moved, and reading is permission-checked — so the
-     * poll needs somebody to be. It is the server itself: a change is a fact about the disk, and whether
-     * a given player may hear about it is decided per subscription, which is what a peer's watch list
-     * already is.</p>
-     */
-    private static WorkspaceActor serverActor() {
-        return () -> "server";
-    }
-
     /** Forgets a peer. Called when its connection closes, or the maps grow for the life of the server. */
     public void forget(Object peer) {
         // PRESENCE FIRST, and it is the half that is visible to other players. A client that logs out
@@ -317,8 +284,8 @@ public final class WorkspaceHost {
         // to everybody else, for the rest of the server's life. @see WorkspacePresence#left
         WorkspaceService live = service;
         if (live != null) live.presence().left(host.actorFor(peer));
-        // AND ITS SUBSCRIPTIONS, or the hub goes on stat-ing files for a player who has gone.
-        if (hub != null) hub.forget(peer);
+        // AND ITS SUBSCRIPTIONS, or its projects stay watched for a player who has gone.
+        if (manager != null) manager.forget(peer);
 
         boundPeers.remove(peer);
         connections.remove(peer);
@@ -330,15 +297,9 @@ public final class WorkspaceHost {
     }
 
     /**
-     * Creates the workspace directory, and a README the first time.
-     *
-     * <p>An empty file tree and a broken file tree look identical, which is the whole reason for the
-     * README: the first launch needs something in it that proves a listing crossed the wire.</p>
-     */
-    /**
      * A stable name for this workspace — <b>read once, written once, never derived from the path</b>.
      *
-     * <p>Kept in {@code .crystalgui/workspace.id} under the root, so it survives the directory being
+     * <p>Kept in {@code .crystal/workspace.id} under the root, so it survives the directory being
      * renamed or the world being copied elsewhere the way a project id survives a move. Deriving it from
      * the absolute path instead would be free and would mean a rename silently becomes a different
      * workspace: every client's arrangement, and every per-workspace record it keys, quietly starts
@@ -350,7 +311,7 @@ public final class WorkspaceHost {
      * hash of the project ids and nothing is broken, only less stable.</p>
      */
     private static String identityOf(Path root) {
-        Path file = root.resolve(".crystalgui").resolve("workspace.id");
+        Path file = root.resolve(".crystal").resolve("workspace.id");
         try {
             if (Files.isRegularFile(file)) {
                 String stored = new String(Files.readAllBytes(file), StandardCharsets.UTF_8).trim();
@@ -367,30 +328,14 @@ public final class WorkspaceHost {
         }
     }
 
-    /** A world or server with no project gets one, so the editor has something to open. */
-    private static void seed(ProjectFolders folders) {
-        try {
-            WorkspaceProject made = folders.create("Workspace", false, false);
-            Files.write(made.root().resolve("README.md"), Arrays.asList(
-                    "# CrystalGUI workspace",
-                    "",
-                    "This directory lives on the SERVER. The editor reaches it over the same",
-                    "protocol a remote workspace uses -- the client holds no filesystem handle.",
-                    "",
-                    "In single-player that server is the integrated one, which is why there is only",
-                    "one code path and no special case."), StandardCharsets.UTF_8);
-        } catch (IOException | CgFileSystemException failed) {
-            CrystalGuiCore.LOGGER.warn("Could not make the first project", failed);
-        }
-    }
-
     /** Drops everything. Called on server stop, so a reload-in-place does not inherit the old service. */
     public synchronized void reset() {
+        files.finish();
         boundPeers.clear();
         connections.clear();
-        // THE HANDLES FIRST. A watch is an OS handle; dropping the reference leaks one tree's worth
-        // per stop, and a reload-in-place does exactly this repeatedly.
-        if (service != null) service.close();
+        // A watch is an OS handle: a reload-in-place would leak one tree's worth each time
+        if (manager != null) manager.close();
+        manager = null;
         service = null;
         // Only what is still ours: another host may have taken a name since
         mounted.forEach((namespace, resources) -> {
@@ -398,7 +343,6 @@ public final class WorkspaceHost {
         });
         mounted.clear();
         registry = null;
-        hub = null;
         untilCleanup = CLEANUP_SECONDS;
     }
 }

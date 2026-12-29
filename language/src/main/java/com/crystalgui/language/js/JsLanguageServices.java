@@ -1,5 +1,7 @@
 package com.crystalgui.language.js;
 
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.async.JobScheduler;
@@ -62,6 +64,7 @@ public final class JsLanguageServices extends AnalysedLanguageServices {
 
     private final JsSourceAnalyzer analyzer;
     private final String sourceName;
+    private final ProjectSources project;
 
     /**
      * What the last run of <em>this document</em> left in scope — the top resolution tier.
@@ -117,9 +120,10 @@ public final class JsLanguageServices extends AnalysedLanguageServices {
         super(ID, buffer, scheduler, file);
         this.analyzer = analyzer;
         this.sourceName = sourceName == null || sourceName.isEmpty() ? "script.js" : sourceName;
+        this.project = ProjectSourcesRegistry.of(file);
         this.completion = new JsCompletionProvider(buffer, this::current, this::liveScope,
                 analyzer::keywords, analyzer::globals, types,
-                policy == null ? ScriptPolicy::allowAll : policy, this::analyseText);
+                policy == null ? ScriptPolicy::allowAll : policy, this::analyseText, this.project);
         start();
     }
 
@@ -145,7 +149,7 @@ public final class JsLanguageServices extends AnalysedLanguageServices {
         // editor that colours `world` as a mistake until it is reopened. The registry is a copy-on-write
         // list of one or two contributors, so this is cheaper than the parse it precedes.
         analyzer.useHostBindings(ScriptBindings.types());
-        return analyzer.analyze(sourceName, source, version, liveScope);
+        return analyzer.analyze(sourceName, source, version, liveScope, project);
     }
 
     /**

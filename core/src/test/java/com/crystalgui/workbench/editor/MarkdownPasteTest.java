@@ -3,6 +3,7 @@ package com.crystalgui.workbench.editor;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.TransferData;
@@ -26,7 +27,7 @@ public class MarkdownPasteTest {
         TestPlatformService.install();
         UiClipboard.process().clear();
         document.append(editor);
-        MarkdownPaste.attach(editor, null, CgPath.of("p", "docs/a.md"));
+        MarkdownPaste.attach(editor, null, Resource.of(CgPath.of("p", "docs/a.md")));
     }
 
     /** Pastes as Ctrl+V does, and waits for a conversion's answer. */

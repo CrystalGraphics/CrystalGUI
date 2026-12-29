@@ -1,5 +1,6 @@
 package com.crystalgui.fs.provider;
 
+import java.util.Arrays;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
@@ -95,6 +96,17 @@ public final class InMemoryFileSystem implements CgFileSystem {
     }
 
     @Override
+    public synchronized byte[] read(CgPath path, long offset, int length) {
+        if (offset < 0 || length < 0) {
+            throw new CgFileSystemException(CgFileError.INVALID_PATH,
+                    "offset and length must not be negative: " + offset + ", " + length);
+        }
+        byte[] content = lookupAsFile(path, false).content;
+        int from = (int) Math.min(offset, content.length);
+        return Arrays.copyOfRange(content, from, (int) Math.min((long) content.length, (long) from + length));
+    }
+
+    @Override
     public synchronized void write(CgPath path, byte[] content, boolean create, boolean overwrite) {
         if (path.isProjectRoot()) throw CgFileSystemException.isADirectory(path);
         Node parent = lookupParentDirectory(path);
@@ -159,12 +171,7 @@ public final class InMemoryFileSystem implements CgFileSystem {
         Node sourceParent = lookupParentDirectory(from);
         sourceParent.children.remove(nameOf(from));
         targetParent.children.put(targetName, source);
-        // THE MTIME IS NOT TOUCHED, because a rename does not modify a file -- on every real
-        // filesystem the inode moves and its timestamps go with it. This used to re-stamp it, which
-        // made the fake disagree with production about the one fact a rename preserves: `WatchHub`
-        // pairs an external delete-and-create into a rename by matching their etags, and an etag is
-        // mtime + size. So a rename was unpairable here and pairable everywhere else, which is the
-        // worst direction for a fake to be wrong in.
+        // The mtime is not touched: a rename modifies no file, on every real filesystem
     }
 
     // ── Seeding, for tests and fixtures ─────────────────────────────────────────────────────────

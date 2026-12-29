@@ -5,7 +5,6 @@ import com.crystalgui.language.engine.bridge.MemberNameMapper;
 import com.crystalgui.language.engine.bridge.SourceAnalyzer;
 import com.crystalgui.language.js.rhino.JsLoaders;
 import com.crystalgui.text.lang.ProjectSources;
-import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.text.lang.SymbolModifier;
@@ -210,6 +209,11 @@ public final class InteropResolver {
     };
 
     public InteropResolver(@Nullable SourceAnalyzer java, @Nullable List<String> classpath, int releaseLevel) {
+        this(java, classpath, releaseLevel, ProjectSources.NONE);
+    }
+
+    public InteropResolver(@Nullable SourceAnalyzer java, @Nullable List<String> classpath, int releaseLevel, ProjectSources project) {
+        this.project = project;
         this.java = java;
         this.classpath = classpath == null ? List.of() : List.copyOf(classpath);
         this.releaseLevel = releaseLevel <= 0 ? 8 : releaseLevel;
@@ -520,13 +524,14 @@ public final class InteropResolver {
      * something the Java engine was ever going to resolve.</p>
      */
     @Nullable
-    private static Integer projectStampOf(String binaryName) {
-        ProjectSources project = ProjectSourcesRegistry.view();
+    private Integer projectStampOf(String binaryName) {
         String path = project.pathOf(binaryName);
         if (path == null || !path.endsWith(".java")) return null;
         String source = project.sourceOf(binaryName);
         return source == null ? null : source.hashCode();
     }
+
+    private final ProjectSources project;
 
     /** What each cached class's workspace file looked like when it was cached. @see #forgetIfProjectSourceChanged */
     private final Map<String, Integer> projectStamps = new HashMap<>();

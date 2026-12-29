@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;

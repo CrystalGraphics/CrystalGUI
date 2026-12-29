@@ -1,5 +1,10 @@
 package com.crystalgui.text;
 
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Collection;
+import com.crystalgui.core.undo.CompositeEdit;
+import java.util.Collections;
 import java.util.ArrayList;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
@@ -365,6 +370,129 @@ public final class TextBuffer {
     }
 
     /**
+     * Another writer's edit, as a shared document receives it: applied with no undo step, and this buffer's own
+     * history moved over it, so undo still takes back only what was done here.
+     */
+    public void applyForeign(ChangeSet change) {
+        if (change == null || change.isEmpty()) return;
+        if (change.lengthBefore() != document.length()) {
+            throw new IllegalArgumentException("edit applies to a document of length "
+                    + change.lengthBefore() + ", but this one is " + document.length());
+        }
+        history.rewrite(new Rebase(document, change)::done, new Rebase(document, change)::undone);
+        onWillApplyForeign.emit(change);
+        document = change.apply(document);
+        history.breakMergeRun();
+        applied(change);
+    }
+
+    private final Map<String, PeerSelection> peers = new LinkedHashMap<>();
+
+    /** Others' carets moved. */
+    public final Signal.Action onPeersChanged = new Signal.Action();
+
+    /** The focused view's own carets moved, for whoever shows them to others. */
+    public final Signal.Value<List<Selection>> onSelectionsPublished = new Signal.Value<>();
+
+    /** Where others editing this text are. Kept in place by every edit. */
+    public Collection<PeerSelection> peers() {
+        return peers.values();
+    }
+
+    /** Places one peer; with no selections it is removed. */
+    public void setPeer(PeerSelection peer) {
+        if (peer.selections().isEmpty()) {
+            if (peers.remove(peer.id()) == null) return;
+        } else if (peer.equals(peers.put(peer.id(), peer))) {
+            return;
+        }
+        onPeersChanged.emit();
+    }
+
+    public void clearPeers() {
+        if (peers.isEmpty()) return;
+        peers.clear();
+        onPeersChanged.emit();
+    }
+
+    /** Called by a view with the carets its user is at. */
+    public void publishSelections(List<Selection> selections) {
+        onSelectionsPublished.emit(List.copyOf(selections));
+    }
+
+    /** Just before {@link #applyForeign} changes the text: a view maps its carets here, then hears the change. */
+    public final Signal.Value<ChangeSet> onWillApplyForeign = new Signal.Value<>();
+
+    /** Walks one stack from its top, carrying the foreign change down through each entry. */
+    private final class Rebase {
+        /** The document at the entry being rebased, without the foreign change. */
+        private Rope at;
+        /** The foreign change as it applies to {@link #at}. */
+        private ChangeSet over;
+        /** An entry that isn't text can't be moved, nor anything under it. */
+        private boolean lost;
+
+        Rebase(Rope at, ChangeSet over) {
+            this.at = at;
+            this.over = over;
+        }
+
+        @Nullable
+        Edit done(Edit edit) {
+            if (edit instanceof CompositeEdit all) return composite(all, true);
+            if (lost || !(edit instanceof ChangeSetEdit own)) {
+                lost = true;
+                return null;
+            }
+            Rope before = own.inverse().apply(at);
+            ChangeSet inverse = own.inverse().map(over, true);
+            ChangeSet under = over.map(own.inverse(), false);
+            ChangeSet forward = inverse.invert(over.apply(at));
+            at = before;
+            over = under;
+            return forward.isEmpty() ? null
+                    : new ChangeSetEdit(TextBuffer.this, forward, inverse, mapped(own.caretsBefore(), under));
+        }
+
+        @Nullable
+        Edit undone(Edit edit) {
+            if (edit instanceof CompositeEdit all) return composite(all, false);
+            if (lost || !(edit instanceof ChangeSetEdit own)) {
+                lost = true;
+                return null;
+            }
+            Rope after = own.forward().apply(at);
+            ChangeSet forward = own.forward().map(over, true);
+            ChangeSet under = over.map(own.forward(), false);
+            ChangeSet inverse = forward.invert(over.apply(at));
+            Edit moved = forward.isEmpty() ? null
+                    : new ChangeSetEdit(TextBuffer.this, forward, inverse, mapped(own.caretsBefore(), over));
+            at = after;
+            over = under;
+            return moved;
+        }
+
+        /** Its edits from the one nearest the present: the last when applied, the first when undone. */
+        @Nullable
+        private Edit composite(CompositeEdit all, boolean applied) {
+            List<Edit> edits = new ArrayList<>(all.edits());
+            if (applied) Collections.reverse(edits);
+            List<Edit> moved = new ArrayList<>();
+            for (Edit edit : edits) {
+                Edit next = applied ? done(edit) : undone(edit);
+                if (next != null) moved.add(next);
+            }
+            if (applied) Collections.reverse(moved);
+            return moved.isEmpty() ? null : new CompositeEdit(moved, all.label());
+        }
+
+        @Nullable
+        private List<Selection> mapped(@Nullable List<Selection> carets, ChangeSet change) {
+            return carets == null ? null : SelectionModel.mapThrough(carets, change);
+        }
+    }
+
+    /**
      * The single statement of "this document just changed": bump the version, then announce it.
      *
      * <p>Every mutation goes through here — the forward edit, and redo and undo on the recorded entry.
@@ -387,6 +515,10 @@ public final class TextBuffer {
         decorations.adjust(change);
         CgTrace.spanDone(UiTrace.FLOW, "buf.decorations.adjust", timed);
         timed = CgTrace.stamp(UiTrace.FLOW);
+        if (!peers.isEmpty()) {
+            peers.replaceAll((id, peer) -> new PeerSelection(id, peer.name(), peer.color(),
+                    SelectionModel.mapThrough(peer.selections(), change)));
+        }
         onChanged.emit(change);
         CgTrace.spanDone(UiTrace.FLOW, "buf.onChanged.emit -> " + onChanged.connectionCount() + " listeners", timed);
     }

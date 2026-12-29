@@ -1,0 +1,33 @@
+<!DOCTYPE html><meta charset="utf-8"><title>gaps</title>
+<style>
+body { font: 16px Arial; margin: 0; padding: 20px; width: 600px }
+p { margin: 30px 0 }
+.pad { padding: 30px; border: 1px solid #888 }
+.tall { height: 60px }
+ul { margin: 20px 0 }
+.centre { text-align: center }
+.none { user-select: none; height: 50px }
+.pic { display: block; width: 120px; height: 60px }
+table { border-spacing: 16px } td { padding: 14px }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #888 }
+.float { float: right; width: 180px }
+.rel { position: relative; height: 90px } .out { position: absolute; left: 300px; top: 40px }
+.wrap { margin-left: 80px }
+</style>
+<body data-spots="#first .9 .5; #first .5 -.8; #first .5 1.6; #pad .5 .15; #pad .5 .9; #pad .02 .5; #pad .97 .5; #empty .5 .5; #list -.0 .5; #list .9 .15; #centre .05 .5; #centre .95 .5; #none .5 .5; #after-none .9 .5; #pic .5 .5; #picrow .8 .5; #table .02 .02; #table .5 .5; #table .98 .5; #foot .5 .1; #foot .5 -.5; #foot .9 .8; #flow .1 .9; #rel .2 .5; #rel .8 .1; #wrap -.1 .5; #end .5 .5">
+<p id="first">Alpha line one.</p>
+<div class="pad" id="pad"><div>Inside the padded box.</div><p>Its second paragraph.</p></div>
+<div class="tall" id="empty"></div>
+<ul id="list"><li>One sword</li><li>Two shields</li></ul>
+<div class="centre" id="centre">Centred words</div>
+<div class="none" id="none">Not for taking</div>
+<div id="after-none">After the closed one.</div>
+<img class="pic" id="pic" alt="">
+<div id="picrow"><img class="pic" style="display: inline" alt=""></div>
+<table id="table"><tr><td>North</td><td>East</td></tr><tr><td>South</td><td></td></tr></table>
+<div id="flow"><div class="float">Floated to the right side of it all.</div><p>Words that run beside the float and then carry on under it, as words do.</p></div>
+<div class="rel" id="rel"><div>Held here.</div><div class="out">Out of flow.</div></div>
+<div class="wrap"><div id="wrap">Indented words.</div></div>
+<footer id="foot">The small print.</footer>
+<div class="tall" id="end"></div>
+</body>

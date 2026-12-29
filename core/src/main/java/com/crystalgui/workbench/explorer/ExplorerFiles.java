@@ -75,18 +75,17 @@ final class ExplorerFiles {
                 tooMuch("Copied as paths only");
                 return;
             }
-            Resource resource = Resource.of(next.source());
             if (next.folder()) {
                 items.add(new ClipboardFiles.Item(next.path(), null));
-                workbench.workspace().files().list(resource).then(listing -> {
-                    for (FsMessages.Entry entry : listing.entries()) {
-                        pending.add(new Pending(next.source().resolve(entry.name()),
-                                next.path() + "/" + entry.name(), entry.directory()));
+                workbench.workspace().follow(next.source().project()).then(copy -> {
+                    for (FsMessages.TreeEntry entry : copy.children(next.source().path())) {
+                        CgPath child = CgPath.of(next.source().project(), entry.path());
+                        pending.add(new Pending(child, next.path() + "/" + child.name(), entry.directory()));
                     }
                     next();
                 });
             } else {
-                workbench.workspace().files().readWhole(resource).then(content -> {
+                workbench.workspace().files().readWhole(Resource.of(next.source())).then(content -> {
                     bytes += content.bytes().length;
                     if (bytes > MOST_BYTES) {
                         tooMuch("Copied as paths only");

@@ -4,6 +4,8 @@ import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsError;
+import com.crystalgui.fs.protocol.FsMessages;
+import java.nio.file.Path;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.lang.SymbolInfo;
 import java.util.function.Consumer;
@@ -25,6 +27,40 @@ public interface ContentProvider {
 
     /** The resource's bytes. */
     CgReply<byte[]> read(Resource resource);
+
+    /**
+     * The bytes and the version they are, for storage something else can write to. The version is what
+     * {@link #write(Resource, byte[], String)} is given back; empty where there is none.
+     */
+    default CgReply<FileOperations.Content> load(Resource resource) {
+        return read(resource).map(bytes -> new FileOperations.Content(bytes, ""));
+    }
+
+    /**
+     * Writes only if the content is still {@code expected}, else fails with {@link FsError#conflict}. A null
+     * {@code expected} writes over whatever is there.
+     */
+    default CgReply<String> write(Resource resource, byte[] content, @Nullable String expected) {
+        return write(resource, content);
+    }
+
+    /** Watches for changes made by something else, or null where nothing else can change it. */
+    @Nullable
+    default Watcher watch(Resource resource) {
+        return null;
+    }
+
+    /** One watched resource. */
+    /** Where this resource is on this computer's disk, or null when it is not a file there. */
+    default @Nullable Path diskPath(Resource resource) {
+        return null;
+    }
+
+    interface Watcher extends Disposable {
+        /** What happened since the last call, or null. Asked once a frame, so it never blocks. */
+        @Nullable
+        FsMessages.FileChange poll();
+    }
 
     /**
      * Whether this resource may be written.

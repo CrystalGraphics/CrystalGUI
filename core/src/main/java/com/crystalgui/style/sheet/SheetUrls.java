@@ -152,7 +152,8 @@ public final class SheetUrls {
         int colon = path.indexOf(':'), slash = path.indexOf('/');
         if (colon >= 0 && (slash < 0 || colon < slash)) return path;
         int space = file.indexOf(':');
-        if (space <= 0) return path;
+        // A file on this computer with no drive, as Linux's and macOS's are, has its folder too
+        if (space <= 0 && !file.startsWith("/")) return path;
         List<String> parts = new ArrayList<>();
         if (path.charAt(0) != '/') {
             String[] folder = file.substring(space + 1).split("/");

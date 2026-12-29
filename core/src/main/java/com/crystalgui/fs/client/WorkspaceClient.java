@@ -1,10 +1,16 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgraphics.media.image.codec.CgImageTypes;
+import java.nio.file.Path;
+import com.crystalgui.fs.project.ProjectInfo;
+import java.util.concurrent.ConcurrentHashMap;
+import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.dispose.Disposable;
@@ -16,6 +22,7 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.protocol.FsMethods;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -44,7 +51,7 @@ import org.jetbrains.annotations.Nullable;
  * <p><b>Made on the sequence that uses it</b>: replies, timeouts and events are handed back there, so its signals
  * are that sequence's. Made outside every sequence (a test), they run on the thread that delivers them.</p>
  */
-public final class WorkspaceClient implements Disposable {
+public final class WorkspaceClient implements ProjectSource, Disposable {
 
     private final Workspace service;
     private final String name;
@@ -71,7 +78,28 @@ public final class WorkspaceClient implements Disposable {
         // sequence it was made on: every callback is handed back there.
         this.home = Broadcast.sequenceHere();
         this.calls = new FsCall<>(homed(), service.ops(), health);
-        this.files = new FileOperations(calls, this::echo);
+        this.files = new FileOperations(calls, this::echo, new FileOperations.Local() {
+            @Override
+            @Nullable
+            public FileOperations.Content cached(Resource resource) {
+                return service.cached(resource);
+            }
+
+            @Override
+            public void arrived(String version, byte[] content) {
+                service.cache().put(version, content);
+            }
+
+            @Override
+            public Runnable writing(Resource resource) {
+                return service.writingTo(resource);
+            }
+
+            @Override
+            public void written(Resource resource, String version, byte[] content) {
+                service.wrote(resource, version, content);
+            }
+        });
     }
 
     /** The workspace on this connection, as a client of its own. For a test, or a caller with no desktop. */
@@ -120,6 +148,16 @@ public final class WorkspaceClient implements Disposable {
     /** The workspace this is a client of. */
     public Workspace service() {
         return service;
+    }
+
+    /** The server moved a shared text. */
+    final Signal.Value<FsMessages.TextState> onDidChangeText = new Signal.Value<>();
+
+    /** Somebody else's carets moved in a shared text. */
+    final Signal.Value<FsMessages.TextPeer> onDidMovePeer = new Signal.Value<>();
+
+    FsCall<Object> calls() {
+        return calls;
     }
 
     // ── The facades ─────────────────────────────────────────────────────────────────────────────
@@ -174,6 +212,21 @@ public final class WorkspaceClient implements Disposable {
         return symbol == null || symbol.kind() == null ? null : symbol;
     }
 
+    /**
+     * Where a resource is on this computer's disk, or null when it is not on it, such as a file of a server on another
+     * machine. A project's file is known once {@link #projects()} has answered.
+     */
+    @Nullable
+    public Path diskPath(Resource resource) {
+        // The project scheme before the table, as read() does: a provider there only says what a file declares
+        ContentProvider provider = resource.isProject() ? null : providerFor(resource);
+        if (provider != null) return provider.diskPath(resource);
+        CgPath path = resource.asPath();
+        if (path == null) return null;
+        Path folder = service.folderOf(path.project());
+        return folder == null ? null : folder.resolve(path.path());
+    }
+
     /** Every registered provider, for a caller that must subscribe to all of them. */
     public List<ContentProvider> providers() {
         return service.providers();
@@ -187,10 +240,14 @@ public final class WorkspaceClient implements Disposable {
         // THE SCHEME BEFORE THE TABLE: a provider is there to say what the file declares, not to serve it.
         if (resource.isProject()) return files.readWhole(resource);
         ContentProvider provider = providerFor(resource);
-        // A PROVIDER HAS NO ETAG, and the empty string is how it says so rather than a null nobody checks.
-        if (provider != null) return provider.read(resource).map(bytes ->
-                new FileOperations.Content(bytes, ""));
+        if (provider != null) return provider.load(resource);
         return files.readWhole(resource);
+    }
+
+    /** Writes any resource, routed as {@link #read} is, and refused with a conflict if it is no longer {@code etag}. */
+    public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
+        ContentProvider provider = resource.isProject() ? null : providerFor(resource);
+        return provider == null ? files.write(resource, content, etag) : provider.write(resource, content, etag);
     }
 
     /** Whether this resource refuses writes. An unregistered non-project scheme is read-only. */
@@ -223,9 +280,87 @@ public final class WorkspaceClient implements Disposable {
         return service.history();
     }
 
-    /** Every project this actor may see, as the server described them. */
+    /** The list of projects changed on the server; {@link Workspace#projects()} holds it. */
+    public final Signal.Action onDidChangeProjects = new Signal.Action();
+
+    /** This project's tree, kept current from now on. @see Workspace#follow */
+    @Override
+    public CgReply<ProjectCopy> follow(String project) {
+        CgPendingReply<ProjectCopy> mine = new CgPendingReply<>(null);
+        service.follow(project)
+                .then(copy -> post(() -> mine.resolve(copy)))
+                .onError(error -> post(() -> mine.fail(error)));
+        return mine;
+    }
+
+    /** The copy of a followed project, or null. */
+    @Override
+    @Nullable
+    public ProjectCopy copy(String project) {
+        return service.copy(project);
+    }
+
+    private final Map<String, Project> handles = new ConcurrentHashMap<>();
+
+    @Override
+    public Project project(String id) {
+        return handles.computeIfAbsent(id, each -> new Project(this, new ProjectInfo(each, each, null)));
+    }
+
+    @Override
+    public WorkspaceClient workspace() {
+        return this;
+    }
+
+    @Override
+    public String sourceId() {
+        return "server";
+    }
+
+    @Override
+    public Signal.Action onDidChangeProjects() {
+        return onDidChangeProjects;
+    }
+
+    /**
+     * A project's own icon as a {@code data:} address marked as the server's, fetched once for its hash.
+     *
+     * <pre>{@code
+     * workspace.iconAddress("orrery", project.icon()).then(address -> picture.src().set(address));
+     * }</pre>
+     */
+    public CgReply<String> iconAddress(String project, FsMessages.IconFile icon) {
+        CgPendingReply<String> address = new CgPendingReply<>(null);
+        byte[] held = service.cache().get(icon.hash());
+        if (held != null) {
+            address.resolve(dataAddress(icon.name(), held));
+            return address;
+        }
+        files.readWhole(Resource.of(CgPath.of(project, ".crystal/" + icon.name())))
+                .then(content -> {
+                    service.cache().put(content.etag(), content.bytes());
+                    address.resolve(dataAddress(icon.name(), content.bytes()));
+                })
+                .onError(address::fail);
+        return address;
+    }
+
+    private static String dataAddress(String name, byte[] content) {
+        return CgWeb.ofServer("data:" + CgImageTypes.mimeType(name) + ";base64," + Base64.getEncoder().encodeToString(content));
+    }
+
+    /** Every project this actor may see, as the server describes them. */
+    @Override
     public CgReply<List<FsMessages.ProjectEntry>> projects() {
-        return files.projects().map(FsMessages.ProjectsResponse::projects);
+        return files.projects().map(response -> {
+            service.heardFolders(response.projects());
+            for (FsMessages.ProjectEntry entry : response.projects()) {
+                project(entry.id()).heard(new ProjectInfo(entry.id(), entry.displayName(), entry.sourceRoots(),
+                        entry.excludes(), entry.color()));
+                project(entry.id()).heardIcons(entry.icon(), entry.iconDark());
+            }
+            return response.projects();
+        });
     }
 
     /**
@@ -233,10 +368,48 @@ public final class WorkspaceClient implements Disposable {
      *
      * <pre>{@code
      * workspace.createProject("Quest Board", true, false)   // src/main/java, and resources as always
+     * workspace.createProject(new CreateProjectRequest("Copy", false, false).copyOf("quest-board", true))
      * }</pre>
      */
     public CgReply<FsMessages.ProjectEntry> createProject(String name, boolean java, boolean js) {
-        return files.createProject(name, java, js);
+        return createProject(new FsMessages.CreateProjectRequest(name, java, js));
+    }
+
+    public CgReply<FsMessages.ProjectEntry> createProject(FsMessages.CreateProjectRequest request) {
+        return files.createProject(request);
+    }
+
+    /** Says {@code project} was just made, so the window that opens it can show it as new. */
+    public void markNew(String project) {
+        service.markNew(project);
+    }
+
+    /** Whether {@code project} was just made: true once, for the first window that asks. */
+    public boolean takeNew(String project) {
+        return service.takeNew(project);
+    }
+
+    /** Whether the server's projects are on this computer. False until {@link #projects()} has answered. */
+    public boolean onThisComputer() {
+        return service.onThisComputer();
+    }
+
+    /**
+     * Lists a folder of this computer as a project, where it is: {@code openFolder("C:/Users/sam/notes")}. Refused by a
+     * server on another computer.
+     */
+    public CgReply<FsMessages.ProjectEntry> openFolder(String folder) {
+        return files.openFolder(folder);
+    }
+
+    /** Gives a project another name. Its id, and so its folder, stays. */
+    public CgReply<FsMessages.ProjectEntry> renameProject(String id, String name) {
+        return files.renameProject(id, name);
+    }
+
+    /** Takes a project off the server's list; its folder is kept aside, under {@code .deleted}. */
+    public CgReply<FsMessages.EtagResponse> deleteProject(String id) {
+        return files.deleteProject(id);
     }
 
     /**
@@ -265,9 +438,7 @@ public final class WorkspaceClient implements Disposable {
      */
     public CgReply<String> setEditing(Resource resource, boolean dirty) {
         service.noteEditing(this, resource, dirty);
-        return calls.send(FsMethods.EDITING, FsMessages.PATH_REQUEST,
-                        new FsMessages.PathRequest(resource.toString(), dirty ? "dirty" : ""),
-                        FsMessages.ETAG_RESPONSE)
+        return calls.send(FsMethods.EDITING, new FsMessages.PathRequest(resource.toString(), dirty ? "dirty" : ""))
                 .map(FsMessages.EtagResponse::etag);
     }
 

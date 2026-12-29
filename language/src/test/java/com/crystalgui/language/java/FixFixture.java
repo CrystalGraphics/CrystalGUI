@@ -1,5 +1,6 @@
 package com.crystalgui.language.java;
 
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.text.SimilarNames;
 
 import com.crystalgui.language.engine.EngineBand;
@@ -85,7 +86,7 @@ public abstract class FixFixture {
     };
 
     private static JavaEngine engine;
-    private static SourceAnalyzer analyzer;
+    protected static SourceAnalyzer analyzer;
 
     // THROUGH JavaEngine, never by constructing EcjSourceAnalyzer here: JDT lives behind the band loader,
     // so a direct `new` compiles and then dies on NoClassDefFoundError for a class the file imports.
@@ -324,7 +325,8 @@ public abstract class FixFixture {
      */
     protected static SourceAnalyzer.Analysis analyse(String className, String source,
                                                      List<String> classpath, int level) {
-        return analyzer.analyze(className, source, classpath, level, VERSION);
+        // As a file of the project "proj": empty unless a test contributes to it
+        return analyzer.inProject(ProjectSourcesRegistry.of("proj")).analyze(className, source, classpath, level, VERSION);
     }
 
     /** The newest language level this band's engine parses. */

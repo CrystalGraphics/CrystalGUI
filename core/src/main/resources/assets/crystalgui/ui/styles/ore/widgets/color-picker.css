@@ -1,4 +1,4 @@
-/* The colour picker is too small for Ore's sizes. Its text boxes and dropdown are Ore's, only smaller. */
+/* The colour picker is too small for Ore's sizes. Its text boxes are Ore's, only smaller. */
 
 colorselector {
     text,
@@ -11,18 +11,6 @@ colorselector {
     .color-hex-row textfield {
         height: 18px;
         padding: 4px;
-    }
-
-    .color-channel-column dropdown {
-        height: 18px;
-        min-height: 18px;
-        padding: 0 6px;
-
-        /* The sprite's ring would cover most of it */
-        &:focus-visible {
-            outline: revert;
-            outline-image: none;
-        }
     }
 
     /* A slider here is a thumb over a gradient that Java paints, so it keeps its built-in look */

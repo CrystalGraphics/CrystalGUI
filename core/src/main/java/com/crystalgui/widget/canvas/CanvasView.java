@@ -216,6 +216,8 @@ public class CanvasView extends UIElement {
             // Consumed whether or not the zoom actually moved. At the clamp the alternative is for the
             // wheel to fall through and scroll an ancestor, so holding the wheel at max zoom would
             // start dragging the whole panel out from under the canvas.
+            // Prevented as well, or the application's Mod+wheel zoom takes the same notch.
+            event.preventDefault();
             event.stopPropagation();
         });
     }

@@ -78,5 +78,10 @@ public final class ServerWorkspaceHost implements WorkspaceHost.Host {
         public String id() {
             return peer.name();
         }
+
+        @Override
+        public boolean onThisComputer() {
+            return peer.isOwner();
+        }
     }
 }

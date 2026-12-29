@@ -8,6 +8,7 @@
  *     .dialog-content
  *       .dialog-actions          the row of buttons at the end
  *   .dialog-backdrop             covers the page behind a modal dialog
+ *   dialog.dialog-floating       a glass dialog: a rounded close button, red when pointed at
  *
  * A theme sets --dialog-*, and how they come and go with --motion-fade.
  */
@@ -61,7 +62,7 @@ dialog {
         padding-left: 12px;
         background: var(--dialog-title-bg);
         color: var(--dialog-title-fg);
-        cursor: move;
+        cursor: default;
 
         .dialog-title {
             min-width: 0;
@@ -122,6 +123,30 @@ dialog {
 
     .dialog-close {
         display: flex;
+    }
+}
+
+dialog.dialog-floating .dialog-title-bar button.dialog-close {
+    /* The cross fills little of its icon's box, so the box is nearly the button's */
+    width: 30px;
+    height: 30px;
+    align-self: center;
+    padding: 2px;
+    border-color: transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    /* The drawing as a picture: icon() moves it onto whole pixels and the red behind it stays put */
+    overlay: url("crystalgui:ui/icons/actions/close.svg");
+    /* By eye: centred, the cross still lands half a pixel right and low */
+    overlay-position: calc(50% - 0.5px) calc(50% - 0.25px);
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--dialog-close-fg);
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
+
+    &:hover {
+        background: var(--dialog-close-hover-bg);
+        color: var(--dialog-close-hover-fg);
     }
 }
 

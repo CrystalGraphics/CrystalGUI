@@ -83,16 +83,16 @@ public abstract class FrameSeriesTrack extends TimelineTrack {
             float notches = event.getScroll();
             if (notches == 0f || frameCount() == 0) return;
             int modifiers = Input.modifiersNow();
-            if (KeyStroke.hasMod(modifiers)) return;
             if (CgModifiers.hasShift(modifiers)) {
                 panBy(notches * visible() * PAN_PER_NOTCH);
-            } else if (!wheelZooms()) {
+            } else if (!wheelZooms() && !KeyStroke.hasMod(modifiers)) {
                 return;     // not ours: it goes on to whatever scrolls this row's container
             } else {
                 // A POSITIVE notch is the wheel rolled DOWN (HostPointer.scroll), which zooms OUT.
                 float x = Float.isNaN(lastX) ? width() * 0.5f : lastX;
                 zoomAt(x, notches > 0f ? ZOOM_PER_NOTCH : 1d / ZOOM_PER_NOTCH);
             }
+            event.preventDefault();
             event.stopPropagation();
         });
     }

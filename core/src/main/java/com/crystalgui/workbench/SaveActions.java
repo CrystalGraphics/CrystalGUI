@@ -1,9 +1,11 @@
 package com.crystalgui.workbench;
 
+import java.nio.file.Path;
 import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.document.Document;
+import com.crystalgui.document.DocumentState;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.widget.display.SymbolIcon;
@@ -11,6 +13,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.client.WorkspaceDocuments;
 import com.crystalgui.fs.protocol.FsError;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.text.diff.ThreeWayMerge;
 import com.crystalgui.ui.dom.UIDocument;
@@ -76,6 +79,9 @@ public final class SaveActions {
         if (Resource.SCHEME_LIBRARY.equals(resource.scheme())) {
             return declaring(libraryTrail(resource.path()), resource);
         }
+        if (LocalFiles.SCHEME.equals(resource.scheme())) {
+            return declaring(diskTrail(LocalFiles.file(resource), false), resource);
+        }
         String name = resource.path();
         int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
         if (slash >= 0) name = name.substring(slash + 1);
@@ -83,6 +89,22 @@ public final class SaveActions {
         return name.isEmpty() ? List.of()
                 : declaring(List.of(new Breadcrumbs.Crumb(name, theme.imageFor(name, false, false),
                         theme.classFor(name, false))), resource);
+    }
+
+    /** Every folder down to {@code end}, outside the project, as this computer spells them. */
+    List<Breadcrumbs.Crumb> diskTrail(Path end, boolean folderAtEnd) {
+        FileIconTheme theme = FileIconTheme.getDefault();
+        List<Breadcrumbs.Crumb> trail = new ArrayList<>();
+        for (Path at = end; at != null; at = at.getParent()) {
+            Path name = at.getFileName();
+            String text = name != null ? name.toString() : at.toString().replace("\\", "");
+            if (text.isEmpty()) continue;
+            boolean folder = folderAtEnd || !trail.isEmpty();
+            Path here = at;
+            CgUiImage icon = folder ? theme.imageFor(text, true, false) : CgUiImage.findIcon(theme.iconFor(text, () -> here));
+            trail.add(0, new Breadcrumbs.Crumb(text, icon, theme.classFor(text, folder)));
+        }
+        return trail;
     }
 
     /**
@@ -158,24 +180,25 @@ public final class SaveActions {
      */
     List<Breadcrumbs.Crumb> trailFor(@Nullable CgPath path) {
         if (path == null) return List.of();
+        if (path.isProjectRoot()) return folderTrail(path);
+        List<Breadcrumbs.Crumb> trail = folderTrail(path.parent());
+        FileIconTheme theme = FileIconTheme.getDefault();
+        String name = path.name();
+        Resource leaf = Resource.of(path);
+        trail.add(new Breadcrumbs.Crumb(name,
+                CgUiImage.findIcon(theme.iconFor(name, () -> workbench.workspace.diskPath(leaf))),
+                theme.classFor(name, false)));
+        return trail;
+    }
+
+    /** The project, then every folder down to {@code folder}, each drawn as what it is: module, source root, package. */
+    List<Breadcrumbs.Crumb> folderTrail(CgPath folder) {
         List<Breadcrumbs.Crumb> trail = new ArrayList<>();
         FileIconTheme theme = FileIconTheme.getDefault();
-        CgPath walked = CgPath.of(path.project(), "");
-        trail.add(directoryCrumb(path.project(), walked, theme));
-        List<String> segments = path.segments();
-        for (int i = 0; i < segments.size(); i++) {
-            String name = segments.get(i);
+        CgPath walked = CgPath.of(folder.project(), "");
+        trail.add(directoryCrumb(folder.project(), walked, theme));
+        for (String name : folder.segments()) {
             walked = walked.resolve(name);
-            if (i == segments.size() - 1) {
-                trail.add(new Breadcrumbs.Crumb(name, theme.imageFor(name, false, false),
-                        theme.classFor(name, false)));
-                break;
-            }
-            // A DIRECTORY GETS THE ICON FOR WHAT IT IS, not a folder glyph. This drew nothing at all on
-            // the way here, and the argument was sound while every directory wore the same mark: four
-            // near-identical glyphs in a 22px bar compete with the one that carries information. Asking
-            // `roleOf` answers a different question -- module, source root, package, folder -- and
-            // `src/main/java` reading as three distinct things is precisely what a trail is for.
             trail.add(directoryCrumb(name, walked, theme));
         }
         return trail;
@@ -183,13 +206,18 @@ public final class SaveActions {
 
     /** Writes the active tab back. A stale write is reported distinctly — it has a recovery path. */
     public boolean saveActiveFile() {
-        CgPath target = workbench.activeFilePath();
+        Resource target = workbench.activeResource();
         if (target == null) {
             Notifications.show(Notification.warning("No file tab active"));
             return false;
         }
-        Document document = workbench.documents.get(Resource.of(target));
+        Document document = workbench.documents.get(target);
         if (document == null) return false;
+        // Saving is where a conflict is decided
+        if (document.state() == DocumentState.CONFLICTING) {
+            askWhichVersionSurvives(target, document.model().encode());
+            return true;
+        }
         if (!document.state().isSaveable()) {
             Notifications.show(Notification.error("Refusing to save")
                     .withDetail(target.name() + " — " + document.state()));
@@ -214,12 +242,12 @@ public final class SaveActions {
      * bytes were taken</b>, not at the version it holds now, so an edit made while the write crossed the
      * wire leaves it dirty afterwards. This is only what the workbench has to do afterwards.
      */
-    private void saved(CgPath target) {
+    private void saved(Resource target) {
         // THE DISAGREEMENT IS OVER, whichever way it was resolved -- a successful write means this
         // buffer is now what the server holds. Leaving the mark would show a conflict badge on a file
         // that has none, which teaches people to ignore the badge.
-        workbench.externallyChanged.remove(target);
-        workbench.externallyDeleted.remove(target);
+        CgPath path = target.asPath();
+        if (path != null) workbench.explorerBinding().forgetExternalChange(path);
         workbench.documentTabs.refreshTabTitles();
     }
 
@@ -271,7 +299,7 @@ public final class SaveActions {
         return people.get(0) + " and " + (people.size() - 1) + " others";
     }
 
-    private void askWhichVersionSurvives(CgPath target, byte[] written) {
+    private void askWhichVersionSurvives(Resource target, byte[] written) {
         // CAPTURED BEFORE ANYTHING READS: finishRead overwrites cachedContent with whatever the server
         // now holds, so a base fetched after the read is the SERVER version wearing the name of the
         // ancestor -- and a three-way merge against that reports every one of my own edits as a conflict.
@@ -280,10 +308,10 @@ public final class SaveActions {
         // holds, so a base fetched after the conflicting read is THEIRS wearing the ancestor's name --
         // and a three-way merge against that reports every one of my own edits as a conflict.
         byte[] base = workbench.workspace.history() == null
-                ? null : workbench.workspace.history().mergeBase(Resource.of(target));
-        ConflictDialog.ask(workbench, target, othersEditing(target),
+                ? null : workbench.workspace.history().mergeBase(target);
+        ConflictDialog.ask(workbench, target, othersEditing(target.asPath()),
                 () -> overwrite(target, written),
-                () -> workbench.opener.openFile(target),
+                () -> takeTheirs(target),
                 // No base, no merge. A file that was never read has no common ancestor, and offering the
                 // option and then failing is worse than not offering it.
                 base == null ? null : () -> openMerge(target, written, base));
@@ -295,13 +323,18 @@ public final class SaveActions {
      * <p>The read is what makes this asynchronous: {@code written} and {@code base} are both already in
      * hand, and only <em>theirs</em> has to come off the wire.</p>
      */
-    private void openMerge(CgPath target, byte[] written, byte[] base) {
-        workbench.files.readWhole(Resource.of(target))
+    private void takeTheirs(Resource target) {
+        Document document = workbench.documents.get(target);
+        if (document != null) workbench.documents.revert(document).then(ok -> saved(target));
+    }
+
+    private void openMerge(Resource target, byte[] written, byte[] base) {
+        workbench.workspace.read(target)
                 .then(theirs -> showMerge(target, base, written, theirs.bytes()))
                 .onError(failure -> Notifications.show(saveFailed(target, failure)));
     }
 
-    private void showMerge(CgPath target, byte[] base, byte[] mine, byte[] theirs) {
+    private void showMerge(Resource target, byte[] base, byte[] mine, byte[] theirs) {
         UIDocument window = workbench.document();
         if (window == null) return;
 
@@ -353,16 +386,16 @@ public final class SaveActions {
      * resolution path ends up being the one nobody checks.</p>
      */
     public boolean overwriteActiveFile() {
-        CgPath target = workbench.activeFilePath();
+        Resource target = workbench.activeResource();
         if (target == null) return false;
-        Document document = workbench.documents.get(Resource.of(target));
+        Document document = workbench.documents.get(target);
         if (document == null || !document.state().isSaveable()) return false;
         overwrite(target, document.model().encode());
         return true;
     }
 
-    private void overwrite(CgPath target, byte[] written) {
-        Document document = workbench.documents.get(Resource.of(target));
+    private void overwrite(Resource target, byte[] written) {
+        Document document = workbench.documents.get(target);
         if (document == null) return;
         workbench.documents.save(document, WorkspaceDocuments.SaveReason.EXPLICIT, true)
                 .then(ok -> saved(target))
@@ -385,7 +418,7 @@ public final class SaveActions {
     }
 
     /** @see #openFailed */
-    private static Notification saveFailed(CgPath path, CgReplyError failure) {
+    private static Notification saveFailed(Resource path, CgReplyError failure) {
         return Notification.error("Save failed").withDetail(path.name() + " — " + failure.detail());
     }
 
@@ -443,12 +476,12 @@ public final class SaveActions {
     public int saveAll() {
         int issued = 0;
         for (Document document : workbench.documents.dirty()) {
-            CgPath path = document.resource().asPath();
-            if (path == null) continue;
+            Resource resource = document.resource();
+            if (workbench.workspace.isReadOnly(resource)) continue;
             issued++;
             workbench.documents.save(document)
                     .then(ok -> workbench.documentTabs.refreshTabTitles())
-                    .onError(failure -> Notifications.show(saveFailed(path, failure)));
+                    .onError(failure -> Notifications.show(saveFailed(resource, failure)));
         }
         if (issued == 0) Notifications.show(Notification.info("Nothing to save"));
         return issued;
@@ -468,8 +501,9 @@ public final class SaveActions {
     boolean confirmClose(DockPanelRef panel) {
         String state = panel.state(Workbench.PATH_STATE, "");
         if (state.isEmpty()) return true;
-        CgPath path = CgPath.parse(state);
-        if (!isDirty(path)) return true;
+        Resource resource = Resource.parse(state);
+        Document document = workbench.documents.get(resource);
+        if (document == null || !document.isDirty()) return true;
         // ANOTHER PANE STILL SHOWS IT, and the unsaved work with it: closing one of two views discards nothing.
         int shown = 0;
         for (DockPanelRef open : workbench.dock.allPanels()) {
@@ -478,8 +512,11 @@ public final class SaveActions {
         if (shown > 1) return true;
 
         InputDialog.confirm(workbench, "Unsaved changes",
-                path.name() + " has unsaved changes — Enter to discard, Escape to keep editing",
-                () -> workbench.dock.closePanelDiscarding(panel));
+                resource.name() + " has unsaved changes — Enter to discard, Escape to keep editing",
+                () -> {
+                    workbench.documents.discardOnClose(resource);
+                    workbench.dock.closePanelDiscarding(panel);
+                });
         return false;
     }
 

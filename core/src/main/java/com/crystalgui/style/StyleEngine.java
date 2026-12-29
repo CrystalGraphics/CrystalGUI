@@ -209,6 +209,7 @@ public final class StyleEngine {
     @Nullable
     private ThemeSet themes;
     private long adopted = -1;
+    private int seenStale;
     /** What an element that inherits from nothing starts from: the player's theme. */
     private StyleEnvironment top = StyleEnvironment.EMPTY;
 
@@ -797,12 +798,19 @@ public final class StyleEngine {
      * <p>What it does <b>not</b> do is forget which slots it applied — see {@link ElementStyle#applied}.</p>
      */
     public void onElementDetached(Styleable element) {
+        element.getStyle().unrendered = true;
         dirtyMatch.remove(element);
         dirtyResolve.remove(element);
         themeStarts.remove(element);
         measured.remove(element);
         uncounting(element);
         animationEngine.onElementDetached(element);
+    }
+
+    /** It moved to another place in the tree: as on the web, its transitions stop and its next style is a first one. */
+    public void onElementMoved(Styleable element) {
+        element.getStyle().unrendered = true;
+        animationEngine.cancelTransitions(element);
     }
 
     /** Called from {@code UIDocument.frame}, before layout is recomputed — and again afterwards for
@@ -877,6 +885,12 @@ public final class StyleEngine {
      * marks nothing.</p>
      */
     private void adoptIfNew() {
+        // A sheet importing from the web has no rules until it lands, and nothing else says it has
+        int stale = StyleSheet.goneStale();
+        if (stale != seenStale) {
+            seenStale = stale;
+            if (readSheets()) markAllDirty();
+        }
         Published.Generation<ThemeSet> latest = ThemeSet.PUBLISHED.generation();
         if (latest.number() == adopted) return;
         adopted = latest.number();
@@ -1347,7 +1361,7 @@ public final class StyleEngine {
         StyleEnvironment settled = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
         boolean starts = match && asked().starts() && appearing(element, before, matched, settled);
         Match starting = starts ? style.withDeclared(startingMatch(element, theme)) : null;
-        if (!asked().registered().isEmpty()) {
+        if (!asked().registered().isEmpty() || transitionsDeclared) {
             StyleEnvironment from = starts ? environmentOf(above, own, parent == null, starting, style.inlineDefinitions())
                     : style.cascaded && !style.arriving ? style.settledEnvironment() : null;
             if (from != null) glide(element, from, settled, matched);
@@ -1363,15 +1377,18 @@ public final class StyleEngine {
 
         float pageSize = style.startsPage() ? style.getGeneralGroup().fontSize() : 0f;
         if (match || resolve || switched || moved && !matched.isReady()) {
-            if (starts) start(element, starting, environment);
+            // A starting style of `display: none` renders nothing to run from
+            if (starts && displayIn(element, starting, environment) != TaffyDisplay.NONE) {
+                start(element, starting, environment);
+                style.overStarting = true;
+            }
+            style.unseen = transitionsDeclared && unseen(element, parent, matched, environment);
             apply(element, matched, environment);
+            style.overStarting = style.unseen = false;
+            noteRendered(element);
         }
         if (parent == null) {
-            float size = style.getGeneralGroup().fontSize();
-            if (size != rootFontSize) {
-                rootFontSize = size;
-                remeasure();
-            }
+            rootFontSized(style.getGeneralGroup().fontSize());
         } else if (style.startsPage() && style.getGeneralGroup().fontSize() != pageSize) {
             remeasure();
         }
@@ -1407,14 +1424,45 @@ public final class StyleEngine {
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
     private boolean appearing(Styleable element, @Nullable Applied before, Match matched, StyleEnvironment environment) {
         if (before == null) return true;
-        if (element.getStyle().computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
-        List<StyleSlot<?>> next = resolutionOf(matched, environment, element.getStyle().getGeneralGroup().fontSize(),
-                element).slots();
-        StyleSlot<?> shown = null;
-        for (StyleSlot<?> slot : next) {
-            if (slot.property() == LayoutProperties.DISPLAY && (shown == null || slot.compareTo(shown) > 0)) shown = slot;
+        ElementStyle style = element.getStyle();
+        // Java's own `display` is in the style before this pass, so what was not rendered is remembered
+        if (!style.unrendered && style.computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
+        return displayIn(element, matched, environment) != TaffyDisplay.NONE;
+    }
+
+    /** Whether {@code element} will not be rendered once {@code match} is on it, with no transition on its way there. */
+    private boolean unseen(Styleable element, @Nullable Styleable parent, Match match, StyleEnvironment environment) {
+        if (parent != null && parent.getStyle().unrendered) return true;
+        if (displayIn(element, match, environment) != TaffyDisplay.NONE) return false;
+        for (TransitionSpec spec : transitionsOf(element, match, environment)) {
+            String name = spec.propertyNameOrAll();
+            if (name.equals("display") || name.equals("all")) return false;
         }
-        return shown == null || shown.value() != TaffyDisplay.NONE;
+        return true;
+    }
+
+    /** The {@code display} {@code match} would give {@code element}. */
+    @Nullable
+    private TaffyDisplay displayIn(Styleable element, Match match, StyleEnvironment environment) {
+        List<StyleSlot<?>> next = resolutionOf(match, environment, element.getStyle().getGeneralGroup().fontSize(),
+                element).slots();
+        return upcoming(element, next, LayoutProperties.DISPLAY);
+    }
+
+    /** After a restyle: notes what is not rendered, and where it is shown again, has what is inside start over too. */
+    private void noteRendered(Styleable element) {
+        ElementStyle style = element.getStyle();
+        if (style.getComputed(LayoutProperties.DISPLAY) == TaffyDisplay.NONE) {
+            style.unrendered = true;
+        } else if (style.unrendered) {
+            style.unrendered = false;
+            if (!asked().starts()) return;
+            for (Styleable each : element.composedSubtree()) {
+                if (each == element) continue;
+                each.getStyle().unrendered = true;
+                markDirty(each);
+            }
+        }
     }
 
     /**
@@ -1442,7 +1490,7 @@ public final class StyleEngine {
 
     /**
      * Offers each registered variable that {@code element}'s rules now give another value to its {@code transition}, as
-     * they now have it. One that starts shows where it starts from at once.
+     * they now have it, and each unregistered one {@code transition} names, which only {@code allow-discrete} moves. One that starts shows where it starts from at once.
      */
     private void glide(Styleable element, StyleEnvironment from, StyleEnvironment to, Match matched) {
         if (from.equals(to)) return;
@@ -1455,6 +1503,20 @@ public final class StyleEngine {
                 if (specs == null) specs = transitionsOf(element, matched, to);
                 animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()),
                         typed(rule, was), typed(rule, now), specs);
+            }
+            if (transitionsDeclared) {
+                if (specs == null) specs = transitionsOf(element, matched, to);
+                for (TransitionSpec spec : specs) {
+                    String name = spec.propertyNameOrAll();
+                    if (!name.startsWith("--")) continue;
+                    PropertyRule rule = asked().registered().get(name);
+                    if (rule != null && !rule.syntax().equals("*")) continue;
+                    String was = from.get(name), now = to.get(name);
+                    if (Objects.equals(was, now)) continue;
+                    // Empty for one with no value, which is what it shows as
+                    animationEngine.transition(element, VariableProperty.of(name, "*"),
+                            was == null ? "" : was, now == null ? "" : now, specs);
+                }
             }
         } finally {
             restyling = null;
@@ -2776,6 +2838,13 @@ public final class StyleEngine {
     }
 
     /** Resolves again what was measured against the document, with nothing re-matched. */
+    /** The root's font size is {@code size}, restyled or animated: what is measured in {@code rem} is worked out again. */
+    public void rootFontSized(float size) {
+        if (size == rootFontSize) return;
+        rootFontSize = size;
+        remeasure();
+    }
+
     private void remeasure() {
         animationEngine.remeasured();
         if (measured.isEmpty()) return;

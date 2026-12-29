@@ -79,8 +79,28 @@ public class ProjectSourceResolutionTest extends FixFixture {
 
     private static Workspace workspace() {
         Workspace workspace = new Workspace();
-        ProjectSourcesRegistry.contribute(workspace);
+        ProjectSourcesRegistry.contribute("proj", workspace);
         return workspace;
+    }
+
+    @Test
+    public void twoProjectsWithOneClassNameEachResolveTheirOwn() {
+        String main = "class Main { void f() { int n = com.example.Helper.value; } }";
+        ProjectSourcesRegistry.contribute("numbers", new Workspace().declare("com.example.Helper",
+                "package com.example;\npublic class Helper { public static int value = 1; }\n"));
+        ProjectSourcesRegistry.contribute("words", new Workspace().declare("com.example.Helper",
+                "package com.example;\npublic class Helper { public static String value = \"\"; }\n"));
+
+        assertEquals(0, errorCount("numbers", main));
+        assertEquals("the other project's Helper holds a String", 1, errorCount("words", main));
+    }
+
+    private static long errorCount(String project, String source) {
+        try (SourceAnalyzer.Analysis analysis = analyzer.inProject(ProjectSourcesRegistry.of(project))
+                .analyze("Main", source, List.of(), newestLevel(), 1L)) {
+            return analysis.diagnostics().stream()
+                    .filter(d -> d.severity() == DiagnosticSeverity.ERROR).count();
+        }
     }
 
     private static List<String> errorsIn(String className, String source) {
@@ -267,7 +287,7 @@ public class ProjectSourceResolutionTest extends FixFixture {
     @Test
     public void aSourceThatHasNotArrivedYetStillLeavesThePackageDeclared() {
         NotYet workspace = new NotYet();
-        ProjectSourcesRegistry.contribute(workspace);
+        ProjectSourcesRegistry.contribute("proj", workspace);
 
         String main = "package com.example;\n"
                 + "import com.example.util.Greeter;\n"

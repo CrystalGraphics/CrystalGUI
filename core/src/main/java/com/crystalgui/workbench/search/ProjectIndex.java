@@ -65,14 +65,15 @@ public final class ProjectIndex implements ProjectSources {
     /**
      * One derivation of the workspace's names. Immutable, published by reference.
      *
-     * @param byName    qualified name to the file declaring it, insertion-ordered so a collision between
-     *                  two files claiming one name resolves the same way every time
+     * @param byName    qualified name to the {@code .java} file declaring it, insertion-ordered so a collision
+     *                  between two files claiming one name resolves the same way every time
+     * @param modules   the same for {@code .js} files, which are names of their own
      * @param packages  every package the project declares anything at or under, so
      *                  {@link #declaresPackage} is a lookup rather than a walk
      * @param builtFrom how many files this was derived from. @see #ensureCurrent
      */
-    private record Names(Map<String, CgPath> byName, Set<String> packages, int builtFrom) {
-        static final Names EMPTY = new Names(Collections.emptyMap(), Collections.emptySet(), -1);
+    private record Names(Map<String, CgPath> byName, Map<String, CgPath> modules, Set<String> packages, int builtFrom) {
+        static final Names EMPTY = new Names(Collections.emptyMap(), Collections.emptyMap(), Collections.emptySet(), -1);
     }
 
     /**
@@ -87,8 +88,8 @@ public final class ProjectIndex implements ProjectSources {
      */
     private final Map<CgPath, String> text = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Names a read is already in flight for, so a repeated miss does not repeat the request. */
-    private final Set<String> reading = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Files a read is already in flight for, so a repeated miss does not repeat the request. */
+    private final Set<CgPath> reading = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** An open document's current text, or null when it is not open. Live, never snapshotted. */
     private final Function<CgPath, String> openBuffer;
@@ -167,20 +168,23 @@ public final class ProjectIndex implements ProjectSources {
     private static Names derive(List<CgPath> files, Function<String, List<String>> sourceRootsOf,
                                 int builtFrom) {
         if (files == null || sourceRootsOf == null) {
-            return new Names(Collections.emptyMap(), Collections.emptySet(), builtFrom);
+            return new Names(Collections.emptyMap(), Collections.emptyMap(), Collections.emptySet(), builtFrom);
         }
         Map<String, CgPath> byName = new LinkedHashMap<>();
+        Map<String, CgPath> modules = new LinkedHashMap<>();
         Set<String> packages = new TreeSet<>();
         for (CgPath file : files) {
             if (file == null) continue;
+            boolean module = file.path().endsWith(".js");
+            if (!module && !file.path().endsWith(".java")) continue;
             SourceRoots.Located located = SourceRoots.locate(file, sourceRootsOf.apply(file.project()));
             if (located == null) continue;
             // FIRST DECLARATION WINS, matching the registry's rule for two projects. Re-deriving the map
             // means the order is the crawl's, which is stable for a given workspace.
-            byName.putIfAbsent(located.qualifiedName(), file);
+            (module ? modules : byName).putIfAbsent(located.qualifiedName(), file);
             addPackageChain(packages, located.packageName());
         }
-        return new Names(byName, packages, builtFrom);
+        return new Names(byName, modules, packages, builtFrom);
     }
 
     /**
@@ -221,9 +225,58 @@ public final class ProjectIndex implements ProjectSources {
     @Override
     @Nullable
     public String sourceOf(String qualifiedName) {
+        return currentText(fileOf(qualifiedName, false));
+    }
+
+    private final ProjectSources modules = new ProjectSources() {
+        @Override
+        public String sourceOf(String qualifiedName) {
+            return currentText(fileOf(qualifiedName, true));
+        }
+
+        @Override
+        public String awaitSourceOf(String qualifiedName) {
+            return awaitedText(fileOf(qualifiedName, true));
+        }
+
+        @Override
+        public String pathOf(String qualifiedName) {
+            CgPath path = fileOf(qualifiedName, true);
+            return path == null ? null : path.toString();
+        }
+
+        @Override
+        public String nameOf(String workspacePath) {
+            return ProjectIndex.this.nameOf(workspacePath);
+        }
+
+        @Override
+        public boolean declaresPackage(String packageName) {
+            return ProjectIndex.this.declaresPackage(packageName);
+        }
+
+        @Override
+        public List<String> declaredTypes() {
+            ensureCurrent();
+            return new ArrayList<>(names.modules.keySet());
+        }
+    };
+
+    @Override
+    public ProjectSources modules() {
+        return modules;
+    }
+
+    @Nullable
+    private CgPath fileOf(@Nullable String qualifiedName, boolean module) {
         if (qualifiedName == null) return null;
         ensureCurrent();
-        CgPath path = names.byName.get(qualifiedName);
+        Names current = names;
+        return (module ? current.modules : current.byName).get(qualifiedName);
+    }
+
+    @Nullable
+    private String currentText(@Nullable CgPath path) {
         if (path == null) return null;
 
         // THE BUFFER FIRST, always. Resolving against the saved file would report errors about text the
@@ -234,12 +287,12 @@ public final class ProjectIndex implements ProjectSources {
         String cached = text.get(path);
         if (cached != null) return cached;
 
-        requestRead(qualifiedName, path);
+        requestRead(path);
         return null;
     }
 
     /**
-     * Starts one read per name, at most.
+     * Starts one read per file, at most.
      *
      * <p>Without the guard every keystroke that fails to resolve a type issues another request for it:
      * the analysis re-runs on each edit, misses again because nothing has landed yet, and asks again.
@@ -258,14 +311,14 @@ public final class ProjectIndex implements ProjectSources {
             return live;
         }
         String cached = text.get(path);
-        if (cached == null) requestRead(path.toString(), path);
+        if (cached == null) requestRead(path);
         return cached == null ? text.get(path) : cached;
     }
 
-    private void requestRead(String qualifiedName, CgPath path) {
-        if (!reading.add(qualifiedName)) return;
+    private void requestRead(CgPath path) {
+        if (!reading.add(path)) return;
         read.read(path, content -> {
-            reading.remove(qualifiedName);
+            reading.remove(path);
             if (content == null) return;
             text.put(path, content);
             onFilled.run();
@@ -304,9 +357,7 @@ public final class ProjectIndex implements ProjectSources {
     @Override
     @Nullable
     public String pathOf(String qualifiedName) {
-        if (qualifiedName == null) return null;
-        ensureCurrent();
-        CgPath path = names.byName.get(qualifiedName);
+        CgPath path = fileOf(qualifiedName, false);
         // NO READ, and no scheduling of one: this answers from the crawl alone, which is what makes
         // go-to-definition able to name a file the editor has never opened.
         return path == null ? null : path.toString();
@@ -326,9 +377,11 @@ public final class ProjectIndex implements ProjectSources {
     @Override
     @Nullable
     public String awaitSourceOf(String qualifiedName) {
-        if (qualifiedName == null) return null;
-        ensureCurrent();
-        CgPath path = names.byName.get(qualifiedName);
+        return awaitedText(fileOf(qualifiedName, false));
+    }
+
+    @Nullable
+    private String awaitedText(@Nullable CgPath path) {
         if (path == null) return null;
 
         String live = openBuffer.apply(path);

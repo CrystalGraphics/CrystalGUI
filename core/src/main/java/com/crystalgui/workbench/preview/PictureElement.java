@@ -4,7 +4,7 @@ import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.api.paint.pattern.CgGrid;
 import com.crystalgraphics.api.texture.CgSampler;
-import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.property.StylePropertyRegistry;

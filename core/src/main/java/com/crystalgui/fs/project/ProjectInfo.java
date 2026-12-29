@@ -13,7 +13,8 @@ import com.crystalgui.fs.CgPath;
  *
  * @param id          the project id — see {@link WorkspaceProject} for the {@code namespace.name} form
  * @param displayName what a user sees. Free text; never parsed.
- * @param color       which of the {@link ProjectFolders#COLORS} icon colours it has
+ * @param color       which of the {@link ProjectFolders#COLORS} icon colours it has, or one of its own
+ *                    ({@link ProjectFolders#customColor})
  */
 public record ProjectInfo(String id, String displayName, java.util.List<String> sourceRoots,
                          java.util.List<String> excludes, int color) {

@@ -31,6 +31,15 @@ public interface TreeDataSource<T> {
     boolean hasChildren(T item);
 
     /**
+     * The items {@code item}'s row also stands for, such as the folders a compacted row swallowed. A view
+     * treats the row as open when any of them is, and opens and closes them with it, so it stays as it was
+     * when a row grows or splits.
+     */
+    default List<T> standsFor(T item) {
+        return List.of();
+    }
+
+    /**
      * A source with nothing in it.
      *
      * <p>For the registry's factory, which needs a no-argument way to build a {@code TreeView} and

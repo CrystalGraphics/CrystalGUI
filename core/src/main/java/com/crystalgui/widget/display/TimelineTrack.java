@@ -78,6 +78,7 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
             double factor = event.getScroll() > 0f ? 1d / ZOOM_PER_NOTCH : ZOOM_PER_NOTCH;
             axis.setPixels(width());
             axis.zoomAt(local, factor);
+            event.preventDefault();
             event.stopPropagation();
         });
         onMouseDown.connect(event -> {

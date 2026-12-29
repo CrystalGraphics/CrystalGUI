@@ -424,6 +424,8 @@ public final class WindowManager {
      * area or the frame is unmeasured; the layer asks again once layout has run.
      */
     public void placeByCascade(WindowFrame frame) {
+        // Centred at its content's size, it would then grow off the work area when sizeByDefault reaches it
+        if (frame.isApplicationMain() && !frame.isSized()) return;
         float step = frame.captionHeight();
         Box area = shell.workArea();
         Box frameBox = frame.box();

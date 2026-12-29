@@ -1825,6 +1825,18 @@ public final class BoxPainter {
     private boolean paintBackdrop(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         CgBackdropFilter backdrop = backdrop(box.node(), style);
         if (backdrop == CgBackdropFilter.NONE) return false;
+        float[][] over = box.node().backdropOver();
+        if (over == null) return paintGlass(box, style, ctx, radii, backdrop);
+        boolean drawn = false;
+        for (float[] r : over) {
+            ctx.canvas().save().clip(r[0], r[1], r[2], r[3]);
+            drawn |= paintGlass(box, style, ctx, radii, backdrop);
+            ctx.canvas().restore();
+        }
+        return drawn;
+    }
+
+    private boolean paintGlass(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, CgBackdropFilter backdrop) {
         boolean solid = BackdropFilterValue.solid(backdrop);
         CgCanvasBox pane = ctx.canvas().box(0f, 0f, box.width(), box.height());
         if (solid) pane.fill(backdrop.fallback());
@@ -2503,7 +2515,8 @@ public final class BoxPainter {
 
     /** The filter {@code node} draws over what is behind it: none where its window does. @see UIElement#isBackdropBehind */
     static CgBackdropFilter backdrop(UIElement node, ComputedStyle style) {
-        return node.isBackdropBehind() ? CgBackdropFilter.NONE : style.get(StylePropertyRegistry.BACKDROP_FILTER);
+        return node.isBackdropBehind() && node.backdropOver() == null ? CgBackdropFilter.NONE
+                : style.get(StylePropertyRegistry.BACKDROP_FILTER);
     }
 
     /** Whose background {@code node} paints: its own, a child's it was handed, or none when its parent paints it. */

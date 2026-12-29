@@ -8,6 +8,7 @@
  *           ::part(label)
  *           ::part(post-icon)  its keyboard shortcut, or the arrow of a submenu
  *         .menu-separator      a line between groups
+ *         .menu-heading        the name over a group
  *
  * A dropdown's rows are dropdown::part(option), in dropdown.css.
  * A theme sets --menu-* and --kind-glyph-*.
@@ -48,6 +49,12 @@ menu {
     flex-shrink: 0;
     margin: 5px 0;
     background: var(--menu-separator);
+}
+
+.menu-heading {
+    padding: 2px 12px 4px;
+    color: var(--menu-item-disabled-fg);
+    font-size: var(--font-size-caption);
 }
 
 /* ── Rows ────────────────────────────────────────────────────────────── */

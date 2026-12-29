@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.workbench.EditorOpenOptions;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.core.settings.UserSettingsStore;
 import com.crystalgui.desktop.app.AppWindow;
@@ -55,7 +57,6 @@ import com.crystalgui.app.frameprofiler.ProfilerModel;
 import com.crystalgui.app.frameprofiler.ProfilerSettings;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.SettingsLayer;
-import com.crystalgui.desktop.taskbar.TaskbarDesigner;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
@@ -313,7 +314,6 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
                 "",
                 "F3 floats the editor's Project panel.",
                 "F4 opens one WITHOUT taking focus.",
-                "F5 opens the Taskbar Designer.",
                 "Escape is GAME MODE: only PINNED",
                 "windows paint, and they keep ticking.",
                 "",
@@ -392,9 +392,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         //
         // Beside the scratch workspace, never inside it: a session record is private and must not become
         // part of a project a resource pack ships. The dock scene keeps its own for the same reason.
-        editor = (WorkbenchApplication) desktop.applications().launch(CrystalEditor.KIND,
-                CgUiScreen.workspace());
-        if (editor == null) return;
+        // -Dcrystalgui.harness.desktop.welcome=true: the editor with no project, as a player first meets it
+        List<Resource> open = Boolean.getBoolean("crystalgui.harness.desktop.welcome") ? List.of()
+                : List.of(Resource.of(CgPath.ofProject(HarnessServer.PROJECT_ID)));
+        Application launched = desktop.applications().launch(CrystalEditor.KIND, CgUiScreen.workspace(), open);
+        if (!(launched instanceof WorkbenchApplication)) return;
+        editor = (WorkbenchApplication) launched;
         if (GRAPH_COST) graphCost = graphCostProbe();
         if (HOVER_SWEEP) hoverSweep = hoverSweepProbe();
         if (EMOJI_SCROLL) emojiScroll = emojiScrollProbe();
@@ -1070,7 +1073,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             @Override
             public void openLargeFile(Runnable onOpened) {
                 if (editor == null) return;
-                onEditor(() -> editor.workbench().openFile(CgPath.of(HarnessServer.PROJECT_ID, BASELINE_FILE), onOpened));
+                onEditor(() -> editor.workbench().open(Resource.of(CgPath.of(HarnessServer.PROJECT_ID, BASELINE_FILE)), EditorOpenOptions.DEFAULT.then(onOpened)));
             }
 
             @Override
@@ -1269,7 +1272,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
             @Override
             public void open() {
-                if (editor != null) onEditor(() -> editor.workbench().openFile(GRAPH_COST_FILE));
+                if (editor != null) onEditor(() -> editor.workbench().open(Resource.of(GRAPH_COST_FILE)));
             }
 
             /**
@@ -2412,21 +2415,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private boolean desktopKey(CgSystemInput.Keyboard.Event event) {
         if (!event.pressed() || event.repeat()) return false;
         int key = event.key();
-        if (key != CgKeyCodes.KEY_F2 && key != CgKeyCodes.KEY_F3 && key != CgKeyCodes.KEY_F4 && key != CgKeyCodes.KEY_F5) {
-            return false;
-        }
-        viewport.execute(() -> {
-            // F5 IS A CONVENIENCE, NOT THE AFFORDANCE. The designer is a registered command with its own
-            // chord and a taskbar context-menu entry, so it is reachable identically here and in game --
-            // this key exists only because a harness scene is where it gets opened forty times an hour.
-            if (key != CgKeyCodes.KEY_F5) {
-                windowKey(key);
-                return;
-            }
-            WindowFrame existing = desktop.windowManager().registry().byKey("taskbar-designer");
-            if (existing != null) existing.requestClose();
-            else TaskbarDesigner.open(document);
-        });
+        if (key != CgKeyCodes.KEY_F2 && key != CgKeyCodes.KEY_F3 && key != CgKeyCodes.KEY_F4) return false;
+        viewport.execute(() -> windowKey(key));
         return true;
     }
 

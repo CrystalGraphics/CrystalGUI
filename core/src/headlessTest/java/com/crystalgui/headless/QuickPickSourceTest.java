@@ -63,6 +63,18 @@ public class QuickPickSourceTest {
     }
 
     @Test
+    public void aCommandListIsSearchedByItsKeys() {
+        QuickPickSource source = QuickPickSource.matchingKeys(List.of(
+                new QuickPickItem("open", "Explorer", "Open In", "F5"),
+                new QuickPickItem("save", "Save", "File", "Ctrl+S"),
+                new QuickPickItem("redo", "Redo", "Edit", "Shift+E")));
+
+        assertEquals(List.of("open"), idsFor(source, "F5"));
+        assertEquals(List.of("save"), idsFor(source, "ctrl+s"));
+        assertEquals("letters inside a key's name are not a key", List.of(), idsFor(source, "hi"));
+    }
+
+    @Test
     public void anEmptyQueryHighlightsNothing() {
         QuickPickSource source = sourceOf(new QuickPickItem("a", "Apply", "File", null));
         QuickPickEntry entry = firstOf(source, SearchQuery.EMPTY);

@@ -14,7 +14,8 @@ import java.util.function.Consumer;
 
 /**
  * The ways of pasting into an editor, as VS Code's: the best one at once with a button beside it for the others, plain,
- * or chosen first. The ways themselves are the {@link TransferProvider}s offered on the {@code PasteEvent}.
+ * or chosen first. The ways themselves are the {@link TransferProvider}s offered on the {@code PasteEvent}; one offered
+ * only for a picture's address is listed, and the address is what is pasted until it is chosen.
  */
 final class EditorPaste {
 
@@ -34,20 +35,24 @@ final class EditorPaste {
     /** Pastes the best way there is, {@code own} where nothing offers one. */
     void paste(Consumer<String> own) {
         dismiss();
-        UiClipboard.process().offers(editor, offers -> {
-            if (offers.isEmpty()) {
+        UiClipboard.process().offers(editor, (ways, chosen) -> {
+            if (ways.isEmpty() && chosen.isEmpty()) {
                 UiClipboard.process().pasteText(own);
                 return;
             }
-            List<TransferProvider<?>> others = new ArrayList<>(offers.subList(1, offers.size()));
-            others.add(plain(own));
+            List<TransferProvider<?>> others = new ArrayList<>(chosen);
+            if (!ways.isEmpty()) {
+                others.addAll(0, ways.subList(1, ways.size()));
+                others.add(plain(own));
+            }
             editor.buffer().history().breakMergeRun();
             // A conversion or a file copy lands later: the button waits for the text it writes
             watching.add(editor.buffer().onChanged.connect(change -> {
                 stopWatching();
                 editor.document().scheduler().after(editor, 0, () -> offer(others));
             }));
-            UiClipboard.process().take(offers.get(0));
+            if (ways.isEmpty()) UiClipboard.process().pasteText(own);
+            else UiClipboard.process().take(ways.get(0));
         });
     }
 
@@ -59,8 +64,9 @@ final class EditorPaste {
     /** Opens the ways there are to paste, at the caret. */
     void pasteAs(Consumer<String> own) {
         dismiss();
-        UiClipboard.process().offers(editor, offers -> {
-            List<TransferProvider<?>> choices = new ArrayList<>(offers);
+        UiClipboard.process().offers(editor, (ways, chosen) -> {
+            List<TransferProvider<?>> choices = new ArrayList<>(ways);
+            choices.addAll(chosen);
             choices.add(plain(own));
             float[] at = editor.anchorInWindow(editor.getCaret());
             if (at == null || editor.document() == null) return;

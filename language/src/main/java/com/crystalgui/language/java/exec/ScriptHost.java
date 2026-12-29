@@ -1,7 +1,6 @@
 package com.crystalgui.language.java.exec;
 
 import com.crystalgui.text.lang.ProjectSources;
-import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.language.engine.JavaEngine;
 import com.crystalgui.language.engine.ScriptClassLoader;
@@ -186,10 +185,16 @@ public final class ScriptHost implements ScriptRuntime {
      */
     @Override
     public Compiled compileScript(String scriptName, String source, Map<String, String> bindingTypes) {
+        return compileScript(scriptName, source, bindingTypes, ProjectSources.NONE);
+    }
+
+    @Override
+    public Compiled compileScript(String scriptName, String source, Map<String, String> bindingTypes,
+                                  ProjectSources project) {
         String name = scriptName == null || scriptName.isEmpty() ? "Script" : scriptName;
         String className = name.endsWith(EXTENSION)
                 ? name.substring(0, name.length() - EXTENSION.length()) : name;
-        return compileSource(className.isEmpty() ? "Script" : className, source, bindingTypes);
+        return compileSource(className.isEmpty() ? "Script" : className, source, bindingTypes, project);
     }
 
     /**
@@ -200,9 +205,14 @@ public final class ScriptHost implements ScriptRuntime {
      * what a given file is — which they would the moment each asked separately.</p>
      */
     public Compiled compileSource(String className, String source, Map<String, String> bindingTypes) {
+        return compileSource(className, source, bindingTypes, ProjectSources.NONE);
+    }
+
+    public Compiled compileSource(String className, String source, Map<String, String> bindingTypes,
+                                  ProjectSources project) {
         return compile(ScriptPrelude.declaresType(source)
                 ? ScriptPrelude.compilationUnit(className, source)
-                : preludeFor(className, bindingTypes).wrap(source));
+                : preludeFor(className, bindingTypes).wrap(source), project);
     }
 
     /**
@@ -212,6 +222,10 @@ public final class ScriptHost implements ScriptRuntime {
      * cache key describes and what a caller inspecting diagnostics wants to see.</p>
      */
     public Compiled compile(ScriptPrelude.Wrapped wrapped) {
+        return compile(wrapped, ProjectSources.NONE);
+    }
+
+    public Compiled compile(ScriptPrelude.Wrapped wrapped, ProjectSources project) {
         int band = engine.band().minimumFeatureVersion();
         // THE KEY THIS SCRIPT HAD LAST TIME, which is the only way to know what to look under.
         //
@@ -221,13 +235,13 @@ public final class ScriptHost implements ScriptRuntime {
         // wasted compile, after which it is right again.
         ScriptCacheKey bare = ScriptCacheKey.of(wrapped.unitSource(), mappingsId, band);
         ScriptCacheKey key = keyFor(wrapped.unitSource(), band,
-                dependencyHints.getOrDefault(bare, Set.of()));
+                dependencyHints.getOrDefault(bare, Set.of()), project);
 
         Map<String, byte[]> cached = cache.get(key);
         if (cached != null) {
             return new Compiled(this, wrapped, key, cached, List.of(), true, true);
         }
-        ScriptCompiler.Result result = engine.compiler().compile(
+        ScriptCompiler.Result result = engine.compiler().inProject(project).compile(
                 wrapped.className(), wrapped.unitSource(), classpath, engine.releaseLevel());
 
         // WHAT IT ACTUALLY DEPENDED ON, which may not be what the hint said -- an added import reaches a
@@ -235,7 +249,7 @@ public final class ScriptHost implements ScriptRuntime {
         // text starts from the truth.
         Set<String> dependencies = result.projectSources();
         dependencyHints.put(bare, dependencies);
-        ScriptCacheKey actual = keyFor(wrapped.unitSource(), band, dependencies);
+        ScriptCacheKey actual = keyFor(wrapped.unitSource(), band, dependencies, project);
 
         // ONLY A SUCCESSFUL COMPILE IS CACHED. Caching a failure would serve it back after the author
         // fixed the file, which reads as the editor refusing to notice an edit.
@@ -266,11 +280,10 @@ public final class ScriptHost implements ScriptRuntime {
      * <p>A dependency that has since disappeared hashes as absent rather than being skipped, so a deleted
      * file is a different key too.</p>
      */
-    private ScriptCacheKey keyFor(String source, int band, Set<String> dependencies) {
+    private ScriptCacheKey keyFor(String source, int band, Set<String> dependencies, ProjectSources project) {
         if (dependencies == null || dependencies.isEmpty()) {
             return ScriptCacheKey.of(source, mappingsId, band);
         }
-        ProjectSources project = ProjectSourcesRegistry.view();
         // SORTED, so the fingerprint describes the SET rather than the order ECJ happened to ask in --
         // otherwise an identical dependency set produces a different key on a later run and never hits.
         StringBuilder digest = new StringBuilder();
@@ -551,15 +564,15 @@ public final class ScriptHost implements ScriptRuntime {
      * failure rather than a deferral.</p>
      */
     @Nullable
-    public Class<?> classOf(String qualifiedName) {
+    public Class<?> classOf(String qualifiedName, ProjectSources project) {
         if (qualifiedName == null || qualifiedName.isEmpty()) return null;
-        String source = ProjectSourcesRegistry.view().awaitSourceOf(qualifiedName);
+        String source = project.awaitSourceOf(qualifiedName);
         if (source == null) return null;
         try {
             // THROUGH THE ORDINARY COMPILE, cache and all: a project type used by three scripts is
             // compiled once, and editing it invalidates that entry exactly as it does for a script that
             // imports it. @see ScriptCacheKey
-            Compiled compiled = compileSource(qualifiedName, source, Map.of());
+            Compiled compiled = compileSource(qualifiedName, source, Map.of(), project);
             if (!compiled.successful()) {
                 // SAID OUT LOUD, because the caller cannot. A `null` here is indistinguishable from "the
                 // workspace declares no such name", and the two want opposite things from the author: one

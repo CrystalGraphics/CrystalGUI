@@ -28,7 +28,8 @@ import com.crystalgui.fs.client.WorkspaceDocuments;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -40,11 +41,11 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * <b>Two applications on one connection agree through the file.</b>
+ * <b>Two applications on one connection agree.</b>
  *
  * <p>One {@link Workspace} per connection, a {@link WorkspaceClient} and a {@link WorkspaceDocuments} per
  * application. A save in one reaches the other's watch without waiting for the server's own announcement (this
- * fixture never sends one), a clean copy reloads and a dirty one conflicts; the second application is named in the
+ * fixture never sends one), both edit one text; the second application is named in the
  * first's presence.</p>
  */
 public class TwoApplicationsOneFileTest {
@@ -69,13 +70,13 @@ public class TwoApplicationsOneFileTest {
         ProjectRegistry projects = new ProjectRegistry().register(() -> List.of(
                 new WorkspaceProject("proj", "Proj", Paths.get("/srv/proj"))));
         service = new WorkspaceService(projects, files, WorkspacePermission.ALLOW_ALL);
-        WatchHub hub = new WatchHub(service);
+        ProjectManager hub = new ProjectManager(service, FileLane.inline());
 
         link = CgInMemoryTransport.pair();
         serverSide = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "alice");
         clientSide = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         new WorkspaceBinding<>(service, hub, WorkspaceActor.LOCAL, "alice", CgPlainOps.INSTANCE)
-                .installOn(serverSide::onRequest);
+                .installOn(serverSide);
 
         workspace = Workspace.of(clientSide);
         workspace.setStorage(new CgInMemoryConfigStorage());
@@ -130,17 +131,16 @@ public class TwoApplicationsOneFileTest {
     }
 
     @Test
-    public void aSaveInOneApplicationConflictsADirtyCopyInTheOther() {
+    public void whatOneApplicationTypesTheOtherHas() {
         Document mine = open(editorDocuments);
         Document theirs = open(labDocuments);
         theirs.as(TextDocumentModel.class).buffer().insert(0, "// lab's own\n");
+        pump();
         mine.as(TextDocumentModel.class).buffer().insert(0, "// editor's\n");
-
-        editorDocuments.save(mine);
         pump();
 
-        assertEquals(DocumentState.CONFLICTING, theirs.state());
-        assertTrue("and nothing it typed was lost", text(theirs).startsWith("// lab's own"));
+        assertEquals("// editor's\n// lab's own\nclass Main {}\n", text(theirs));
+        assertEquals(text(theirs), text(mine));
     }
 
     @Test

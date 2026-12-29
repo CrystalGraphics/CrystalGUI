@@ -355,6 +355,159 @@ public final class ChangeSet {
         return new ChangeSet(kept, lengthBefore);
     }
 
+    // ── Rebasing ────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * This edit as it applies after {@code over}, when both were made on the same document. What lets two writers
+     * converge:
+     *
+     * <pre>{@code
+     * a.compose(b.map(a, false))    // yields the same document as
+     * b.compose(a.map(b, true))
+     * }</pre>
+     *
+     * @param before where both insert at one position, whether this edit's text goes first; the two sides of a
+     *               transform pass opposite values
+     *
+     * <p>Ported from {@code @codemirror/state} ({@code src/change.ts}, {@code mapSet}), MIT.</p>
+     */
+    public ChangeSet map(ChangeSet over, boolean before) {
+        if (over.lengthBefore != lengthBefore) {
+            throw new IllegalArgumentException("mapping a change on " + lengthBefore
+                    + " characters over one on " + over.lengthBefore);
+        }
+        if (over.isEmpty()) return this;
+        Sections a = new Sections(this);
+        Sections b = new Sections(over);
+        Builder out = new Builder();
+        // The section of a whose text is already in the output, for one processed in pieces
+        int inserted = -1;
+        while (true) {
+            if ((a.done() && b.len > 0) || (b.done() && a.len > 0)) {
+                throw new IllegalStateException("mismatched change sets");
+            } else if (a.ins == -1 && b.ins == -1) {
+                int len = Math.min(a.len, b.len);
+                out.keep(len);
+                a.forward(len);
+                b.forward(len);
+            } else if (b.ins >= 0 && (a.ins < 0 || inserted == a.index
+                    || (a.off == 0 && (b.len < a.len || (b.len == a.len && !before))))) {
+                // A change in over comes first: keep what it inserted, and drop what it deleted out of this
+                int len = b.len;
+                out.keep(b.ins);
+                while (len > 0) {
+                    int piece = Math.min(a.len, len);
+                    if (a.ins >= 0 && inserted < a.index && a.len <= piece) {
+                        out.change(0, a.text);
+                        inserted = a.index;
+                    }
+                    a.forward(piece);
+                    len -= piece;
+                }
+                b.next();
+            } else if (a.ins >= 0) {
+                // This edit's change, up to the next insertion in over
+                int len = 0;
+                int left = a.len;
+                while (left > 0) {
+                    if (b.ins == -1) {
+                        int piece = Math.min(left, b.len);
+                        len += piece;
+                        left -= piece;
+                        b.forward(piece);
+                    } else if (b.ins == 0 && b.len < left) {
+                        left -= b.len;
+                        b.next();
+                    } else {
+                        break;
+                    }
+                }
+                out.change(len, inserted < a.index ? a.text : "");
+                inserted = a.index;
+                a.forward(a.len - left);
+            } else if (a.done() && b.done()) {
+                return new ChangeSet(out.changes, over.lengthAfter);
+            } else {
+                throw new IllegalStateException("mismatched change sets");
+            }
+        }
+    }
+
+    /** A change set as alternating runs: {@code ins} is -1 for kept text, else the length replacing {@code len}. */
+    private static final class Sections {
+        private final List<Change> changes;
+        private final int length;
+        private int cursor;
+        private int nextChange;
+        int index = -1;
+        int len;
+        int ins;
+        int off;
+        String text = "";
+
+        Sections(ChangeSet set) {
+            this.changes = set.changes;
+            this.length = set.lengthBefore;
+            next();
+        }
+
+        void next() {
+            index++;
+            off = 0;
+            text = "";
+            Change change = nextChange < changes.size() ? changes.get(nextChange) : null;
+            if (change != null && change.from() == cursor) {
+                len = change.removed();
+                ins = change.inserted();
+                text = change.insert();
+                cursor = change.to();
+                nextChange++;
+            } else if (change != null || cursor < length) {
+                len = (change != null ? change.from() : length) - cursor;
+                ins = -1;
+                cursor += len;
+            } else {
+                len = 0;
+                ins = -2;
+            }
+        }
+
+        boolean done() {
+            return ins == -2;
+        }
+
+        void forward(int by) {
+            if (by == len) {
+                next();
+            } else {
+                len -= by;
+                off += by;
+            }
+        }
+    }
+
+    /** Collects changes left to right, joining ones that touch. */
+    private static final class Builder {
+        final List<Change> changes = new ArrayList<>();
+        private int cursor;
+
+        void keep(int length) {
+            cursor += length;
+        }
+
+        void change(int removed, String insert) {
+            if (removed == 0 && insert.isEmpty()) return;
+            Change last = changes.isEmpty() ? null : changes.get(changes.size() - 1);
+            if (last != null && last.to() == cursor) {
+                changes.set(changes.size() - 1,
+                        new Change(last.from(), cursor + removed, last.insert() + insert));
+            } else {
+                changes.add(new Change(cursor, cursor + removed, insert));
+            }
+            cursor += removed;
+        }
+    }
+
     @Override
     public String toString() {
         return "ChangeSet" + changes + " " + lengthBefore + "->" + lengthAfter;

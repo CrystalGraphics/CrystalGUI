@@ -22,7 +22,7 @@ import com.crystalgui.application.Application;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.FileOperations;
-import com.crystalgui.fs.server.WorkspaceHost;
+import com.crystalgui.gauntlet.GauntletProject;
 import com.crystalgui.workbench.WorkbenchContext;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 import com.crystalgui.language.java.classpath.HostClasspath;
@@ -170,7 +170,7 @@ public final class LanguageProbe {
     }
 
     /**
-     * Frames after the write at which Run is tried, until the file is open. {@code openFile} calls back once
+     * Frames after the write at which Run is tried, until the file is open. {@code open} calls back once
      * the tab exists and before its editor is built, so even the first try waits; and with four clients
      * sharing a machine the write and the open can take longer still.
      */
@@ -220,11 +220,11 @@ public final class LanguageProbe {
         WorkbenchContext workbench = ((WorkbenchApplication) app).workbench();
         // WRITTEN, OPENED, THEN RUN -- what a person does, so the Run command compiles THIS file rather
         // than whatever the session left in front.
-        CgPath path = CgPath.of(WorkspaceHost.DEFAULT_PROJECT_ID, SCRIPT);
+        CgPath path = CgPath.of(GauntletProject.ID, SCRIPT);
         Resource file = Resource.of(path);
         byte[] source = SCRIPT_SOURCE.getBytes(StandardCharsets.UTF_8);
         FileOperations files = workbench.workspace().files();
-        Runnable open = () -> workbench.openFile(path);
+        Runnable open = () -> workbench.open(Resource.of(path));
         // OVERWRITE what an earlier run left, or CREATE it: asked first, because a create that finds the
         // file posts a "File operation failed" balloon into the very capture being taken.
         Consumer<Object> failed = why ->
@@ -240,7 +240,7 @@ public final class LanguageProbe {
         Application app = CgUiScreen.isInstalled() ? CgUiScreen.application() : null;
         if (!(app instanceof WorkbenchApplication)) return;
         WorkbenchContext workbench = ((WorkbenchApplication) app).workbench();
-        CgPath path = CgPath.of(WorkspaceHost.DEFAULT_PROJECT_ID, SCRIPT);
+        CgPath path = CgPath.of(GauntletProject.ID, SCRIPT);
         if (!workbench.openPaths().contains(path)) {
             if (last) {
                 CrystalGuiCore.LOGGER.error("crystalgui:desktop script: {} never opened (open: {})",

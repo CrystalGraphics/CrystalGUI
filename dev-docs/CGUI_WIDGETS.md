@@ -680,6 +680,25 @@ panel.append(new UIImage("mymod:textures/gui/mario.png"));
   sent over the network are not marked, as before.
 - Use it where a picture is the content; `background` and `overlay` are decoration, and only `overlay` takes effects.
 
+## 6d. `ImagePicker` — bringing a square picture (`widget.image`)
+
+A page that fills what it is put in: a well to drop or paste a picture into, then the picture under a frame to move and
+zoom, with a preview of the result over a corner.
+
+```java
+ImagePicker picker = new ImagePicker(ImageRules.ICON);             // 10 MB, 16 to 512 pixels a side
+picker.onPicked.connect(picked -> save("icon." + picked.extension(), picked.bytes()));
+picker.onCancelled.connect(this::closePage);
+page.append(picker);
+document.focus().requestFocus(picker);                             // so Ctrl+V reaches it
+```
+
+- It takes a file, a copied picture or SVG markup. Dropping from another program needs a host that takes it; pasting
+  works everywhere. It has no file chooser.
+- A still picture is cut and scaled to at most `ImageRules.maxSide` and saved as PNG; one already square and small
+  enough is kept byte for byte. A moving picture and an SVG must keep the rules as they are.
+- `ImageRules.refusal(name, bytes)` is the same judgement in words, for a server or a tool.
+
 ## 7. `Scroller` and `ScrollerView`
 
 **Scrolling is an ordinary `UINode` capability**: an element with `overflow: hidden`/`auto` scrolls

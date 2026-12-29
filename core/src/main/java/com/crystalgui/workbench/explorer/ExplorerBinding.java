@@ -1,5 +1,12 @@
 package com.crystalgui.workbench.explorer;
 
+import org.jetbrains.annotations.Nullable;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import com.crystalgui.workbench.decoration.FileDecorationProvider;
+import com.crystalgui.workbench.decoration.FileDecoration;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.core.signal.Connection;
@@ -32,6 +39,22 @@ import java.util.Map;
  */
 public final class ExplorerBinding {
 
+    /** One recursive watch per project root, keyed by the root it covers. */
+    private final Map<CgPath, RootWatch> rootWatches = new HashMap<>();
+    /** Files that moved on the server under a dirty buffer. */
+    private final Set<CgPath> externallyChanged = new LinkedHashSet<>();
+    /** Files deleted on the server while still open here. */
+    private final Set<CgPath> externallyDeleted = new LinkedHashSet<>();
+
+    /** A watch and the listener reading it: a watch is shared, so both have to be let go. */
+    private record RootWatch(WorkspaceClient.Watch watch, Connection listener) {
+        void release() {
+            listener.disconnect();
+            watch.dispose();
+        }
+    }
+
+
     private final Workbench workbench;
 
     public ExplorerBinding(Workbench workbench) {
@@ -50,13 +73,13 @@ public final class ExplorerBinding {
     public void watchProjectRoots() {
         List<CgPath> roots = workbench.projects().roots();
         List<CgPath> gone = new ArrayList<>();
-        for (Map.Entry<CgPath, Workbench.RootWatch> each : workbench.rootWatches.entrySet()) {
+        for (Map.Entry<CgPath, RootWatch> each : rootWatches.entrySet()) {
             if (!roots.contains(each.getKey())) gone.add(each.getKey());
         }
-        for (CgPath root : gone) workbench.rootWatches.remove(root).dispose();
+        for (CgPath root : gone) rootWatches.remove(root).release();
 
         for (CgPath root : roots) {
-            if (workbench.rootWatches.containsKey(root)) continue;
+            if (rootWatches.containsKey(root)) continue;
             WorkspaceClient.Watch watch = workbench.workspace.watch(Resource.of(root), true);
             Connection listener = watch.onChanged.connect(changes -> {
                 for (FsMessages.FileChange change : changes) {
@@ -73,7 +96,7 @@ public final class ExplorerBinding {
                 // showing the listing subscribes. A watcher reaching for a widget is what kept the
                 // explorer inside the engine. @see WorkspaceTreeSource#onDidInvalidate
             });
-            workbench.rootWatches.put(root, new Workbench.RootWatch(watch, listener));
+            rootWatches.put(root, new RootWatch(watch, listener));
         }
     }
 
@@ -142,19 +165,76 @@ public final class ExplorerBinding {
         if (document == null) return;
         switch (document.state()) {
             case ORPHANED -> {
-                workbench.externallyDeleted.add(path);
-                workbench.externallyChanged.remove(path);
+                externallyDeleted.add(path);
+                externallyChanged.remove(path);
             }
             case CONFLICTING -> {
-                workbench.externallyDeleted.remove(path);
-                workbench.externallyChanged.add(path);
+                externallyDeleted.remove(path);
+                externallyChanged.add(path);
             }
             default -> {
-                workbench.externallyDeleted.remove(path);
-                workbench.externallyChanged.remove(path);
+                externallyDeleted.remove(path);
+                externallyChanged.remove(path);
             }
         }
         workbench.documentTabs.refreshTabTitles();
     }
 
+    /**
+     * The badge an externally-changed or deleted file carries — Phase 6.3.
+     *
+     * <p>Through {@code FileDecorations} rather than a second marking mechanism, so it reaches the tab
+     * <b>and</b> the file tree from one place, merges with the other providers by weight, and bubbles to
+     * the containing folder like everything else. A decoration written straight onto the tab would have
+     * needed a second one for the tree, and the two would have disagreed.</p>
+     *
+     * <p><b>It bubbles</b>, so a folder says one of its files moved without the user opening it. The
+     * recorded rule applies: the colour climbs and the badge does not — a folder wearing a
+     * {@code ✕} would be claiming the folder itself was deleted.</p>
+     */
+    private final FileDecorationProvider externalChanges = new FileDecorationProvider() {
+        @Override
+        public String label() {
+            return "Changed on the server";
+        }
+
+        @Override
+        @Nullable
+        public FileDecoration decorationFor(CgPath path) {
+            if (externallyDeleted.contains(path)) {
+                return FileDecoration.of(90, "decoration-deleted", "✕", "Deleted on the server")
+                        .withStrikethrough(true).withBubble(true);
+            }
+            if (externallyChanged.contains(path)) {
+                return FileDecoration.of(80, "decoration-conflict", "!",
+                        "Changed on the server since you opened it").withBubble(true);
+            }
+            return null;
+        }
+
+        @Override
+        public Collection<CgPath> decorated() {
+            if (externallyChanged.isEmpty() && externallyDeleted.isEmpty()) return List.of();
+            List<CgPath> all =
+                    new ArrayList<>(externallyChanged.size() + externallyDeleted.size());
+            all.addAll(externallyChanged);
+            all.addAll(externallyDeleted);
+            return all;
+        }
+    };
+
+    public FileDecorationProvider externalChanges() {
+        return externalChanges;
+    }
+
+    /** The file was saved or reverted, so it no longer differs from the server's. */
+    public void forgetExternalChange(CgPath path) {
+        externallyChanged.remove(path);
+        externallyDeleted.remove(path);
+    }
+
+    public void dispose() {
+        rootWatches.values().forEach(RootWatch::release);
+        rootWatches.clear();
+    }
 }

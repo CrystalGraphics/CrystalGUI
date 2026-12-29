@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.assist;
 
+import com.crystalgui.text.lang.ProjectSources;
 import javax.annotation.Nullable;
 import com.crystalgui.language.engine.bridge.Analysis;
 import com.crystalgui.language.java.classpath.TypeIndex;
@@ -74,6 +75,7 @@ public final class JavaCompletionProvider implements CompletionProvider {
     private final TextBuffer buffer;
     private final Supplier<Analysis> analysis;
     private final TypeIndex types;
+    private final ProjectSources project;
 
     /**
      * Analyses arbitrary text — used only for the probe parse below, and only when the ordinary analysis
@@ -124,11 +126,12 @@ public final class JavaCompletionProvider implements CompletionProvider {
         return new Snapshot(buffer.toString(), buffer.version());
     }
 
-    public JavaCompletionProvider(TextBuffer buffer, Supplier<Analysis> analysis, TypeIndex types,
+    public JavaCompletionProvider(TextBuffer buffer, Supplier<Analysis> analysis, TypeIndex types, ProjectSources project,
                            java.util.function.Function<String, Analysis> reanalyse) {
         this.buffer = buffer;
         this.analysis = analysis;
         this.types = types;
+        this.project = project;
         this.reanalyse = reanalyse;
     }
 
@@ -400,7 +403,7 @@ public final class JavaCompletionProvider implements CompletionProvider {
         // thousands of names and would bury the handful actually in scope -- IntelliJ gates them the same
         // way, behind a second Ctrl+Space, for the same reason.
         if (!request.prefix().isEmpty()) {
-            TypeIndex.Match matched = types.matching(request.prefix());
+            TypeIndex.Match matched = types.matching(request.prefix(), project);
             for (TypeIndex.Entry type : matched.entries()) items.add(unimportedTypeItem(snap, type));
             // ANY index-backed list is a SAMPLE. matching() caps what it returns whether or not it noticed
             // running out, so "it gave me thirty" does not mean thirty is all there is at a narrower query
@@ -503,7 +506,7 @@ public final class JavaCompletionProvider implements CompletionProvider {
         // ONE QUERY, and it does the splitting. Deriving packages from a capped list of ENTRIES truncates
         // by alphabet: net.minecraft holds ~4,300 classes, so forty of them are all inside
         // net.minecraft.client and most of the package list never appears. @see TypeIndex#childrenOf
-        TypeIndex.Children matched = types.childrenOf(parent, partial);
+        TypeIndex.Children matched = types.childrenOf(parent, partial, project);
         for (TypeIndex.Entry entry : matched.types()) items.add(importTypeItem(entry));
         for (String segment : matched.packages()) {
             items.add(CompletionItem.builder(segment, SymbolKind.PACKAGE)

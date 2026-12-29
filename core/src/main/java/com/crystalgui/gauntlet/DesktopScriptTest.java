@@ -174,7 +174,7 @@ public final class DesktopScriptTest extends CgGauntletController {
                 step = Step.OPEN_DESKTOP;
                 break;
             case OPEN_DESKTOP:
-                CgUiScreen.openApplication();
+                GauntletProject.openEditor();
                 step = Step.WAIT_WINDOW;
                 windowWaited = 0;
                 break;

@@ -600,11 +600,14 @@ public final class ElementStyle {
                 || p == StylePropertyRegistry.TRANSITION_DURATION || p == StylePropertyRegistry.TRANSITION_DELAY)) {
             engine.transitionsDeclared = true;
         }
+        // `currentcolor` on both sides is one computed value, as on the web: the colour moving under it runs nothing
+        boolean sameKeyword = p != StylePropertyRegistry.COLOR && oldExact == StyleColor.CURRENT
+                && newRealSlot != null && newRealSlot.exact() == StyleColor.CURRENT;
         // A starting style is where a transition runs from, never the end of one
-        if ((wasResolved && !arriving || cascaded) && !starting && engine != null) {
+        if (!sameKeyword && (wasResolved && !arriving || cascaded) && !starting && (overStarting || !unrendered && !unseen) && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
-            T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false, wasInherit);
+            T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, overStarting, wasInherit);
             T transitionTo = newValue != null ? newValue
                     : inheritedOrInitial(p, true, newRealSlot != null && newRealSlot.wide() == CssWide.INHERIT);
             StyleColor from = oldExact == null ? null : resolvedExact(p, oldExact);
@@ -871,6 +874,12 @@ public final class ElementStyle {
     boolean starting;
     /** Set while it comes back into the document: its next style is a first one, whatever it held before. */
     boolean arriving;
+    /** Set while it is not rendered, out of the document or under {@code display: none}: shown again, it starts over. */
+    boolean unrendered;
+    /** Set while the rules go on over a starting style: an {@code inherit} there is where the parent is going. */
+    boolean overStarting;
+    /** Set while the rules go on an element that will not be rendered: nothing transitions. */
+    boolean unseen;
 
     @Nullable
     private StyleEnvironment environment;

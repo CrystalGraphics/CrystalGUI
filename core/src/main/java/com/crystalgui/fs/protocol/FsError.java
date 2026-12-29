@@ -44,6 +44,9 @@ public final class FsError {
     /** A transfer id that has expired or never existed. */
     public static final String NO_SUCH_TRANSFER = "NO_SUCH_TRANSFER";
 
+    /** The client and the server speak different versions of the workspace protocol; nothing else is served. */
+    public static final String VERSION_MISMATCH = "VERSION_MISMATCH";
+
     /** Anything else. */
     public static final String FAILED = CgReplyError.FAILED;
 

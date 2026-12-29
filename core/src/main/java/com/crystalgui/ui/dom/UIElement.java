@@ -191,13 +191,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     public void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
-        // A ::before, ::after or ::marker says its events on the element it belongs to, as the web does
-        if (generatedFor() instanceof UIElement origin && (generatedName().equals("::before")
-                || generatedName().equals("::after") || generatedName().equals("::marker"))) {
-            origin.onAnimation.emit(new AnimationEvent(name, phase, generatedName(), elapsedTime));
-            return;
-        }
-        onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
+        UIElement origin = pseudoOrigin();
+        if (origin != null) origin.onAnimation.emit(new AnimationEvent(name, phase, generatedName(), elapsedTime));
+        else onAnimation.emit(new AnimationEvent(name, phase, null, elapsedTime));
+    }
+
+    /** The element this {@code ::before}, {@code ::after} or {@code ::marker} says its events on, as the web does. */
+    @Nullable
+    private UIElement pseudoOrigin() {
+        return generatedFor() instanceof UIElement origin && (generatedName().equals("::before")
+                || generatedName().equals("::after") || generatedName().equals("::marker")) ? origin : null;
     }
 
     /**
@@ -447,8 +450,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final Signal.Value<TransitionEvent> onTransition = new Signal.Value<>();
 
     @Override
-    public void transitionEvent(String property, TransitionPhase phase) {
-        onTransition.emit(new TransitionEvent(property, phase));
+    public void transitionEvent(String property, TransitionPhase phase, double elapsedTime) {
+        UIElement origin = pseudoOrigin();
+        if (origin != null) origin.onTransition.emit(new TransitionEvent(property, phase, generatedName(), elapsedTime));
+        else onTransition.emit(new TransitionEvent(property, phase, null, elapsedTime));
     }
 
     @Override
@@ -586,8 +591,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 relinked(newParent);
                 // What matches, which sheets reach it and what it inherits all come from its parents. In its shadow
                 // trees too, as a scope can end between the old parent and the new.
-                if (old != newParent && document != null) {
+                if (document != null) {
                     for (UIElement node : UIDocument.nodesIn(this)) {
+                        // A reorder stops what runs, as on the web, and matches nothing
+                        if (old == newParent) {
+                            document.styles().animations().cancelTransitions(node);
+                            continue;
+                        }
+                        document.styles().onElementMoved(node);
                         document.styles().markDirty(node);
                         if (node instanceof UISlot slot) slot.markSlotted(document.styles());
                     }
@@ -1241,6 +1252,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (made == generatedBefore) generatedBefore = null;
             else if (made == generatedAfter) generatedAfter = null;
             else generatedMarker = null;
+            // Its events are still its owner's once it is gone
+            made.generatedOrigin = this;
             generatedRoot.remove(made);
             structureChanged();
             made = null;
@@ -2103,6 +2116,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             StyleEngine engine = styleEngine();
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
+                if (getParent() == null) engine.rootFontSized(getStyle().getGeneralGroup().fontSize());
             }
         }
         // A keyword's size below is of 13px or 16 by the family it inherits
@@ -2155,6 +2169,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (content || property == StylePropertyRegistry.COUNTER_RESET || property == StylePropertyRegistry.COUNTER_SET
                     || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale(owner);
         }
+        // A list item made or unmade: its marker is counted again
+        if (property == StylePropertyRegistry.INLINE_DISPLAY && document != null) document.countersStale(this);
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
@@ -2789,10 +2805,32 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** @see #isBackdropBehind */
     public final void setBackdropBehind(boolean behind) {
-        if (backdropBehind == behind) return;
+        setBackdropBehind(behind, null);
+    }
+
+    /**
+     * {@link #setBackdropBehind(boolean)}, except over {@code ownOver}: {x, y, width, height} rectangles in this box's
+     * CSS pixels where this element's picture holds something of its own to filter, such as a popup under a menu.
+     *
+     * <pre>{@code
+     * menu.setBackdropBehind(true, new float[][] {{0f, 0f, 120f, 40f}});   // blurs the popup under its top left
+     * }</pre>
+     */
+    public final void setBackdropBehind(boolean behind, @Nullable float[][] ownOver) {
+        float[][] over = behind ? ownOver : null;
+        if (backdropBehind == behind && Arrays.deepEquals(backdropOver, over)) return;
         backdropBehind = behind;
+        backdropOver = over;
         repaint();
     }
+
+    /** Where a backdrop drawn {@linkplain #isBackdropBehind behind} is still this element's too; null for nowhere. */
+    @Nullable
+    public final float[][] backdropOver() {
+        return backdropOver;
+    }
+
+    private float[][] backdropOver;
 
     public final boolean isHitTest() {
         return get(Attribute.HIT_TEST);

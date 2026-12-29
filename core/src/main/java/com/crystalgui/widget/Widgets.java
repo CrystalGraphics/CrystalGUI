@@ -1,5 +1,7 @@
 package com.crystalgui.widget;
 
+import com.crystalgui.widget.image.ImagePicker;
+import com.crystalgui.core.image.ImageRules;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.ui.dom.GeneratedBox;
@@ -200,6 +202,9 @@ public final class Widgets implements NodeKinds {
         // A PANEL'S NOTE, placed by its container: nothing a document holds, so the Library does not list it.
         // An svg and what it holds: read from SVG text by SvgElement.parse, never built from a description
         SvgKinds.register();
+        // A PAGE an app puts up to take a picture: nothing a document holds
+        UIElementRegistry.register(ImagePicker.NAME, () -> new ImagePicker(ImageRules.ICON), NodeContract.INERT,
+                KindInfo.hidden());
         UIElementRegistry.register(EmptyState.NAME, () -> new EmptyState(""), NodeContract.INERT, KindInfo.hidden());
         // A DEBUG READOUT, never part of a document: hidden from the Library, registered so `framestats`
         // is a real tag the UA sheet can size and colour.

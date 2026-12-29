@@ -1,7 +1,7 @@
 package com.crystalgui.workbench.chrome.menu;
 
-import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.workbench.projects.ProjectIcon;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
@@ -500,18 +500,19 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         assertTrue("an unarmed menu must not turn a stray release into an activation", ran.isEmpty());
     }
 
-    /** Its name comes after the menus, and it steps aside for the ones the burger shows. */
+    /** It comes before the menus, and it steps aside for the ones the burger shows. */
     @Test
-    public void theProjectComesAfterTheMenus() {
+    public void theProjectComesBeforeTheMenus() {
         assertFalse("none yet", projectPart(MenuBarView.PROJECT_CLASS).isDisplayed());
         bar.setCollapsed(true);
-        bar.setProject("Orrery", "@nowhere:orrery");
+        bar.setProject("Orrery", new ProjectIcon("Orrery", 4));
         frame();
         UIElement project = projectPart(MenuBarView.PROJECT_CLASS);
         assertTrue(project.isDisplayed());
-        assertEquals("last, though a menu is added later", project, bar.children().get(bar.children().size() - 1));
+        assertEquals("after the burger, though a menu is added later", project, bar.children().get(1));
         assertEquals("Orrery", ((UIText) projectPart(MenuBarView.PROJECT_NAME_CLASS)).getText());
-        assertEquals("no such icon, so its letter", "O", ((WindowIcon) projectPart(MenuBarView.PROJECT_ICON_CLASS)).monogram());
+        assertFalse("no such icon, so its initials", ((ProjectIcon) projectPart(ProjectIcon.CLASS)).hasState(ProjectIcon.DRAWN_STATE));
+        assertNotNull(find(project, "project-color-4"));
 
         bar.toggleMainMenu();
         for (int i = 0; i < 4; i++) frame();

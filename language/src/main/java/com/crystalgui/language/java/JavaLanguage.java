@@ -1,5 +1,6 @@
 package com.crystalgui.language.java;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.trace.CgTrace;
@@ -245,9 +246,9 @@ public final class JavaLanguage {
      * another tier to try, and a compile error belongs to the file that has it.</p>
      */
     @Nullable
-    public static synchronized Class<?> projectClass(String qualifiedName) {
+    public static synchronized Class<?> projectClass(String qualifiedName, ProjectSources project) {
         if (interopHost == null) interopHost = hostWith(null, classpath);
-        return interopHost == null ? null : interopHost.classOf(qualifiedName);
+        return interopHost == null ? null : interopHost.classOf(qualifiedName, project);
     }
 
     /**
@@ -387,7 +388,8 @@ public final class JavaLanguage {
         }
         timed = CgTrace.stamp(UiTrace.FLOW);
         LanguageServices made =
-                new JavaLanguageServices(buffer, ready, scheduler, classNameFor(resource), classpath);
+                new JavaLanguageServices(buffer, ready, scheduler, classNameFor(resource), classpath,
+                        ProjectSourcesRegistry.of(resource));
         CgTrace.spanDone(UiTrace.FLOW, "new JavaLanguageServices (ctor + start)", timed);
         return made;
         } finally {
@@ -419,7 +421,7 @@ public final class JavaLanguage {
         // `nameOf` answers null for a file under no root, which is not a failure: a scratch script has no
         // directory worth deriving from, and the stem below is then exactly right.
         if (resource.isProject() && resource.asPath() != null) {
-            String qualified = ProjectSourcesRegistry.view().nameOf(resource.asPath().toString());
+            String qualified = ProjectSourcesRegistry.of(resource).nameOf(resource.asPath().toString());
             if (qualified != null && !qualified.isEmpty()) return qualified;
         }
 

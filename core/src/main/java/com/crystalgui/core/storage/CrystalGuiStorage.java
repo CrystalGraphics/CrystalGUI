@@ -47,6 +47,9 @@ public final class CrystalGuiStorage {
     /** What each save held, under one workspace's store. Its own store, see {@link #BACKUPS}. */
     public static final String HISTORY = "history";
 
+    /** File contents by hash, under one workspace's store. */
+    public static final String CONTENT = "content";
+
     private CrystalGuiStorage() {
     }
 

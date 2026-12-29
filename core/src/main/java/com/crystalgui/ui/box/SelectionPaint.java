@@ -18,7 +18,7 @@ import java.util.Set;
 
 /**
  * The colours an element's selected text is drawn in: its {@code ::selection} rule, or that of what holds it, as a
- * highlight is inherited; else the theme's {@code --text-selection-bg} behind the text's own colour. On an HTML page,
+ * highlight is inherited; else the theme's {@code --text-selection-bg} behind the text's own colour, grey once the focus or the window has left it. On an HTML page,
  * where {@code --page-selection} is {@code on}, it is a browser's blue behind white letters instead.
  *
  * <pre>{@code
@@ -113,10 +113,12 @@ public final class SelectionPaint {
         return rule == null ? 0 : rule;
     }
 
-    // A page whose window is behind another is grey: its document can't see the window that holds it
+    // Grey in a window behind another, which its document can't see for itself, and once the focus has left the view.
+    // A field's selection is its own, not the page's
     private static boolean behind(UIElement node) {
         UIDocument document = node.document();
-        return document != null && document.hasState("window-behind");
+        return document != null && (document.hasState("window-behind")
+                || !node.consumesTextInput() && document.selection().isUnfocused());
     }
 
     /** Whether {@code node} is on a page, highlighted as a browser does it where no rule says otherwise. */

@@ -118,7 +118,7 @@ menu.jump-list:state(rising) {
     flex-grow: 1;
     flex-shrink: 1;
     color: var(--preview-fg);
-    font-size: var(--font-size-label);
+    font-size: var(--font-size-caption);
     white-space: pre;
     text-overflow: ellipsis;
 }
@@ -204,5 +204,9 @@ menu.jump-list {
     &:open {
         transition: transform var(--motion-move) 150ms, clip-path var(--motion-move) 150ms,
                     opacity var(--motion-fade-fast) 150ms, display var(--motion-fade-fast);
+
+        @starting-style {
+            opacity: 0;
+        }
     }
 }

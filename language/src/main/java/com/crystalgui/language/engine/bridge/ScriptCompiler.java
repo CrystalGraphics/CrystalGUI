@@ -1,5 +1,6 @@
 package com.crystalgui.language.engine.bridge;
 
+import com.crystalgui.text.lang.ProjectSources;
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
@@ -59,6 +60,17 @@ public interface ScriptCompiler {
      *
      * @return this, so a host can install it where it obtains the compiler
      */
+    /**
+     * This compiler, resolving a project's own types from {@code project}. Without it none resolve.
+     *
+     * <pre>{@code
+     * engine.compiler().inProject(ProjectSourcesRegistry.of(resource))
+     * }</pre>
+     */
+    default ScriptCompiler inProject(ProjectSources project) {
+        return this;
+    }
+
     default ScriptCompiler resolveAgainst(TypeBytes types) {
         return this;
     }

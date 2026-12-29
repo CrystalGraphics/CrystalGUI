@@ -1,5 +1,6 @@
 package com.crystalgui.language.java.fix;
 
+import com.crystalgui.text.lang.ProjectSources;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.language.engine.bridge.Analysis;
@@ -46,10 +47,12 @@ public final class JavaCodeActions implements CodeActionProvider,
      * with the services rather than with a parse that is thrown away on the next keystroke.</p>
      */
     private final TypeIndex types;
+    private final ProjectSources project;
 
-    public JavaCodeActions(Supplier<Analysis> analysis, TypeIndex types) {
+    public JavaCodeActions(Supplier<Analysis> analysis, TypeIndex types, ProjectSources project) {
         this.analysis = analysis;
         this.types = types;
+        this.project = project;
     }
 
     /**
@@ -64,7 +67,7 @@ public final class JavaCodeActions implements CodeActionProvider,
     public List<String> importCandidates(String simpleName) {
         if (types == null || simpleName == null || simpleName.isEmpty()) return List.of();
         List<String> found = new ArrayList<>();
-        for (TypeIndex.Entry entry : types.matching(simpleName).entries()) {
+        for (TypeIndex.Entry entry : types.matching(simpleName, project).entries()) {
             if (entry.simpleName().equals(simpleName)) found.add(entry.qualifiedName());
         }
         return found;
@@ -73,7 +76,7 @@ public final class JavaCodeActions implements CodeActionProvider,
     /** The near misses, ranked by the index — the "did you mean" half of the same split. */
     @Override
     public List<String> similarTypeNames(String simpleName) {
-        return types == null ? List.of() : types.similar(simpleName);
+        return types == null ? List.of() : types.similar(simpleName, project);
     }
 
     @Override

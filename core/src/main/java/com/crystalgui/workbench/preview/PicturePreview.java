@@ -1,8 +1,8 @@
 package com.crystalgui.workbench.preview;
 
-import com.crystalgraphics.image.CgImage;
-import com.crystalgraphics.image.CgImagePlayback;
-import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.media.image.CgImage;
+import com.crystalgraphics.media.image.frames.CgImagePlayback;
+import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.serialization.CgStateMap;

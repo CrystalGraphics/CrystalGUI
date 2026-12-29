@@ -1,5 +1,14 @@
 package com.crystalgui.workbench.explorer;
 
+import java.util.function.BiConsumer;
+import java.util.Set;
+import java.util.HashSet;
+import org.jetbrains.annotations.Nullable;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
+import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.workbench.search.ProjectIndex;
 import com.crystalgui.document.Document;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.CgPath;
@@ -19,9 +28,8 @@ import java.util.Map;
  * a snapshot an analysis thread can read.
  *
  * <p>The workbench's own collaborator. It keeps a {@code ProjectIndex} pointed at the crawled file list,
- * each project's source roots and the text of every open buffer, contributes it to the process-wide
- * {@code ProjectSourcesRegistry} while this workbench is alive, and withdraws it when it is disposed -
- * so two workbenches are two projects rather than a fight over one slot.</p>
+ * each project's source roots and the text of every open buffer, one index per project, registered
+ * under its project while this workbench is alive.</p>
  *
  * <h3>Snapshots, because the reader is not the frame thread</h3>
  *
@@ -37,26 +45,77 @@ public final class ProjectSourcesIndex {
 
     private final Workbench workbench;
 
+    /** One per project, so a name resolves only among its own files. */
+    private final Map<String, ProjectIndex> indexes = new ConcurrentHashMap<>();
+    private volatile Map<String, List<CgPath>> filesByProject = Map.of();
+
+    // Snapshots: written on the UI thread, read from the analysis thread. Each is replaced whole.
+    private volatile List<CgPath> crawledFiles = List.of();
+    private volatile Map<String, List<String>> projectRoots = Map.of();
+    /** Open documents' text, which outranks the file on disk. */
+    private volatile Map<CgPath, String> bufferSnapshot = Map.of();
+
+    /** Set from any thread, drained once a frame: something that resolved may no longer. */
+    private volatile boolean sourcesMoved;
+
+    /** Which open documents changed since the snapshot, so only those are encoded again. UI thread. */
+    private final Set<CgPath> dirtyBuffers = new HashSet<>();
+    /** Which documents the snapshot covers. */
+    private final Set<CgPath> snapshotOver = new HashSet<>();
+    private int lastIndexRevision = -1;
+    private boolean workspaceMovedLastFrame;
+
     public ProjectSourcesIndex(Workbench workbench) {
         this.workbench = workbench;
     }
 
-    /**
-     * A background read landed, so anything that resolved without it is now out of date.
-     *
-     * <h3>A flag, because this is not the UI thread</h3>
-     *
-     * <p>It runs on whatever thread the workspace client answers on. Walking the open editors from here
-     * would reach {@code setEnabled}-shaped state and end in {@code invalidateStyleMatch()}, adding to
-     * {@code StyleEngine}'s dirty-match set while the frame is copying it — the {@code RunSessions} crash
-     * exactly, which arrives as an {@code ArrayIndexOutOfBoundsException} out of {@code advanceFrame} with
-     * nothing about this class in the trace.</p>
-     *
-     * <p>So: set, and let {@link #tick} drain it. Coalescing is free and wanted — a workspace crawl fills
-     * many files in one frame and they all mean the same single "ask again".</p>
-     */
-    public void onProjectIndexFilled() {
-        workbench.projectSourcesMoved = true;
+    /** The index of one project, registered for the engines from the first time it is asked for. */
+    public ProjectIndex indexOf(String project) {
+        return indexes.computeIfAbsent(project, id -> {
+            ProjectIndex made = new ProjectIndex(
+                    () -> filesByProject.getOrDefault(id, List.of()),
+                    each -> projectRoots.getOrDefault(each, SourceRoots.CONVENTION),
+                    // A lambda, never bufferSnapshot::get: the field is replaced on every snapshot
+                    path -> bufferSnapshot.get(path),
+                    (path, onText) -> workbench.workspace().files().readWhole(Resource.of(path))
+                            .then(read -> onText.accept(new String(read.bytes(), StandardCharsets.UTF_8)))
+                            .onError(error -> onText.accept(null)),
+                    this::markSourcesMoved);
+            ProjectSourcesRegistry.contribute(id, made);
+            return made;
+        });
+    }
+
+    /** Every file of the workspace listed so far, as of the last frame. */
+    public List<CgPath> crawledFiles() {
+        return crawledFiles;
+    }
+
+    /** An open document's text as of the last frame, or null. */
+    @Nullable
+    public String unsavedText(CgPath path) {
+        return bufferSnapshot.get(path);
+    }
+
+    /** Every open document's text as of the last frame. */
+    public void forEachUnsaved(BiConsumer<CgPath, String> each) {
+        bufferSnapshot.forEach(each);
+    }
+
+    /** {@code path}'s buffer changed; its text is taken again this frame. */
+    public void bufferChanged(CgPath path) {
+        dirtyBuffers.add(path);
+    }
+
+    /** Open editors are asked to resolve again on the next frame. Any thread. */
+    public void markSourcesMoved() {
+        sourcesMoved = true;
+    }
+
+    /** Withdraws every project's index from the engines. */
+    public void dispose() {
+        indexes.values().forEach(ProjectSourcesRegistry::remove);
+        indexes.clear();
     }
 
     /**
@@ -76,11 +135,11 @@ public final class ProjectSourcesIndex {
      */
     public void refreshProjectIndexInputs() {
         int revision = workbench.projects().indexRevision();
-        boolean workspaceMoved = revision != workbench.lastIndexRevision;
+        boolean workspaceMoved = revision != lastIndexRevision;
         if (workspaceMoved) {
-            workbench.lastIndexRevision = revision;
+            lastIndexRevision = revision;
             List<CgPath> files = workbench.projects().knownFiles();
-            workbench.crawledFiles = files;
+            crawledFiles = files;
 
             Map<String, List<String>> roots = new HashMap<>();
             for (CgPath file : files) {
@@ -88,7 +147,14 @@ public final class ProjectSourcesIndex {
                 roots.computeIfAbsent(file.project(),
                         id -> workbench.projects().sourceRootsOf(id));
             }
-            workbench.projectRoots = roots;
+            projectRoots = roots;
+
+            Map<String, List<CgPath>> byProject = new HashMap<>();
+            for (CgPath file : files) {
+                if (file != null) byProject.computeIfAbsent(file.project(), id -> new ArrayList<>()).add(file);
+            }
+            filesByProject = byProject;
+            byProject.keySet().forEach(this::indexOf);
         }
 
         // A BIGGER WORKSPACE RESOLVES MORE NAMES, so a crawl that grew is a reason to ask again.
@@ -105,8 +171,8 @@ public final class ProjectSourcesIndex {
         // debounced job whose trigger fires every frame is a job that never runs -- the first analysis
         // would be pushed back until the whole walk finished. Announcing on the frame AFTER the last
         // change fires at each point the crawl pauses, which is when its answer is worth re-asking.
-        if (!workspaceMoved && workbench.workspaceMovedLastFrame) workbench.projectSourcesMoved = true;
-        workbench.workspaceMovedLastFrame = workspaceMoved;
+        if (!workspaceMoved && workspaceMovedLastFrame) sourcesMoved = true;
+        workspaceMovedLastFrame = workspaceMoved;
 
         refreshBufferSnapshot();
     }
@@ -127,8 +193,8 @@ public final class ProjectSourcesIndex {
         // document whose text cannot be encoded never enters the snapshot at all, so the counts differ
         // for as long as it is open and every frame re-encodes every buffer -- the exact per-frame cost
         // this whole shape exists to avoid.
-        if (workbench.dirtyBuffers.isEmpty() && workbench.snapshotOver.size() == open.size()
-                && workbench.snapshotOver.containsAll(open)) return;
+        if (dirtyBuffers.isEmpty() && snapshotOver.size() == open.size()
+                && snapshotOver.containsAll(open)) return;
 
         // REBUILT WHOLE, so a closed document's text leaves with it. A stale entry here outranks the file
         // on disk, so a document that was closed and edited elsewhere would resolve to what it used to say.
@@ -138,8 +204,8 @@ public final class ProjectSourcesIndex {
             // a file nobody touched is the per-frame cost this shape exists to avoid, paid per keystroke
             // instead -- and paid for every open document rather than the one being typed into. The map
             // is still REBUILT rather than patched, so a closed document's text still leaves with it.
-            if (!workbench.dirtyBuffers.contains(path)) {
-                String held = workbench.bufferSnapshot.get(path);
+            if (!dirtyBuffers.contains(path)) {
+                String held = bufferSnapshot.get(path);
                 if (held != null) {
                     buffers.put(path, held);
                     continue;
@@ -147,7 +213,7 @@ public final class ProjectSourcesIndex {
             }
             String text;
             try {
-                text = workbench.openBufferText(path);
+                text = openBufferText(path);
             } catch (RuntimeException unreadable) {
                 // ONE DOCUMENT'S PROBLEM IS NOT THE FRAME'S. Encoding reaches into a live widget, and a
                 // document that is closing has already disposed its tokenizer -- asking it for text throws
@@ -164,13 +230,13 @@ public final class ProjectSourcesIndex {
             }
             if (text != null) buffers.put(path, text);
         }
-        workbench.bufferSnapshot = buffers;
-        workbench.snapshotOver.clear();
-        workbench.snapshotOver.addAll(open);
-        workbench.dirtyBuffers.clear();
+        bufferSnapshot = buffers;
+        snapshotOver.clear();
+        snapshotOver.addAll(open);
+        dirtyBuffers.clear();
         // The buffer tier moved, so anything that resolved against the old one is stale -- the same
         // announcement a landed read makes, for the same reason.
-        workbench.projectSourcesMoved = true;
+        sourcesMoved = true;
     }
 
     /**
@@ -186,8 +252,8 @@ public final class ProjectSourcesIndex {
      * document that did not care is one coalesced job that finds nothing changed.</p>
      */
     public void announceProjectSourcesMoved() {
-        if (!workbench.projectSourcesMoved) return;
-        workbench.projectSourcesMoved = false;
+        if (!sourcesMoved) return;
+        sourcesMoved = false;
         workbench.sheetVariables.projectMoved();
         // AND THE TREE, whose rows resolve against the same thing an editor does. A `.java` row shows
         // what the file DECLARES, read through `ProjectSources` -- which answers null for a file nobody
@@ -258,4 +324,11 @@ public final class ProjectSourcesIndex {
         }
     }
 
+    @Nullable
+    private String openBufferText(CgPath path) {
+        Document document = workbench.documents.get(Resource.of(path));
+        if (document == null) return null;
+        byte[] bytes = document.model().encode();
+        return bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
+    }
 }

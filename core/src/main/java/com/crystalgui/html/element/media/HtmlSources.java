@@ -1,5 +1,6 @@
 package com.crystalgui.html.element.media;
 
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.sheet.MediaQuery;
 import org.jetbrains.annotations.Nullable;
@@ -37,10 +38,7 @@ final class HtmlSources {
     }
 
     static boolean shows(String type) {
-        return switch (type) {
-            case "image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp", "image/svg+xml", "image/apng" -> true;
-            default -> false;
-        };
+        return CgImageTypes.isPictureType(type);
     }
 
     /** The address to ask for, or null where it names none. */

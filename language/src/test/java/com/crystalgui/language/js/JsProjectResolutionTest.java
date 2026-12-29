@@ -1,5 +1,7 @@
 package com.crystalgui.language.js;
 
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.language.TestWorkspace;
 import com.crystalgui.language.engine.EngineHost;
 import com.crystalgui.language.engine.EngineSource;
@@ -64,7 +66,7 @@ public class JsProjectResolutionTest {
     public void openWorkspace() {
         ProjectSourcesRegistry.resetForTesting();
         workspace = new TestWorkspace(".js");
-        ProjectSourcesRegistry.contribute(workspace);
+        ProjectSourcesRegistry.contribute("proj", workspace);
     }
 
     @After
@@ -76,7 +78,8 @@ public class JsProjectResolutionTest {
     private JsLanguageServices servicesFor(String text) {
         buffer = new TextBuffer(text);
         if (services != null) services.close();
-        services = new JsLanguageServices(buffer, JsLanguage.analyzer(), null, "Probe.js", null,
+        services = new JsLanguageServices(buffer, JsLanguage.analyzer(), null, "Probe.js",
+                Resource.of(CgPath.parse("proj:Probe.js")),
                 JsLanguage.typeIndexForTesting());
         return services;
     }

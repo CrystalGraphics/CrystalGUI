@@ -1,11 +1,12 @@
 package com.crystalgui.language.engine.bridge;
 
+import java.util.function.BiFunction;
+import com.crystalgui.text.lang.ProjectSources;
 import javax.annotation.Nullable;
 import java.util.function.BiPredicate;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -49,6 +50,11 @@ public interface JsExecutor {
      * stops a broken script starting.</p>
      */
     Compiled compile(String sourceName, String source);
+
+    /** As above, for a file of the project {@code project} answers for: what its imports resolve against. */
+    default Compiled compile(String sourceName, String source, ProjectSources project) {
+        return compile(sourceName, source);
+    }
 
     /**
      * Runs a compiled script <b>on the calling thread</b>, in a fresh scope.
@@ -117,14 +123,14 @@ public interface JsExecutor {
      * without a bridge method fails at LINK time with {@code NoClassDefFoundError: ContextFactory} from
      * inside a registration -- which is what the first attempt did.</p>
      *
-     * <p>A {@code Function<String, Class<?>>} and nothing richer, for the reason every crossing here is
+     * <p>A {@code BiFunction<String, ProjectSources, Class<?>>} and nothing richer, for the reason every crossing here is
      * shaped that way: the implementation is a {@code ScriptHost}, which the band cannot name. Compose
      * host-side, cross with JDK types only.</p>
      *
      * <p>Never lent by a host with no Java engine open, and the default does nothing -- such a host keeps
      * exactly the behaviour it had, where a Java name resolves against the classpath or not at all.</p>
      */
-    default void useProjectClasses(Function<String, Class<?>> loader) {
+    default void useProjectClasses(BiFunction<String, ProjectSources, Class<?>> loader) {
     }
 
     /**

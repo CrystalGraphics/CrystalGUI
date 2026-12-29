@@ -24,6 +24,7 @@ completionpopup {
     padding: 4px;
     outline: var(--border-width) solid var(--palette-border);
     background: var(--palette-bg);
+    backdrop-filter: var(--palette-glass);
 
     /* CompletionPopup.ROW_HEIGHT is the same number */
     .completion-row {

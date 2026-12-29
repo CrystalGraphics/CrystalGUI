@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.fs.Resource;
 import com.crystalgui.application.Presentation;
 
 import com.crystalgui.application.ApplicationKind;
@@ -194,6 +195,8 @@ public final class CgUiScreen {
     private static volatile boolean raiseOnShow;
     /** A launch was wanted and could not be done; retried each host frame until a window exists. */
     private static volatile boolean launchPending;
+    /** What the pending launch opens; empty for the application itself. */
+    private static volatile List<Resource> launchOpens = List.of();
     /** Whether the last session's applications were relaunched. On the document. */
     private static boolean sessionRestored;
 
@@ -525,8 +528,21 @@ public final class CgUiScreen {
      * launched if nothing runs it, retried each host frame until a window exists. Client thread.
      */
     public static void openApplication() {
+        openApplication(List.of());
+    }
+
+    /**
+     * {@link #openApplication()} on {@code open}: the application is launched with them, so one that keeps a window
+     * a project opens that project's.
+     *
+     * <pre>{@code
+     * CgUiScreen.openApplication(List.of(Resource.of(CgPath.ofProject("quest-board"))));
+     * }</pre>
+     */
+    public static void openApplication(List<Resource> open) {
         requireInstalled();
         if (!mayOpen()) return;
+        launchOpens = List.copyOf(open);
         raiseOnShow = true;
         launchPending = true;
         stayOpen();
@@ -778,6 +794,7 @@ public final class CgUiScreen {
 
     // Only while our screen is in front: a target on the window also takes the drops the game's own screens would
     private static void takeDrops(boolean take) {
+        if (takingDrops) CgDragDrop.pump();
         if (take == takingDrops) return;
         takingDrops = take;
         CgDragDrop.watch(take ? DROPS : null);
@@ -934,13 +951,16 @@ public final class CgUiScreen {
         }
         // THE WORKSPACE FIRST: the launch reads one, and the first open comes before any tick has bound it.
         connection.bind(game.connection());
-        Application app = shown.applicationHost().openPrimary(connection.workspace());
+        List<Resource> opens = launchOpens;
+        Application app = opens.isEmpty() ? shown.applicationHost().openPrimary(connection.workspace())
+                : shown.applications().launch(shown.applications().primary(), connection.workspace(), opens);
         if (app == null) {
             launchPending = true;
             return;
         }
         launchPending = false;
         raiseOnShow = false;
+        launchOpens = List.of();
         WindowFrame window = DesktopApplicationHost.mainOf(app).frame();
         if (app != primary) {
             primary = app;

@@ -4,7 +4,8 @@
     python -I -X utf8 tools/conformance/selection.py --show blocks    # one page's, printed and not kept
 
 A point is a letter, not a pixel: [text, letter] is the letter-th character that isn't a space of the text-th piece of text that has one,
-so a page laid out a pixel apart in the two is still pressed on the same letter. TextSelectionConformanceTest plays the same here.
+so a page laid out a pixel apart in the two is still pressed on the same letter. Empty space is [selector, x, y], as fractions of that
+element's box; a page lists those in <body data-spots="selector x y; ...">. TextSelectionConformanceTest plays the same here.
 """
 import argparse
 import json
@@ -39,6 +40,14 @@ window.point = (text, letter) => {
   const box = range.getClientRects()[0];
   return [box.left + box.width * .3, box.top + box.height / 2];
 };
+window.within = (selector, x, y) => {
+  const box = document.querySelector(selector).getBoundingClientRect();
+  return [box.left + box.width * x, box.top + box.height * y];
+};
+window.spots = () => (document.body.dataset.spots || '').split(';').filter(s => s.trim()).map(s => {
+  const [selector, x, y] = s.trim().split(/\s+/);
+  return [selector, +x, +y];
+});
 // A click on a summary closes its details, which the next drag must not inherit
 const opened = [...document.querySelectorAll('details')].map(d => [d, d.open]);
 window.reset = () => { opened.forEach(([d, open]) => d.open = open); getSelection().removeAllRanges(); scrollTo(0, 0); };
@@ -65,6 +74,16 @@ def drags(counts, seed):
         yield [["press", *spot(), 3], ["move", *spot()], ["release"]]
     for _ in range(12):
         yield [["press", *spot()], ["move", *spot()], ["release"], ["shift", *spot()]]
+
+
+def gaps(counts, spots):
+    """From each empty spot to the first letter and to the last, to it from the first, and a double and triple press."""
+    first, last = [0, 0], [len(counts) - 1, counts[-1] - 1]
+    for spot in spots:
+        for end in (first, last):
+            yield [["press", *spot], ["move", *end], ["release"]]
+        yield [["press", *first], ["move", *spot], ["release"]]
+        yield [["press", *spot], ["release"], ["shift", *last]]
 
 
 KEYS = {"ArrowLeft": 37, "ArrowRight": 39, "ArrowUp": 38, "ArrowDown": 40, "Home": 36, "End": 35, "a": 65}
@@ -108,10 +127,11 @@ def play(tab, does):
             tab.call("Input.dispatchKeyEvent", {**key, "type": "keyUp"})
             continue
         if what != "release":
-            at = tab.value(f"point({rest[0]}, {rest[1]})")
+            spot = isinstance(rest[0], str)
+            at = tab.value(f"within({json.dumps(rest[0])}, {rest[1]}, {rest[2]})" if spot else f"point({rest[0]}, {rest[1]})")
         mouse = {"x": at[0], "y": at[1], "button": "left"}
         if what == "press":
-            clicks = rest[2] if len(rest) > 2 else 1
+            clicks = rest[-1] if len(rest) > (3 if spot else 2) else 1
             for click in range(1, clicks + 1):
                 if click > 1:
                     tab.call("Input.dispatchMouseEvent", {**mouse, "type": "mouseReleased", "clickCount": click - 1})
@@ -139,7 +159,9 @@ def main():
         tab.value(SCRIPT + "; 1")
         texts = tab.value("texts().map(t => [t.data, letters(t).length])")
         counts = [count for _, count in texts]
-        cases = [[does, play(tab, does)] for does in [*drags(counts, name), *keys(counts, name)]]
+        spots = tab.value("spots()")
+        made = gaps(counts, spots) if spots else [*drags(counts, name), *keys(counts, name)]
+        cases = [[does, play(tab, does)] for does in made]
         pages[name] = {"html": (PAGES / f"{name}.html").read_text(encoding="utf-8"), "texts": [text for text, _ in texts], "cases": cases}
 
     names = [options.show] if options.show else sorted(each.stem for each in PAGES.glob("*.html"))

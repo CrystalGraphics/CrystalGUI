@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.dock;
 
+import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.notify.Notifications;
@@ -15,6 +16,11 @@ import com.crystalgui.text.TextPoint;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.workbench.editor.FilePaste;
+import com.crystalgui.workbench.LocalFiles;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.dock.drag.DockDropZone;
@@ -36,18 +42,17 @@ import javax.annotation.Nullable;
 /**
  * <b>Opening things</b> - the one lane from "show me this" to a tab with a live editor in it.
  *
- * <p>The workbench's own collaborator behind {@code openFile}, {@code openResource} and the dock's
- * {@code open}. It decides which document kind claims the resource, builds or reuses the panel, places
+ * <p>The workbench's own collaborator behind {@code Workbench.open} and the
+ * dock's opens. It decides which document kind claims the resource, builds or reuses the panel, places
  * it, activates it, and focuses what it opened.</p>
  *
  * <h3>Opening is asynchronous, and the continuation is the API</h3>
  *
  * <p>A file that is not already on screen has to be read before there is anything to point a caret at,
- * so {@link #openFile(CgPath, Runnable)} takes an {@code onOpened}. Positioning on the statement
+ * so {@link EditorOpenOptions#then} takes a callback. Positioning on the statement
  * <em>after</em> an open acts on the editor from before the call - which is correct for a file that
- * happened to be open already and wrong for every other, so it fails intermittently. The
- * {@code openFileAt}/{@code openResourceAt} pair exists so a caller with a target position never has to
- * write that continuation itself.</p>
+ * happened to be open already and wrong for every other, so it fails intermittently. A caller with a
+ * target position gives {@link EditorOpenOptions#at} and writes no continuation.</p>
  */
 public final class WorkbenchOpener {
 
@@ -189,49 +194,6 @@ public final class WorkbenchOpener {
     }
 
     /**
-     * Opens a file in its own tab, or focuses the tab it is already in.
-     *
-     * <p><b>Reads first, adds the tab second.</b> A tab created before the content arrives stays empty when
-     * the read fails, and the failure has nowhere to go but a status line nobody was watching — leaving a
-     * blank editor with no explanation.</p>
-     */
-    public void openFile(CgPath path) {
-        openFile(path, null);
-    }
-
-    /**
-     * Opens a file and runs {@code onOpened} <b>once the document actually exists</b>.
-     *
-     * <p><b>The callback is the whole point, because this method has two paths and only one of them is
-     * synchronous.</b> A file already on screen is activated and returns immediately; a file that is not
-     * open goes through a read, which is a round trip, and returns long before anything has
-     * been adopted. Every caller that wanted to do something <em>to</em> the file it just opened wrote
-     * the second statement as though the first had finished:</p>
-     * 
-     * @param onOpened run after the document is present and its tab is active, on both paths; never run
-     *                 if the read fails, since there is nothing to act on
-     */
-    public void openFile(CgPath path, @Nullable Runnable onOpened) {
-        openFile(path, onOpened, true);
-    }
-
-    /**
-     * As {@link #openFile(CgPath, Runnable)}, saying whether a NEW tab brings up the kind's tool windows — false for a
-     * session restore, which brings them back as they were left. @see DocumentKind#revealsToolWindows
-     */
-    public void openFile(CgPath path, @Nullable Runnable onOpened, boolean revealToolWindows) {
-        // BEFORE the already-open early return below, so re-activating a tab still promotes the file.
-        // "Recent" means recently used, not recently created -- and the branch that returns early is the
-        // common one once a session has been running for a while.
-        workbench.recentFiles.record(path);
-        if (bringToFront(refFor(path))) {
-            if (onOpened != null) onOpened.run();
-            return;
-        }
-        openResource(Resource.of(path), onOpened, revealToolWindows);
-    }
-
-    /**
      * Files dragged onto an editor area open where they land — IntelliJ's and VS Code's drag from the project tree —
      * with the zones a tab gets. What else an open does happens after: the file is recent, and a new tab brings up
      * its kind's tool windows. @see DraggedResources
@@ -241,10 +203,10 @@ public final class WorkbenchOpener {
             @Override
             public List<DockPanelRef> panelsFor(Object payload) {
                 DraggedResources dragged = TransferData.find(payload, DraggedResources.class);
-                if (dragged == null) return List.of();
                 List<DockPanelRef> panels = new ArrayList<>();
-                for (Resource resource : dragged.resources()) {
-                    // openResource's rule: a resource nothing can read opens nothing.
+                for (Resource resource : dragged != null ? dragged.resources() : localFiles(payload)) {
+                    resource = workbench.inProject(resource);
+                    // open's rule: a resource nothing can read opens nothing.
                     if (!resource.isProject() && workbench.workspace.providerFor(resource) == null) continue;
                     panels.add(workbench.refForResource(resource));
                 }
@@ -252,17 +214,35 @@ public final class WorkbenchOpener {
             }
 
             @Override
+            public Runnable refusal(Object payload) {
+                TransferFiles files = TransferData.find(payload, TransferFiles.class);
+                if (files == null) return null;
+                List<Path> refused = files.files().stream().filter(file -> !Files.isRegularFile(file)).toList();
+                return refused.isEmpty() ? null : () -> refused.forEach(FilePaste::refuse);
+            }
+
+            @Override
             public void opened(List<DockPanelRef> panels) {
                 for (DockPanelRef panel : panels) {
                     Resource resource = Resource.parse(panel.state(Workbench.PATH_STATE, ""));
-                    CgPath path = resource.asPath();
-                    if (path != null) workbench.recentFiles.record(path);
+                    workbench.recentFiles.record(resource);
                     // A TAB MOVED IS NOT A FILE OPENED: the panel factory reads the new ones on the next build, so
                     // a document the editors already hold was on screen before the drop.
                     if (workbench.editors.tabFor(EditorInput.of(resource)) == null) revealToolWindowsFor(resource);
                 }
             }
         };
+    }
+
+    /** Files another program dragged in, which open where they are. A folder opens nothing: see {@code refusal}. */
+    private static List<Resource> localFiles(Object payload) {
+        TransferFiles files = TransferData.find(payload, TransferFiles.class);
+        if (files == null) return List.of();
+        List<Resource> resources = new ArrayList<>();
+        for (Path file : files.files()) {
+            if (Files.isRegularFile(file)) resources.add(LocalFiles.resource(file));
+        }
+        return resources;
     }
 
     /** Shows the tool windows a document of {@code resource}'s kind wants beside it, keeping the keyboard where it is. */
@@ -275,7 +255,7 @@ public final class WorkbenchOpener {
     /**
      * Brings a ref that is <b>already in the layout</b> to the front, and puts the keyboard in it.
      *
-     * <p>One definition, because there were three copies of it — here, in {@link #openResource} and in
+     * <p>One definition, because there were three copies of it — here, in {@link #open} and in
      * {@link #open} — and a fix for the missing focus landed in two of them while the third, which is
      * the one a <b>session restore</b> calls, kept the bug. A restore's last act is "open the file that
      * was in front", and the arrangement has already put that file's tab in the layout, so it takes this
@@ -298,62 +278,54 @@ public final class WorkbenchOpener {
     }
 
     /**
-     * Opens anything — a project file, a decompiled class, a generated shader — in one lane.
+     * Shows {@code resource} in a tab, its own if it has one already.
      *
-     * <p>{@code openFile} and the viewer lane were two of these, and the second cost four hundred lines:
-     * its own state key, its own editor map, its own loaded-set, its own read, its own re-derivation of
-     * adopt and presentation. The cause was a document store keyed by {@code CgPath}, so anything that
-     * was not a project file could not be in it. Keyed by {@link Resource} there is one store and one
-     * lane, and {@link EditorService} is what holds it.</p>
-     *
-     * <p><b>Nothing happens when nothing knows how to read the scheme.</b> That is the ordinary state of
-     * a deployment shipping no engine: the answer to "go to declaration" is then the same as it was
-     * before any of this existed. Silence rather than an error, for the reason the three-tier absence
-     * rule gives everywhere else.</p>
-     *
-     * @param onOpened run once the document exists and its tab is active; never run if the read fails,
-     *                 since there is nothing to act on
+     * <p>A landing uses the viewer's own editor, never {@code activeEditor()}: a viewer panel carries no
+     * path state, so that answers null and the reveal silently does not happen.</p>
      */
-    public void openResource(Resource resource, @Nullable Runnable onOpened) {
-        openResource(resource, onOpened, true);
-    }
-
-    /**
-     * @param revealToolWindows whether a document opened into a NEW tab brings up its kind's tool windows. A tab already
-     *                          open is only brought to the front: switching to a document is not opening one.
-     */
-    private void openResource(Resource resource, @Nullable Runnable onOpened, boolean revealToolWindows) {
+    public void open(Resource resource, EditorOpenOptions options) {
         if (resource == null) return;
         if (!resource.isProject() && workbench.workspace.providerFor(resource) == null) return;
+        resource = workbench.inProject(resource);
+        Resource target = resource;
         CgPath path = resource.asPath();
-        if (path != null) workbench.recentFiles.record(path);
+        workbench.recentFiles.record(resource);
         DockPanelRef ref = workbench.refForResource(resource);
-        // THE TAB FIRST, so a split, a drag and a layout restore all build the panel from the ref alone
-        // and the read is the document store's business rather than this method's.
+        Runnable then = landing(resource, options);
         if (bringToFront(ref)) {
-            workbench.editors.open(EditorInput.of(resource))
-                    .then(tab -> workbench.runWhenReady(tab, onOpened));
+            if (path == null) {
+                workbench.editors.open(EditorInput.of(resource)).then(tab -> workbench.runWhenReady(tab, then));
+            } else if (then != null) {
+                then.run();
+            }
             return;
         }
-        if (revealToolWindows) revealToolWindowsFor(resource);
-        workbench.editors.open(EditorInput.of(resource))
-                .onError(failure -> Notifications.show(workbench.saveActions.openFailed(resource, failure)
-                        // AN ACTION, because a read failure is the case actions exist for: it is usually
-                        // transient (a server round trip), the recovery is exactly what was just
-                        // attempted, and without one the message names a problem and leaves the user to
-                        // find the verb again.
-                        .withAction("Retry", () -> openResource(resource, onOpened, revealToolWindows))))
+        if (options.revealsToolWindows()) revealToolWindowsFor(resource);
+        workbench.editors.open(EditorInput.of(target))
+                .onError(failure -> Notifications.show(workbench.saveActions.openFailed(target, failure)
+                        .withAction("Retry", () -> open(target, options))))
                 .then(tab -> {
                     open(DockInput.of(ref));
-                    // AFTER open(), not before: the tab has to be the active one for activeEditor() to
-                    // answer with the document this callback is about.
-                    workbench.runWhenReady(tab, onOpened);
+                    workbench.runWhenReady(tab, then);
                 });
     }
 
-    /** @see #openResource(Resource, Runnable) */
-    public void openResource(Resource resource) {
-        openResource(resource, null);
+    /** What to do once the editor exists, or null for nothing. */
+    @Nullable
+    private Runnable landing(Resource resource, EditorOpenOptions options) {
+        TextPoint at = options.point();
+        String member = options.memberName();
+        if (at == null && member == null && !options.takesFocus()) return options.callback();
+        return () -> {
+            TextEditor opened = workbench.editorFor(resource);
+            if (opened != null) {
+                if (at != null) land(resource, opened, at);
+                UIDocument window = workbench.document();
+                if (window != null) window.focus().requestFocus(opened);
+                if (member != null) revealMember(resource, opened, member);
+            }
+            if (options.callback() != null) options.callback().run();
+        };
     }
 
     /**
@@ -383,10 +355,10 @@ public final class WorkbenchOpener {
             // Ctrl+B into anything on the classpath did nothing -- and it read as the engine having
             // no answer, when the engine had simply never been asked for one.
             if (!site.resource().isProject()) {
-                openResourceAt(site.resource(), site.start(), site.member());
+                open(site.resource(), EditorOpenOptions.DEFAULT.at(site.start()).focusing().member(site.member()));
                 return;
             }
-            openFileAt(site.resource().asPath(), site.start());
+            open(Resource.of(site.resource().asPath()), EditorOpenOptions.DEFAULT.at(site.start()).focusing());
         });
     }
 
@@ -402,62 +374,11 @@ public final class WorkbenchOpener {
         return provider == null ? resource.name() : provider.languageFileName(resource);
     }
 
-    /**
-     * Opens a non-workspace resource and puts the caret at {@code at}, focusing it.
-     *
-     * <h3>One definition, two callers, and a third coming</h3>
-     *
-     * <p>Ctrl+B into a library class and Go to Class are the same act with different ways of naming the
-     * target — one has a {@code DeclarationSite}, the other has a name and a line somebody typed. The
-     * routing between them was written inline for the first caller; extracting it when the second arrived
-     * is the rule {@code routeDefinitionsOf} already states about its own two halves ("two copies would be
-     * two places for the routing rules to drift").</p>
-     *
-     * <p><b>The viewer's own editor, never {@code activeEditor()}.</b> That resolves through
-     * {@code PATH_STATE}, which a viewer panel deliberately does not carry, so it answers null here — and
-     * a null there is silent: the tab opens at the top of the file and the reveal simply does not happen,
-     * which reads as the declaration having been at line 1.</p>
-     *
-     * @param at where to put the caret, or null to open at the top — which is what a name with no
-     *           location means, and is not an error
-     */
-    public void openFileAt(CgPath path, @Nullable TextPoint at) {
-        if (path == null) return;
-        openFile(path, () -> {
-            TextEditor opened = workbench.activeEditor();
-            if (opened == null) return;
-            if (at != null) land(workbench.activeResource(), opened, at);
-            UIDocument window = workbench.document();
-            if (window != null) window.focus().requestFocus(opened);
-        });
-    }
-
     /** Puts the caret at a place in a file's text, which a tab showing only the file's preview brings back first. */
     private void land(Resource file, TextEditor opened, TextPoint at) {
         EditorService.Tab tab = workbench.editors().tabFor(EditorInput.of(file));
         if (tab != null) TextEditorView.bringForward(tab.editor());
         opened.revealAt(at);
-    }
-
-    /** @see #openFileAt — the same act for a resource the workspace does not hold. */
-    public void openResourceAt(Resource resource, @Nullable TextPoint at) {
-        openResourceAt(resource, at, null);
-    }
-
-    /**
-     * @param member the member to land on once the text exists, or null when {@code at} is already right
-     *               — see {@code DeclarationSite.member}
-     */
-    public void openResourceAt(Resource resource, @Nullable TextPoint at, @Nullable String member) {
-        if (resource == null) return;
-        openResource(resource, () -> {
-            TextEditor opened = workbench.editorFor(resource);
-            if (opened == null) return;
-            if (at != null) land(resource, opened, at);
-            UIDocument window = workbench.document();
-            if (window != null) window.focus().requestFocus(opened);
-            if (member != null) revealMember(resource, opened, member);
-        });
     }
 
     /**
@@ -533,10 +454,10 @@ public final class WorkbenchOpener {
             // element on screen is not what this factory would produce now, and never for a state change
             // that does not move the answer. @see #refreshPanelForTab
             if (view != null) {
-                workbench.placeholders.remove(ref);
+                workbench.documentTabs.forgetPlaceholder(ref);
                 return view.element();
             }
-            workbench.placeholders.put(ref, tab == null ? DocumentState.LOADING : tab.state());
+            workbench.documentTabs.placeholderShown(ref, tab == null ? DocumentState.LOADING : tab.state());
             return new UIElement();
         });
         return workbench;

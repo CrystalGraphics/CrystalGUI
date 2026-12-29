@@ -15,6 +15,16 @@ import com.crystalgui.text.lang.TypeRef;
 import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.text.TextRange;
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.testsupport.TestPlatformService;
+import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.widget.overlay.MenuItem;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import org.joml.Vector2f;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -67,6 +77,86 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
     private void show(SymbolInfo symbol) {
         popup.show(document, symbol, 10f, 10f, 14f);
         for (int i = 0; i < 2; i++) frame();
+    }
+
+    @Test
+    public void aDragAcrossItsWordsSelectsThemAndLeavesItWhereItIs() {
+        show(field("entryPoint", "Method", SymbolModifier.STATIC));
+        UIText line = null;
+        for (UIElement each : popup.composedSubtree()) {
+            if (each instanceof UIText text && text.getText().contains("entryPoint")) line = text;
+        }
+        float left = popup.box().x(), top = popup.box().y();
+        Vector2f from = Transform2D.apply(line.box().localToWorld(), 1f, line.box().height() / 2f);
+        Vector2f to = Transform2D.apply(line.box().localToWorld(), line.box().width() - 1f, line.box().height() / 2f);
+        mouse(from, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(to, -1, false);
+        mouse(to, CgMouseCodes.LEFT_BUTTON, false);
+        assertEquals(line.getText(), document.selection().text());
+        assertEquals(left, popup.box().x(), 0.01f);
+        assertEquals(top, popup.box().y(), 0.01f);
+    }
+
+    @Test
+    public void itsDescriptionIsSelectedByADragAndByCtrlAWhileSomethingElseHasTheFocus() {
+        TextEditor editor = new TextEditor();
+        editor.layout(l -> l.width(200).height(100));
+        editor.setText("behind");
+        document.append(editor);
+        frame();
+        document.focus().requestFocus(editor);
+        show(new SymbolInfo("board", SymbolKind.FIELD, TypeRef.of("int"), "com.example.Host",
+                "<p>The quest board the player opens.</p><p>Second paragraph.</p>", Set.of(), null));
+        UIText words = null;
+        for (UIElement each : popup.composedSubtree()) {
+            if (each instanceof UIText text && text.getText().startsWith("The quest")) words = text;
+        }
+        float left = popup.box().x(), top = popup.box().y();
+        Vector2f from = Transform2D.apply(words.box().localToWorld(), 2f, 6f);
+        Vector2f to = Transform2D.apply(words.box().localToWorld(), 90f, 6f);
+        mouse(from, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(to, -1, false);
+        mouse(to, CgMouseCodes.LEFT_BUTTON, false);
+        mouse(from, -1, false);
+        assertEquals(Cursor.TEXT, document.input().currentCursor());
+        assertFalse("the drag selected nothing", document.selection().text().isEmpty());
+        assertEquals(left, popup.box().x(), 0.01f);
+        assertEquals(top, popup.box().y(), 0.01f);
+        TestPlatformService.holdModifiers(CgModifiers.CTRL);
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, CgKeyCodes.KEY_A, true, false, 1L));
+        frame();
+        TestPlatformService.holdModifiers(0);
+        assertTrue(document.selection().text(), document.selection().text().contains("Second paragraph."));
+        // A right press keeps it open, and its menu is on top of it
+        mouse(from, CgMouseCodes.RIGHT_BUTTON, true);
+        mouse(from, CgMouseCodes.RIGHT_BUTTON, false);
+        for (int i = 0; i < 3; i++) frame();
+        assertTrue("the popup closed", popup.isOpen());
+        assertEquals(left, popup.box().x(), 0.01f);
+        MenuItem row = null;
+        for (UIElement each : document.composedSubtree()) {
+            if (each instanceof MenuItem item && item.box() != null) {
+                row = item;
+                break;
+            }
+        }
+        assertNotNull("no menu", row);
+        Vector2f middle = Transform2D.apply(row.box().localToWorld(), row.box().width() / 2f, row.box().height() / 2f);
+        UIElement under = document.box().hitTest(middle.x, middle.y).node();
+        while (under != null && under != row) under = under.composedParent();
+        assertSame("the menu is under the popup", row, under);
+        mouse(middle, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(middle, CgMouseCodes.LEFT_BUTTON, false);
+        assertTrue("choosing from the menu closed the popup", popup.isOpen());
+        popup.hide();
+        frame();
+        assertTrue("the caret's editor has the keys again", editor.isFocusWithin());
+    }
+
+    private void mouse(Vector2f at, int button, boolean down) {
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(at.x()), Math.round(at.y()), 0, 0,
+                button, down, 0f, 1L));
+        frame();
     }
 
     /** {@code static final Method entryPoint} — modifiers, then type, then name, in Java's own order. */

@@ -1,5 +1,7 @@
 package com.crystalgui.html.element.media;
 
+import java.util.regex.Matcher;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.html.element.HtmlAttributes;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
@@ -70,10 +72,12 @@ public final class HtmlImage extends UIImage implements HtmlTag {
         String type = node.attribute("type"), file = node.attribute(node.is("object") ? "data" : "src");
         if (file == null || file.isEmpty()) return false;
         if (type != null && !type.trim().isEmpty()) return HtmlSources.shows(type.trim().toLowerCase(Locale.ROOT));
-        return FILE.matcher(file).find();
+        if (file.regionMatches(true, 0, "data:image/", 0, 11)) return true;
+        Matcher extra = QUERY.matcher(file);
+        return CgImageTypes.isPicture(extra.find() ? file.substring(0, extra.start()) : file);
     }
 
-    private static final Pattern FILE = Pattern.compile("(?i)^data:image/|\\.(png|jpe?g|gif|webp|svg|apng)([?#].*)?$");
+    private static final Pattern QUERY = Pattern.compile("[?#]");
 
     @Override
     public void attributesChanged() {

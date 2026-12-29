@@ -10,7 +10,7 @@ import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
-import com.crystalgraphics.audio.CgSounds;
+import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.net.object.CgNetField;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.application.AppContext;

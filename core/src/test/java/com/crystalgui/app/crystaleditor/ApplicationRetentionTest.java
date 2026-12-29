@@ -1,5 +1,7 @@
 package com.crystalgui.app.crystaleditor;
 
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.CgPath;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
@@ -29,7 +31,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -108,7 +111,7 @@ public class ApplicationRetentionTest {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host",
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         workspace = WorkspaceClient.of(clientEnd);
@@ -279,7 +282,8 @@ public class ApplicationRetentionTest {
 
     /** One launch of the shipped manifest, refused loudly rather than answering null into an NPE. */
     private Application launch() {
-        Application launched = desktop.applications().launch(CrystalEditor.KIND, workspace, storage);
+        Application launched = desktop.applications().launch(CrystalEditor.KIND, workspace, storage, null,
+                List.of(Resource.of(CgPath.ofProject(PROJECT))));
         if (launched == null) throw new AssertionError("the editor manifest refused to launch");
         return launched;
     }

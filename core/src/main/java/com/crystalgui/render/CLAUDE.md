@@ -167,6 +167,7 @@ CgUiImage.Picture.of("mymod:textures/gui/panel.png").reference(256, 256).region(
 CgUiImage.mark(CgUiMark.CHEVRON_DOWN);                // a mark, in the element's `color`
 ColorField.ramp(from, to).corners(2f).image();        // a hand-drawn painter: CgUiPainter
 element.generalStyle(g -> g.overlay(CgUiImage.findIcon("crystalgui:save")));
+CgUiImage.findIcon("system:ext/psd");                 // the OS's icon for a type: SystemIcons, never a path in a name
 
 images.image(ctx, image, x, y, w, h).color(color).radii(radii).draw();      // what BoxPainter does
 images.fill(ctx, argb, 0, 0, w, h).border(1, 1, 1, 1, l, t, r, b).draw();    // a background colour, bordered

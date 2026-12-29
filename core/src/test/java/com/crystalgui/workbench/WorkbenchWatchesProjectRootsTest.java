@@ -26,7 +26,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
-import com.crystalgui.fs.server.WatchHub;
+import com.crystalgui.fs.server.FileLane;
+import com.crystalgui.fs.server.ProjectManager;
 import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
@@ -78,11 +79,11 @@ public class WorkbenchWatchesProjectRootsTest extends UiDocumentTestBase {
         link = CgInMemoryTransport.pair();
         serverEnd = CgProtocols.open(link[0], CgPlainOps.INSTANCE, () -> { }, "host");
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
-        new WorkspaceBinding<>(service, new WatchHub(service), WorkspaceActor.LOCAL, "host",
+        new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
 
         workspace = WorkspaceClient.of(clientEnd);
-        workbench = new Workbench(workspace);
+        workbench = new Workbench(workspace.project(PROJECT));
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);
@@ -164,7 +165,7 @@ public class WorkbenchWatchesProjectRootsTest extends UiDocumentTestBase {
     public void aDeletedFileLeavesTheDockWhileItsDocumentIsStillHeld() {
         for (int i = 0; i < 8; i++) frameAndPump();
         Resource main = Resource.of(CgPath.of(PROJECT, "Main.java"));
-        workbench.openFile(main.asPath());
+        workbench.open(Resource.of(main.asPath()));
         for (int i = 0; i < 8; i++) frameAndPump();
         DocumentReference held = workbench.documents.reference(main);
         assertNotNull("a second holder, as the Problems panel is", held);

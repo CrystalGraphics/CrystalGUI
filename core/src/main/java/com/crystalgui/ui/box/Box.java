@@ -149,6 +149,11 @@ public final class Box {
         return inlineRun != null;
     }
 
+    /** Whether this box is on a line as one piece, as a button or a picture in a sentence is. */
+    public boolean isAtomicInLine() {
+        return inlineRun != null && InlineLayout.atomicInLine(this);
+    }
+
     // Geometry, as the layout engine reported it.
     /** Device pixels, as Taffy laid them out; the public accessors answer CSS pixels, divided by {@link #zoom}. */
     float x, y, width, height, contentWidth, contentHeight;

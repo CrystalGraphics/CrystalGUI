@@ -18,6 +18,7 @@
  *         .editor-whitespace        a dot for a space
  *         .editor-color-swatch      a square of the colour written after it
  *         .editor-fold-placeholder  the ... in place of folded rows
+ *         .editor-peer-selection .editor-peer-caret .editor-peer-name    others' carets, .peer-0 to .peer-7
  *         .editor-caret
  *     .editor-quick-fix             the light bulb
  *     .editor-zoom                  :state(shown)
@@ -129,6 +130,44 @@ texteditor {
         display: flex;
         flex-direction: column;
         background-color: var(--editor-caret);
+    }
+
+    .editor-peer-caret.peer-0, .editor-peer-selection.peer-0, .editor-peer-name.peer-0 { --peer-color: var(--editor-peer-0); }
+    .editor-peer-caret.peer-1, .editor-peer-selection.peer-1, .editor-peer-name.peer-1 { --peer-color: var(--editor-peer-1); }
+    .editor-peer-caret.peer-2, .editor-peer-selection.peer-2, .editor-peer-name.peer-2 { --peer-color: var(--editor-peer-2); }
+    .editor-peer-caret.peer-3, .editor-peer-selection.peer-3, .editor-peer-name.peer-3 { --peer-color: var(--editor-peer-3); }
+    .editor-peer-caret.peer-4, .editor-peer-selection.peer-4, .editor-peer-name.peer-4 { --peer-color: var(--editor-peer-4); }
+    .editor-peer-caret.peer-5, .editor-peer-selection.peer-5, .editor-peer-name.peer-5 { --peer-color: var(--editor-peer-5); }
+    .editor-peer-caret.peer-6, .editor-peer-selection.peer-6, .editor-peer-name.peer-6 { --peer-color: var(--editor-peer-6); }
+    .editor-peer-caret.peer-7, .editor-peer-selection.peer-7, .editor-peer-name.peer-7 { --peer-color: var(--editor-peer-7); }
+
+    .editor-peer-selection {
+        position-scheme: none;
+        z-index: -1;
+        background-color: var(--peer-color);
+        opacity: 0.35;
+    }
+
+    .editor-peer-caret {
+        position-scheme: none;
+        z-index: 1;
+        background-color: var(--peer-color);
+    }
+
+    .editor-peer-name {
+        position-scheme: none;
+        z-index: 2;
+        padding: 0 3px;
+        border-radius: 2px;
+        white-space: nowrap;
+        color: var(--editor-peer-fg);
+        background-color: var(--peer-color);
+    }
+
+    .editor-peer-name text {
+        font-size: 7px;
+        line-height: 1.2;
+        color: var(--editor-peer-fg);
     }
 
     .editor-indent-guide {
@@ -359,3 +398,9 @@ texteditor {
     }
 }
 
+
+/* Grey once the focus or the window has left the editor */
+texteditor:not(:focus-within) .editor-selection,
+:root:state(window-behind) texteditor .editor-selection {
+    background-color: var(--selection-inactive-bg);
+}
