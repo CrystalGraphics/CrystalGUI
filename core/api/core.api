@@ -12917,6 +12917,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;Lcom/crystalgui/style/property/visual/color/StyleColor;)Z
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;Ljava/util/List;)Z
+  method public underlyingChanged (Lcom/crystalgui/style/Styleable;)V
   method public unknownKeyframes (Lcom/crystalgui/style/Styleable;Ljava/lang/String;)V
   method public variables (Ljava/util/function/Function;Ljava/util/function/Consumer;Ljava/util/function/UnaryOperator;Ljava/util/function/BiFunction;)V
   method public,static reads (Lcom/crystalgui/style/property/StyleProperty;)Z
