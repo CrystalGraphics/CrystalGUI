@@ -114,7 +114,7 @@ public class TextSelectionConformanceTest extends UiDocumentTestBase {
             int clicks = step.size() > 3 ? step.get(3).getAsInt() : 1;
             // The press is on a letter's left, which on a right-to-left one is after it
             TextPlace place = TextPlace.of(at.node(), at.offset() + (rightToLeft(at) ? 1 : 0));
-            if (!what.equals("move")) dragging = selection.begin(place, clicks, what.equals("shift"), false);
+            if (!what.equals("move")) dragging = selection.begin(at.node(), place, clicks, what.equals("shift"), false);
             else if (dragging) selection.extend(place);
         }
         return selection.text();

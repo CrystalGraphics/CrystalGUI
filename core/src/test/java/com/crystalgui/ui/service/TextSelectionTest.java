@@ -277,6 +277,15 @@ public class TextSelectionTest {
     }
 
     @Test
+    public void aPressBesideALinkBlockSelects() {
+        HtmlView view = page("<p id='one'>one two</p><a href='https://example.com/' style='display:block'>card</a>"
+                + "<div id='gap' style='height:60px'></div>");
+        UIElement gap = byId(view, "gap");
+        drag(at(gap, 150f, 30f), at(byId(view, "one"), 0f, 5f));
+        assertEquals("one two\n\ncard", document.selection().text().trim());
+    }
+
+    @Test
     public void itStaysOnItsWordsWhileThePageIsTypedInto() {
         HtmlView view = new HtmlView(HtmlHost.NONE).show(HtmlParser.document("<p>one two three</p><p>four</p>"));
         view.addClass("page");

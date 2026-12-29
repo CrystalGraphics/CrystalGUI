@@ -239,7 +239,7 @@ public final class TextSelection {
             return;
         }
         int held = document.input().modifiers();
-        if (!begin(at, event.getDetail(), CgModifiers.hasShift(held), CgModifiers.hasAlt(held))) return;
+        if (!begin(hit.node(), at, event.getDetail(), CgModifiers.hasShift(held), CgModifiers.hasAlt(held))) return;
         UIElement source = hit.node();
         boolean[] moved = {false};
         // Until it has moved a little it's a click, which whatever the text is in may be waiting for
@@ -278,13 +278,14 @@ public final class TextSelection {
     }
 
     /**
-     * What a press at {@code at} does: {@code clicks} of them in a row, {@code shift} extending what there is. False
-     * where a browser starts nothing there, and a drag from it selects nothing.
+     * What a press on {@code on} does, {@code at} being the text nearest it: {@code clicks} of them in a row,
+     * {@code shift} extending what there is. False where a browser starts nothing there, and a drag from it selects
+     * nothing.
      */
-    public boolean begin(TextPlace at, int clicks, boolean shift, boolean alt) {
+    public boolean begin(UIElement on, TextPlace at, int clicks, boolean shift, boolean alt) {
         UserSelect used = UserSelects.used(at.node());
         // A press on a link is the link's, to follow or to drag; Alt selects its words
-        if (used == UserSelect.NONE || !alt && link(at.node()) != null) return false;
+        if (used == UserSelect.NONE || !alt && link(on) != null) return false;
         if (shift && anchor != null) {
             unit = Unit.CHARACTER;
             pressed = new TextPlace[] {anchor, anchor};
