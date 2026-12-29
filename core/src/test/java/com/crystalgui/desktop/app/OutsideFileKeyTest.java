@@ -47,11 +47,13 @@ import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.ui.input.keymap.KeyBinding;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.config.inspector.InspectorRegistry;
 import com.crystalgui.workbench.LocalFiles;
+import com.crystalgui.workbench.OpenInCommands;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 
 /** Keys on files outside the project, pressed in the running editor application. */
@@ -139,6 +141,7 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
     @Test
     public void ctrlVWorksStraightAfterTheLastTabCloses() throws IOException {
         closeTheOnlyFile();
+        assertEquals(app.workbench().dock().activeGroup(), document.focus().focused());
         pasteCopiedFile();
     }
 
@@ -148,6 +151,15 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
         int[] empty = centreOf(app.workbench().dock().activeGroup());
         click(empty[0], empty[1]);
         pasteCopiedFile();
+    }
+
+    /** A second command on F5 wins over Open In wherever both are enabled. Not pressed: it starts a program. */
+    @Test
+    public void onlyOpenInClaimsF5() {
+        List<String> claiming = document.getCommands().declaredBindings().bindings().stream()
+                .filter(binding -> binding.getChord().toString().equals("F5"))
+                .map(KeyBinding::getCommandId).toList();
+        assertEquals(List.of(OpenInCommands.EXPLORER), claiming);
     }
 
     private void closeTheOnlyFile() throws IOException {

@@ -191,10 +191,10 @@ public final class ExplorerCommands {
         // EVERYTHING LISTED, not the selected row's folder.
         //
         // Scoping it to the selection is what a file operation does, because an operation knows which
-        // folder it touched. A user pressing F5 knows the opposite: they are asking precisely because
+        // folder it touched. A user asking to reload knows the opposite: they are asking precisely because
         // something changed that the tree cannot know about, and they have no way to tell it where. So a
         // per-folder reload did nothing whenever the change was anywhere else -- which is most of the
-        // time -- and read first as "F5 does not work" and then as "F5 needs two presses", since a second
+        // time -- and read first as "reload does not work" and then as "reload needs two presses", since a second
         // press after clicking elsewhere would sometimes land on the right folder.
         //
         // Cost is bounded by what is already on screen: only directories that have been listed are
@@ -278,7 +278,8 @@ public final class ExplorerCommands {
         registry.register(Command.of(REFRESH, "Reload from Disk")
                 .icon(ActionIcons.REFRESH)
                 .menu(MenuId.EXPLORER_CONTEXT, "5_refresh", 10)
-                .binding("F5")
+                // IntelliJ's Synchronize. F5 is Open In
+                .binding("Mod+Alt+Y")
                 .run(context -> {
                     Workbench workbench = workbenchFor(context);
                     ProjectFileTree tree = treeFor(context);
@@ -489,12 +490,12 @@ public final class ExplorerCommands {
         return workbench != null && !workbench.projects().roots().isEmpty();
     }
 
-    // The application-wide chords -- Mod+N, Alt+Shift+S, Mod+P, F5 -- are DECLARED on the commands
+    // The application-wide chords -- Mod+N, Alt+Shift+S, Mod+P, Mod+Alt+Y -- are DECLARED on the commands
     // above rather than bound onto a root keymap here, which is what a declared binding means.
     //
     // The reasoning that put them at the root is unchanged and worth keeping: a keymap resolves outward
     // from the FOCUSED element, so a binding on the tree is unreachable while nothing in the tree has
-    // focus -- which is how the panel looks the moment it opens, and is why F5 "needed a click first".
+    // focus -- which is how the panel looks the moment it opens, and is why reload "needed a click first".
     // Reload and Go to File are exactly the verbs you reach for before touching anything. All four are
     // chords or function keys, so unlike Delete and F2 they cannot fire while typing.
     //
