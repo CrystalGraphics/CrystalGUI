@@ -8,6 +8,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -99,6 +100,14 @@ public final class Animation {
     private long updatedAt = Long.MIN_VALUE;
 
     /** One the engine already plays. */
+    /**
+     * The web's order across elements: transitions, then CSS animations, then Java's in the order they were made. A
+     * stable sort by it keeps the first two in the order they were found.
+     */
+    public static final Comparator<Animation> COMPOSITE_ORDER = Comparator
+            .<Animation>comparingInt(each -> each.one == null ? 2 : each.one.scripted ? 2 : each.one.transitioned != null ? 0 : 1)
+            .thenComparingInt(each -> each.one != null && each.one.scripted ? each.one.order : 0);
+
     Animation(AnimationEngine engine, Styleable element, AnimationEngine.Running one) {
         this.engine = engine;
         this.element = element;
@@ -134,6 +143,12 @@ public final class Animation {
     /** As {@link #Animation(AnimationEffect, AnimationTimeline)}, on the document's clock. */
     public Animation(AnimationEffect effect) {
         this(effect, AnimationTimeline.AUTO);
+    }
+
+    /** As {@link #Animation(AnimationEffect, AnimationTimeline)}, on a timeline object. */
+    public Animation(AnimationEffect effect, Timeline timeline) {
+        this(effect, timeline.spec());
+        timeline.adopt(this);
     }
 
     /** What was asked of it before its target was in a document, in order: done once that is. */
@@ -580,6 +595,10 @@ public final class Animation {
         }
     }
 
+    boolean playedBy(AnimationEngine by) {
+        return engine == by;
+    }
+
     /** The engine dropped it because its element left the document. */
     void orphaned() {
         cancelledByEngine();
@@ -699,7 +718,8 @@ public final class Animation {
 
     /** Keeps it after a later animation would have replaced it. */
     public void persist() {
-        persisted = true;
+        persisted = one.persisted = true;
+        if (one.superseded && !one.cancelled && !noEffect && engine != null) engine.reinstate(element, one);
     }
 
     /**

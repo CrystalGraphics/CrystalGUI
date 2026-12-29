@@ -264,13 +264,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }</pre>
      *
      * <ul>
+     *   <li>One that's over is still found, so {@code play()} replays it.</li>
      *   <li>Where the element does not play it now, an idle one that shows nothing whatever is asked of it, never null.</li>
      *   <li>A name no {@code @keyframes} has is said once in the log.</li>
      *   <li>Ask for it each time: the CSS can start another by that name.</li>
      * </ul>
      */
     public Animation getAnimation(String name) {
-        List<Animation> all = getAnimations();
+        List<Animation> all = heldAnimations();
         for (int i = all.size() - 1; i >= 0; i--) {
             if (name.equals(all.get(i).animationName())) return all.get(i);
         }
@@ -279,8 +280,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return Animation.idle(this);
     }
 
-    /** As {@link #getAnimations()}, for {@code "::before"}, {@code "::after"} or {@code "::marker"} of this element. */
+    /**
+     * As {@link #getAnimations()}, for {@code "::before"}, {@code "::after"} or {@code "::marker"} of this element.
+     *
+     * @throws IllegalArgumentException for what is no pseudo-element's name
+     */
     public List<Animation> getAnimations(String pseudoElement) {
+        if (pseudoElement.equals(":before") || pseudoElement.equals(":after")) pseudoElement = ":" + pseudoElement;
+        if (!pseudoElement.startsWith("::")) throw new IllegalArgumentException("Not a pseudo-element: '" + pseudoElement + "'");
         for (Object child : composedChildren()) {
             if (child instanceof UIElement made && made.generatedFor() == this && pseudoElement.equals(made.generatedName())) {
                 return made.getAnimations();
@@ -304,22 +311,57 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return Box.centreIn(box(), other.box());
     }
 
-    /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */
+    /** Its own animations with the finished ones that show nothing, which {@link #getAnimations()} leaves out. */
+    protected final List<Animation> heldAnimations() {
+        UIDocument owner = document();
+        return owner == null ? List.of() : owner.styles().everyAnimationOf(this);
+    }
+
+    /**
+     * The animations on this element still playing, waiting or filling, in the web's order: transitions, CSS
+     * animations, then those made from Java. One that's over and shows nothing isn't in it, as on the web.
+     */
     public List<Animation> getAnimations() {
         return getAnimations(false);
     }
 
-    /** As {@link #getAnimations()}; {@code subtree} adds those on everything inside, in tree order. */
+    /**
+     * As {@link #getAnimations()}; {@code subtree} adds those on everything inside, {@code ::before} and {@code ::after}
+     * included: transitions and CSS animations in tree order, then Java's in the order they were made. As on the web it
+     * stops at a shadow tree, whose {@link ShadowRoot#getAnimations()} has its own.
+     */
     public List<Animation> getAnimations(boolean subtree) {
-        UIDocument owner = document();
-        if (owner == null) return List.of();
-        List<Animation> out = new ArrayList<>(owner.styles().animationsOf(this));
-        if (subtree) {
-            for (Object child : composedChildren()) {
-                if (child instanceof UIElement each) out.addAll(each.getAnimations(true));
-            }
-        }
+        List<Animation> out = new ArrayList<>();
+        collectAnimations(out, subtree, false);
+        if (subtree) out.sort(Animation.COMPOSITE_ORDER);
         return out;
+    }
+
+    /** {@code getAnimations(true)} with what is in shadow trees too: what a widget waits on for its own parts. */
+    protected final List<Animation> getAnimationsWithParts() {
+        List<Animation> out = new ArrayList<>();
+        collectAnimations(out, true, true);
+        out.sort(Animation.COMPOSITE_ORDER);
+        return out;
+    }
+
+    private void collectAnimations(List<Animation> out, boolean subtree, boolean shadows) {
+        UIDocument owner = document();
+        if (owner == null) return;
+        out.addAll(owner.styles().animationsOf(this));
+        if (!subtree) return;
+        if (shadows) {
+            for (Object child : composedChildren()) {
+                if (child instanceof UIElement each) each.collectAnimations(out, true, true);
+            }
+            return;
+        }
+        for (Object child : composedChildren()) {
+            if (child instanceof UIElement made && made.generatedFor() == this) made.collectAnimations(out, true, false);
+        }
+        for (UINode child : children()) {
+            if (child instanceof UIElement each) each.collectAnimations(out, true, false);
+        }
     }
 
     /**
@@ -633,7 +675,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         }
         // What already plays inside it is not the state's: a window's own content animating does not hold its close
         Set<Animation> before = everything ? null : Collections.newSetFromMap(new IdentityHashMap<>());
-        if (before != null) before.addAll(getAnimations(true));
+        if (before != null) before.addAll(getAnimationsWithParts());
         setState(name, true);
         List<Animation> started = new ArrayList<>();
         int[] ticks = {0};
@@ -642,7 +684,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             // its animations have started
             if (++ticks[0] == 1) return;
             if (ticks[0] == 2 && before != null) {
-                for (Animation each : getAnimations(true)) if (!before.contains(each)) started.add(each);
+                for (Animation each : getAnimationsWithParts()) if (!before.contains(each)) started.add(each);
             }
             if (before == null ? animationsPlaying() : anyPlaying(started)) return;
             self.disconnect();
@@ -694,7 +736,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     private boolean animationsPlaying() {
-        for (Animation each : getAnimations(true)) {
+        for (Animation each : getAnimationsWithParts()) {
             if (playsToAnEnd(each)) return true;
         }
         return false;
