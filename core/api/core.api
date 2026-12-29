@@ -5256,6 +5256,26 @@ com/crystalgui/core/dispose/Disposer
   method public,static register (Lcom/crystalgui/core/dispose/Disposable;Lcom/crystalgui/core/dispose/Disposable;)V
   method public,static resetForTesting ()V
   method public,static tryRegister (Lcom/crystalgui/core/dispose/Disposable;Lcom/crystalgui/core/dispose/Disposable;)Z
+com/crystalgui/core/image/ImageRules
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final ICON Lcom/crystalgui/core/image/ImageRules;
+  method public <init> (IIIJ)V
+  method public maxBytes ()I
+  method public maxSide ()I
+  method public maxUnpacked ()J
+  method public minSide ()I
+  method public refusal (Lcom/crystalgraphics/image/codec/CgImageInfo;)Ljava/lang/String;
+  method public refusal (Ljava/lang/String;[B)Ljava/lang/String;
+  method public sizeRefusal (J)Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static isSvg (Ljava/lang/String;)Z
+com/crystalgui/core/image/SquareCrop
+  access public,final
+  extends java/lang/Object
+  method public,static of ([BIIIIII)[B
 com/crystalgui/core/nav/NavigationHistory
   access public,final
   extends java/lang/Object
@@ -7924,7 +7944,7 @@ com/crystalgui/fs/client/FileOperations
   method public copy (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public copy (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgraphics/job/reply/CgReply;
   method public create (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
-  method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
+  method public createProject (Lcom/crystalgui/fs/protocol/FsMessages$CreateProjectRequest;)Lcom/crystalgraphics/job/reply/CgReply;
   method public delete (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public deleteProject (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public mkdir (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
@@ -8089,6 +8109,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public backup ()Lcom/crystalgui/fs/client/Backup;
   method public capabilities ()Lcom/crystalgui/fs/client/WorkspaceClient$Capabilities;
   method public copy (Ljava/lang/String;)Lcom/crystalgui/fs/client/ProjectCopy;
+  method public createProject (Lcom/crystalgui/fs/protocol/FsMessages$CreateProjectRequest;)Lcom/crystalgraphics/job/reply/CgReply;
   method public createProject (Ljava/lang/String;ZZ)Lcom/crystalgraphics/job/reply/CgReply;
   method public deleteProject (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public diskPath (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
@@ -8235,6 +8256,7 @@ com/crystalgui/fs/project/ProjectFolders
   implements com/crystalgui/fs/project/ProjectProvider
   method public <init> (Ljava/nio/file/Path;Ljava/util/List;)V
   method public create (Ljava/lang/String;ZZ)Lcom/crystalgui/fs/project/WorkspaceProject;
+  method public create (Ljava/lang/String;ZZILjava/lang/String;Z)Lcom/crystalgui/fs/project/WorkspaceProject;
   method public delete (Ljava/lang/String;)V
   method public holds (Ljava/lang/String;)Z
   method public projects ()Ljava/util/List;
@@ -8455,6 +8477,12 @@ com/crystalgui/fs/protocol/FsMessages$CreateProjectRequest
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;ZZ)V
+  method public <init> (Ljava/lang/String;ZZILjava/lang/String;Z)V
+  method public color ()I
+  method public color (I)Lcom/crystalgui/fs/protocol/FsMessages$CreateProjectRequest;
+  method public copyFrom ()Ljava/lang/String;
+  method public copyIcon ()Z
+  method public copyOf (Ljava/lang/String;Z)Lcom/crystalgui/fs/protocol/FsMessages$CreateProjectRequest;
   method public java ()Z
   method public js ()Z
   method public name ()Ljava/lang/String;
@@ -9148,6 +9176,7 @@ com/crystalgui/fs/server/WorkspaceService
   method public caseSensitive ()Z
   method public copy (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Z)V
   method public create (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;[B)Ljava/lang/String;
+  method public createProject (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/protocol/FsMessages$CreateProjectRequest;)Lcom/crystalgui/fs/project/ProjectInfo;
   method public createProject (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;ZZ)Lcom/crystalgui/fs/project/ProjectInfo;
   method public delete (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;Z)V
   method public delete (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)V
@@ -25795,6 +25824,30 @@ com/crystalgui/widget/graph/node/NodeFieldWidgets$Factory
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract create (Lcom/crystalgui/graph/NodeField;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/config/ConfigControl;
+com/crystalgui/widget/image/ImagePicker
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,final onCancelled Lcom/crystalgui/core/signal/Signal$Action;
+  field public,final onPicked Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final CHOSEN_STATE Ljava/lang/String;
+  field public,static,final FIXED_STATE Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final REFUSED_STATE Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/core/image/ImageRules;)V
+  method public claimsKey (ICI)Z
+  method public clear ()V
+  method public paste ()V
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
+com/crystalgui/widget/image/PickedImage
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;[B)V
+  method public address ()Ljava/lang/String;
+  method public bytes ()[B
+  method public extension ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/widget/layout/ContextToolbar
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -26044,6 +26097,7 @@ com/crystalgui/widget/overlay/Dialog
   method public moveTo (FF)Lcom/crystalgui/widget/overlay/Dialog;
   method public placeAt (FF)Lcom/crystalgui/widget/overlay/Dialog;
   method public placeBeside (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)Lcom/crystalgui/widget/overlay/Dialog;
+  method public placeOver (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Dialog;
   method public presentInline ()Lcom/crystalgui/widget/overlay/Dialog;
   method public pulse ()V
   method public removeWhenClosed ()Lcom/crystalgui/widget/overlay/Dialog;
@@ -30393,7 +30447,7 @@ com/crystalgui/workbench/projects/NewProjectDialog
   access public,final
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
-  method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/Collection;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/projects/NewProjectDialog;
+  method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;ZZLjava/util/function/BiConsumer;)Lcom/crystalgui/workbench/projects/NewProjectDialog;
 com/crystalgui/workbench/projects/ProjectCommands
   access public,final
   extends java/lang/Object
@@ -30412,6 +30466,7 @@ com/crystalgui/workbench/projects/ProjectIcon
   field public,static,final DRAWN_STATE Ljava/lang/String;
   field public,static,final LIGHT_CLASS Ljava/lang/String;
   method public <init> (Ljava/lang/String;I)V
+  method public setColor (I)Lcom/crystalgui/workbench/projects/ProjectIcon;
   method public,static of (Lcom/crystalgui/fs/client/Project;Ljava/lang/String;I)Lcom/crystalgui/workbench/projects/ProjectIcon;
 com/crystalgui/workbench/projects/ProjectWindows
   access public,final

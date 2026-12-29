@@ -1,5 +1,10 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.viewport.CgUiViewport;
+import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgraphics.platform.input.CgDragDrop;
+import java.util.function.BooleanSupplier;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
 import java.nio.charset.StandardCharsets;
@@ -23,7 +28,6 @@ import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
-import com.crystalgui.fs.project.ProjectFolders;
 import com.crystalgui.fs.project.ProjectRegistry;
 import com.crystalgui.fs.server.FileLane;
 import com.crystalgui.fs.provider.LocalFileSystem;
@@ -36,10 +40,18 @@ import com.crystalgui.fs.server.WorkspaceService;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.inspector.InspectorRegistry;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.image.ImagePicker;
+import com.crystalgui.widget.overlay.Dropdown;
+import com.crystalgui.ui.event.DragEvent;
+import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.workbench.app.WorkbenchApplication;
@@ -55,6 +67,7 @@ import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.workbench.projects.NewProjectDialog;
 import com.crystalgui.workbench.projects.ProjectIcon;
 import org.joml.Vector2f;
 import org.junit.After;
@@ -65,6 +78,7 @@ import org.junit.rules.TemporaryFolder;
 import javax.imageio.ImageIO;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -163,6 +177,20 @@ public class ProjectsTest {
         frames(10);
     }
 
+    /** Press and release where the element is drawn, so it is hit tested as a pointer's would be. */
+    private void click(UIElement element) {
+        Box box = element.box();
+        assertNotNull(box);
+        Vector2f at = Transform2D.apply(box.localToWorld(), box.width() * 0.5f, box.height() * 0.5f);
+        UIDocument document = element.document();
+        for (boolean down : new boolean[] {true, false}) {
+            document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(at.x()),
+                    Math.round(at.y()), 0, 0, CgMouseCodes.LEFT_BUTTON, down, 0f, down ? 1L : 2L));
+            frames(3);
+        }
+        frames(10);
+    }
+
     private void press(String selector) {
         Button button = (Button) surface.querySelector(selector);
         assertNotNull(selector, button);
@@ -172,8 +200,8 @@ public class ProjectsTest {
 
     private void create(String name) {
         press("." + WelcomeView.NEW_CLASS);
-        ((TextField) surface.querySelector(".new-project textfield")).setText(name);
-        ((Checkbox) surface.querySelectorAll(".new-project checkbox").get(1)).setChecked(true);
+        ((TextField) surface.querySelector(".new-project textfield.new-project-name")).setText(name);
+        press(".new-project-kind:state(both)");
         press(".new-project-create");
     }
 
@@ -321,6 +349,21 @@ public class ProjectsTest {
     }
 
     @Test
+    public void newProjectInTheWidgetsMenuAsksForAName() throws IOException {
+        open("alpha");
+        click(surface.querySelector("." + MenuBarView.PROJECT_CLASS));
+        click(surface.querySelector(".projects-popup menuitem"));
+
+        UIElement dialog = surface.querySelector("." + NewProjectDialog.CLASS);
+        assertNotNull(dialog);
+        assertTrue(dialog.box() != null && dialog.box().width() > 0);
+        // The menu that opened it takes the keyboard back as it closes, and must not take it from the name
+        frames(5);
+        assertEquals(surface.querySelector(".new-project textfield.new-project-name"),
+                surface.focus().focused());
+    }
+
+    @Test
     public void aProjectsOwnIconIsDrawnAndOneUnderTheSmallestIsNot() throws IOException {
         picture("alpha", 16);
         picture("beta", 8);
@@ -340,6 +383,163 @@ public class ProjectsTest {
     private void picture(String project, int side) throws IOException {
         Path folder = Files.createDirectories(projects.resolve(project + "/.crystal"));
         ImageIO.write(new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB), "png", folder.resolve("icon.png").toFile());
+    }
+
+    @Test
+    public void aPictureDroppedOnTheIconPageBecomesTheNewProjectsIcon() throws Exception {
+        launch();
+        press("." + WelcomeView.NEW_CLASS);
+        // The sheet reached the window: a swallowed rule leaves the tile its initials' size
+        assertEquals(48f, surface.querySelector(".new-project-tile ." + ProjectIcon.CLASS).box().width(), 0.5f);
+        press(".new-project-tile");
+        assertEquals(22f, surface.querySelector(".new-project-swatch").box().width(), 0.5f);
+        assertEquals(22f, surface.querySelector(".new-project-swatch").box().height(), 0.5f);
+        UIElement shownIcon = surface.querySelector(".new-project-tile ." + ProjectIcon.CLASS);
+        press(".new-project-swatch.project-color-4");
+        // Recoloured in place, which is what lets it fade
+        assertSame(shownIcon, surface.querySelector(".new-project-tile ." + ProjectIcon.CLASS));
+        assertTrue(shownIcon.hasClass("project-color-4"));
+        press(".new-project-choose");
+        ImagePicker picker = (ImagePicker) surface.querySelector("imagepicker");
+        assertNotNull(picker);
+        inside(picker, picker);
+        Path wide = folder.newFile("wide.png").toPath();
+        ImageIO.write(new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_ARGB), "png", wide.toFile());
+        dragFromOutside(picker, wide);
+        await(() -> picker.hasState(ImagePicker.CHOSEN_STATE));
+        UIElement form = surface.querySelector("." + NewProjectDialog.CLASS);
+        UIElement over = surface.querySelector(".new-project-picture");
+        assertTrue(form.hasState("covered"));
+        inside(picker.querySelector(".image-picker-use"), over);
+        inside(picker.querySelector(".image-picker-stage"), over);
+        // It covers the window that asked for it
+        assertEquals(form.box().width(), over.box().width(), 1f);
+        assertEquals(Math.max(440f, form.box().height()), over.box().height(), 1f);
+        assertEquals(middle(form).x(), middle(over).x(), 1f);
+        assertEquals(middle(form).y(), middle(over).y(), 1f);
+        UIElement dialog = form;
+
+        press(".image-picker-use");
+        await(() -> surface.querySelector("imagepicker") == null);
+        assertFalse(dialog.hasState("covered"));
+        inside(surface.querySelector(".new-project-create"), dialog);
+        inside(surface.querySelector(".new-project-kinds"), dialog);
+        inside(surface.querySelector(".new-project-identity"), dialog);
+        assertTrue(surface.querySelector(".new-project-tile ." + ProjectIcon.CLASS).hasState(ProjectIcon.DRAWN_STATE));
+
+        ((TextField) surface.querySelector(".new-project textfield.new-project-name")).setText("Alpha");
+        press(".new-project-create");
+        frames(20);
+        BufferedImage icon = ImageIO.read(projects.resolve("alpha/.crystal/icon.png").toFile());
+        assertEquals(512, icon.getWidth());
+        assertEquals(512, icon.getHeight());
+        assertEquals(List.of("alpha"), shown());
+    }
+
+    @Test
+    public void aProjectIsCopiedWithItsFilesAndIcon() throws IOException {
+        picture("alpha", 16);
+        Files.write(projects.resolve("alpha/notes.txt"), "kept".getBytes(StandardCharsets.UTF_8));
+        // Has no picture of its own, so its icon is its initials
+        Files.createDirectories(projects.resolve("zed"));
+        Files.write(projects.resolve("zed/a.txt"), "a".getBytes(StandardCharsets.UTF_8));
+        launch();
+        press("." + WelcomeView.NEW_CLASS);
+        ((Dropdown) surface.querySelector(".new-project dropdown")).select(1);
+        frames(20);
+        UIElement chosen = surface.querySelector(".new-project dropdown .project-icon");
+        assertEquals("the chosen project's icon, on the closed list", 24f, chosen.box().width(), 0.5f);
+        assertEquals(24f, chosen.box().height(), 0.5f);
+        Dropdown copy = (Dropdown) surface.querySelector(".new-project dropdown");
+        press(".new-project dropdown");
+        frames(20);
+        UIElement row = (UIElement) copy.shadowRoot().querySelector(".project-icon");
+        assertEquals("and on its row of the list", 24f, row.box().width(), 0.5f);
+        assertEquals(24f, row.box().height(), 0.5f);
+        List<?> rows = copy.shadowRoot().querySelectorAll(".project-icon");
+        UIElement initial = (UIElement) ((UIElement) rows.get(rows.size() - 1)).children().get(0);
+        assertEquals("initials are centred on a row", 12f, initial.box().x() + initial.box().width() / 2f, 1f);
+        assertEquals(12f, initial.box().y() + initial.box().height() / 2f, 1f);
+        press(".new-project dropdown");
+        frames(20);
+        frames(10);
+        ((TextField) surface.querySelector(".new-project textfield.new-project-name")).setText("Beta");
+        press(".new-project-create");
+        frames(20);
+        assertTrue(Files.exists(projects.resolve("beta/notes.txt")));
+        assertTrue(Files.exists(projects.resolve("beta/.crystal/icon.png")));
+    }
+
+    /** A file dragged in from another program and let go over the middle of {@code over}, as a window hands it on. */
+    private void dragFromOutside(UIElement over, Path file) {
+        Vector2f at = middle(over);
+        CgDragDrop.Incoming drag = new CgDragDrop.Incoming() {
+            @Override
+            public List<String> formats() {
+                return List.of(CgClipboard.FILES);
+            }
+
+            @Override
+            public byte[] read(String format) {
+                return (file.toUri() + "\r\n").getBytes(StandardCharsets.UTF_8);
+            }
+
+            @Override
+            public float x() {
+                return at.x();
+            }
+
+            @Override
+            public float y() {
+                return at.y();
+            }
+
+            @Override
+            public int modifiers() {
+                return CgModifiers.NONE;
+            }
+        };
+        CgUiViewport viewport = CgUiViewport.open(surface, CgUiViewport.Threading.INLINE, "projects-drag");
+        viewport.over(drag);
+        frames(3);
+        assertEquals("nothing takes it at " + at, CgDragDrop.COPY, viewport.over(drag));
+        viewport.drop(drag);
+        frames(3);
+    }
+
+    private void drop(UIElement target, Path file) {
+        surface.input().send(target, new DragEvent.Drop(target, new ReadOnlyVec2f(new Vector2f()), target,
+                new TransferFiles(List.of(file), false)));
+    }
+
+    /** Frames until {@code done}, for work that answers from another thread. */
+    private void await(BooleanSupplier done) throws InterruptedException {
+        for (int i = 0; i < 400 && !done.getAsBoolean(); i++) {
+            Thread.sleep(10);
+            frames(1);
+        }
+        assertTrue(done.getAsBoolean());
+        frames(5);
+    }
+
+    private static Vector2f middle(UIElement part) {
+        Box box = part.box();
+        assertNotNull(box);
+        return Transform2D.apply(box.localToWorld(), box.width() * 0.5f, box.height() * 0.5f);
+    }
+
+    private void inside(UIElement part, UIElement whole) {
+        assertNotNull(part);
+        Box box = part.box(), around = whole.box();
+        assertNotNull(box);
+        Vector2f at = Transform2D.apply(box.localToWorld(), 0, 0);
+        Vector2f end = Transform2D.apply(box.localToWorld(), box.width(), box.height());
+        Vector2f from = Transform2D.apply(around.localToWorld(), 0, 0);
+        Vector2f to = Transform2D.apply(around.localToWorld(), around.width(), around.height());
+        String where = part + " " + at + " to " + end + " in " + from + " to " + to;
+        assertTrue(where, box.width() > 0 && box.height() > 0);
+        assertTrue(where, at.x() >= from.x() - 1 && at.y() >= from.y() - 1);
+        assertTrue(where, end.x() <= to.x() + 1 && end.y() <= to.y() + 1);
     }
 
     @Test

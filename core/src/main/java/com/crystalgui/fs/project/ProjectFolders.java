@@ -9,6 +9,9 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
+import java.nio.file.FileVisitResult;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -24,6 +27,7 @@ import java.util.Locale;
  * registry.register(folders);
  *
  * WorkspaceProject made = folders.create("Quest Board", true, false);   // projects/quest-board/
+ * folders.create("Quest Board 2", false, false, 3, "quest-board", true);  // a copy, in the fourth colour
  * }</pre>
  *
  * <p>{@code project.json} holds what a folder name can't, the name to show and the icon's colour; a folder
@@ -102,16 +106,32 @@ public final class ProjectFolders implements ProjectProvider {
      *         {@code FILE_EXISTS} when the folder is there already
      */
     public synchronized WorkspaceProject create(String name, boolean java, boolean js) {
+        return create(name, java, js, -1, "", true);
+    }
+
+    /**
+     * As {@link #create(String, boolean, boolean)}, with a colour and, optionally, another project's files to start
+     * from. Links are not followed, and the copy has its own {@code project.json}.
+     *
+     * @param color    the icon's colour, below {@link #COLORS}, or -1 for the next one
+     * @param copyFrom the id of the project to copy, or empty
+     * @param copyIcon whether the copy keeps the icon of the one it came from
+     * @throws CgFileSystemException also {@code FILE_NOT_FOUND} when {@code copyFrom} names no project
+     */
+    public synchronized WorkspaceProject create(String name, boolean java, boolean js, int color, String copyFrom,
+                                                boolean copyIcon) {
         String id = idFor(name);
         if (id.isEmpty()) throw new CgFileSystemException(CgFileError.INVALID_PATH, "not a project name: " + name);
         Path folder = base.resolve(id);
         if (Files.exists(folder)) {
             throw new CgFileSystemException(CgFileError.FILE_EXISTS, "a project called " + id + " already exists");
         }
+        Path source = copyFrom.isEmpty() ? null : require(copyFrom);
         JsonObject manifest = new JsonObject();
         manifest.addProperty("name", name.trim());
-        manifest.addProperty("color", folders().size() % COLORS);
+        manifest.addProperty("color", color < 0 ? folders().size() % COLORS : color % COLORS);
         try {
+            if (source != null) copy(source, folder, copyIcon);
             Files.createDirectories(folder.resolve(SourceRoots.RESOURCES));
             if (java) starter(folder.resolve(SourceRoots.JAVA), "Main.java", JAVA_STARTER);
             if (js) starter(folder.resolve(SourceRoots.JS), "Main.js", JS_STARTER);
@@ -121,6 +141,27 @@ public final class ProjectFolders implements ProjectProvider {
         }
         created++;
         return read(folder);
+    }
+
+    private static void copy(Path source, Path target, boolean icon) throws IOException {
+        Files.walkFileTree(source, new SimpleFileVisitor<Path>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) throws IOException {
+                Files.createDirectories(target.resolve(source.relativize(directory).toString()));
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                Path relative = source.relativize(file);
+                // A link could point anywhere on the server's disk
+                if (!attributes.isRegularFile() || relative.toString().equals(MANIFEST)) return FileVisitResult.CONTINUE;
+                if (!icon && relative.getNameCount() == 2 && relative.getName(0).toString().equals(".crystal")
+                        && relative.getName(1).toString().startsWith("icon")) return FileVisitResult.CONTINUE;
+                Files.copy(file, target.resolve(relative.toString()));
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 
     private static void starter(Path directory, String file, String source) throws IOException {

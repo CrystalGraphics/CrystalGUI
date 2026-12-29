@@ -189,11 +189,11 @@ public final class ProjectWindows {
 
     /** Asks for a new project, then opens it. */
     public void create() {
-        list(entries -> {
-            List<String> taken = new ArrayList<>();
-            for (FsMessages.ProjectEntry entry : entries) taken.add(entry.id());
-            NewProjectDialog.open(host, workspace, taken, id -> open(id, id));
-        });
+        list(entries -> NewProjectDialog.open(host, workspace, entries, project != null,
+                preferred.get() == OpenIn.THIS_WINDOW, (id, newWindow) -> {
+                    if (project != null && newWindow) openInNewWindow(id);
+                    else replace(id);
+                }));
     }
 
     public void rename(FsMessages.ProjectEntry entry) {

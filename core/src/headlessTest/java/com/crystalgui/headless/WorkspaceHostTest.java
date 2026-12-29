@@ -234,6 +234,31 @@ public class WorkspaceHostTest {
     }
 
     @Test
+    public void aCopiedProjectHasItsFilesAndItsOwnNameAndColour() throws IOException {
+        Path projects = folder.getRoot().toPath();
+        Files.createDirectories(projects.resolve("older/.crystal"));
+        Files.write(projects.resolve("older/notes.txt"), new byte[] {1});
+        Files.write(projects.resolve("older/.crystal/icon.png"), new byte[] {2});
+        Files.write(projects.resolve("older/project.json"), "{\"name\":\"Older\",\"color\":1}".getBytes("UTF-8"));
+        serve(projects);
+        WorkspaceClient workspace = WorkspaceClient.over(clientEnd::call, clientEnd::onNotify, CgPlainOps.INSTANCE);
+
+        CgReply<FsMessages.ProjectEntry> made = workspace.createProject(
+                new FsMessages.CreateProjectRequest("Newer", false, false).copyOf("older", false).color(4));
+        CgReply<FsMessages.ProjectEntry> missing = workspace.createProject(
+                new FsMessages.CreateProjectRequest("Third", false, false).copyOf("nowhere", true));
+        pump();
+
+        assertNotNull("refused: " + made.error(), made.result());
+        assertEquals("Newer", made.result().displayName());
+        assertEquals(4, made.result().color());
+        assertTrue(Files.exists(projects.resolve("newer/notes.txt")));
+        assertFalse(Files.exists(projects.resolve("newer/.crystal/icon.png")));
+        assertEquals(FsError.NOT_FOUND, missing.error().code());
+        assertFalse(Files.exists(projects.resolve("third")));
+    }
+
+    @Test
     public void aSubscriberGetsTheTreeOnceAndThenOnlyWhatChanges() throws Exception {
         Path projects = folder.getRoot().toPath();
         Path notes = projects.resolve("notes");

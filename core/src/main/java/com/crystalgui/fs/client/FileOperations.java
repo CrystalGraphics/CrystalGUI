@@ -412,8 +412,8 @@ public final class FileOperations {
     }
 
     /** Makes a project. Not undoable: taking one back would delete a folder. */
-    public CgReply<FsMessages.ProjectEntry> createProject(String name, boolean java, boolean js) {
-        return calls.send(FsMethods.CREATE_PROJECT, new FsMessages.CreateProjectRequest(name, java, js));
+    public CgReply<FsMessages.ProjectEntry> createProject(FsMessages.CreateProjectRequest request) {
+        return calls.send(FsMethods.CREATE_PROJECT, request);
     }
 
     public CgReply<FsMessages.ProjectEntry> renameProject(String id, String name) {

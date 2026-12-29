@@ -162,7 +162,10 @@ public final class WorkspaceBinding<T> {
         });
         router.file(FsMethods.CREATE_PROJECT, request -> {
             service.authoriseCreate(actor, request.name());
-            return FileTask.of(() -> trusted.createProject(actor, request.name(), request.java(), request.js()))
+            if (!request.copyFrom().isEmpty()) {
+                service.authorise(actor, CgPath.ofProject(request.copyFrom()), WorkspaceOperation.READ);
+            }
+            return FileTask.of(() -> trusted.createProject(actor, request))
                     .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
                     .map(this::entry);
         });

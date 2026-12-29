@@ -3,6 +3,7 @@ package com.crystalgui.fs.server;
 import java.nio.file.Path;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.fs.protocol.FsMessages.CreateProjectRequest;
 import com.crystalgui.fs.protocol.ScriptingMode;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.project.ProjectFolders;
@@ -130,9 +131,18 @@ public final class WorkspaceService {
     }
 
     public ProjectInfo createProject(WorkspaceActor actor, String name, boolean java, boolean js) {
-        authoriseCreate(actor, name);
+        return createProject(actor, new CreateProjectRequest(name, java, js));
+    }
+
+    /** As {@link #createProject(WorkspaceActor, String, boolean, boolean)}; copying one also takes reading it. */
+    public ProjectInfo createProject(WorkspaceActor actor, CreateProjectRequest request) {
+        authoriseCreate(actor, request.name());
+        if (!request.copyFrom().isEmpty()) {
+            authorise(actor, CgPath.ofProject(request.copyFrom()), WorkspaceOperation.READ);
+        }
         ProjectFolders target = folders;
-        WorkspaceProject made = target.create(name, java, js);
+        WorkspaceProject made = target.create(request.name(), request.java(), request.js(), request.color(),
+                request.copyFrom(), request.copyIcon());
         onCreated.accept(made);
         return made.info();
     }

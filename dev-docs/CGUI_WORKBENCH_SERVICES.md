@@ -493,6 +493,9 @@ name shown and the icon's colour.
 ```java
 workspace.projects();                               // every project this actor may see
 workspace.createProject("Quest Board", true, false); // quest-board/, with src/main/java and src/main/resources
+workspace.createProject(new CreateProjectRequest("Quest Board 2", false, false)
+        .copyOf("quest-board", true)                 // its files and icon; also takes reading it
+        .color(3));                                  // the icon's colour, below ProjectFolders.COLORS
 ```
 
 Creating needs write permission. A name that is taken answers `ALREADY_EXISTS`, one with nothing usable `INVALID_PATH`.
@@ -645,7 +648,8 @@ project's root and closes the welcome window. Nothing makes a project until some
 |---|---|
 | Open a project from a command or a tool | `CgUiScreen.openApplication(List.of(Resource.of(CgPath.ofProject(id))))` opens the screen on it |
 | Which were opened last | `new RecentProjects(store).ids()`, kept by the client per workspace (`WorkbenchApplication.identityFor`) |
-| Make one in code | `workspace.createProject(name, java, javaScript)` writes the chosen starters and `src/main/resources/` |
+| Make one in code | `workspace.createProject(name, java, javaScript)` writes the chosen starters and `src/main/resources/`; a `CreateProjectRequest` also sets the colour or copies another project |
+| Ask the player for one | `NewProjectDialog.open(...)`, or `ProjectWindows.create()`, which also opens it |
 
 ### Switching projects
 

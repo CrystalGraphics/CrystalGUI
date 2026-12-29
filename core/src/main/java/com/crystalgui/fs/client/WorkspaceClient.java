@@ -373,10 +373,15 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
      *
      * <pre>{@code
      * workspace.createProject("Quest Board", true, false)   // src/main/java, and resources as always
+     * workspace.createProject(new CreateProjectRequest("Copy", false, false).copyOf("quest-board", true))
      * }</pre>
      */
     public CgReply<FsMessages.ProjectEntry> createProject(String name, boolean java, boolean js) {
-        return files.createProject(name, java, js);
+        return createProject(new FsMessages.CreateProjectRequest(name, java, js));
+    }
+
+    public CgReply<FsMessages.ProjectEntry> createProject(FsMessages.CreateProjectRequest request) {
+        return files.createProject(request);
     }
 
     /** Gives a project another name. Its id, and so its folder, stays. */

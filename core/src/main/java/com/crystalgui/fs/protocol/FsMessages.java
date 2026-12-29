@@ -250,14 +250,41 @@ public final class FsMessages {
             CgCodecs.optionalField("iconDark", ICON_FILE, ProjectEntry::iconDark, IconFile.NONE),
             ProjectEntry::new);
 
-    /** A project to make: its name, and which source folders it starts with. */
-    public record CreateProjectRequest(String name, boolean java, boolean js) {
+    /**
+     * A project to make: its name, and what it starts with.
+     *
+     * <pre>{@code
+     * new CreateProjectRequest("Quest Board", true, false)                  // Java, in the next colour
+     * new CreateProjectRequest("Quest Board 2", false, false).copyOf("quest-board", true).color(3)
+     * }</pre>
+     *
+     * @param color    the icon's colour, or -1 for the next one
+     * @param copyFrom the id of a project whose files it starts with, or empty
+     * @param copyIcon whether the copy keeps that project's icon
+     */
+    public record CreateProjectRequest(String name, boolean java, boolean js, int color, String copyFrom,
+                                       boolean copyIcon) {
+
+        public CreateProjectRequest(String name, boolean java, boolean js) {
+            this(name, java, js, -1, "", true);
+        }
+
+        public CreateProjectRequest color(int color) {
+            return new CreateProjectRequest(name, java, js, color, copyFrom, copyIcon);
+        }
+
+        public CreateProjectRequest copyOf(String project, boolean icon) {
+            return new CreateProjectRequest(name, java, js, color, project, icon);
+        }
     }
 
     public static final CgCodec<CreateProjectRequest> CREATE_PROJECT_REQUEST = CgCodecs.record(
             CgCodecs.field("name", CgCodecs.STRING, CreateProjectRequest::name),
             CgCodecs.optionalField("java", CgCodecs.BOOL, CreateProjectRequest::java, false),
             CgCodecs.optionalField("js", CgCodecs.BOOL, CreateProjectRequest::js, false),
+            CgCodecs.optionalField("color", CgCodecs.INT, CreateProjectRequest::color, -1),
+            CgCodecs.optionalField("copyFrom", CgCodecs.STRING, CreateProjectRequest::copyFrom, ""),
+            CgCodecs.optionalField("copyIcon", CgCodecs.BOOL, CreateProjectRequest::copyIcon, true),
             CreateProjectRequest::new);
 
     public record ProjectsResponse(List<ProjectEntry> projects) {

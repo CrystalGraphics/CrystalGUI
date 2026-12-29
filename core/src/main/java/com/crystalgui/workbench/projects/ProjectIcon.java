@@ -26,10 +26,27 @@ public final class ProjectIcon extends UIElement {
     /** On each of the two pictures of a project with one for dark themes. */
     public static final String LIGHT_CLASS = "project-icon-light", DARK_CLASS = "project-icon-dark";
 
+    private int color;
+
     public ProjectIcon(String name, int color) {
+        this.color = color;
         addClass(CLASS);
         addClass("project-color-" + color);
         append(new UIText(initials(name)));
+    }
+
+    /**
+     * Changes the tile's colour in place, so it fades from the old one.
+     *
+     * <pre>{@code
+     * icon.setColor(4);
+     * }</pre>
+     */
+    public ProjectIcon setColor(int color) {
+        removeClass("project-color-" + this.color);
+        this.color = color;
+        addClass("project-color-" + color);
+        return this;
     }
 
     /** As {@code project} was last listed. */
@@ -45,7 +62,7 @@ public final class ProjectIcon extends UIElement {
         return icon;
     }
 
-    private void fetch(WorkspaceClient workspace, String project, FsMessages.IconFile light, FsMessages.IconFile dark) {
+    void fetch(WorkspaceClient workspace, String project, FsMessages.IconFile light, FsMessages.IconFile dark) {
         boolean both = !light.hash().isEmpty() && !dark.hash().isEmpty();
         if (!light.hash().isEmpty()) {
             workspace.iconAddress(project, light).then(address -> draw(address, both ? LIGHT_CLASS : null));
@@ -55,7 +72,7 @@ public final class ProjectIcon extends UIElement {
         }
     }
 
-    private void draw(String address, @Nullable String theme) {
+    void draw(String address, @Nullable String theme) {
         if (!hasState(DRAWN_STATE)) {
             removeAll();
             setState(DRAWN_STATE, true);
