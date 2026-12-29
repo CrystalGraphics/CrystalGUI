@@ -1347,7 +1347,7 @@ public final class StyleEngine {
         StyleEnvironment settled = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
         boolean starts = match && asked().starts() && appearing(element, before, matched, settled);
         Match starting = starts ? style.withDeclared(startingMatch(element, theme)) : null;
-        if (!asked().registered().isEmpty()) {
+        if (!asked().registered().isEmpty() || transitionsDeclared) {
             StyleEnvironment from = starts ? environmentOf(above, own, parent == null, starting, style.inlineDefinitions())
                     : style.cascaded && !style.arriving ? style.settledEnvironment() : null;
             if (from != null) glide(element, from, settled, matched);
@@ -1442,7 +1442,7 @@ public final class StyleEngine {
 
     /**
      * Offers each registered variable that {@code element}'s rules now give another value to its {@code transition}, as
-     * they now have it. One that starts shows where it starts from at once.
+     * they now have it, and each unregistered one {@code transition} names, which only {@code allow-discrete} moves. One that starts shows where it starts from at once.
      */
     private void glide(Styleable element, StyleEnvironment from, StyleEnvironment to, Match matched) {
         if (from.equals(to)) return;
@@ -1455,6 +1455,20 @@ public final class StyleEngine {
                 if (specs == null) specs = transitionsOf(element, matched, to);
                 animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()),
                         typed(rule, was), typed(rule, now), specs);
+            }
+            if (transitionsDeclared) {
+                if (specs == null) specs = transitionsOf(element, matched, to);
+                for (TransitionSpec spec : specs) {
+                    String name = spec.propertyNameOrAll();
+                    if (!name.startsWith("--")) continue;
+                    PropertyRule rule = asked().registered().get(name);
+                    if (rule != null && !rule.syntax().equals("*")) continue;
+                    String was = from.get(name), now = to.get(name);
+                    if (Objects.equals(was, now)) continue;
+                    // Empty for one with no value, which is what it shows as
+                    animationEngine.transition(element, VariableProperty.of(name, "*"),
+                            was == null ? "" : was, now == null ? "" : now, specs);
+                }
             }
         } finally {
             restyling = null;
