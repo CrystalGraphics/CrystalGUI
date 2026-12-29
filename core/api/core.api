@@ -13210,6 +13210,7 @@ com/crystalgui/style/animation/Keyframe
   extends java/lang/Object
   method public composite ()Lcom/crystalgui/style/animation/Composite;
   method public composite (Lcom/crystalgui/style/animation/Composite;)Lcom/crystalgui/style/animation/Keyframe;
+  method public computedOffset ()Ljava/lang/Double;
   method public easing ()Lcom/crystalgraphics/easing/CgEasing;
   method public easing (Lcom/crystalgraphics/easing/CgEasing;)Lcom/crystalgui/style/animation/Keyframe;
   method public easing (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframe;
