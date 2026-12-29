@@ -4,6 +4,7 @@ package com.crystalgui.workbench.chrome.menu;
 import com.crystalgui.workbench.projects.ProjectIcon;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -467,10 +468,12 @@ public class MenuBarView extends UIElement {
         project.setDisplayed(false);
         project.onMouseDown.connect(event -> {
             if (projectMenu == null || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            event.stopPropagation();
+            // The menu is inside the widget, so a press on a row arrives here too
+            if (openProjectMenu != null && openProjectMenu.contains((UINode) event.getTarget())) return;
             // As a title: a second press closes what the first opened
             if (project.hasState(OPEN_STATE)) openProjectMenu.hide();
             else openProjectMenu = projectMenu.apply(project);
-            event.stopPropagation();
         });
         append(project);
     }
