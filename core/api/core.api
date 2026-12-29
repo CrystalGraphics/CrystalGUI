@@ -5138,10 +5138,10 @@ com/crystalgui/core/cursor/CursorBitmaps
 com/crystalgui/core/cursor/CursorPicture
   access public,final,record
   extends java/lang/Record
+  field public,static,final FROM_FILE I
   field public,static,final MOST I
   method public <init> (Ljava/lang/String;II)V
   method public failed ()Z
-  field public,static,final FROM_FILE I
   method public hotspotX ()I
   method public hotspotY ()I
   method public image ()Lcom/crystalgraphics/platform/service/CgCursorService$Image;
@@ -23906,14 +23906,14 @@ com/crystalgui/widget/composite/ColorSelector
   field public,static,final HEX_ROW_CLASS Ljava/lang/String;
   field public,static,final LEFT_CLASS Ljava/lang/String;
   field public,static,final MODE Lcom/crystalgui/ui/contract/State;
+  field public,static,final MODES_CLASS Ljava/lang/String;
+  field public,static,final MODE_MARK_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final ORIGINAL Lcom/crystalgui/ui/contract/State;
   field public,static,final RING_CLASS Ljava/lang/String;
   field public,static,final RING_HANDLE_CLASS Ljava/lang/String;
   field public,static,final SIDE_CLASS Ljava/lang/String;
   field public,static,final SQUARE_CLASS Ljava/lang/String;
-  field public,static,final MODES_CLASS Ljava/lang/String;
-  field public,static,final MODE_MARK_CLASS Ljava/lang/String;
   field public,static,final SQUARE_HANDLE_CLASS Ljava/lang/String;
   field public,static,final SWATCHES_CLASS Ljava/lang/String;
   field public,static,final SWATCH_NEW_CLASS Ljava/lang/String;
@@ -26132,13 +26132,13 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final CLOSE_REQUESTED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final FLOATING_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_STATE Ljava/lang/String;
   field public,static,final PULSE_STATE Ljava/lang/String;
   field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
-  field public,static,final FLOATING_CLASS Ljava/lang/String;
   method protected connected ()V
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
