@@ -1,4 +1,0 @@
-taffy/block/block_margin_y_simple_positive_percentage_other.html
-  every element is where Chrome puts it
-taffy/block/block_margin_y_simple_positive_percentage_self.html
-  every element is where Chrome puts it
