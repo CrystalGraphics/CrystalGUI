@@ -12439,6 +12439,7 @@ com/crystalgui/style/StyleEngine
   method public declaresFrom (Ljava/lang/Object;)Z
   method public deviceScale ()F
   method public everyAnimationOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
+  method public flush ()V
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
   method public getTimeline ()Lcom/crystalgui/style/animation/DocumentTimeline;
@@ -12905,6 +12906,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public promoted ()Ljava/util/List;
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;
   method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
+  method public remeasured ()V
   method public tick ()V
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;Lcom/crystalgui/style/property/visual/color/StyleColor;)Z
