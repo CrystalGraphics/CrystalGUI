@@ -342,6 +342,12 @@ spans a word processor writes and cells that span columns.
 `TextFragmentPainter::PaintSymbol`, and `BoxPainter.shaded` follows `box_border_painter.cc`'s `CalculateInsetOutsetColor` —
 Copyright The Chromium Authors, licensed BSD-3-Clause. **Modified**: in Java, over this engine's boxes and canvas.
 
+## Chromium — grid lanes layout (BSD-3-Clause)
+
+`taffy/src/main/java/dev/vfyjxf/taffy/tree/grid/RunningPositions.java` and `Grid`'s grid-lanes sizing and stacking
+follow Blink's `core/layout/grid_lanes/grid_lanes_layout_algorithm.cc` and `grid_lanes_running_positions.cc` —
+Copyright The Chromium Authors, licensed BSD-3-Clause. **Modified**: in Java, over this fork's grid layout.
+
 ## Chromium — CSS shadow values (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/property/visual/shadow/ShadowParser.java` ports Blink's
