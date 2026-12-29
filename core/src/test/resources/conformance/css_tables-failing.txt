@@ -6,8 +6,6 @@ css/css-tables/anonymous-table-cell-margin-collapsing.html
   every element is where Chrome puts it
 css/css-tables/border-conflict-resolution.html
   every element is where Chrome puts it
-css/css-tables/bounding-box-computation-3.html
-  every element is where Chrome puts it
 css/css-tables/calc-percent-plus-0px-auto.html
   every element is where Chrome puts it
 css/css-tables/calc-percent-plus-0px-fixed.html
@@ -112,8 +110,6 @@ css/css-tables/table-cell-overflow-auto.html
   every element is where Chrome puts it
 css/css-tables/table-collapsed-row-or-column-crash.html
   every element is where Chrome puts it
-css/css-tables/table-continuation-border-model-crash-print.html
-  every element is where Chrome puts it
 css/css-tables/table-intrinsic-size-002.html
   every element is where Chrome puts it
 css/css-tables/table-intrinsic-size-003.html
@@ -121,8 +117,6 @@ css/css-tables/table-intrinsic-size-003.html
 css/css-tables/table-intrinsic-size-004.html
   every element is where Chrome puts it
 css/css-tables/table-model-fixup.html
-  every element is where Chrome puts it
-css/css-tables/table-position-sticky-computed.html
   every element is where Chrome puts it
 css/css-tables/table-row-group-nested-anonymous-001.html
   every element is where Chrome puts it
