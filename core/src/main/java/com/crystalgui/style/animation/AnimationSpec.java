@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -39,8 +40,8 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
         if (names == null) return List.of();
         List<AnimationSpec> out = new ArrayList<>(names.size());
         for (int i = 0; i < names.size(); i++) {
-            String name = names.get(i);
-            if (name.equalsIgnoreCase("none")) continue;
+            if (names.get(i).equalsIgnoreCase("none")) continue;
+            String name = CssParsingUtil.unescape(names.get(i));
             Long duration = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DURATION), i, "0s"));
             Long delay = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DELAY), i, "0s"));
             Long delayEnd = time(at(style.getComputed(StylePropertyRegistry.ANIMATION_DELAY_END), i, "0s"));

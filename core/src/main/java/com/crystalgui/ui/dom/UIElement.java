@@ -331,6 +331,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * stops at a shadow tree, whose {@link ShadowRoot#getAnimations()} has its own.
      */
     public List<Animation> getAnimations(boolean subtree) {
+        UIDocument owner = document();
+        if (owner != null) owner.styles().animations().sync(this);
         List<Animation> out = new ArrayList<>();
         collectAnimations(out, subtree, false);
         if (subtree) out.sort(Animation.COMPOSITE_ORDER);

@@ -1,5 +1,6 @@
 package com.crystalgui.conformance.waapi;
 
+import com.crystalgui.style.property.StyleProperty;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -106,7 +107,10 @@ abstract class WaapiPage {
     }
 
     static String computed(UIElement element, String property) {
-        return String.valueOf((Object) element.getStyle().getComputed(StylePropertyRegistry.byName(property)));
+        StyleProperty<?> named = StylePropertyRegistry.byName(property);
+        Object value = element.getStyle().getComputed(named);
+        // What no rule sets is its initial value
+        return String.valueOf(value == null ? element.getStyle().startingValue(named) : value);
     }
 
     /** A new document, a frame old. */

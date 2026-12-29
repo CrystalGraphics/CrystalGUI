@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.animation.AnimationGrammar;
 import com.crystalgui.style.variable.VariableProperty;
 import java.util.regex.Pattern;
@@ -561,6 +562,7 @@ public final class StyleSheet {
         if (name.length() > 1 && (name.charAt(0) == '"' || name.charAt(0) == '\'')) {
             name = name.substring(1, name.length() - 1);
         }
+        name = CssParsingUtil.unescape(name);
         if (name.isEmpty() || close <= open) {
             CrystalGuiCore.LOGGER.warn("{} needs a name and a block — skipping", place.of("@keyframes"));
             return Optional.empty();
