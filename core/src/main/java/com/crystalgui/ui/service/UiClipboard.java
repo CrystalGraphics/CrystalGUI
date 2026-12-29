@@ -26,8 +26,11 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * The clipboard the UI copies to and pastes from: what was copied here in every form it has, written through to the
- * system's, and what other programs copied, read back as Java types. One per process, as the system's is.
+ * CrystalGUI's copy and paste: what widgets and applications use. It carries Java values rather than bytes: a value
+ * is written to the system clipboard in every format a {@link TransferFormat} gives it, and read back as the type
+ * asked for, whether this application or another program copied it. It also raises the {@code copy}, {@code cut} and
+ * {@code paste} events a UI listens for. One per process, as the system's clipboard is; the bytes go through
+ * CrystalGraphics' {@link CgClipboard}.
  *
  * <pre>{@code
  * // Copy: text, or every form the source has at once
@@ -47,9 +50,16 @@ import java.util.stream.Collectors;
  * UiClipboard.process().paste(this, this::insert);
  * }</pre>
  *
+ * <p>A type of your own crosses to other programs once it has a format:</p>
+ *
+ * <pre>{@code
+ * UiClipboard.register(new RecipeFormat());   // a TransferFormat<Recipe>, once, at startup
+ * }</pre>
+ *
  * <ul>
  *   <li>A typed value with no registered {@link TransferFormat} stays inside this process, and is offered only while
  *       the system still holds what was written with it.</li>
+ *   <li>Other programs only see more than text where CrystalGraphics' desktop library loaded.</li>
  *   <li>{@code put(null)} keeps what was copied, so copying nothing does not discard a copy.</li>
  *   <li>The system's clipboard is read on the host's client thread, so {@link #read} answers a reply.</li>
  * </ul>
