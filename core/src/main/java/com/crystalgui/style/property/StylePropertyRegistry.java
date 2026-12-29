@@ -1468,7 +1468,8 @@ public class StylePropertyRegistry {
                     .setAllowTransition(true).setInterpolator(TabSize::interpolate);
     public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
             create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
-                    .setInheritable(true).setWriter(ScrollbarColor::toString);
+                    .setInheritable(true).setWriter(ScrollbarColor::toString)
+                    .setAllowTransition(true).setInterpolator(ScrollbarColor::interpolate);
     public static final StyleProperty<ScrollbarWidth> SCROLLBAR_WIDTH =
             create("scrollbar-width", ScrollbarWidth.class, ScrollbarWidth.AUTO);
     public static final StyleProperty<TextTransform> TEXT_TRANSFORM =

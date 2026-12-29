@@ -126,9 +126,8 @@ public final class FilterList {
             }
             FilterFunction a = i < from.size() ? from.get(i) : FilterFunction.neutralLike(to.get(i));
             FilterFunction b = i < to.size() ? to.get(i) : FilterFunction.neutralLike(a);
-            // A `url()` filter has no identity to blend from, so a list without its pair changes halfway
-            boolean unpaired = a.kind() == FilterFunction.Kind.REFERENCE && (i >= from.size() || i >= to.size());
-            if (a.kind() != b.kind() || unpaired) return t < 0.5f ? from : to;
+            // A list with a `url()` filter in it has nothing between it and another, and changes halfway
+            if (a.kind() != b.kind() || a.kind() == FilterFunction.Kind.REFERENCE) return t < 0.5f ? from : to;
             out[i] = FilterFunction.lerp(a, b, t);
         }
         return new FilterList(out);

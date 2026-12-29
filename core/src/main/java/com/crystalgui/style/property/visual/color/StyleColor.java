@@ -88,6 +88,32 @@ public record StyleColor(double red, double green, double blue, double alpha, do
         return pack(red, green, blue, alpha);
     }
 
+    /**
+     * One colour added to another, premultiplied, as {@code animation-composition: add} sums them: null where either
+     * holds {@code currentcolor}, which has no channels to add yet.
+     *
+     * <pre>{@code
+     * StyleColor.addArgb(0xFF808080, 0x66FF0000);   // 0xFFE68080: 40% red on grey
+     * }</pre>
+     */
+    public static StyleColor add(StyleColor under, StyleColor over) {
+        if (under.currentColor != 0.0 || over.currentColor != 0.0) return null;
+        return of(addArgb(under.literalArgb(), over.literalArgb()));
+    }
+
+    /** {@link #add} of two ARGB colours. */
+    public static int addArgb(int under, int over) {
+        int underAlpha = under >>> 24, overAlpha = over >>> 24;
+        int alpha = Math.min(255, underAlpha + overAlpha);
+        if (alpha == 0) return 0;
+        int sum = alpha << 24;
+        for (int shift = 0; shift < 24; shift += 8) {
+            int premultiplied = ((under >>> shift) & 0xFF) * underAlpha + ((over >>> shift) & 0xFF) * overAlpha;
+            sum |= Math.min(255, Math.round(premultiplied / (float) alpha)) << shift;
+        }
+        return sum;
+    }
+
     /** CSS Color 4 interpolation: premultiplied, with {@code currentcolor}'s weight carried alongside. */
     public static StyleColor lerp(StyleColor from, StyleColor to, float t) {
         boolean modern = from.modern || to.modern;

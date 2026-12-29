@@ -2561,6 +2561,8 @@ public final class AnimationEngine {
         T first = null, last = null;
         int atStart = 0, atEnd = 0;
         T from = null, to = null;
+        // The two ends as written, where they are added to what is under
+        T rawFrom = null, rawTo = null;
         Keyframes.Frame fromFrame = null, toFrame = null;
         boolean added = false;
         // An easing that overshoots carries the first or last interval on past its end, as Web Animations does
@@ -2568,8 +2570,10 @@ public final class AnimationEngine {
         for (Keyframes.Frame frame : frames.frames()) {
             T value = declared(element, frame, property);
             if (value == null) continue;
-            added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
-                    != Composition.Mode.REPLACE;
+            boolean composes = (frame.composition() == null ? spec.composition()
+                    : Composition.Mode.of(frame.composition())) != Composition.Mode.REPLACE;
+            added |= composes;
+            T written = composes ? value : null;
             value = composed(element, spec, frame, property, under, value);
             // Each end accumulates, and then they are blended
             if (accumulating != null) value = (T) accumulated(element, accumulating, property, value);
@@ -2583,11 +2587,13 @@ public final class AnimationEngine {
             }
             if (frame.offset() <= within) {
                 from = value;
+                rawFrom = written;
                 fromAt = frame.offset();
                 fromFrame = frame;
             }
             if (frame.offset() > within) {
                 to = value;
+                rawTo = written;
                 toFrame = frame;
                 toAt = frame.offset();
                 if (at < 1) break;
@@ -2618,6 +2624,10 @@ public final class AnimationEngine {
         if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to)) return local < 0.5f ? from : to;
+        if (accumulating == null && rawFrom != null && rawTo != null && Composition.ofColours(property, rawFrom)) {
+            return composed(element, spec, toFrame, property, under,
+                    property.getInterpolator().interpolate(rawFrom, rawTo, local));
+        }
         if (property instanceof ColorProperty && !added) {
             StyleColor exactFrom = exact(element, fromFrame, property), exactTo = exact(element, toFrame, property);
             if (exactFrom != null || exactTo != null) {
