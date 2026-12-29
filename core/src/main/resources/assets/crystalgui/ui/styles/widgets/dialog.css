@@ -8,6 +8,7 @@
  *     .dialog-content
  *       .dialog-actions          the row of buttons at the end
  *   .dialog-backdrop             covers the page behind a modal dialog
+ *   dialog.dialog-floating       a glass dialog: a rounded close button, red when pointed at
  *
  * A theme sets --dialog-*, and how they come and go with --motion-fade.
  */
@@ -61,7 +62,7 @@ dialog {
         padding-left: 12px;
         background: var(--dialog-title-bg);
         color: var(--dialog-title-fg);
-        cursor: move;
+        cursor: default;
 
         .dialog-title {
             min-width: 0;
@@ -122,6 +123,25 @@ dialog {
 
     .dialog-close {
         display: flex;
+    }
+}
+
+dialog.dialog-floating .dialog-title-bar button.dialog-close {
+    width: 28px;
+    height: 28px;
+    align-self: center;
+    padding: 7px;
+    border-color: transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--dialog-close-fg);
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
+
+    &:hover {
+        background: var(--dialog-close-hover-bg);
+        color: var(--dialog-close-hover-fg);
     }
 }
 

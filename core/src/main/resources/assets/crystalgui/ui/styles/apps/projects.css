@@ -21,7 +21,6 @@
  *       .new-project-foot       .new-project-create
  *   popover.new-project-icon-menu   .new-project-swatches (the last .new-project-custom, :state(filled) with its
  *                                   colour), .new-project-choose, .new-project-remove
- *   dialog.new-project-color        the colour picker the + swatch opens
  *   dialog.new-project.new-project-picture   the same glass round an imagepicker, over the first
  */
 
@@ -325,24 +324,6 @@ dialog.new-project {
     > .dialog-content {
         padding: 0 24px 20px;
         outline-width: 0;
-    }
-
-    .dialog-title-bar button.dialog-close {
-        width: 28px;
-        height: 28px;
-        align-self: center;
-        padding: 6px;
-        border-color: transparent;
-        border-radius: var(--radius-control);
-        background: transparent;
-        overlay-origin: content-box;
-        overlay-size: contain;
-        color: var(--fg-secondary);
-
-        &:hover {
-            background: var(--new-project-card-hover-bg);
-            color: var(--fg);
-        }
     }
 
     /* The title stays centred against the close button */
@@ -738,9 +719,4 @@ popover button.new-project-swatch.new-project-custom {
         border-color: transparent;
         background: linear-gradient(135deg, var(--project-from), var(--project-to));
     }
-}
-
-dialog.new-project-color {
-    border-radius: var(--launcher-radius);
-    background: var(--dialog-picker-bg);
 }

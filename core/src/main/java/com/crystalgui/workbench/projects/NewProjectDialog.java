@@ -20,6 +20,7 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.image.ImagePicker;
 import com.crystalgui.widget.image.PickedImage;
 import com.crystalgui.widget.composite.ColorSelector;
+import com.crystalgui.widget.config.control.ColorControl;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Dropdown;
 import com.crystalgui.widget.overlay.Popover;
@@ -54,7 +55,6 @@ public final class NewProjectDialog {
     private static final String ON = "on";
     /** On the "+" swatch once it holds a colour of one's own. */
     private static final String FILLED = "filled";
-    private static final String COLOR_WINDOW = "new-project-color";
     private static final String COVERED = "covered";
     private static final String ICON_MENU = "new-project-icon-menu";
 
@@ -148,6 +148,7 @@ public final class NewProjectDialog {
         this.color = existing.size() % ProjectFolders.COLORS;
         this.newWindow = chooseWindow && !inThisWindow;
         dialog.addClass(CLASS);
+        dialog.addClass(Dialog.FLOATING_CLASS);
         dialog.onClosed.connect(() -> {
             if (picker != null) picker.close();
             if (iconMenu != null) iconMenu.hide();
@@ -245,7 +246,8 @@ public final class NewProjectDialog {
             refresh();
         });
         Dialog over = new Dialog("Icon color");
-        over.addClass(COLOR_WINDOW);
+        over.addClass(ColorControl.PICKER_DIALOG_CLASS);
+        over.addClass(Dialog.FLOATING_CLASS);
         over.getContent().append(selector);
         colors = over;
         over.onClosed.connect(() -> colors = null);
@@ -408,6 +410,7 @@ public final class NewProjectDialog {
         Dialog over = new Dialog("Project icon");
         over.addClass(CLASS);
         over.addClass("new-project-picture");
+        over.addClass(Dialog.FLOATING_CLASS);
         over.getContent().append(page);
         picker = over;
         page.onCancelled.connect(over::close);

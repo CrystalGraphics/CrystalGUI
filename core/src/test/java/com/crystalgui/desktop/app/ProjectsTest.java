@@ -469,7 +469,7 @@ public class ProjectsTest {
         // A colour of its own, from the + after the swatches
         press(".new-project-tile");
         press(".new-project-custom");
-        ColorSelector selector = (ColorSelector) surface.querySelector(".new-project-color colorselector");
+        ColorSelector selector = (ColorSelector) surface.querySelector(".color-picker-dialog colorselector");
         selector.setColor(0xFF0F766E);
         frames(20);
         UIElement tinted = surface.querySelector(".new-project-tile ." + ProjectIcon.CLASS);
@@ -479,7 +479,7 @@ public class ProjectsTest {
         assertTrue(Files.exists(projects.resolve("beta/notes.txt")));
         String manifest = Files.readString(projects.resolve("beta/" + ProjectFolders.MANIFEST));
         assertTrue(manifest, manifest.contains(String.valueOf(ProjectFolders.customColor(0x0F766E))));
-        assertNull("the picker closes with the window", surface.querySelector(".new-project-color"));
+        assertNull("the picker closes with the window", surface.querySelector(".color-picker-dialog"));
         assertTrue(Files.exists(projects.resolve("beta/.crystal/icon.png")));
     }
 

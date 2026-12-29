@@ -74,6 +74,16 @@ import lombok.Getter;
  */
 public class Dialog extends UIElement {
 
+    /**
+     * The class of a glass dialog, one that floats over what opened it: its close button is a rounded square.
+     *
+     * <pre>{@code
+     * Dialog picker = new Dialog("Icon color");
+     * picker.addClass(Dialog.FLOATING_CLASS);
+     * }</pre>
+     */
+    public static final String FLOATING_CLASS = "dialog-floating";
+
     public static final Name NAME = Name.of("dialog");
 
     public static final State<Dialog, String> TITLE =

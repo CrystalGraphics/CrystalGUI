@@ -286,10 +286,12 @@ Islands Dark's own colours.
 | `--checkbox-mark-hover-bg` | `var(--hover-bg)` | base.css |
 | `--color-picker-bg` | `rgb(from var(--surface-panel) r g b / 90%)` | base.css |
 | `--color-picker-channel-fg` | `var(--fg-secondary)` | base.css |
+| `--color-picker-field` | `rgb(from var(--fg) r g b / 8%)` | base.css |
+| `--color-picker-field-hover` | `rgb(from var(--fg) r g b / 13%)` | base.css |
+| `--color-picker-glass` | `var(--new-project-glass)` | base.css |
 | `--color-picker-handle-ring` | `var(--fg-on-accent)` | base.css |
 | `--color-picker-handle-shadow` | `light-dark(#00000040, #00000080)` | base.css |
-| `--color-picker-thumb` | `var(--fg-on-accent)` | base.css |
-| `--color-picker-thumb-ring` | `var(--border-strong)` | base.css |
+| `--color-picker-mode-on` | `light-dark(#FFFFFF, rgb(from var(--fg) r g b / 18%))` | base.css |
 | `--completion-deprecated` | `var(--fg-hint)` | base.css |
 | `--completion-detail` | `var(--fg-hint)` | base.css |
 | `--completion-hint` | `var(--fg-hint)` | base.css |
@@ -340,7 +342,6 @@ Islands Dark's own colours.
 | `--dialog-edge` | `var(--surface-base)` | base.css |
 | `--dialog-fg` | `var(--fg)` | base.css |
 | `--dialog-glass` | `none` | base.css |
-| `--dialog-picker-bg` | `light-dark(rgb(from var(--surface-raised) r g b / 82%), rgb(from var(--surface-raised) r g b / 46%))` | base.css |
 | `--dialog-pulse-border` | `var(--accent)` | base.css |
 | `--dialog-radius` | `0` | base.css |
 | `--dialog-shadow` | `var(--shadow-popup)` | base.css |

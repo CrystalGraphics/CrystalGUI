@@ -23892,6 +23892,8 @@ com/crystalgui/widget/composite/ColorSelector
   field public,static,final RING_HANDLE_CLASS Ljava/lang/String;
   field public,static,final SIDE_CLASS Ljava/lang/String;
   field public,static,final SQUARE_CLASS Ljava/lang/String;
+  field public,static,final MODES_CLASS Ljava/lang/String;
+  field public,static,final MODE_MARK_CLASS Ljava/lang/String;
   field public,static,final SQUARE_HANDLE_CLASS Ljava/lang/String;
   field public,static,final SWATCHES_CLASS Ljava/lang/String;
   field public,static,final SWATCH_NEW_CLASS Ljava/lang/String;
@@ -26111,6 +26113,7 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final PULSE_STATE Ljava/lang/String;
   field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
+  field public,static,final FLOATING_CLASS Ljava/lang/String;
   method protected connected ()V
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V

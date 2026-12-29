@@ -102,6 +102,7 @@ public class ColorControl extends ValueControl<Integer> {
         alphaBar.setHitTest(false);
 
         dialog.addClass(PICKER_DIALOG_CLASS);
+        dialog.addClass(Dialog.FLOATING_CLASS);
         paint(getValue());
         picker.setInitialColor(getValue());
         picker.onColorChanged.connect(argb -> {
