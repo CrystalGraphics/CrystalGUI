@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.ui.box.TextLine;
 import com.crystalgui.ui.box.Scrollbars;
 import com.crystalgui.ui.dom.UserSelects;
 import com.crystalgui.core.CrystalGuiCore;
@@ -480,7 +481,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
      * The spec's {@code auto} rule: {@code text} over an editable node or selectable text, {@code default} otherwise.
      * {@code cursor} is inheritable, so the cascade has already answered what a nested node shows.
      */
-    private static Cursor resolveCursor(@Nullable UIElement hovered) {
+    private Cursor resolveCursor(@Nullable UIElement hovered) {
         if (hovered == null) return Cursor.DEFAULT;
         Cursor declared = hovered.computedStyle().get(StylePropertyRegistry.CURSOR);
         if (declared == null) return Cursor.DEFAULT;
@@ -505,7 +506,35 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         while (at instanceof UISlot) at = at.composedParent();
         if (at != null && at.consumesTextInput()) return Cursor.TEXT;
         // As a browser: over text that can be selected too
-        return at instanceof TextPlace.Text && UserSelects.used(at) != UserSelect.NONE ? Cursor.TEXT : Cursor.DEFAULT;
+        return at instanceof TextPlace.Text && UserSelects.used(at) != UserSelect.NONE && overWords(at) ? Cursor.TEXT : Cursor.DEFAULT;
+    }
+
+    @Nullable
+    private UIElement wordsAsked;
+    private float wordsX, wordsY, wordsWidth, wordsHeight;
+    private boolean wordsUnder;
+
+    /** As a browser: the beam is over the words, not over the rest of their box. True for a text with no lines of its own. */
+    private boolean overWords(UIElement text) {
+        Box box = text.box();
+        if (box == null) return true;
+        Vector2f at = text.toLocal(position.x, position.y);
+        // Kept until the pointer or the box moves: this runs every frame, and lines are made to be asked
+        if (text == wordsAsked && at.x == wordsX && at.y == wordsY && box.width() == wordsWidth && box.height() == wordsHeight) {
+            return wordsUnder;
+        }
+        wordsAsked = text;
+        wordsX = at.x;
+        wordsY = at.y;
+        wordsWidth = box.width();
+        wordsHeight = box.height();
+        Vector2f in = box.inLines(at.x, at.y);
+        boolean[] lines = {false}, over = {false};
+        TextLine.of(box, line -> {
+            lines[0] = true;
+            over[0] |= line.distance(in.x, in.y) == 0f;
+        });
+        return wordsUnder = !lines[0] || over[0];
     }
 
     /** The picture presented in place of {@link #currentCursor}'s, or null. */

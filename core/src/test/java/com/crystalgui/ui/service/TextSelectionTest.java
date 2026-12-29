@@ -106,6 +106,9 @@ public class TextSelectionTest {
         frame();
         mouse(at(card, 39, 14), -1, false);
         assertEquals(Cursor.TEXT, document.input().currentCursor());
+        // Past the words, inside the box that holds them
+        mouse(at(card, card.box().width() - 40, card.box().height() - 8), -1, false);
+        assertEquals(Cursor.DEFAULT, document.input().currentCursor());
         drag(at(card, 39, 14), at(card, card.box().width() - 6, card.box().height() - 6));
         assertEquals("Could not reload orrery.css", document.selection().text());
     }
