@@ -20,7 +20,10 @@ if grep -qi microsoft /proc/version; then
     cat > /etc/profile.d/crystal-gpu.sh <<'EOF'
 export GALLIUM_DRIVER=d3d12
 export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
+export LD_PRELOAD=/usr/local/lib/pin-d3d12.so${LD_PRELOAD:+:$LD_PRELOAD}
 EOF
+    # Without it a process using OpenGL on the card segfaults as it exits.
+    gcc -shared -fPIC -o /usr/local/lib/pin-d3d12.so "$(dirname "$0")/pin-d3d12.c" -ldl
 fi
 
 echo "ready: $(ls /usr/lib/jvm | grep -c openjdk) JDKs, $(git --version)"
