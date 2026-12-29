@@ -27,7 +27,7 @@ breadcrumbs {
     display: flex;
     flex-direction: column;
     padding: 3px 7px;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-small);
     color: var(--breadcrumb-link-fg);
 
     &:hover {
