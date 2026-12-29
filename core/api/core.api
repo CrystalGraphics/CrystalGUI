@@ -21663,6 +21663,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final classes ()Ljava/util/Set;
   method public,final composedSubtree ()Ljava/lang/Iterable;
   method public,final computedStyle ()Lcom/crystalgui/style/ComputedStyle;
+  method public,final backdropOver ()[[F
   method public,final containsSurfacePoint (FF)Z
   method public,final contentLanguage ()Ljava/lang/String;
   method public,final cssDefaults ()Lcom/crystalgui/style/CssDefaults;
@@ -21728,6 +21729,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final setFocusWithin (Z)V
   method public,final setFocused (Z)V
   method public,final setFocused (ZZ)V
+  method public,final setBackdropBehind (Z[[F)V
   method public,final setHovered (Z)V
   method public,final setOpener (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final setPressed (Z)V
@@ -22668,6 +22670,7 @@ com/crystalgui/ui/service/TextSelection$Granularity
   field public,static,final DOCUMENT Lcom/crystalgui/ui/service/TextSelection$Granularity;
   field public,static,final LINE Lcom/crystalgui/ui/service/TextSelection$Granularity;
   field public,static,final LINE_BOUNDARY Lcom/crystalgui/ui/service/TextSelection$Granularity;
+  method public wordsAt (Lcom/crystalgui/ui/dom/UIElement;FF)Z
   field public,static,final PARAGRAPH Lcom/crystalgui/ui/service/TextSelection$Granularity;
   field public,static,final WORD Lcom/crystalgui/ui/service/TextSelection$Granularity;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/ui/service/TextSelection$Granularity;
