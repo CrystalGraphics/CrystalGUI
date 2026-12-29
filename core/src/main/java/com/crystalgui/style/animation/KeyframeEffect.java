@@ -93,6 +93,16 @@ public final class KeyframeEffect extends AnimationEffect {
     }
 
     /** An effect over frames already read from {@code @keyframes}: what a CSS animation has. */
+    /** What a compiled frame without an easing of its own goes by: {@code animation-timing-function}. */
+    private CgEasing unsaid = CgEasings.LINEAR;
+
+    /** The frames and easing as the style now has them, which is nobody's change to hear of. */
+    void follow(Keyframes frames, CgEasing easing) {
+        if (keyframes != null) return;
+        this.compiled = frames;
+        this.unsaid = easing;
+    }
+
     static KeyframeEffect over(Styleable target, Keyframes frames, EffectTiming timing) {
         KeyframeEffect out = new KeyframeEffect(target, List.of(), timing);
         out.compiled = frames;
@@ -230,7 +240,7 @@ public final class KeyframeEffect extends AnimationEffect {
             Keyframe each = Keyframe.at(frame.offset());
             each.computed = (double) frame.offset();
             each.phase = frame.phase();
-            if (frame.easing() != null) each.easing(frame.easing());
+            each.easing(frame.easing() != null ? frame.easing() : unsaid);
             if (frame.composition() != null) each.composite(Composite.valueOf(frame.composition().toUpperCase(java.util.Locale.ROOT)));
             for (StyleRule.Declaration declaration : frame.declarations()) {
                 each.set(declaration.property().name, declaration.value().rawValue);

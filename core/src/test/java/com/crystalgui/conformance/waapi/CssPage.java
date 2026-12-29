@@ -29,6 +29,8 @@ import com.crystalgui.ui.dom.UIElement;
 abstract class CssPage extends WaapiPage {
 
     private final String css;
+    /** The page's own stylesheet, to edit as {@code document.styleSheets[0]}. */
+    StyleSheet sheet;
     private final Map<UIElement, List<AnimationEvent>> events = new IdentityHashMap<>();
 
     CssPage(String path, String css) {
@@ -39,7 +41,8 @@ abstract class CssPage extends WaapiPage {
     final void css(String name, Body body) {
         test(name, () -> {
             events.clear();
-            if (!css.isEmpty()) document.styles().addStylesheet(StyleSheet.parse(css));
+            sheet = StyleSheet.parse(css);
+            document.styles().addStylesheet(sheet);
             body.run();
         });
     }

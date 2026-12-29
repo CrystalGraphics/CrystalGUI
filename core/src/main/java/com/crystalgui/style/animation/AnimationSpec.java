@@ -21,7 +21,7 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
 
 
     static final int DELAY = 1, END_DELAY = 2, FILL = 4, ITERATION_START = 8, ITERATIONS = 16, DURATION = 32,
-            DIRECTION = 64, EASING = 128, TIMING = 255, TIMELINE = 256, RANGE = 512, TRIGGER = 1024;
+            DIRECTION = 64, EASING = 128, TIMING = 255, TIMELINE = 256, RANGE = 512, TRIGGER = 1024, FRAME_EASING = 2048;
 
     /** The timing members in which {@code other} differs from this one. */
     int differing(AnimationSpec other) {
@@ -37,7 +37,8 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
     AnimationSpec keeping(AnimationSpec held, int members) {
         if (members == 0) return this;
         boolean fill = (members & FILL) != 0, direction = (members & DIRECTION) != 0;
-        return new AnimationSpec(name, (members & DURATION) != 0 ? held.duration : duration, easing,
+        return new AnimationSpec(name, (members & DURATION) != 0 ? held.duration : duration,
+                (members & FRAME_EASING) != 0 ? held.easing : easing,
                 (members & EASING) != 0 ? held.effectEasing : effectEasing,
                 (members & ITERATION_START) != 0 ? held.iterationStart : iterationStart,
                 (members & DELAY) != 0 ? held.delay : delay, (members & END_DELAY) != 0 ? held.delayEnd : delayEnd,
@@ -46,6 +47,11 @@ record AnimationSpec(String name, long duration, CgEasing easing, @Nullable CgEa
                 fill ? held.forwards : forwards, fill ? held.backwards : backwards, paused,
                 (members & TIMELINE) != 0 ? held.timeline : timeline, (members & RANGE) != 0 ? held.range : range,
                 composition, (members & TRIGGER) != 0 ? held.trigger : trigger);
+    }
+
+    AnimationSpec withEasing(CgEasing value) {
+        return new AnimationSpec(name, duration, value, effectEasing, iterationStart, delay, delayEnd, iterations, reverse,
+                alternate, forwards, backwards, paused, timeline, range, composition, trigger);
     }
 
     AnimationSpec withTimeline(AnimationTimeline value) {

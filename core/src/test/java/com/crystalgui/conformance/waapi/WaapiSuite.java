@@ -18,6 +18,7 @@ public final class WaapiSuite {
         pages.addAll(List.of(new CssAnimationName(), new CssAnimationId(), new CssAnimationCanceling(), new CssAnimationCompositeOrder(), new CssAnimationPlayState(), new CssAnimationPausing(), new CssAnimationReady(), new CssAnimationFinished(), new CssAnimationCurrentTime(), new CssAnimationStartTime(), new CssAnimationEffect()));
         pages.addAll(List.of(new CssEffectComputedTiming(), new CssEffectUpdateTiming()));
         pages.addAll(List.of(new CssDocumentGetAnimations()));
+        pages.addAll(List.of(new CssElementGetAnimations(), new CssElementGetAnimationsChanges(), new CssEffectSetKeyframes(), new CssEffectTarget()));
         pages.addAll(TransitionPropertiesPage.pages());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut(each));
