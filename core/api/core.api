@@ -12465,6 +12465,7 @@ com/crystalgui/style/StyleEngine
   method public navigationViewTransition ()Lcom/crystalgui/style/sheet/ViewTransitionRule;
   method public onElementAttached (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public onElementMoved (Lcom/crystalgui/style/Styleable;)V
   method public onThemeSet (Lcom/crystalgui/style/Styleable;)V
   method public pageZoom ()F
   method public positionTry (Ljava/lang/String;)Lcom/crystalgui/style/sheet/PositionTryRule;
@@ -12488,6 +12489,7 @@ com/crystalgui/style/StyleEngine
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
   method public replaceStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public resetRematchCountForTesting ()V
+  method public rootFontSized (F)V
   method public setZoom (FF)V
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
@@ -12627,7 +12629,7 @@ com/crystalgui/style/Styleable
   method public takesOuterRules ()Z
   method public themeId ()Ljava/lang/String;
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
-  method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
+  method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;D)V
   method public treeOrder (Ljava/util/Map;)V
   method public triggerState (Ljava/lang/String;Z)I
   method public typeKeys ()Ljava/util/Collection;
@@ -12899,6 +12901,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)Lcom/crystalgui/style/animation/Animation;
   method public animationPlace (Ljava/util/function/BiFunction;)V
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
+  method public cancelTransitions (Lcom/crystalgui/style/Styleable;)V
   method public changed (Lcom/crystalgui/style/Styleable;)V
   method public compositor (Ljava/util/function/BooleanSupplier;Ljava/util/function/DoubleSupplier;)V
   method public everyAnimationOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
@@ -18450,8 +18453,11 @@ com/crystalgui/style/transition/TransitionEvent
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;Ljava/lang/String;D)V
+  method public elapsedTime ()D
   method public phase ()Lcom/crystalgui/style/transition/TransitionPhase;
   method public property ()Ljava/lang/String;
+  method public pseudoElement ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -20635,6 +20641,7 @@ com/crystalgui/ui/box/Box
   method public inkY1 ()F
   method public innerRevision ()J
   method public insideKeptSurface ()Z
+  method public isAtomicInLine ()Z
   method public isInline ()Z
   method public isMirror ()Z
   method public isPositioned ()Z
@@ -21334,6 +21341,7 @@ com/crystalgui/ui/dom/TextPlace$Text
 com/crystalgui/ui/dom/TextReader
   access public,final
   extends java/lang/Object
+  method public,static atomicTag (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public,static read (Lcom/crystalgui/ui/dom/TextPlace;Lcom/crystalgui/ui/dom/TextPlace;)Ljava/lang/String;
   method public,static texts (Lcom/crystalgui/ui/dom/TextPlace;Lcom/crystalgui/ui/dom/TextPlace;Lcom/crystalgui/ui/dom/TextReader$Part;)V
 com/crystalgui/ui/dom/TextReader$Part
@@ -21642,7 +21650,7 @@ com/crystalgui/ui/dom/UIElement
   method public timelineProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;)D
   method public toString ()Ljava/lang/String;
   method public toggleClass (Ljava/lang/String;Z)Lcom/crystalgui/ui/dom/UIElement;
-  method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
+  method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;D)V
   method public treeOrder (Ljava/util/Map;)V
   method public triggerState (Ljava/lang/String;Z)I
   method public variablesChanged ()V
@@ -22638,7 +22646,7 @@ com/crystalgui/ui/service/TextSelection
   field public,final onChanged Lcom/crystalgui/core/signal/Signal$Action;
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;)V
   method public anchor ()Lcom/crystalgui/ui/dom/TextPlace;
-  method public begin (Lcom/crystalgui/ui/dom/TextPlace;IZZ)Z
+  method public begin (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/TextPlace;IZZ)Z
   method public clear ()V
   method public coloursChanged ()V
   method public extend (Lcom/crystalgui/ui/dom/TextPlace;)V
