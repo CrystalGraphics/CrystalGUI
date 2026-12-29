@@ -11959,6 +11959,7 @@ com/crystalgui/style/CssParsingUtil
 com/crystalgui/style/ElementStyle
   access public,final
   extends java/lang/Object
+  field public keptAnimations Ljava/lang/Object;
   field public,final candidates Ljava/util/Map;
   field public,final generalGroup Lcom/crystalgui/style/GeneralGroup;
   field public,final host Lcom/crystalgui/style/Styleable;
@@ -12437,6 +12438,7 @@ com/crystalgui/style/StyleEngine
   method public counts ()Z
   method public declaresFrom (Ljava/lang/Object;)Z
   method public deviceScale ()F
+  method public everyAnimationOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
   method public getTimeline ()Lcom/crystalgui/style/animation/DocumentTimeline;
@@ -12784,8 +12786,10 @@ com/crystalgui/style/animation/Animation
   field public,final onFinish Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onRemove Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onUpdate Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final COMPOSITE_ORDER Ljava/util/Comparator;
   method public <init> (Lcom/crystalgui/style/animation/AnimationEffect;)V
   method public <init> (Lcom/crystalgui/style/animation/AnimationEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)V
+  method public <init> (Lcom/crystalgui/style/animation/AnimationEffect;Lcom/crystalgui/style/animation/Timeline;)V
   method public animationName ()Ljava/lang/String;
   method public cancel ()V
   method public cancelledByEngine ()V
@@ -12892,6 +12896,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public changed (Lcom/crystalgui/style/Styleable;)V
   method public compositor (Ljava/util/function/BooleanSupplier;Ljava/util/function/DoubleSupplier;)V
+  method public everyAnimationOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public isAnimating ()Z
   method public keyframesChanged ()V
   method public now ()J
@@ -21492,6 +21497,8 @@ com/crystalgui/ui/dom/UIElement
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final attributeTextChanged (Ljava/lang/String;)V
   method protected,final becomeTextNode ()V
+  method protected,final getAnimationsWithParts ()Ljava/util/List;
+  method protected,final heldAnimations ()Ljava/util/List;
   method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
   method protected,final setHasText (Z)V
