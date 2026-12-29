@@ -1,5 +1,6 @@
 package com.crystalgui.fs.server;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgraphics.image.codec.CgDecodeRequest;
 import com.crystalgraphics.image.codec.CgImageCodecs;
 import com.crystalgraphics.image.codec.CgImageException;
@@ -18,7 +19,7 @@ import java.util.regex.Pattern;
 
 /**
  * Each project's own icon: {@code .crystal/icon} and, for dark themes, {@code .crystal/icon_dark}, as SVG, PNG,
- * APNG, GIF, WebP, JPEG or BMP.
+ * or any picture the engine reads ({@link CgImageTypes}).
  *
  * <pre>{@code
  * IconFile light = icons.of(service, "orrery", false);   // NONE: it wears its initials
@@ -36,7 +37,7 @@ final class ProjectIcons {
     static final int MAX_SIDE = 512;
     static final long MAX_UNPACKED = 256L << 20;
 
-    private static final Pattern NAME = Pattern.compile("icon(_dark)?\\.(svg|png|apng|gif|webp|jpg|jpeg|bmp)");
+    private static final Pattern NAME = Pattern.compile("icon(_dark)?\\.(" + String.join("|", CgImageTypes.extensions()) + ")");
 
     private record Seen(long size, long mtime, IconFile file) {
     }

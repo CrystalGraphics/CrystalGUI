@@ -1,5 +1,6 @@
 package com.crystalgui.widget.image;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgraphics.image.CgImageFrames;
 import com.crystalgraphics.image.codec.CgDecodeRequest;
 import com.crystalgraphics.image.codec.CgImageCaps;
@@ -44,7 +45,6 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
@@ -85,7 +85,6 @@ public class ImagePicker extends UIElement {
     /** The largest side a preview is shown at: a screenshot's own pixels are more than the page draws. */
     private static final int PREVIEW_SIDE = 1024;
     private static final float MAX_ZOOM = 8f;
-    private static final List<String> EXTENSIONS = List.of("png", "apng", "jpg", "jpeg", "gif", "webp", "bmp", "svg");
 
     public final Signal.Value<PickedImage> onPicked = new Signal.Value<>();
     public final Signal.Action onCancelled = new Signal.Action();
@@ -148,8 +147,7 @@ public class ImagePicker extends UIElement {
 
     /** Asks for a picture with the system's dialog, and takes it as a drop of that file. */
     private void chooseFile() {
-        String kinds = "*." + String.join(";*.", EXTENSIONS);
-        UiFileDialog.show(CgFileDialog.file().title("Choose a Picture").filter("Pictures", kinds).filter("All files", "*.*"),
+        UiFileDialog.show(CgFileDialog.file().title("Choose a Picture").filter("Pictures", CgImageTypes.globs()).filter("All files", "*.*"),
                 chosen -> take(new TransferFiles(chosen, false)));
     }
 
@@ -193,7 +191,7 @@ public class ImagePicker extends UIElement {
         wait.append(stop);
         well.append(wait);
         well.append(refused);
-        well.append(text("PNG, JPEG, GIF, WebP or SVG\nat least " + rules.minSide() + " px, up to "
+        well.append(text(CgImageTypes.names() + "\nat least " + rules.minSide() + " px, up to "
                 + (rules.maxBytes() >> 20) + " MB", "image-picker-limits"));
         append(well);
     }
@@ -285,7 +283,7 @@ public class ImagePicker extends UIElement {
         String name = String.valueOf(file.getFileName());
         int dot = name.lastIndexOf('.');
         String extension = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
-        if (!EXTENSIONS.contains(extension)) {
+        if (!CgImageTypes.isPicture(name)) {
             refuse(name + " is not a picture this can read.");
             return;
         }
@@ -398,7 +396,7 @@ public class ImagePicker extends UIElement {
     private Read read(String name, String extension, byte[] file) {
         String tooBig = rules.sizeRefusal(file.length);
         if (tooBig != null) return new Read(null, name + " " + tooBig + ".");
-        if (ImageRules.isSvg("." + extension)) {
+        if (CgImageTypes.isSvg("." + extension)) {
             String address = new PickedImage("svg", file).address();
             return new Read(new Loaded(name, "svg", file, 0, 0, null, address, true), null);
         }
@@ -406,7 +404,7 @@ public class ImagePicker extends UIElement {
             CgDecodeRequest request = CgDecodeRequest.of(name).caps(CgImageCaps.strict());
             CgImageInfo info = CgImageCodecs.info(file, request);
             // The bytes say what it is, whatever the file is called
-            String format = info.format().name().toLowerCase(Locale.ROOT).replace("jpeg", "jpg");
+            String format = info.format().extensions().get(0);
             if (info.animated()) {
                 String why = rules.refusal(info);
                 if (why != null) return new Read(null, name + " " + why + ". A moving picture is used as it is.");

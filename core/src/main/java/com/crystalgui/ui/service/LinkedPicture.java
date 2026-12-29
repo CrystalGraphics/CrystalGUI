@@ -168,7 +168,7 @@ public record LinkedPicture(String name, String extension, byte[] file) {
         }
         try {
             String format = CgImageCodecs.info(bytes, CgDecodeRequest.of(name).caps(CgImageCaps.strict()))
-                    .format().name().toLowerCase(Locale.ROOT).replace("jpeg", "jpg");
+                    .format().extensions().get(0);
             return new Result(new LinkedPicture(name, format, bytes), null);
         } catch (CgImageException unreadable) {
             return new Result(null, "What that link holds is not a picture this can read.");

@@ -42,6 +42,8 @@ dependencies {
     add(devRunLibraries, "com.crystalgraphics:freetype-msdfgen-harfbuzz-bindings:1.0.0")
     // The clipboard and drags, found through ServiceLoader; it brings the desktop library and the loader
     add(devRunLibraries, "com.crystalgraphics:desktop-host:1.0.0")
+    // AVIF, which core decodes
+    add(devRunLibraries, "com.crystalgraphics:media:1.0.0")
     // CrashVariant and LoaderProbe, which every CrystalGUI host names from its own entry point.
     // MISSING UNTIL 2026-09-12: compileOnly through mc1201CompileDeps and on no run at all, so a dev
     // server died at mod construction with NoClassDefFoundError for a class the shipped jar carries.
@@ -213,6 +215,7 @@ tasks.matching {
     dependsOn(crystalGraphics.task(":freetype-msdfgen-harfbuzz-bindings:jar"))
     dependsOn(crystalGraphics.task(":loader:jar"))
     dependsOn(crystalGraphics.task(":desktop:jar"))
+    dependsOn(crystalGraphics.task(":media:jar"))
     dependsOn(crystalGraphics.task(":runtime:lwjgl:desktop-host:downgradedJar"))
 }
 

@@ -5278,7 +5278,6 @@ com/crystalgui/core/image/ImageRules
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
-  method public,static isSvg (Ljava/lang/String;)Z
 com/crystalgui/core/image/SquareCrop
   access public,final
   extends java/lang/Object

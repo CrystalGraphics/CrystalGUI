@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgraphics.job.CgJobKey;
@@ -381,7 +382,8 @@ public abstract class PagePreview implements DocumentEditor {
     }
 
     private static String type(CgPath path) {
-        String name = path.toString(), extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        return "image/" + (extension.equals("svg") ? "svg+xml" : extension.equals("jpg") ? "jpeg" : extension);
+        String name = path.toString(), type = CgImageTypes.mimeType(name);
+        // A page may name a picture the engine does not read, which its own element then says
+        return type != null ? type : "image/" + name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
     }
 }

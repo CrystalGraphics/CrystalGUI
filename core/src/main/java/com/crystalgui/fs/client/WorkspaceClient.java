@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgraphics.image.CgImageTypes;
 import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
 import java.util.concurrent.ConcurrentHashMap;
@@ -345,13 +346,7 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
     }
 
     private static String dataAddress(String name, byte[] content) {
-        String suffix = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        String type = switch (suffix) {
-            case "svg" -> "svg+xml";
-            case "jpg" -> "jpeg";
-            default -> suffix;
-        };
-        return CgWeb.ofServer("data:image/" + type + ";base64," + Base64.getEncoder().encodeToString(content));
+        return CgWeb.ofServer("data:" + CgImageTypes.mimeType(name) + ";base64," + Base64.getEncoder().encodeToString(content));
     }
 
     /** Every project this actor may see, as the server describes them. */

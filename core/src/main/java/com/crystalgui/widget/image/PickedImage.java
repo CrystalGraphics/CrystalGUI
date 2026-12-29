@@ -1,5 +1,6 @@
 package com.crystalgui.widget.image;
 
+import com.crystalgraphics.image.CgImageTypes;
 import java.util.Base64;
 
 /**
@@ -10,19 +11,13 @@ import java.util.Base64;
  * UIImage preview = new UIImage(picked.address());
  * }</pre>
  *
- * @param extension {@code png}, {@code jpg}, {@code gif}, {@code webp}, {@code bmp} or {@code svg}
+ * @param extension one of {@link CgImageTypes#extensions()}
  * @param bytes     the file. Not to be changed
  */
 public record PickedImage(String extension, byte[] bytes) {
 
     /** As a {@code data:} address, for showing it. */
     public String address() {
-        String type = switch (extension) {
-            case "svg" -> "svg+xml";
-            case "jpg" -> "jpeg";
-            case "apng" -> "png";
-            default -> extension;
-        };
-        return "data:image/" + type + ";base64," + Base64.getEncoder().encodeToString(bytes);
+        return "data:" + CgImageTypes.mimeTypeOfExtension(extension) + ";base64," + Base64.getEncoder().encodeToString(bytes);
     }
 }

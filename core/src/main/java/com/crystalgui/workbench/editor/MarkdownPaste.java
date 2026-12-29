@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.document.DraggedResources;
 import java.util.stream.Collectors;
@@ -22,8 +23,6 @@ import com.crystalgui.workbench.WorkbenchContext;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,7 +36,6 @@ import java.util.regex.Pattern;
  */
 final class MarkdownPaste {
 
-    private static final Set<String> PICTURES = Set.of("png", "jpg", "jpeg", "gif", "webp", "svg", "bmp");
 
     private MarkdownPaste() {
     }
@@ -181,7 +179,7 @@ final class MarkdownPaste {
 
     private static String link(String name, String address) {
         int dot = name.lastIndexOf('.');
-        boolean picture = dot > 0 && PICTURES.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+        boolean picture = dot > 0 && CgImageTypes.isPicture(name);
         // Angle brackets carry a name with spaces or brackets in it
         if (address.indexOf(' ') >= 0 || address.indexOf('(') >= 0 || address.indexOf(')') >= 0) address = "<" + address + ">";
         return (picture ? "![" : "[") + (dot > 0 ? name.substring(0, dot) : name) + "](" + address + ")";

@@ -1,5 +1,6 @@
 package com.crystalgui.render.texture.asset;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgraphics.serialization.CgCodec;
@@ -217,6 +218,8 @@ public final class FileIconTheme {
         if (named != null) return named;
         String extension = matchExtension(key, fileExtensions);
         if (extension != null) return fileExtensions.get(extension);
+        // A format the engine learns needs no entry here
+        if (CgImageTypes.isPicture(key) && fileExtensions.containsKey("png")) return fileExtensions.get("png");
         int dot = key.lastIndexOf('.');
         String computers = system && dot >= 0 ? SystemIcons.ofExtension(key.substring(dot + 1)) : null;
         return computers != null ? computers : fileIcon;

@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgraphics.image.CgImages;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
@@ -19,7 +20,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Locale;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
@@ -38,7 +38,6 @@ import javax.annotation.Nullable;
  */
 public final class PictureHover implements HoverCards {
 
-    private static final Set<String> PICTURES = Set.of("svg", "png", "jpg", "jpeg", "bmp", "gif", "webp", "apng");
     /** What comes before an icon's name, in CSS and in Java. */
     private static final Pattern ICON = Pattern.compile("(?i)\\bicon\\(\\s*[\"']?$");
     private static final Pattern ICON_NAME = Pattern.compile("@?[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -66,7 +65,7 @@ public final class PictureHover implements HoverCards {
         if (from == to) return null;
         String address = line.substring(from, to);
         boolean icon = ICON.matcher(line.substring(0, from)).find() && ICON_NAME.matcher(address).matches();
-        if (!icon && !PICTURES.contains(extensionOf(address))) return null;
+        if (!icon && !CgImageTypes.isPicture(address)) return null;
         String named = icon ? address.replaceFirst(":", ":ui/icons/") + ".svg" : address;
 
         int colon = named.indexOf(':');
@@ -147,7 +146,7 @@ public final class PictureHover implements HoverCards {
                     bytes = in.readAllBytes();
                 }
             }
-            if (!extensionOf(address).equals("svg")) return new Found(bytes, null);
+            if (!CgImageTypes.isSvg(address)) return new Found(bytes, null);
             return new Found(bytes, SvgPicture.draft(new String(bytes, StandardCharsets.UTF_8), address.indexOf(':') < 0 ? null : address));
         } catch (Exception missing) {
             return null;

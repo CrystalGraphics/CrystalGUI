@@ -1,12 +1,12 @@
 package com.crystalgui.core.image;
 
+import com.crystalgraphics.image.CgImageTypes;
 import com.crystalgraphics.image.codec.CgDecodeRequest;
 import com.crystalgraphics.image.codec.CgImageCodecs;
 import com.crystalgraphics.image.codec.CgImageException;
 import com.crystalgraphics.image.codec.CgImageInfo;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 
 /**
  * What a picture someone brings has to be: how large a file, how many pixels a side, and how much it unpacks to. The
@@ -29,10 +29,6 @@ public record ImageRules(int maxBytes, int minSide, int maxSide, long maxUnpacke
     /** A square icon, such as a project's: up to 10 MB, 16 to 512 pixels a side. */
     public static final ImageRules ICON = new ImageRules(10 << 20, 16, 512, 256L << 20);
 
-    public static boolean isSvg(String name) {
-        return name.toLowerCase(Locale.ROOT).endsWith(".svg");
-    }
-
     /**
      * Why {@code file} cannot be used as it is, as the end of a sentence about it ("is over 10 MB"), or null when it
      * can.
@@ -40,7 +36,7 @@ public record ImageRules(int maxBytes, int minSide, int maxSide, long maxUnpacke
     @Nullable
     public String refusal(String name, byte[] file) {
         String size = sizeRefusal(file.length);
-        if (size != null || isSvg(name)) return size;
+        if (size != null || CgImageTypes.isSvg(name)) return size;
         CgImageInfo picture;
         try {
             picture = CgImageCodecs.info(file, CgDecodeRequest.of(name));
