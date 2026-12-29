@@ -20,7 +20,8 @@
  *       .new-project-group      .new-project-option rows: a label and its control
  *       .new-project-foot       .new-project-create
  *   popover.new-project-icon-menu   .new-project-swatches (the last .new-project-custom, :state(filled) with its
- *                                   colour), .new-project-choose, .new-project-remove
+ *                                   colour), .new-project-picture-row: .new-project-choose (its glyph or
+ *                                   .new-project-thumb, and label), .new-project-remove
  *   dialog.new-project.new-project-picture   the same glass round an imagepicker, over the first
  */
 
@@ -59,6 +60,15 @@ button.open-project-here {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--fg-on-accent);
+}
+
+.welcome-buttons {
+    flex-direction: row;
+    gap: 8px;
+}
+
+button.welcome-open {
+    padding: 8px 20px;
 }
 
 /* The one field on the screen, sized to the button above it */
@@ -306,7 +316,7 @@ dialog.new-project {
     }
 
     .dialog-title-bar {
-        min-height: 48px;
+        min-height: 62px;
         padding: 0 16px;
         gap: 8px;
         border-width: 0;
@@ -317,7 +327,7 @@ dialog.new-project {
     .dialog-title {
         width: 0;
         flex-grow: 1;
-        font-size: var(--font-size-label);
+        font-size: var(--font-size-title);
         font-weight: 600;
         text-align: center;
     }
@@ -329,24 +339,73 @@ dialog.new-project {
 
     /* The title stays centred against the close button */
     .dialog-title {
-        padding-left: 36px;
+        padding-left: 38px;
     }
 }
 
 /* The icon's own menu, in a menu's look */
-popover.new-project-icon-menu button.new-project-choose,
-popover.new-project-icon-menu button.new-project-remove {
-    width: 100%;
-    min-height: 30px;
-    justify-content: flex-start;
+/* A picture: the way to choose one, then its bin */
+.new-project-picture-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    /* From the first dot to the last */
+    padding: 0 10px 6px;
+}
+
+popover.new-project-icon-menu button.new-project-choose {
+    width: 0;
+    flex-grow: 1;
+    min-height: 36px;
+    justify-content: center;
     padding: 0 10px;
     border-color: transparent;
-    background: transparent;
+    background: var(--hover-bg);
     font-size: var(--font-size-small);
 
     &:hover,
     &:focus-visible {
-        background: var(--hover-bg);
+        background: var(--pressed-bg);
+    }
+}
+
+.new-project-picture-content {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.new-project-picture-glyph,
+.new-project-thumb {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.new-project-picture-glyph {
+    overlay: icon("crystalgui:files/image");
+}
+
+.new-project-thumb {
+    border-radius: var(--radius-small);
+}
+
+popover.new-project-icon-menu button.new-project-remove {
+    width: 36px;
+    height: 36px;
+    min-width: 0;
+    flex-shrink: 0;
+    padding: 0;
+    border-color: transparent;
+    background: var(--hover-bg);
+    color: var(--fg-secondary);
+    overlay: icon("crystalgui:actions/delete");
+    overlay-size: 16px;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--pressed-bg);
+        color: var(--fg);
     }
 }
 
@@ -354,10 +413,8 @@ popover.new-project-icon-menu button.new-project-remove {
     flex-direction: row;
     align-items: center;
     gap: 10px;
-    margin-bottom: 4px;
-    /* Room for the chosen one's ring, and in line with the rows under the divider */
+    /* Room for the chosen one's ring, and in line with the picture row under it */
     padding: 10px 10px 12px;
-    border-bottom: var(--border-width) solid var(--menu-border);
 }
 
 popover button.new-project-swatch {
@@ -421,7 +478,7 @@ dialog.new-project.new-project-picture {
             font-size: var(--font-size-label);
         }
 
-        button.image-picker-paste {
+        .image-picker-ways button {
             border-radius: var(--radius-control);
         }
 
@@ -707,17 +764,18 @@ dialog.new-project .new-project-foot button.new-project-create {
     }
 }
 
-/* A colour of one's own: a dashed + until one is picked. After the swatch's own rules, to win over its fill */
+/* A colour of one's own: a + on the colour wheel until one is picked. After the swatch's own rules, to win over its fill */
 popover button.new-project-swatch.new-project-custom {
-    box-sizing: border-box;
-    border: var(--border-width) dashed var(--fg-secondary);
-    background: transparent;
-    color: var(--fg);
-    overlay: icon("crystalgui:actions/add");
-    overlay-size: 14px;
+    --wheel: conic-gradient(#E5484D, #F2B731, #46A758, #12A594, #3E63DD, #8E4EC6, #E5484D);
+    --swatch-fill: var(--wheel);
+    --plus: linear-gradient(var(--fg-on-accent), var(--fg-on-accent));
+    /* The plus is two bars: the add icon's cross sits half a pixel off its box's middle */
+    background-image: var(--plus), var(--plus), var(--swatch-fill);
+    background-size: 10px 2px, 2px 10px, auto;
+    background-position: center;
+    background-repeat: no-repeat;
 
     &:state(filled) {
-        border-color: transparent;
-        background: linear-gradient(135deg, var(--project-from), var(--project-to));
+        --swatch-fill: linear-gradient(135deg, var(--project-from), var(--project-to));
     }
 }

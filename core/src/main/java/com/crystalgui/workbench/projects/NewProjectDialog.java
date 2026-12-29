@@ -1,5 +1,15 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferPicture;
+import com.crystalgui.ui.service.TransferProvider;
+import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.overlay.Tooltip;
+import java.util.function.Consumer;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.image.ImageRules;
 import com.crystalgui.fs.Resource;
@@ -218,21 +228,70 @@ public final class NewProjectDialog {
         });
         row.append(own);
         menu.append(row);
-        menu.append(menuRow("Choose picture\u2026", "new-project-choose", () -> {
-            menu.hide();
-            enterPicker();
-        }));
-        if (picture != null) {
-            menu.append(menuRow("Remove picture", "new-project-remove", () -> {
-                picture = null;
-                menu.hide();
-                refresh();
-            }));
-        }
+        menu.append(pictureRow(menu));
+        // Dropped or pasted on the menu, a picture goes to the page as if it had been dropped there
+        TransferProvider.of(TransferFiles.class, "Paste picture", files -> handOver(menu, page -> page.take(files)))
+                .on(menu);
+        TransferProvider.of(TransferPicture.class, "Paste picture", copied -> handOver(menu, page -> page.take(copied)))
+                .on(menu);
+        TransferProvider.of(String.class, "Paste SVG", text -> handOver(menu, page -> page.take(text))).on(menu);
+        menu.setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
+        menu.onKeyDown.connect(event -> {
+            if (event.getKeyCode() != CgKeyCodes.KEY_V || !CgModifiers.hasCtrl(event.getModifiers())) return;
+            UiClipboard.process().pasteOr(menu, () -> { });
+            event.stopPropagation();
+        });
         iconMenu = menu;
         window.topLayerNode().append(menu);
         menu.setPreferredSide(AnchoredPlacement.Side.BOTTOM, 4f);
         menu.showFor(tile, tile);
+        // So Ctrl+V comes here and not to the name; as a press, which draws no focus ring
+        window.focus().requestPointerFocus(menu);
+    }
+
+    /** Choosing a picture, or the chosen one with its bin. */
+    private UIElement pictureRow(Popover menu) {
+        UIElement row = part("new-project-picture-row");
+        Button choose = new Button();
+        choose.addClass("new-project-choose");
+        // A button lays out what it is given in a column of its own, so the row is an element inside it
+        UIElement content = part("new-project-picture-content");
+        if (picture == null) {
+            content.append(part("new-project-picture-glyph"));
+        } else {
+            UIImage thumb = new UIImage(picture.address());
+            thumb.addClass("new-project-thumb");
+            thumb.setHitTest(false);
+            content.append(thumb);
+        }
+        UIText label = new UIText(picture == null ? "Choose picture\u2026" : "Change picture\u2026");
+        label.addClass("new-project-picture-label");
+        label.setHitTest(false);
+        content.append(label);
+        choose.append(content);
+        choose.onPressed.connect(() -> {
+            menu.hide();
+            enterPicker();
+        });
+        row.append(choose);
+        if (picture != null) {
+            Button remove = new Button();
+            remove.addClass("new-project-remove");
+            Tooltip.attach(remove, "Remove picture");
+            remove.onPressed.connect(() -> {
+                picture = null;
+                menu.hide();
+                refresh();
+            });
+            row.append(remove);
+        }
+        return row;
+    }
+
+    private void handOver(Popover menu, Consumer<ImagePicker> give) {
+        menu.hide();
+        ImagePicker page = enterPicker();
+        if (page != null) give.accept(page);
     }
 
     /** Any colour at all, from the picker floating under the tile; the icon follows it as it is dragged. */
@@ -262,13 +321,6 @@ public final class NewProjectDialog {
         String from = icon == null ? null : icon.variable("--project-from");
         boolean hex = from != null && from.length() == 7 && from.charAt(0) == '#';
         return 0xFF000000 | (hex ? Integer.parseInt(from.substring(1), 16) : 0xFFFFFF);
-    }
-
-    private static Button menuRow(String label, String name, Runnable pressed) {
-        Button row = new Button(label);
-        row.addClass(name);
-        row.onPressed.connect(pressed::run);
-        return row;
     }
 
     private UIElement templates() {
@@ -403,9 +455,10 @@ public final class NewProjectDialog {
     // ── The picture window ──────────────────────────────────────────────────
 
     /** Opens the picker over this dialog, which takes no input until it closes. */
-    private void enterPicker() {
+    @Nullable
+    private ImagePicker enterPicker() {
         UIDocument window = tile.document();
-        if (window == null || picker != null) return;
+        if (window == null || picker != null) return null;
         ImagePicker page = new ImagePicker(ImageRules.ICON);
         Dialog over = new Dialog("Project icon");
         over.addClass(CLASS);
@@ -434,6 +487,7 @@ public final class NewProjectDialog {
         over.show();
         over.placeOver(dialog);
         window.focus().requestFocus(page);
+        return page;
     }
 
     // ── Making it ───────────────────────────────────────────────────────────

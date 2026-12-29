@@ -439,6 +439,26 @@ public class ProjectsTest {
     }
 
     @Test
+    public void aPictureDroppedOnTheIconMenuOpensItOnThePicturePage() throws Exception {
+        launch();
+        press("." + WelcomeView.NEW_CLASS);
+        press(".new-project-tile");
+        UIElement row = surface.querySelector(".new-project-choose");
+        inside(row.querySelector(".new-project-picture-glyph"), row);
+        // One line: the glyph, then the words
+        float level = middle(row.querySelector(".new-project-picture-glyph")).y();
+        assertEquals(level, middle(row.querySelector(".new-project-picture-label")).y(), 1.5f);
+        Path wide = folder.newFile("wide.png").toPath();
+        ImageIO.write(new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB), "png", wide.toFile());
+        dragFromOutside(row, wide);
+        frames(10);
+        ImagePicker picker = (ImagePicker) surface.querySelector("imagepicker");
+        assertNotNull(picker);
+        await(() -> picker.hasState(ImagePicker.CHOSEN_STATE));
+        assertNull(surface.querySelector(".new-project-icon-menu .new-project-choose"));
+    }
+
+    @Test
     public void aProjectIsCopiedWithItsFilesAndIcon() throws IOException {
         picture("alpha", 16);
         Files.write(projects.resolve("alpha/notes.txt"), "kept".getBytes(StandardCharsets.UTF_8));

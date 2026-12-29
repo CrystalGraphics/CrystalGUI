@@ -127,13 +127,18 @@ dialog {
 }
 
 dialog.dialog-floating .dialog-title-bar button.dialog-close {
-    width: 28px;
-    height: 28px;
+    /* The cross fills little of its icon's box, so the box is nearly the button's */
+    width: 30px;
+    height: 30px;
     align-self: center;
-    padding: 7px;
+    padding: 2px;
     border-color: transparent;
     border-radius: var(--radius-control);
     background: transparent;
+    /* The drawing as a picture: icon() moves it onto whole pixels and the red behind it stays put */
+    overlay: url("crystalgui:ui/icons/actions/close.svg");
+    /* By eye: centred, the cross still lands half a pixel right and low */
+    overlay-position: calc(50% - 0.5px) calc(50% - 0.25px);
     overlay-origin: content-box;
     overlay-size: contain;
     color: var(--dialog-close-fg);
