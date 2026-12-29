@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.CssParsingUtil;
 import java.util.function.Predicate;
 import com.crystalgui.style.property.StyleValue;
 
@@ -31,7 +32,9 @@ public final class AnimationList extends StyleValue<List<String>> {
         int depth = 0, from = 0;
         for (int i = 0; i <= text.length(); i++) {
             char c = i == text.length() ? at : text.charAt(i);
-            if (c == '(') depth++;
+            // An escaped space is part of its word
+            if (c == '\\' && i + 1 < text.length()) i = CssParsingUtil.escapeEnd(text, i) - 1;
+            else if (c == '(') depth++;
             else if (c == ')') depth--;
             else if (depth == 0 && (c == at || at == ' ' && Character.isWhitespace(c))) {
                 String part = text.substring(from, i).trim();

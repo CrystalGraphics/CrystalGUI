@@ -113,7 +113,7 @@ public final class Animation {
         this.element = element;
         this.one = one;
         if (one.effect != null) one.effect.player = this;
-        this.ready = pending() ? new CompletableFuture<>() : CompletableFuture.completedFuture(this);
+        this.ready = waiting() ? new CompletableFuture<>() : CompletableFuture.completedFuture(this);
     }
 
     /**
@@ -440,6 +440,10 @@ public final class Animation {
      * }</pre>
      */
     public void startTime(@Nullable Double ms) {
+        overriding(() -> startTimeNow(ms));
+    }
+
+    private void startTimeNow(@Nullable Double ms) {
         if (early(() -> startTime(ms))) return;
         // With no time to hold, an unresolved start leaves it idle
         if (ms == null && currentTime() == null) {
@@ -487,7 +491,30 @@ public final class Animation {
         renewReady();
     }
 
+    /**
+     * Runs {@code call}, which holds against the CSS {@code animation-play-state} from now only if it paused or
+     * unpaused the animation, as on the web.
+     */
+    private void overriding(Runnable call) {
+        sync();
+        boolean overrode = one.userPlayState;
+        boolean paused = state() == PlayState.PAUSED;
+        call.run();
+        one.userPlayState = overrode || paused != (state() == PlayState.PAUSED);
+    }
+
+    /** A CSS animation or transition answers for the style as written, not as last framed. */
+    private void sync() {
+        if (engine != null && element != null && !one.scripted) engine.sync(element);
+    }
+
     public PlayState playState() {
+        sync();
+        return state();
+    }
+
+    /** {@link #playState()} of what the engine holds now, the style not read again. */
+    PlayState state() {
         if (waitsForDocument) return waitsPaused ? PlayState.PAUSED : PlayState.RUNNING;
         if (one.cancelled) return PlayState.IDLE;
         if (one.pausePending) return PlayState.PAUSED;
@@ -513,6 +540,11 @@ public final class Animation {
      * {@code pending}. {@link #ready()} resolves when it is false again.
      */
     public boolean pending() {
+        sync();
+        return waiting();
+    }
+
+    private boolean waiting() {
         return waitsForDocument || one.playPending || one.pausePending || !Double.isNaN(one.pendingRate) || one.waitsFor != null;
     }
 
@@ -527,6 +559,10 @@ public final class Animation {
      * document it waits, and plays as that is first shown.
      */
     public void play() {
+        overriding(() -> playNow());
+    }
+
+    private void playNow() {
         if (early(this::play)) {
             waitForDocument(false);
             return;
@@ -652,14 +688,14 @@ public final class Animation {
     }
 
     /** A new ready promise where a play or pause made it wait for a frame; the same one where it already waited. */
-    private void renewReady() {
-        if (pending() && ready.isDone()) ready = new CompletableFuture<>();
+    void renewReady() {
+        if (waiting() && ready.isDone()) ready = new CompletableFuture<>();
         else readyIfSettled();
     }
 
     /** Resolves the ready promise once nothing is pending. The engine calls it after a frame settles what was. */
     void readyIfSettled() {
-        if (!pending() && !ready.isDone()) ready.complete(this);
+        if (!waiting() && !ready.isDone()) ready.complete(this);
     }
 
     /** The engine took it off, or {@link #cancel} did: tells the listeners, once until it plays again. */
@@ -764,6 +800,7 @@ public final class Animation {
      * }</pre>
      */
     public CompletionStage<Animation> ready() {
+        sync();
         return ready;
     }
 

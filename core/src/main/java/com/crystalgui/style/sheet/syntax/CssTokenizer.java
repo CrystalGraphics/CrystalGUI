@@ -32,7 +32,9 @@ public final class CssTokenizer {
      * }</pre>
      */
     public static final Pattern NAME =
-            Pattern.compile("(?:--|-?(?:[A-Za-z_\\u0080-\\uFFFF]|\\\\.))(?:[\\w\\-\\u0080-\\uFFFF]|\\\\.)*");
+            // A hex escape takes the space that ends it
+            Pattern.compile("(?:--|-?(?:[A-Za-z_\\u0080-\\uFFFF]|\\\\(?:[0-9a-fA-F]{1,6}\\s?|.)))"
+                    + "(?:[\\w\\-\\u0080-\\uFFFF]|\\\\(?:[0-9a-fA-F]{1,6}\\s?|.))*");
 
     private static final Set<String> RESERVED =
             Set.of("initial", "inherit", "unset", "revert", "revert-layer", "revert-rule", "default");
