@@ -21657,13 +21657,13 @@ com/crystalgui/ui/dom/UIElement
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
   method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,final allowsUserScrolling ()Z
+  method public,final backdropOver ()[[F
   method public,final bind (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public,final bindBidirectional (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public,final box ()Lcom/crystalgui/ui/box/Box;
   method public,final classes ()Ljava/util/Set;
   method public,final composedSubtree ()Ljava/lang/Iterable;
   method public,final computedStyle ()Lcom/crystalgui/style/ComputedStyle;
-  method public,final backdropOver ()[[F
   method public,final containsSurfacePoint (FF)Z
   method public,final contentLanguage ()Ljava/lang/String;
   method public,final cssDefaults ()Lcom/crystalgui/style/CssDefaults;
@@ -21723,13 +21723,13 @@ com/crystalgui/ui/dom/UIElement
   method public,final scrolled ()Z
   method public,final setAttributes ()Ljava/util/Set;
   method public,final setBackdropBehind (Z)V
+  method public,final setBackdropBehind (Z[[F)V
   method public,final setBox (Lcom/crystalgui/ui/box/Box;)V
   method public,final setFocusPolicy (Lcom/crystalgui/ui/input/FocusPolicy;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final setFocusVisible (Z)V
   method public,final setFocusWithin (Z)V
   method public,final setFocused (Z)V
   method public,final setFocused (ZZ)V
-  method public,final setBackdropBehind (Z[[F)V
   method public,final setHovered (Z)V
   method public,final setOpener (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final setPressed (Z)V
@@ -22663,6 +22663,7 @@ com/crystalgui/ui/service/TextSelection
   method public set (Lcom/crystalgui/ui/dom/TextPlace;Lcom/crystalgui/ui/dom/TextPlace;)V
   method public text ()Ljava/lang/String;
   method public tints (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public wordsAt (Lcom/crystalgui/ui/dom/UIElement;FF)Z
 com/crystalgui/ui/service/TextSelection$Granularity
   access public,final,enum
   extends java/lang/Enum
@@ -22670,7 +22671,6 @@ com/crystalgui/ui/service/TextSelection$Granularity
   field public,static,final DOCUMENT Lcom/crystalgui/ui/service/TextSelection$Granularity;
   field public,static,final LINE Lcom/crystalgui/ui/service/TextSelection$Granularity;
   field public,static,final LINE_BOUNDARY Lcom/crystalgui/ui/service/TextSelection$Granularity;
-  method public wordsAt (Lcom/crystalgui/ui/dom/UIElement;FF)Z
   field public,static,final PARAGRAPH Lcom/crystalgui/ui/service/TextSelection$Granularity;
   field public,static,final WORD Lcom/crystalgui/ui/service/TextSelection$Granularity;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/ui/service/TextSelection$Granularity;
