@@ -45,12 +45,16 @@ import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
+import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.text.lang.ProjectSourcesRegistry;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.config.inspector.InspectorRegistry;
 import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 
-/** Ctrl+S on a file outside the project, pressed in the running editor application. */
+/** Keys on files outside the project, pressed in the running editor application. */
 public class OutsideFileKeyTest extends UiDocumentTestBase {
 
     private static final ApplicationKind KIND = ApplicationKind.define("test:outside").title("Outside").multiInstance()
@@ -112,6 +116,24 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
 
         waitFor(() -> "mine first".equals(read(file)));
         assertEquals("mine first", read(file));
+    }
+
+    @Test
+    public void ctrlVOpensACopiedFileWithNothingOpen() throws IOException {
+        Path file = folder.newFile("copied.txt").toPath();
+        // The in-memory clipboard, never the machine's
+        TestPlatformService.install();
+        int[] empty = centreOf(app.workbench().dock());
+        click(empty[0], empty[1]);
+        UiClipboard.process().put(TransferData.of(new TransferFiles(List.of(file), false)));
+        pump(2);
+
+        // Not chord(): it reinstalls the platform, which empties the clipboard
+        TestPlatformService.holdModifiers(CgModifiers.CTRL);
+        keyPress(CgKeyCodes.KEY_V);
+
+        waitFor(() -> app.workbench().activeDocument() != null);
+        assertNotNull("nothing opened", app.workbench().activeDocument());
     }
 
     private static String read(Path file) {

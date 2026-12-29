@@ -17,7 +17,7 @@ import java.nio.file.Path;
  * Pasting a file copied in another program opens it, as dropping it does. Attached after the pastes that copy it into
  * the project, whose offer comes first.
  */
-final class FilePaste {
+public final class FilePaste {
 
     private FilePaste() {
     }
@@ -26,12 +26,15 @@ final class FilePaste {
         editor.events.getGroup(PasteEvent.class).connect(event -> {
             // The project's own files copied in its tree paste as their paths
             if (!event.has(TransferFiles.class) || event.has(DraggedResources.class)) return;
-            event.offer(TransferProvider.of(TransferFiles.class, "Open", files -> {
-                for (Path file : files.files()) {
-                    if (Files.isRegularFile(file)) workbench.open(LocalFiles.resource(file));
-                    else Notifications.show(Notification.warning("Only files can be opened").withDetail(file.toString()));
-                }
-            }));
+            event.offer(TransferProvider.of(TransferFiles.class, "Open", files -> open(workbench, files)));
         });
+    }
+
+    /** Opens each of {@code files} where it is; a folder says it can't be. */
+    public static void open(Workbench workbench, TransferFiles files) {
+        for (Path file : files.files()) {
+            if (Files.isRegularFile(file)) workbench.open(LocalFiles.resource(file));
+            else Notifications.show(Notification.warning("Only files can be opened").withDetail(file.toString()));
+        }
     }
 }
