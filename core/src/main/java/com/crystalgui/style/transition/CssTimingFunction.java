@@ -1,9 +1,12 @@
 package com.crystalgui.style.transition;
 
 import com.crystalgui.style.CssMath;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.StringJoiner;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.easing.CgEasing;
@@ -13,7 +16,8 @@ import com.crystalgui.style.CssParsingUtil;
 
 /**
  * {@code step-start}, {@code step-end}, {@code steps()}, {@code linear()} and {@code spring()}: an easing that keeps the
- * CSS it was read from, so a transition writes it back. {@code spring()} is CrystalGUI's own.
+ * CSS it was read from, so a transition writes it back; {@code linear()} is kept with every stop's position, as a browser
+ * writes it. {@code spring()} is CrystalGUI's own.
  *
  * <pre>{@code
  * transition: left 1s steps(4);                       // four jumps, the last one at the end
@@ -66,8 +70,8 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
             return spring == null ? null : new CssTimingFunction(text, spring);
         }
         if (text.startsWith("linear(")) {
-            CgEasing line = linear(text.substring(7, text.length() - 1));
-            return line == null ? null : new CssTimingFunction(text, line);
+            List<double[]> stops = stops(text.substring(7, text.length() - 1));
+            return stops == null ? null : new CssTimingFunction(written(stops), line(stops));
         }
         return null;
     }
@@ -88,9 +92,20 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
         return bounce >= -1 && bounce <= 1 ? CgEasings.spring(bounce) : null;
     }
 
-    /** {@code <number> && <percentage>{0,2}} stops, placed as CSS Easing 2 places them. */
+    /** {@code linear()} with every stop's position, as a computed value writes it. */
+    private static String written(List<double[]> stops) {
+        StringJoiner out = new StringJoiner(", ", "linear(", ")");
+        for (double[] stop : stops) out.add(number(stop[1]) + " " + number(stop[0] * 100) + "%");
+        return out.toString();
+    }
+
+    private static String number(double value) {
+        return value == 0 ? "0" : new BigDecimal(value).round(new MathContext(6)).stripTrailingZeros().toPlainString();
+    }
+
+    /** {@code <number> && <percentage>{0,2}} stops as (position, value), placed as CSS Easing 2 places them. */
     @Nullable
-    private static CgEasing linear(String body) {
+    private static List<double[]> stops(String body) {
         List<double[]> stops = new ArrayList<>();
         List<String> listed = CssParsingUtil.splitTopLevelCommas(body);
         if (listed.size() < 2) return null;
@@ -134,6 +149,10 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
             double from = stops.get(i - 1)[0], step = (stops.get(next)[0] - from) / (next - i + 1);
             for (int j = i; j < next; j++) stops.get(j)[0] = from + step * (j - i + 1);
         }
+        return stops;
+    }
+
+    private static CgEasing line(List<double[]> stops) {
         // CgPiecewiseLinear wants x in 0..1 and rising: two at one position, a jump, become two a hair apart
         double[] pairs = new double[stops.size() * 2];
         double previous = -1;

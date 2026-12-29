@@ -115,4 +115,16 @@ abstract class CssPage extends WaapiPage {
     final List<AnimationEvent> heard(UIElement element) {
         return events.get(element);
     }
+
+    /** The transition events {@code element} says from here on, each as {@code "END left 100"}, the time in seconds. */
+    static List<String> transitions(UIElement element) {
+        List<String> said = new ArrayList<>();
+        element.onTransition.connect(event -> {
+            double seconds = Math.round(event.elapsedTime()) / 1000.0;
+            said.add(event.phase() + " " + event.property() + " "
+                    + (seconds == (long) seconds ? String.valueOf((long) seconds) : String.valueOf(seconds))
+                    + (event.pseudoElement() == null ? "" : " " + event.pseudoElement()));
+        });
+        return said;
+    }
 }

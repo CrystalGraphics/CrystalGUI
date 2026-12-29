@@ -97,6 +97,11 @@ quickpick {
         animation: quick-pick-unfold var(--palette-unfold-motion), quick-pick-light var(--palette-light-motion);
         transition: opacity var(--motion-fade-fast), translate var(--palette-open-motion), box-shadow var(--motion-fade),
                     display var(--motion-fade-fast) allow-discrete;
+
+        @starting-style {
+            opacity: 0;
+            translate: 0 -48px;
+        }
     }
 
     &:open .quick-pick-results {
