@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import dev.vfyjxf.taffy.style.TaffyFloat;
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -1501,11 +1502,29 @@ public final class Box {
     public Transform transform() {
         if (transformOverride != null) return transformOverride;
         ComputedStyle style = node.computedStyle();
+        if (style.webDefaults() && untransformable(style)) return Transform.IDENTITY;
         if (style != transformStyle) {
             transformStyle = style;
             composed = Transform.composed(style);
         }
         return composed;
+    }
+
+    /** Whether CSS gives this box no transform: an inline box with content of its own that isn't a replaced element. */
+    private boolean untransformable(ComputedStyle style) {
+        InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
+        if (level != InlineDisplay.INLINE && level != InlineDisplay.RUBY && level != InlineDisplay.RUBY_TEXT) return false;
+        return (isInline() || inRuby()) && !hosted.isEmpty() && !(node instanceof Measurable measured && measured.replaced());
+    }
+
+    /** Whether it is in a ruby's columns, where no box is in a line of its own: {@code rb}, {@code rt}, their containers. */
+    private boolean inRuby() {
+        for (Box above = naturalHost; above != null; above = above.naturalHost) {
+            InlineDisplay level = above.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY);
+            if (level == InlineDisplay.RUBY) return true;
+            if (level != InlineDisplay.INLINE && level != InlineDisplay.RUBY_TEXT) return false;
+        }
+        return false;
     }
 
     private @Nullable ComputedStyle transformStyle;
