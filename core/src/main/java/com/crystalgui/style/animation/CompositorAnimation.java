@@ -183,7 +183,8 @@ public final class CompositorAnimation {
         long elapsed = elapsed(now);
         if (transition != null) return AnimationEngine.transitionProgress(spec, elapsed);
         double at = AnimationEngine.keyframeAt(spec, elapsed - spec.delay());
-        return Double.isNaN(at) ? at : AnimationEngine.effectEased(spec, at);
+        return Double.isNaN(at) ? at
+                : AnimationEngine.effectEased(spec, at, AnimationEngine.stepsBefore(spec, elapsed - spec.delay()));
     }
 
     private Object value(Track track, double at) {

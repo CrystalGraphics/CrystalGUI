@@ -29,7 +29,12 @@ public record EffectTiming(double delay, double endDelay, Fill fill, double iter
 
     public EffectTiming {
         if (!(iterations >= 0)) throw new IllegalArgumentException("iterations " + iterations + " is below 0");
-        if (!(iterationStart >= 0)) throw new IllegalArgumentException("iterationStart " + iterationStart + " is below 0");
+        if (!(iterationStart >= 0 && iterationStart < Double.POSITIVE_INFINITY)) {
+            throw new IllegalArgumentException("iterationStart " + iterationStart + " is not a number from 0");
+        }
+        if (!Double.isFinite(delay) || !Double.isFinite(endDelay)) {
+            throw new IllegalArgumentException("delay " + delay + " or endDelay " + endDelay + " is not finite");
+        }
         if (duration < 0) throw new IllegalArgumentException("duration " + duration + " is below 0");
         if (easing == null) throw new IllegalArgumentException("easing is null");
     }
@@ -149,6 +154,6 @@ public record EffectTiming(double delay, double endDelay, Fill fill, double iter
 
     /** How long all the plays take. None of no length, even for ever. */
     static double active(double duration, double iterations) {
-        return duration == 0 ? 0 : duration * iterations;
+        return duration == 0 || iterations == 0 ? 0 : duration * iterations;
     }
 }

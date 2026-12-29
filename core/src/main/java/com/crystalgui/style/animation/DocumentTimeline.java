@@ -80,6 +80,12 @@ public final class DocumentTimeline implements Timeline {
         return nanos() / 1e6 - originMs;
     }
 
+    @Override
+    public Animation adopt(Animation animation) {
+        animation.origin((long) (originMs * 1e6));
+        return animation;
+    }
+
     /** The time in nanoseconds: a document's this frame's, the host's for one of the caller's. */
     public long nanos() {
         return clock == null ? HOST_TIME.getAsLong() : clock.now();
