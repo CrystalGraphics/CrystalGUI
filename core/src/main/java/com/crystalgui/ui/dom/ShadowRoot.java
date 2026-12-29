@@ -60,6 +60,7 @@ public final class ShadowRoot extends UINode {
         for (UINode child : children()) {
             if (child instanceof UIElement element) out.addAll(element.getAnimations(true));
         }
+        out.sort(Animation.COMPOSITE_ORDER);
         return out;
     }
 
