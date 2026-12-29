@@ -6,10 +6,6 @@ css/css-tables/anonymous-table-cell-margin-collapsing.html
   every element is where Chrome puts it
 css/css-tables/border-conflict-resolution.html
   every element is where Chrome puts it
-css/css-tables/calc-percent-plus-0px-auto.html
-  every element is where Chrome puts it
-css/css-tables/calc-percent-plus-0px-fixed.html
-  every element is where Chrome puts it
 css/css-tables/caption-cyclic-percentage.html
   every element is where Chrome puts it
 css/css-tables/caption-orthogonal-block-start-margin.html
