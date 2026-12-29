@@ -12569,7 +12569,7 @@ com/crystalgui/style/Styleable
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/style/StyleScope
-  method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
+  method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;D)V
   method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public backdropOf ()Lcom/crystalgui/style/Styleable;
   method public canPlayOnCompositor ()Z
@@ -12922,7 +12922,8 @@ com/crystalgui/style/animation/AnimationEvent
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
-  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;Ljava/lang/String;)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;Ljava/lang/String;D)V
+  method public elapsedTime ()D
   method public name ()Ljava/lang/String;
   method public phase ()Lcom/crystalgui/style/animation/AnimationPhase;
   method public pseudoElement ()Ljava/lang/String;
@@ -13013,6 +13014,7 @@ com/crystalgui/style/animation/AnimationTimeline
   access public,final,record
   extends java/lang/Record
   field public,static,final AUTO Lcom/crystalgui/style/animation/AnimationTimeline;
+  field public,static,final NONE Lcom/crystalgui/style/animation/AnimationTimeline;
   method public <init> (Lcom/crystalgui/style/animation/AnimationTimeline$Kind;Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationTimeline$Scroller;Lcom/crystalgui/style/animation/AnimationTimeline$Axis;Lcom/crystalgui/style/CssLength;Lcom/crystalgui/style/CssLength;)V
   method public <init> (Lcom/crystalgui/style/animation/AnimationTimeline$Kind;Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationTimeline$Scroller;Lcom/crystalgui/style/animation/AnimationTimeline$Axis;Lcom/crystalgui/style/CssLength;Lcom/crystalgui/style/CssLength;Lcom/crystalgui/style/Styleable;)V
   method public axis ()Lcom/crystalgui/style/animation/AnimationTimeline$Axis;
@@ -21528,7 +21530,7 @@ com/crystalgui/ui/dom/UIElement
   method public animate (Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/Timeline;)Lcom/crystalgui/style/animation/Animation;
   method public animate (Ljava/util/List;D)Lcom/crystalgui/style/animation/Animation;
   method public animate (Ljava/util/List;Lcom/crystalgui/style/animation/EffectTiming;)Lcom/crystalgui/style/animation/Animation;
-  method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;)V
+  method public animationEvent (Ljava/lang/String;Lcom/crystalgui/style/animation/AnimationPhase;D)V
   method public append (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public append ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public applyResizeOrigin (FF)V
