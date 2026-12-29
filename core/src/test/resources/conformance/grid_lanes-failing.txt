@@ -2,28 +2,6 @@ taffy/grid_lanes/grid_lanes_align_self_normal.html
   every element is where Chrome puts it
 taffy/grid_lanes/grid_lanes_container_baseline_first_items.html
   every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_auto.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_auto_fit.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_fit_content.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_max_content.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_max_width.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_min_content.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_min_width.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_minmax.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_multiple_tracks.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_rows.html
-  every element is where Chrome puts it
-taffy/grid_lanes/grid_lanes_intrinsic_auto_repeat_spanning_item.html
-  every element is where Chrome puts it
 taffy/grid_lanes/grid_lanes_row_align_items_baseline.html
   every element is where Chrome puts it
 taffy/grid_lanes/grid_lanes_row_align_items_baseline_definite_placement.html
