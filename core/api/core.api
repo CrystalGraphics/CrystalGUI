@@ -22655,6 +22655,7 @@ com/crystalgui/ui/service/TextSelection
   method public focus ()Lcom/crystalgui/ui/dom/TextPlace;
   method public isEmpty ()Z
   method public isIn (Lcom/crystalgui/ui/service/SelectableText;)Z
+  method public isUnfocused ()Z
   method public modify (ZLcom/crystalgui/ui/service/TextSelection$Granularity;)V
   method public pageChanged ()V
   method public placeAt (Lcom/crystalgui/ui/dom/UIElement;FF)Lcom/crystalgui/ui/dom/TextPlace;

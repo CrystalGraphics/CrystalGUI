@@ -1,6 +1,7 @@
 package com.crystalgui.ui.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.joml.Vector2f;
@@ -19,6 +20,7 @@ import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.html.parser.HtmlParser;
 import com.crystalgui.html.view.HtmlView;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.TestPlatformService;
@@ -31,6 +33,7 @@ import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.desktop.notification.NotificationCard;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.html.element.HtmlHost;
 import java.util.List;
 import java.util.ArrayList;
@@ -38,6 +41,7 @@ import com.crystalgui.ui.event.CopyEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.texteditor.TextEditor;
 
 /** One selection across {@code user-select: text} labels and an {@code svg}'s text, made by the pointer. */
 public class TextSelectionTest {
@@ -88,6 +92,57 @@ public class TextSelectionTest {
         document.setState("window-behind", true);
         frame();
         assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
+    }
+
+    @Test
+    public void itIsGreyOnceTheFocusGoesElsewhere() {
+        UIElement view = new UIElement();
+        UIElement projects = new UIElement();
+        view.setFocusPolicy(FocusPolicy.CLICK);
+        projects.setFocusPolicy(FocusPolicy.CLICK);
+        document.append(view);
+        document.append(projects);
+        view.append(panel);
+        frame();
+        drag(at(first, 1, 5), at(first, 30, 5));
+        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+        frame();
+        long drawn = first.box().innerRevision();
+        document.focus().requestFocus(projects);
+        frame();
+        frame();
+        // Its paint is kept from frame to frame, so the colour alone changes nothing on screen
+        assertNotEquals(drawn, first.box().innerRevision());
+        assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
+        document.focus().requestFocus(view);
+        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+    }
+
+    @Test
+    public void aCodeEditorsSelectionIsGreyOnceTheFocusGoesElsewhere() {
+        TextEditor editor = new TextEditor("alpha");
+        editor.layout(l -> l.width(200).height(100));
+        UIElement projects = new UIElement();
+        projects.setFocusPolicy(FocusPolicy.CLICK);
+        document.append(editor);
+        document.append(projects);
+        frame();
+        document.focus().requestFocus(editor);
+        chord(CgKeyCodes.KEY_A, CgModifiers.CTRL);
+        frame();
+        assertEquals(colour("--editor-selection-bg"), selectionBand(editor));
+        document.focus().requestFocus(projects);
+        frame();
+        assertEquals(colour("--selection-inactive-bg"), selectionBand(editor));
+    }
+
+    private int selectionBand(TextEditor editor) {
+        for (UIElement each : editor.composedSubtree()) {
+            if (each.hasClass(TextEditor.SELECTION_CLASS)) {
+                return each.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
+            }
+        }
+        throw new AssertionError("no selection band");
     }
 
     @Test

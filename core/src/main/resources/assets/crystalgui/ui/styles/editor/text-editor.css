@@ -359,3 +359,9 @@ texteditor {
     }
 }
 
+
+/* Grey once the focus or the window has left the editor */
+texteditor:not(:focus-within) .editor-selection,
+:root:state(window-behind) texteditor .editor-selection {
+    background-color: var(--selection-inactive-bg);
+}
