@@ -114,8 +114,6 @@ css/css-tables/table-collapsed-row-or-column-crash.html
   every element is where Chrome puts it
 css/css-tables/table-continuation-border-model-crash-print.html
   every element is where Chrome puts it
-css/css-tables/table-intrinsic-size-001.html
-  every element is where Chrome puts it
 css/css-tables/table-intrinsic-size-002.html
   every element is where Chrome puts it
 css/css-tables/table-intrinsic-size-003.html
@@ -129,8 +127,6 @@ css/css-tables/table-position-sticky-computed.html
 css/css-tables/table-row-group-nested-anonymous-001.html
   every element is where Chrome puts it
 css/css-tables/table_grid_size_col_colspan.html
-  every element is where Chrome puts it
-css/css-tables/tentative/baseline-table.html
   every element is where Chrome puts it
 css/css-tables/tentative/baseline-td.html
   every element is where Chrome puts it
@@ -169,8 +165,6 @@ css/css-tables/tentative/table-width-redistribution.html
 css/css-tables/tentative/tbody-height-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-001.html
-  every element is where Chrome puts it
-css/css-tables/tentative/td-box-sizing-002.html
   every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-003.html
   every element is where Chrome puts it
