@@ -31,6 +31,7 @@ public final class WaapiSuite {
         pages.addAll(List.of(new CssStartingCascade(), new CssStartingBasic(), new CssStartingPseudo(), new CssStartingNone(), new CssStartingRevertLayer(), new CssStartingNames(), new CssStartingContainer(), new CssStartingAdjustment()));
         pages.addAll(List.of(new CssDisconnected(), new CssNotRendered(), new CssNotRenderedPseudo(), new CssNotRenderedMarker(), new CssAfterChangeInherited(), new CssAllLikeNamed()));
         pages.addAll(List.of(new CssTransitionTiming(), new CssTransitionDocumentAnimations(), new CssTransitionElementAnimations(), new CssTransitionTarget(), new CssTransitionSetKeyframes(), new CssTransitionGetKeyframes(), new CssTransitionSizeKeyframes()));
+        pages.addAll(List.of(new CssChangingWhile1(), new CssChangingWhile2(), new CssChangingWhile3(), new CssChangingWhile4(), new CssShadowInsertion(), new CssStartingOf(), new CssDiscreteCustom(), new CssNoneNoAnimations(), new CssInheritHeight(), new CssUnchangedPointers(), new CssCurrentColorChange(), new CssBoxSizingRetarget(), new CssEdgeOffset(), new CssZeroOverrides(), new CssReparented(), new CssInertLeaving(), new CssDynamicRoot()));
         pages.addAll(TransitionPropertiesPage.pages());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut(each));

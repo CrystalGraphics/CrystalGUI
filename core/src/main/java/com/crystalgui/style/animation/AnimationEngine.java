@@ -2168,6 +2168,11 @@ public final class AnimationEngine {
 
     /** Cancels each transition whose property {@code transition} no longer names, finished or running. */
     private void untransition(Styleable element, Animated animated) {
+        // Nothing declared is `all 0s`, which still names everything running
+        List<TransitionSpec> declared = element.getStyle().getComputed(StylePropertyRegistry.TRANSITION);
+        List<String> names = element.getStyle().getComputed(StylePropertyRegistry.TRANSITION_PROPERTY);
+        if ((declared == null || declared == StylePropertyRegistry.TRANSITION.initialValue)
+                && (names == null || names.isEmpty())) return;
         for (int i = animated.transitions.size() - 1; i >= 0; i--) {
             Running one = animated.transitions.get(i);
             if (one.scripted || one.userPlayState || transitionSpec(element, one.transitioned) != null

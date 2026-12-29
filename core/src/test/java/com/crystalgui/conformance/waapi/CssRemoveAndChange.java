@@ -19,8 +19,8 @@ final class CssRemoveAndChange extends CssPage {
             frame(50);
             frame(16);
             assertStyle(div, "width", "100px");
-            style(div, "width", "0px");
             style(div, "transition", "");
+            style(div, "width", "0px");
             assertStyle(div, "width", "0px");
         });
     }

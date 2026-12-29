@@ -600,8 +600,11 @@ public final class ElementStyle {
                 || p == StylePropertyRegistry.TRANSITION_DURATION || p == StylePropertyRegistry.TRANSITION_DELAY)) {
             engine.transitionsDeclared = true;
         }
+        // `currentcolor` on both sides is one computed value, as on the web: the colour moving under it runs nothing
+        boolean sameKeyword = p != StylePropertyRegistry.COLOR && oldExact == StyleColor.CURRENT
+                && newRealSlot != null && newRealSlot.exact() == StyleColor.CURRENT;
         // A starting style is where a transition runs from, never the end of one
-        if ((wasResolved && !arriving || cascaded) && !starting && (overStarting || !unrendered && !unseen) && engine != null) {
+        if (!sameKeyword && (wasResolved && !arriving || cascaded) && !starting && (overStarting || !unrendered && !unseen) && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, overStarting, wasInherit);
