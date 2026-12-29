@@ -136,6 +136,43 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
         assertNotNull("nothing opened", app.workbench().activeDocument());
     }
 
+    @Test
+    public void ctrlVWorksStraightAfterTheLastTabCloses() throws IOException {
+        closeTheOnlyFile();
+        pasteCopiedFile();
+    }
+
+    @Test
+    public void ctrlVWorksAfterClickingWhereTheLastTabWas() throws IOException {
+        closeTheOnlyFile();
+        int[] empty = centreOf(app.workbench().dock().activeGroup());
+        click(empty[0], empty[1]);
+        pasteCopiedFile();
+    }
+
+    private void closeTheOnlyFile() throws IOException {
+        Path file = folder.newFile("closed.txt").toPath();
+        app.workbench().open(LocalFiles.resource(file));
+        waitFor(() -> app.workbench().activeDocument() != null);
+        pump(5);
+        app.workbench().dock().closePanel(app.workbench().dock().activePanel());
+        pump(10);
+    }
+
+    private void pasteCopiedFile() throws IOException {
+        Path file = folder.newFile("pasted.txt").toPath();
+        TestPlatformService.install();
+        UiClipboard.process().put(TransferData.of(new TransferFiles(List.of(file), false)));
+        pump(2);
+        TestPlatformService.holdModifiers(CgModifiers.CTRL);
+        keyPress(CgKeyCodes.KEY_V);
+        BooleanSupplier opened = () -> app.workbench().activeDocument() != null
+                && app.workbench().activeDocument().resource().name().equals("pasted.txt");
+        waitFor(opened);
+        assertTrue("nothing opened; active=" + app.workbench().activeDocument() + " focus=" + document.focus().focused(),
+                opened.getAsBoolean());
+    }
+
     private static String read(Path file) {
         try {
             return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
