@@ -102,7 +102,16 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
 
     /** {@code a} accumulated with {@code b} (the same {@code inset}): offsets, blur and spread added; {@code b}'s paint. */
     public static Shadow accumulate(Shadow a, Shadow b) {
-        return new Shadow(a.x + b.x, a.y + b.y, Math.max(0f, a.blur + b.blur), a.spread + b.spread, b.color, b.inset,
+        // `currentcolor` has no channels yet, so the colour over stands
+        StyleColor color = b.color;
+        if (a.color.currentColor() == 0.0 && b.color.currentColor() == 0.0) {
+            int under = a.color.literalArgb(), over = b.color.literalArgb(), sum = 0;
+            for (int shift = 0; shift < 32; shift += 8) {
+                sum |= Math.min(255, ((under >>> shift) & 0xFF) + ((over >>> shift) & 0xFF)) << shift;
+            }
+            color = StyleColor.of(sum);
+        }
+        return new Shadow(a.x + b.x, a.y + b.y, Math.max(0f, a.blur + b.blur), a.spread + b.spread, color, b.inset,
                 b.fromFill, b.blend, b.material, b.falloff);
     }
 

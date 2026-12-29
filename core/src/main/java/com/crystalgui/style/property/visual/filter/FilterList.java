@@ -155,10 +155,18 @@ public final class FilterList {
             } else if (under.functions[i].accumulatesWith(over.functions[i])) {
                 out[i] = FilterFunction.accumulate(under.functions[i], over.functions[i]);
             } else {
-                return concat(under, over);
+                return over;
             }
         }
         return out.length == 0 ? NONE : new FilterList(out);
+    }
+
+    /** Whether each function has its like in the other, as far as both go. */
+    public boolean accumulatesWith(FilterList other) {
+        for (int i = 0; i < Math.min(functions.length, other.functions.length); i++) {
+            if (!functions[i].accumulatesWith(other.functions[i])) return false;
+        }
+        return true;
     }
 
     @Override
