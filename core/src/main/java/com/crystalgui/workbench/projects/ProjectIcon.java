@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.fs.client.Project;
 import com.crystalgui.fs.project.ProjectFolders;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -51,21 +52,22 @@ public final class ProjectIcon extends UIElement {
         return this;
     }
 
-    // A preset's pair is the theme's, by class; a custom colour's is set on the element, towards a lighter one
+    // A preset's pair is the theme's, by class; a custom colour's is set on the element, running into a lighter
+    // neighbouring hue as the presets do: two shades of one hue look flat at a small tile's size
     static void paint(UIElement tile, int color) {
         boolean custom = ProjectFolders.isCustomColor(color);
         if (!custom) tile.addClass("project-color-" + color);
-        tile.setVariable("--project-from", custom ? hex(color, 0f) : null);
-        tile.setVariable("--project-to", custom ? hex(color, 0.28f) : null);
+        tile.setVariable("--project-from", custom ? hex(color) : null);
+        tile.setVariable("--project-to", custom ? hex(lighterNeighbour(color)) : null);
     }
 
-    private static String hex(int color, float towardWhite) {
-        int out = 0;
-        for (int shift = 16; shift >= 0; shift -= 8) {
-            int channel = color >> shift & 0xFF;
-            out |= Math.round(channel + (255 - channel) * towardWhite) << shift;
-        }
-        return String.format("#%06X", out);
+    private static int lighterNeighbour(int color) {
+        float[] hsv = CgColor.argb(0xFF000000 | color).toHsv();
+        return CgColor.hsvArgb((hsv[0] + 40f) % 360f, hsv[1] * 0.9f, Math.min(1f, hsv[2] + 0.22f), 1f);
+    }
+
+    private static String hex(int color) {
+        return String.format("#%06X", color & 0xFFFFFF);
     }
 
     /** As {@code project} was last listed. */

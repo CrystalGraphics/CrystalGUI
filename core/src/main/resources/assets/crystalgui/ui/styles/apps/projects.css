@@ -142,14 +142,14 @@ button.project-row {
 }
 
 /* An icon's two colours, on the icon or on a swatch */
-.project-color-0 { --project-from: #CE443C; --project-to: #E77E41; }
-.project-color-1 { --project-from: #E27237; --project-to: #E8A83E; }
-.project-color-2 { --project-from: #3BA55C; --project-to: #6CCB6B; }
-.project-color-3 { --project-from: #2DBCAD; --project-to: #35D6A4; }
-.project-color-4 { --project-from: #3895E1; --project-to: #51C5EA; }
-.project-color-5 { --project-from: #4A6FD8; --project-to: #6C93F5; }
-.project-color-6 { --project-from: #8F4593; --project-to: #B572E3; }
-.project-color-7 { --project-from: #C24B7A; --project-to: #E87AA4; }
+.project-color-0 { --project-from: #D9364C; --project-to: #F5923A; }
+.project-color-1 { --project-from: #DE5A2B; --project-to: #F2B731; }
+.project-color-2 { --project-from: #1E8A63; --project-to: #8CCB45; }
+.project-color-3 { --project-from: #0C86A6; --project-to: #3FD89A; }
+.project-color-4 { --project-from: #2E62DC; --project-to: #3CCBE6; }
+.project-color-5 { --project-from: #4340C4; --project-to: #55A0F5; }
+.project-color-6 { --project-from: #6A3CC0; --project-to: #CF6BD8; }
+.project-color-7 { --project-from: #B52F8C; --project-to: #F47C7A; }
 
 .project-icon {
     --project-icon-fg: #FFFFFF;
@@ -259,7 +259,8 @@ dialog.new-project dropdown .project-icon {
     /* By margin: a row of a dropdown's list loses the tile's own centring */
     & text {
         margin: auto;
-        font-size: var(--font-size-caption);
+        /* A letter drawn as part of the picture, sized to the tile */
+        font-size: var(--font-size-small);
     }
 }
 

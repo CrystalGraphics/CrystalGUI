@@ -103,7 +103,20 @@ menubarview {
     }
 }
 
+/* The gaps either side of the burger, set by eye */
+menubarview:state(in-caption) .menu-bar-burger {
+    margin-inline-start: -1px;
+}
+
+menubarview:state(collapsed) .menu-bar-project {
+    margin-inline-start: 19px;
+}
+
 .menu-bar-project-chevron {
+    position: relative;
+    /* Down to the letters' middle, and back over the gap: the icon has room of its own round the mark */
+    top: 2px;
+    margin-inline-start: -8px;
     width: 20px;
     height: 20px;
     flex-shrink: 0;
