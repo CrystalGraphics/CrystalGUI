@@ -44,6 +44,30 @@ public final class Keyframe {
         this.offset = offset;
     }
 
+    /** Where an effect put it, on one its {@code keyframes()} gave. */
+    @Nullable
+    Double computed;
+
+    /**
+     * Where it falls, 0 to 1, with a missing {@link #offset()} worked out: the web's {@code computedOffset}. Null on one
+     * not read back from an effect.
+     */
+    @Nullable
+    public Double computedOffset() {
+        return computed;
+    }
+
+    Keyframe copy() {
+        Keyframe out = new Keyframe(offset);
+        out.phase = phase;
+        out.easing = easing;
+        out.composite = composite;
+        out.computed = computed;
+        out.text.putAll(text);
+        out.typed.putAll(typed);
+        return out;
+    }
+
     /** A keyframe with no offset yet. */
     public static Keyframe of() {
         return new Keyframe(null);

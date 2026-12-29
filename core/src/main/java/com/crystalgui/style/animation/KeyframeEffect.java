@@ -9,6 +9,7 @@ import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.Styleable;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.Shorthands;
@@ -72,7 +73,7 @@ public final class KeyframeEffect extends AnimationEffect {
         super(timing);
         this.target = target;
         this.pseudoElement = checkPseudo(pseudoElement);
-        this.keyframes = new ArrayList<>(keyframes);
+        this.keyframes = copies(keyframes);
         this.compiled = compile(this.keyframes, composite);
     }
 
@@ -144,13 +145,26 @@ public final class KeyframeEffect extends AnimationEffect {
     public Styleable effectTarget() {
         if (pseudoElement == null) return target;
         if (target instanceof UIElement element) {
-            for (Object child : element.composedChildren()) {
-                if (child instanceof Styleable made && pseudoElement.equals(made.generatedName()) && made.generatedFor() == target) {
-                    return made;
-                }
+            Styleable made = generated(element);
+            // One whose content a rule has only just given it is made by the next style pass, so run it now
+            UIDocument document = element.document();
+            if (made == null && document != null && document.styles().hasPendingMatches()) {
+                document.calculateStyle(0f);
+                made = generated(element);
             }
+            if (made != null) return made;
         }
         throw new IllegalStateException(target + " has no " + pseudoElement + " to animate: give it a content");
+    }
+
+    @Nullable
+    private Styleable generated(UIElement element) {
+        for (Object child : element.composedChildren()) {
+            if (child instanceof Styleable made && pseudoElement.equals(made.generatedName()) && made.generatedFor() == target) {
+                return made;
+            }
+        }
+        return null;
     }
 
     /** The web's names, the legacy single colon as two. */
@@ -174,12 +188,24 @@ public final class KeyframeEffect extends AnimationEffect {
         fireChanged();
     }
 
-    /** The keyframes, offsets filled in, as the web's {@code getKeyframes()} answers them. */
+    /**
+     * The keyframes as the web's {@code getKeyframes()} answers them: each with its {@link Keyframe#computedOffset()} and
+     * easing. They are copies; {@link #keyframes(List)} changes the effect's.
+     */
     public List<Keyframe> keyframes() {
-        if (keyframes != null) return List.copyOf(keyframes);
+        if (keyframes != null) {
+            List<Keyframe> out = copies(keyframes);
+            List<Keyframe> placed = new ArrayList<>(out);
+            placed.removeIf(each -> each.phase != null);
+            double[] offsets = spread(placed);
+            for (int i = 0; i < offsets.length; i++) placed.get(i).computed = offsets[i];
+            for (Keyframe each : out) if (each.easing() == null) each.easing(CgEasings.LINEAR);
+            return out;
+        }
         List<Keyframe> out = new ArrayList<>(compiled.frames().size());
         for (Keyframes.Frame frame : compiled.frames()) {
             Keyframe each = Keyframe.at(frame.offset());
+            each.computed = (double) frame.offset();
             each.phase = frame.phase();
             if (frame.easing() != null) each.easing(frame.easing());
             if (frame.composition() != null) each.composite(Composite.valueOf(frame.composition().toUpperCase(java.util.Locale.ROOT)));
@@ -194,7 +220,7 @@ public final class KeyframeEffect extends AnimationEffect {
     /** Replaces the keyframes; the animation playing this takes them from now on. */
     public void keyframes(List<Keyframe> value) {
         edited = true;
-        this.keyframes = new ArrayList<>(value);
+        this.keyframes = copies(value);
         this.compiled = compile(keyframes, composite);
         fireChanged();
     }
@@ -210,11 +236,28 @@ public final class KeyframeEffect extends AnimationEffect {
 
     // ── compiling ───────────────────────────────────────────────────────────────────────────────────────────────
 
+    private static List<Keyframe> copies(List<Keyframe> all) {
+        List<Keyframe> out = new ArrayList<>(all.size());
+        for (Keyframe each : all) out.add(each.copy());
+        return out;
+    }
+
     /** The engine's frames for {@code keyframes}: offsets spread, values parsed, in order. */
     private static Keyframes compile(List<Keyframe> all, Composite composite) {
         // One placed by a part of its timeline has no place among the others until the timeline has one
         List<Keyframe> keyframes = new ArrayList<>(all);
         keyframes.removeIf(each -> each.phase != null);
+        int count = keyframes.size();
+        double[] offsets = spread(keyframes);
+        List<Keyframes.Frame> out = new ArrayList<>(count);
+        for (Keyframe each : all) if (each.phase != null) out.add(frame(each, each.offset(), each.phase));
+        for (int i = 0; i < count; i++) out.add(frame(keyframes.get(i), offsets[i], null));
+        out.sort(Comparator.comparingDouble(Keyframes.Frame::offset));
+        return new Keyframes("", List.copyOf(out));
+    }
+
+    /** Where each falls: those given, and the rest spread evenly between, the ends at 0 and 1. */
+    private static double[] spread(List<Keyframe> keyframes) {
         int count = keyframes.size();
         double[] offsets = new double[count];
         Double[] given = new Double[count];
@@ -239,11 +282,7 @@ public final class KeyframeEffect extends AnimationEffect {
             offsets[i] = given[from] + (given[to] - given[from]) * (i - from) / (to - from);
             given[i] = offsets[i];
         }
-        List<Keyframes.Frame> out = new ArrayList<>(count);
-        for (Keyframe each : all) if (each.phase != null) out.add(frame(each, each.offset(), each.phase));
-        for (int i = 0; i < count; i++) out.add(frame(keyframes.get(i), offsets[i], null));
-        out.sort(Comparator.comparingDouble(Keyframes.Frame::offset));
-        return new Keyframes("", List.copyOf(out));
+        return offsets;
     }
 
     private static Keyframes.Frame frame(Keyframe each, double offset, @Nullable AnimationRange.Phase phase) {

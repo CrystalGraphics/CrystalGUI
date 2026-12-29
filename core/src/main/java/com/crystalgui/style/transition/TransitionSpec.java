@@ -265,6 +265,9 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
      * {@code linear()}; throws for anything else.
      */
     public static CgEasing parseTimingFunction(String token) {
+        // A string from Java still has its comments and escapes; a sheet's has had them read
+        if (token.indexOf('/') >= 0) token = token.replaceAll("(?s)/\\*.*?\\*/", " ").trim();
+        token = CssParsingUtil.unescape(token);
         Matcher bezier = CUBIC_BEZIER.matcher(token);
         if (bezier.matches()) {
             double x1 = Double.parseDouble(bezier.group(1)), x2 = Double.parseDouble(bezier.group(3));

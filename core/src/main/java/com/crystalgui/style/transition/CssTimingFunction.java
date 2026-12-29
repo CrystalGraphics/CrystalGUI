@@ -41,8 +41,9 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
     @Nullable
     static CssTimingFunction parse(String token) {
         String text = token.trim().toLowerCase(Locale.ROOT);
-        if (text.equals("step-start")) return new CssTimingFunction(text, CgEasings.steps(1, CgStepsEasing.Jump.START));
-        if (text.equals("step-end")) return new CssTimingFunction(text, CgEasings.steps(1, CgStepsEasing.Jump.END));
+        // Kept as the web writes them back
+        if (text.equals("step-start")) return new CssTimingFunction("steps(1, start)", CgEasings.steps(1, CgStepsEasing.Jump.START));
+        if (text.equals("step-end")) return new CssTimingFunction("steps(1)", CgEasings.steps(1, CgStepsEasing.Jump.END));
         if (!text.endsWith(")")) return null;
         if (text.startsWith("steps(")) {
             String[] parts = text.substring(6, text.length() - 1).split(",", -1);
@@ -57,7 +58,8 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
                 default -> null;
             };
             if (jump == null || count < (jump == CgStepsEasing.Jump.NONE ? 2 : 1)) return null;
-            return new CssTimingFunction(text, CgEasings.steps(count, jump));
+            String written = jump != CgStepsEasing.Jump.END ? text : "steps(" + count + ")";
+            return new CssTimingFunction(written, CgEasings.steps(count, jump));
         }
         if (text.startsWith("spring(")) {
             CgEasing spring = spring(text.substring(7, text.length() - 1).trim());

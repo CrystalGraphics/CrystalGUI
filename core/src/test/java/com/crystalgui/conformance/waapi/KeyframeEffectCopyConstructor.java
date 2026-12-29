@@ -26,7 +26,7 @@ final class KeyframeEffectCopyConstructor extends WaapiPage {
         test("Copied KeyframeEffect has the same keyframes", () -> {
             KeyframeEffect effect = new KeyframeEffect(createDiv(), List.of(Keyframe.at("from").set("margin-left", "0px"), Keyframe.at(0.1).set("margin-left", "-20px").easing(CgEasings.EASE_IN),
                     Keyframe.at(0.5).set("margin-left", "100px").easing(CgEasings.EASE_OUT), Keyframe.at("to").set("margin-left", "50px")), EffectTiming.of(0));
-            assertEquals(effect.keyframes(), new KeyframeEffect(effect).keyframes());
+            assertEquals(described(effect), described(new KeyframeEffect(effect)));
         });
         test("Copied KeyframeEffect has the same KeyframeEffectOptions", () -> {
             KeyframeEffect effect = new KeyframeEffect(createDiv(), List.of(), EffectTiming.of(0));
@@ -79,5 +79,10 @@ final class KeyframeEffectCopyConstructor extends WaapiPage {
             assertEquals(List.of(), unexpected);
         });
         leaveOut("Copied KeyframeEffect does not expose UA-shadow DOM", "an effect here animates ::before, ::after and ::marker");
+    }
+
+    private static List<String> described(KeyframeEffect effect) {
+        return effect.keyframes().stream()
+                .map(k -> k.offset() + " " + k.computedOffset() + " " + k.easing() + " " + k.composite() + " " + k.text()).toList();
     }
 }
