@@ -94,6 +94,8 @@
       for (const side of ['top', 'right', 'bottom', 'left']) {
         out[`border-${side}-width`] = c[`border-${side}-width`];
       }
+      // A lanes container's `normal` tolerance is its font's size, which only the browser's page knows
+      if (/grid-lanes/.test(c.display)) out['fit-tolerance'] ||= em + 'px';
       // What the browser's own stylesheet gives a heading, a paragraph or a rule
       if (/^(P|H[1-6]|HR)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
@@ -140,7 +142,9 @@
       else if (e.tagName === 'CANVAS') n.natural = [e.width, e.height];
       else if (e.tagName === 'svg') {
         const box = e.viewBox.baseVal, set = ['width', 'height'].map(a => parseFloat(e.getAttribute(a)));
-        n.natural = set.every(v => v >= 0) ? set : box && box.width ? [box.width, box.height] : [300, 150];
+        // With neither side of its own, a viewBox is a shape and no size
+        if (!set.some(v => v >= 0) && box && box.width) n.viewBox = [box.width, box.height];
+        else n.natural = set.every(v => v >= 0) ? set : box && box.width ? [box.width, box.height] : [300, 150];
       }
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
       // Its shapes are drawing, not boxes
