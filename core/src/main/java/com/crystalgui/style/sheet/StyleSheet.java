@@ -4,6 +4,7 @@ import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.animation.AnimationGrammar;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.StyleProperty;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Objects;
 import java.util.HashSet;
 import java.util.regex.Pattern;
@@ -506,9 +507,17 @@ public final class StyleSheet {
     /** What it imports from the web landed or changed: read again at its next use. */
     private volatile boolean stale;
 
+    private static final AtomicInteger GONE_STALE = new AtomicInteger();
+
     /** Any thread. */
     void stale() {
         stale = true;
+        GONE_STALE.incrementAndGet();
+    }
+
+    /** Moves when any sheet has to be read again: what tells a document to look at its own sheets' {@link #revision}. */
+    public static int goneStale() {
+        return GONE_STALE.get();
     }
 
     /** Reads it again where it is stale, on the thread that is using it. */

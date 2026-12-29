@@ -18425,6 +18425,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public source ()Ljava/lang/String;
   method public warmValues ()V
   method public warmValues (Lcom/crystalgui/style/variable/StyleEnvironment;)V
+  method public,static goneStale ()I
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static parse (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static parse (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/crystalgui/style/sheet/StyleSheet;
