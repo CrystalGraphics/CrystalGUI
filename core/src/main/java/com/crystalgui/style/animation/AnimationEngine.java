@@ -339,6 +339,11 @@ public final class AnimationEngine {
     }
 
     private Function<String, PropertyRule> registered = name -> null;
+    /** The viewport or a root font size moved: what a finished animation holds is sampled again. */
+    public void remeasured() {
+        for (Animated animated : active.values()) animated.stale = true;
+    }
+
     /** A variable's keyframe with its viewport and root units as pixels, so two of them blend. */
     private UnaryOperator<String> absolute = UnaryOperator.identity();
     /** A keyframe's viewport or root units, against the document as it is. */
@@ -1219,6 +1224,11 @@ public final class AnimationEngine {
             return false;
         }
         long now = time.getAsLong();
+        // What an animation is showing is in both the old style and the new, so there is no change to run between
+        if (animatedOver(element, property, now)) {
+            cancelTransition(element, property);
+            return false;
+        }
         Object animateFrom = from;
         Animated animated = active.get(element);
         Running inFlight = animated == null ? null : transitionOf(animated, property);
@@ -1281,6 +1291,35 @@ public final class AnimationEngine {
         animated.shown.put(property, animateFrom);
         element.transitionEvent(property.name, TransitionPhase.RUN);
         return true;
+    }
+
+    /** Whether an animation, CSS's or Java's, has an effect on {@code property} of {@code element} now. */
+    private boolean animatedOver(Styleable element, StyleProperty<?> property, long now) {
+        Animated animated = active.get(element);
+        if (animated == null) return false;
+        for (int i = 0; i < animated.running.size(); i++) {
+            Running each = animated.running.get(i);
+            if (each.cancelled || !names(each, property)) continue;
+            List<StyleProperty<?>> heldProperties = new ArrayList<>(sampled);
+            List<Object> heldValues = new ArrayList<>(sampledValues);
+            sampled.clear();
+            sampledValues.clear();
+            contribute(element, each, now, false);
+            boolean shows = sampled.contains(property);
+            sampled.clear();
+            sampled.addAll(heldProperties);
+            sampledValues.clear();
+            sampledValues.addAll(heldValues);
+            if (shows) return true;
+        }
+        return false;
+    }
+
+    private static boolean names(Running one, StyleProperty<?> property) {
+        for (StyleProperty<?> each : one.named) {
+            if (each == property) return true;
+        }
+        return false;
     }
 
     @Nullable
@@ -1908,7 +1947,10 @@ public final class AnimationEngine {
         boolean wasHidden = animated.hidden;
         animated.hidden = !specs.isEmpty() && hidden(element, animated);
         // One that moves `display` starts on an element going out of sight, which it keeps there: a leaving
-        if (animated.hidden && !wasHidden && !undisplayedParent(element) && movesDisplay(specs)) animated.hidden = false;
+        if (animated.hidden && !wasHidden && !undisplayedParent(element) && !goneAsPseudo(element)
+                && movesDisplay(specs)) {
+            animated.hidden = false;
+        }
         // As Blink: `display: none` cancels them, and shown again they are new ones
         if (animated.hidden) specs = Collections.emptyList();
         List<Running> before = new ArrayList<>();
@@ -1971,7 +2013,13 @@ public final class AnimationEngine {
 
     /** Whether {@code element}, or anything it is in, is {@code display: none}: not where its own animation moves {@code display}. */
     private static boolean hidden(Styleable element, Animated animated) {
-        return undisplayed(element) && !movesDisplay(animated) || undisplayedParent(element);
+        return undisplayed(element) && !movesDisplay(animated) || undisplayedParent(element) || goneAsPseudo(element);
+    }
+
+    /** A pseudo-element its own rules give no box: the web makes none, whatever its animations say of {@code display}. */
+    private static boolean goneAsPseudo(Styleable element) {
+        return element.generatedFor() != null
+                && element.getStyle().getSettled(LayoutProperties.DISPLAY) == TaffyDisplay.NONE;
     }
 
     private static boolean undisplayedParent(Styleable element) {

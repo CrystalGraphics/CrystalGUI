@@ -112,14 +112,18 @@ abstract class WaapiPage {
     /** A new document, a frame old. */
     final void fresh() {
         now = 1_000_000_000L;
+        viewport = 300;
         document = new UIDocument();
         document.timeline().virtualClock(() -> now);
         frame(0);
     }
 
+    /** How wide the document is laid out: the page's window, or a frame it resizes. */
+    float viewport = 300;
+
     final void frame(double millis) {
         now += (long) (millis * 1_000_000L);
-        document.frame((float) (millis / 1000), 300f, 200f);
+        document.frame((float) (millis / 1000), viewport, 200f);
     }
 
     final void frames(int count) {

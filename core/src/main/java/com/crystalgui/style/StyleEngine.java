@@ -1024,8 +1024,31 @@ public final class StyleEngine {
     /** How many times one pass may re-drain before it gives up on settling. */
     private static final int MAX_SETTLE_ROUNDS = 8;
 
+    /**
+     * Restyles what is marked, without ticking transitions or animations: what a call that reads a computed value needs
+     * first. Does nothing during a style pass.
+     */
+    public void flush() {
+        if (draining) return;
+        adoptIfNew();
+        try (Conditions.Scope ignored = Conditions.screen(screen())) {
+            drainDirtyMatch();
+        }
+    }
+
+    private boolean draining;
+
     private void drainDirtyMatch() {
         if (!hasPendingMatches()) return;
+        draining = true;
+        try {
+            drain();
+        } finally {
+            draining = false;
+        }
+    }
+
+    private void drain() {
         // PARENTS FIRST, AND UNTIL SETTLED. A variable and an `em` both come from the parent, so the parent has to be
         // done: parents as inheritance has them, through shadow roots and slots, not as a combinator walks them. And
         // a listener may dirty more on the way (a class it sets, a font size that moved), drained again in the same
@@ -2718,6 +2741,7 @@ public final class StyleEngine {
 
     /** Resolves again what was measured against the document, with nothing re-matched. */
     private void remeasure() {
+        animationEngine.remeasured();
         if (measured.isEmpty()) return;
         resolutions.clear();
         for (Styleable element : measured) markUnresolved(element);

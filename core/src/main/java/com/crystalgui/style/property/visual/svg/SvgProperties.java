@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.svg;
 
+import com.crystalgui.style.property.CssNumbers;
 import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -171,7 +172,7 @@ public final class SvgProperties {
     }
 
     private static StyleProperty<Float> opacity(String name) {
-        return StylePropertyRegistry.create(name, 1f).setRange(0f, 1f);
+        return StylePropertyRegistry.create(name, 1f).setRange(0f, 1f).parsing(CssNumbers::alpha);
     }
 
     private static StyleProperty<String> marker(String name) {
