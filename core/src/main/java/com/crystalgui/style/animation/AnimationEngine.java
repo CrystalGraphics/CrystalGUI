@@ -2230,10 +2230,15 @@ public final class AnimationEngine {
     }
 
     private static boolean undisplayedParent(Styleable element) {
-        for (Styleable each = element.getParent(); each != null; each = each.getParent()) {
+        for (Styleable each = above(element); each != null; each = above(each)) {
             if (undisplayed(each)) return true;
         }
         return false;
+    }
+
+    /** Its parent, or the element a pseudo-element was made for. */
+    private static Styleable above(Styleable element) {
+        return element.generatedFor() != null ? element.generatedFor() : element.getParent();
     }
 
     private static boolean undisplayed(Styleable element) {

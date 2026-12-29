@@ -797,6 +797,7 @@ public final class StyleEngine {
      * <p>What it does <b>not</b> do is forget which slots it applied — see {@link ElementStyle#applied}.</p>
      */
     public void onElementDetached(Styleable element) {
+        element.getStyle().unrendered = true;
         dirtyMatch.remove(element);
         dirtyResolve.remove(element);
         themeStarts.remove(element);
@@ -1363,8 +1364,14 @@ public final class StyleEngine {
 
         float pageSize = style.startsPage() ? style.getGeneralGroup().fontSize() : 0f;
         if (match || resolve || switched || moved && !matched.isReady()) {
-            if (starts) start(element, starting, environment);
+            // A starting style of `display: none` renders nothing to run from
+            if (starts && displayIn(element, starting, environment) != TaffyDisplay.NONE) {
+                start(element, starting, environment);
+                style.overStarting = true;
+            }
             apply(element, matched, environment);
+            style.overStarting = false;
+            noteRendered(element);
         }
         if (parent == null) {
             float size = style.getGeneralGroup().fontSize();
@@ -1407,14 +1414,34 @@ public final class StyleEngine {
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
     private boolean appearing(Styleable element, @Nullable Applied before, Match matched, StyleEnvironment environment) {
         if (before == null) return true;
-        if (element.getStyle().computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
-        List<StyleSlot<?>> next = resolutionOf(matched, environment, element.getStyle().getGeneralGroup().fontSize(),
+        ElementStyle style = element.getStyle();
+        // Java's own `display` is in the style before this pass, so what was not rendered is remembered
+        if (!style.unrendered && style.computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
+        return displayIn(element, matched, environment) != TaffyDisplay.NONE;
+    }
+
+    /** The {@code display} {@code match} would give {@code element}. */
+    @Nullable
+    private TaffyDisplay displayIn(Styleable element, Match match, StyleEnvironment environment) {
+        List<StyleSlot<?>> next = resolutionOf(match, environment, element.getStyle().getGeneralGroup().fontSize(),
                 element).slots();
-        StyleSlot<?> shown = null;
-        for (StyleSlot<?> slot : next) {
-            if (slot.property() == LayoutProperties.DISPLAY && (shown == null || slot.compareTo(shown) > 0)) shown = slot;
+        return upcoming(element, next, LayoutProperties.DISPLAY);
+    }
+
+    /** After a restyle: notes what is not rendered, and where it is shown again, has what is inside start over too. */
+    private void noteRendered(Styleable element) {
+        ElementStyle style = element.getStyle();
+        if (style.getComputed(LayoutProperties.DISPLAY) == TaffyDisplay.NONE) {
+            style.unrendered = true;
+        } else if (style.unrendered) {
+            style.unrendered = false;
+            if (!asked().starts()) return;
+            for (Styleable each : element.composedSubtree()) {
+                if (each == element) continue;
+                each.getStyle().unrendered = true;
+                markDirty(each);
+            }
         }
-        return shown == null || shown.value() != TaffyDisplay.NONE;
     }
 
     /**
