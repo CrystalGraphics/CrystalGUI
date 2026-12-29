@@ -258,7 +258,7 @@ Islands Dark's own colours.
 | `--border-strong` | `#5A5D63` | crystal-dark.css |
 | `--border-width` | `2px` | base.css |
 | `--breadcrumb-current-fg` | `var(--fg)` | base.css |
-| `--breadcrumb-hover-bg` | `rgb(from var(--fg) r g b / 10%)` | base.css |
+| `--breadcrumb-hover-bg` | `rgb(from var(--fg) r g b / 16%)` | base.css |
 | `--breadcrumb-link-fg` | `var(--link)` | base.css |
 | `--breadcrumb-sep-fg` | `var(--fg-hint)` | base.css |
 | `--builder-guide` | `var(--error)` | base.css |

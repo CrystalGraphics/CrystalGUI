@@ -156,7 +156,7 @@ theme {
     --label-fg: var(--fg);
     --breadcrumb-current-fg: var(--fg);
     --breadcrumb-link-fg: var(--link);
-    --breadcrumb-hover-bg: rgb(from var(--fg) r g b / 10%);
+    --breadcrumb-hover-bg: rgb(from var(--fg) r g b / 16%);
     --breadcrumb-sep-fg: var(--fg-hint);
     --page-stack-empty-fg: var(--fg-hint);
     --panel-bg: var(--surface-panel);
