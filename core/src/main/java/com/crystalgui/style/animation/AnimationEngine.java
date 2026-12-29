@@ -70,6 +70,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
+import com.crystalgui.ui.dom.UIElement;
 import java.util.List;
 import java.util.Collections;
 import java.util.Map;
@@ -976,6 +977,7 @@ public final class AnimationEngine {
      * {@code effect}'s target, moved there from {@code was}'s list where that is another element.
      */
     void effect(Styleable was, Running one, KeyframeEffect effect) {
+        if (one.effect instanceof KeyframeEffect had && !one.scripted) had.takenFromCss();
         Styleable target = effect.effectTarget();
         if (was != target) {
             Animated from = active.get(was);
@@ -1045,6 +1047,15 @@ public final class AnimationEngine {
     /** What {@code element}'s animations are laid over moved, without moving them: sampled again at the next tick. */
     public void underlyingChanged(Styleable element) {
         stale(element);
+    }
+
+    /**
+     * A value of {@code parent}'s moved: what animates below it is sampled again, as a keyframe's {@code inherit} reads it.
+     */
+    public void parentChanged(UIElement parent) {
+        if (active.isEmpty()) return;
+        List<UIElement> children = parent.children();
+        for (int i = 0; i < children.size(); i++) stale(children.get(i));
     }
 
     private void stale(Styleable element) {
@@ -3245,6 +3256,12 @@ public final class AnimationEngine {
             } else if (value instanceof CurrentColorValue<?> current && current.rawValue.trim().equalsIgnoreCase("currentcolor")) {
                 Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
                 found = of == null ? null : of.getStyle().exactColour(StylePropertyRegistry.COLOR);
+            } else if (value instanceof CurrentColorValue<?> current) {
+                Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
+                Integer argb = of == null ? null : of.getStyle().getComputed(StylePropertyRegistry.COLOR);
+                Object made = argb == null ? null : current.against(argb, false);
+                StyleColor written = made instanceof Integer colour ? StyleColor.written(current.rawValue, colour) : null;
+                found = written != null && written.modern() ? written : null;
             } else {
                 found = null;
             }

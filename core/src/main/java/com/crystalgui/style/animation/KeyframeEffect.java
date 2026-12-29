@@ -247,6 +247,13 @@ public final class KeyframeEffect extends AnimationEffect {
      * A CSS animation's frames as the web's {@code getKeyframes()} has them: one for each offset, easing and composite,
      * with {@code var()} worked out, and a property a keyframes rule gives no start or end taking the element's own.
      */
+    private boolean taken;
+
+    /** No longer its CSS animation's: it answers the frames its rule wrote, with nothing filled in from the element. */
+    void takenFromCss() {
+        taken = true;
+    }
+
     private List<Keyframe> computedKeyframes() {
         List<Keyframe> out = new ArrayList<>(compiled.frames().size());
         Set<StyleProperty<?>> named = new LinkedHashSet<>();
@@ -274,8 +281,10 @@ public final class KeyframeEffect extends AnimationEffect {
                 each.typed().forEach((property, value) -> set(into, property, value));
             }
         }
-        implicit(out, named, 0);
-        implicit(out, named, 1);
+        if (!taken) {
+            implicit(out, named, 0);
+            implicit(out, named, 1);
+        }
         return out;
     }
 
