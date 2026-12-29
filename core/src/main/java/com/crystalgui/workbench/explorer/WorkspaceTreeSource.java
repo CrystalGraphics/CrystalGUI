@@ -700,15 +700,19 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
      * Whether a single-child directory chain renders as one row — VS Code's
      * {@code explorer.compactFolders}, IntelliJ's <i>Compact Empty Middle Packages</i>.
      *
-     * <p><b>Off for now</b>, and that is a gap rather than a decision. It is on in VS Code and the reason
-     * is arithmetic — {@code src/main/java/com/crystalgui} is five rows and one useful one — but there is
-     * no setting to turn it back on with, so shipping it on means a reader who wants the packages spelled
-     * out cannot have them. It goes back to {@code true} the day it is settable.</p>
+     * <p>Packages are joined with dots and folders with slashes: {@code src/main/java}, then
+     * {@code com.example.name}. Off unless {@code explorer.compactFolders} says otherwise.</p>
      */
     private boolean compactFolders = false;
 
     /** The displayed label for a compacted row — {@code "main/java/com/crystalgui"}. */
     private final Map<CgPath, String> compactLabels = new HashMap<>();
+
+    /** A chain's first directory → the row it ended at last time, so a chain that changed leaves nothing behind. */
+    private final Map<CgPath, CgPath> chainEnds = new HashMap<>();
+
+    /** A chain's end → the directories it swallowed. @see #standsFor */
+    private final Map<CgPath, List<CgPath>> chains = new HashMap<>();
 
     /** Every path swallowed by a chain → the row that now stands for it. @see #visibleRowFor */
     private final Map<CgPath, CgPath> chainOwner = new HashMap<>();
@@ -718,6 +722,8 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         this.compactFolders = value;
         compactLabels.clear();
         chainOwner.clear();
+        chainEnds.clear();
+        chains.clear();
         dirty = true;
         return this;
     }
@@ -752,6 +758,22 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     public CgPath visibleRowFor(CgPath path) {
         CgPath owner = chainOwner.get(path);
         return owner != null ? owner : path;
+    }
+
+    @Override
+    public List<CgPath> standsFor(CgPath path) {
+        List<CgPath> swallowed = chains.get(path);
+        return swallowed != null ? swallowed : List.of();
+    }
+
+    private void forgetChain(CgPath top) {
+        CgPath end = chainEnds.remove(top);
+        if (end == null) return;
+        compactLabels.remove(end);
+        List<CgPath> swallowed = chains.remove(end);
+        if (swallowed != null) {
+            for (CgPath inner : swallowed) chainOwner.remove(inner);
+        }
     }
 
     /**
@@ -793,15 +815,14 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
                 // the root for exactly this reason. @see SourceRoots#roleOf
                 if (roleOf(end) != SourceRoots.Role.PACKAGE && roleOf(end) != SourceRoots.Role.FOLDER) break;
                 swallowed.add(end);
+                label.append(roleOf(end) == SourceRoots.Role.PACKAGE ? '.' : '/').append(only.name());
                 end = only;
-                label.append('/').append(only.name());
             }
-            if (swallowed.isEmpty()) {
-                // No longer a chain -- a sibling appeared, or the filter changed. Left behind, the stale
-                // label would render a path that is no longer true.
-                compactLabels.remove(child);
-                chainOwner.remove(child);
-            } else {
+            // A sibling appeared or the chain grew: what it was last time is no longer true
+            forgetChain(child);
+            if (!swallowed.isEmpty()) {
+                chainEnds.put(child, end);
+                chains.put(end, swallowed);
                 compactLabels.put(end, label.toString());
                 for (CgPath inner : swallowed) chainOwner.put(inner, end);
             }

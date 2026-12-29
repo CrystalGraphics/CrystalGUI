@@ -220,7 +220,47 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
     // ── Expansion ───────────────────────────────────────────────────────────
 
     public boolean isExpanded(T item) {
-        return expanded.contains(item);
+        if (expanded.contains(item)) return true;
+        for (T other : source.standsFor(item)) {
+            if (expanded.contains(other)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether opening a row by hand also opens its only child, and so on down to a level with something to
+     * choose — IntelliJ's auto-expand. Off by default.
+     *
+     * <pre>{@code
+     * tree.setOpensSingleChild(true);   // one click on `java` lands on the classes, not on `com`
+     * }</pre>
+     *
+     * <p>Only clicks and keys follow; {@link #setExpanded} opens what it is told and nothing more. A level
+     * listed later is followed when it arrives.</p>
+     */
+    public TreeView<T> setOpensSingleChild(boolean opens) {
+        this.opensSingleChild = opens;
+        if (!opens) following.clear();
+        return this;
+    }
+
+    private boolean opensSingleChild;
+
+    /** Opened by hand, waiting to see whether there is one child to open too. */
+    private final Set<T> following = new HashSet<>();
+
+    /** Marks {@code item} and what it stands for, so a row that later splits stays open. */
+    private boolean open(T item) {
+        boolean changed = expanded.add(item);
+        changed |= expanded.addAll(source.standsFor(item));
+        return changed;
+    }
+
+    private boolean close(T item) {
+        following.remove(item);
+        boolean changed = expanded.remove(item);
+        changed |= expanded.removeAll(source.standsFor(item));
+        return changed;
     }
 
     /**
@@ -262,7 +302,7 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
         // create having folded the folder.
         pendingToggles.remove(item);
         if (open && !source.hasChildren(item)) return this;
-        boolean changed = open ? expanded.add(item) : expanded.remove(item);
+        boolean changed = open ? !isExpanded(item) && open(item) : close(item);
         if (!changed) return this;
         reflatten(true);
         onExpandChanged.emit(item, open);
@@ -270,7 +310,13 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
     }
 
     public TreeView<T> toggleExpanded(T item) {
-        return setExpanded(item, !isExpanded(item));
+        if (isExpanded(item)) return setExpanded(item, false);
+        return openByHand(item);
+    }
+
+    private TreeView<T> openByHand(T item) {
+        if (opensSingleChild && item != null && source.hasChildren(item)) following.add(item);
+        return setExpanded(item, true);
     }
 
     /**
@@ -328,9 +374,14 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
         T closed = null;
         for (T item : asked) {
             if (!source.hasChildren(item)) continue;
-            boolean open = !expanded.contains(item);
-            if (open) expanded.add(item);
-            else { expanded.remove(item); closed = item; }
+            boolean open = !isExpanded(item);
+            if (open) {
+                open(item);
+                if (opensSingleChild) following.add(item);
+            } else {
+                close(item);
+                closed = item;
+            }
             onExpandChanged.emit(item, open);
             moved = true;
         }
@@ -552,11 +603,19 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
 
     private void flatten(T item, int depth, int parentIndex, List<TreeRow<T>> out) {
         boolean expandable = source.hasChildren(item);
-        boolean open = expandable && expanded.contains(item);
+        boolean open = expandable && isExpanded(item);
         int myIndex = out.size();
         out.add(new TreeRow<>(item, depth, expandable, open, parentIndex));
         if (!open) return;
-        for (T child : source.children(item)) flatten(child, depth + 1, myIndex, out);
+        open(item);
+        List<T> children = source.children(item);
+        // Empty is "not listed yet", so the item keeps waiting
+        if (!children.isEmpty() && following.remove(item) && children.size() == 1
+                && source.hasChildren(children.get(0))) {
+            open(children.get(0));
+            following.add(children.get(0));
+        }
+        for (T child : children) flatten(child, depth + 1, myIndex, out);
     }
 
     // ── Keyboard, per the APG tree pattern ──────────────────────────────────
@@ -585,7 +644,7 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
             case CgKeyCodes.KEY_RIGHT -> {
                 if (!row.expandable()) return true;          // a leaf: consumed, but nothing happens
                 if (!row.expanded()) {
-                    setExpanded(row.item(), true);           // focus deliberately stays put
+                    openByHand(row.item());                  // focus deliberately stays put
                 } else if (index + 1 < getModel().size()) {
                     moveFocusTo(index + 1, false, false);    // the first child is the next flattened row
                 }

@@ -236,6 +236,7 @@ public class ProjectFileTree extends UIElement
         decorations.onChanged.connect(() -> pendingRefresh = true);
     
         this.tree = new TreeView<>(source);
+        tree.setOpensSingleChild(true);
         tree.addClass(TREE_CLASS);
         tree.setRenderer(new FilesRenderer(this));
         // THE DOUBLE-CLICK IS THE LIST'S, not a listener on each row template: ListView raises activation
@@ -817,6 +818,11 @@ public class ProjectFileTree extends UIElement
                             .icon(ActionIcons.COLLAPSE_ALL).context(tree));
         }
         return titleActions;
+    }
+
+    @Override
+    public MenuId optionsMenu() {
+        return MenuId.PROJECT_OPTIONS;
     }
 
     ExplorerFind find() {

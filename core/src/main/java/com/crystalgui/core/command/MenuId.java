@@ -53,6 +53,13 @@ public final class MenuId {
     public static final MenuId TOOL_WINDOW_VIEW_MODE =
             of("toolwindow/options/viewMode").nestedIn(TOOL_WINDOW_OPTIONS, "View Mode", "9_view", 0);
 
+    /** The Project tool window's rows at the top of its ⋮ menu. */
+    public static final MenuId PROJECT_OPTIONS = of("explorer/options");
+
+    /** {@code Appearance}, in the Project tool window's ⋮ menu: how the tree draws. */
+    public static final MenuId PROJECT_APPEARANCE =
+            of("explorer/options/appearance").nestedIn(PROJECT_OPTIONS, "Appearance", "1_view", 0);
+
     /** Right-click on a node graph's canvas. */
     public static final MenuId GRAPH_CONTEXT = of("graph/context");
 

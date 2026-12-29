@@ -4632,6 +4632,7 @@ com/crystalgui/core/collection/tree/PathTreeSource
 com/crystalgui/core/collection/tree/TreeDataSource
   access public,abstract,interface
   extends java/lang/Object
+  method public standsFor (Ljava/lang/Object;)Ljava/util/List;
   method public,abstract children (Ljava/lang/Object;)Ljava/util/List;
   method public,abstract hasChildren (Ljava/lang/Object;)Z
   method public,abstract roots ()Ljava/util/List;
@@ -4865,6 +4866,8 @@ com/crystalgui/core/command/MenuId
   field public,static,final MAIN_VIEW_TOOLWINDOWS Lcom/crystalgui/core/command/MenuId;
   field public,static,final MAIN_WINDOW Lcom/crystalgui/core/command/MenuId;
   field public,static,final PALETTE Lcom/crystalgui/core/command/MenuId;
+  field public,static,final PROJECT_APPEARANCE Lcom/crystalgui/core/command/MenuId;
+  field public,static,final PROJECT_OPTIONS Lcom/crystalgui/core/command/MenuId;
   field public,static,final TASKBAR_CONTEXT Lcom/crystalgui/core/command/MenuId;
   field public,static,final TASKBAR_ENTRY Lcom/crystalgui/core/command/MenuId;
   field public,static,final TOOL_WINDOW_OPTIONS Lcom/crystalgui/core/command/MenuId;
@@ -8131,6 +8134,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public history ()Lcom/crystalgui/fs/client/LocalHistory;
   method public iconAddress (Ljava/lang/String;Lcom/crystalgui/fs/protocol/FsMessages$IconFile;)Lcom/crystalgraphics/job/reply/CgReply;
   method public isReadOnly (Lcom/crystalgui/fs/Resource;)Z
+  method public markNew (Ljava/lang/String;)V
   method public name ()Ljava/lang/String;
   method public onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
   method public onHome (Ljava/lang/Runnable;)Z
@@ -8152,6 +8156,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public setStorage (Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/fs/client/WorkspaceClient;
   method public sourceId ()Ljava/lang/String;
   method public symbolOf (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/SymbolInfo;
+  method public takeNew (Ljava/lang/String;)Z
   method public useIdentity (Ljava/lang/String;)V
   method public watch (Lcom/crystalgui/fs/Resource;Z)Lcom/crystalgui/fs/client/WorkspaceClient$Watch;
   method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
@@ -23826,6 +23831,7 @@ com/crystalgui/widget/collection/tree/TreeView
   method public setExpandedItems (Ljava/util/Collection;)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public setFoldsOnActivate (Z)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public setIndentPerDepth (F)Lcom/crystalgui/widget/collection/tree/TreeView;
+  method public setOpensSingleChild (Z)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public setRenderer (Lcom/crystalgui/widget/collection/tree/TreeRenderer;)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggleExpanded (Ljava/lang/Object;)Lcom/crystalgui/widget/collection/tree/TreeView;
@@ -28907,6 +28913,7 @@ com/crystalgui/workbench/WorkbenchSettings
   extends java/lang/Object
   field public,static,final AUTO_REVEAL Lcom/crystalgui/core/settings/Setting;
   field public,static,final CARET_BLINK Lcom/crystalgui/core/settings/Setting;
+  field public,static,final COMPACT_FOLDERS Lcom/crystalgui/core/settings/Setting;
   field public,static,final CONFIRM_DELETE Lcom/crystalgui/core/settings/Setting;
   field public,static,final DESKTOP_SCALE Lcom/crystalgui/core/settings/Setting;
   field public,static,final EDITED_AT Lcom/crystalgui/core/settings/SettingsLayer;
@@ -28930,9 +28937,11 @@ com/crystalgui/workbench/WorkbenchSettings
   field public,static,final UI_THEME Lcom/crystalgui/core/settings/Setting;
   method public,static apply (Lcom/crystalgui/workbench/Workbench;)V
   method public,static applyTo (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/widget/texteditor/TextEditor;)V
+  method public,static compactFolders (Lcom/crystalgui/workbench/Workbench;)Z
   method public,static declare ()V
   method public,static host (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/settings/SettingsScope;)Lcom/crystalgui/core/settings/Settings;
   method public,static install (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/core/settings/Settings;)V
+  method public,static keepCompactFolders (Lcom/crystalgui/workbench/Workbench;Z)V
   method public,static keepPreviewBelow (Lcom/crystalgui/workbench/Workbench;Z)V
   method public,static keepPreviewLayout (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/workbench/preview/PreviewLayout;)V
   method public,static previewBelow (Lcom/crystalgui/workbench/Workbench;)Z
@@ -30071,6 +30080,7 @@ com/crystalgui/workbench/explorer/ExplorerCommands
   access public,final
   extends java/lang/Object
   field public,static,final ADD_FILES Ljava/lang/String;
+  field public,static,final COMPACT_FOLDERS Ljava/lang/String;
   field public,static,final CONFIGURE_EDITOR_TABS Ljava/lang/String;
   field public,static,final COPY_PATH Ljava/lang/String;
   field public,static,final COPY_RELATIVE_PATH Ljava/lang/String;
@@ -30149,6 +30159,7 @@ com/crystalgui/workbench/explorer/ProjectFileTree
   method public markListingsStale ()V
   method public matchCount ()I
   method public openFind ()V
+  method public optionsMenu ()Lcom/crystalgui/core/command/MenuId;
   method public requestRefresh ()V
   method public reveal (Lcom/crystalgui/fs/CgPath;)V
   method public selectedPath ()Lcom/crystalgui/fs/CgPath;
@@ -30247,6 +30258,7 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   method public soleProjectName ()Ljava/lang/String;
   method public sortOrder ()Lcom/crystalgui/workbench/explorer/WorkspaceTreeSource$SortOrder;
   method public sourceRootsOf (Ljava/lang/String;)Ljava/util/List;
+  method public standsFor (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public visibleRowFor (Lcom/crystalgui/fs/CgPath;)Lcom/crystalgui/fs/CgPath;
   method public,static isPlaceholder (Lcom/crystalgui/fs/CgPath;)Z
 com/crystalgui/workbench/explorer/WorkspaceTreeSource$FindMode

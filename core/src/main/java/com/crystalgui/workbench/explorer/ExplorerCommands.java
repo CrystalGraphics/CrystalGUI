@@ -99,6 +99,7 @@ public final class ExplorerCommands {
 
     /** The settings window, on its Editor Tabs page. */
     public static final String CONFIGURE_EDITOR_TABS = "workbench.configureEditorTabs";
+    public static final String COMPACT_FOLDERS = "explorer.compactFolders";
 
     private ExplorerCommands() {
     }
@@ -166,7 +167,6 @@ public final class ExplorerCommands {
                         && mayWrite(workbenchFor(context),
                                 destinationFor(workbenchFor(context), context))));
 
-        // CUT, COPY, PASTE, RENAME AND DELETE are TreeEditing's, over the whole selection, and
         registry.register(Command.of(ADD_FILES, "Add Files\u2026")
                 .menu(MenuId.EXPLORER_CONTEXT, "1_new", 20)
                 .run(context -> {
@@ -180,6 +180,7 @@ public final class ExplorerCommands {
                         && mayWrite(workbenchFor(context),
                                 destinationFor(workbenchFor(context), context))));
 
+        // CUT, COPY, PASTE, RENAME AND DELETE are TreeEditing's, over the whole selection, and
         // ProjectExtension contributes their rows to this menu. @see ExplorerEditModel
 
         registry.register(Command.of(RESTORE_DELETED, "Restore Deleted File…")
@@ -230,6 +231,16 @@ public final class ExplorerCommands {
                 .menu(MenuId.EDITOR_GROUP_OPTIONS, "9_configure", 10)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "4_window", 20)
                 .run(context -> openSettings(context, WorkbenchSettings.EDITOR_TABS_PAGE))
+                .enabledWhen(context -> workbenchFor(context) != null));
+
+        registry.register(Command.of(COMPACT_FOLDERS, "Compact Middle Packages")
+                .menu(MenuId.PROJECT_APPEARANCE, "1_show", 10)
+                .run(context -> {
+                    Workbench workbench = workbenchFor(context);
+                    WorkbenchSettings.keepCompactFolders(workbench, !WorkbenchSettings.compactFolders(workbench));
+                })
+                .toggledWhen(context -> workbenchFor(context) != null
+                        && WorkbenchSettings.compactFolders(workbenchFor(context)))
                 .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(SELECT_OPENED_FILE, "Select Opened File")

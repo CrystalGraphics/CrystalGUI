@@ -1,6 +1,8 @@
 package com.crystalgui.workbench.extension;
 
 import com.crystalgui.fs.Resource;
+import java.util.HashSet;
+import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -104,6 +106,12 @@ public final class ProjectExtension implements WorkbenchExtension {
         private final ConnectionGroup lifetime = new ConnectionGroup();
         private final Expansion slice = new Expansion();
 
+        /** Roots already opened once, so one the user folds stays folded. */
+        private final Set<CgPath> shown = new HashSet<>();
+
+        /** A project just made has its {@code src} opened all the way down, until all of it is listed. */
+        private boolean unfolding;
+
         /** What was last revealed, so a reveal happens on a CHANGE and not every frame. */
         @Nullable
         private CgPath revealed;
@@ -125,6 +133,47 @@ public final class ProjectExtension implements WorkbenchExtension {
             lifetime.add(workbench.workspace().onDidReconnect.connect(tree::markListingsStale));
             lifetime.add(workbench.onDidOpenDocument().connect(path -> revealActiveFile()));
             slice.attach(workbench, tree);
+            lifetime.add(workbench.projectListing().onDidChangeProjects().connect(this::openRoots));
+            lifetime.add(workbench.projectListing().onDidLoadListing().connect(directory -> unfold()));
+            openRoots();
+        }
+
+        /** A project shows its own contents, and nothing deeper: there may be thousands of files. */
+        private void openRoots() {
+            for (CgPath root : tree.treeView().roots()) {
+                if (!shown.add(root)) continue;
+                tree.treeView().setExpanded(root, true);
+                if (workbench.workspace().takeNew(root.project())) unfolding = true;
+            }
+            unfold();
+        }
+
+        /** Expanding a folder is what asks for its listing, so each arrival opens the next level. */
+        private void unfold() {
+            if (!unfolding) return;
+            boolean waiting = false;
+            for (CgPath root : tree.treeView().roots()) {
+                if (!workbench.projectListing().isListed(root)) {
+                    waiting = true;
+                    continue;
+                }
+                CgPath sources = CgPath.of(root.project(), "src");
+                // A compact row is src/main, say, so what is under src is asked rather than its name
+                for (CgPath child : workbench.projectListing().children(root)) {
+                    if (!sources.equals(child) && !sources.contains(child)) continue;
+                    tree.treeView().expandSubtrees(List.of(child));
+                    waiting |= unlistedBelow(child);
+                }
+            }
+            unfolding = waiting;
+        }
+
+        private boolean unlistedBelow(CgPath folder) {
+            if (!workbench.projectListing().isListed(folder)) return true;
+            for (CgPath child : workbench.projectListing().children(folder)) {
+                if (workbench.projectListing().hasChildren(child) && unlistedBelow(child)) return true;
+            }
+            return false;
         }
 
         /**

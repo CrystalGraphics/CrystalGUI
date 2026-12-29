@@ -195,6 +195,7 @@ public final class ProjectWindows {
     public void create() {
         list(entries -> NewProjectDialog.open(host, workspace, entries, project != null,
                 preferred.get() == OpenIn.THIS_WINDOW, (id, newWindow) -> {
+                    workspace.markNew(id);
                     if (project != null && newWindow) openInNewWindow(id);
                     else replace(id);
                 }));

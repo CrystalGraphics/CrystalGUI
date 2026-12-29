@@ -386,6 +386,16 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
 
     /**
      * Lists a folder of this computer as a project, where it is: {@code openFolder("C:/Users/sam/notes")}. Refused by a
+    /** Says {@code project} was just made, so the window that opens it can show it as new. */
+    public void markNew(String project) {
+        service.markNew(project);
+    }
+
+    /** Whether {@code project} was just made: true once, for the first window that asks. */
+    public boolean takeNew(String project) {
+        return service.takeNew(project);
+    }
+
      * server on another computer.
      */
     public CgReply<FsMessages.ProjectEntry> openFolder(String folder) {

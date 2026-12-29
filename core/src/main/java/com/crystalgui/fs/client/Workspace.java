@@ -80,6 +80,17 @@ public final class Workspace {
     private final Map<Resource, Subscription> watches = new LinkedHashMap<>();
     private final Map<String, Followed> followed = new ConcurrentHashMap<>();
     private final ContentCache cache = new ContentCache();
+
+    // Made here and not yet shown: the window that opens one first takes it
+    private final Set<String> newProjects = ConcurrentHashMap.newKeySet();
+
+    void markNew(String project) {
+        newProjects.add(project);
+    }
+
+    boolean takeNew(String project) {
+        return newProjects.remove(project);
+    }
     /** Writes in flight, and the changes to their files held until they settle. */
     private final Map<Resource, List<FsMessages.FileChange>> writing = new HashMap<>();
     private final Map<Resource, String> lastWritten = new HashMap<>();
