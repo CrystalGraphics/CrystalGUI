@@ -146,8 +146,6 @@ css/css-tables/tentative/td-box-sizing-001.html
   every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-003.html
   every element is where Chrome puts it
-css/css-tables/visibility-collapse-border-spacing-002.html
-  every element is where Chrome puts it
 css/css-tables/visibility-collapse-col-001.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-col-002.html
@@ -160,21 +158,7 @@ css/css-tables/visibility-collapse-colspan-003.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-row-003-dynamic.html
   every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-004.html
-  every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowcol-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-rowcol-002.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-rowspan-002-border-separate.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-rowspan-002.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-rowspan-003-border-separate.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-rowspan-003.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-rowspan-005.html
   every element is where Chrome puts it
 css/css-tables/width-distribution/computing-column-measure-2.html
   every element is where Chrome puts it
