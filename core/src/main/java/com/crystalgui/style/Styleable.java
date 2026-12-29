@@ -169,6 +169,11 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
+    /** Numbers this element and everything in it, in tree order, its {@code ::before} and {@code ::after} first. */
+    default void treeOrder(java.util.Map<Object, Integer> into) {
+        into.put(this, into.size());
+    }
+
     default void animationEvent(String name, AnimationPhase phase, double elapsedTime) {
     }
 
