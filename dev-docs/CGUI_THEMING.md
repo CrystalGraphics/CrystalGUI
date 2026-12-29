@@ -1108,7 +1108,7 @@ Islands Dark's own colours.
 | `--taskbar-indicator-hidden` | `var(--fg-disabled)` | base.css |
 | `--taskbar-start-hover-tint` | `#D4E2FF` | base.css |
 | `--taskbar-start-pressed-tint` | `#B7CDF7` | base.css |
-| `--text-selection-bg` | `var(--selection-bg)` | base.css |
+| `--text-selection-bg` | `light-dark(var(--selection-bg), #0041C6CC)` | base.css |
 | `--tooltip-bg` | `transparent` | base.css |
 | `--tooltip-border` | `var(--border-base)` | base.css |
 | `--tooltip-fg` | `var(--fg)` | base.css |

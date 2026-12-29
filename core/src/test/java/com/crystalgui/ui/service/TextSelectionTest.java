@@ -88,7 +88,7 @@ public class TextSelectionTest {
 
     @Test
     public void itsColourIsTheThemesAndGreyWhereTheWindowIsBehind() {
-        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+        assertEquals(colour("--text-selection-bg"), SelectionPaint.background(first));
         document.setState("window-behind", true);
         frame();
         assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
@@ -105,7 +105,7 @@ public class TextSelectionTest {
         view.append(panel);
         frame();
         drag(at(first, 1, 5), at(first, 30, 5));
-        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+        assertEquals(colour("--text-selection-bg"), SelectionPaint.background(first));
         frame();
         long drawn = first.box().innerRevision();
         document.focus().requestFocus(projects);
@@ -115,7 +115,7 @@ public class TextSelectionTest {
         assertNotEquals(drawn, first.box().innerRevision());
         assertEquals(colour("--selection-inactive-bg"), SelectionPaint.background(first));
         document.focus().requestFocus(view);
-        assertEquals(colour("--selection-bg"), SelectionPaint.background(first));
+        assertEquals(colour("--text-selection-bg"), SelectionPaint.background(first));
     }
 
     @Test
