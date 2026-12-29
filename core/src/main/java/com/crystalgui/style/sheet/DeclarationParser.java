@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.FontUnits;
 import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.FontRelative;
@@ -264,10 +265,14 @@ public final class DeclarationParser {
                 && em.isFontRelative() && (!value.contains("%") || value.startsWith("circle(") || value.startsWith("ellipse("))
                 && FontRelative.mentionsEm(value)) {
             read = heldInRange(property, value, important);
-        } else if (!viewport && text == null && COMPUTES.matcher(declared.value()).find() && waitsForTheFont(value)
-                && read.value().compute() == null
-                && held(property, FontRelative.inPixels(declared.value(), FontRelative.REFERENCE_FONT_SIZE)) != null) {
-            // Math that mixes em and pixels, which only the element's font size can add up
+        } else if (!viewport && text == null && FontRelative.mentionsEm(value) && !(read.value() instanceof FontRelative<?>)
+                && (property == WebCompat.SHAPE_MARGIN || property == WebCompat.SHAPE_OUTSIDE)
+                && readsInFont(property, declared.value())) {
+            // Kept as text, and computed to pixels as CSS computes them
+            read = heldInRange(property, value, important);
+        } else if (!viewport && text == null && FontRelative.mentionsEm(value) && read.value().compute() == null
+                && readsInFont(property, declared.value())) {
+            // em the parser cannot read itself, such as math that mixes it with pixels
             read = heldInRange(property, value, important);
         }
         out.add(read);
@@ -431,6 +436,13 @@ public final class DeclarationParser {
                 new FontRelativeValue<>(value, pixels -> held(property, pixels)), important);
     }
 
+    /** Whether {@code written} is a value once its em are pixels. Only math is held to the property's range. */
+    private static <T> boolean readsInFont(StyleProperty<T> property, String written) {
+        String pixels = FontRelative.inPixels(written, FontRelative.REFERENCE_FONT_SIZE);
+        return COMPUTES.matcher(written).find() ? held(property, pixels) != null
+                : property.valueParser.parse(pixels).compute() != null;
+    }
+
     /** What {@code pixels} comes to, its math held to the property's range where that takes it, or null. */
     @Nullable
     private static <T> T held(StyleProperty<T> property, String pixels) {
@@ -481,8 +493,12 @@ public final class DeclarationParser {
     /** A shorthand whose math mixes em and pixels, expanded again against each element's font size. */
     private static boolean expandInFont(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
                                         boolean important) {
-        if (!waitsForTheFont(written) || !expandAt(shorthand, new ArrayList<>(), written, FontRelative.REFERENCE_FONT_SIZE,
-                important)) {
+        if (!FontRelative.mentionsEm(written)) return false;
+        float size = FontRelative.REFERENCE_FONT_SIZE;
+        boolean reads = COMPUTES.matcher(written).find()
+                ? expandAt(shorthand, new ArrayList<>(), written, size, important)
+                : expands(shorthand, new ArrayList<>(), FontRelative.inPixels(written, size), true, important);
+        if (!reads) {
             return false;
         }
         for (StyleProperty<?> longhand : shorthand.longhands()) out.add(atFont(longhand, shorthand, written, important));

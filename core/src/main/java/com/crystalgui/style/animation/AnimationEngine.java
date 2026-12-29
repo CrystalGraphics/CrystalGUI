@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgui.style.property.visual.text.FontWeightValue;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.rule.GapDecoration;
@@ -3021,6 +3023,9 @@ public final class AnimationEngine {
                 Styleable of = property == StylePropertyRegistry.FONT_SIZE && element.inheritsFrom() != null
                         ? element.inheritsFrom() : element;
                 found = (T) relative.resolveAgainst(of.getStyle().getGeneralGroup().fontSize());
+            } else if (value instanceof FontWeightValue weight && weight.isRelative()) {
+                Styleable parent = element.inheritsFrom();
+                found = (T) weight.against(parent == null ? FontWeight.NORMAL : parent.getStyle().getGeneralGroup().fontWeight());
             } else if (value instanceof CurrentColorValue colour) {
                 // On `color` itself it is the inherited one
                 Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;

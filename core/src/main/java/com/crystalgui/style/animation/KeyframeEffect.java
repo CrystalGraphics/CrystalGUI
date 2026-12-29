@@ -17,12 +17,14 @@ import com.crystalgui.style.property.Shorthands;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.SourcePlace;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.CssWideValue;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.regex.Pattern;
 import java.util.Set;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -314,6 +316,8 @@ public final class KeyframeEffect extends AnimationEffect {
         return new StyleRule.Declaration(property, StyleValue.of(property.write(value), value), false);
     }
 
+    private static final Pattern NEEDS_SHEET = Pattern.compile("(?i)\\dem\\b|(?<![\\w-])(?:calc|min|max|clamp)\\(");
+
     private static final Set<String> ALPHAS = Set.of("opacity", "fill-opacity", "stroke-opacity");
 
     private static void declare(List<StyleRule.Declaration> into, String name, String value) {
@@ -324,6 +328,7 @@ public final class KeyframeEffect extends AnimationEffect {
         // CSS's own timing properties take no part in an animation
         if (name.startsWith("transition") || name.startsWith("animation")) return;
         // As a sheet's declaration is read: other spellings, and math that comes to one unit
+        String written = value;
         value = PropertyAliases.value(name, CssMath.fold(value));
         Shorthand shorthand = Shorthands.byName(name);
         CssWide keyword = CssWide.of(value);
@@ -361,6 +366,13 @@ public final class KeyframeEffect extends AnimationEffect {
             StyleProperty<?> one = StylePropertyRegistry.byName(name);
             if (one == null) throw new IllegalArgumentException("no CSS property '" + name + "'");
             into.add(deferred(one, text));
+            return;
+        }
+        // em and math are read as a sheet reads them: deferred to the element's font, and held in range
+        if (NEEDS_SHEET.matcher(written).find() && !ViewportValue.uses(value)) {
+            List<StyleRule.Declaration> read = DeclarationParser.parseBlock(name + ": " + written);
+            if (read.isEmpty()) throw new IllegalArgumentException("'" + written + "' is no " + name);
+            into.addAll(read);
             return;
         }
         // rem and the viewport's units wait for the document's size, as in a sheet

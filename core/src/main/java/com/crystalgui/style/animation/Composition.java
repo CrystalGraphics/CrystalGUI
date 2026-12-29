@@ -85,7 +85,7 @@ final class Composition {
             return a > 0f && b > 0f ? (Object) (a * b) : over;
         }
         // A line height's number and its length (kept negative) have nothing to add
-        if (property == StylePropertyRegistry.LINE_HEIGHT && (Float) over < 0f != (Float) under < 0f) return over;
+        if (property == StylePropertyRegistry.LINE_HEIGHT && Math.copySign(1f, (Float) over) != Math.copySign(1f, (Float) under)) return over;
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.autos() == u.autos() && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
