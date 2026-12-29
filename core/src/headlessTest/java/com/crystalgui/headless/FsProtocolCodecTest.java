@@ -128,7 +128,7 @@ public class FsProtocolCodecTest {
     public void aProjectCarriesItsSourceRootsAndItsExcludes() {
         FsMessages.ProjectsResponse sent = new FsMessages.ProjectsResponse(List.of(
                 new FsMessages.ProjectEntry("mymod.scripts", "Scripts",
-                        List.of("src/main/java"), List.of(".git", "build", "*.class"), 3)));
+                        List.of("src/main/java"), List.of(".git", "build", "*.class"), 3, "")));
         FsMessages.ProjectsResponse back =
                 through(FsMessages.PROJECTS_RESPONSE, CgJsonOps.INSTANCE, sent);
 

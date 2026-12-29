@@ -109,6 +109,11 @@ public final class LocalFiles implements ContentProvider {
     }
 
     @Override
+    public Path diskPath(Resource resource) {
+        return file(resource);
+    }
+
+    @Override
     public Watcher watch(Resource resource) {
         return new LocalFileWatcher(resource, file(resource));
     }

@@ -1,5 +1,6 @@
 package com.crystalgui.fs.server;
 
+import java.nio.file.Path;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.fs.protocol.ScriptingMode;
@@ -175,6 +176,12 @@ public final class WorkspaceService {
     /** Every project there is, whoever may see it. */
     List<ProjectInfo> projectInfos() {
         return projects.infos();
+    }
+
+    /** A project's folder on the server's disk, or empty for one that is not there. */
+    String folderOf(String project) {
+        Path root = projects.require(CgPath.ofProject(project)).root();
+        return root == null ? "" : root.toAbsolutePath().toString();
     }
 
     /** The project {@code actor} may read. */

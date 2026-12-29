@@ -209,6 +209,20 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return symbol == null || symbol.kind() == null ? null : symbol;
     }
 
+    /**
+     * Where a resource is on this computer's disk, or null when it is not on it, such as a file of a server on another
+     * machine. A project's file is known once {@link #projects()} has answered.
+     */
+    @Nullable
+    public Path diskPath(Resource resource) {
+        ContentProvider provider = providerFor(resource);
+        if (provider != null) return provider.diskPath(resource);
+        CgPath path = resource.asPath();
+        if (path == null) return null;
+        Path folder = service.folderOf(path.project());
+        return folder == null ? null : folder.resolve(path.path());
+    }
+
     /** Every registered provider, for a caller that must subscribe to all of them. */
     public List<ContentProvider> providers() {
         return service.providers();
@@ -308,6 +322,7 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
     @Override
     public CgReply<List<FsMessages.ProjectEntry>> projects() {
         return files.projects().map(response -> {
+            service.heardFolders(response.projects());
             for (FsMessages.ProjectEntry entry : response.projects()) {
                 project(entry.id()).heard(new ProjectInfo(entry.id(), entry.displayName(), entry.sourceRoots(),
                         entry.excludes(), entry.color()));

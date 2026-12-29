@@ -169,6 +169,12 @@ public class OutsideFileTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void openInKnowsWhereBothKindsOfFileAre() {
+        assertEquals(file, workbench.workspace().diskPath(LocalFiles.resource(file)));
+        waitFor("the project's folder", () -> workbench.workspace().diskPath(Resource.of(CgPath.of("scratch", "Main.java"))) != null);
+    }
+
+    @Test
     public void closingAnUnsavedTabAsksFirst() {
         type("mine ");
         frames(4);

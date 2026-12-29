@@ -5,6 +5,7 @@ import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.fs.protocol.FsMessages;
+import java.nio.file.Path;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.lang.SymbolInfo;
 import java.util.function.Consumer;
@@ -50,6 +51,11 @@ public interface ContentProvider {
     }
 
     /** One watched resource. */
+    /** Where this resource is on this computer's disk, or null when it is not a file there. */
+    default @Nullable Path diskPath(Resource resource) {
+        return null;
+    }
+
     interface Watcher extends Disposable {
         /** What happened since the last call, or null. Asked once a frame, so it never blocks. */
         @Nullable

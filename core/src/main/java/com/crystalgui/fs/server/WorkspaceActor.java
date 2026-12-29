@@ -23,5 +23,20 @@ public interface WorkspaceActor {
      * <p>Deliberately not a "trusted" or "admin" actor: it is an ordinary identity that a permission
      * callback is free to refuse. Nothing in the engine treats it specially.</p>
      */
-    WorkspaceActor LOCAL = () -> "local";
+    /** Whether this actor sits at the computer the files are on, and so may be told where they are. */
+    default boolean onThisComputer() {
+        return false;
+    }
+
+    WorkspaceActor LOCAL = new WorkspaceActor() {
+        @Override
+        public String id() {
+            return "local";
+        }
+
+        @Override
+        public boolean onThisComputer() {
+            return true;
+        }
+    };
 }

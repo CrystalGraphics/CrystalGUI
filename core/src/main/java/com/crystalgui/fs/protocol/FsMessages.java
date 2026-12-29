@@ -226,7 +226,7 @@ public final class FsMessages {
             TrashListResponse::new);
 
     public record ProjectEntry(String id, String displayName, List<String> sourceRoots,
-                               List<String> excludes, int color) {
+                               List<String> excludes, int color, String folder) {
     }
 
     public static final CgCodec<ProjectEntry> PROJECT = CgCodecs.record(
@@ -235,6 +235,7 @@ public final class FsMessages {
             CgCodecs.optionalField("sourceRoots", CgCodecs.listOf(CgCodecs.STRING), ProjectEntry::sourceRoots, List.of()),
             CgCodecs.optionalField("excludes", CgCodecs.listOf(CgCodecs.STRING), ProjectEntry::excludes, List.of()),
             CgCodecs.optionalField("color", CgCodecs.INT, ProjectEntry::color, 0),
+            CgCodecs.optionalField("folder", CgCodecs.STRING, ProjectEntry::folder, ""),
             ProjectEntry::new);
 
     /** A project to make: its name, and which source folders it starts with. */

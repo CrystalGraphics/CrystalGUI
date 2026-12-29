@@ -573,6 +573,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     protected void registerCommands(Commands registry) {
         ExplorerCommands.register();
         EditorTabCommands.register();
+        OpenInCommands.register();
         // THE PROJECT INDEX IS *NOT* CONTRIBUTED HERE, and it was, and that was the whole of S4 being
         // dead on arrival. This method runs from UIElement's INSTANCE INITIALISER -- before the Workbench
         // constructor body -- so `projectIndex` was still null, and `contribute` opens with
@@ -713,6 +714,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         super(NAME);
         this.project = project;
         this.workspace = project.workspace();
+        // Where each project is on disk, for Open In
+        this.workspace.projects();
         // On this workspace rather than contributed to the process: a contribution arrives a turn later, and a
         // restored tab is opened before that. Never taken back, since every workbench over it uses the one.
         workspace.registerScheme(LocalFiles.SCHEME, LocalFiles.INSTANCE);

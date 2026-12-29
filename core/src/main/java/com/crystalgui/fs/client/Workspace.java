@@ -356,6 +356,11 @@ public final class Workspace {
         }
 
         @Override
+        public @Nullable Path diskPath(Resource resource) {
+            return delegate.diskPath(resource);
+        }
+
+        @Override
         @Nullable
         public Watcher watch(Resource resource) {
             return delegate.watch(resource);
@@ -555,8 +560,25 @@ public final class Workspace {
         return projects;
     }
 
+    /** The folders of the projects whose server is on this computer, by id. */
+    private final Map<String, String> folders = new ConcurrentHashMap<>();
+
+    void heardFolders(List<FsMessages.ProjectEntry> now) {
+        for (FsMessages.ProjectEntry entry : now) {
+            if (entry.folder().isEmpty()) folders.remove(entry.id());
+            else folders.put(entry.id(), entry.folder());
+        }
+    }
+
+    @Nullable
+    Path folderOf(String project) {
+        String folder = folders.get(project);
+        return folder == null ? null : Paths.get(folder);
+    }
+
     private void heardProjects(List<FsMessages.ProjectEntry> now) {
         projects = List.copyOf(now);
+        heardFolders(now);
         eachClient(client -> client.onDidChangeProjects.emit());
     }
 

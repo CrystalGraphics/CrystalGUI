@@ -135,9 +135,9 @@ public final class WorkspaceBinding<T> {
         installOn(connection::onRequest);
     }
 
-    static FsMessages.ProjectEntry entry(ProjectInfo info) {
+    FsMessages.ProjectEntry entry(ProjectInfo info) {
         return new FsMessages.ProjectEntry(info.id(), info.displayName(), info.sourceRoots(), info.excludes(),
-                info.color());
+                info.color(), actor.onThisComputer() ? service.folderOf(info.id()) : "");
     }
 
     /** Registers every method. */
@@ -163,7 +163,7 @@ public final class WorkspaceBinding<T> {
             service.authoriseCreate(actor, request.name());
             return FileTask.of(() -> trusted.createProject(actor, request.name(), request.java(), request.js()))
                     .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
-                    .map(WorkspaceBinding::entry);
+                    .map(this::entry);
         });
 
         installProjects(router, trusted);
@@ -198,7 +198,7 @@ public final class WorkspaceBinding<T> {
                         return made;
                     })
                     .then(made -> audit.record(actor, WorkspaceOperation.WRITE, made.root()))
-                    .map(WorkspaceBinding::entry);
+                    .map(this::entry);
         });
         router.file(FsMethods.DELETE_PROJECT, request -> {
             service.authoriseChange(actor, request.path());

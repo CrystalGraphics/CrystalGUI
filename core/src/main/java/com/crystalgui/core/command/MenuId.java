@@ -103,6 +103,14 @@ public final class MenuId {
     /** {@code Open In}, in the text editor's right-click menu: where else its file can be shown. */
     public static final MenuId EDITOR_OPEN_IN = of("editor/context/open").nestedIn(EDITOR_CONTEXT, "Open In", "6_open", 10);
 
+    /** {@code Open In} in an editor tab's right-click menu. */
+    public static final MenuId EDITOR_TAB_OPEN_IN =
+            of("editor/tab/context/open").nestedIn(EDITOR_TAB_CONTEXT, "Open In", "4_window", 5);
+
+    /** {@code Open In} in the project tree's right-click menu. */
+    public static final MenuId EXPLORER_OPEN_IN =
+            of("explorer/context/open").nestedIn(EXPLORER_CONTEXT, "Open In", "3_paths", 30);
+
     /**
      * A window's system menu — {@code Alt+Space}, a right-click on its title bar, a right-click on its
      * taskbar entry (W13a).
