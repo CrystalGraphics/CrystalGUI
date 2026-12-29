@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.dock.drag;
 
 import java.util.List;
+import javax.annotation.Nullable;
 
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
 
@@ -32,5 +33,18 @@ public interface DockForeignDrop {
 
     /** After a drop placed {@code panels} — what an open does besides placing a tab: recent files, companion panels. */
     default void opened(List<DockPanelRef> panels) {
+    }
+
+    /**
+     * What to run after a drop of {@code payload} to say what of it will not open, or null when all of it will. A drop
+     * with such a part is taken even when nothing in it opens, or there is no drop to answer.
+     *
+     * <pre>{@code
+     * return hasFolder(payload) ? () -> Notifications.warning("Only files can be opened") : null;
+     * }</pre>
+     */
+    @Nullable
+    default Runnable refusal(Object payload) {
+        return null;
     }
 }

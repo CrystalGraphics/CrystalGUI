@@ -27,7 +27,12 @@ import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
+import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.document.Document;
+import com.crystalgui.ui.event.DragEvent;
+import com.crystalgui.ui.service.TransferFiles;
+import org.joml.Vector2f;
+import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.document.DocumentState;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.Resource;
@@ -214,6 +219,22 @@ public class OutsideFileTest extends UiDocumentTestBase {
         restart();
         workbench.editors().restoreUnsavedWork();
         waitFor("the unsaved text", () -> open() != null && open().isDirty() && text().equals("mine first"));
+    }
+
+    @Test
+    public void aDroppedFolderSaysWhyNothingOpened() throws IOException {
+        NotificationService notices = new NotificationService();
+        NotificationService.install(notices, () -> null, () -> null);
+        UIElement target = workbench.dock().activeGroup();
+        ReadOnlyVec2f at = new ReadOnlyVec2f(new Vector2f());
+        TransferFiles files = new TransferFiles(List.of(folder.newFolder("assets").toPath()), false);
+
+        DragEvent.Over over = new DragEvent.Over(target, at, target, files);
+        document.input().send(target, over);
+        assertTrue("the drop was refused before it could say anything", over.isDefaultPrevented());
+        document.input().send(target, new DragEvent.Drop(target, at, target, files));
+
+        assertEquals("Only files can be opened", notices.history().get(0).getMessage());
     }
 
     @Test

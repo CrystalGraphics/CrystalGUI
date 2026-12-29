@@ -34,7 +34,12 @@ public final class FilePaste {
     public static void open(Workbench workbench, TransferFiles files) {
         for (Path file : files.files()) {
             if (Files.isRegularFile(file)) workbench.open(LocalFiles.resource(file));
-            else Notifications.show(Notification.warning("Only files can be opened").withDetail(file.toString()));
+            else refuse(file);
         }
+    }
+
+    /** Says why {@code file}, a folder, did not open. */
+    public static void refuse(Path file) {
+        Notifications.show(Notification.warning("Only files can be opened").withDetail(file.toString()));
     }
 }

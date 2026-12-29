@@ -1351,6 +1351,8 @@ public class DockArea extends UIElement implements MinimumSize {
 
     @Nullable
     private DockDragPayload resolvedPayload;
+    @Nullable
+    private Runnable resolvedRefusal;
 
     /** A tab's drag: the tab for this dock, and the file it shows for any other application it is dropped on. */
     private static Object carrying(DockDragPayload tab, DockPanelRef panel) {
@@ -1381,6 +1383,7 @@ public class DockArea extends UIElement implements MinimumSize {
         }
         resolvedDrag = dragged;
         resolvedPayload = payload;
+        resolvedRefusal = drop == null ? null : drop.refusal(dragged);
         return payload;
     }
 
@@ -1822,7 +1825,11 @@ public class DockArea extends UIElement implements MinimumSize {
         // group would mean re-attaching a listener on every strip rebuild for no gain.
         events.getGroup(DragEvent.Over.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
-            if (payload == null) return;
+            if (payload == null) {
+                // Taken only so that the drop can say why nothing opens
+                if (resolvedRefusal != null && !event.isDefaultPrevented()) event.preventDefault();
+                return;
+            }
             // Taken by what is under the pointer, as an editor takes a file with Shift held
             if (event.isDefaultPrevented()) {
                 clearPreview();
@@ -1843,8 +1850,11 @@ public class DockArea extends UIElement implements MinimumSize {
 
         events.getGroup(DragEvent.Drop.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
+            Runnable refusal = resolvedRefusal;
             resolvedDrag = null;
             resolvedPayload = null;
+            resolvedRefusal = null;
+            if (refusal != null && !event.isDefaultPrevented()) refusal.run();
             if (payload == null || event.isDefaultPrevented()) {
                 clearPreview();
                 return;

@@ -17,6 +17,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.workbench.editor.FilePaste;
 import com.crystalgui.workbench.LocalFiles;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -213,6 +214,14 @@ public final class WorkbenchOpener {
             }
 
             @Override
+            public Runnable refusal(Object payload) {
+                TransferFiles files = TransferData.find(payload, TransferFiles.class);
+                if (files == null) return null;
+                List<Path> refused = files.files().stream().filter(file -> !Files.isRegularFile(file)).toList();
+                return refused.isEmpty() ? null : () -> refused.forEach(FilePaste::refuse);
+            }
+
+            @Override
             public void opened(List<DockPanelRef> panels) {
                 for (DockPanelRef panel : panels) {
                     Resource resource = Resource.parse(panel.state(Workbench.PATH_STATE, ""));
@@ -225,7 +234,7 @@ public final class WorkbenchOpener {
         };
     }
 
-    /** Files another program dragged in, which open where they are. A folder opens nothing. */
+    /** Files another program dragged in, which open where they are. A folder opens nothing: see {@code refusal}. */
     private static List<Resource> localFiles(Object payload) {
         TransferFiles files = TransferData.find(payload, TransferFiles.class);
         if (files == null) return List.of();
