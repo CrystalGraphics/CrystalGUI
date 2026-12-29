@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.shadow.ShadowList;
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.rule.GapDecoration;
 import com.crystalgui.style.property.layout.PixelSnap;
 import com.crystalgui.style.property.visual.border.BorderStyle;
@@ -2491,14 +2493,33 @@ public final class AnimationEngine {
             if (one.transitioned == null && element.getStyle().declaredImportant(property)) continue;
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
+            boolean accumulates = one.shownIteration > 0 && one.effect != null
+                    && one.effect.iterationComposite() == Composite.ACCUMULATE;
+            boolean after = accumulates && addsAfter(element, one, property);
             Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under,
-                    one.transitioned != null, notBegun);
+                    one.transitioned != null, notBegun, accumulates && !after ? one : null);
             if (value == null) continue;
-            if (one.shownIteration > 0 && one.effect != null && one.effect.iterationComposite() == Composite.ACCUMULATE) {
-                value = accumulated(element, one, property, value);
-            }
+            if (after) value = accumulated(element, one, property, value);
             show(property, value, had);
         }
+    }
+
+    /**
+     * Whether the iterations are added to the blend rather than to each end of it. The two are one sum except where a
+     * channel stops at 255, which only the first gets right, or two ends do not add alike, which only the second does.
+     */
+    private boolean addsAfter(Styleable element, Running one, StyleProperty<?> property) {
+        if (property instanceof ColorProperty || property instanceof VariableProperty) return true;
+        Object end = null;
+        List<Keyframes.Frame> frames = (one.resolved != null ? one.resolved : one.frames).frames();
+        for (int i = frames.size() - 1; i >= 0 && end == null; i--) end = declared(element, frames.get(i), property);
+        if (end instanceof StyleColor || end instanceof ShadowList) return true;
+        if (!(end instanceof FilterList list)) return false;
+        for (int i = 0; i < frames.size(); i++) {
+            Object at = declared(element, frames.get(i), property);
+            if (at != null && !(at instanceof FilterList other && other.accumulatesWith(list))) return false;
+        }
+        return true;
     }
 
     /** {@code value} on the end of each iteration before this one. */
@@ -2531,7 +2552,8 @@ public final class AnimationEngine {
      */
     @Nullable
     private <T> T between(Styleable element, Keyframes frames, AnimationSpec spec, StyleProperty<T> property,
-                                 double at, @Nullable Object under, boolean transition, boolean notBegun) {
+                                 double at, @Nullable Object under, boolean transition, boolean notBegun,
+                                 @Nullable Running accumulating) {
         float fromAt = 0, toAt = 1;
         // The outermost of several keyframes at 0 or 1, which alone show past that end
         T first = null, last = null;
@@ -2547,6 +2569,8 @@ public final class AnimationEngine {
             added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
                     != Composition.Mode.REPLACE;
             value = composed(element, spec, frame, property, under, value);
+            // Each end accumulates, and then they are blended
+            if (accumulating != null) value = (T) accumulated(element, accumulating, property, value);
             if (frame.offset() == 0f && atStart++ == 0) first = value;
             if (frame.offset() == 1f) {
                 atEnd++;

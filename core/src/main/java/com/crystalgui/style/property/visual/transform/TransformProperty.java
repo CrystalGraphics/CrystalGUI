@@ -62,7 +62,7 @@ public class TransformProperty extends StyleProperty<Transform> {
             // skew(), skewX() and skewY() are three functions to CSS
             if (sixteen || axes || fromOp.kind() != toOp.kind() || fromOp.skewAs() != toOp.skewAs()) {
                 // One function against one of its own family blends alone; otherwise all that is left does
-                boolean alone = sixteen || turn != null && other != null;
+                boolean alone = sixteen && toOp.kind() == fromOp.kind() || turn != null && other != null;
                 List<Transform.Op> mixed = MatrixBlend.between(
                         a.subList(i, alone ? i + 1 : a.size()), b.subList(i, alone ? i + 1 : b.size()), t);
                 if (mixed == null) return snap(from, to, t);

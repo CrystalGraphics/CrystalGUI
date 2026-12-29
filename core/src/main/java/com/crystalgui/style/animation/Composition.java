@@ -2,6 +2,7 @@ package com.crystalgui.style.animation;
 
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
@@ -41,6 +42,7 @@ import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -82,6 +84,8 @@ final class Composition {
             float a = (Float) under, b = (Float) over;
             return a > 0f && b > 0f ? (Object) (a * b) : over;
         }
+        // A line height's number and its length (kept negative) have nothing to add
+        if (property == StylePropertyRegistry.LINE_HEIGHT && (Float) over < 0f != (Float) under < 0f) return over;
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.autos() == u.autos() && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
@@ -181,7 +185,7 @@ final class Composition {
             return accumulate ? ShadowList.accumulate(u, f) : ShadowList.concat(u, f);
         }
         if (over instanceof TaffyDimension d && under instanceof TaffyDimension u) {
-            TaffyDimension sum = LengthMix.plus(u, d);
+            TaffyDimension sum = CalcSize.is(u) && CalcSize.is(d) ? sizes(u, d) : LengthMix.plus(u, d);
             return sum != null ? sum : over;
         }
         if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u) {
@@ -190,6 +194,16 @@ final class Composition {
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
+    }
+
+    /** Two {@code calc-size()}s of one basis, their calculations added; null for two bases. */
+    @Nullable
+    private static TaffyDimension sizes(TaffyDimension under, TaffyDimension over) {
+        CalcSize a = (CalcSize) under.getCalcExpression(), b = (CalcSize) over.getCalcExpression();
+        if (!Objects.equals(a.basis(), b.basis())) return null;
+        return TaffyDimension.calc(new CalcSize("calc-size-sum(" + a + ", " + b + ")", a.basis(),
+                (px, container) -> a.calculation().resolve(px, container) + b.calculation().resolve(px, container),
+                (int) Math.min((long) a.spread() + b.spread(), Integer.MAX_VALUE)));
     }
 
     /** Two ARGB colours added channel by channel. */
@@ -312,7 +326,13 @@ final class Composition {
                 Transform.Op both = pair(a.get(i), b.get(i));
                 // A matrix that cannot be taken apart has nothing to add its parts to
                 if (both == null && a.get(i).kind() == Transform.Kind.MATRIX_3D && b.get(i).kind() == Transform.Kind.MATRIX_3D) return over;
-                if (both == null) return add(under, over);
+                // From the first pair that does not match, the rest of each list is one matrix
+                if (both == null) {
+                    Transform.Op rest = Transform.Op.accumulatedMatrix(a.subList(i, a.size()), b.subList(i, b.size()));
+                    if (rest == null) return over;
+                    out.add(rest);
+                    break;
+                }
                 out.add(both);
             }
         }
