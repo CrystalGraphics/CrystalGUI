@@ -27,7 +27,7 @@ import java.util.Locale;
 public record ImageRules(int maxBytes, int minSide, int maxSide, long maxUnpacked) {
 
     /** A square icon, such as a project's: up to 10 MB, 16 to 512 pixels a side. */
-    public static final ImageRules ICON = new ImageRules(10 << 20, 16, 512, 64L << 20);
+    public static final ImageRules ICON = new ImageRules(10 << 20, 16, 512, 256L << 20);
 
     public static boolean isSvg(String name) {
         return name.toLowerCase(Locale.ROOT).endsWith(".svg");

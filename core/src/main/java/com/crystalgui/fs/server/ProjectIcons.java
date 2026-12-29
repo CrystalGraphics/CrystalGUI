@@ -34,7 +34,7 @@ final class ProjectIcons {
     static final int MAX_BYTES = 10 << 20;
     static final int MIN_SIDE = 16;
     static final int MAX_SIDE = 512;
-    static final long MAX_UNPACKED = 64L << 20;
+    static final long MAX_UNPACKED = 256L << 20;
 
     private static final Pattern NAME = Pattern.compile("icon(_dark)?\\.(svg|png|apng|gif|webp|jpg|jpeg|bmp)");
 

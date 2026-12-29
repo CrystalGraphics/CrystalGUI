@@ -704,7 +704,7 @@ A name resolves only within its own project. `SourceAnalyzer` and `ScriptCompile
 ### A project's icon
 
 `.crystal/icon` in the project, and `icon_dark` for dark themes: SVG, PNG, APNG, GIF, WebP, JPEG or BMP, at most
-10 MB, 16 to 512 pixels on a side and 64 MB with every frame unpacked. One that breaks a rule is left out and the
+10 MB, 16 to 512 pixels on a side and 256 MB with every frame unpacked (a large animation streams, so it is never held whole). One that breaks a rule is left out and the
 server's log says why. `.crystal` shows in the tree like any folder.
 
 ```java
