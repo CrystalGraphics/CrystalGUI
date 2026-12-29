@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import java.nio.file.InvalidPathException;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -57,6 +58,24 @@ public final class LocalFiles implements ContentProvider {
             return file.toRealPath();
         } catch (IOException gone) {
             return file.toAbsolutePath().normalize();
+        }
+    }
+
+    /**
+     * The file a relative {@code address} means from an outside file's folder, for a preview's pictures and links.
+     * Null for a project's file, which may never reach this computer's disk, for anything that is not a relative
+     * path, and for a file that is not there.
+     */
+    @Nullable
+    public static Path beside(Resource from, String address) {
+        if (!SCHEME.equals(from.scheme())) return null;
+        String name = address.replaceFirst("[?#].*$", "").replace("%20", " ");
+        if (name.isEmpty() || name.indexOf(':') >= 0 || name.startsWith("/") || name.startsWith("\\")) return null;
+        try {
+            Path found = file(from).resolveSibling(name).normalize();
+            return Files.isRegularFile(found) ? found : null;
+        } catch (InvalidPathException unwritable) {
+            return null;
         }
     }
 

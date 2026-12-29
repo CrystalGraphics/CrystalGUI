@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
@@ -270,6 +271,8 @@ public abstract class PagePreview implements DocumentEditor {
         @Nullable
         public String picture(String address) {
             if (address.startsWith("data:") || WebLink.of(address) != null) return address;
+            Path outside = LocalFiles.beside(document.resource(), address);
+            if (outside != null) return outside.toString().replace('\\', '/');
             CgPath path = file(address);
             if (path == null) return null;
             String local = onDisk(path);
@@ -297,6 +300,11 @@ public abstract class PagePreview implements DocumentEditor {
                 WebLink.open(WebLink.of(address));
                 return;
             }
+            Path outside = LocalFiles.beside(document.resource(), address);
+            if (outside != null) {
+                workbench.open(LocalFiles.resource(outside));
+                return;
+            }
             CgPath path = file(address);
             if (path == null) return;
             int hash = address.indexOf('#');
@@ -307,6 +315,11 @@ public abstract class PagePreview implements DocumentEditor {
 
         @Override
         public void over(@Nullable String address) {
+            Path outside = address == null ? null : LocalFiles.beside(document.resource(), address);
+            if (outside != null) {
+                bubble.show(outside.toString());
+                return;
+            }
             CgPath path = address == null || address.startsWith("#") ? null : file(address);
             int rest = path == null ? -1 : address.indexOf('#');
             bubble.show(path == null ? address : String.join("/", path.segments()) + (rest < 0 ? "" : address.substring(rest)));

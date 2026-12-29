@@ -1,5 +1,6 @@
 package com.crystalgui.workbench;
 
+import static org.junit.Assert.assertNull;
 import com.crystalgui.fs.CgPath;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -251,6 +252,15 @@ public class OutsideFileTest extends UiDocumentTestBase {
     public void theSameFileSpelledTwoWaysIsOne() {
         Path spelled = file.getParent().resolve(".").resolve(file.getFileName().toString());
         assertEquals(resource, LocalFiles.resource(spelled));
+    }
+
+    @Test
+    public void aPreviewReachesTheFilesBesideAnOutsideDocumentOnly() throws IOException {
+        Path picture = folder.newFile("a picture.png").toPath();
+        assertEquals(LocalFiles.real(picture), LocalFiles.real(LocalFiles.beside(resource, "a%20picture.png")));
+        assertNull(LocalFiles.beside(resource, "missing.png"));
+        assertNull(LocalFiles.beside(resource, picture.toString()));
+        assertNull(LocalFiles.beside(Resource.of(CgPath.of("scratch", "README.md")), "a%20picture.png"));
     }
 
     @Test
