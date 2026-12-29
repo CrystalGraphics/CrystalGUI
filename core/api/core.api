@@ -11950,6 +11950,7 @@ com/crystalgui/style/CssMath
 com/crystalgui/style/CssParsingUtil
   access public,final
   extends java/lang/Object
+  method public,static escapeEnd (Ljava/lang/String;I)I
   method public,static isCustomIdent (Ljava/lang/String;)Z
   method public,static splitComponents (Ljava/lang/String;)Ljava/util/List;
   method public,static splitFunctionList (Ljava/lang/String;)Ljava/util/List;
@@ -12907,6 +12908,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;
   method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
   method public remeasured ()V
+  method public sync (Lcom/crystalgui/style/Styleable;)V
   method public tick ()V
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;Lcom/crystalgui/style/property/visual/color/StyleColor;)Z
