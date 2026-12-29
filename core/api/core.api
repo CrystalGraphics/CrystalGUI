@@ -25895,6 +25895,9 @@ com/crystalgui/widget/image/PickedImage
   method public address ()Ljava/lang/String;
   method public bytes ()[B
   method public extension ()Ljava/lang/String;
+  method public take (Lcom/crystalgui/ui/service/TransferFiles;)V
+  method public take (Lcom/crystalgui/ui/service/TransferPicture;)V
+  method public take (Ljava/lang/String;)V
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;

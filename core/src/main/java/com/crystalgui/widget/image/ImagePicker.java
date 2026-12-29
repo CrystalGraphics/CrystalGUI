@@ -10,6 +10,7 @@ import com.crystalgraphics.image.codec.png.CgPngEncoder;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.job.progress.CgProgressState;
+import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -30,6 +31,7 @@ import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiClipboard;
+import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.display.ProgressBar;
@@ -47,7 +49,7 @@ import java.util.Locale;
 import java.util.function.Supplier;
 
 /**
- * A page for choosing a square picture: drop one on it or paste one, move and zoom it under the frame, and take the
+ * A page for choosing a square picture: drop one on it, paste one or pick a file, move and zoom it under the frame, and take the
  * result. It fills whatever it is put in. Its tag is {@code imagepicker}, styled by {@code widgets/image-picker.css}.
  *
  * <pre>{@code
@@ -129,9 +131,9 @@ public class ImagePicker extends UIElement {
         buildCrop();
         buildFoot();
 
-        TransferProvider.of(TransferFiles.class, "Paste picture", this::takeFiles).on(this);
-        TransferProvider.of(TransferPicture.class, "Paste picture", this::takePicture).on(this);
-        TransferProvider.of(String.class, "Paste SVG", this::takeText).on(this);
+        TransferProvider.of(TransferFiles.class, "Paste picture", this::take).on(this);
+        TransferProvider.of(TransferPicture.class, "Paste picture", this::take).on(this);
+        TransferProvider.of(String.class, "Paste SVG", this::take).on(this);
         onKeyDown.connect(event -> {
             if (event.getKeyCode() != CgKeyCodes.KEY_V || !CgModifiers.hasCtrl(event.getModifiers())) return;
             paste();
@@ -142,6 +144,13 @@ public class ImagePicker extends UIElement {
     @Override
     public Name webDefaultsFor() {
         return NAME;
+    }
+
+    /** Asks for a picture with the system's dialog, and takes it as a drop of that file. */
+    private void chooseFile() {
+        String kinds = "*." + String.join(";*.", EXTENSIONS);
+        UiFileDialog.show(CgFileDialog.file().title("Choose a Picture").filter("Pictures", kinds).filter("All files", "*.*"),
+                chosen -> take(new TransferFiles(chosen, false)));
     }
 
     /** Takes what is on the clipboard, as Ctrl+V does. */
@@ -162,10 +171,18 @@ public class ImagePicker extends UIElement {
         keys.append(text("Ctrl V", "image-picker-key"));
         keys.append(text("to paste", "image-picker-note"));
         well.append(keys);
+        UIElement ways = part("image-picker-ways");
+        if (CgFileDialog.isAvailable()) {
+            Button choose = new Button("Choose file\u2026");
+            choose.addClass("image-picker-choose");
+            choose.onPressed.connect(this::chooseFile);
+            ways.append(choose);
+        }
         Button paste = new Button("Paste from clipboard");
         paste.addClass("image-picker-paste");
         paste.onPressed.connect(this::paste);
-        well.append(paste);
+        ways.append(paste);
+        well.append(ways);
         UIElement wait = part("image-picker-fetching");
         wait.append(fetching);
         wait.append(fetched);
@@ -254,7 +271,14 @@ public class ImagePicker extends UIElement {
 
     // ── What arrives ────────────────────────────────────────────────────────
 
-    private void takeFiles(TransferFiles files) {
+    /**
+     * Takes the first of {@code files} as a drop on the page does, for whatever catches one before the page is up.
+     *
+     * <pre>{@code
+     * TransferProvider.of(TransferFiles.class, "Paste picture", files -> openPicker().take(files)).on(button);
+     * }</pre>
+     */
+    public void take(TransferFiles files) {
         if (files.files().isEmpty()) return;
         stopFetching();
         Path file = files.files().get(0);
@@ -276,7 +300,8 @@ public class ImagePicker extends UIElement {
         });
     }
 
-    private void takePicture(TransferPicture copied) {
+    /** Takes a copied picture, as pasting it on the page does. */
+    public void take(TransferPicture copied) {
         stopFetching();
         read(() -> {
             try {
@@ -287,7 +312,8 @@ public class ImagePicker extends UIElement {
         });
     }
 
-    private void takeText(String text) {
+    /** Takes a picture's address or SVG markup, as pasting it on the page does. */
+    public void take(String text) {
         if (LinkedPicture.is(text)) {
             fetch(text);
             return;
