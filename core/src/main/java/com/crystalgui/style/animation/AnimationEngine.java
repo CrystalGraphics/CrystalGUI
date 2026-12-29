@@ -129,7 +129,7 @@ public final class AnimationEngine {
         /** {@code updateTiming()} or {@code setKeyframes()} was called: the CSS no longer sets these. */
         int heldTiming;
         boolean framesFrozen;
-        /** When a transition's style change made it, which orders transitions before their names do. */
+        /** The {@link AnimationEngine#generation} a transition was made in, which orders transitions before their names do. */
         long generated;
         boolean persisted, replaced;
         /** Replaced by later ones, which is what {@code replaceState} says; {@code replaced} is also one over. */
@@ -292,6 +292,11 @@ public final class AnimationEngine {
     /** An animation's phase at a sample: not running, in its delay, active, over. */
     private static final byte IDLE = 0, BEFORE = 1, ACTIVE = 2, AFTER = 3;
 
+    /**
+     * Moved on at each frame and each look at what is running: transitions made between two are one style change, as on
+     * the web, and order by name.
+     */
+    private long generation;
     private final List<TransitionEvent> transitionEvents = new ArrayList<>();
 
     /** Animations of {@code keyframes} timed by {@code nanos}: its document's timeline ({@code DocumentTimeline::nanos}). */
@@ -506,6 +511,7 @@ public final class AnimationEngine {
 
     /** {@link #animationsOf}, and the finished ones that show nothing, which can still be played again. */
     public List<Animation> everyAnimationOf(Styleable element) {
+        generation++;
         Animated animated = active.get(element);
         if (animated == null) return List.of();
         List<Animation> out = new ArrayList<>(animated.transitions.size() + animated.running.size());
@@ -965,7 +971,7 @@ public final class AnimationEngine {
         if (one.effect == null && one.transitioned != null) {
             StyleProperty property = one.transitioned;
             one.effect = new KeyframeEffect(element, List.of(Keyframe.at(0).set(property, one.from),
-                    Keyframe.at(1).set(property, one.to)), timingOf(one.spec)).ofPseudo();
+                    Keyframe.at(1).set(property, one.to)), timingOf(one.spec)).ofTransition();
             attach(element, one, one.effect);
         } else if (one.effect == null) {
             one.effect = KeyframeEffect.over(element, one.frames, timingOf(one.spec));
@@ -1312,6 +1318,7 @@ public final class AnimationEngine {
         if (inFlight != null) {
             double progress = transitionProgress(inFlight, now);
             animateFrom = transitionValue(inFlight, progress);
+            if (reshaped(animated)) animateFrom = composed(element, animated, property, inFlight.to, now);
             // From the colour it was showing, not the int it showed
             fromExact = inFlight.toExact == null ? null : blendedExact(inFlight, progress);
             CgSpringEasing spring = springOf(easing);
@@ -1347,7 +1354,7 @@ public final class AnimationEngine {
         one.material = drivenByMaterial(property) ? spec.material() : null;
         one.flips = flips;
         one.start = now;
-        one.generated = now;
+        one.generated = generation;
         one.playPending = true;
         one.carries = carries;
         one.reversingStart = reversingStart != null ? reversingStart : animateFrom;
@@ -1367,6 +1374,33 @@ public final class AnimationEngine {
         animated.shown.put(property, animateFrom);
         transitionEvents.add(new TransitionEvent(element, property.name, TransitionPhase.RUN, elapsedAt(one, TransitionPhase.RUN)));
         return true;
+    }
+
+    /** Whether any transition here plays keyframes it was given, which its two values no longer describe. */
+    private static boolean reshaped(Animated animated) {
+        for (int i = 0; i < animated.transitions.size(); i++) {
+            if (animated.transitions.get(i).effect instanceof KeyframeEffect effect && effect.edited) return true;
+        }
+        return false;
+    }
+
+    /** What the transitions show for {@code property} over {@code base}, the value they were running to. */
+    private Object composed(Styleable element, Animated animated, StyleProperty<?> property, Object base, long now) {
+        List<StyleProperty<?>> heldProperties = new ArrayList<>(sampled);
+        List<Object> heldValues = new ArrayList<>(sampledValues);
+        sampled.clear();
+        sampledValues.clear();
+        sampled.add(property);
+        sampledValues.add(base);
+        for (int i = 0; i < animated.transitions.size(); i++) {
+            contribute(element, animated.transitions.get(i), now, false);
+        }
+        Object value = sampledValues.get(sampled.indexOf(property));
+        sampled.clear();
+        sampled.addAll(heldProperties);
+        sampledValues.clear();
+        sampledValues.addAll(heldValues);
+        return value;
     }
 
     /** Whether an animation, CSS's or Java's, has an effect on {@code property} of {@code element} now. */
@@ -1928,6 +1962,7 @@ public final class AnimationEngine {
     }
 
     public void tick() {
+        generation++;
         long now = time.getAsLong();
         noticeHidden();
         readChanged(now);

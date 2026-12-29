@@ -115,6 +115,14 @@ public final class KeyframeEffect extends AnimationEffect {
         return out.ofPseudo();
     }
 
+    /** A transition's: it holds values, and {@code getKeyframes()} answers their CSS text. */
+    private boolean transition;
+
+    KeyframeEffect ofTransition() {
+        transition = true;
+        return ofPseudo();
+    }
+
     /** One over a pseudo-element's own box, said as the web says it: its originating element and the pseudo. */
     KeyframeEffect ofPseudo() {
         Styleable origin = target.generatedFor();
@@ -238,6 +246,7 @@ public final class KeyframeEffect extends AnimationEffect {
             double[] offsets = spread(placed);
             for (int i = 0; i < offsets.length; i++) placed.get(i).computed = offsets[i];
             for (Keyframe each : out) if (each.easing() == null) each.easing(CgEasings.LINEAR);
+            if (transition) out.forEach(each -> each.typed().forEach((property, value) -> write(each, property, value)));
             return out;
         }
         return computedKeyframes();
@@ -325,6 +334,12 @@ public final class KeyframeEffect extends AnimationEffect {
             Object value = target.getStyle().getSettled(property);
             set(own, property, value != null ? value : target.getStyle().startingValue(property));
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void write(Keyframe into, StyleProperty<T> property, Object value) {
+        // A whole number of pixels is written without its ".0", as CSS writes it
+        into.text().putIfAbsent(property.name, property.write((T) value).replaceAll("\\.0(?![0-9])", ""));
     }
 
     @SuppressWarnings("unchecked")
