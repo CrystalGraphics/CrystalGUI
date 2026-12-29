@@ -12702,6 +12702,8 @@ com/crystalgui/style/TaffyBridge
   method public setJustifyContent (Ldev/vfyjxf/taffy/style/AlignContent;)V
   method public setJustifyItems (Ldev/vfyjxf/taffy/style/AlignItems;)V
   method public setJustifySelf (Ldev/vfyjxf/taffy/style/AlignItems;)V
+  method public setJustifySelfNormal (Z)V
+  method public setLanes (Ldev/vfyjxf/taffy/style/LanesStyle;)V
   method public setLeft (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setMarginBottom (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setMarginLeft (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
@@ -15858,6 +15860,8 @@ com/crystalgui/style/property/visual/lanes/GridLanes
   field public,static,final FIT_TOLERANCE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MAX_CONTENT_SIZING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PACK Lcom/crystalgui/style/property/StyleProperty;
+  method public,static columns (Lcom/crystalgui/style/ComputedStyle;)Z
+  method public,static lanes (Lcom/crystalgui/style/ComputedStyle;)Z
   method public,static register ()V
 com/crystalgui/style/property/visual/lanes/GridLanesDirection
   access public,final,record
