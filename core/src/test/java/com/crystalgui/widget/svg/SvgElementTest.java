@@ -244,6 +244,9 @@ public class SvgElementTest extends UiDocumentTestBase {
         el(held).addClass("set");
         frame();
         assertEquals(LengthPercent.px(4f), radius(held));
+        CascadeDeclarations.presentation(el(circle), "r", "calc(50% - 10px)");
+        frame();
+        assertEquals(40f, radius(circle).resolve(100f), 0.01f);
     }
 
     /** A viewport unit in an attribute or in {@code style=""} is of the document's size. */
