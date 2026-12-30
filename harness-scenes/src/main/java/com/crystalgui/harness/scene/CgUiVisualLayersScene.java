@@ -1,8 +1,6 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -145,7 +143,6 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
                         .alignItems(AlignItems.CENTER)
                 );
         root.addClass("demo");
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         UIElement maskRow = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
         maskRow.addClass("row");
@@ -235,5 +232,4 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
 
         return root;
     }
-
 }

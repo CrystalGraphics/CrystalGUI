@@ -206,7 +206,7 @@ public class Dialog extends UIElement {
         // Out of flow and positioned: a floating panel is placed by left/top against its containing
         // block, not laid out among its siblings.
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.positionType(TaffyPosition.ABSOLUTE).flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).positionType(TaffyPosition.ABSOLUTE).flexDirection(FlexDirection.COLUMN));
 
         titleLabel = new UIText(title == null ? "" : title);
         titleLabel.addClass(LABEL_CLASS);

@@ -50,7 +50,4 @@ public interface InlineText {
 
     /** A request for the whole paragraph with this element's alignment, line height and wrapping. */
     CgTextLayout.Request inlineRequest(CgStyledText paragraph);
-
-    /** {@code line-height} as this text's lines are laid, in CSS pixels; 0 for {@code normal}. */
-    float inlineLineHeight();
 }

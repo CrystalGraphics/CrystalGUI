@@ -193,11 +193,6 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      */
     public final Signal.Action onWindowMoved = new Signal.Action();
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public ListView(ObservableList<T> model) {
         this(NAME, model);
         refusePublicChildren();

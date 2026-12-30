@@ -706,13 +706,13 @@ public class TabView extends UIElement {
             case RIGHT -> FlexDirection.ROW_REVERSE;
         };
         boolean vertical = this.tabSide.isVertical();
-        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.flexDirection(rootDirection));
+        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.display(TaffyDisplay.FLEX).flexDirection(rootDirection));
         // The strip stacks rail-then-bar ACROSS the tabs' own axis: a row of tabs gets the bar
         // beneath it, a column of tabs gets it alongside. So the strip's direction is the opposite
         // of the rail's.
         // A SIDE RAIL'S STRIP IS A COLUMN of header, rail and footer, its bar laid over the rail's edge (the sheet's); a
         // top strip stacks rail-then-bar down, as before. The rail fills what the slots leave, and scrolls past it.
-        StyleGroup.defaultPipeline(strip.getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.COLUMN));
+        StyleGroup.defaultPipeline(strip.getStyle().getLayoutGroup(), l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
         StyleGroup.defaultPipeline(rail.getStyle().getLayoutGroup(), l -> {
             l.flexDirection(vertical ? FlexDirection.COLUMN : FlexDirection.ROW);
             if (vertical) l.height(0);

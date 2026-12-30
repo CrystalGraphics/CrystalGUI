@@ -1,7 +1,5 @@
 package com.crystalgui.desktop.window;
 
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.Tooltip;
@@ -41,7 +39,6 @@ final class WindowCaption extends UIElement {
     private final Tooltip maximizeTooltip;
 
     WindowCaption(String title, Runnable togglePin, Runnable minimise, Runnable toggleMaximise, Runnable close) {
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         addClass(WindowFrame.TITLE_BAR_CLASS);
 
         titleLabel = new UIText(title);

@@ -328,11 +328,6 @@ public class Popover extends UIElement {
         return shadowRoot();
     }
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public Popover() {
         this(NAME);
     }

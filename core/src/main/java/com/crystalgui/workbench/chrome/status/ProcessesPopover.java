@@ -61,14 +61,14 @@ public class ProcessesPopover extends Popover {
         // the thing it covers. IntelliJ's Processes popup floats clear of its own status bar; this is that.
         setPreferredSide(AnchoredPlacement.Side.TOP, 6f);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
 
         UIText title = new UIText("Processes");
         title.addClass(TITLE_CLASS);
         append(title);
 
         StyleGroup.defaultPipeline(rows.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
         append(rows);
 
         // A LINK, not a button: it dismisses this popup and acts on nothing, which is the distinction
@@ -136,7 +136,7 @@ public class ProcessesPopover extends Popover {
         private Row(CgJobKey key) {
             element.addClass(ROW_CLASS);
             StyleGroup.defaultPipeline(element.getStyle().getLayoutGroup(),
-                    l -> l.flexDirection(FlexDirection.COLUMN));
+                    l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
 
             label.addClass(LABEL_CLASS);
             detail.addClass(DETAIL_CLASS);
@@ -144,14 +144,14 @@ public class ProcessesPopover extends Popover {
 
             UIElement top = new UIElement();
             StyleGroup.defaultPipeline(top.getStyle().getLayoutGroup(),
-                    l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
+                    l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
             top.append(label);
             element.append(top);
             element.append(detail);
 
             UIElement bottom = new UIElement();
             StyleGroup.defaultPipeline(bottom.getStyle().getLayoutGroup(),
-                    l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
+                    l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
             bottom.append(bar);
             bottom.append(cancel);
             element.append(bottom);

@@ -24,6 +24,11 @@ import com.crystalgui.ui.dom.UIElement;
 /** Two windows of one application share its document: the pointer reaches the window it is over, in that window's pixels. */
 public class ClientRoutingTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final class Stub implements AppDocument.Backend {
         final List<CgSystemInput.Mouse.Event> mouse = new ArrayList<>();
 

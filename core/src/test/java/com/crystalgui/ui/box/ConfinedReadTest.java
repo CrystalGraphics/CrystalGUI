@@ -54,7 +54,7 @@ public class ConfinedReadTest extends UiDocumentTestBase {
     @Test
     public void shrinkingContentClampsTheScroll() {
         UIElement scroller = new UIElement().layout(l -> l.width(40).height(20));
-        scroller.generalStyle(g -> g.overflow(Overflow.SCROLL));
+        scroller.generalStyle(g -> g.overflow(Overflow.HIDDEN));
         UIElement content = new UIElement().layout(l -> l.width(40).height(200));
         scroller.append(content);
         document.append(scroller);

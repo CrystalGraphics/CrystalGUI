@@ -61,11 +61,6 @@ public class LabelView extends PictureView {
     private final Property<Boolean> shadow = Property.of(false);
     private final UIText fallback = new UIText("");
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public LabelView() {
         super(NAME);
         fallback.set(Attribute.PART, TEXT_PART);

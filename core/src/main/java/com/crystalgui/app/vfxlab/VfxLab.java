@@ -27,8 +27,6 @@ import com.crystalgraphics.vfx.look.CgVfxSchema;
 import com.crystalgraphics.vfx.look.CgVfxValues;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -197,7 +195,6 @@ public class VfxLab extends UIElement {
 
     public VfxLab() {
         super(NAME);
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         UIElement toolbar = new UIElement();
         toolbar.addClass("lab-toolbar");

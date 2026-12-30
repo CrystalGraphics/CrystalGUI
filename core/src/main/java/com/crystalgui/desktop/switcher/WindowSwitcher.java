@@ -3,8 +3,6 @@ package com.crystalgui.desktop.switcher;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.DesktopKinds;
 
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -160,7 +158,6 @@ public class WindowSwitcher extends UIElement {
 
     public WindowSwitcher(Desktop desktop) {
         super(NAME);
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         this.desktop = desktop;
         addClass(SWITCHER_CLASS);
         panel.addClass(PANEL_CLASS);

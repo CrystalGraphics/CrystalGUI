@@ -143,7 +143,7 @@ Thread ownership is per document: `markFrameThread()` claims it, `require(what)`
 - **`stopPropagation()` is immediate within a phase**, and a widget subscribes first. Run before it with capture on an
   ancestor.
 - **A hook runs before layout**: use `afterLayout` to measure.
-- **The defaults are the project's**: `flex-direction: column`, `flex-shrink: 0`, `box-sizing: border-box`.
+- **Layout starts where CSS starts it**: `display: block`, `flex-direction: row`, `flex-shrink: 1`, `box-sizing: content-box`.
 
 ## Where things live
 

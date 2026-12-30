@@ -11,7 +11,6 @@ import com.crystalgui.core.property.Property;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
@@ -20,7 +19,6 @@ import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -154,7 +152,6 @@ public final class TaskbarDesigner {
 
         UIElement content = new UIElement();
         content.addClass("taskbar-designer-content");
-        content.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         // A ConfiguratorPanel, which is a ScrollerView -- FOR THE BARS. This window opens clamped to the
         // work area, so on a short desktop it is scrolled from the moment it appears, and a scrollable

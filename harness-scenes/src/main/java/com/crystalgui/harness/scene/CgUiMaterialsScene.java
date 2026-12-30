@@ -3,8 +3,6 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -42,7 +40,6 @@ public class CgUiMaterialsScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
-        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         row.append(cell("A background", "plain"));
         row.append(cell("Round, with a border", "round"));
         row.append(cell("An overlay", "over"));

@@ -981,10 +981,8 @@ it rose out of.
 Every web property CrystalGUI lacks or reads differently has a row and a reason in the plan's audit; what follows is
 what a widget author is likely to meet.
 
-- **Inline flow is asked for**: `display: inline`, ruby and list items lay out as on the web, but an element starts as
-  `flex`, so a label among elements is a box until its rule says otherwise. There is no `::first-line`. In an
-  `HtmlView` (`com.crystalgui.html`), everything starts as the web has it.
-- **Layout starts differently** (`style/CLAUDE.md` § *`BoxStyle`*): `column`, `flex-shrink: 0`, `border-box`.
+- **Inline flow**: an element starts as `display: block`, text too, as in a browser, so a label among elements is in a
+  line only once its rule says `display: inline`. There is no `::first-line`.
 - **`filter: url(#id)` names a `filter` of an `svg` in the same document** (`dev-docs/CGUI_WIDGETS.md` § 12k), from any
   element; `backdrop-filter` takes no `url()`. It has its own looser reader:
   an unknown function is skipped rather than dropping the value, an angle needs no unit, and colours are not limited

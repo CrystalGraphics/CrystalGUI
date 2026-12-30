@@ -6,8 +6,6 @@ import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.CssParsingUtil;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgui.style.property.visual.rule.RuleList;
@@ -221,7 +219,6 @@ public class MovementConformanceTest {
         css.append(WANTED).append(" { ").append(declaration(read, asWritten(page, expect))).append(" }\n");
 
         UIDocument document = new UIDocument();
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.timeline().virtualClock(() -> 1_000_000_000L);
         document.styles().addStylesheet(CHROMES);
         document.styles().addStylesheet(sheets.computeIfAbsent(page, p -> StyleSheet.parse(p.css())));

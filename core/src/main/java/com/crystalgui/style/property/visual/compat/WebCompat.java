@@ -481,13 +481,11 @@ public final class WebCompat {
 
     /**
      * Whether {@code style} contains its size along one axis, and so is as big there as if it were empty: {@code contain},
-     * or on a page's element {@code container-type}. An app's containers keep the size of what is in them.
+     * or {@code container-type}.
      */
     public static boolean containsSize(ComputedStyle style, boolean width) {
-        if (style.webDefaults()) {
-            ContainerType container = style.get(StylePropertyRegistry.CONTAINER_TYPE);
-            if (width ? container.sizes() : container == ContainerType.SIZE || container == ContainerType.SIZE_SCROLL_STATE) return true;
-        }
+        ContainerType container = style.get(StylePropertyRegistry.CONTAINER_TYPE);
+        if (width ? container.sizes() : container == ContainerType.SIZE || container == ContainerType.SIZE_SCROLL_STATE) return true;
         String contain = style.get(CONTAIN);
         if (contain.equals("none")) return false;
         for (String word : contain.trim().split("\\s+")) {
@@ -587,8 +585,8 @@ public final class WebCompat {
      * {@code collapse}</b>: text here has always kept its spaces and breaks as written, and a UI's strings, which
      * are not markup, rely on it. {@code collapse} and {@code preserve-breaks} turn it on.
      */
-    public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "preserve", true,
-            "collapse", "preserve", "preserve-breaks", "break-spaces").webInitial("collapse");
+    public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "collapse", true,
+            "collapse", "preserve", "preserve-breaks", "break-spaces");
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");
     public static final StyleProperty<String> TEXT_SIZE_ADJUST = prop("text-size-adjust", "auto", true,

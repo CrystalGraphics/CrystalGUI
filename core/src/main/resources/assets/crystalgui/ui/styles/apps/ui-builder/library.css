@@ -189,6 +189,7 @@ previewcard {
 
 .preview-frame {
     position: absolute;
+    flex-direction: column;
     left: 0;
     top: 0;
 

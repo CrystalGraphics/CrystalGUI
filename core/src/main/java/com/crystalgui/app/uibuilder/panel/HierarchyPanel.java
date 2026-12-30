@@ -41,6 +41,7 @@ import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /**
  * The document as a tree, selecting with the canvas, and edited like a file tree.
@@ -153,11 +154,11 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
         // as "the panel is empty" and is why asserting on visibleRows() could not see it. The project
         // tree states the same three declarations for the same reason.
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).heightPercent(100f).flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).heightPercent(100f).flexDirection(FlexDirection.COLUMN));
         StyleGroup.defaultPipeline(tree.getStyle().getLayoutGroup(),
                 l -> l.widthPercent(100f).flexBasis(0f).flexGrow(1f));
         StyleGroup.defaultPipeline(content.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexBasis(0f).flexGrow(1f)
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexBasis(0f).flexGrow(1f)
                         .flexDirection(FlexDirection.COLUMN));
         // MULTIPLE, which ListView already implements in full -- Ctrl to toggle, Shift for a range.
         tree.setSelectionMode(SelectionMode.MULTIPLE);

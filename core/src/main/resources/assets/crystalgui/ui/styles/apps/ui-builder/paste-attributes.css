@@ -90,6 +90,8 @@ dialog.paste-attributes {
 }
 
 .paste-section {
+    display: flex;
+    flex-direction: column;
     min-width: 100%;
     box-sizing: border-box;
     row-gap: 14px;

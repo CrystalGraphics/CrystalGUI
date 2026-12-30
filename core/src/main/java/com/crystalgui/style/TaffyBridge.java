@@ -24,21 +24,6 @@ import java.util.function.Supplier;
 
 public class TaffyBridge {
     public static final TaffyStyle DEFAULT_TAFFY_STYLE = new TaffyStyle();
-    static {
-        DEFAULT_TAFFY_STYLE.flexDirection = FlexDirection.COLUMN;
-        DEFAULT_TAFFY_STYLE.flexShrink = 0;
-        DEFAULT_TAFFY_STYLE.minSize = TaffySize.all(TaffyDimension.ZERO);
-        DEFAULT_TAFFY_STYLE.alignContent = AlignContent.FLEX_START;
-        // Deliberately BORDER_BOX, NOT real CSS's actual initial value (content-box) — a project
-        // choice, matching the common UI-framework convention (Bootstrap et al.) of defaulting to
-        // the more intuitive box model where a declared width/height already includes padding+border
-        // instead of growing past it. This happens to already match Taffy's own native default, but
-        // is kept as an explicit assignment rather than relying on that implicitly, so the intended
-        // default stays self-documented and isn't silently at the mercy of a future Taffy version
-        // changing its own default.
-        DEFAULT_TAFFY_STYLE.boxSizing = BoxSizing.BORDER_BOX;
-    }
-
     public final TaffyStyle style;
     // runtime
     public final LPSizeData gap;
@@ -189,13 +174,6 @@ public class TaffyBridge {
     public void setClear(TaffyClear clear) {
         if (style.clear != clear) {
             style.clear = clear;
-            styleList.markTaffyStyleDirty();
-        }
-    }
-
-    public void setWebLayout(boolean web) {
-        if (style.webLayout != web) {
-            style.webLayout = web;
             styleList.markTaffyStyleDirty();
         }
     }

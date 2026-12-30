@@ -379,7 +379,7 @@ menu.picture-player-menu {
 
 .picture-player-time,
 .picture-player-frames {
-    /* Placed against what holds them, as every element of today's set is */
+    /* Placed against what holds them */
     position-scheme: none;
     display: flex;
     flex-direction: row;

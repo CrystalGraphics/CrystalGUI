@@ -9,8 +9,6 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.desktop.app.FloatSpace;
 import com.crystalgui.desktop.app.WindowSpec;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.config.ConfigForm;
@@ -123,7 +121,6 @@ public final class SettingsWindow {
      * declares. Already open, it comes forward.
      */
     public void show(FloatSpace floats, @Nullable String page) {
-        navigator.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         if (page != null && SettingsCategory.isPage(page)) navigator.navigateTo(page);
         if (window != null) {
             window.activate();

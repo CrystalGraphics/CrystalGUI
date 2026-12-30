@@ -12,12 +12,10 @@ import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.widget.svg.SvgElement;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.google.gson.JsonArray;
@@ -30,9 +28,8 @@ import com.google.gson.JsonObject;
  */
 public class LayoutConformanceTest {
 
-    /** CSS's initial values where CrystalGUI's differ. A page's own CSS goes over them. */
-    private static final String INITIAL = "display: flex; flex-direction: row; flex-shrink: 0; flex-wrap: nowrap; align-content: stretch; "
-            + "min-width: auto; min-height: auto; box-sizing: content-box; border-style: solid; border-width: 0; ";
+    /** What the recorded pages take of every element. A page's own CSS goes over it. */
+    private static final String INITIAL = "display: flex; flex-shrink: 0; border-style: solid; border-width: 0; ";
 
     private static final String PARENT_HOLDS = "an absolutely positioned element's containing block is always its parent here";
 
@@ -74,7 +71,6 @@ public class LayoutConformanceTest {
         // A page with floats was recorded as blocks
         if (page.has("flows") && page.get("flows").getAsBoolean()) css.append("#body { display: flow-root; }\n");
         UIDocument document = new UIDocument();
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement body = new UIElement();
         body.setId("body");
         List<JsonObject> nodes = new ArrayList<>();
@@ -175,7 +171,7 @@ public class LayoutConformanceTest {
             String name = each.getKey();
             List<String> without = new ArrayList<>();
             for (JsonElement reason : page.getAsJsonArray("skip")) without.add(reason.getAsString());
-            // The recorder notes pages with scrollbars, which an app on the web's values has and keeps room for
+            // The recorder notes pages with scrollbars, which the engine has and keeps room for
             without.removeIf(why -> why.equals("scrollbar") || why.equals("overflow auto"));
             String reason = String.join(", ", without);
             if (name.equals("subgrid-item-aspect-ratio-001")) {

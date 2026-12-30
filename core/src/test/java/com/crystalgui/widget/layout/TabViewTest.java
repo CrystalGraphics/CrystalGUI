@@ -31,6 +31,11 @@ import static org.junit.Assert.*;
  */
 public class TabViewTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
 
     private TabView tabView;
 

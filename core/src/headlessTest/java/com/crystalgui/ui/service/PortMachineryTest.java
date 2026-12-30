@@ -212,7 +212,7 @@ public class PortMachineryTest {
         // scroll container, so a viewport that never declares one silently stays at zero and the
         // assertion below reads as clamping having reset the offset. Scrolling is an ordinary
         // element capability driven by `overflow` -- it is not implied by content being too big.
-        viewport.getStyle().getGeneralGroup().overflow(Overflow.SCROLL);
+        viewport.getStyle().getGeneralGroup().overflow(Overflow.HIDDEN);
         document.layout(100f, 100f);
         document.boxes().boxOf(viewport).setScroll(0f, 400f);
         document.layout(100f, 100f);

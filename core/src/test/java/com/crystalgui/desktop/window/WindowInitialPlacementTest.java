@@ -29,6 +29,11 @@ import org.junit.Test;
  */
 public class WindowInitialPlacementTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /**
      * Animations OFF for the fixture. Several tests below turn them back on for the thing they are
      * about and restore this in a finally; without a @Before the class relied on that restore having

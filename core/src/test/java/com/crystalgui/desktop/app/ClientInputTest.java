@@ -29,6 +29,11 @@ import com.crystalgui.widget.text.UIText;
 /** Input across documents: what lands on a window's client reaches its application, and nothing else does. */
 public class ClientInputTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final class Stub implements AppDocument.Backend {
         final List<CgSystemInput.Mouse.Event> mouse = new ArrayList<>();
         final List<CgSystemInput.Keyboard.Event> keys = new ArrayList<>();

@@ -26,6 +26,11 @@ import com.crystalgui.ui.dom.UIElementRegistry;
  */
 public class HandlesFollowTheTransformTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private UiBuilderDocument model;
     private UIBuilderView editor;
     private UIElement node;

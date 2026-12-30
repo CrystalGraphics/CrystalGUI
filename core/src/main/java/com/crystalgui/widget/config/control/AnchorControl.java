@@ -12,6 +12,7 @@ import com.crystalgui.widget.config.ConfigControlContracts;
 import com.crystalgui.widget.config.ValueControl;
 import com.crystalgui.widget.overlay.Tooltip;
 import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ public class AnchorControl extends ValueControl<double[]> {
         for (int row = 0; row < 3; row++) {
             UIElement line = new UIElement();
             line.addClass(LINE_CLASS);
-            StyleGroup.defaultPipeline(line.getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.ROW));
+            StyleGroup.defaultPipeline(line.getStyle().getLayoutGroup(), l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
             for (int column = 0; column < 3; column++) {
                 final double[] at = {column * 0.5d, row * 0.5d};
                 UIElement cell = new UIElement();

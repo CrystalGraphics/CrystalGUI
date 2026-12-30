@@ -147,11 +147,6 @@ public class EntityView extends PictureView {
     /** Set while {@link #show} moves {@link #entity} to the shown picture's ref, so the picture is not made again. */
     private boolean showing;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public EntityView() {
         this(CgEntityRef.player());
     }

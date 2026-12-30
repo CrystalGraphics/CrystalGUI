@@ -29,6 +29,7 @@
 
 hierarchytoolwindow,
 hierarchypanel {
+    display: flex;
     width: 100%;
     flex-direction: column;
 }
@@ -253,12 +254,4 @@ insertmenu {
     background: var(--insert-menu-key-bg);
     color: var(--insert-menu-key-fg);
     font-size: var(--font-size-small);
-}
-
-hierarchytoolwindow {
-    display: flex;
-
-    > hierarchypanel {
-        display: flex;
-    }
 }

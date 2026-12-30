@@ -3,8 +3,6 @@ package com.crystalgui.workbench.extension;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.signal.ConnectionGroup;
 import com.crystalgui.document.DocumentEditor;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.widget.config.inspector.Inspector;
 import com.crystalgui.widget.config.inspector.InspectorSubject;
 import com.crystalgui.workbench.WorkbenchContext;
@@ -43,7 +41,6 @@ public final class InspectorExtension implements WorkbenchExtension {
         // placeholder while waiting for something hands back the placeholder for the rest of the
         // session.
         Inspector inspector = new Inspector();
-        inspector.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         inspector.emptyState().setHeading("To inspect an object:").setLines(
                 "— Select an element on a canvas, as in a .cgui file",
                 "— Select a node in a graph, as in a .shadergraph file");

@@ -30,6 +30,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class GraphBatchPortTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final PortType FLOAT = new BasicPortType("float", 1);
 
     private CanvasView canvas() {

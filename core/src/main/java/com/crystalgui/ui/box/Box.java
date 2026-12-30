@@ -220,7 +220,7 @@ public final class Box {
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
                 || preserves3d() || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.FILTER)
-                || style.webDefaults() && WebCompat.containsLayoutOrPaint(style);
+                || WebCompat.containsLayoutOrPaint(style);
     }
 
     /** An element round this text draws other lines on it, which the text's own style doesn't say: its paragraph is shaped with them. */
@@ -630,8 +630,8 @@ public final class Box {
         }
         // A sticky box is positioned, so what scrolls under it paints under it
         boolean absolute = stuck || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
-                // A browser paints a relative box over the static ones; today's elements keep tree order
-                || style.webDefaults() && hostOverride == null && !BoxStyle.isStatic(style);
+                // A relative box paints over the static ones
+                || hostOverride == null && !BoxStyle.isStatic(style);
         if (context == stackingContext && absolute == positioned && z.equals(classifiedZ)) return;
         stackingContext = context;
         positioned = absolute;
@@ -1507,7 +1507,7 @@ public final class Box {
     public Transform transform() {
         if (transformOverride != null) return transformOverride;
         ComputedStyle style = node.computedStyle();
-        if (style.webDefaults() && untransformable(style)) return Transform.IDENTITY;
+        if (untransformable(style)) return Transform.IDENTITY;
         if (style != transformStyle) {
             transformStyle = style;
             composed = Transform.composed(style);

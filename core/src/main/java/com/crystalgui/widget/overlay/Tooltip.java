@@ -261,11 +261,6 @@ public class Tooltip extends UIElement {
     /** Whether the cascade has been run for this node since it joined. @see #resolveStyleOnce */
     private boolean styleResolved;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public Tooltip() {
         this("");
     }
@@ -850,13 +845,6 @@ public class Tooltip extends UIElement {
         if (host == null) return;
         styleResolved = true;
         host.calculateStyle(0f);
-    }
-
-    /** A tooltip hangs off the document and takes its anchor's starting CSS values. */
-    @Override
-    @Nullable
-    public Styleable defaultsSource() {
-        return anchor;
     }
 
     private void joinDocumentOf(UIElement anchor) {

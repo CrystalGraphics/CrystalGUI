@@ -18,6 +18,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class RapidMinimiseTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     @After
     public void restore() {
         Desktop.setAnimationsEnabled(false);

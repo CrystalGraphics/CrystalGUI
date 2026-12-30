@@ -35,6 +35,7 @@ imagepicker {
     }
 
     .image-picker-well {
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;

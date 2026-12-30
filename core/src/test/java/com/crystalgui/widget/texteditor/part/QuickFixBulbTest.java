@@ -31,6 +31,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class QuickFixBulbTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final String BULB_CLASS = "editor-quick-fix";
 
     private TextEditor editor;

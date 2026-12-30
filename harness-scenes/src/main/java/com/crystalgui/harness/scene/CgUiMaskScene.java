@@ -12,8 +12,6 @@ import javax.imageio.ImageIO;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -216,7 +214,6 @@ public class CgUiMaskScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement root = new UIElement().addClass("root");
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (int i = 0; i < CASES.size(); i++) root.append(new UIElement().addClass("box").addClass("c" + i));
         root.append(new UIElement().addClass("half").append(new UIElement().addClass("sunk")));
         return root;

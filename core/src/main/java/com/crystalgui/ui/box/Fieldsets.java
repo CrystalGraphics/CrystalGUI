@@ -18,7 +18,7 @@ final class Fieldsets {
 
     static void style(Box box, @Nullable Box host, ComputedStyle computed) {
         TaffyStyle style = box.bridge.style;
-        String name = computed.webDefaults() ? box.node.name().local() : "";
+        String name = box.node.name().local();
         style.holdsLegend = name.equals(FIELDSET);
         style.legend = host != null && name.equals(LEGEND) && host.node.name().local().equals(FIELDSET) ? side(computed) : null;
     }

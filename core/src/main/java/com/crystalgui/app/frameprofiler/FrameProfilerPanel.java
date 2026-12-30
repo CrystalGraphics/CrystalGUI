@@ -12,10 +12,8 @@ import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.trace.TraceFiles;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -154,7 +152,6 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         this.model = new ProfilerModel(settings);
         this.buffers = new BuffersTab(settings);
         super(NAME);
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         refusePublicChildren();
         layout(l -> l.flexDirection(FlexDirection.COLUMN).widthPercent(100f).heightPercent(100f));
         setFocusPolicy(FocusPolicy.CLICK);

@@ -47,7 +47,7 @@ public class CssWideKeywordTest {
         style(".parent { color: red; } .child { color: blue; } .parent > .child { color: unset; }");
         assertEquals("unset inherits what inherits", 0xFFFF0000, color(child));
         style(".parent { color: red; } .child { color: blue; } .parent > .child { color: initial; }");
-        assertEquals(StylePropertyRegistry.COLOR.initialValue(true).intValue(), color(child));
+        assertEquals(StylePropertyRegistry.COLOR.initialValue.intValue(), color(child));
         style(".parent { width: 200px; } .child { width: 50px; height: 10px; } .parent > .child { width: unset; }");
         assertEquals("unset is initial for what does not inherit", 200f, child.box().width(), 0.5f);
     }

@@ -103,11 +103,6 @@ public class Tab extends Button {
      */
     public final Signal.Action onCloseRequested = new Signal.Action();
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     /** The no-argument constructor the registry's factory needs. @see Button#Button() */
     public Tab() {
         this("");

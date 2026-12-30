@@ -42,6 +42,11 @@ import com.crystalgui.widget.text.UIText;
  */
 public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final float VIEWPORT_W = 2400f;
     private static final float VIEWPORT_H = 1600f;
 

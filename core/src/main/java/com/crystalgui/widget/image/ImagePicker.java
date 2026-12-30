@@ -140,11 +140,6 @@ public class ImagePicker extends UIElement {
         });
     }
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     /** Asks for a picture with the system's dialog, and takes it as a drop of that file. */
     private void chooseFile() {
         UiFileDialog.show(CgFileDialog.file().title("Choose a Picture").filter("Pictures", CgImageTypes.globs()).filter("All files", "*.*"),

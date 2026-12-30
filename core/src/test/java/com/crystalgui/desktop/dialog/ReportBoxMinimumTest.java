@@ -21,6 +21,11 @@ import com.crystalgui.ui.dom.UIElement;
 /** A resizable report box stops shrinking where its footer would be cut off. */
 public class ReportBoxMinimumTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private boolean animationsWere;
     private WindowFrame frame;
 

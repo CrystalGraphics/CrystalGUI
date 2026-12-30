@@ -67,6 +67,8 @@ loadingview {
 
 /* Over the picture */
 .loading-face {
+    display: flex;
+    flex-direction: column;
     position: relative;
     z-index: 1;
     align-items: center;

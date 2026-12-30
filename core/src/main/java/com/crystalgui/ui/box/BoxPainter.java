@@ -1629,9 +1629,9 @@ public final class BoxPainter {
     private int transforms;
 
     /**
-     * Whether {@code box}'s edges go to whole device pixels, as Blink snaps every box it paints. Only in an app on a
-     * browser's starting values: elsewhere they sit where layout puts them. Not under a transform, which Blink applies
-     * after snapping, so a box it moves by part of a pixel shows that.
+     * Whether {@code box}'s edges go to whole device pixels, as Blink snaps every box it paints, unless
+     * {@code pixel-snap: none}. Not under a transform, which Blink applies after snapping, so a box it moves by part of
+     * a pixel shows that.
      */
     private boolean onWholePixels(Box box) {
         return transforms == 0 && box.node().getStyle().wholePixels();

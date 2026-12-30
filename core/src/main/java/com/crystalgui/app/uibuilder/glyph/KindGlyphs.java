@@ -192,7 +192,7 @@ public final class KindGlyphs {
         boolean outOfFlow = computed.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
         // AN EMPTY NODE IS A FRAME UNTIL ITS LAYOUT IS SAID: Figma draws an empty auto-layout frame with its
         // direction, because the setting is what the frame is. Only an author's word counts -- every element
-        // has the user agent's column, and every one of them drawn as a column would say nothing.
+        // is a block unless told otherwise, and every one of them drawn as a column would say nothing.
         if (node.children().isEmpty() && !authorsLayout(node)) return outOfFlow ? ABSOLUTE : FRAME;
 
         TaffyDisplay display = computed.get(LayoutProperties.DISPLAY);

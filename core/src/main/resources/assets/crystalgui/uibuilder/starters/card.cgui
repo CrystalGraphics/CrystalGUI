@@ -3,7 +3,9 @@
   "root": {
     "kind": "element",
     "style": {
+      "box-sizing": "border-box",
       "width": "360px",
+      "display": "flex",
       "flex-direction": "column",
       "gap": "12px 12px",
       "padding-top": "24px",

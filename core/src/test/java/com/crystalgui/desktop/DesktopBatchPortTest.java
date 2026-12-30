@@ -1,5 +1,6 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
@@ -261,6 +262,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      */
     @Test
     public void aWindowHasItsEightResizeHandles() {
+        ColumnBoxes.remove(document);
         WindowFrame frame = open("One");
         int handles = 0;
         for (UIElement child : frame.children()) {
@@ -278,6 +280,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      */
     @Test
     public void aPressOnTheFramesEdgeHitsAResizeHandle() {
+        ColumnBoxes.remove(document);
         WindowFrame frame = open("One");
         frame.moveTo(100f, 100f);
         frame.resizeTo(300f, 200f);
@@ -311,6 +314,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      */
     @Test
     public void aClosedOwnedDialogLeavesNothingOverTheWindow() {
+        ColumnBoxes.remove(document);
         WindowFrame frame = open("One");
         Dialog dialog = new Dialog("Owned");
         frame.attachOwned(dialog);
@@ -361,6 +365,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      */
     @Test
     public void anOwnedModalIsCentredOnItsWindowOnTheFirstFrame() {
+        ColumnBoxes.remove(document);
         WindowFrame frame = open("Geometry");
         Dialog dialog = new Dialog("Owned");
         frame.attachOwned(dialog);
@@ -395,6 +400,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
      */
     @Test
     public void aModalBlocksItsOwnWindowAndNoOther() {
+        ColumnBoxes.remove(document);
         WindowFrame blocked = open("Blocked");
         blocked.moveTo(20, 20).resizeTo(160, 120);
         WindowFrame other = open("Other");

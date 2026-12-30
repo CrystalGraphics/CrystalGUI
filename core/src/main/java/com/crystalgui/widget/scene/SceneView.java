@@ -272,11 +272,6 @@ public class SceneView extends UIElement {
     private long paintedCamera;
     private final double[] anchorScratch = new double[3];
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     /** A view of a scene of its own. */
     public SceneView() {
         this(null);

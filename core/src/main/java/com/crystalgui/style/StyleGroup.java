@@ -59,7 +59,7 @@ public abstract class StyleGroup<TYPE extends StyleGroup<TYPE>> {
     public <T> T getValueSave(StyleProperty<T> property) {
         var value = style.getComputed(property);
         if (value != null) return value;
-        return style.startingValue(property);
+        return property.initialValue;
     }
 
     public <T> void setDefault(StyleProperty<T> property, T value) {

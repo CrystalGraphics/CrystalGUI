@@ -332,7 +332,6 @@ public final class BoxTree {
         if (measured && !taffy.isDirty(root.taffyId)) inline.place(taffy);
         if (taffy.isDirty(root.taffyId)) {
             long computed = CgTrace.stamp(UiTrace.FRAME);
-            if (!tables.isEmpty()) tables.unpin(taffy);
             if (!shrinking.isEmpty()) shrinking.unpin(taffy);
             if (!calcSizes.isEmpty()) calcSizes.unpin(taffy);
             taffy.computeLayout(root.taffyId,
@@ -345,15 +344,16 @@ public final class BoxTree {
             readAll();
             if (!inline.isEmpty()) inline.place(taffy);
             applyTurned();
-            // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
+            // Columns and the like learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
-            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && shrinking.isEmpty()
+            for (int pass = 0; !(columns.isEmpty() && shrinking.isEmpty()
                     && calcSizes.isEmpty() && scrollbars.isEmpty() && turned.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
-                    && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy, () -> computeAgain(width, height))
+                    && (columns.apply(taffy) | anchors.apply(taffy, () -> computeAgain(width, height))
                     | shrinking.apply(taffy) | calcSizes.apply(taffy) | scrollbars.apply(taffy, pass)
                     | inline.apply(taffy, this::read) | turned.fitAreas(taffy) | fitStands()); pass++) {
                 computeAgain(width, height);
             }
+            tables.apply();
             for (Box b : ruled) b.tracks = taffy.gridTracks(b.taffyId);
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
             CgTrace.zoneDone(UiTrace.FRAME, "layout:read", readBack);
@@ -755,8 +755,8 @@ public final class BoxTree {
     }
 
     /**
-     * Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. On the
-     * web's set only a flex or grid container has an order, as in a browser.
+     * Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. Only a
+     * flex or grid container has an order, as in a browser.
      */
     private static void inCssOrder(Box box) {
         List<Box> hosted = box.hosted;
@@ -764,7 +764,7 @@ public final class BoxTree {
             if (orderOf(hosted.get(i)) != 0) {
                 ComputedStyle style = box.node.computedStyle();
                 TaffyDisplay display = style.get(LayoutProperties.DISPLAY);
-                if (style.webDefaults() && display != TaffyDisplay.FLEX && display != TaffyDisplay.GRID) return;
+                if (display != TaffyDisplay.FLEX && display != TaffyDisplay.GRID) return;
                 hosted.sort((a, b) -> Integer.compare(orderOf(a), orderOf(b)));
                 return;
             }
@@ -851,8 +851,7 @@ public final class BoxTree {
      * where the layout engine works out the static position. Today's {@code fixed} boxes have none.
      */
     private void standIn(Box box) {
-        boolean wanted = box.fixedIn != null && box.fixedIn != box.naturalHost
-                && (!box.screenFixed || box.node.computedStyle().webDefaults());
+        boolean wanted = box.fixedIn != null && box.fixedIn != box.naturalHost;
         if (wanted == (box.stand != null)) return;
         if (wanted) {
             box.stand = taffy.newLeaf(standStyle(box));
@@ -1428,8 +1427,7 @@ public final class BoxTree {
             }
             // A picture is a replaced element, which a container on the web's layout doesn't stretch
             Box host = box.host();
-            box.bridge.style.itemIsReplaced = box.node instanceof UIImage && host != null
-                    && host.node.computedStyle().webDefaults();
+            box.bridge.style.itemIsReplaced = box.node instanceof UIImage && host != null;
             Fieldsets.style(box, host, computed);
             WritingMode writing = TurnedLayout.writing(box, computed);
             boolean turnedBefore = box.proxy != null;

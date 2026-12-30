@@ -5,10 +5,8 @@ import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 
 /** {@code position: fixed}: against the screen, whatever scrolls or clips around it. */
@@ -78,7 +76,6 @@ public class FixedPositionTest extends UiDocumentTestBase {
         abs.append(toast);
         mid.append(abs);
         rel.append(mid);
-        rel.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.append(rel);
         frame();
         assertAt(75f, 0f);

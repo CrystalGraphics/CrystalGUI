@@ -77,11 +77,6 @@ public class Switch extends UIElement {
     private final UIElement knob;
     private boolean checked;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public Switch() {
         super(NAME);
         // Structure only -- no sizes and no durations, so a theme owns the entire look.

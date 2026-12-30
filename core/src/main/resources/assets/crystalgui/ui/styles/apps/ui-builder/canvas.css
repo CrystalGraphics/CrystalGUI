@@ -71,6 +71,7 @@ builderpane {
 }
 
 buildersurface {
+    position: relative;
     position-scheme: none;
     width: 100%;
     height: 100%;

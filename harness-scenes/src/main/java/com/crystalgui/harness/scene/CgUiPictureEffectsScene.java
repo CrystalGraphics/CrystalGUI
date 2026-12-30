@@ -24,8 +24,6 @@ import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -170,7 +168,6 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement page = new UIElement().addClass("page");
-        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement row = new UIElement().addClass("row");
         page.append(row);
         String[][] cells = {{"Plain", "plain"}, {"Outlined", "outline"}, {"Glowing", "glow"}, {"Drop shadow", "drop"},

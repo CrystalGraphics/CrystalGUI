@@ -8,7 +8,6 @@ import java.util.Set;
 
 import org.junit.Test;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -22,6 +21,11 @@ import com.crystalgui.widget.display.SymbolIcon;
  * so squeezing and wrapping only work if the slot lays the tabs out in the rail's width rather than its own.
  */
 public class TabOverflowTest extends UiDocumentTestBase {
+
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
 
     private TabView strip(TabView.TabOverflow mode) {
         return strip(mode, 150f);
@@ -53,7 +57,6 @@ public class TabOverflowTest extends UiDocumentTestBase {
     @Test
     public void anIconsMarksScrollWithItsTab() {
         TabView tabs = strip(TabView.TabOverflow.SCROLL);
-        tabs.parentElement().set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         SymbolIcon icon = new SymbolIcon();
         tabs.getTabs().get(2).setPreIcon(icon);
         icon.show(SymbolKind.CLASS, Set.of(SymbolModifier.RUNNABLE));

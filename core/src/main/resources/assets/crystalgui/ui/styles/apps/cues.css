@@ -84,6 +84,7 @@
 }
 
 .cue-panel {
+    display: flex;
     width: 0;
     height: 100%;
     flex-direction: column;

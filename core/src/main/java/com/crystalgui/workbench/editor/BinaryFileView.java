@@ -3,8 +3,6 @@ package com.crystalgui.workbench.editor;
 import com.crystalgui.document.BytesDocumentModel;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -37,7 +35,6 @@ public final class BinaryFileView implements DocumentEditor {
 
     public BinaryFileView(Resource resource, BytesDocumentModel model) {
         root.addClass(CLASS);
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         UIText name = new UIText(resource.name());
         name.addClass(NAME_CLASS);

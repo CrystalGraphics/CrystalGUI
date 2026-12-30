@@ -198,9 +198,9 @@ public final class LibraryPanel extends UIElement implements DataProvider {
         this.catalog = catalog;
         content.addClass(CONTENT_CLASS);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).heightPercent(100f).flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).heightPercent(100f).flexDirection(FlexDirection.COLUMN));
         StyleGroup.defaultPipeline(content.getStyle().getLayoutGroup(),
-                l -> l.widthPercent(100f).flexBasis(0f).flexGrow(1f).flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).widthPercent(100f).flexBasis(0f).flexGrow(1f).flexDirection(FlexDirection.COLUMN));
 
         search.setRows(new SearchTree.Rows<>() {
             @Override

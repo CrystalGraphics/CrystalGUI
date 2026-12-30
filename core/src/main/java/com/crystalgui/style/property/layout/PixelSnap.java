@@ -7,8 +7,6 @@ package com.crystalgui.style.property.layout;
  * <pre>{@code
  * .dashboard { pixel-snap: none; }   // a line 18.4px tall stays 18.4px tall
  * }</pre>
- *
- * <p>{@link #AUTO} only snaps in an app on the web's starting values ({@code CssDefaults.WEB}).</p>
  */
 public enum PixelSnap {
     AUTO,

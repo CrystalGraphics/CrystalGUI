@@ -44,6 +44,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class CompletionPopupWidthTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /** Offers a fixed list, immediately — enough to open a session and fill the list. */
     private static CompletionProvider offering(List<CompletionItem> items) {
         return new CompletionProvider() {

@@ -1,7 +1,5 @@
 package com.crystalgui.harness.scene;
 
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
@@ -212,7 +210,6 @@ public class CgUiStylingScene extends UiDocumentScene {
                         .alignItems(AlignItems.CENTER)
                 ).setFocusPolicy(FocusPolicy.NONE);
         root.addClass("panel");
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
 //        UIElement row = new UIElement()
 //                .layout(l -> l
@@ -304,5 +301,4 @@ public class CgUiStylingScene extends UiDocumentScene {
 
         return root;
     }
-
 }

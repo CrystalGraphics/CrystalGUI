@@ -673,7 +673,7 @@ public final class ElementStyle {
                 if (v != null) return v;
             }
         }
-        return startingValue(p);
+        return p.initialValue;
     }
 
     // ── Transition-engine-internal write path (style/transition/) ─────────────────────────────
@@ -760,7 +760,7 @@ public final class ElementStyle {
      * does: only variables, and the {@code color-scheme} they were chosen for.
      */
     public boolean startsPage() {
-        return webInside && host.isRoot() && host.inheritsFrom() != null;
+        return host.isRoot() && host.inheritsFrom() != null;
     }
 
     /** Whether {@code slot} leaves {@code p} to the parent's value: it inherits, or it was written {@code inherit}. */
@@ -776,7 +776,7 @@ public final class ElementStyle {
      */
     public <T> T getSettled(StyleProperty<T> p) {
         T set = settledSet(p);
-        return set != null ? set : startingValue(p);
+        return set != null ? set : p.initialValue;
     }
 
     /** {@link #getSettled}, or null where nothing set it here or above. */
@@ -974,51 +974,9 @@ public final class ElementStyle {
         return !value.equals(animatedVariables.put(name, value));
     }
 
-    // ── Which starting values ────────────────────────────────────────────────
-
-    /** Its own unsaid properties', and those what is put inside it takes. They differ only on a widget. */
-    private boolean web, webInside, webParts;
-
-    /** Whether what nothing sets on it starts at a browser's value, as the last style pass left it. */
-    public boolean webDefaults() {
-        return web;
-    }
-
-    /**
-     * Whether what is put inside it starts at a browser's values: what its app chose, which a widget's own parts can
-     * differ from.
-     */
-    public boolean webDefaultsInside() {
-        return webInside;
-    }
-
-    /**
-     * What {@code p} is on this element where nothing sets it. An inherited property would come from the app round it, so
-     * it starts as the app's do: a widget's text isn't black in an app whose text starts white.
-     */
-    public <T> T startingValue(StyleProperty<T> p) {
-        return p.initialValue(p.isInheritable() ? webInside : web);
-    }
-
-    /** Whether its lines and boxes go to whole pixels: in an app on the web's values, unless {@code pixel-snap: none}. */
+    /** Whether its lines and boxes go to whole pixels: unless {@code pixel-snap: none}. */
     public boolean wholePixels() {
-        return webInside && computed().get(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
-    }
-
-    /** What this element's parts take: {@link #webDefaults()}, and always the web's under a widget. */
-    boolean webDefaultsForParts() {
-        return webParts;
-    }
-
-    /** The engine's, before it styles the element. Whether it changed. */
-    boolean setWebDefaults(boolean own, boolean inside, boolean parts) {
-        if (web == own && webInside == inside && webParts == parts) return false;
-        web = own;
-        webInside = inside;
-        webParts = parts;
-        dropComputed();
-        host.markTreeDirty();
-        return true;
+        return computed().get(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
     }
 
     // ── The frozen answer ────────────────────────────────────────────────────

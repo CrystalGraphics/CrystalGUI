@@ -372,6 +372,7 @@ cornerbox {
 .corner-puck,
 .side-puck {
     position: absolute;
+    box-sizing: border-box;
     border: 3px solid var(--accent);
     background: none;
     cursor: pointer;

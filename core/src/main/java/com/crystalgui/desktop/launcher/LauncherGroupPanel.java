@@ -1,12 +1,10 @@
 package com.crystalgui.desktop.launcher;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.TextField;
@@ -57,7 +55,6 @@ final class LauncherGroupPanel extends Popover {
 
     LauncherGroupPanel(Launcher launcher, Consumer<LauncherTile> wire) {
         this.launcher = launcher;
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         addClass(CLASS);
         title.addClass(TITLE_CLASS);
         title.setMaxLength(40);

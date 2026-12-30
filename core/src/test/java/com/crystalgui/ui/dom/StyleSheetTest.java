@@ -169,10 +169,8 @@ public class StyleSheetTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void boxSizingDefaultsToBorderBoxWhenUnset() {
-        // Deliberate project default, not real CSS's actual initial value (content-box) — see
-        // LayoutProperties.BOX_SIZING / TaffyBridge.DEFAULT_TAFFY_STYLE.
-        assertEquals(BoxSizing.BORDER_BOX, LayoutProperties.BOX_SIZING.initialValue);
+    public void boxSizingDefaultsToContentBoxWhenUnset() {
+        assertEquals(BoxSizing.CONTENT_BOX, LayoutProperties.BOX_SIZING.initialValue);
     }
 
     @Test

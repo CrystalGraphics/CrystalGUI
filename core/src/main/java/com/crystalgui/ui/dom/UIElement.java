@@ -3,7 +3,6 @@ package com.crystalgui.ui.dom;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.AlignItems;
 import dev.vfyjxf.taffy.style.FlexDirection;
-import com.crystalgui.style.CssDefaults;
 import java.util.Arrays;
 import com.crystalgui.ui.box.ScrollStates;
 import com.crystalgui.ui.box.ScrollTimelines;
@@ -1300,7 +1299,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             row.append(part);
         }
         StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
-                layout -> layout.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
+                layout -> layout.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
         return row;
     }
 
@@ -1525,39 +1524,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return name.toString();
     }
 
-    /**
-     * The element name this widget's rules in the built-in styles are written for, if they are written for the web's
-     * starting values: its parts take them. The widget itself, and what an app puts in it, take what is around them.
-     *
-     * <pre>{@code
-     * public static final Name NAME = Name.of("meter");
-     *
-     * @Override
-     * public Name webDefaultsFor() {
-     *     return NAME;
-     * }
-     * }</pre>
-     *
-     * <p>It counts only where those rules reach: an element going by that name, in a document that has the built-in
-     * styles, and, inside another element's shadow tree, only on the web's starting values. A subclass with a name of its own, or a widget another is
-     * made from, keeps what is around it.</p>
-     */
-    @Nullable
-    public Name webDefaultsFor() {
-        return null;
-    }
-
-    @Override
-    public final boolean reachedByItsWidgetRules() {
-        return namedByItsWidgetRules() && !isPart();
-    }
-
-    @Override
-    public final boolean namedByItsWidgetRules() {
-        Name written = webDefaultsFor();
-        return written != null && written.equals(name());
-    }
-
     /** A type selector may spell a default-namespace kind bare: {@code button} matches {@code crystalgui:button}. */
     @Override
     public final boolean matchesType(String identity) {
@@ -1652,22 +1618,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (hasText == value) return;
         hasText = value;
         if (!hasCountedChildren()) contentsChanged();
-    }
-
-    @Override
-    public final CssDefaults cssDefaults() {
-        return get(Attribute.CSS_DEFAULTS);
-    }
-
-    @Override
-    @Nullable
-    public Styleable defaultsSource() {
-        return opener;
-    }
-
-    @Override
-    public final boolean isPart() {
-        return containingShadowRoot() != null;
     }
 
     /** The composed parent: what an inherited value comes from, which crosses into a shadow tree. */
@@ -2120,7 +2070,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             }
         }
         // A keyword's size below is of 13px or 16 by the family it inherits
-        if (property == StylePropertyRegistry.FONT_FAMILY && oldValue != null && getStyle().webDefaultsInside()) {
+        if (property == StylePropertyRegistry.FONT_FAMILY && oldValue != null) {
             StyleEngine engine = styleEngine();
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markUnresolved(node);
@@ -2175,8 +2125,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == LayoutProperties.DISPLAY || property == LayoutProperties.FLOW_DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
-        // On the web's set the other display changes rebuild the tree. A show or hide stays local unless the children have an order
-        if (property == LayoutProperties.DISPLAY && getStyle().webDefaults()
+        // The other display changes rebuild the tree. A show or hide stays local unless the children have an order
+        if (property == LayoutProperties.DISPLAY
                 && (oldValue == null || oldValue != TaffyDisplay.NONE && newValue != TaffyDisplay.NONE || hostsOrdered())) {
             structureChanged();
         }

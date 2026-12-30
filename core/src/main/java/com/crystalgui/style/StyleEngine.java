@@ -2,7 +2,6 @@ package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.FontRelativeValue;
-import com.crystalgui.style.property.visual.text.WhiteSpaceShorthand;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.FontShorthand;
@@ -1341,9 +1340,6 @@ public final class StyleEngine {
         boolean timed = CgTrace.isEnabled(UiTrace.FRAME);
         long began = timed ? System.nanoTime() : 0L;
         Styleable parent = element.inheritsFrom();
-        boolean switched = chooseDefaults(element, parent);
-        // Which rules reach it went with its starting values
-        if (switched && widgetInShadowTree(element)) match = true;
         StyleEnvironment above = parent == null ? top : parent.getStyle().environment();
         ResolvedTheme own = ownTheme(element);
         ResolvedTheme theme = own == null ? above.theme() : own;
@@ -1376,7 +1372,7 @@ public final class StyleEngine {
         }
 
         float pageSize = style.startsPage() ? style.getGeneralGroup().fontSize() : 0f;
-        if (match || resolve || switched || moved && !matched.isReady()) {
+        if (match || resolve || moved && !matched.isReady()) {
             // A starting style of `display: none` renders nothing to run from
             if (starts && displayIn(element, starting, environment) != TaffyDisplay.NONE) {
                 start(element, starting, environment);
@@ -1397,28 +1393,7 @@ public final class StyleEngine {
             matchNanos += done - began;
             applyNanos += System.nanoTime() - done;
         }
-        return moved || switched;
-    }
-
-    /**
-     * Which starting values {@code element} takes: what it was told, else its host's for a widget's part, else what
-     * the element above hands down. A widget's own rules give the web's to its parts, never to the widget itself,
-     * which is what an app put there.
-     */
-    private boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
-        Styleable from = element.defaultsSource();
-        if (from != null) parent = from;
-        ElementStyle above = parent == null ? null : parent.getStyle();
-        boolean inside = above == null || above.webDefaultsInside();
-        CssDefaults told = element.cssDefaults();
-        boolean own;
-        if (told != CssDefaults.INHERITED) {
-            own = inside = told == CssDefaults.WEB;
-        } else {
-            own = above != null && element.isPart() ? above.webDefaultsForParts() : inside;
-        }
-        boolean parts = own || told == CssDefaults.INHERITED && builtInStyles && element.reachedByItsWidgetRules();
-        return element.getStyle().setWebDefaults(own, inside, parts);
+        return moved;
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
@@ -1570,7 +1545,7 @@ public final class StyleEngine {
         if (treeChanged) forgetMatches();
         // A generated box matches by its owner's rules, which no two of them share by their own looks
         if (sharing == null || element.generatedFor() != null || element.backdropOf() != null
-                || widgetInShadowTree(element)) {
+                || inShadowTree(element)) {
             return match(element, theme, matcher);
         }
         SharingKey key = sharingKey(element, theme);
@@ -1751,12 +1726,9 @@ public final class StyleEngine {
         Applied before = style.applied;
         // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
         // here, not from what was.
-        List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots(), style.webDefaultsInside()) : resolved.slots();
-        if (style.webDefaultsInside()) {
-            slots = webSpaces(style, slots);
-            slots = keywordSized(element, match, resolved, slots);
-        }
-        slots = systemFont(slots, style.webDefaultsInside());
+        List<StyleSlot<?>> slots = collapsedSpaces(style, resolved.slots());
+        slots = keywordSized(element, match, resolved, slots);
+        slots = systemFont(slots);
         style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
@@ -1775,11 +1747,11 @@ public final class StyleEngine {
 
     /** {@code slots} with a system font's family chosen for the element, see {@link FontShorthand#systemFamily}. */
     @SuppressWarnings("unchecked")
-    private static List<StyleSlot<?>> systemFont(List<StyleSlot<?>> slots, boolean web) {
+    private static List<StyleSlot<?>> systemFont(List<StyleSlot<?>> slots) {
         for (int i = 0; i < slots.size(); i++) {
             StyleSlot<?> slot = slots.get(i);
             if (slot.property() != StylePropertyRegistry.FONT_FAMILY || slot.unset() || !(slot.value() instanceof List)) continue;
-            List<String> written = (List<String>) slot.value(), chosen = FontShorthand.systemFamily(written, web);
+            List<String> written = (List<String>) slot.value(), chosen = FontShorthand.systemFamily(written);
             if (chosen == written) continue;
             List<StyleSlot<?>> out = new ArrayList<>(slots);
             out.set(i, ((StyleSlot<List<String>>) slot).withValue(chosen));
@@ -1806,7 +1778,7 @@ public final class StyleEngine {
         if (inherited) {
             float of = above == null ? Float.NaN : above.getStyle().keywordSize;
             // One no rule matched, and the top of a document, give `medium` or nothing to take for a keyword
-            if (Float.isNaN(of) && (above == null || !above.getStyle().webDefaultsInside()) || of == 0f) {
+            if (Float.isNaN(of) && above == null || of == 0f) {
                 of = MEDIUM;
             }
             if (around == of || around == FontSizeValue.monospace(of)) keyword = of;
@@ -1862,30 +1834,8 @@ public final class StyleEngine {
         return one.compareTo((StyleSlot<T>) other);
     }
 
-    /**
-     * {@code shared} with each written {@code initial} holding a browser's: the same list where none differs. An inherited
-     * property's only where the app is on those values ({@code inside}), as {@code ElementStyle.startingValue}.
-     */
-    private static List<StyleSlot<?>> webInitials(List<StyleSlot<?>> shared, boolean inside) {
-        List<StyleSlot<?>> out = null;
-        for (int i = 0; i < shared.size(); i++) {
-            StyleSlot<?> slot = shared.get(i);
-            if (slot.wide() != CssWide.INITIAL || slot.property().isInheritable() && !inside) continue;
-            if (out == null) out = new ArrayList<>(shared);
-            out.set(i, webInitial(slot));
-        }
-        return out == null ? shared : out;
-    }
-
-    private static <T> StyleSlot<T> webInitial(StyleSlot<T> slot) {
-        return slot.written(slot.property().writtenInitial(), CssWide.INITIAL);
-    }
-
-    /**
-     * {@code slots} with spaces collapsing wherever {@code white-space} is {@code normal} or {@code nowrap}, as CSS's does.
-     * On the app's values it says nothing about them: see {@link WhiteSpaceShorthand}.
-     */
-    private static List<StyleSlot<?>> webSpaces(ElementStyle style, List<StyleSlot<?>> slots) {
+    /** {@code slots} with spaces collapsing wherever {@code white-space} is {@code normal} or {@code nowrap}, as CSS's does. */
+    private static List<StyleSlot<?>> collapsedSpaces(ElementStyle style, List<StyleSlot<?>> slots) {
         StyleSlot<?> said = winning(style, slots, StylePropertyRegistry.WHITE_SPACE);
         if (said == null || said.unset() || said.wide() != null || !(said.value() == WhiteSpace.NORMAL || said.value() == WhiteSpace.NOWRAP)) return slots;
         StyleSlot<?> spaces = winning(style, slots, WebCompat.WHITE_SPACE_COLLAPSE);
@@ -1992,7 +1942,7 @@ public final class StyleEngine {
     /** The element's colour and the one it inherits: what {@code currentcolor} is, on any property and on {@code color}. */
     private static long colours(Styleable element) {
         Styleable from = valuesFrom(element);
-        int inherited = from == null ? element.getStyle().startingValue(StylePropertyRegistry.COLOR) : from.getStyle().getGeneralGroup().color();
+        int inherited = from == null ? StylePropertyRegistry.COLOR.initialValue : from.getStyle().getGeneralGroup().color();
         return (long) element.getStyle().getGeneralGroup().color() << 32 | inherited & 0xFFFFFFFFL;
     }
 
@@ -2331,7 +2281,7 @@ public final class StyleEngine {
         for (List<Styleable> level : levels) {
             for (Styleable element : level) {
                 // A widget in a shadow tree is matched by what its starting values are, not chosen yet here
-                if (!matching.contains(element) || element.generatedFor() != null || widgetInShadowTree(element)) continue;
+                if (!matching.contains(element) || element.generatedFor() != null || inShadowTree(element)) continue;
                 ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
                 if (distinct.putIfAbsent(sharingKey(element, theme), element) == null) in.add(theme);
             }
@@ -2623,9 +2573,7 @@ public final class StyleEngine {
             if (proximity >= 0) {
                 collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
                         index, proximity, 0);
-            } else if (root == null && sheet.getOrigin() == StyleOrigin.USER_AGENT && widgetInShadowTree(element)
-                    // What its app chose: a widget's parts are on the web's values in today's apps too
-                    && element.getStyle().webDefaultsInside()) {
+            } else if (root == null && sheet.getOrigin() == StyleOrigin.USER_AGENT && inShadowTree(element)) {
                 collect(matched, matcher, naming(sheet.candidatesFor(element), element), Via.ITSELF, element, false,
                         element, sheet, index, StyleSlot.UNSCOPED, 0);
             }
@@ -2661,24 +2609,24 @@ public final class StyleEngine {
         return matched.build(theme);
     }
 
-    /** Whether {@code element} is a widget of the built-in styles in another element's shadow tree. */
-    private boolean widgetInShadowTree(Styleable element) {
-        return builtInStyles && element.shadowHost() != null && !element.takesOuterRules()
-                && element.namedByItsWidgetRules();
+    /** Whether {@code element} is in a shadow tree the built-in styles reach only by its type. */
+    private boolean inShadowTree(Styleable element) {
+        return builtInStyles && element.shadowHost() != null && !element.takesOuterRules();
     }
 
     /** Those of {@code rules} that name {@code element}'s type: all that reach it in a shadow tree. */
     private static List<StyleRule> naming(List<StyleRule> rules, Styleable element) {
-        List<StyleRule> named = new ArrayList<>();
+        List<StyleRule> named = null;
         for (StyleRule rule : rules) {
             for (SimpleSelector simple : rule.selector().subject().simple()) {
                 if (simple.kind() == SimpleSelector.Kind.TYPE && element.matchesType(simple.name())) {
+                    if (named == null) named = new ArrayList<>();
                     named.add(rule);
                     break;
                 }
             }
         }
-        return named;
+        return named == null ? Collections.emptyList() : named;
     }
 
     /** A generated box's rules: those written for the pseudo-element on {@code origin}, and nothing else. */
@@ -3294,8 +3242,7 @@ public final class StyleEngine {
         boolean unsetAsInitial = keyword == CssWide.UNSET && property.hasKeywordInitial() && !property.isInheritable();
         if ((keyword == CssWide.INITIAL || unsetAsInitial) && property.initialValue != null) {
             StyleSlot<T> slot = StyleSlot.of(property, origin, context, specificity, proximity, order, property.initialValue);
-            // Marked where a browser's differs, for the element it is put on to swap
-            return CssDefaults.differs(property) ? slot.written(property.initialValue, CssWide.INITIAL) : slot;
+            return property.hasKeywordInitial() ? slot.written(property.writtenInitial(), CssWide.INITIAL) : slot;
         }
         StyleSlot<T> unset = StyleSlot.unset(property, origin, context, specificity, proximity, order);
         return keyword == CssWide.UNSET || keyword == CssWide.INITIAL ? unset : unset.written(keyword);

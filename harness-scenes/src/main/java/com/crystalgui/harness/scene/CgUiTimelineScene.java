@@ -1,8 +1,6 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -104,7 +102,6 @@ public class CgUiTimelineScene extends UiDocumentScene {
                 .layout(l -> l.flexDirection(FlexDirection.COLUMN).gapAll(16))
                 .setFocusPolicy(FocusPolicy.NONE);
         root.addClass("timeline-scene");
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         strip = new FrameStripTrack();
         strip.setRowHeight(112f);
@@ -268,5 +265,4 @@ public class CgUiTimelineScene extends UiDocumentScene {
         }
         return false;
     }
-
 }

@@ -8,8 +8,6 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppWindows;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -233,7 +231,6 @@ public class WorkbenchApplication extends UIElement
 
     protected WorkbenchApplication(Builder builder) {
         super(NAME);
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         AppContext context = builder.context;
         this.context = context;
         this.kind = context.kind();

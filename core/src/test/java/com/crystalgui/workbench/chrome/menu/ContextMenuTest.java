@@ -30,6 +30,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ContextMenuTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private UIElement root;
     private Commands registry;
     private final List<String> ran = new ArrayList<>();

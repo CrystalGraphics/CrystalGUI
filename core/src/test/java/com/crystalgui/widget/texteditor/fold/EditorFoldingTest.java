@@ -26,6 +26,11 @@ import static org.junit.Assert.*;
  */
 public class EditorFoldingTest extends EditorTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /**
      * <b>A fold arrow appears on every row that starts a region, and nowhere else.</b>
      *

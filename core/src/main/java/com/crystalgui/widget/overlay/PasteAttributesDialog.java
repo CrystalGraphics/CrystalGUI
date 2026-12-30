@@ -21,6 +21,7 @@ import com.crystalgui.widget.text.UIText;
 
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.FlexWrap;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /**
  * <b>Paste Attributes</b> — choose which of the copied properties actually land.
@@ -119,7 +120,7 @@ public final class PasteAttributesDialog {
         UIElement header = new UIElement();
         header.addClass(HEADER_CLASS);
         StyleGroup.defaultPipeline(header.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
         header.append(line("From", copied.source()), line("To", target));
         dialog.getContent().append(header);
 
@@ -155,7 +156,7 @@ public final class PasteAttributesDialog {
             UIElement section = new UIElement();
             section.addClass(SECTION_CLASS);
             StyleGroup.defaultPipeline(section.getStyle().getLayoutGroup(),
-                    l -> l.flexDirection(FlexDirection.ROW).flexWrap(FlexWrap.WRAP));
+                    l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).flexWrap(FlexWrap.WRAP));
             groups.append(section);
 
             List<Checkbox> members = new ArrayList<>();
@@ -186,14 +187,14 @@ public final class PasteAttributesDialog {
         UIElement actions = new UIElement();
         actions.addClass(ACTIONS_CLASS);
         StyleGroup.defaultPipeline(actions.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.ROW));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
         dialog.getContent().append(actions);
         actions.append(remember);
 
         UIElement buttons = new UIElement();
         buttons.addClass(BUTTONS_CLASS);
         StyleGroup.defaultPipeline(buttons.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.ROW));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
         actions.append(buttons);
         Button apply = new Button("Apply");
         Button cancel = new Button("Cancel");
@@ -256,7 +257,7 @@ public final class PasteAttributesDialog {
         UIElement row = new UIElement();
         row.addClass(LINE_CLASS);
         StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.ROW));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
         UIText label = new UIText(key);
         label.addClass(KEY_CLASS);
         UIText name = new UIText(value);

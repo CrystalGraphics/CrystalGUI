@@ -49,6 +49,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.input.keymap.KeyChord;
 import com.crystalgui.ui.input.keymap.Keymap;
 import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 import javax.annotation.Nullable;
 
@@ -148,7 +149,7 @@ public class Desktop extends UIElement implements DataProvider {
         super(NAME);
         whileConnected(() -> document().focus().onDidChangeFocus.connect(this::focusMoved));
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
         // THE CLASS IS THE WHOLE OF THE LAYER'S GEOMETRY. Without it `.desktop-windows` matches
         // nothing, the work area sizes to content, and its children are all absolutely positioned --
         // so it measures 0x0 and every rule that reads the work area quietly stands down instead of

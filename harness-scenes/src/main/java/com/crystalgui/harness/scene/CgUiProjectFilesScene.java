@@ -6,8 +6,6 @@ import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.mc.CgAssetReloader;
 import com.crystalgraphics.mc.CgReloadListener;
 import com.crystalgraphics.util.io.CgIO;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
@@ -148,7 +146,6 @@ public class CgUiProjectFilesScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
-        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String kind : new String[] {"sheet", "imported", "whole", "relative", "svg", "icon", "sprite", "mask", "bare", "quoted"}) {
             row.append(cell(kind, new UIElement().addClass("pic").addClass(kind)));
         }

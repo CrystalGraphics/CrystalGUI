@@ -74,11 +74,11 @@ public class LayoutProperties {
      * <p>Inert unless a sheet names {@code display} or {@code all}, so nothing that does not ask changes.</p>
      */
     public static final StyleProperty<TaffyDisplay> DISPLAY = StylePropertyRegistry
-            .create("display", TaffyDisplay.class, TaffyDisplay.FLEX)
+            .create("display", TaffyDisplay.class, TaffyDisplay.BLOCK)
             .setAllowTransition(true).setDiscrete(true)
             .setInterpolator(DISPLAY_ALLOW_DISCRETE)
             // What makes a flow-root one is FLOW_DISPLAY's
-            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw)).webInitial(TaffyDisplay.BLOCK);
+            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));
     /** {@code display: flow-root}: a block that keeps its floats and margins to itself. Written by {@code display}. */
     public static final StyleProperty<FlowDisplay> FLOW_DISPLAY = StylePropertyRegistry
             .create("flow-display", FlowDisplay.class, FlowDisplay.NONE).setAuthoredThrough("display");
@@ -89,7 +89,7 @@ public class LayoutProperties {
     /** Starts a block below the floats on these sides. */
     public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true)
-            .webKeywordInitial(TaffyDirection.LTR);
+            .keywordInitial(TaffyDirection.LTR);
     public static final StyleProperty<WritingMode> WRITING_MODE =
             StylePropertyRegistry.create("writing-mode", WritingMode.class, WritingMode.HORIZONTAL_TB).setInheritable(true);
     public static final StyleProperty<TextOrientation> TEXT_ORIENTATION =
@@ -101,18 +101,15 @@ public class LayoutProperties {
             .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));
     public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
-    public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
-            .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain).webInitial(1f);
-    public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN).webInitial(FlexDirection.ROW);
+    public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 1f)
+            .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
+    public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.ROW);
     public static final StyleProperty<FlexWrap> FLEX_WRAP = nowrap(StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP));
     /** The fewest lines a {@code flex-wrap: balance} container makes. */
     public static final StyleProperty<Integer> FLEX_LINE_COUNT = StylePropertyRegistry.create("flex-line-count", 1)
             .parsing(parser -> raw -> raw.trim().matches("\\+?0*[1-9]\\d{0,8}") ? parser.parse(raw.trim()) : StyleValue.of(raw, null));
     public static final StyleProperty<TaffyPosition> POSITION = StylePropertyRegistry.create("position", TaffyPosition.class, TaffyPosition.RELATIVE);
-    // BORDER_BOX is a deliberate project default, NOT real CSS's actual initial value
-    // (content-box) — see TaffyBridge.DEFAULT_TAFFY_STYLE's own explicit assignment, which this
-    // property's default value stays consistent with.
-    public static final StyleProperty<BoxSizing> BOX_SIZING = StylePropertyRegistry.create("box-sizing", BoxSizing.class, BoxSizing.BORDER_BOX).webInitial(BoxSizing.CONTENT_BOX);
+    public static final StyleProperty<BoxSizing> BOX_SIZING = StylePropertyRegistry.create("box-sizing", BoxSizing.class, BoxSizing.CONTENT_BOX);
 
     public static final StyleProperty<LengthPercentageAuto> LEFT = inset("left");
     public static final StyleProperty<LengthPercentageAuto> TOP = inset("top");
@@ -132,19 +129,19 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
     public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.ZERO)
-            .webKeywordInitial(LengthPercentageAuto.length(3f))
+            .keywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.ZERO)
-            .webKeywordInitial(LengthPercentageAuto.length(3f))
+            .keywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.ZERO)
-            .webKeywordInitial(LengthPercentageAuto.length(3f))
+            .keywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
-            .webKeywordInitial(LengthPercentageAuto.length(3f))
+            .keywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
 
@@ -177,10 +174,10 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDimension> HEIGHT = create("height", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
 
-    public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS)).webInitial(TaffyDimension.AUTO);
-    public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS)).webInitial(TaffyDimension.AUTO);
+    public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.AUTO)
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
+    public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.AUTO)
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
 
     public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto())).refusing(CONTENT_BASIS);
     public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto())).refusing(CONTENT_BASIS);

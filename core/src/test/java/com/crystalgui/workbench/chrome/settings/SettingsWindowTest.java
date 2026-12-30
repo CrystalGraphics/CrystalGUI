@@ -23,6 +23,11 @@ import com.crystalgui.workbench.WorkbenchSettings;
 /** Settings is a window of its own over the editor's, with its pages in it. */
 public class SettingsWindowTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     @Test
     public void itIsAWindowTheEditorOwns() {
         WorkbenchSettings.declare();

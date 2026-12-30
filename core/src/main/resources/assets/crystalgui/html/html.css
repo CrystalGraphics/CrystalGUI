@@ -5,7 +5,7 @@
  * An attribute that needs reading first, such as width or bgcolor, is HtmlHints'.
  */
 
-/* A browser's own font. All else a page starts with is the engine's: css-defaults */
+/* A browser's own font. All else a page starts with is the engine's */
 html {
     display: flow-root;
     font: medium "Times New Roman", serif;

@@ -100,11 +100,6 @@ public class TableView<T> extends ListView<T> {
 
     private final Connection sourceConnection;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public TableView(ObservableList<T> source) {
         super(NAME, new ObservableList<>());
         this.source = source;

@@ -3,8 +3,6 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -43,7 +41,6 @@ public class CgUiImageAnimationScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
-        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         row.append(cell("normal", new UIElement().addClass("pic")));
         row.append(cell("running", new UIElement().addClass("pic").addClass("running")));
         row.append(cell("stopped", new UIElement().addClass("pic").addClass("stopped")));

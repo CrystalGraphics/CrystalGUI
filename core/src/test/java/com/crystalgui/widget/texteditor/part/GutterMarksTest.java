@@ -21,6 +21,11 @@ import static org.junit.Assert.assertTrue;
 /** Buttons beside a row of the text. */
 public class GutterMarksTest extends EditorTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private final List<Integer> pressed = new ArrayList<>();
 
     /** One mark on each row that says "main". */

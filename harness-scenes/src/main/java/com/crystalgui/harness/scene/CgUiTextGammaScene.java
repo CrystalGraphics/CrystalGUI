@@ -4,8 +4,6 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.text.render.CgTextGamma;
 import com.crystalgraphics.text.render.CgTextGamma.Level;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -85,7 +83,6 @@ public class CgUiTextGammaScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement root = new UIElement();
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         root.addClass("specimen");
 
         UIElement dark = panel(root, "dark");

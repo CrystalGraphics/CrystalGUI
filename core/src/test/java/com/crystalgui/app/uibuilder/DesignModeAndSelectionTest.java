@@ -34,6 +34,11 @@ import com.crystalgui.ui.dom.UIElementRegistry;
  */
 public class DesignModeAndSelectionTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final String SOURCE = "{\n"
             + "  \"cgui\": 1,\n"
             + "  \"root\": { \"kind\": \"element\", \"id\": \"root\",\n"
