@@ -124,7 +124,7 @@
       // A lanes container's `normal` tolerance is its font's size, which only the browser's page knows
       if (/grid-lanes/.test(c.display)) out['fit-tolerance'] ||= em + 'px';
       // What the browser's own stylesheet gives a heading, a paragraph, a rule, a list or other block text
-      if (/^(P|H[1-6]|HR|PRE|UL|OL|DL|BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      if (/^(P|H[1-6]|HR|PRE|XMP|LISTING|UL|OL|DL|BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       if (/^(BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['left', 'right']) out[`margin-${side}`] ||= c[`margin-${side}`];
       // A rule is centred by its auto margins, which the computed style gives as lengths
       if (e.tagName === 'HR') for (const side of ['left', 'right']) out[`margin-${side}`] ||= 'auto';
