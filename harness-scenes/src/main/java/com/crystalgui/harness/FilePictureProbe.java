@@ -5,6 +5,7 @@ import com.crystalgui.workbench.search.FindPanel;
 import com.crystalgui.fs.Resource;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.html.view.HtmlFrame;
 import com.crystalgui.widget.media.UIVideo;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
@@ -33,6 +34,7 @@ import com.crystalgui.workbench.preview.PreviewSplit;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -279,9 +281,22 @@ public final class FilePictureProbe {
     }
 
     private void press(String keys) {
+        List<UIElement> all = new ArrayList<>();
         for (UIElement each : application.document().composedSubtree()) {
+            all.add(each);
+            // A page's content is in its frame's own document, which takes its keys through the frame
+            if (each instanceof HtmlFrame frame) {
+                for (UIElement in : frame.inner().composedSubtree()) all.add(in);
+            }
+        }
+        for (UIElement each : all) {
             if (!(each instanceof UIVideo video) || video.box() == null) continue;
-            application.document().focus().requestPointerFocus(video);
+            if (video.document() != application.document()) {
+                for (UIElement at : all) {
+                    if (at instanceof HtmlFrame frame) application.document().focus().requestPointerFocus(frame);
+                }
+            }
+            video.document().focus().requestPointerFocus(video);
             for (String key : keys.split(",")) {
                 // Not a key: the pointer on the timeline, for what a hover there shows
                 if (key.equals("HOVER")) {
@@ -300,6 +315,8 @@ public final class FilePictureProbe {
             }
             return;
         }
+        // A page builds its video some frames after its file opens
+        application.document().scheduler().after((UIElement) application.document().root(), 0.25, () -> press(keys));
     }
 
     @Nullable

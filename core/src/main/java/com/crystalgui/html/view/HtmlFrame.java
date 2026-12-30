@@ -9,7 +9,11 @@ import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.service.FullscreenHost;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.event.KeyboardEvent;
@@ -103,6 +107,21 @@ public final class HtmlFrame extends UIElement implements CursorSource {
     /** How big all of the page is: 1 is its own size. */
     public void setZoom(float zoom) {
         this.zoom = zoom;
+    }
+
+    /** The frame over the whole screen, and its window with it: an iframe's {@code allowfullscreen}. */
+    private Runnable fillScreen() {
+        UIDocument around = document();
+        if (around == null) return () -> { };
+        FullscreenHost host = CommandContext.of(this).data().get(FullscreenHost.KEY);
+        Runnable window = host == null ? null : host.fillScreen();
+        setState("fullscreen", true);
+        around.promote(this);
+        return () -> {
+            around.demote(this);
+            setState("fullscreen", false);
+            if (window != null) window.run();
+        };
     }
 
     /** The page's own document. */
@@ -226,7 +245,15 @@ public final class HtmlFrame extends UIElement implements CursorSource {
     }
 
     /** Paints the page's background behind all of it, however tall. */
-    private final class Canvas extends ScrollerView {
+    private final class Canvas extends ScrollerView implements DataProvider {
+
+        /** What the page's content asks to fill the screen: the frame, which no lookup in its document reaches. */
+        @Override
+        @Nullable
+        public Object getData(DataKey<?> key) {
+            return key == FullscreenHost.KEY ? (FullscreenHost) HtmlFrame.this::fillScreen : null;
+        }
+
 
         @Override
         public UIElement backgroundFrom() {

@@ -8,6 +8,7 @@
  *     .media-error
  *     .media-bar
  *   video                        :state(playing), :state(fullscreen)
+ *   htmlframe                    :state(fullscreen)
  *     .media-screen              where the film is drawn
  *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
  *     .media-error
@@ -80,6 +81,8 @@ video {
 
     > .media-captions {
         position: absolute;
+        /* The UI's face, not the page's */
+        font-family: var(--font-ui);
         inset: 0;
         box-sizing: border-box;
         display: flex;
@@ -251,4 +254,13 @@ audio.html-player {
     .media-bar-volume {
         display: none;
     }
+}
+
+/* A page's frame, while a video in its page fills the screen */
+htmlframe:state(fullscreen) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
 }
