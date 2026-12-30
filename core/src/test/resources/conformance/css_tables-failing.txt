@@ -62,8 +62,6 @@ css/css-tables/percent-height-overflow-auto-in-restricted-block-size-cell.html
   every element is where Chrome puts it
 css/css-tables/percent-height-replaced-in-percent-cell-003.html
   every element is where Chrome puts it
-css/css-tables/percent-height-replaced-in-percent-cell-004.html
-  every element is where Chrome puts it
 css/css-tables/rules-groups.html
   every element is where Chrome puts it
 css/css-tables/table-collapsed-row-or-column-crash.html
@@ -95,8 +93,6 @@ css/css-tables/visibility-collapse-col-003.html
 css/css-tables/visibility-collapse-colgroup-crash.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-colspan-003.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-003-dynamic.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowcol-001.html
   every element is where Chrome puts it
