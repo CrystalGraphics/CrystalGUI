@@ -1,7 +1,5 @@
 css/css-tables/absolute-tables-009.tentative.html
   every element is where Chrome puts it
-css/css-tables/anonymous-table-cell-margin-collapsing.html
-  every element is where Chrome puts it
 css/css-tables/border-conflict-resolution.html
   every element is where Chrome puts it
 css/css-tables/caption-cyclic-percentage.html
