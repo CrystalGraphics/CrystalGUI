@@ -245,7 +245,10 @@ canvasview.picture-canvas {
 
 .picture-canvas-picture {
     border-color: transparent;
-    /* The box round the shape the caret is in */
+}
+
+/* The box round the shape the caret is in. On the canvas only: the player's small frame has an edge of its own */
+.picture-canvas .picture-canvas-picture {
     outline-color: var(--accent);
 }
 
