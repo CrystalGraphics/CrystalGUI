@@ -72,7 +72,9 @@ public final class ProjectExtension implements WorkbenchExtension {
         tree.setContextMenu(Commands.process(), ExplorerCommands::menu);
         // Drag, Cut, Copy, Paste, Rename and Delete over the selection, performed through the file service.
         tree.editWith(workbench);
-        Disposable editRows = TreeEditing.contributeMenu(Commands.process(), MenuId.EXPLORER_CONTEXT);
+        // ONCE, not per workbench: the menu is the whole process's, and each call adds the rows again.
+        Commands.process().contribute(ProjectExtension.class,
+                commands -> TreeEditing.contributeMenu(commands, MenuId.EXPLORER_CONTEXT));
         // The explorer IS the workspace's undo scope. UndoScope.nearest walks outward from focus, so
         // Ctrl+Z in the tree reaches file operations and Ctrl+Z in an editor still reaches its own text.
         tree.setUndoStack(workbench.workspace().files().undoStack());
@@ -90,7 +92,6 @@ public final class ProjectExtension implements WorkbenchExtension {
         return () -> {
             live.close();
             slice.dispose();
-            editRows.dispose();
             panel.dispose();
         };
     }
