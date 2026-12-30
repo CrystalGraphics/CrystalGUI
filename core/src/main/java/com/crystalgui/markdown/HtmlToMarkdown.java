@@ -296,10 +296,21 @@ public final class HtmlToMarkdown {
         String label = content.trim();
         if (label.isEmpty()) return;
         String title = node.attribute("title");
+        // A browser copies an address as a link to itself, which is that address and nothing to write around it
+        if (isAddress(href, node.text().trim()) && (title == null || title.isEmpty() || title.equals(href))) {
+            append(out, (content.startsWith(" ") ? " " : "") + href + (content.endsWith(" ") ? " " : ""));
+            return;
+        }
         if (title != null && !title.isEmpty()) href = address(href) + " \"" + title.replace("\"", "\\\"") + '"';
         else href = address(href);
         append(out, (content.startsWith(" ") ? " " : "") + "[" + label + "](" + href + ")"
                 + (content.endsWith(" ") ? " " : ""));
+    }
+
+    /** Whether {@code words} are the web address {@code href}, and Markdown would link them whole if written bare. */
+    private static boolean isAddress(String href, String words) {
+        return words.equals(href) && (href.startsWith("http://") || href.startsWith("https://"))
+                && href.indexOf(' ') < 0 && href.indexOf('<') < 0 && "?!.,:*_~'\")".indexOf(href.charAt(href.length() - 1)) < 0;
     }
 
     private static String address(String address) {
