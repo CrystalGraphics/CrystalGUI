@@ -698,11 +698,14 @@ public final class AppDocument implements ApplicationDocument {
 
     /** The shell's thread: dims or restores the windows to match what the document is doing. */
     void showHealth() {
-        ghost = health.state() != AppHealth.State.RESPONDING ? "(Not responding)"
+        String now = health.state() != AppHealth.State.RESPONDING ? "(Not responding)"
                 : stoppedWorking ? "(Stopped working)" : "";
+        boolean changed = !now.equals(ghost);
+        ghost = now;
         for (WindowFrame frame : frames) {
-            frame.setGhosted(ghost);
-            repaintPortals(frame.content());
+            frame.setGhosted(now);
+            // Asked every frame: a portal repainted each time would redraw its window each time
+            if (changed) repaintPortals(frame.content());
         }
     }
 

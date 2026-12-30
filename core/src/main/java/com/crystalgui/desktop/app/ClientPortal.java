@@ -167,6 +167,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     // Every client has the document's corner, but a bar isn't at its page's: put where it is seen, what the application
     // places by its boxes is in the page's pixels too
     private void placeClient() {
+        // A picture can change with no commit to report: a playing GIF, text that lands late
+        if (shown.changed(client.picture())) repaint();
         // The page is a document of its own, which no rule on the window reaches
         WindowFrame frame = frame();
         boolean behind = !CgInput.windowFocused() || frame != null && !frame.isActive();
@@ -417,6 +419,14 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** The client this shows. */
     public ClientRoot client() {
         return client;
+    }
+
+    private final Surface.Watch shown = new Surface.Watch();
+
+    /** Everything that changes what it draws repaints it, so the window around it keeps its picture. */
+    @Override
+    public boolean paintsDynamically() {
+        return false;
     }
 
     @Override

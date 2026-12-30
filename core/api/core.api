@@ -6422,6 +6422,7 @@ com/crystalgui/desktop/app/ClientPortal
   method public minimumSize (Z)F
   method public ownPart ()Lcom/crystalgui/desktop/window/LastLook$Span;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintsDynamically ()Z
   method public picture ()Lcom/crystalgui/render/Surface;
   method public scriptPointer (FFIZF)V
   method public textInputArea ()[F
@@ -11501,6 +11502,11 @@ com/crystalgui/render/Surface$Owner
   method public wantsPicture ()Z
   method public,abstract keepsSurface ()Z
   method public,abstract surface (Lcom/crystalgui/render/Surface;)V
+com/crystalgui/render/Surface$Watch
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public changed (Lcom/crystalgui/render/Surface;)Z
 com/crystalgui/render/UiPaintWarmup
   access public,final
   extends java/lang/Object

@@ -488,6 +488,8 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
         Object preview = new Object();
         frame.wantPicture(preview, true);
         settle();
+        assertNull("its kept picture stands while the preview opens", frame.box());
+        for (int i = 0; i < 10; i++) frame(0.05f);
         assertNotNull("laid out again", frame.box());
         assertEquals("still minimised", WindowState.HIDDEN, frame.state());
         assertTrue(frame.pictureOnly());

@@ -311,15 +311,39 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /**
      * Asks for, or stops asking for, this window's picture on behalf of {@code by}: a window with glass is drawn
      * into a surface only while something wants it.
+     *
+     * <p>A minimised window goes live for it only a moment later, one window after another; until then it shows the
+     * picture kept from when it was minimised.</p>
      */
     public void wantPicture(Object by, boolean wanted) {
         if (wanted ? !pictureWanters.add(by) : !pictureWanters.remove(by)) return;
         if (wanted) repaint();
-        // NEXT TICK: a thumbnail says this as it is attached and detached, where the tree must not change
+        // NEVER NOW: a thumbnail says this as it is attached and detached, where the tree must not change
         Desktop desktop = owner;
         if (desktop != null && desktop.document() != null) {
-            desktop.document().scheduler().after(desktop, 0f, this::syncStage);
+            int request = ++stageRequest;
+            double delay = pictureWanters.isEmpty() ? 0 : LIVE_AFTER + LIVE_APART * waitingToStage(desktop);
+            desktop.document().scheduler().after(desktop, delay, () -> {
+                if (request == stageRequest) syncStage();
+            });
         }
+    }
+
+    /** Seconds before a minimised window goes live, past what shows it opening: re-attaching restyles all of it. */
+    private static final double LIVE_AFTER = 0.35;
+    /** Seconds between one window going live and the next, so their re-attaching never shares a frame. */
+    private static final double LIVE_APART = 0.1;
+
+    private int stageRequest;
+
+    /** The other windows about to go live. */
+    private int waitingToStage(Desktop desktop) {
+        int waiting = 0;
+        for (WindowFrame other : desktop.windowManager().registry().windows()) {
+            if (other != this && !other.staged && !other.pictureWanters.isEmpty()
+                    && other.record.state() == WindowState.HIDDEN) waiting++;
+        }
+        return waiting;
     }
 
     /** Minimised and on the desktop's preview stage: laid out and painted into its picture, shown nowhere. */

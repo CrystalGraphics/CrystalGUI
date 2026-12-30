@@ -97,7 +97,12 @@ public class WindowThumbnail extends UIElement {
         placeholder.addClass(PLACEHOLDER_CLASS);
         placeholder.setDisplayed(false);
         append(placeholder);
+        onConnected(() -> document().scheduler().every(this, seconds -> {
+            if (shown.changed(this.frame == null ? null : this.frame.surface())) repaint();
+        }));
     }
+
+    private final Surface.Watch shown = new Surface.Watch();
 
     /**
      * Whether the box keeps the sheet's height for every window and fits only its width (Windows' taskbar
@@ -256,10 +261,10 @@ public class WindowThumbnail extends UIElement {
         return liveBox() != null || (frame != null && frame.surface() != null);
     }
 
-    /** Painted every frame of a cross-fade: the tree sees no change in it. */
+    /** It repaints as its window's picture changes and through a cross-fade, so the panel around it is kept. */
     @Override
     public boolean paintsDynamically() {
-        return fadeFrom != null || super.paintsDynamically();
+        return false;
     }
 
     /** The two pictures' rects in this box during a cross-fade, {@code x, y, width, height, device width, device height}: scratch, per paint. */
@@ -301,6 +306,7 @@ public class WindowThumbnail extends UIElement {
             }
         }
         if (hasNew) draw(ctx, box, picture, newRect, in, 0f, 0f, box.width(), box.height());
+        if (fadeFrom != null) repaint();
         // The filtered copy is rebuilt about every 100 ms while the window changes: paint again to pick it up.
         if (picture != null && picture.thumbnailStale()) repaint();
     }
