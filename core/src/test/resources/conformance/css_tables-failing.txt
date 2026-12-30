@@ -78,8 +78,6 @@ css/css-tables/table-model-fixup.html
   every element is where Chrome puts it
 css/css-tables/table-row-group-nested-anonymous-001.html
   every element is where Chrome puts it
-css/css-tables/table_grid_size_col_colspan.html
-  every element is where Chrome puts it
 css/css-tables/tentative/baseline-td.html
   every element is where Chrome puts it
 css/css-tables/tentative/caption.html
