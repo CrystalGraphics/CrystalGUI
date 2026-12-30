@@ -361,7 +361,9 @@ theme {
     --media-letterbox-fg: #FFFFFF;
     /* A player's controls: pure white on a dark theme's fade, its own dark on a light one's */
     --media-controls-fg: light-dark(var(--fg), #FFFFFF);
-    /* What a timeline's accent turns into as it reaches the handle: the pink of Crystal's own light */
+    /* A timeline runs from the first, through the accent, to the last at its handle: the cyan and pink of Crystal's
+       own light */
+    --media-progress-start: #22D3F5;
     --media-progress-end: #E0409F;
     --media-start-bg: rgb(0 0 0 / 60%);
     /* Subtitles sit on the film, so the same in every theme */

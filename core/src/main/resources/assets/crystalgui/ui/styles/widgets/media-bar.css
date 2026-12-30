@@ -536,9 +536,9 @@ popover.media-settings:state(paging):open {
         transition: height var(--motion-move-fast);
     }
 
-    /* The turn stays by the handle, since this is only the played part */
+    /* The whole sweep, however little is played, since this is only the played part */
     &::part(fill) {
-        background: linear-gradient(to right, var(--accent) 45%, var(--media-progress-end));
+        background: linear-gradient(to right, var(--media-progress-start), var(--accent) 45%, var(--media-progress-end));
     }
 
     &::part(spacer) {

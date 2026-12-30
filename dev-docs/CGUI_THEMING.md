@@ -691,6 +691,7 @@ Islands Dark's own colours.
 | `--media-letterbox` | `#000000` | base.css |
 | `--media-letterbox-fg` | `#FFFFFF` | base.css |
 | `--media-progress-end` | `#E0409F` | base.css |
+| `--media-progress-start` | `#22D3F5` | base.css |
 | `--media-start-bg` | `rgb(0 0 0 / 60%)` | base.css |
 | `--menu-accelerator` | `var(--fg-secondary)` | base.css |
 | `--menu-arrow` | `var(--fg-secondary)` | base.css |
