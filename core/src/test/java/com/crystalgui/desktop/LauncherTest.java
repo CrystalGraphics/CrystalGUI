@@ -9,6 +9,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.taskbar.Taskbar;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Before;
@@ -19,6 +20,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -56,6 +58,22 @@ public class LauncherTest extends UiDocumentTestBase {
 
     private static List<String> namesOf(Launcher launcher) {
         return launcher.shown().stream().map(ApplicationKind::displayName).toList();
+    }
+
+    @Test
+    public void itOpensClearOfTheBarAndUnderIt() {
+        viewport(800f, 600f);
+        desktop.addWindow(new WindowFrame("Open"));      // an empty desktop has no size
+        for (int i = 0; i < 3; i++) frame();
+        Taskbar taskbar = desktop.taskbar();
+        Launcher launcher = launcherOn(desktop);
+        launcher.showFor(taskbar.start(), taskbar.start());
+        for (int i = 0; i < 60; i++) frame();           // its slide up over
+
+        assertSame("the bar paints over what the work area hosts", document.workArea(),
+                document.promotionHost(launcher));
+        assertEquals("12px above the bar", taskbar.box().worldY() - 12f,
+                launcher.box().worldY() + launcher.box().height(), 1f);
     }
 
     @Test

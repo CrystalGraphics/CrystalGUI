@@ -869,11 +869,11 @@ theme {
     /* The launcher. The taskbar's glass, blurred and tinted until none of the game's shapes show between the icons */
     --launcher-glass: blur(40px) saturate(1.25) luminosity(0.3) tint(var(--launcher-glass-tint)) noise(0.02);
     --launcher-glass-tint: rgb(from var(--launcher-bg) r g b / 50%);
-    --launcher-bg: light-dark(var(--surface-base), var(--surface-panel));
+    --launcher-bg: light-dark(var(--surface-base), var(--surface-overlay));
     --launcher-border: light-dark(#0000001F, rgb(from var(--fg) r g b / 14%));
     --launcher-radius: var(--radius-panel);
-    /* Lifted, so it ends before the taskbar */
-    --launcher-shadow: 0 -16px 48px -14px light-dark(#00000059, #000000CC), 0 -4px 12px light-dark(#0000001F, #00000066);
+    /* Wide and soft all round, over a tight one that seats the edge; the taskbar paints over what reaches it */
+    --launcher-shadow: 0 8px 56px light-dark(#00000052, #000000E6), 0 2px 16px light-dark(#0000002E, #00000099);
     --launcher-fg: var(--fg);
     --launcher-heading-fg: var(--fg);
     --launcher-hint-fg: var(--fg-secondary);

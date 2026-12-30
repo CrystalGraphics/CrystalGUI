@@ -38,6 +38,8 @@
  */
 
 launcher {
+    /* Above Start, which sits 6px inside the taskbar: 12px clear of the bar */
+    --launcher-offset: 18px;
     width: 696px;
     max-width: calc(100vw - 24px);
     box-sizing: border-box;
@@ -55,7 +57,7 @@ launcher {
     translate: 0 48px;
     transition: opacity var(--motion-fade-fast), translate var(--motion-leave), display var(--motion-fade-fast) allow-discrete;
 
-    /* It rises out of the taskbar */
+    /* It rises out of the taskbar, which paints over it */
     &:open {
         opacity: 1;
         translate: 0 0;

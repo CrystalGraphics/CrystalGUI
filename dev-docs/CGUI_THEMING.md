@@ -600,7 +600,7 @@ Islands Dark's own colours.
 | `--kind-glyph-text` | `#CAA875` | base.css |
 | `--kind-glyph-text-selected` | `light-dark(#946C28, #FFDA98)` | base.css |
 | `--label-fg` | `var(--fg)` | base.css |
-| `--launcher-bg` | `light-dark(var(--surface-base), var(--surface-panel))` | base.css |
+| `--launcher-bg` | `light-dark(var(--surface-base), var(--surface-overlay))` | base.css |
 | `--launcher-border` | `light-dark(#0000001F, rgb(from var(--fg) r g b / 14%))` | base.css |
 | `--launcher-dragged-shadow` | `0 8px 12px #00000059` | base.css |
 | `--launcher-fg` | `var(--fg)` | base.css |
@@ -623,7 +623,7 @@ Islands Dark's own colours.
 | `--launcher-search-border` | `rgb(from var(--fg) r g b / 12%)` | base.css |
 | `--launcher-search-focus-line` | `var(--accent)` | base.css |
 | `--launcher-search-radius` | `var(--radius-pill)` | base.css |
-| `--launcher-shadow` | `0 -16px 48px -14px light-dark(#00000059, #000000CC), 0 -4px 12px light-dark(#0000001F, #00000066)` | base.css |
+| `--launcher-shadow` | `0 8px 56px light-dark(#00000052, #000000E6), 0 2px 16px light-dark(#0000002E, #00000099)` | base.css |
 | `--launcher-tile-current-bg` | `rgb(from var(--fg) r g b / 13%)` | base.css |
 | `--launcher-tile-hover-bg` | `rgb(from var(--fg) r g b / 8%)` | base.css |
 | `--launcher-tile-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |

@@ -6598,9 +6598,11 @@ com/crystalgui/desktop/launcher/Launcher
   field public,static,final SEARCHING_STATE Ljava/lang/String;
   field public,static,final TILE_CLASS Ljava/lang/String;
   field public,static,final VIEW_CLASS Ljava/lang/String;
+  method protected host ()Lcom/crystalgui/ui/dom/UIElement;
   method protected onOpened ()V
   method public <init> ()V
   method public folder (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public getOffset ()F
   method public openFolder (Ljava/lang/String;Z)V
   method public openGroup (Ljava/lang/String;Z)V
   method public refill ()V
@@ -26530,6 +26532,7 @@ com/crystalgui/widget/overlay/Popover
   method protected attachIfNeeded (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected continuesChain ()Z
   method protected hasContentToShow ()Z
+  method protected host ()Lcom/crystalgui/ui/dom/UIElement;
   method protected onOpened ()V
   method protected,final shadow ()Lcom/crystalgui/ui/dom/ShadowRoot;
   method public <init> ()V
