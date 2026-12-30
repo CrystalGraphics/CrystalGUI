@@ -1,5 +1,6 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.composite.ActionButton;
@@ -48,6 +49,10 @@ public class MediaBar extends UIElement {
     private ActionButton play;
     private float pointerX = Float.NaN, pointerY = Float.NaN;
     private float still;
+    private final UIElement peek = new UIElement();
+    private final UIText peeked = new UIText("");
+    /** The value under the pointer, on the timeline. */
+    private float pointed;
 
     protected MediaBar() {
         addClass(CLASS);
@@ -56,6 +61,44 @@ public class MediaBar extends UIElement {
         timeline.setFocusPolicy(FocusPolicy.NONE);
         track.addClass("media-bar-track");
         track.append(timeline);
+        peek.addClass("media-bar-peek");
+        peek.setHitTest(false);
+        peek.append(peeked);
+        track.append(peek);
+        timeline.onMouseMove.attachListener((element, event) ->
+                pointed = timeline.valueAt(event.getPosition().x(), event.getPosition().y()), true, false);
+    }
+
+    /** The box over the timeline saying what is pointed at. Anything more it shows goes before its words. */
+    protected final UIElement peekBox() {
+        return peek;
+    }
+
+    /**
+     * Shows that box while the timeline is pointed at or dragged; each frame, then {@link #peekSays}.
+     *
+     * <pre>{@code
+     * float value = peek(dragging, known);
+     * if (!Float.isNaN(value)) peekSays(value, clock((long) (value * 1000), total));
+     * }</pre>
+     *
+     * @return the value pointed at, or NaN where the box is away
+     */
+    protected final float peek(boolean dragging, boolean available) {
+        boolean shown = available && (dragging || timeline.isHovered());
+        peek.setState("shown", shown);
+        return !shown ? Float.NaN : dragging ? timeline.getValue() : pointed;
+    }
+
+    /** What the box says, placing it over {@code value} and inside the timeline. */
+    protected final void peekSays(float value, String text) {
+        say(peeked, text);
+        Box line = timeline.box();
+        if (line == null) return;
+        float width = peek.box() == null ? 0f : peek.box().width();
+        float along = (value - timeline.getMin()) / Math.max(1e-6f, timeline.getMax() - timeline.getMin());
+        float left = Math.max(0f, Math.min(line.width() - width, line.padding().left + along * line.contentBoxWidth() - width / 2f));
+        peek.layout(l -> l.left(left));
     }
 
     public final Slider timeline() {

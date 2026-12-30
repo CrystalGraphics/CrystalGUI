@@ -3,7 +3,6 @@ package com.crystalgui.workbench.preview;
 import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.media.image.frames.CgImageTimeline;
 import com.crystalgui.core.command.ActionIcons;
-import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -35,9 +34,9 @@ final class PicturePlayer extends MediaBar {
     private static final float MARK_ROOM = 7f;
 
     private final PictureCanvas canvas;
-    private final UIElement marks = new UIElement(), peek = new UIElement();
+    private final UIElement marks = new UIElement();
     private final Slider timeline = timeline();
-    private final UIText frames = new UIText(""), peeked = new UIText("");
+    private final UIText frames = new UIText("");
     private final TextField frame = new TextField();
     private final ActionButton play, loop, speed;
     private final PictureElement peekPicture = new PictureElement(null);
@@ -51,8 +50,6 @@ final class PicturePlayer extends MediaBar {
     private CgImageTimeline marked;
     private float markedWidth;
     private int peekFrame = -1;
-    /** The value under the pointer, on the timeline. */
-    private float pointer;
     private float unpointed;
     /** The frame it was held at, or -1 while it plays: a change of it was asked for. */
     private int heldAt = -1;
@@ -73,14 +70,10 @@ final class PicturePlayer extends MediaBar {
         // The picture has the keys: a frame back and a frame on, where a slider's arrows go a hundredth
         timeline.onDragging.connect(this::dragged);
         timeline.onValueChanged.connect(this::go);
-        timeline.onMouseMove.attachListener((element, event) ->
-                pointer = timeline.valueAt(event.getPosition().x(), event.getPosition().y()), true, false);
         marks.addClass("picture-player-marks");
         marks.setHitTest(false);
-        peek.addClass("picture-player-peek");
-        peek.setHitTest(false);
-        peek.append(peekPicture, peeked);
-        track().append(marks, peek);
+        peekBox().insertAt(0, peekPicture);
+        track().insertAt(1, marks);
 
         frame.addClass("picture-player-frame");
         frame.setMode(TextField.Mode.INTEGER);
@@ -211,24 +204,18 @@ final class PicturePlayer extends MediaBar {
     }
 
     private void peek(CgImageTimeline times, float seconds) {
-        boolean pointed = copy != null && (timeline.isHovered() || dragging);
-        peek.setState("shown", pointed);
-        unpointed = pointed ? 0f : unpointed + seconds;
+        float ms = peek(dragging, copy != null);
+        unpointed = Float.isNaN(ms) ? unpointed + seconds : 0f;
         if (unpointed > PEEK_SECONDS) closePeek();
-        Box line = timeline.box();
-        if (!pointed || line == null) return;
+        if (Float.isNaN(ms)) return;
         if (peekedFrom != canvas.image()) openPeek();
-        float ms = dragging ? timeline.getValue() : pointer;
         int shown = times.frameAt((long) ms);
         if (shown != peekFrame) {
             peekFrame = shown;
             peekPicture.image().playback().seek(times.startMs(shown));
             peekPicture.repaint();
-            peeked.setText("Frame " + (shown + 1));
         }
-        float width = peek.box() == null ? 0f : peek.box().width(), along = ms / Math.max(1f, timeline.getMax());
-        float left = Math.max(0f, Math.min(line.width() - width, line.padding().left + along * line.contentBoxWidth() - width / 2f));
-        peek.layout(l -> l.left(left));
+        peekSays(ms, "Frame " + (shown + 1));
     }
 
     private void openPeek() {

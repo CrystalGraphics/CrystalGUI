@@ -29,7 +29,6 @@
  *       .media-bar.picture-player  what plays one that moves (media-bar.css), and:
  *         .media-bar-track
  *           .picture-player-marks   a line for each frame of a short one
- *           .picture-player-peek    the frame pointed at, :state(shown)
  *         .picture-player-frames
  *           .picture-player-frame   a textfield
  *     .picture-problem          what is unfinished in the text
@@ -326,32 +325,6 @@ textfield.picture-player-frame {
         width: 2px;
         margin-left: -1px;
         background: rgb(from var(--surface-panel) r g b / 70%);
-    }
-}
-
-/* The frame pointed at, over the timeline */
-.picture-player-peek {
-    position: absolute;
-    bottom: 54px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    row-gap: 4px;
-    padding: 4px 4px 6px;
-    border-radius: var(--radius-control);
-    background: var(--surface-raised);
-    box-shadow: var(--shadow-popup);
-    opacity: 0;
-    transition: opacity var(--motion-fade-fast);
-
-    &:state(shown) {
-        opacity: 1;
-    }
-
-    > text {
-        font-size: var(--font-size-caption);
-        font-variant-numeric: tabular-nums;
     }
 }
 

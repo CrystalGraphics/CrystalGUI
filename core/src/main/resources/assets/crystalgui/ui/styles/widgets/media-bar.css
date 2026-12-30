@@ -8,6 +8,7 @@
  *     .media-bar-time          .media-bar-of the total
  *     .media-bar-track
  *       .media-bar-timeline    a slider
+ *       .media-bar-peek        what is pointed at, :state(shown)
  *     .media-bar-speed
  *   .media-bar-menu            a menu it opens
  */
@@ -220,5 +221,31 @@ menu.media-bar-menu {
     .media-bar-time > .media-bar-of,
     .media-bar button.media-bar-speed:state(action) {
         display: none;
+    }
+}
+
+/* What is pointed at, over the timeline: a time, or a frame */
+.media-bar-peek {
+    position: absolute;
+    bottom: 54px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 4px;
+    padding: 4px 4px 6px;
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-popup);
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    > text {
+        font-size: var(--font-size-caption);
+        font-variant-numeric: tabular-nums;
     }
 }

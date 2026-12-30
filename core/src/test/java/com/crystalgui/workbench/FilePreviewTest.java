@@ -540,7 +540,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         image.playback().seek(0);
         frames(3);
         UIElement line = (UIElement) preview.view().querySelector(".media-bar-timeline");
-        UIElement peek = (UIElement) preview.view().querySelector(".picture-player-peek");
+        UIElement peek = (UIElement) preview.view().querySelector(".media-bar-peek");
         assertFalse(peek.hasState("shown"));
         Vector3f at = line.box().localToWorld().transformPosition(new Vector3f(line.box().width() * 0.5f, line.box().height() / 2f, 0f));
         move(at.x(), at.y());

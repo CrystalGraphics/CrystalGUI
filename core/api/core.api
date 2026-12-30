@@ -26138,6 +26138,9 @@ com/crystalgui/widget/media/MediaBar
   field public,static,final RESTING_STATE Ljava/lang/String;
   method protected <init> ()V
   method protected,final fade (FZ)V
+  method protected,final peek (ZZ)F
+  method protected,final peekBox ()Lcom/crystalgui/ui/dom/UIElement;
+  method protected,final peekSays (FLjava/lang/String;)V
   method protected,final playButton (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
   method protected,final playing (Z)V
   method protected,final time ()Lcom/crystalgui/ui/dom/UIElement;

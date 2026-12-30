@@ -76,6 +76,8 @@ final class PlayerBar extends MediaBar {
         if (!fast.equals(speed.getText())) speed.setText(fast);
         float part = known ? (float) Math.max(0, Math.min(1, player.buffered() / length)) : 0f;
         buffered.layout(l -> l.widthPercent(part * 100f));
+        float pointed = peek(dragging, known);
+        if (!Float.isNaN(pointed)) peekSays(pointed, clock((long) (pointed * 1000), (long) (length * 1000)));
         // Held up while there is nothing else to look at, or it is being used
         if (!media.playing() || dragging || volume.isHovered()) stir();
         fade(seconds, speed.isMenuOpen());
