@@ -52,6 +52,16 @@ public class LinkPreviewTest {
     }
 
     @Test
+    public void markdownKeepsAnEmbedOfAWebPageAndNoOtherFrame() {
+        String embed = "<iframe width=\"2036\" src=\"https://www.youtube.com/embed/abc\" title=\"A, B.\"\n"
+                + "allow=\"autoplay; web-share\" allowfullscreen></iframe>";
+        assertTrue(MarkdownHtml.of(embed).markup().contains("<iframe"));
+        for (String other : new String[] {"<iframe src=\"page.html\"></iframe>", "<iframe src=\"https://x.org\">\n\nrest"}) {
+            assertFalse(other, MarkdownHtml.of(other).markup().contains("<iframe"));
+        }
+    }
+
+    @Test
     public void aPageThatSaysNothingKeepsItsTitleAndABadDocumentChangesNothing() {
         LinkPreview page = LinkPreview.page("<title> Plain </title>", "https://example.com/");
         assertEquals("Plain", page.title());

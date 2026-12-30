@@ -376,7 +376,9 @@ public final class MarkdownHtml {
 
         /** What would swallow the rest of the page, or run, is shown as it is written: GitHub's tag filter. */
         private static final Pattern FILTERED = Pattern.compile(
-                "(?i)<(?=/?(title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)([\\s/>]|$))");
+                "(?i)<(?=/?(title|textarea|style|xmp|noembed|noframes|script|plaintext)([\\s/>]|$)"
+                        // An embed of a web page is let through: it is shown as a card. Closed, or it would take the rest
+                        + "|iframe(?=[\\s/>]|$)(?![^>]*\\ssrc\\s*=\\s*[\"']?(https?:)?//[^>]*>\\s*</iframe))");
 
         private void raw(Node node, String html) {
             int from = base + from(node), done = 0;
