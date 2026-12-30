@@ -758,6 +758,22 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   animated picture's player.
 - **A code editor's hover plays one too**: resting on `"intro.mp4"` or `"click.wav"` shows a small player (`PictureHover`). A film plays muted and over; a project file over 32 MB has no card.
 
+## 6f. `UILinkCard` — a web page as a card (`widget.link`)
+
+```java
+page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
+new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:textures/gui/banner.png");
+```
+
+- Reads the page's Open Graph tags and the oEmbed it advertises (`LinkPreview`), once the card is on screen. What
+  `title`, `author` and `thumbnail` say wins over the page.
+- The title, the picture and the button on it open the link in the player's browser (`WebLink`): `http` and `https` only.
+- **No embedded player.** A site's own player needs a browser engine.
+- **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked
+  page names is refused by the route, so such a card needs a `thumbnail`.
+- Parts: `site`, `author`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`. States: `pictured`,
+  `video`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
+
 ## 7. `Scroller` and `ScrollerView`
 
 **Scrolling is an ordinary `UINode` capability**: an element with `overflow: hidden`/`auto` scrolls

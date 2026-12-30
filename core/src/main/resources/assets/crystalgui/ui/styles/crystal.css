@@ -29,6 +29,7 @@
 @import "widgets/text-field.css" layer(widgets);
 @import "widgets/tooltip.css" layer(widgets);
 @import "widgets/link-bubble.css" layer(widgets);
+@import "widgets/link-card.css" layer(widgets);
 @import "widgets/dialog.css" layer(widgets);
 @import "widgets/popover.css" layer(widgets);
 @import "widgets/menu.css" layer(widgets);

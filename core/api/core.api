@@ -26200,6 +26200,48 @@ com/crystalgui/widget/layout/TabView$TabSide
   method public isVertical ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/layout/TabView$TabSide;
   method public,static values ()[Lcom/crystalgui/widget/layout/TabView$TabSide;
+com/crystalgui/widget/link/LinkPreview
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final EMPTY Lcom/crystalgui/widget/link/LinkPreview;
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+  method public author ()Ljava/lang/String;
+  method public oembed ()Ljava/lang/String;
+  method public picture ()Ljava/lang/String;
+  method public site ()Ljava/lang/String;
+  method public title ()Ljava/lang/String;
+  method public video ()Z
+  method public withOembed (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static page (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
+com/crystalgui/widget/link/UILinkCard
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final AUTHOR Lcom/crystalgui/ui/contract/State;
+  field public,static,final AUTHOR_PART Ljava/lang/String;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final HREF Lcom/crystalgui/ui/contract/State;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final PICTURED_STATE Ljava/lang/String;
+  field public,static,final PICTURE_PART Ljava/lang/String;
+  field public,static,final PLAY_PART Ljava/lang/String;
+  field public,static,final SITE_PART Ljava/lang/String;
+  field public,static,final THUMBNAIL Lcom/crystalgui/ui/contract/State;
+  field public,static,final THUMBNAIL_PART Ljava/lang/String;
+  field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
+  field public,static,final TITLE_PART Ljava/lang/String;
+  field public,static,final TITLE_TEXT_PART Ljava/lang/String;
+  field public,static,final VIDEO_STATE Ljava/lang/String;
+  method public <init> ()V
+  method public <init> (Ljava/lang/String;)V
+  method public author (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
+  method public href ()Ljava/lang/String;
+  method public href (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
+  method public open ()V
+  method public thumbnail (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
+  method public title (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
 com/crystalgui/widget/media/MediaBar
   access public
   extends com/crystalgui/ui/dom/UIElement

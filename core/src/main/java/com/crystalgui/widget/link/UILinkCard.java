@@ -1,0 +1,242 @@
+package com.crystalgui.widget.link;
+
+import com.crystalgraphics.job.CgJob;
+import com.crystalgraphics.storage.web.CgWeb;
+import com.crystalgraphics.storage.web.CgWebResource;
+import com.crystalgui.html.view.WebLink;
+import com.crystalgui.ui.contract.State;
+import com.crystalgui.ui.contract.StateTypes;
+import com.crystalgui.ui.contract.WidgetContract;
+import com.crystalgui.ui.contract.WidgetContracts;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.widget.text.UIText;
+
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
+
+/**
+ * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title and a picture, read
+ * from the page itself. The title, the picture and the button on it open the page in the player's browser.
+ *
+ * <pre>{@code
+ * page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
+ * }</pre>
+ *
+ * <pre>{@code
+ * // What you set yourself wins over what the page says
+ * new UILinkCard("https://example.com/patch-notes").title("Patch 2.1").thumbnail("mymod:textures/gui/banner.png");
+ * }</pre>
+ *
+ * <ul>
+ *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
+ *   <li>Only {@code http} and {@code https} links open.</li>
+ *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
+ *       the linked page names is not: give the card a {@link #thumbnail} there.</li>
+ *   <li>Parts: {@code site}, {@code author}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}. States:
+ *       {@code :state(pictured)}, {@code :state(video)}, and the site's name, as {@code :state(site-youtube)}.</li>
+ * </ul>
+ */
+public class UILinkCard extends UIElement {
+
+    public static final Name NAME = Name.of("linkcard");
+
+    public static final String SITE_PART = "site";
+    public static final String AUTHOR_PART = "author";
+    public static final String TITLE_PART = "title";
+    public static final String TITLE_TEXT_PART = "title-text";
+    public static final String THUMBNAIL_PART = "thumbnail";
+    public static final String PICTURE_PART = "picture";
+    public static final String PLAY_PART = "play";
+
+    public static final String PICTURED_STATE = "pictured";
+    public static final String VIDEO_STATE = "video";
+
+    public static final State<UILinkCard, String> HREF = State.<UILinkCard, String>of("href", StateTypes.STRING,
+                    UILinkCard::href, UILinkCard::href, "").omittedWhen("")
+            .describedAs("The web address it links to.");
+    public static final State<UILinkCard, String> TITLE = State.<UILinkCard, String>of("title", StateTypes.STRING,
+                    c -> c.title, UILinkCard::title, "").omittedWhen("")
+            .describedAs("Shown instead of the page's own title.");
+    public static final State<UILinkCard, String> AUTHOR = State.<UILinkCard, String>of("author", StateTypes.STRING,
+                    c -> c.author, UILinkCard::author, "").omittedWhen("")
+            .describedAs("Shown instead of the page's author.");
+    public static final State<UILinkCard, String> THUMBNAIL = State.<UILinkCard, String>of("thumbnail",
+                    StateTypes.STRING, c -> c.thumbnail, UILinkCard::thumbnail, "").omittedWhen("")
+            .describedAs("A picture shown instead of the page's own.");
+
+    public static final WidgetContract<UILinkCard> CONTRACT = WidgetContracts.register(
+            WidgetContract.of(UILinkCard.class, "linkcard").state(HREF).state(TITLE).state(AUTHOR).state(THUMBNAIL)
+                    .build());
+
+    private final UIText site = new UIText("");
+    private final UIText authorText = new UIText("");
+    private final Button heading = new Button();
+    /* Its own text, so the title wraps: a button's label does not */
+    private final UIText headingText = new UIText("");
+    private final UIElement frame = new UIElement();
+    private final UIImage picture = new UIImage();
+    private final Button play = new Button("");
+    private final Tooltip address;
+
+    private String href = "", title = "", author = "", thumbnail = "";
+    private LinkPreview found = LinkPreview.EMPTY;
+    @Nullable
+    private CgWebResource loading;
+    /** Raised by every new load, so a late answer for an old address is dropped. */
+    private int load;
+    private boolean connected;
+    private String siteState = "";
+
+    public UILinkCard() {
+        super(NAME);
+        ShadowRoot shadow = attachShadow();
+        site.set(Attribute.PART, SITE_PART);
+        authorText.set(Attribute.PART, AUTHOR_PART);
+        heading.set(Attribute.PART, TITLE_PART);
+        headingText.set(Attribute.PART, TITLE_TEXT_PART);
+        heading.append(headingText);
+        frame.set(Attribute.PART, THUMBNAIL_PART);
+        picture.set(Attribute.PART, PICTURE_PART);
+        play.set(Attribute.PART, PLAY_PART);
+        frame.append(picture);
+        frame.append(play);
+        shadow.append(site);
+        shadow.append(authorText);
+        shadow.append(heading);
+        shadow.append(frame);
+        heading.onPressed.connect(this::open);
+        play.onPressed.connect(this::open);
+        picture.onMouseDown.connect(event -> {
+            if (event.getButtonId() == 0) open();
+        });
+        address = Tooltip.attach(heading, "");
+        whileConnected(() -> {
+            connected = true;
+            fetch();
+            return () -> {
+                connected = false;
+                stop();
+            };
+        });
+        show();
+    }
+
+    public UILinkCard(String href) {
+        this();
+        href(href);
+    }
+
+    public String href() {
+        return href;
+    }
+
+    public UILinkCard href(String value) {
+        if (value.equals(href)) return this;
+        href = value;
+        found = LinkPreview.EMPTY;
+        address.setText(CgWeb.address(href));
+        show();
+        if (connected) fetch();
+        return this;
+    }
+
+    public UILinkCard title(String value) {
+        title = value;
+        show();
+        return this;
+    }
+
+    public UILinkCard author(String value) {
+        author = value;
+        show();
+        return this;
+    }
+
+    public UILinkCard thumbnail(String value) {
+        thumbnail = value;
+        show();
+        return this;
+    }
+
+    /** Opens the link in the player's browser; nothing where it is not a web page. */
+    public void open() {
+        URI page = WebLink.of(CgWeb.address(href));
+        if (page != null) WebLink.open(page);
+    }
+
+    private void stop() {
+        load++;
+        if (loading != null) loading.release();
+        loading = null;
+    }
+
+    private void fetch() {
+        stop();
+        if (found != LinkPreview.EMPTY || WebLink.of(CgWeb.address(href)) == null) return;
+        int mine = load;
+        String from = CgWeb.address(href);
+        read(href, mine, html -> CgJob.run(() -> LinkPreview.page(html, from)).then(page -> {
+            if (mine != load) return;
+            take(page);
+            if (page.oembed().isEmpty()) return;
+            // A server's page asks its server for what it links to, too
+            String more = CgWeb.isOfServer(href) ? CgWeb.ofServer(page.oembed()) : page.oembed();
+            read(more, mine, json -> take(page.withOembed(json)));
+        }));
+    }
+
+    private void read(String url, int mine, Consumer<String> then) {
+        CgWebResource resource = CgWeb.fetch(url).kind(CgWeb.Kind.DATA).start();
+        loading = resource;
+        resource.whenReady(bytes -> {
+            resource.release();
+            if (mine == load) then.accept(new String(bytes, StandardCharsets.UTF_8));
+        }).onFailure(why -> resource.release());
+    }
+
+    private void take(LinkPreview page) {
+        found = page;
+        show();
+    }
+
+    private void show() {
+        URI page = WebLink.of(CgWeb.address(href));
+        String host = page == null ? "" : page.getHost().startsWith("www.") ? page.getHost().substring(4) : page.getHost();
+        String name = found.site().isEmpty() ? host : found.site();
+        line(site, name);
+        line(authorText, author.isEmpty() ? found.author() : author);
+        String shown = !title.isEmpty() ? title : !found.title().isEmpty() ? found.title() : CgWeb.address(href);
+        headingText.setText(shown);
+
+        String art = thumbnail;
+        if (art.isEmpty() && !found.picture().isEmpty()) {
+            art = CgWeb.isOfServer(href) ? CgWeb.ofServer(found.picture()) : found.picture();
+        }
+        picture.src().set(art);
+        frame.setDisplayed(!art.isEmpty());
+        setState(PICTURED_STATE, !art.isEmpty());
+        setState(VIDEO_STATE, found.video());
+
+        // Prefixed: the name is the page's to choose, and must not turn on a state of the card's own
+        String state = name.isEmpty() ? "" : "site-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+        if (!state.equals(siteState)) {
+            if (!siteState.isEmpty()) setState(siteState, false);
+            if (!state.isEmpty()) setState(state, true);
+            siteState = state;
+        }
+    }
+
+    private static void line(UIText text, String value) {
+        text.setText(value);
+        text.setDisplayed(!value.isEmpty());
+    }
+}

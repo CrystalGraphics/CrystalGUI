@@ -1,0 +1,114 @@
+/*
+ * A link to a web page, shown as a card (UILinkCard).
+ *
+ *   linkcard                 :state(pictured), :state(video), and the site's name: :state(site-youtube)
+ *     ::part(site)
+ *     ::part(author)
+ *     ::part(title)          a button
+ *       ::part(title-text)
+ *     ::part(thumbnail)
+ *       ::part(picture)
+ *       ::part(play)         a button over the picture
+ *
+ * A theme sets the --link-card-* variables.
+ */
+
+linkcard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 8px;
+    width: 100%;
+    max-width: 432px;
+    box-sizing: border-box;
+    padding: 12px 16px 16px;
+    border-left: 4px solid var(--link-card-accent);
+    border-radius: var(--radius-small);
+    background: var(--link-card-bg);
+
+    &:state(site-youtube) {
+        border-left-color: var(--link-card-youtube);
+    }
+
+    &:state(site-twitch) {
+        border-left-color: var(--link-card-twitch);
+    }
+
+    &:state(site-vimeo) {
+        border-left-color: var(--link-card-vimeo);
+    }
+
+    &::part(site) {
+        color: var(--fg-secondary);
+        font-size: var(--font-size-caption);
+    }
+
+    &::part(author) {
+        color: var(--fg);
+        font-size: var(--font-size-small);
+        font-weight: bold;
+    }
+
+    &::part(title) {
+        justify-content: flex-start;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+    }
+
+    &::part(title-text) {
+        overflow: visible;
+        white-space: normal;
+        color: var(--link);
+        font-size: var(--font-size-label);
+        font-weight: bold;
+    }
+
+    &::part(title):hover {
+        background: transparent;
+        text-decoration: underline;
+    }
+
+    &::part(thumbnail) {
+        position: relative;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    &::part(picture) {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: var(--radius-control);
+        cursor: pointer;
+    }
+
+    &::part(play) {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 56px;
+        height: 56px;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-pill);
+        background: var(--link-card-play-bg);
+        color: var(--fg-on-accent);
+        overlay: icon("crystalgui:actions/link");
+        overlay-size: 24px;
+        cursor: pointer;
+        transition: background-color var(--motion-fade-fast);
+    }
+
+    &::part(play):hover {
+        background: var(--link-card-play-hover);
+    }
+
+    &:state(video)::part(play) {
+        overlay: icon("crystalgui:actions/play");
+    }
+}

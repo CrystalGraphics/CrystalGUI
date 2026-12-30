@@ -629,6 +629,13 @@ Islands Dark's own colours.
 | `--launcher-tile-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |
 | `--launcher-tile-radius` | `var(--radius-control)` | base.css |
 | `--link` | `#4A88C7` | crystal-dark.css |
+| `--link-card-accent` | `var(--accent)` | base.css |
+| `--link-card-bg` | `var(--surface-raised)` | base.css |
+| `--link-card-play-bg` | `rgb(0 0 0 / 60%)` | base.css |
+| `--link-card-play-hover` | `rgb(0 0 0 / 80%)` | base.css |
+| `--link-card-twitch` | `#9146FF` | base.css |
+| `--link-card-vimeo` | `#1AB7EA` | base.css |
+| `--link-card-youtube` | `#FF0000` | base.css |
 | `--list-hover-bg` | `var(--hover-bg)` | base.css |
 | `--list-selected-bg` | `var(--selection-bg)` | base.css |
 | `--list-selected-inactive-bg` | `var(--selection-inactive-bg)` | base.css |

@@ -363,6 +363,15 @@ theme {
     --media-caption-fg: #FFFFFF;
     --media-caption-bg: rgb(0 0 0 / 75%);
 
+    /* A link card. Its edge takes the site's own colour where the card knows one */
+    --link-card-bg: var(--surface-raised);
+    --link-card-accent: var(--accent);
+    --link-card-youtube: #FF0000;
+    --link-card-twitch: #9146FF;
+    --link-card-vimeo: #1AB7EA;
+    --link-card-play-bg: rgb(0 0 0 / 60%);
+    --link-card-play-hover: rgb(0 0 0 / 80%);
+
     /* ── editor/ ───────────────────────────────────────────────────────────────────────────────────────────── */
 
     /* The find bar */
