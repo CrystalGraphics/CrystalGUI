@@ -152,19 +152,17 @@ final class MediaSettings extends Popover {
         if (player != null) {
             List<CgMediaTrack> text = player.textTracks(), audio = player.audioTracks();
             if (!text.isEmpty()) {
-                rows.add(row("media-settings-choice", "Off", () -> media.showSubtitles(-1)));
+                rows.add(choice("Off", () -> media.showSubtitles(-1)));
                 for (int i = 0; i < text.size(); i++) {
                     int at = i;
-                    rows.add(row("media-settings-choice", MediaCommands.name(text.get(i), "Subtitles", i),
-                            () -> media.showSubtitles(at)));
+                    rows.add(choice(MediaCommands.name(text.get(i), "Subtitles", i), () -> media.showSubtitles(at)));
                 }
             }
             if (audio.size() > 1) {
                 heading("Audio");
                 for (int i = 0; i < audio.size(); i++) {
                     int at = i;
-                    sounds.add(row("media-settings-choice", MediaCommands.name(audio.get(i), "Audio", i),
-                            () -> media.audioTrack(at)));
+                    sounds.add(choice(MediaCommands.name(audio.get(i), "Audio", i), () -> media.audioTrack(at)));
                 }
             }
         }
@@ -270,6 +268,14 @@ final class MediaSettings extends Popover {
         }
         button.onPressed.connect(press);
         return button;
+    }
+
+    /** A row for one of a list: taking it is the end of the visit, so the panel closes. */
+    private Row choice(String label, Runnable take) {
+        return row("media-settings-choice", label, () -> {
+            take.run();
+            hide();
+        });
     }
 
     private Row row(String cssClass, String label, Runnable press) {
