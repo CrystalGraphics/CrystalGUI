@@ -54,7 +54,7 @@ public final class FilePreviews {
         }
         contribute(Owner.PROCESS, sounds);
         FilePreview films = FilePreview.of("crystalgui:film", "Video").streams()
-                .view(document -> new MediaPreview(document, new UIVideo().autoplay(true)));
+                .view(document -> new MediaPreview(document, new UIVideo()));
         for (String each : FILMS) {
             films.files(DocumentKind.FilePatterns.extension(each));
         }

@@ -133,6 +133,12 @@ public final class PreviewSplit implements DocumentEditor {
     }
 
     @Override
+    public void chosen() {
+        text.chosen();
+        preview.chosen();
+    }
+
+    @Override
     public void setReadOnly(boolean readOnly) {
         text.setReadOnly(readOnly);
     }

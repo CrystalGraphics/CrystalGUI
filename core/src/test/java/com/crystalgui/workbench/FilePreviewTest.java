@@ -2,6 +2,11 @@ package com.crystalgui.workbench;
 
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.workbench.preview.FilePreviews;
+import com.crystalgui.workbench.preview.FilePreview;
+import com.crystalgui.document.DocumentKind;
+import com.crystalgui.core.dispose.Disposable;
+import com.crystalgui.core.async.Owner;
 import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.text.lang.CompletionItem;
 import com.crystalgui.text.lang.CompletionList;
@@ -288,6 +293,31 @@ public class FilePreviewTest extends UiDocumentTestBase {
         editor.closeQuickDocumentation();
         frames(2);
         assertSame(null, document.querySelector(".picture-card"));
+    }
+
+    /** What starts a film: its tab is told only when the file was picked in the tree. */
+    @Test
+    public void aTabIsToldOnlyWhenTheUserPickedItsFile() throws InterruptedException {
+        int[] chosen = {0};
+        Disposable preview = FilePreviews.process().contribute(Owner.PROCESS, FilePreview.of("test:chosen", "Chosen")
+                .files(DocumentKind.FilePatterns.extension("txt")).streams().view(opened -> new DocumentEditor() {
+                    private final UIElement view = new UIElement();
+
+                    @Override public UIElement view() { return view; }
+
+                    @Override public void chosen() { chosen[0]++; }
+                }));
+        try {
+            workbench.open(Resource.of(PLAIN));
+            until(() -> workbench.editors().tabFor(EditorInput.of(Resource.of(PLAIN))) != null);
+            frames(3);
+            assertEquals("a restore or a jump says nothing", 0, chosen[0]);
+            workbench.open(Resource.of(PLAIN), EditorOpenOptions.DEFAULT.chosenByUser());
+            frames(3);
+            assertEquals("its tab was already open", 1, chosen[0]);
+        } finally {
+            preview.dispose();
+        }
     }
 
     /** Ten frames of 100 ms. */

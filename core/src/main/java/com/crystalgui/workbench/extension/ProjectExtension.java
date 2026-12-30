@@ -18,6 +18,7 @@ import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.signal.ConnectionGroup;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.widget.collection.tree.TreeEditing;
+import com.crystalgui.workbench.EditorOpenOptions;
 import com.crystalgui.workbench.WorkbenchContext;
 import com.crystalgui.workbench.WorkbenchSettings;
 import com.crystalgui.workbench.dock.drag.DockDropZone;
@@ -120,7 +121,8 @@ public final class ProjectExtension implements WorkbenchExtension {
         }
 
         void bind() {
-            lifetime.add(tree.onFileChosen.connect(path -> workbench.open(Resource.of(path))));
+            lifetime.add(tree.onFileChosen.connect(
+                    path -> workbench.open(Resource.of(path), EditorOpenOptions.DEFAULT.chosenByUser())));
             // THE LISTING ANNOUNCES AND THE VIEW REDRAWS. The watcher used to call refresh() on this
             // widget directly, which is a model reaching for a view and is what kept the explorer inside
             // the engine. @see WorkspaceTreeSource#onDidInvalidate

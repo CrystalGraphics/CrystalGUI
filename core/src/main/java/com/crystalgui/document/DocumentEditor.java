@@ -48,6 +48,17 @@ public interface DocumentEditor {
     }
 
     /**
+     * The user picked this file in the project tree, whether it was open or not. A restored session, a jump
+     * and a search result do not say this.
+     *
+     * <pre>{@code
+     * @Override public void chosen() { player.play(); }
+     * }</pre>
+     */
+    default void chosen() {
+    }
+
+    /**
      * This <b>opening</b> refuses edits, whatever the model would allow.
      *
      * <p>A property of the view and never of the document, which is what makes it expressible at all:

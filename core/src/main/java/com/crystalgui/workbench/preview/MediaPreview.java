@@ -9,6 +9,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.media.UIMedia;
+import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.workbench.OpenInCommands;
 import com.crystalgui.workbench.editor.BinaryFileView;
@@ -76,6 +77,12 @@ final class MediaPreview implements DocumentEditor {
             case "hevc" -> "H.265";
             default -> name.toUpperCase(Locale.ROOT);
         };
+    }
+
+    /** A film picked in the tree starts; a sound waits to be played. */
+    @Override
+    public void chosen() {
+        if (media instanceof UIVideo) media.play();
     }
 
     @Override

@@ -7570,6 +7570,7 @@ com/crystalgui/document/DocumentEditor
   access public,abstract,interface
   extends java/lang/Object
   method public activated (Z)V
+  method public chosen ()V
   method public disposeView ()V
   method public readViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public setReadOnly (Z)V
@@ -28928,7 +28929,9 @@ com/crystalgui/workbench/EditorOpenOptions
   field public,static,final DEFAULT Lcom/crystalgui/workbench/EditorOpenOptions;
   method public at (Lcom/crystalgui/text/TextPoint;)Lcom/crystalgui/workbench/EditorOpenOptions;
   method public callback ()Ljava/lang/Runnable;
+  method public chosenByUser ()Lcom/crystalgui/workbench/EditorOpenOptions;
   method public focusing ()Lcom/crystalgui/workbench/EditorOpenOptions;
+  method public isChosenByUser ()Z
   method public keepingToolWindows ()Lcom/crystalgui/workbench/EditorOpenOptions;
   method public member (Ljava/lang/String;)Lcom/crystalgui/workbench/EditorOpenOptions;
   method public memberName ()Ljava/lang/String;
@@ -30832,6 +30835,7 @@ com/crystalgui/workbench/preview/PreviewSplit
   method public <init> (Lcom/crystalgui/workbench/editor/TextEditorView;Lcom/crystalgui/document/DocumentEditor;Lcom/crystalgui/workbench/preview/PreviewLayout;Ljava/util/function/Consumer;ZLjava/util/function/Consumer;)V
   method public activated (Z)V
   method public choose (Lcom/crystalgui/workbench/preview/PreviewLayout;)V
+  method public chosen ()V
   method public disposeView ()V
   method public isStacked ()Z
   method public layout ()Lcom/crystalgui/workbench/preview/PreviewLayout;
