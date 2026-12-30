@@ -6,7 +6,10 @@ import com.crystalgraphics.media.image.CgImages;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgraphics.svg.SvgGeometry;
+import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.SvgPicture;
+import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.command.ActionIcons;
@@ -32,8 +35,13 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
 /**
  * An SVG as its text says it is now, saved or not, or a picture file: on a {@link PictureCanvas}, under a toolbar.
+ *
+ * <p>Beside its text, the shape under the caret is outlined, and a click on a shape takes the caret to its element.</p>
  *
  * <p>Text that doesn't parse, as it often doesn't between two keystrokes, leaves the last drawing up, with a line under it
  * saying what is unfinished. Each edit is read on a worker, the newest replacing any still waiting; while the preview is
@@ -50,7 +58,7 @@ public final class PicturePreview implements DocumentEditor {
 
     private static final String RESOURCES = SourceRoots.RESOURCES + "/";
 
-    private record Read(@Nullable SvgPicture drawing, long bytes, @Nullable String problem) {
+    private record Read(@Nullable SvgPicture drawing, @Nullable SvgSourceMap sources, long bytes, @Nullable String problem) {
     }
 
     private final Document document;
@@ -72,6 +80,12 @@ public final class PicturePreview implements DocumentEditor {
     private boolean resumePaused, resumeLoops;
     private boolean stale = true;
     private long bytes;
+    /** The drawing shown and where its elements are in the text it was read from; null for a file of pixels. */
+    @Nullable
+    private SvgPicture drawn;
+    @Nullable
+    private SvgSourceMap sources;
+    private int caretWas = -1;
 
     public PicturePreview(Document document) {
         this.document = document;
@@ -98,6 +112,7 @@ public final class PicturePreview implements DocumentEditor {
         stage.append(canvas, sizes, player);
         root.append(toolbar, stage, problem);
         // A press on any of its controls leaves the keys with the picture, not with the tabs around it
+        canvas.onShapeClicked.connect(this::reveal);
         root.setFocusPolicy(FocusPolicy.CLICK);
         root.onFocus.connect(event -> {
             if (event.getTarget() == root) root.document().focus().requestPointerFocus(canvas);
@@ -141,6 +156,7 @@ public final class PicturePreview implements DocumentEditor {
             stale = false;
             read();
         }
+        followCaret();
         squares.setState(PreviewSplit.SELECTED_STATE, canvas.isTransparencyShown());
         grid.setState(PreviewSplit.SELECTED_STATE, canvas.isGridShown());
         // Lit for as long as the picture keeps to the window
@@ -178,6 +194,7 @@ public final class PicturePreview implements DocumentEditor {
         player.closePeek();
         canvas.clear();
         sizes.show(null);
+        drawn = null;
         stale = true;
     }
 
@@ -203,6 +220,9 @@ public final class PicturePreview implements DocumentEditor {
             if (read == null) return;
             bytes = read.bytes();
             if (read.drawing() != null) {
+                drawn = read.drawing();
+                sources = read.sources();
+                caretWas = -1;
                 canvas.show(read.drawing());
                 sizes.show(read.drawing());
             }
@@ -213,12 +233,64 @@ public final class PicturePreview implements DocumentEditor {
     private static Read read(String svg, @Nullable String path) {
         long size = svg.getBytes(StandardCharsets.UTF_8).length;
         try {
-            return new Read(SvgPicture.draft(svg, path), size, null);
+            return new Read(SvgPicture.draft(svg, path), SvgSourceMap.of(svg), size, null);
         } catch (SAXParseException unfinished) {
-            return new Read(null, size, "Line " + unfinished.getLineNumber() + ": " + unfinished.getMessage());
+            return new Read(null, null, size, "Line " + unfinished.getLineNumber() + ": " + unfinished.getMessage());
         } catch (Exception wrong) {
-            return new Read(null, size, String.valueOf(wrong.getMessage()));
+            return new Read(null, null, size, String.valueOf(wrong.getMessage()));
         }
+    }
+
+    /** Outlines the shape of the element the caret is in. */
+    private void followCaret() {
+        PreviewSplit split = PreviewSplit.around(root);
+        if (split == null || drawn == null || sources == null) return;
+        int caret = split.text().editor().getCaret();
+        if (caret == caretWas) return;
+        caretWas = caret;
+        canvas.outline(cornersOf(find(drawn.document(), sources.at(caret))));
+    }
+
+    /** A click on a shape: the caret goes to its element. */
+    private void reveal(SvgNode shape) {
+        PreviewSplit split = PreviewSplit.around(root);
+        if (split == null || sources == null) return;
+        int at = sources.start(shape.sourceIndex());
+        if (at < 0) return;
+        TextEditor editor = split.text().editor();
+        editor.setSelection(at, at);
+        editor.revealCaretCentred();
+    }
+
+    @Nullable
+    private static SvgNode find(SvgNode from, int element) {
+        if (element <= 0) return null;
+        if (from.sourceIndex() == element) return from;
+        for (SvgNode child : from.children()) {
+            SvgNode found = find(child, element);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** The corners of a node's box in viewBox units; null for one that draws nothing where it stands. */
+    @Nullable
+    private static float[] cornersOf(@Nullable SvgNode node) {
+        if (node == null) return null;
+        for (SvgNode up = node; up.parent() != null; up = up.parent()) {
+            if (!up.drawn()) return null;
+        }
+        float[] box = SvgGeometry.bounds(node);
+        if (box[2] <= 0f && box[3] <= 0f) return null;
+        Matrix4f to = SvgGeometry.ctm(node);
+        float[] corners = new float[8];
+        Vector3f at = new Vector3f();
+        for (int i = 0; i < 4; i++) {
+            to.transformPosition(at.set(box[0] + (i == 1 || i == 2 ? box[2] : 0f), box[1] + (i >= 2 ? box[3] : 0f), 0f));
+            corners[i * 2] = at.x;
+            corners[i * 2 + 1] = at.y;
+        }
+        return corners;
     }
 
     private void say(@Nullable String what) {

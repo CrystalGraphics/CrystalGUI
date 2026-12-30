@@ -11,7 +11,15 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.widget.display.UIImage;
 
+import java.util.Arrays;
 import javax.annotation.Nullable;
+
+import com.crystalgraphics.api.vector.CgStroke;
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgraphics.svg.SvgDocument;
+import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.render.SvgHit;
+import com.crystalgraphics.svg.render.SvgPainter;
 
 /** A picture, on a {@link PictureCanvas} with the grid between its pixels over it, or by itself in a {@link PictureCard}. */
 final class PictureElement extends UIImage {
@@ -36,6 +44,45 @@ final class PictureElement extends UIImage {
     @Nullable
     private CgImage drawnAs, keptFor;
 
+    /** The shape marked over a drawing: the corners of its box, in viewBox units. Null for none. */
+    @Nullable
+    private float[] outline;
+
+    void outline(@Nullable float[] corners) {
+        if (Arrays.equals(outline, corners)) return;
+        outline = corners;
+        repaint();
+    }
+
+    /** The shape of the drawing at {@code (x, y)} in this element's own space, or null. */
+    @Nullable
+    SvgNode shapeAt(float x, float y) {
+        Box box = box();
+        if (drawing == null || box == null) return null;
+        return SvgHit.shapeAt(drawing.document(), x, y, box.width(), box.height());
+    }
+
+    /** Where the viewBox is drawn in this element: x, y and the two scales. */
+    private float[] viewBoxFit(SvgDocument svg, float width, float height) {
+        float[] box = svg.viewBox();
+        return SvgPainter.fit(box == null ? 0f : box[0], box == null ? 0f : box[1], box == null ? width : box[2],
+                box == null ? height : box[3], svg.aspect(), 0f, 0f, width, height);
+    }
+
+    private void paintOutline(CgCanvas out, float width, float height) {
+        if (outline == null || drawing == null) return;
+        float[] fit = viewBoxFit(drawing.document(), width, height);
+        CgVectorPath.Builder path = CgVectorPath.builder();
+        for (int i = 0; i < 8; i += 2) {
+            float x = fit[0] + outline[i] * fit[2], y = fit[1] + outline[i + 1] * fit[3];
+            if (i == 0) path.moveTo(x, y);
+            else path.lineTo(x, y);
+        }
+        // One and a half screen pixels, whatever the canvas's zoom
+        float line = 1.5f / (canvas == null ? 1f : canvas.getZoom());
+        out.stroke(path.close().build(), CgStroke.of(line), computedStyle().argb(StylePropertyRegistry.OUTLINE_COLOR));
+    }
+
     PictureElement(@Nullable PictureCanvas canvas) {
         this.canvas = canvas;
         addClass(CLASS);
@@ -46,6 +93,7 @@ final class PictureElement extends UIImage {
         if (image != null && image != pixels) image.release();
         drawing = next;
         image = pixels;
+        outline = null;
         drawnAs = keptFor = null;
         brush = next != null ? CgBrush.svg(next) : pixels != null ? CgBrush.image(pixels) : null;
         Box box = box();
@@ -95,6 +143,7 @@ final class PictureElement extends UIImage {
             out.fill(0f, 0f, width, height, CgGrid.checker(squares, 0).cell(canvas == null ? SQUARE : SQUARE / canvas.getZoom()));
         }
         out.image(drawn, 0f, 0f, width, height);
+        paintOutline(out, width, height);
         if (canvas != null && canvas.isGridShown() && close) out.fill(0f, 0f, width, height, GRID.width(1f / out.deviceScale()));
         if (out.incompleteDraws() != loading) repaint();
     }

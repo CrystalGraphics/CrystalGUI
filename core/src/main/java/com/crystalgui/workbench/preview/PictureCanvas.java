@@ -3,11 +3,13 @@ package com.crystalgui.workbench.preview;
 import com.crystalgraphics.media.image.CgImage;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -74,6 +76,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         setFocusPolicy(FocusPolicy.CLICK);
         setState(TRANSPARENCY_STATE, true);
         addNode(picture, 0f, 0f);
+        clicks();
         onViewChanged.connect(() -> {
             if (!placing) {
                 moved = true;
@@ -84,6 +87,33 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         });
         ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(PictureCommands.MENU));
         onConnected(() -> document().scheduler().afterLayoutIfAbsent(this, settle));
+    }
+
+    /** A click on a drawing's shape: the press and release in one place, so a drag that moved the canvas is none. */
+    public final Signal.Value<SvgNode> onShapeClicked = new Signal.Value<>();
+
+    /** How far the pointer may move in a click, in surface pixels. */
+    private static final float CLICK_SLOP = 4f;
+    private float pressedX, pressedY;
+
+    private void clicks() {
+        onMouseDown.attachListener((element, event) -> {
+            pressedX = event.getPosition().x();
+            pressedY = event.getPosition().y();
+        }, true, false);
+        onMouseUp.attachListener((element, event) -> {
+            float x = event.getPosition().x(), y = event.getPosition().y();
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON
+                    || Math.abs(x - pressedX) > CLICK_SLOP || Math.abs(y - pressedY) > CLICK_SLOP) return;
+            Vector2f at = picture.toLocal(x, y);
+            SvgNode shape = picture.shapeAt(at.x, at.y);
+            if (shape != null) onShapeClicked.emit(shape);
+        }, true, false);
+    }
+
+    /** Marks a shape of the drawing shown: the four corners of its box in viewBox units, or null for none. */
+    public void outline(@Nullable float[] corners) {
+        picture.outline(corners);
     }
 
     // -- The picture

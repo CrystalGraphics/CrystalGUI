@@ -245,6 +245,8 @@ canvasview.picture-canvas {
 
 .picture-canvas-picture {
     border-color: transparent;
+    /* The box round the shape the caret is in */
+    outline-color: var(--accent);
 }
 
 canvasview.picture-canvas:state(transparency) .picture-canvas-picture,

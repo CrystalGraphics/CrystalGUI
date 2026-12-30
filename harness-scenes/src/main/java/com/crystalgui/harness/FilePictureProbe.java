@@ -227,6 +227,16 @@ public final class FilePictureProbe {
                 });
             }
         }
+        // A left click at "x,y" of the app's document, which starts under its window's title bar
+        String click = System.getProperty("crystalgui.harness.desktop.filePicture.click");
+        if (click != null) application.document().scheduler().after(workbench.regions().root(), 5f, () -> {
+            String[] xy = click.split(",");
+            int x = Integer.parseInt(xy[0].trim()), y = Integer.parseInt(xy[1].trim());
+            for (boolean down : new boolean[] {true, false}) {
+                application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0,
+                        CgMouseCodes.LEFT_BUTTON, down, 0f, System.currentTimeMillis()));
+            }
+        });
         // Keys pressed on the first player shown, as CgKeyCodes names less KEY_: "F" or "PERIOD,PERIOD"
         String keys = System.getProperty("crystalgui.harness.desktop.filePicture.keys");
         if (keys != null) application.document().scheduler().after(workbench.regions().root(), 0.5f, () -> press(keys));
