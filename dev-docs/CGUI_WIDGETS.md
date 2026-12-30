@@ -716,6 +716,7 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT 
 - Both are `UIMedia`: `play`, `pause`, `seek`, `skip`, `volume`, `mute`, `speed`, `loop`, `controls(false)`.
 - A pasted video, audio or subtitle link dropped on a project is saved as its file (`LinkedPicture.fetchFile`); given
   to `src` instead, it streams.
+- A video is drawn by `object-fit` and `object-position`, `contain` unless a sheet says otherwise.
 - A player opens when the element is first shown and is given back when it leaves the tree. Out of sight it pauses.
 - The volume and mute somebody last chose are every player's, and are kept for next time.
 - `clip.poster(address)` is shown until it first plays; `silenced(true)` starts with no sound until somebody unmutes;

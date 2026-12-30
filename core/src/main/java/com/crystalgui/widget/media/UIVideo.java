@@ -7,6 +7,10 @@ import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.DrawableAlign;
+import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
@@ -15,9 +19,9 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.text.UIText;
 
 import java.util.List;
 import java.util.Objects;
@@ -183,9 +187,21 @@ public class UIVideo extends UIMedia {
             ctx.passes(convert);
             int w = playing.videoWidth(), h = playing.videoHeight();
             if (picture == null || w <= 0 || h <= 0) return;
-            float scale = Math.min(box.width() / w, box.height() / h);
-            float width = w * scale, height = h * scale;
-            ctx.canvas().image(picture, (box.width() - width) / 2f, (box.height() - height) / 2f, width, height);
+            ComputedStyle style = UIVideo.this.computedStyle();
+            ObjectFit fit = style.get(StylePropertyRegistry.OBJECT_FIT);
+            float contain = Math.min(box.width() / w, box.height() / h);
+            float scale = switch (fit) {
+                case FILL, CONTAIN -> contain;
+                case COVER -> Math.max(box.width() / w, box.height() / h);
+                case NONE -> 1;
+                case SCALE_DOWN -> Math.min(1, contain);
+            };
+            float width = fit == ObjectFit.FILL ? box.width() : w * scale;
+            float height = fit == ObjectFit.FILL ? box.height() : h * scale;
+            DrawableAlign at = style.get(StylePropertyRegistry.OBJECT_POSITION);
+            // The element clips what cover and none spill
+            ctx.canvas().image(picture, (box.width() - width) * at.xFactor() + at.xOffset(),
+                    (box.height() - height) * at.yFactor() + at.yOffset(), width, height);
         }
     }
 }

@@ -12,6 +12,8 @@ import com.crystalgui.widget.text.UIText;
 import com.crystalgui.workbench.OpenInCommands;
 import com.crystalgui.workbench.editor.BinaryFileView;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /**
@@ -55,6 +57,8 @@ final class MediaPreview implements DocumentEditor {
         if (root.box() == null) return;
         CgMediaPlayer player = media.player();
         String size = player != null && player.videoWidth() > 0 ? player.videoWidth() + " × " + player.videoHeight() + "   " : "";
+        double rate = player == null || !player.hasVideo() ? 0 : player.frameRate();
+        if (rate > 0) size += new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(rate) + " fps   ";
         String now = size + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size(bytes);
         if (!now.equals(info.getText())) info.setText(now);
     }
