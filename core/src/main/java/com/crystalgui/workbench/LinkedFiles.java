@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A pasted picture address as a file, so whatever takes pasted files takes it: it is downloaded, written beside the
+ * A pasted picture, film or sound address as a file, so whatever takes pasted files takes it: it is downloaded, written beside the
  * clipboard's other temporary files and handed on. A refusal is a notification.
  *
  * <pre>{@code
@@ -27,7 +27,7 @@ public final class LinkedFiles {
 
     /** {@code then} runs with the one file, during the scheduler's drain; not where it failed or was cancelled. */
     public static void fetch(String link, Consumer<TransferFiles> then) {
-        LinkedPicture.fetch(CgJobKey.of(new Object(), "linked-picture"), link,
+        LinkedPicture.fetchFile(CgJobKey.of(new Object(), "linked-picture"), link,
                 picture -> JobScheduler.shared()
                         .job(CgJobKey.of(new Object(), "linked-file"), CgJobLane.INTERACTIVE, context -> {
                             List<Path> written = ClipboardFiles.write(

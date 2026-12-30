@@ -23071,6 +23071,7 @@ com/crystalgui/ui/service/LinkedPicture
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static fetch (Lcom/crystalgraphics/job/CgJobKey;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/ui/service/LinkedPicture$Download;
+  method public,static fetchFile (Lcom/crystalgraphics/job/CgJobKey;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/ui/service/LinkedPicture$Download;
   method public,static is (Ljava/lang/String;)Z
 com/crystalgui/ui/service/LinkedPicture$Download
   access public,final

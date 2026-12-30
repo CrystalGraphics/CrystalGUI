@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgraphics.media.CgMediaTypes;
 import com.crystalgraphics.media.image.codec.CgDecodeRequest;
 import com.crystalgraphics.media.image.codec.CgImageCaps;
 import com.crystalgraphics.media.image.codec.CgImageCodecs;
@@ -28,6 +29,8 @@ import java.util.function.Consumer;
  * the address ends. An address that turns out to be a web page, as a Tenor or Giphy share link is, gives the picture
  * the page names for its link preview ({@code og:image}), one step and no further.
  *
+ * <p>{@link #fetchFile} takes a film, sound or subtitle link too, for a destination that keeps any file.</p>
+ *
  * <pre>{@code
  * if (LinkedPicture.is(text)) {
  *     LinkedPicture.Download download = LinkedPicture.fetch(CgJobKey.of(this, "link"), text,
@@ -44,7 +47,8 @@ import java.util.function.Consumer;
  * </ul>
  *
  * @param name      a file name without its extension, taken from the address
- * @param extension what the bytes are: {@code png}, {@code jpg}, {@code gif}, {@code webp}, {@code bmp}, {@code svg}
+ * @param extension what the bytes are: {@code png}, {@code jpg}, {@code gif}, {@code webp}, {@code bmp}, {@code svg},
+ *                  and from {@link #fetchFile} also {@code mp4}, {@code webm}, {@code mp3} and the other media types
  * @param file      the file as the site sent it
  */
 public record LinkedPicture(String name, String extension, byte[] file) {
@@ -58,12 +62,13 @@ public record LinkedPicture(String name, String extension, byte[] file) {
         return name + "." + extension;
     }
 
-    /** Whether {@code text} is one address a picture could be at. It says nothing of what is there. */
+    /** Whether {@code text} is one address a picture, film or sound could be at. It says nothing of what is there. */
     public static boolean is(@Nullable String text) {
         if (text == null) return false;
         String link = text.trim();
         if (link.chars().anyMatch(Character::isWhitespace)) return false;
-        return starts(link, "https://") || starts(link, "http://") || starts(link, "data:image/");
+        return starts(link, "https://") || starts(link, "http://") || starts(link, "data:image/")
+                || starts(link, "data:video/") || starts(link, "data:audio/");
     }
 
     /**
@@ -73,7 +78,24 @@ public record LinkedPicture(String name, String extension, byte[] file) {
      * @param refused why not, as a sentence
      */
     public static Download fetch(CgJobKey key, String link, Consumer<LinkedPicture> done, Consumer<String> refused) {
-        Download download = new Download(link.trim(), done, refused);
+        return follow(key, new Download(link.trim(), false, done, refused));
+    }
+
+    /**
+     * {@link #fetch} for a destination that keeps any file, so a film, sound or subtitle link is taken too, up to
+     * {@code CgWeb.Kind.MEDIA}'s size. To play a link rather than save it, give the address to a player, which
+     * streams it.
+     *
+     * <pre>{@code
+     * LinkedPicture.fetchFile(CgJobKey.of(this, "link"), link, got -> write(got.fileName(), got.file()), warn);
+     * }</pre>
+     */
+    public static Download fetchFile(CgJobKey key, String link, Consumer<LinkedPicture> done,
+                                     Consumer<String> refused) {
+        return follow(key, new Download(link.trim(), true, done, refused));
+    }
+
+    private static Download follow(CgJobKey key, Download download) {
         JobScheduler.shared().follow(key, download);
         return download;
     }
@@ -86,19 +108,25 @@ public record LinkedPicture(String name, String extension, byte[] file) {
         private String name;
         private CgWebResource resource;
         private boolean fromPage;
+        private final boolean media;
         private final CgProgressTracker tracker = new CgProgressTracker(System::currentTimeMillis);
         private final Consumer<LinkedPicture> done;
         private final Consumer<String> refused;
         private long total = -1, got = -1;
         private boolean cancelled;
 
-        private Download(String link, Consumer<LinkedPicture> done, Consumer<String> refused) {
+        private Download(String link, boolean media, Consumer<LinkedPicture> done, Consumer<String> refused) {
             this.link = link;
+            this.media = media;
             this.name = nameOf(link);
             this.done = done;
             this.refused = refused;
-            this.resource = CgWeb.fetch(link).start();
+            this.resource = request(link);
             tracker.begin("Downloading " + name, -1, CgProgress.Unit.BYTES);
+        }
+
+        private CgWebResource request(String address) {
+            return media ? CgWeb.fetch(address).kind(CgWeb.Kind.MEDIA).start() : CgWeb.fetch(address).start();
         }
 
         /** In bytes; its total is -1 until the site has said. */
@@ -124,7 +152,7 @@ public record LinkedPicture(String name, String extension, byte[] file) {
             byte[] bytes = resource.bytes();
             String why = resource.failure();
             resource.release();
-            Result result = bytes == null ? new Result(null, refusal(link, why)) : read(name, bytes);
+            Result result = bytes == null ? new Result(null, refusal(link, why)) : read(name, bytes, media);
             if (A_PAGE.equals(result.refusal) && !fromPage) {
                 String named = pictureOf(link, bytes);
                 if (named != null) {
@@ -143,7 +171,7 @@ public record LinkedPicture(String name, String extension, byte[] file) {
             name = nameOf(picture);
             total = got = -1;
             tracker.begin("Downloading " + name, -1, CgProgress.Unit.BYTES);
-            resource = CgWeb.fetch(picture).start();
+            resource = request(picture);
         }
 
         @Override
@@ -156,7 +184,7 @@ public record LinkedPicture(String name, String extension, byte[] file) {
     private record Result(@Nullable LinkedPicture picture, @Nullable String refusal) {
     }
 
-    private static Result read(String name, byte[] bytes) {
+    private static Result read(String name, byte[] bytes, boolean media) {
         String head = new String(bytes, 0, Math.min(bytes.length, 4096), StandardCharsets.UTF_8)
                 .trim().toLowerCase(Locale.ROOT);
         if (head.startsWith("<") || head.startsWith("\ufeff<")) {
@@ -171,7 +199,11 @@ public record LinkedPicture(String name, String extension, byte[] file) {
                     .format().extensions().get(0);
             return new Result(new LinkedPicture(name, format, bytes), null);
         } catch (CgImageException unreadable) {
-            return new Result(null, "What that link holds is not a picture this can read.");
+            // Pictures are asked first: an AVIF starts as an MP4 does
+            String type = media ? CgMediaTypes.extension(bytes) : null;
+            if (type != null) return new Result(new LinkedPicture(name, type, bytes), null);
+            return new Result(null, media ? "What that link holds is not a file this can read."
+                    : "What that link holds is not a picture this can read.");
         }
     }
 
