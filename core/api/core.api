@@ -26234,7 +26234,9 @@ com/crystalgui/widget/link/LinkPreview
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static file (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
+  method public,static image (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
   method public,static isFile (Ljava/lang/String;)Z
+  method public,static isImage (Ljava/lang/String;)Z
   method public,static page (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
   method public,static pageOf (Ljava/lang/String;)Ljava/lang/String;
   method public,static post (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
@@ -26248,6 +26250,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DESCRIPTION_PART Ljava/lang/String;
   field public,static,final HREF Lcom/crystalgui/ui/contract/State;
+  field public,static,final IMAGE_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PICTURED_STATE Ljava/lang/String;
   field public,static,final PICTURE_PART Ljava/lang/String;

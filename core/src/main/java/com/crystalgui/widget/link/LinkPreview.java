@@ -44,6 +44,24 @@ public record LinkPreview(String title, String site, String author, String descr
     private static final Pattern FILE = Pattern.compile(
             "(?i)https?://[^/?#]+/[^?#]*\\.(?:mp4|m4v|webm|mov|mkv|m3u8)(?:[?#].*)?");
 
+    private static final Pattern PICTURE = Pattern.compile(
+            "(?i)https?://[^/?#]+/[^?#]*\\.(?:png|apng|jpe?g|gif|webp|avif|svg)(?:[?#].*)?");
+
+    /** Whether {@code address} is a picture file itself, animated or still, by its name. */
+    public static boolean isImage(String address) {
+        return PICTURE.matcher(address).matches();
+    }
+
+    /** The preview of a picture file, as {@link #file} is a video's: its name, and itself to show. */
+    public static LinkPreview image(String address) {
+        return new LinkPreview(name(address), "", "", "", address, false, false, false, "", "", false);
+    }
+
+    private static String name(String address) {
+        String path = address.split("[?#]", 2)[0];
+        return path.substring(path.lastIndexOf('/') + 1);
+    }
+
     /** Whether {@code address} is a video file itself, by its name, and not a page about one. */
     public static boolean isFile(String address) {
         return FILE.matcher(address).matches();
@@ -57,9 +75,7 @@ public record LinkPreview(String title, String site, String author, String descr
      * }</pre>
      */
     public static LinkPreview file(String address) {
-        String path = address.split("[?#]", 2)[0];
-        return new LinkPreview(path.substring(path.lastIndexOf('/') + 1), "", "", "", "", true, false, false, "",
-                address, false);
+        return new LinkPreview(name(address), "", "", "", "", true, false, false, "", address, false);
     }
 
     public static LinkPreview page(String html, String address) {

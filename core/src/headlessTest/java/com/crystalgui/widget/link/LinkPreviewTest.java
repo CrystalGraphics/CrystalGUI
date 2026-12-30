@@ -75,6 +75,9 @@ public class LinkPreviewTest {
     public void aVideoFileIsPlayedAndAWebPlayerIsNot() {
         assertTrue(LinkPreview.isFile("https://a.org/b/Clip.MP4?x=1"));
         assertFalse(LinkPreview.isFile("https://a.mov/watch") || LinkPreview.isFile("https://a.org/w?f=b.mp4"));
+        assertTrue(LinkPreview.isImage("https://a.org/cat.GIF?w=1"));
+        assertFalse(LinkPreview.isImage("https://a.org/cat.gif.html"));
+        assertEquals("https://a.org/cat.gif", LinkPreview.image("https://a.org/cat.gif").picture());
         assertEquals("Clip.webm", LinkPreview.file("https://a.org/Clip.webm#t=3").title());
         assertEquals("https://a.org/c.mp4", film("<meta property=\"og:video\" content=\"/c.mp4\">"));
         assertEquals("https://a.org/v/7", film("<meta property=\"og:video:url\" content=\"/v/7\">"

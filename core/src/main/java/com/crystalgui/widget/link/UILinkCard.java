@@ -45,12 +45,13 @@ import javax.annotation.Nullable;
  *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
  *   <li>Only {@code http} and {@code https} links open.</li>
  *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}).</li>
+ *   <li>A link to a picture file, such as a {@code .gif}, shows the picture whole, and an animated one plays.</li>
  *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
  *       the player at once, paused.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
  *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, and {@code player} once a video has been started. States:
- *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, and the site's name, as {@code :state(site-youtube)}.</li>
+ *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
 public class UILinkCard extends UIElement {
@@ -71,6 +72,7 @@ public class UILinkCard extends UIElement {
     public static final String VIDEO_STATE = "video";
     public static final String COMPACT_STATE = "compact";
     public static final String TALL_STATE = "tall";
+    public static final String IMAGE_STATE = "image";
 
     /** The most of a page's description the card shows, in characters. */
     private static final int DESCRIBED = 300;
@@ -241,6 +243,10 @@ public class UILinkCard extends UIElement {
             take(LinkPreview.file(from));
             return;
         }
+        if (LinkPreview.isImage(from)) {
+            take(LinkPreview.image(from));
+            return;
+        }
         String post = LinkPreview.postSource(from);
         if (!post.isEmpty()) {
             // A server's page asks its server for this too, which refuses it: the reader's address goes nowhere
@@ -292,6 +298,7 @@ public class UILinkCard extends UIElement {
         frame.setDisplayed(framed);
         setState(PICTURED_STATE, framed);
         setState(VIDEO_STATE, found.video());
+        setState(IMAGE_STATE, LinkPreview.isImage(CgWeb.address(href)));
         setState(COMPACT_STATE, !art.isEmpty() && found.small());
         setState(TALL_STATE, !art.isEmpty() && found.tall() && !found.small());
 
