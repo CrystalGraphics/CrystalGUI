@@ -124,7 +124,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             event.preventDefault();
             pointer(event.getPosition(), -1, false, event.getScroll());
         });
-        onMouseLeave.connect(event -> pointer(event.getPosition(), -1, false, 0f));
+        onMouseLeave.connect(event -> pointerLeft(event.getPosition()));
         // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
         forwardOutsideDrags();
         events.getGroup(CompositionEvent.class).connect(event -> {
@@ -526,6 +526,25 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         appDocument.aim(target.client);
         appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(there.x), Math.round(there.y), 0, 0,
                 button, pressed, wheel, System.currentTimeMillis()));
+    }
+
+    /** Where no application has anything: a title bar's client is above its page's corner, at negative positions. */
+    private static final int NOWHERE = -1_000_000;
+
+    /**
+     * Tells the application the pointer is over none of it. Not where the pointer went: that is often still inside this
+     * page's bounds, under the window in front, and the page would go on hovering what is there.
+     */
+    private void pointerLeft(ReadOnlyVec2f at) {
+        UIDocument shell = document();
+        if (shell == null) return;
+        // A drag that started here keeps its moves
+        if (shell.input().pointerCaptureTarget() == this) {
+            pointer(at, -1, false, 0f);
+            return;
+        }
+        appDocument.mouse(new CgSystemInput.Mouse.Event(NOWHERE, NOWHERE, 0, 0, -1, false, 0f,
+                System.currentTimeMillis()));
     }
 
     /**
