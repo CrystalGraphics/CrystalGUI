@@ -98,6 +98,7 @@ import com.crystalgui.app.shadergraph.ShaderGraphDocument;
 import com.crystalgui.document.Document;
 import com.crystalgui.graph.NodeData;
 import com.crystalgui.harness.DesktopBaselineProbe;
+import com.crystalgui.harness.FileActionProbe;
 import com.crystalgui.harness.EmojiScrollProbe;
 import com.crystalgui.harness.FilePictureProbe;
 import com.crystalgui.harness.FileScrollProbe;
@@ -262,6 +263,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
 
     private WorkbenchApplication editor;
+    /** -Dcrystalgui.harness.desktop.actions=true: times the editor's file actions. @see FileActionProbe */
+    private FileActionProbe actions;
 
     /** Runs {@code work} on the editor's own document: its tree is touched by that thread alone. */
     private void onEditor(Runnable work) {
@@ -403,6 +406,9 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (EMOJI_SCROLL) emojiScroll = emojiScrollProbe();
         if (!FILE_SCROLL.isEmpty()) fileScroll = fileScrollProbe();
         if (!FILE_PICTURE.isEmpty()) filePicture = filePictureProbe();
+        if (Boolean.getBoolean("crystalgui.harness.desktop.actions")) {
+            actions = new FileActionProbe(editor.workbench(), HarnessServer.PROJECT_ID);
+        }
         // The Frame Profiler open for the whole run, live: what its own refresh costs a frame being profiled.
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
         // The bank, an application from a server's files, on its fixture: no server behind it
@@ -664,7 +670,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     }
 
     private boolean probing() {
-        return traceCost != null || hoverSweep != null || emojiScroll != null || fileScroll != null || filePicture != null || closeWhenClean || graphCost != null || PROFILER_SHOT
+        return actions != null || traceCost != null || hoverSweep != null || emojiScroll != null || fileScroll != null || filePicture != null || closeWhenClean || graphCost != null || PROFILER_SHOT
                 || MINIMISE_SHOT || THEMED || LAUNCHER || bankCanvas != null || PROFILER_ANIMATIONS;
     }
 
@@ -673,6 +679,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (hoverSweep != null && hoverSweep.frame(System.nanoTime() - workStart)) hoverSweepDone = true;
         if (emojiScroll != null && emojiScroll.frame()) emojiScrollDone = true;
         if (fileScroll != null && !fileScrollDone && fileScroll.frame()) fileScrollDone = true;
+        if (actions != null) onEditor(actions::frame);
         if (filePicture != null) {
             if (viewport.presentedFrames() == 100) viewport.run(() -> {
                 for (WindowFrame window : desktop.windowManager().windows()) if (!window.isMaximized()) window.maximize();
@@ -2536,7 +2543,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone && !launcherDone && !launchDone
+        return (actions == null || !actions.done()) && !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !fileScrollDone && (filePicture == null || !filePicture.done()) && !baselineDone && !themedDone && !launcherDone && !launchDone
                 && !motionClipsDone && !animationsDone;
     }
 

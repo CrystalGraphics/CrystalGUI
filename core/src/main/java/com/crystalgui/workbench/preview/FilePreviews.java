@@ -30,12 +30,23 @@ public final class FilePreviews {
             for (String each : format.extensions()) pictures.files(DocumentKind.FilePatterns.extension(each));
         }
         contribute(Owner.PROCESS, pictures);
+        FilePreview fonts = FilePreview.of("crystalgui:font", "Font").view(FontPreview::new);
+        for (String each : new String[]{"ttf", "otf", "ttc", "otc", "woff", "woff2"}) {
+            fonts.files(DocumentKind.FilePatterns.extension(each));
+        }
+        contribute(Owner.PROCESS, fonts);
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:markdown", "Markdown")
                 .files(DocumentKind.FilePatterns.extension("md"), DocumentKind.FilePatterns.extension("markdown"))
                 .view(MarkdownPreview::new));
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:html", "Page")
                 .files(DocumentKind.FilePatterns.extension("html"), DocumentKind.FilePatterns.extension("htm"))
                 .view(HtmlPreview::new));
+        // A material is a .yaml under a materials folder; any other .yaml is only text
+        contribute(Owner.PROCESS, FilePreview.of("crystalgui:material", "Material")
+                .files(DocumentKind.FilePatterns.extension("yaml"), DocumentKind.FilePatterns.extension("yml"),
+                        DocumentKind.FilePatterns.extension("shader"))
+                .where(resource -> resource.name().endsWith(".shader") || ("/" + resource.path()).contains("/materials/"))
+                .view(MaterialPreview::new));
     }
 
     public static FilePreviews process() {

@@ -42,11 +42,11 @@ public class ImageSetTest {
 
     @Test
     public void anUnreadableTypeIsDroppedAndTheFirstOfAResolutionKept() {
-        CgUiImage.ImageSet set = set("image-set(\"a:a.jxl\" type(\"image/jxl\"), \"a:w.webp\" type(\"image/webp\"), "
+        CgUiImage.ImageSet set = set("image-set(\"a:a.tiff\" type(\"image/tiff\"), \"a:w.webp\" type(\"image/webp\"), "
                 + "\"a:late.png\" 1x)");
         assertEquals(1, set.options().size());
         assertEquals("a:w.webp", path(set, 1f));
-        assertEquals(CgUiImage.NONE, ImageValue.parse("image-set(\"a:a.jxl\" type(\"image/jxl\"))"));
+        assertEquals(CgUiImage.NONE, ImageValue.parse("image-set(\"a:a.tiff\" type(\"image/tiff\"))"));
     }
 
     @Test

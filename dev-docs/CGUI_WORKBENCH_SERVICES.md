@@ -944,8 +944,8 @@ Every shipped kind splits:
 
 ### Previews: a file beside what it looks like
 
-`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs, picture files
-and Markdown are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
+`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs, picture files,
+Markdown, HTML, materials (`.shader`, and `.yaml` under `materials/`) and fonts are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
 project's other files. A text file opens as a `PreviewSplit`, its text beside its preview; one that isn't text opens as the preview alone.
 
 ```java
@@ -954,6 +954,7 @@ workbench.previews().contribute(workbench.owner(), FilePreview.of("mymod:recipe"
         .view(document -> new RecipeCard(document)));          // a DocumentEditor, made once per pane
 ```
 
+- **`.where(resource -> ...)` narrows what the patterns match**: the material preview takes `.yaml` only under `materials/`.
 - **A view's editor may be a split**, so never cast it: `TextEditorView.in(editor)` is the text in it, or null.
 - **Follow the model, not the disk**: `document.model().onChanged()` fires for unsaved edits. Read on a job, and keep the
   last good picture while the text doesn't parse.
