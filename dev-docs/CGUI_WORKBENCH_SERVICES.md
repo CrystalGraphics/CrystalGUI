@@ -634,6 +634,15 @@ version held and the server answers "unchanged" without the bytes. Contents over
 Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a
 creation of the same bytes are one rename.
 
+A create, folder, delete, rename or copy shows in the copy as soon as it is asked for, and is taken back if the
+server refuses. Watches still fire only for what the server says; a view listing folders also redraws on
+`onDidExpect`:
+
+```java
+workspace.files().create(Resource.of(path), bytes);   // copy.entry(path.path()) is already there
+workspace.onDidExpect.connect(folder -> relist(folder));
+```
+
 ### A workbench over one project
 
 ```java

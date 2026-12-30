@@ -208,6 +208,10 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
     public WorkspaceTreeSource(WorkspaceClient workspace, @Nullable String only) {
         this.workspace = workspace;
         this.only = only;
+        // Null in a test of the rows alone
+        if (workspace != null) workspace.onDidExpect.connect(folder -> {
+            if (children.containsKey(folder)) invalidate(folder);
+        });
     }
 
     /** The last failure, for a status line. Null when nothing has gone wrong. */

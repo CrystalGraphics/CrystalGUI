@@ -31,6 +31,9 @@ import java.util.TreeMap;
  * }</pre>
  *
  * <p>Paths are within the project, {@code ""} being its root. Safe to read from any thread.</p>
+ *
+ * <p>It shows this client's own creates, deletes and moves as soon as they are asked for, and takes them back if the
+ * server refuses.</p>
  */
 public final class ProjectCopy {
 
@@ -39,6 +42,21 @@ public final class ProjectCopy {
     private String epoch = "";
     private long revision;
     private boolean arrived;
+    /** What this client has asked for and not yet been told of, over {@link #entries}. */
+    private final Map<String, Expected> expected = new LinkedHashMap<>();
+
+    private static final class Expected {
+        final Object by;
+        /** Null: it goes. */
+        @Nullable
+        final TreeEntry entry;
+        boolean confirmed;
+
+        Expected(Object by, @Nullable TreeEntry entry) {
+            this.by = by;
+            this.entry = entry;
+        }
+    }
 
     ProjectCopy(String project) {
         this.project = project;
@@ -63,17 +81,15 @@ public final class ProjectCopy {
 
     @Nullable
     public synchronized TreeEntry entry(String path) {
-        return entries.get(path);
+        Expected change = expected.get(path);
+        return change == null ? entries.get(path) : change.entry;
     }
 
     /** What is directly inside {@code folder}. */
     public synchronized List<TreeEntry> children(String folder) {
         String prefix = folder.isEmpty() ? "" : folder + "/";
         List<TreeEntry> out = new ArrayList<>();
-        Collection<TreeEntry> under = folder.isEmpty() ? entries.values()
-                // '0' follows '/', so this is exactly the paths that start "folder/"
-                : entries.subMap(prefix, true, folder + "0", false).values();
-        for (TreeEntry each : under) {
+        for (TreeEntry each : under(folder)) {
             if (each.path().indexOf('/', prefix.length()) < 0) out.add(each);
         }
         return out;
@@ -81,7 +97,47 @@ public final class ProjectCopy {
 
     /** Every file and folder, in path order. */
     public synchronized List<TreeEntry> all() {
-        return new ArrayList<>(entries.values());
+        return new ArrayList<>(under(""));
+    }
+
+    /** Everything under {@code folder}, at any depth, as expected. */
+    private Collection<TreeEntry> under(String folder) {
+        // '0' follows '/', so the range is exactly the paths that start "folder/"
+        NavigableMap<String, TreeEntry> range = folder.isEmpty() ? entries
+                : entries.subMap(folder + "/", true, folder + "0", false);
+        if (expected.isEmpty()) return range.values();
+        NavigableMap<String, TreeEntry> view = new TreeMap<>(range);
+        for (Map.Entry<String, Expected> each : expected.entrySet()) {
+            if (!folder.isEmpty() && !each.getKey().startsWith(folder + "/")) continue;
+            if (each.getValue().entry == null) view.remove(each.getKey());
+            else view.put(each.getKey(), each.getValue().entry);
+        }
+        return view.values();
+    }
+
+    /** {@code path} is expected to hold {@code entry}, or to go where it is null. {@code by} names the request. */
+    synchronized void expect(Object by, String path, @Nullable TreeEntry entry) {
+        expected.put(path, new Expected(by, entry));
+    }
+
+    /** {@code path} and everything under it, as expected. */
+    synchronized List<TreeEntry> subtree(String path) {
+        List<TreeEntry> out = new ArrayList<>();
+        TreeEntry own = entry(path);
+        if (own != null) out.add(own);
+        out.addAll(under(path));
+        return out;
+    }
+
+    /** The server did it: kept until the next delta, which says what really happened. */
+    synchronized void confirm(Object by) {
+        for (Expected each : expected.values()) {
+            if (each.by == by) each.confirmed = true;
+        }
+    }
+
+    synchronized void refuse(Object by) {
+        expected.values().removeIf(each -> each.by == by);
     }
 
     /** Takes a delta, and says what it changed; the first tree changes nothing. */
@@ -112,6 +168,8 @@ public final class ProjectCopy {
         }
         epoch = delta.epoch();
         revision = delta.revision();
+        expected.entrySet().removeIf(each -> each.getValue().confirmed
+                || entries.containsKey(each.getKey()) == (each.getValue().entry != null));
         if (!arrived) {
             arrived = true;
             return Collections.emptyList();

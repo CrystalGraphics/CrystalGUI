@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import java.util.function.Function;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
 import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
@@ -88,6 +89,21 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
             @Override
             public void arrived(String version, byte[] content) {
                 service.cache().put(version, content);
+            }
+
+            @Override
+            public FileOperations.Expectation creating(Resource resource, boolean directory, byte[] content) {
+                return expect(by -> service.expectCreated(by, resource, directory, content, server().actor()));
+            }
+
+            @Override
+            public FileOperations.Expectation removing(Resource resource) {
+                return expect(by -> service.expectRemoved(by, resource));
+            }
+
+            @Override
+            public FileOperations.Expectation moving(Resource from, Resource to, boolean keep) {
+                return expect(by -> service.expectMoved(by, from, to, keep));
             }
 
             @Override
@@ -282,6 +298,19 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
 
     /** The list of projects changed on the server; {@link Workspace#projects()} holds it. */
     public final Signal.Action onDidChangeProjects = new Signal.Action();
+
+    /** A folder whose listing shows something asked for and not yet done, or has just lost it. */
+    public final Signal.Value<CgPath> onDidExpect = new Signal.Value<>();
+
+    private FileOperations.Expectation expect(Function<Object, List<CgPath>> change) {
+        Object by = new Object();
+        List<CgPath> folders = change.apply(by);
+        folders.forEach(onDidExpect::emit);
+        return done -> {
+            service.settled(by, folders, done);
+            if (!done) folders.forEach(onDidExpect::emit);
+        };
+    }
 
     /** This project's tree, kept current from now on. @see Workspace#follow */
     @Override

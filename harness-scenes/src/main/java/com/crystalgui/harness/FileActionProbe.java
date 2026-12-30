@@ -44,7 +44,8 @@ public final class FileActionProbe {
     private String running;
     private long started;
     private double answered = -1;
-    private int answeredFrame;
+    private double seen = -1;
+    private int seenFrame;
     private int startedFrame;
     private BooleanSupplier shown;
     private volatile boolean done;
@@ -62,7 +63,9 @@ public final class FileActionProbe {
         if (done) return;
         frames++;
         if (running != null) {
-            if (answered >= 0 && shown.getAsBoolean()) finish();
+            // The listing may change before the answer or after it
+            if (seen < 0 && shown.getAsBoolean()) see();
+            if (answered >= 0 && seen >= 0) finish();
             return;
         }
         if (--wait > 0) return;
@@ -75,8 +78,8 @@ public final class FileActionProbe {
         byte[] content = "probe\n".getBytes(StandardCharsets.UTF_8);
         switch (step) {
             case 0 -> start("create", () -> workbench.files().create(Resource.of(made), content), () -> listed(made));
-            case 1 -> start("read", () -> workbench.files().readWhole(Resource.of(made)), () -> true);
-            case 2 -> start("read again", () -> workbench.files().readWhole(Resource.of(made)), () -> true);
+            case 1 -> start("read", () -> workbench.files().readWhole(Resource.of(made)), () -> answered >= 0);
+            case 2 -> start("read again", () -> workbench.files().readWhole(Resource.of(made)), () -> answered >= 0);
             case 3 -> start("rename", () -> workbench.files().rename(Resource.of(made), Resource.of(moved), false),
                     () -> listed(moved) && !listed(made));
             default -> start("delete", () -> workbench.files().delete(Resource.of(moved)), () -> !listed(moved));
@@ -91,17 +94,20 @@ public final class FileActionProbe {
         running = name;
         shown = visible;
         answered = -1;
+        seen = -1;
         startedFrame = frames;
         started = System.nanoTime();
         action.get()
-                .then(answer -> {
-                    answered = millis();
-                    answeredFrame = frames;
-                })
+                .then(answer -> answered = millis())
                 .onError(error -> {
                     System.out.println("[actions] " + name + " failed: " + error);
                     done = true;
                 });
+    }
+
+    private void see() {
+        seen = millis();
+        seenFrame = frames;
     }
 
     private double millis() {
@@ -110,7 +116,7 @@ public final class FileActionProbe {
 
     private void finish() {
         results.computeIfAbsent(running, key -> new ArrayList<>()).add(new double[] {
-                answered, millis(), answeredFrame - startedFrame, frames - startedFrame});
+                answered, seen, seenFrame - startedFrame});
         running = null;
         // A different gap each time, so actions start at different points of the server's tick
         wait = 7 + (round * 3 + step) % 5;
@@ -123,7 +129,7 @@ public final class FileActionProbe {
         System.out.println("[actions] " + ROUNDS + " rounds; median (worst) from input");
         for (Map.Entry<String, List<double[]>> each : results.entrySet()) {
             System.out.printf(Locale.ROOT, "[actions] %-10s reply %s ms, shown %s ms, %s frames%n", each.getKey(),
-                    spread(each.getValue(), 0), spread(each.getValue(), 1), spread(each.getValue(), 3));
+                    spread(each.getValue(), 0), spread(each.getValue(), 1), spread(each.getValue(), 2));
         }
         done = true;
     }

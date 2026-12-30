@@ -8113,6 +8113,7 @@ com/crystalgui/fs/client/WorkspaceClient
   access public,final
   extends java/lang/Object
   field public,final onDidChangeProjects Lcom/crystalgui/core/signal/Signal$Action;
+  field public,final onDidExpect Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidGreet Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidReconnect Lcom/crystalgui/core/signal/Signal$Action;
   implements com/crystalgui/core/dispose/Disposable

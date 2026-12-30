@@ -91,8 +91,32 @@ public final class FileOperations {
         void announce(Resource resource, FsMessages.ChangeKind kind, String etag);
     }
 
+    /** A change this client shows before the server has answered. */
+    @FunctionalInterface
+    interface Expectation {
+        Expectation NONE = done -> { };
+
+        /** @param done false where the server refused: what was shown is taken back */
+        void settled(boolean done);
+    }
+
     /** What this client already holds, which a read is answered from and a write updates. */
     interface Local {
+        /** A file or folder about to be made. */
+        default Expectation creating(Resource resource, boolean directory, byte[] content) {
+            return Expectation.NONE;
+        }
+
+        /** A file or folder about to go, with everything in it. */
+        default Expectation removing(Resource resource) {
+            return Expectation.NONE;
+        }
+
+        /** A file or folder about to be moved, or copied where {@code keep}. */
+        default Expectation moving(Resource from, Resource to, boolean keep) {
+            return Expectation.NONE;
+        }
+
         @Nullable
         Content cached(Resource resource);
 
@@ -447,9 +471,10 @@ public final class FileOperations {
 
     /** Creates a file that must not already exist. */
     public CgReply<String> create(Resource resource, byte[] content) {
-        CgReply<String> created = mutate(resource, FsMethods.CREATE, op -> new FsMessages.WriteRequest(
+        Expectation shown = local.creating(resource, false, content);
+        CgReply<String> created = settling(shown, mutate(resource, FsMethods.CREATE, op -> new FsMessages.WriteRequest(
                         resource.toString(), inline(content), "", true, false, op, uploadName(op, content)),
-                FsMessages.ChangeKind.CREATED, content);
+                FsMessages.ChangeKind.CREATED, content));
         record("create " + resource.name(),
                 () -> create(resource, content),
                 () -> delete(resource));
@@ -457,7 +482,9 @@ public final class FileOperations {
     }
 
     public CgReply<String> mkdir(Resource resource) {
-        CgReply<String> made = mutate(resource, FsMethods.MKDIR, op -> new FsMessages.PathRequest(resource.toString(), op));
+        Expectation shown = local.creating(resource, true, new byte[0]);
+        CgReply<String> made = settling(shown,
+                mutate(resource, FsMethods.MKDIR, op -> new FsMessages.PathRequest(resource.toString(), op)));
         record("create " + resource.name(),
                 () -> mkdir(resource),
                 () -> delete(resource));
@@ -474,7 +501,8 @@ public final class FileOperations {
      */
     public CgReply<String> delete(Resource resource) {
         boolean replay = isReplay();
-        return mutate(resource, FsMethods.DELETE, op -> new FsMessages.PathRequest(resource.toString(), op))
+        Expectation shown = local.removing(resource);
+        return settling(shown, mutate(resource, FsMethods.DELETE, op -> new FsMessages.PathRequest(resource.toString(), op)))
                 .then(trashId -> {
                     // NO TRASH, NO UNDO. A host without one deletes for good, and offering to take it
                     // back would be a promise nothing can keep.
@@ -492,7 +520,9 @@ public final class FileOperations {
     }
 
     public CgReply<String> rename(Resource from, Resource to, boolean overwrite) {
-        CgReply<String> moved = mutate(from, FsMethods.RENAME, op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op));
+        Expectation shown = local.moving(from, to, false);
+        CgReply<String> moved = settling(shown, mutate(from, FsMethods.RENAME,
+                op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op)));
         // NEVER OVERWRITING ON THE WAY BACK, whatever the original did: undoing a move that replaced
         // something must not replace whatever is at the source now.
         record("move " + from.name(),
@@ -586,6 +616,10 @@ public final class FileOperations {
         });
     }
 
+    private static <R> CgReply<R> settling(Expectation shown, CgReply<R> reply) {
+        return reply.then(done -> shown.settled(true)).onError(error -> shown.settled(false));
+    }
+
     /**
      * Chains work behind whatever else is outstanding for this resource.
      *
@@ -622,7 +656,9 @@ public final class FileOperations {
      * to the thing it is copying, and a destination that does not exist yet has nothing outstanding.</p>
      */
     public CgReply<String> copy(Resource from, Resource to, boolean overwrite) {
-        CgReply<String> copied = mutate(from, FsMethods.COPY, op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op));
+        Expectation shown = local.moving(from, to, true);
+        CgReply<String> copied = settling(shown, mutate(from, FsMethods.COPY,
+                op -> new FsMessages.MoveRequest(from.toString(), to.toString(), overwrite, op)));
         // A COPY'S UNDO IS A DELETE OF WHAT IT MADE, never a restore: nothing was taken away.
         record("copy " + from.name(),
                 () -> copy(from, to, overwrite),
