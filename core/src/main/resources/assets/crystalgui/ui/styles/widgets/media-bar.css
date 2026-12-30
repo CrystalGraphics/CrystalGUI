@@ -102,11 +102,12 @@ popover.media-settings:state(paging):open {
     font-size: var(--font-size-caption);
 }
 
-/* Out of the flow, so it is its own size whatever the panel's is on the way there */
+/* Out of the flow, so it is its own size whatever the panel's is on the way there. Held by the corner the panel is, so
+   that a page moving across doesn't ride the other corner up as the panel grows */
 .media-settings-page {
     position: absolute;
-    left: 0;
-    top: 0;
+    right: 0;
+    bottom: 0;
     /* As wide as its longest line */
     width: max-content;
     min-width: 264px;
