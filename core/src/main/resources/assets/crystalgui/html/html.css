@@ -307,7 +307,10 @@ legend[align="right" i] { text-align: right; }
 /* ---- 15.4: pictures and other embedded content */
 
 img, canvas, embed, object { object-fit: fill; }
-video { object-fit: contain; }
+video { display: inline-block; width: 300px; height: 150px; object-fit: contain; }
+audio { display: inline-block; width: 300px; height: 56px; }
+/* Still there, so that one that plays by itself does */
+audio:not([controls]) { width: 0; height: 0; overflow: hidden; }
 iframe { display: inline-block; width: 300px; height: 150px; border: 2px inset #eeeeee; }
 iframe:is([frameborder="0"], [frameborder="no" i]) { border: none; }
 

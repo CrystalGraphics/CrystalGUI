@@ -59,7 +59,7 @@ public class UIAudio extends UIMedia {
     private IntFunction<CgWaveform> peaks;
     @Nullable
     private CgWaveform reading;
-    private boolean following, dragging, resume;
+    private boolean following, dragging, resume, drawn = true;
 
     public UIAudio() {
         super(NAME);
@@ -87,6 +87,14 @@ public class UIAudio extends UIMedia {
         src(src);
     }
 
+    /** Without it there is only the bar, and the file isn't read a second time for its shape. */
+    public UIAudio waveform(boolean on) {
+        drawn = on;
+        wave.setDisplayed(on);
+        title.setDisplayed(on);
+        return this;
+    }
+
     @Override
     public UIAudio src(String address) {
         Objects.requireNonNull(address, "address");
@@ -112,7 +120,7 @@ public class UIAudio extends UIMedia {
 
     @Override
     void opened(CgMediaPlayer player) {
-        if (reading != null || peaks == null) return;
+        if (reading != null || peaks == null || !drawn) return;
         reading = peaks.apply(BUCKETS);
         reading.onChange(wave::repaint);
         wave.show(reading);

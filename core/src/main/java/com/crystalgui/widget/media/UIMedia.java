@@ -48,7 +48,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     @Nullable
     private CgMediaPlayer player;
     private String src = "", title = "";
-    private boolean autoplay, loop;
+    private boolean autoplay, loop, silenced;
     private double speed = 1;
     /** Where one given back was, and whether it should be playing when it returns. */
     private double resumeAt;
@@ -133,6 +133,13 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return speed;
     }
 
+    /** Plays without sound whatever the volume is, as a backdrop does, until somebody unmutes it. */
+    public UIMedia silenced(boolean on) {
+        silenced = on;
+        if (player != null) player.muted(isMuted());
+        return this;
+    }
+
     /** Shown unless turned off. */
     public UIMedia controls(boolean on) {
         bar.setDisplayed(on);
@@ -149,7 +156,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public CgMediaPlayer player() {
         if (player == null && source != null) {
             player = source.get();
-            player.loop(loop).volume(volume).muted(muted);
+            player.loop(loop).volume(volume).muted(isMuted());
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
             if (resume || autoplay && resumeAt == 0) player.play();
@@ -200,18 +207,19 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public boolean isMuted() {
-        return muted;
+        return muted || silenced;
     }
 
     public void volume(float level) {
         volume = Math.max(0f, Math.min(1f, level));
-        muted = false;
+        muted = silenced = false;
         if (player != null) player.volume(volume).muted(false);
         bar.stir();
     }
 
     public void mute(boolean on) {
         muted = on;
+        silenced &= on;
         if (player != null) player.muted(on);
         bar.stir();
     }
@@ -235,7 +243,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         }
         // Another player's controls may have moved them
         if (now.volume() != volume) now.volume(volume);
-        if (now.muted() != muted) now.muted(muted);
+        if (now.muted() != isMuted()) now.muted(isMuted());
         setState(PLAYING_STATE, playing());
         String wrong = now.error() == null ? null : "This can't be played: " + now.error().message();
         error.setDisplayed(wrong != null);

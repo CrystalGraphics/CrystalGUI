@@ -15,7 +15,9 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
+import com.crystalgui.widget.display.UIImage;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -55,7 +57,9 @@ public class UIVideo extends UIMedia {
             WidgetContract.of(UIVideo.class, "video").state(SRC).build());
 
     private final Screen screen = new Screen();
-    private boolean fullScreen;
+    private final UIImage poster = new UIImage();
+    private String posterAddress = "";
+    private boolean fullScreen, started;
 
     public UIVideo() {
         super(NAME);
@@ -71,12 +75,29 @@ public class UIVideo extends UIMedia {
         ActionButton full = ActionButton.command(MediaCommands.FULL_SCREEN).context(this)
                 .icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen");
         bar().append(full);
-        append(screen, errorLine(), bar());
+        poster.addClass("media-poster");
+        poster.setHitTest(false);
+        poster.setDisplayed(false);
+        append(screen, poster, errorLine(), bar());
     }
 
     public UIVideo(String src) {
         this();
         src(src);
+    }
+
+    /** A picture shown until it first plays. */
+    public UIVideo poster(String address) {
+        posterAddress = Objects.requireNonNull(address, "address");
+        poster.src().set(address);
+        poster.setDisplayed(!started && !address.isEmpty());
+        return this;
+    }
+
+    @Override
+    void sourceChanged() {
+        started = false;
+        poster.setDisplayed(!posterAddress.isEmpty());
     }
 
     /** Fills the whole UI, over everything, or goes back to its place. */
@@ -114,6 +135,10 @@ public class UIVideo extends UIMedia {
 
     @Override
     void frame(CgMediaPlayer player, float seconds) {
+        if (!started && (!player.paused() || player.currentTime() > 0)) {
+            started = true;
+            poster.setDisplayed(false);
+        }
         if (player.hasVideo() && !player.paused()) screen.repaint();
     }
 

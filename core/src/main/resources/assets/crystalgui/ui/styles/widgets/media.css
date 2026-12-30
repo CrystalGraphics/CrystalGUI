@@ -13,6 +13,9 @@
  *     .media-bar                 over the film
  *       .media-bar-buffered      how much of the file has come
  *       .media-bar-sound         .media-bar-volume, a slider
+ *     .media-poster              until it first plays
+ *
+ * In a page, .html-player is the widget, filling its tag.
  */
 
 audio {
@@ -90,6 +93,31 @@ video {
     /* The pointer goes with the bar */
     &:state(fullscreen):has(> .media-bar:state(resting)) > .media-screen {
         cursor: none;
+    }
+}
+
+video > .media-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+video.html-player,
+audio.html-player {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+/* The bar is the whole player there, as a browser's is */
+audio.html-player {
+    background: transparent;
+
+    /* Glass over a page's white would hide its own icons */
+    > .media-bar {
+        background: var(--surface-editor);
     }
 }
 

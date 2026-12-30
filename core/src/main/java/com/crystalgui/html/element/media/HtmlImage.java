@@ -60,7 +60,6 @@ public final class HtmlImage extends UIImage implements HtmlTag {
     @Nullable
     public static String address(HtmlNode node, HtmlHost host) {
         String chosen = switch (node.name()) {
-            case "video" -> node.attribute("poster");
             case "object" -> node.attribute("data");
             default -> HtmlSources.choose(node, host.screen());
         };
