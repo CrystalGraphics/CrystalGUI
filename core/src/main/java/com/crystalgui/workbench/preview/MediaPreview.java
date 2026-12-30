@@ -59,8 +59,18 @@ final class MediaPreview implements DocumentEditor {
         String size = player != null && player.videoWidth() > 0 ? player.videoWidth() + " × " + player.videoHeight() + "   " : "";
         double rate = player == null || !player.hasVideo() ? 0 : player.frameRate();
         if (rate > 0) size += new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(rate) + " fps   ";
+        if (player != null && !player.videoTracks().isEmpty()) size += codec(player.videoTracks().get(0).codec()) + "   ";
         String now = size + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size(bytes);
         if (!now.equals(info.getText())) info.setText(now);
+    }
+
+    /** A codec's name as people write it. */
+    private static String codec(String name) {
+        return switch (name) {
+            case "h264" -> "H.264";
+            case "hevc" -> "H.265";
+            default -> name.toUpperCase(Locale.ROOT);
+        };
     }
 
     @Override

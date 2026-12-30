@@ -9,6 +9,7 @@
  *     .media-bar-track
  *       .media-bar-timeline    a slider
  *       .media-bar-peek        what is pointed at, :state(shown)
+ *         .media-bar-frame     a film's picture there
  *     .media-bar-speed
  *     .media-bar-tracks        "CC", :state(selected) while subtitles show
  *   .media-bar-menu            a menu it opens
@@ -257,4 +258,13 @@ menu.media-bar-menu {
         font-size: var(--font-size-caption);
         font-variant-numeric: tabular-nums;
     }
+}
+
+/* Its height is the film's shape at this width. Dark until the picture is made */
+.media-bar-frame {
+    width: 160px;
+    height: 90px;
+    border-radius: var(--radius-small);
+    overflow: hidden;
+    background: var(--media-letterbox);
 }

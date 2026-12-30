@@ -26172,6 +26172,7 @@ com/crystalgui/widget/media/MediaCommands
   access public,final
   extends java/lang/Object
   field public,static,final BACK Ljava/lang/String;
+  field public,static,final COPY_FRAME Ljava/lang/String;
   field public,static,final COPY_TIME Ljava/lang/String;
   field public,static,final EXIT_FULL_SCREEN Ljava/lang/String;
   field public,static,final FAR_BACK Ljava/lang/String;
@@ -26187,6 +26188,7 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final PREVIOUS_FRAME Ljava/lang/String;
   field public,static,final QUIETER Ljava/lang/String;
   field public,static,final RESTART Ljava/lang/String;
+  field public,static,final SAVE_FRAME Ljava/lang/String;
   field public,static,final SUBTITLES Ljava/lang/String;
 com/crystalgui/widget/media/UIAudio
   access public

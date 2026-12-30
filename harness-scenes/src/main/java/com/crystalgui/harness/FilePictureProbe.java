@@ -3,7 +3,9 @@ package com.crystalgui.harness;
 import com.crystalgui.workbench.search.FindExtension;
 import com.crystalgui.workbench.search.FindPanel;
 import com.crystalgui.fs.Resource;
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.widget.media.UIVideo;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.fs.CgPath;
@@ -93,7 +95,7 @@ public final class FilePictureProbe {
         long now = System.nanoTime();
         long fast = paletteOpened == 0 ? -1 : (now - paletteOpened) / 1_000_000L;
         if (fast >= 0 && fast < 1300) return String.format("palette-fast-%04d", fast);
-        if (at >= 0 && now - since < (stage > 0 && (RUN || shots.get(at).word() != null) ? ENGINE_NANOS : WAIT_NANOS)) return null;
+        if (at >= 0 && now - since < (stage > 0 && (RUN || shots.get(at).word() != null || System.getProperty("crystalgui.harness.desktop.filePicture.keys") != null) ? ENGINE_NANOS : WAIT_NANOS)) return null;
         // A big page is only made some seconds after its file opens: shown, then given its wait again for its pictures
         if (!ran) {
             since = now;
@@ -223,6 +225,9 @@ public final class FilePictureProbe {
                 });
             }
         }
+        // Keys pressed on the first player shown, as CgKeyCodes names less KEY_: "F" or "PERIOD,PERIOD"
+        String keys = System.getProperty("crystalgui.harness.desktop.filePicture.keys");
+        if (keys != null) application.document().scheduler().after(workbench.regions().root(), 0.5f, () -> press(keys));
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());
@@ -260,6 +265,41 @@ public final class FilePictureProbe {
             application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) p.x, (int) p.y, 0, 0,
                     CgMouseCodes.NONE, false, 0f, System.currentTimeMillis()));
         });
+    }
+
+    private void hoverTimeline(UIVideo video) {
+        for (UIElement part : video.composedSubtree()) {
+            if (!part.hasClass("media-bar-timeline") || part.box() == null) continue;
+            Box box = part.box();
+            Vector2f p = Transform2D.apply(box.localToWorld(), box.width() * 0.4f, box.height() * 0.5f);
+            application.document().input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) p.x, (int) p.y, 0, 0,
+                    CgMouseCodes.NONE, false, 0f, System.currentTimeMillis()));
+            return;
+        }
+    }
+
+    private void press(String keys) {
+        for (UIElement each : application.document().composedSubtree()) {
+            if (!(each instanceof UIVideo video) || video.box() == null) continue;
+            application.document().focus().requestPointerFocus(video);
+            for (String key : keys.split(",")) {
+                // Not a key: the pointer on the timeline, for what a hover there shows
+                if (key.equals("HOVER")) {
+                    hoverTimeline(video);
+                    continue;
+                }
+                try {
+                    int code = CgKeyCodes.class.getField("KEY_" + key).getInt(null);
+                    for (boolean down : new boolean[] {true, false}) {
+                        application.document().input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0,
+                                code, down, false, System.currentTimeMillis()));
+                    }
+                } catch (ReflectiveOperationException unknown) {
+                    throw new IllegalArgumentException("No key " + key, unknown);
+                }
+            }
+            return;
+        }
     }
 
     @Nullable

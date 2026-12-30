@@ -727,6 +727,9 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT 
   chooses them, and the audio track where a file has several. Captions draw over the film, above the bar.
 - Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
   and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.
+- Full screen takes the window with it (`ui.service.FullscreenHost`): its title bar and the taskbar go, and come back.
+- Over the timeline a video shows the picture at that time. Copy Frame puts the frame on the clipboard; Save Frame
+  writes it as a PNG into the Pictures folder.
 - Pieces and states for a sheet are in `ui/styles/widgets/media.css`; the bar is `media-bar.css`, shared with the
   animated picture's player.
 

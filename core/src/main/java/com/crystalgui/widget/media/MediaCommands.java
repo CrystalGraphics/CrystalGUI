@@ -1,16 +1,27 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgraphics.job.CgJobKey;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgraphics.media.CgMediaPicture;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
+import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
+import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.ui.input.keymap.Keymap;
+import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.ui.service.TransferPicture;
 import com.crystalgui.ui.service.UiClipboard;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +44,9 @@ public final class MediaCommands {
     public static final String QUIETER = "media.volumeDown";
     public static final String LOOP = "media.loop";
     public static final String COPY_TIME = "media.copyTime";
+    public static final String COPY_FRAME = "media.copyFrame";
+    /** Writes the frame shown as a PNG into the Pictures folder, as VLC's snapshot does. */
+    public static final String SAVE_FRAME = "media.saveFrame";
     public static final String FULL_SCREEN = "media.fullScreen";
     public static final String EXIT_FULL_SCREEN = "media.exitFullScreen";
 
@@ -119,6 +133,41 @@ public final class MediaCommands {
             long ms = (long) (media.player().currentTime() * 1000);
             UiClipboard.process().setText(MediaBar.clock(ms, -1));
         }).icon(ActionIcons.COPY).menu(MENU, "3_copy", 0));
+        registry.register(on(COPY_FRAME, "Copy Frame", media -> snapshot(media, MediaCommands::copy))
+                .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "3_copy", 10));
+        registry.register(on(SAVE_FRAME, "Save Frame", media -> snapshot(media, picture -> save(media, picture)))
+                .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "3_copy", 20));
+    }
+
+    private static void snapshot(UIMedia media, Consumer<CgMediaPicture> then) {
+        CgMediaPlayer player = media.playerIfOpen();
+        if (player == null) return;
+        player.snapshot().then(then).onError(failure -> Notifications.error("There is no frame to take yet"));
+    }
+
+    private static void copy(CgMediaPicture picture) {
+        JobScheduler.shared()
+                .job(CgJobKey.of(MediaCommands.class, "copy"), CgJobLane.INTERACTIVE, context ->
+                        TransferPicture.ofPixels(picture.rgba(), picture.width(), picture.height()).prepare())
+                .onDone(ready -> UiClipboard.process().put(TransferData.of(ready)))
+                .submit();
+    }
+
+    private static void save(UIMedia media, CgMediaPicture picture) {
+        CgMediaPlayer player = media.playerIfOpen();
+        double at = player == null ? 0 : player.currentTime();
+        String film = media.baseName().isEmpty() ? "frame" : media.baseName();
+        JobScheduler.shared()
+                .job(CgJobKey.of(MediaCommands.class, "save"), CgJobLane.INTERACTIVE, context -> {
+                    Path folder = Paths.get(System.getProperty("user.home"), "Pictures");
+                    Files.createDirectories(folder);
+                    String name = film.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_") + " " + (long) (at * 1000) + "ms";
+                    Path file = folder.resolve(name + ".png");
+                    for (int i = 2; Files.exists(file); i++) file = folder.resolve(name + " (" + i + ").png");
+                    return Files.write(file, picture.png(), StandardOpenOption.CREATE_NEW);
+                })
+                .onDone(file -> Notifications.info("Saved " + file))
+                .submit();
     }
 
     private static void step(UIMedia media, int frames) {

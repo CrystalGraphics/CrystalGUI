@@ -171,6 +171,12 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return src;
     }
 
+    /** What the file is called, without its extension; empty for a {@code data:} URL. */
+    String baseName() {
+        int dot = title.lastIndexOf('.');
+        return dot > 0 ? title.substring(0, dot) : title;
+    }
+
     /** A file already in memory, such as a project's: {@code name} is what it is called. */
     public UIMedia source(String name, byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");

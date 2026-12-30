@@ -1,11 +1,16 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.CgMediaThumbnails;
 import com.crystalgui.core.command.ActionIcons;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.overlay.ContextMenu;
+import javax.annotation.Nullable;
 
 /** A {@link UIMedia}'s bar: play, the time, the timeline with what has come of the file, the volume and looping. */
 final class PlayerBar extends MediaBar {
@@ -13,6 +18,7 @@ final class PlayerBar extends MediaBar {
     private final UIMedia media;
     private final UIElement buffered = new UIElement();
     private final Slider volume = new Slider();
+    private final Frame frame = new Frame();
     private final ActionButton mute, loop, speed, tracks;
     /** While this moves a handle itself. */
     private boolean following;
@@ -58,6 +64,10 @@ final class PlayerBar extends MediaBar {
             if (!following) media.volume(level);
         });
 
+        frame.addClass("media-bar-frame");
+        frame.setDisplayed(false);
+        peekBox().insertAt(0, frame);
+
         append(buttons(playButton(play)), time(), track(), group("media-bar-sound", mute, volume), tracks, speed, loop);
     }
 
@@ -85,9 +95,47 @@ final class PlayerBar extends MediaBar {
         float part = known ? (float) Math.max(0, Math.min(1, player.buffered() / length)) : 0f;
         buffered.layout(l -> l.widthPercent(part * 100f));
         float pointed = peek(dragging, known);
-        if (!Float.isNaN(pointed)) peekSays(pointed, clock((long) (pointed * 1000), (long) (length * 1000)));
+        if (!Float.isNaN(pointed)) {
+            frame.show(player, pointed);
+            peekSays(pointed, clock((long) (pointed * 1000), (long) (length * 1000)));
+        }
         // Held up while there is nothing else to look at, or it is being used
         if (!media.playing() || dragging || volume.isHovered()) stir();
         fade(seconds, speed.isMenuOpen());
+    }
+
+    /** The picture at the time pointed at, once the player has made it. */
+    private final class Frame extends UIElement {
+
+        private double at;
+        @Nullable
+        private CgTexture shown;
+
+        void show(CgMediaPlayer player, double seconds) {
+            boolean video = player.hasVideo() && player.videoWidth() > 0;
+            setDisplayed(video);
+            if (!video) return;
+            at = seconds;
+            CgMediaThumbnails thumbnails = player.thumbnails();
+            // The sheet gives the width; the film gives the shape
+            Box box = box();
+            if (box != null) {
+                float height = box.width() * player.videoHeight() / player.videoWidth();
+                layout(l -> l.height(height));
+            }
+            CgTexture picture = thumbnails.at(seconds);
+            if (picture != shown) {
+                shown = picture;
+                repaint();
+            }
+        }
+
+        @Override
+        public void paintContent(CgUiPaintContext ctx, Box box) {
+            CgMediaPlayer player = media.playerIfOpen();
+            // Asked again, so a released player's picture is never drawn
+            CgTexture picture = player == null ? null : player.thumbnails().at(at);
+            if (picture != null) ctx.canvas().image(picture, 0, 0, box.width(), box.height());
+        }
     }
 }
