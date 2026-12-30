@@ -81,6 +81,38 @@ public class SessionRestoreTest {
     }
 
     @Test
+    public void anApplicationOpenedByHandStaysClosedAndKeepsItsState() {
+        kind = ApplicationKind.define("test:by-hand").title("By hand").opensByHand()
+                .launch(context -> new Application() {
+                    @Override
+                    public UIElement content() {
+                        return new UIElement();
+                    }
+
+                    @Override
+                    public void save(CgStateMap<?> out) {
+                        out.putString("opened", "left");
+                    }
+
+                    @Override
+                    public void restore(CgStateMap<?> in) {
+                        restored.add(in.getString("opened", ""));
+                    }
+                }).build();
+        CgInMemoryConfigStorage storage = new CgInMemoryConfigStorage();
+        Desktop first = desktopOn(storage);
+        first.applications().launch(kind, (WorkspaceClient) null);
+        first.savePersistedState();
+
+        Desktop second = desktopOn(storage);
+        second.applications().restoreSession(null);
+        assertTrue(second.applications().running().isEmpty());
+
+        second.applications().launch(kind, (WorkspaceClient) null);
+        assertEquals(List.of("left"), restored);
+    }
+
+    @Test
     public void anApplicationThatQuitIsNotRestored() {
         CgInMemoryConfigStorage storage = new CgInMemoryConfigStorage();
         Desktop first = desktopOn(storage);

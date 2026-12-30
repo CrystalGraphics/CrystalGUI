@@ -856,7 +856,8 @@ public final class ApplicationRegistry {
 
     /**
      * Relaunches every application the last session left running, once, each with the state it left. One that is not
-     * installed, is running already or refuses to launch is skipped.
+     * installed, is {@linkplain ApplicationKind#isOpenedByHand() opened by hand}, is running already or refuses to
+     * launch is skipped.
      *
      * <pre>{@code
      * runtime.applications().restoreSession(workspace);    // when the desktop is first shown
@@ -867,7 +868,7 @@ public final class ApplicationRegistry {
         awaiting = List.of();
         for (SessionApp app : todo) {
             ApplicationKind kind = byId(app.id());
-            if (kind == null || !running(kind).isEmpty()) continue;
+            if (kind == null || kind.isOpenedByHand() || !running(kind).isEmpty()) continue;
             try {
                 launch(kind, workspace);
             } catch (RuntimeException | LinkageError refused) {

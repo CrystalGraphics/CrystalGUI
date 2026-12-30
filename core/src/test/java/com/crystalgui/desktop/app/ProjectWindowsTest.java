@@ -27,6 +27,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.config.inspector.InspectorRegistry;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 import com.crystalgui.workbench.projects.RecentProjects;
+import com.crystalgui.workbench.projects.WelcomeApplication;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -147,6 +148,27 @@ public class ProjectWindowsTest {
 
         open("board");
         assertEquals("a project with no window in this run is dropped", List.of("board"), toReopen());
+    }
+
+    private static final ApplicationKind WELCOMING = ApplicationKind.define("test:welcoming-editor").title("Editor")
+            .needs(WorkspaceClient.class).windowPerResource()
+            .launch(context -> WorkbenchApplication.projectOf(context.launchedWith()) == null
+                    ? new WelcomeApplication(context) : WorkbenchApplication.of(context).start())
+            .build();
+
+    @Test
+    public void openingWithNoProjectBringsBackWhatWasOpenWithTheLastInFront() {
+        RecentProjects record = new RecentProjects(desktop.runtime().workspaceStore("local"));
+        record.opened("board");
+        record.opened("quest");
+        desktop.applications().install(WELCOMING);
+
+        desktop.applications().launch(WELCOMING, workspace, List.of());
+        frames(60);
+
+        assertEquals(List.of("board", "quest"), toReopen());
+        assertEquals("the welcome screen gave way to the two", 2, desktop.applications().running().size());
+        assertEquals("test:welcoming-editor.quest", desktop.windowManager().activeWindow().key());
     }
 
     @Test

@@ -3156,6 +3156,7 @@ com/crystalgui/application/Application
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/core/dispose/Disposable
+  method public activated ()V
   method public claims (Lcom/crystalgui/fs/Resource;)Z
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public dispose ()V
@@ -3225,6 +3226,7 @@ com/crystalgui/application/ApplicationKind
   method public handles (Lcom/crystalgui/fs/Resource;)Z
   method public icon ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
+  method public isOpenedByHand ()Z
   method public isPinnable ()Z
   method public isSingleInstance ()Z
   method public isWindowPerResource ()Z
@@ -3264,6 +3266,7 @@ com/crystalgui/application/ApplicationKind
   method public window ()Lcom/crystalgui/application/ApplicationKind$Window;
   method public windowFraction ()F
   method public windowHeight ()F
+  method public windowKey (Ljava/util/List;)Ljava/lang/String;
   method public windowWidth ()F
   method public,static define (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public,static itemIcon (Ljava/lang/String;)Lcom/crystalgraphics/mc/item/CgItemStack;
@@ -3294,6 +3297,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public offered ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public openedBy (Lcom/crystalgui/application/ApplicationKind$Opener;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public opens ([Lcom/crystalgui/document/DocumentKind$Matcher;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public opensByHand ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public perPlayer (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public pinnedToStart ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public pinnedToStart (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -6204,6 +6208,7 @@ com/crystalgui/desktop/Desktop
   method public loadingView (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/desktop/window/LoadingView;
   method public moveModifier ()I
   method public openLoadingWindow (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/desktop/window/WindowFrame;
+  method public openLoadingWindow (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public openNextAsUsual (Ljava/lang/String;)V
   method public openNextQuietly (Ljava/lang/String;Lcom/crystalgui/desktop/window/WindowFrame;)V
   method public overlayLayer ()Lcom/crystalgui/ui/dom/UIElement;
@@ -29060,6 +29065,7 @@ com/crystalgui/workbench/app/WorkbenchApplication
   method protected connected ()V
   method protected disconnected ()V
   method protected registerCommands (Lcom/crystalgui/core/command/Commands;)V
+  method public activated ()V
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
   method public claims (Lcom/crystalgui/fs/Resource;)Z
@@ -30702,9 +30708,11 @@ com/crystalgui/workbench/projects/RecentProjects
   extends java/lang/Object
   method public <init> (Lcom/crystalgraphics/storage/config/CgConfigStorage;)V
   method public closed (Ljava/lang/String;)V
+  method public focused (Ljava/lang/String;)V
   method public ids ()Ljava/util/List;
   method public opened (Ljava/lang/String;)V
   method public reopening (Z)V
+  method public showing (Ljava/util/Collection;)V
   method public toReopen ()Ljava/util/List;
 com/crystalgui/workbench/projects/WelcomeApplication
   access public,final

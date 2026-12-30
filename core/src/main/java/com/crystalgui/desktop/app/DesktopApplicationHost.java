@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
 
 import javax.annotation.Nullable;
 
@@ -124,6 +126,46 @@ public final class DesktopApplicationHost implements ApplicationHost {
         return desktop;
     }
 
+    // ── The window in front ─────────────────────────────────────────────────────────────────────────────────────
+
+    private boolean watchingFront;
+    private boolean frontPending;
+    /** The application last told it was in front; weak, so it is not kept by this. */
+    private Reference<Application> front = new WeakReference<>(null);
+
+    private void watchFront() {
+        if (watchingFront) return;
+        watchingFront = true;
+        desktop.windowManager().registry().onDidChange.connect(this::frontChanged);
+    }
+
+    /**
+     * Read a frame later: a desktop going down activates each window as the one above it is destroyed, all in one go,
+     * and none of those is anybody's choice.
+     */
+    private void frontChanged() {
+        if (frontPending || desktop.document() == null) return;
+        frontPending = true;
+        post(() -> {
+            frontPending = false;
+            tellFront();
+        });
+    }
+
+    private void tellFront() {
+        WindowFrame active = desktop.windowManager().activeWindow();
+        if (active == null) return;
+        WindowFrame main = mainOf(active);
+        for (Application each : runtime.applications().running()) {
+            if (!(frameOf(each) instanceof WindowHost host) || host.window().frame() != main) continue;
+            if (front.get() == each) return;
+            front = new WeakReference<>(each);
+            if (runtime.applications().documentOf(each) instanceof AppDocument own) own.execute(each::activated);
+            else each.activated();
+            return;
+        }
+    }
+
     /** Runs each application in a document {@code documents} builds. */
     public void useDocuments(@Nullable AppDocuments documents) {
         this.documents = documents;
@@ -191,8 +233,11 @@ public final class DesktopApplicationHost implements ApplicationHost {
         ApplicationKind kind = runtime.applications().kindOf(application);
         ApplicationFrame frame;
         if (as == Presentation.WINDOW || screens == null) {
-            WindowSpec spec = WindowSpec.titled(kind.displayName()).key(kind.id()).titleShown(kind.window().titleShown())
+            AppContext opened = runtime.applications().contextOf(application);
+            String key = kind.windowKey(opened == null ? List.of() : opened.launchedWith());
+            WindowSpec spec = WindowSpec.titled(kind.displayName()).key(key).titleShown(kind.window().titleShown())
                     .asMain();
+            watchFront();
             if (kind.icon() != null) spec.icon(kind.icon());
             // No size here: the desktop sizes an application's main window from its record, else its kind, as it adds it.
             if (kind.window().hidesOnClose()) spec.hideOnClose();
@@ -476,7 +521,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
         CgPendingReply<Application> built = new CgPendingReply<>(null);
         loadingAnswers.put(kind.id(), built);
         loadingOpens.put(kind.id(), open);
-        WindowFrame loading = desktop.openLoadingWindow(kind);
+        WindowFrame loading = desktop.openLoadingWindow(kind, kind.windowKey(open));
         boolean[] sent = {false};
         Connection[] waiting = {Connection.DISCONNECTED};
         // ONCE THE LOADING WINDOW HAS A BOX: a build faster than a frame would take its place from one never laid out.

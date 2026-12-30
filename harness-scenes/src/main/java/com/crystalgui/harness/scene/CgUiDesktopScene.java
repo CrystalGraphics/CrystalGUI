@@ -395,9 +395,11 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         //
         // Beside the scratch workspace, never inside it: a session record is private and must not become
         // part of a project a resource pack ships. The dock scene keeps its own for the same reason.
-        // -Dcrystalgui.harness.desktop.welcome=true: the editor with no project, as a player first meets it
-        List<Resource> open = Boolean.getBoolean("crystalgui.harness.desktop.welcome") ? List.of()
-                : List.of(Resource.of(CgPath.ofProject(HarnessServer.PROJECT_ID)));
+        // As a player: with no project, so what was open comes back, or the welcome screen. A probe works on the scratch
+        // project instead, and leaves that record alone. -Dcrystalgui.harness.desktop.welcome=true is a player's run.
+        boolean driven = drivesTheEditor();
+        if (driven) System.setProperty("crystalgui.projects.remember", "false");
+        List<Resource> open = driven ? List.of(Resource.of(CgPath.ofProject(HarnessServer.PROJECT_ID))) : List.of();
         // The baseline times what a player gets: behind the loading window
         if (BASELINE) {
             desktop.applicationHost().launchBehindLoading(desktop.applications(), CrystalEditor.KIND,
@@ -405,6 +407,14 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         } else {
             editorOpened(desktop.applications().launch(CrystalEditor.KIND, CgUiScreen.workspace(), open));
         }
+    }
+
+    /** Whether this run drives the editor itself: any {@code crystalgui.harness.desktop.*} switch but the player's two. */
+    private static boolean drivesTheEditor() {
+        return System.getProperties().stringPropertyNames().stream()
+                .anyMatch(name -> name.startsWith("crystalgui.harness.desktop.")
+                        && !name.equals("crystalgui.harness.desktop.welcome")
+                        && !name.equals("crystalgui.harness.desktop.picture"));
     }
 
     private void editorOpened(Application launched) {

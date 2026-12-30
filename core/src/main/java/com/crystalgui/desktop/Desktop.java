@@ -496,10 +496,16 @@ public class Desktop extends UIElement implements DataProvider {
         if (starter != null) {
             // ITS STARTER'S, NOT THE RECORD'S: the starter opened at the record, and a resize or maximise made while it
             // loaded is the newer word. The record is spent, or it would apply to the next window under this key.
-            if (frame.key() != null) pendingPlacements.remove(frame.key());
+            SessionRecord.Placement spent = frame.key() == null ? null : pendingPlacements.remove(frame.key());
             // Unsized where it was replaced before the desktop was ever laid out
             if (starter.isSized() || starter.isMaximized()) takeGeometry(frame, starter);
             else windowManager.sizeByDefault(frame);
+            // Left minimised, it comes back minimised
+            if (spent != null && spent.hidden()) {
+                replaceLoading(starter, frame);
+                frame.hide();
+                return frame;
+            }
         } else if (!applyPersistedGeometry(frame) && !frame.isSized() && frame.isApplicationMain()) {
             windowManager.sizeByDefault(frame);
         }
@@ -779,6 +785,14 @@ public class Desktop extends UIElement implements DataProvider {
      * {@link #endLoadingWindow} takes it down when the launch fails.</p>
      */
     public WindowFrame openLoadingWindow(ApplicationKind kind) {
+        return openLoadingWindow(kind, kind.id());
+    }
+
+    /**
+     * {@link #openLoadingWindow(ApplicationKind)} where the window to come is known by {@code key}: it opens where that
+     * one was last, else where any of the kind's was.
+     */
+    public WindowFrame openLoadingWindow(ApplicationKind kind, String key) {
         WindowFrame open = loading.get(kind.id());
         if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) return open;
         WindowFrame frame = new WindowFrame(kind.displayName());
@@ -789,7 +803,10 @@ public class Desktop extends UIElement implements DataProvider {
         frame.setTheme(kind.theme());
         frame.content().setState(LOADING_STATE, true);
         frame.content().append(new LoadingView(kind).look(looks.of(kind.id(), themeOver(kind))).onCancel(frame::requestClose));
-        SessionRecord.Placement remembered = placementOfApplication(kind.id());
+        SessionRecord.Placement remembered = pendingPlacements.get(key);
+        // The kind's own before any other of its windows': what one saved before it had a key of its own
+        if (remembered == null) remembered = pendingPlacements.get(kind.id());
+        if (remembered == null) remembered = placementOfApplication(kind.id());
         if (remembered != null && remembered.isUsable()) {
             frame.resizeTo(remembered.width(), remembered.height());
             frame.moveTo(remembered.left(), remembered.top());

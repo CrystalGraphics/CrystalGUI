@@ -95,6 +95,7 @@ public final class ApplicationKind {
     private final Function<AppContext, Application> factory;
     private final boolean multiInstance;
     private final boolean windowPerResource;
+    private final boolean opensByHand;
     private final boolean preventPinning;
     private final @Nullable String startGroup;
     private final String startFolder;
@@ -143,6 +144,7 @@ public final class ApplicationKind {
         this.factory = b.factory;
         this.multiInstance = b.multiInstance;
         this.windowPerResource = b.windowPerResource;
+        this.opensByHand = b.opensByHand;
         this.preventPinning = b.preventPinning;
         this.startGroup = b.startGroup;
         this.startFolder = b.startFolder;
@@ -226,9 +228,28 @@ public final class ApplicationKind {
         return !multiInstance;
     }
 
+    /** Whether a new session leaves it closed: {@link Builder#opensByHand()}. */
+    public boolean isOpenedByHand() {
+        return opensByHand;
+    }
+
     /** One instance per resource it is launched with: {@link Builder#windowPerResource()}. */
     public boolean isWindowPerResource() {
         return windowPerResource;
+    }
+
+    /**
+     * The name the main window of an instance opened with {@code open} is remembered by: one a project where the kind
+     * has a window per resource, so each comes back at its own size and place.
+     *
+     * <pre>{@code
+     * kind.windowKey(List.of());                                        // "crystalgui:editor"
+     * kind.windowKey(List.of(Resource.of(CgPath.ofProject("quest"))));  // "crystalgui:editor.quest"
+     * }</pre>
+     */
+    public String windowKey(List<Resource> open) {
+        if (!windowPerResource || open.isEmpty() || !open.get(0).isProject()) return id;
+        return id + "." + open.get(0).asPath().project();
     }
 
     /** Whether a pin could start it again: it has a launch factory and does not {@link Builder#preventPinning}. */
@@ -786,6 +807,7 @@ public final class ApplicationKind {
         private Function<AppContext, Application> factory;
         private boolean multiInstance;
         private boolean windowPerResource;
+        private boolean opensByHand;
         private boolean preventPinning;
         private @Nullable String startGroup;
         private String startFolder = "Other";
@@ -1095,6 +1117,19 @@ public final class ApplicationKind {
          */
         public Builder windowPerResource() {
             this.windowPerResource = true;
+            return this;
+        }
+
+        /**
+         * Only the player opens it: a new session doesn't relaunch it, though it was running when the last one ended.
+         * It still gets the state it left once they do.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:editor").title("Editor").opensByHand().launch(Editor::new).build();
+         * }</pre>
+         */
+        public Builder opensByHand() {
+            this.opensByHand = true;
             return this;
         }
 

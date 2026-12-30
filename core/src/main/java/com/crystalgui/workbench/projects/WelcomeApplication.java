@@ -29,6 +29,9 @@ public final class WelcomeApplication implements Application {
     private final WelcomeView view;
     private final Connection listening;
     private final ProjectWindows projects;
+    private final Connection greeting;
+    /** Whether this window is the one a start opened, and has yet to reopen anything. */
+    private boolean startup;
 
     public WelcomeApplication(AppContext context) {
         this.context = context;
@@ -40,7 +43,17 @@ public final class WelcomeApplication implements Application {
         ProjectCommands.register();
         view.provide(projects);
         // The first window of its kind is a startup: what was open comes back in its place
-        if (context.runtime().applications().running(context.kind()).isEmpty()) projects.reopen();
+        this.startup = context.runtime().applications().running(context.kind()).isEmpty();
+        this.greeting = workspace.onDidGreet.connect(hello -> greeted());
+        if (workspace.hasGreeted()) greeted();
+    }
+
+    /** Not before: the greeting names the workspace whose record says what to reopen. */
+    private void greeted() {
+        if (startup) {
+            startup = false;
+            projects.reopen();
+        }
         list();
     }
 
@@ -64,11 +77,12 @@ public final class WelcomeApplication implements Application {
     }
 
     private void list() {
-        projects.list(listed -> view.show(listed, projects::isOpen));
+        if (workspace.hasGreeted()) projects.list(listed -> view.show(listed, projects::isOpen));
     }
 
     @Override
     public void dispose() {
+        greeting.disconnect();
         listening.disconnect();
     }
 }

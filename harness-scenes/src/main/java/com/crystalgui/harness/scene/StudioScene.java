@@ -95,6 +95,8 @@ public final class StudioScene implements InteractiveSceneLifecycle {
     @Override
     public void init(HarnessContext context) {
         ctx = context;
+        // A picture run shares the harness's saved projects, and must not become what the editor reopens
+        System.setProperty("crystalgui.projects.remember", "false");
         player = new StudioPlayer(new Harness());
         if (!player.init()) running = false;
         ctx.getUi().openAtStart(() -> { });

@@ -87,6 +87,7 @@ public final class CrystalEditor {
      * against a desktop that has no search. They come back at W8 beside the thing that consults them.</p>
      */
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal Editor").needs(WorkspaceClient.class).windowPerResource()
+            .opensByHand()
             .icon("crystalgui:apps/crystal-editor").pinnedToStart().startFolder("Create")
             .keywords("code", "editor", "ide", "workbench", "shader", "graph")
             // WHAT IT DECLARES ITSELF THE HANDLER FOR. Answerable with nothing running, which is the

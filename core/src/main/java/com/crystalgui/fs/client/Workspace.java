@@ -13,6 +13,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.async.SerialQueue;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
+import com.crystalgraphics.net.protocol.CgProtocolErrors;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.async.Broadcast;
@@ -239,6 +240,8 @@ public final class Workspace {
         calls.coalesced("hello", FsMethods.HELLO, new FsMessages.HelloRequest(FsHello.VERSION))
                 .onError(error -> {
                     if (error.is(FsError.VERSION_MISMATCH)) refuse(error.detail());
+                    // Everything waits on the greeting, so a server too busy to answer is asked again
+                    else if (error.is(CgProtocolErrors.TIMEOUT)) greet();
                 })
                 .then(answer -> {
                     if (answer == null) return;

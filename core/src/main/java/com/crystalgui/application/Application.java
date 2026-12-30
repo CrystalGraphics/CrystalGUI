@@ -65,6 +65,10 @@ public interface Application extends Disposable {
     default void shown() {
     }
 
+    /** Its window came to the front: a press in it, the taskbar, the switcher. Not called for a screen or the HUD. */
+    default void activated() {
+    }
+
     /** Its host hid it: minimised, or its screen closed while it is kept. */
     default void hidden() {
     }
