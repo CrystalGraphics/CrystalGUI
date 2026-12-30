@@ -834,7 +834,7 @@ public class Taskbar extends UIElement {
     private void wire(Desktop desktop, Entry entry) {
         entry.addClass(ENTRY_CLASS);
         // ITS NAME AFTER A SECOND'S REST, Windows' tooltip on an icon-only bar. Text only while the entry is a
-        // pin: a running window's preview names it half a second in, and an empty tooltip never shows.
+        // pin: a running window's preview names it a moment later, and an empty tooltip never shows.
         entry.tooltip = nameOnTheBar(Tooltip.attach(entry, ""));
         // CENTRED OVER THE ENTRY, not at the pointer: attach anchors at the press, which for a strip
         // along the bottom of the screen puts a menu at the very edge, left-aligned from wherever the press

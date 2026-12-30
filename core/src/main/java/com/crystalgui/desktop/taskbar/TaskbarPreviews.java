@@ -41,11 +41,11 @@ import java.util.function.Supplier;
  * <h3>The delay is the whole reason it is usable</h3>
  *
  * <p>A hover is not a request. The pointer crosses the strip on its way somewhere else, and a preview on
- * every entry it passes is a panel strobing over the screen. Half a second is Windows' own wait and long
+ * every entry it passes is a panel strobing over the screen. The wait, {@code --preview-delay} in the sheet, is long
  * enough to separate "went past this" from "asked about this" — the same argument {@code Tooltip}'s delay
  * makes, for the same reason.</p>
  *
- * <p><b>A switch waits too, half as long</b>, as Windows' does. Once a panel is up, it stays on its window
+ * <p><b>A switch waits too</b> ({@code --preview-switch-delay}), as Windows' does. Once a panel is up, it stays on its window
  * while the pointer rests on a neighbour, then travels there; it never goes down in between.</p>
  *
  * <h3>Leaving is a question about two elements, not one</h3>
@@ -57,24 +57,15 @@ import java.util.function.Supplier;
  */
 public final class TaskbarPreviews {
 
-    /** Windows' own wait before the first preview. */
-    private static final double HOVER_DELAY_SECONDS = 0.5;
-
-    /** The wait before a panel that is already up moves to another entry: shorter than the first, as Windows'. */
-    private static final double SWITCH_DELAY_SECONDS = 0.25;
-
     /**
      * How long a panel that has just appeared takes no pointer, while it fades in. A move is {@link #move}.
      */
     private static final double TRAVEL_SECONDS = 0.15;
 
-    /** The gap between the panel and the bar's top edge, in logical pixels. The fade itself is the sheet's. */
-    private static final float GAP = 2f;
-
     /**
      * How long the pointer may be over neither the entry nor the panel before the preview goes.
      *
-     * <p>Without it the panel is unreachable. It sits {@link #GAP} above the entry, so moving up to
+     * <p>Without it the panel is unreachable. It sits {@code --preview-gap} above the entry, so moving up to
      * press its close button means crossing pixels that belong to neither — and the entry's
      * {@code mouseleave} arrives before the panel's {@code mouseenter}, so a preview that dismissed on
      * the first frame with nothing hovered would vanish the instant you set off towards it. Windows
@@ -106,6 +97,8 @@ public final class TaskbarPreviews {
     @Nullable
     private Button hoveredEntry;
     private double hoveredSince;
+    /** The sheet's waits, in seconds: before a preview, and before one already up moves. Read at each hover. */
+    private double openDelay, switchDelay;
 
     /** The window the panel is currently showing, or null when it is not up. */
     @Nullable
@@ -216,6 +209,8 @@ public final class TaskbarPreviews {
             hoveredGroup = shown.size() > 1 ? shown : null;
             hoveredEntry = entry;
             hoveredSince = UIDocument.timeOf(taskbar);
+            openDelay = seconds("--preview-delay");
+            switchDelay = seconds("--preview-switch-delay");
             wake();
         }, false, false);
         // A PRESS ENDS IT. Clicking an entry activates or minimises the window under the panel, so the
@@ -373,7 +368,7 @@ public final class TaskbarPreviews {
             leftAt = 0;
             // The same wait when a panel is already up: Windows' does not switch until the pointer rests.
             boolean asked = UIDocument.timeOf(taskbar) - hoveredSince
-                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_SECONDS : HOVER_DELAY_SECONDS);
+                    >= (showing != null || rowEntry != null ? switchDelay : openDelay);
             if (asked && rowEntry != hoveredEntry) showRow(hoveredEntry, hoveredGroup);
             return true;
         }
@@ -389,7 +384,7 @@ public final class TaskbarPreviews {
         if (hovered != null && window != null) {
             leftAt = 0;
             boolean elapsed = UIDocument.timeOf(taskbar) - hoveredSince
-                    >= (showing != null || rowEntry != null ? SWITCH_DELAY_SECONDS : HOVER_DELAY_SECONDS);
+                    >= (showing != null || rowEntry != null ? switchDelay : openDelay);
             preview.syncThumbnail();
             // FROM A ROW TO ONE WINDOW: the row stays until the wait is out, then gives way
             if (rowEntry != null) {
@@ -488,7 +483,7 @@ public final class TaskbarPreviews {
         AnchoredPlacement.Rect anchor = onTheBar(entry, window);
         if (root == null || anchor == null) return;
         var target = AnchoredPlacement.resolve(anchor, self.width(), self.height(),
-                root.width(), root.height(), AnchoredPlacement.Side.TOP, GAP);
+                root.width(), root.height(), AnchoredPlacement.Side.TOP, gap());
         float centred = anchor.x() + (anchor.width() - self.width()) / 2f;
         target.x = Math.max(0f, Math.min(centred, Math.max(0f, root.width() - self.width())));
         boolean entering = row.hasState(PLACING_STATE);
@@ -601,7 +596,7 @@ public final class TaskbarPreviews {
             return;
         }
         var target = AnchoredPlacement.resolve(anchor, endWidth, endHeight,
-                root.width(), root.height(), AnchoredPlacement.Side.TOP, GAP);
+                root.width(), root.height(), AnchoredPlacement.Side.TOP, gap());
 
         // CENTRED OVER THE ENTRY, which resolve does not do and should not: it LEFT-ALIGNS on the cross
         // axis, which is what a dropdown wants -- a menu hangs from its button's left edge. A taskbar
@@ -643,6 +638,16 @@ public final class TaskbarPreviews {
         started.finished().thenRun(() -> {
             if (slide == started) motionFinished();
         });
+    }
+
+    /** The sheet's space between a panel and the bar's top edge, in logical pixels. */
+    private float gap() {
+        String length = taskbar.variable("--preview-gap");
+        return length == null ? 0f : Float.parseFloat(length.replace("px", "").trim());
+    }
+
+    private double seconds(String variable) {
+        return EffectTiming.of(taskbar, variable, "250ms").duration() / 1000;
     }
 
     /**

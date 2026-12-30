@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
  * moves an actual pointer onto the entry's drawn box, which also means a strip laid out under the work
  * area or with no hittable box fails here instead of passing.</p>
  *
- * <h3>It really does wait half a second</h3>
+ * <h3>It really does wait</h3>
  *
  * <p>The delay is measured on {@code System.nanoTime()} and cannot be stepped, so this one test spends
  * real time. That is worth it exactly once: a preview that appeared instantly would be a panel strobing

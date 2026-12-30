@@ -12,6 +12,14 @@
  * A theme sets --flyout-*, which the launcher and the window switcher share, and --preview-*.
  */
 
+/* How long the pointer rests on a button before its preview, and before one already up moves to it */
+taskbar {
+    --preview-delay: 250ms;
+    --preview-switch-delay: 250ms;
+    /* 0: the panel rests on the top row of the bar's lit edge */
+    --preview-gap: 0px;
+}
+
 /* The panel all three share */
 taskbar > .window-preview,
 .window-preview-row,
