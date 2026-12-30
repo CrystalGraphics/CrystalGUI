@@ -33,6 +33,8 @@ public final class WaapiSuite {
         pages.addAll(List.of(new CssTransitionTiming(), new CssTransitionDocumentAnimations(), new CssTransitionElementAnimations(), new CssTransitionTarget(), new CssTransitionSetKeyframes(), new CssTransitionGetKeyframes(), new CssTransitionSizeKeyframes()));
         pages.addAll(List.of(new CssChangingWhile1(), new CssChangingWhile2(), new CssChangingWhile3(), new CssChangingWhile4(), new CssShadowInsertion(), new CssStartingOf(), new CssDiscreteCustom(), new CssNoneNoAnimations(), new CssInheritHeight(), new CssUnchangedPointers(), new CssCurrentColorChange(), new CssBoxSizingRetarget(), new CssEdgeOffset(), new CssZeroOverrides(), new CssReparented(), new CssInertLeaving(), new CssDynamicRoot()));
         pages.addAll(List.of(new CssTransitionShorthand(), new CssTransitionDelays(), new CssTransitionDurations(), new CssTransitionPropertyWide(), new CssTransitionImportant(), new CssBehaviorEvents(), new CssFontSizeUnits(), new CssRootFontSize(), new CssSharedFontSize()));
+        pages.addAll(List.of(new CssTransitionDispatch(), new CssTransitionMix(), new CssTransitionMixMany(), new CssTransitionPropertyName(), new CssTryFallback(), new CssStartingParsing()));
+        pages.addAll(List.of(new CssAnimatedRootSize(), new CssDisplayNoneTransition(), new CssAnimatedCurrentColor()));
         pages.addAll(TransitionPropertiesPage.pages());
         for (WaapiPage page : pages) {
             page.leftOut.forEach(each -> score.leaveOut(each));
