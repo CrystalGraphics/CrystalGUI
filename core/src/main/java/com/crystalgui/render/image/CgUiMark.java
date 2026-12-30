@@ -26,6 +26,8 @@ public enum CgUiMark {
 
     /** A stroke's half-width over the mark's size. */
     private static final float HALF_WIDTH = 0.055f;
+    /** A chevron's: finer and shallower, the proportions of IntelliJ's fold icon, {@code actions/fold}. */
+    private static final float CHEVRON_HALF_WIDTH = 0.04f;
     /** The mark's size over the box's shorter side. */
     private static final float SIZE = 0.78f;
 
@@ -47,11 +49,12 @@ public enum CgUiMark {
         float size = Math.min(width, height) * SIZE;
         float x0 = x + (width - size) * 0.5f, y0 = y + (height - size) * 0.5f;
         float w = 2f * size * HALF_WIDTH;
+        float thin = 2f * size * CHEVRON_HALF_WIDTH;
         switch (this) {
-            case CHEVRON_UP -> polyline(canvas, x0, y0, size, w, argb, 0.24f, 0.68f, 0.50f, 0.36f, 0.76f, 0.68f);
-            case CHEVRON_DOWN -> polyline(canvas, x0, y0, size, w, argb, 0.24f, 0.32f, 0.50f, 0.64f, 0.76f, 0.32f);
-            case CHEVRON_LEFT -> polyline(canvas, x0, y0, size, w, argb, 0.68f, 0.24f, 0.36f, 0.50f, 0.68f, 0.76f);
-            case CHEVRON_RIGHT -> polyline(canvas, x0, y0, size, w, argb, 0.32f, 0.24f, 0.64f, 0.50f, 0.32f, 0.76f);
+            case CHEVRON_UP -> polyline(canvas, x0, y0, size, thin, argb, 0.22f, 0.64f, 0.50f, 0.36f, 0.78f, 0.64f);
+            case CHEVRON_DOWN -> polyline(canvas, x0, y0, size, thin, argb, 0.22f, 0.36f, 0.50f, 0.64f, 0.78f, 0.36f);
+            case CHEVRON_LEFT -> polyline(canvas, x0, y0, size, thin, argb, 0.64f, 0.22f, 0.36f, 0.50f, 0.64f, 0.78f);
+            case CHEVRON_RIGHT -> polyline(canvas, x0, y0, size, thin, argb, 0.36f, 0.22f, 0.64f, 0.50f, 0.36f, 0.78f);
             case TRIANGLE_RIGHT -> triangle(canvas, x0, y0, size, argb, 0.30f, 0.22f, 0.30f, 0.78f, 0.76f, 0.50f);
             case TRIANGLE_LEFT -> triangle(canvas, x0, y0, size, argb, 0.70f, 0.22f, 0.70f, 0.78f, 0.24f, 0.50f);
             case TRIANGLE_DOWN -> triangle(canvas, x0, y0, size, argb, 0.22f, 0.30f, 0.78f, 0.30f, 0.50f, 0.76f);
