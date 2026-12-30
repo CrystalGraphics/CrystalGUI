@@ -716,10 +716,15 @@ Starting the editor brings back the projects it was closed with. Kept by the cli
 |---|---|
 | One window of several is closed | the others |
 | The last window is closed | that one |
+| Several are closed together (*Close all windows*) | all of them |
+| A window switches to another project | the new one |
 | The game quits, or the server is left | every one that had a window |
 | *Close Project*, or the project is deleted | not that one |
 
 The first welcome window of a run is what reopens them, so a launch that names a project opens only that one.
+
+An application is told its window was closed on its own by `Application.dismissed()`, before `dispose`. A window
+closed with others is closed with `WindowFrame.requestCloseWithOthers()`; a desktop taken down asks nothing.
 
 ### What a project declares
 

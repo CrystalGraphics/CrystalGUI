@@ -245,7 +245,11 @@ public final class DesktopApplicationHost implements ApplicationHost {
             // a content's menu bar into the caption.
             AppWindow main = own == null ? openMain(kind, null, spec, content)
                     : own.ask(() -> openMain(kind, own, spec, content));
-            frame = new WindowHost(main, quit, report -> faultBox(own, application, report),
+            Runnable closed = () -> {
+                if (main.frame().closedOnItsOwn()) runtime.applications().dismiss(application);
+                quit.run();
+            };
+            frame = new WindowHost(main, closed, report -> faultBox(own, application, report),
                     visible(application, Presentation.WINDOW));
             // THE HOST'S MARK on a server's application, in the caption, the shell's own
             if (kind.fromServer() != null) main.frame().markFromServer(kind.fromServer());

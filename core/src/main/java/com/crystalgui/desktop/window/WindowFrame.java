@@ -1703,6 +1703,34 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     @Override
     public boolean requestClose() {
+        closedOnItsOwn = true;
+        return askToClose();
+    }
+
+    /**
+     * {@link #requestClose} as one of several closed together: what a window on its own would be forgotten for, these
+     * are kept for.
+     *
+     * <pre>{@code
+     * for (WindowFrame frame : List.copyOf(windows)) frame.requestCloseWithOthers();   // "Close all windows"
+     * }</pre>
+     */
+    public boolean requestCloseWithOthers() {
+        closedOnItsOwn = false;
+        return askToClose();
+    }
+
+    /**
+     * Whether the last thing that asked it to close asked for it alone ({@link #requestClose}): false for one closed
+     * with others, and for one destroyed unasked, as a desktop taken down destroys its windows.
+     */
+    public boolean closedOnItsOwn() {
+        return closedOnItsOwn;
+    }
+
+    private boolean closedOnItsOwn;
+
+    private boolean askToClose() {
         if (record.state() == WindowState.DESTROYED) return false;
         if (record.policy() == WindowPolicy.HIDE_ON_CLOSE) {
             // Same ordering as minimise -- this hide is a continuation, so the panels are told now --

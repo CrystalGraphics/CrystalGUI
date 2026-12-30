@@ -208,6 +208,8 @@ public final class ProjectWindows {
                     if (maximized) to.frame().maximize();
                     else to.moveTo(bounds.left(), bounds.top()).resizeTo(bounds.width(), bounds.height());
                 }
+                // Switched away from, so it isn't one of those to reopen
+                if (project != null) recent().closed(project);
                 context.runtime().host().close(window);
             });
         });

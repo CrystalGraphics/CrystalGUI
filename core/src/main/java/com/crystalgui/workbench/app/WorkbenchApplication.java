@@ -792,6 +792,12 @@ public class WorkbenchApplication extends UIElement
      * desktop down destroys every window and one of them is this one.</p>
      */
     @Override
+    public void dismissed() {
+        // Closed while other windows stay, it isn't opened again; the last one is what comes back
+        if (recent != null && anotherEditorRuns()) recent.closed(workbench.project().id());
+    }
+
+    @Override
     public void dispose() {
         if (disposed) return;
         disposed = true;
@@ -799,13 +805,7 @@ public class WorkbenchApplication extends UIElement
         // (disconnected): a second write now would measure nothing
         AppWindow main = DesktopApplicationHost.mainOf(this);
         if (main != null && main.state() != WindowState.DESTROYED) saveState();
-        if (recent != null) {
-            recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
-            // Closed by the user while other windows stay, it isn't opened again; the last one, or quitting, keeps it
-            if (main != null && main.state() == WindowState.DESTROYED && anotherEditorRuns()) {
-                recent.closed(workbench.project().id());
-            }
-        }
+        if (recent != null) recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
         lifetime.disconnectAll();
         // Forgetting destroys the main window, which detaches this element and fires `disconnected` -- so the state
         // above is written BEFORE it, deliberately: by then there is no document left to measure.
