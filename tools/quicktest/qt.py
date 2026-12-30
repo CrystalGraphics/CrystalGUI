@@ -1,0 +1,217 @@
+"""Run test classes with javac and JUnit, without waiting on Gradle.
+
+    python -I tools/quicktest/qt.py DesktopTaskbarTest
+    python -I tools/quicktest/qt.py com.crystalgui.style.StyleGovernanceTest DesktopTaskbarTest
+
+Covers core/src/test, core/src/headlessTest and language/src/test. Gradle is asked for the classpath the first
+time and after a build file changes. Each run compiles the sources newer than Gradle's classes, in every module on
+the classpath, into a folder of its own; Gradle's output is never written.
+
+Use Gradle instead for trackedTest, for apiDump and the other checks, and after deleting or renaming a class.
+"""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CACHE = os.path.join(ROOT, "build", "quicktest")
+SETS = [("core", "test"), ("core", "headlessTest"), ("language", "test")]
+BUILD_FILES = ["*.kts", "gradle.properties", "gradle/*", "core/*.kts", "language/*.kts", "taffy/*.kts",
+               "CrystalGraphics/*.kts", "CrystalGraphics/gradle/*", "CrystalGraphics/*/*.kts",
+               "CrystalGraphics/natives/*/*.kts"]
+
+
+def gradle(*tasks):
+    wrapper = os.path.join(ROOT, "gradlew.bat" if os.name == "nt" else "gradlew")
+    init = os.path.join(HERE, "classpath.gradle")
+    code = subprocess.call([wrapper, *tasks, "--init-script", init, "-Dqt.root=" + ROOT,
+                            "--no-configuration-cache", "-q"], cwd=ROOT)
+    if code:
+        sys.exit(code)
+
+
+def read_config(module, source_set):
+    path = os.path.join(CACHE, "%s-%s.txt" % (module, source_set))
+    changed = max(os.path.getmtime(f) for p in BUILD_FILES for f in glob.glob(os.path.join(ROOT, p))
+                  if os.path.isfile(f))
+    if not os.path.exists(path) or os.path.getmtime(path) < changed:
+        print("asking Gradle for the classpath ...", flush=True)
+        gradle("printQtCp")
+    cfg = {"JVM": [], "ARG": []}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            key, _, value = line.rstrip("\r\n").partition("=")
+            if key in ("JVM", "ARG"):
+                cfg[key].append(value)
+            else:
+                cfg[key] = value.split(os.pathsep) if key in ("CP", "COMPILECP") else value
+    return cfg
+
+
+def modules_of(cfg):
+    """The modules built in this repository that the test runs against."""
+    found = []
+    for entry in cfg["CP"] + cfg["COMPILECP"]:
+        entry = os.path.normpath(entry)
+        if entry.startswith(ROOT + os.sep) and os.sep + "build" + os.sep in entry:
+            module = entry.split(os.sep + "build" + os.sep)[0]
+            if module not in found:
+                found.append(module)
+    return found
+
+
+class Sources:
+    def __init__(self, modules, test_module, test_set):
+        self.roots = []  # (source folder, Gradle's class folder for it)
+        for module in modules:
+            for source_set in ["main"] + ([test_set] if module == test_module else []):
+                self.roots.append((os.path.join(module, "src", source_set, "java"),
+                                   os.path.join(module, "build", "classes", "java", source_set)))
+        self.files = {}  # source file -> (class name, Gradle's class folder)
+        for root, classes in self.roots:
+            for folder, _, names in os.walk(root):
+                for name in names:
+                    if name.endswith(".java") and name not in ("package-info.java", "module-info.java"):
+                        path = os.path.join(folder, name)
+                        self.files[path] = (os.path.relpath(path, root)[:-5].replace(os.sep, "."), classes)
+
+    def stale(self):
+        for path, (name, classes) in self.files.items():
+            built = os.path.join(classes, name.replace(".", os.sep) + ".class")
+            if not os.path.exists(built) or os.path.getmtime(path) > os.path.getmtime(built):
+                yield path
+
+    def mentioning(self, simple_names):
+        word = re.compile(r"\b(%s)\b" % "|".join(map(re.escape, simple_names)))
+        for path in self.files:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                if word.search(f.read()):
+                    yield path
+
+
+def argfile(folder, name, args):
+    path = os.path.join(folder, name)
+    with open(path, "w", encoding="utf-8") as f:
+        for a in args:
+            f.write('"' + a.replace("\\", "/").replace('"', '\\"') + '"\n')
+    return "@" + path
+
+
+def signatures(java, folder, names):
+    """What other files can see of each class, or {} for a class with no file there."""
+    result = {}
+    javap = os.path.join(os.path.dirname(java), "javap")
+    for name in names:
+        base = os.path.join(folder, name.replace(".", os.sep))
+        files = [base + ".class"] + sorted(f for f in glob.glob(glob.escape(base) + "$*.class")
+                                           if not re.search(r"\$\d", f))
+        files = [f for f in files if os.path.exists(f)]
+        if files:
+            result[name] = subprocess.run([javap, "-package", "-constants", *files], capture_output=True,
+                                          text=True).stdout
+    return result
+
+
+def compile_stale(cfg, sources, front, out, work):
+    """Compiles the edited files, then the files that use any class whose signatures changed."""
+    javac = os.path.join(os.path.dirname(cfg["JAVA"]), "javac")
+    todo = set(sources.stale())
+    while todo:
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        classpath = [out] + [c for _, c in sources.roots] + front + cfg["COMPILECP"]
+        code = subprocess.call([javac, argfile(work, "javac.args", cfg["ARG"] + [
+            "-d", out, "-cp", os.pathsep.join(classpath), "-processorpath", cfg["APT"], "-implicit:none",
+            "-encoding", "UTF-8", "-nowarn", *sorted(todo)])])
+        if code:
+            sys.exit(code)
+        changed = set()
+        for path in todo:
+            name, classes = sources.files[path]
+            old = signatures(cfg["JAVA"], classes, [name])
+            if old and old != signatures(cfg["JAVA"], out, [name]):
+                changed.add(name.rsplit(".", 1)[-1])
+        more = set(sources.mentioning(changed)) - todo if changed else set()
+        if not more:
+            break
+        print("signatures changed in %s: compiling %d files that use them"
+              % (", ".join(sorted(changed)), len(more)), flush=True)
+        todo |= more
+    return len(todo)
+
+
+def run(module, source_set, classes):
+    cfg = read_config(module, source_set)
+    if any(not os.path.exists(os.path.join(ROOT, m, "build", "classes", "java", "main"))
+           for m in modules_of(cfg)):
+        print("building once with Gradle ...", flush=True)
+        gradle(":%s:%sClasses" % (module, source_set))
+    modules = modules_of(cfg)
+    test_module = os.path.join(ROOT, module)
+    sources = Sources(modules, test_module, source_set)
+    # Source resources ahead of the built ones, so an edited stylesheet is read as it is on disk
+    front = [os.path.join(test_module, "src", source_set, "resources")]
+    front += [os.path.join(m, "src", "main", "resources") for m in modules]
+
+    start = time.time()
+    os.makedirs(CACHE, exist_ok=True)
+    work = tempfile.mkdtemp(prefix="run-", dir=CACHE)
+    try:
+        out = os.path.join(work, "classes")
+        os.makedirs(out)
+        count = compile_stale(cfg, sources, front, out, work)
+        compiled = time.time()
+        print("compiled %d files in %.1fs" % (count, compiled - start), flush=True)
+
+        classpath = [out] + front + [c for _, c in sources.roots] + cfg["CP"]
+        process = subprocess.Popen(
+            [cfg["JAVA"], argfile(work, "java.args", cfg["JVM"] + [
+                "-cp", os.pathsep.join(classpath), "org.junit.runner.JUnitCore", *classes])],
+            cwd=cfg["DIR"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for line in process.stdout:
+            if b"[crystalgraphics] platform service" not in line:
+                sys.stdout.buffer.write(line)
+        sys.stdout.flush()
+        code = process.wait()
+        print("%s %s: tests %.1fs, total %.1fs" % (module, source_set, time.time() - compiled, time.time() - start))
+        return code
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def find(test):
+    """(module, source set, full class name) of a test given by its simple or full name."""
+    tail = test.replace(".", os.sep) + ".java"
+    matches = []
+    for module, source_set in SETS:
+        root = os.path.join(ROOT, module, "src", source_set, "java")
+        for folder, _, names in os.walk(root):
+            for name in names:
+                path = os.path.join(folder, name)
+                if path == os.path.join(root, tail) or path.endswith(os.sep + tail):
+                    matches.append((module, source_set, os.path.relpath(path, root)[:-5].replace(os.sep, ".")))
+    if len(matches) != 1:
+        sys.exit("%s: %s" % (test, "no such test class" if not matches
+                             else "give the full name: " + ", ".join(m[2] for m in matches)))
+    return matches[0]
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    groups = {}
+    for test in sys.argv[1:]:
+        module, source_set, name = find(test)
+        groups.setdefault((module, source_set), []).append(name)
+    codes = [run(module, source_set, names) for (module, source_set), names in groups.items()]
+    sys.exit(max(codes))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,29 @@
+// Writes each test task's classpath and JVM settings for qt.py, without building anything.
+allprojects {
+    afterEvaluate {
+        def root = System.getProperty('qt.root')
+        if (rootDir.canonicalFile != new File(root).canonicalFile || !(path in [':core', ':language'])) return
+
+        tasks.register('printQtCp') {
+            doLast {
+                ['test', 'headlessTest'].each { set ->
+                    def t = tasks.findByName(set)
+                    if (t == null) return
+                    def c = tasks.getByName(set == 'test' ? 'compileTestJava' : 'compileHeadlessTestJava')
+                    def lines = [
+                            'CP=' + t.classpath.asPath,
+                            'COMPILECP=' + c.classpath.asPath,
+                            'APT=' + (c.options.annotationProcessorPath?.asPath ?: ''),
+                            'JAVA=' + t.javaLauncher.get().executablePath,
+                            'DIR=' + t.workingDir,
+                    ]
+                    t.allJvmArgs.each { lines << 'JVM=' + it }
+                    c.options.allCompilerArgs.each { lines << 'ARG=' + it }
+                    def out = new File(root, "build/quicktest/${project.name}-${set}.txt")
+                    out.parentFile.mkdirs()
+                    out.setText(lines.join('\n') + '\n', 'UTF-8')
+                }
+            }
+        }
+    }
+}
