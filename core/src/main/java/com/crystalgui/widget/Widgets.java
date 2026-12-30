@@ -68,6 +68,8 @@ import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.media.UIAudio;
+import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.dnd.DragGhost;
 import com.crystalgui.widget.dnd.DragGhostPresenter;
@@ -227,6 +229,12 @@ public final class Widgets implements NodeKinds {
                 KindInfo.named("Image").inCategory(DISPLAY)
                         .synonyms("picture", "photo", "img").describedAs("A picture, sized by itself.")
                         .preview(WidgetSamples.image()));
+        UIElementRegistry.register(UIAudio.NAME, UIAudio::new, UIAudio.CONTRACT,
+                KindInfo.named("Audio").inCategory(DISPLAY)
+                        .synonyms("sound", "music", "player").describedAs("Plays sound, showing its waveform."));
+        UIElementRegistry.register(UIVideo.NAME, UIVideo::new, UIVideo.CONTRACT,
+                KindInfo.named("Video").inCategory(DISPLAY)
+                        .synonyms("film", "movie", "player").describedAs("Plays a film."));
         UIElementRegistry.register(SymbolIcon.NAME, SymbolIcon::new, NodeContract.INERT,
                 KindInfo.named("Symbol Icon").glyph(GlyphRole.TEXT).inCategory(DISPLAY)
                         .synonyms("icon", "image", "glyph").describedAs("A small icon drawn in the text color.")

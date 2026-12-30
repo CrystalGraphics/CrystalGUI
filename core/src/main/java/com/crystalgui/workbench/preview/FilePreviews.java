@@ -8,6 +8,8 @@ import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.widget.media.UIAudio;
+import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.workbench.WorkbenchContext;
 
 import java.util.List;
@@ -41,6 +43,18 @@ public final class FilePreviews {
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:html", "Page")
                 .files(DocumentKind.FilePatterns.extension("html"), DocumentKind.FilePatterns.extension("htm"))
                 .view(HtmlPreview::new));
+        FilePreview sounds = FilePreview.of("crystalgui:sound", "Sound")
+                .view(document -> new MediaPreview(document, new UIAudio()));
+        for (String each : new String[]{"wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "ac3", "eac3"}) {
+            sounds.files(DocumentKind.FilePatterns.extension(each));
+        }
+        contribute(Owner.PROCESS, sounds);
+        FilePreview films = FilePreview.of("crystalgui:film", "Video")
+                .view(document -> new MediaPreview(document, new UIVideo()));
+        for (String each : new String[]{"mp4", "m4v", "mov", "mkv", "webm", "avi"}) {
+            films.files(DocumentKind.FilePatterns.extension(each));
+        }
+        contribute(Owner.PROCESS, films);
         // A material is a .yaml under a materials folder; any other .yaml is only text
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:material", "Material")
                 .files(DocumentKind.FilePatterns.extension("yaml"), DocumentKind.FilePatterns.extension("yml"),

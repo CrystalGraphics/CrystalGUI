@@ -1,0 +1,143 @@
+package com.crystalgui.widget.media;
+
+import com.crystalgraphics.api.texture.CgTexture;
+import com.crystalgraphics.media.CgMediaEvent;
+import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.render.graph.CgRecording;
+import com.crystalgui.core.command.ActionIcons;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.contract.State;
+import com.crystalgui.ui.contract.StateTypes;
+import com.crystalgui.ui.contract.WidgetContract;
+import com.crystalgui.ui.contract.WidgetContracts;
+import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.composite.ActionButton;
+
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
+/**
+ * Plays a film: click to play or pause, double-click or the button at the end of its bar to fill the screen.
+ *
+ * <pre>{@code
+ * UIVideo trailer = new UIVideo("mymod:video/trailer.webm");
+ * trailer.loop(true).autoplay(true);
+ * trailer.controls(false);                  // a moving backdrop
+ * page.append(trailer);
+ * }</pre>
+ *
+ * <pre>{@code
+ * UIVideo clip = new UIVideo();             // a file you already hold
+ * clip.source("clip.mp4", bytes);
+ * clip.fullScreen(true);
+ * }</pre>
+ *
+ * <ul>
+ *   <li>The picture keeps its shape, centred, whatever size the element is given.</li>
+ *   <li>It needs a size from the sheet or the caller: it does not take the film's.</li>
+ *   <li>Keys as {@link UIMedia}, and F fills the screen, Esc leaves it.</li>
+ * </ul>
+ */
+public class UIVideo extends UIMedia {
+
+    public static final Name NAME = Name.of("video");
+    public static final String FULLSCREEN_STATE = "fullscreen";
+
+    public static final State<UIVideo, String> SRC = State.<UIVideo, String>of("src", StateTypes.STRING,
+                    UIVideo::src, UIVideo::src, "").omittedWhen("")
+            .describedAs("The film: a resource id, a data: URL or a web address.");
+
+    public static final WidgetContract<UIVideo> CONTRACT = WidgetContracts.register(
+            WidgetContract.of(UIVideo.class, "video").state(SRC).build());
+
+    private final Screen screen = new Screen();
+    private boolean fullScreen;
+
+    public UIVideo() {
+        super(NAME);
+        screen.addClass("media-screen");
+        screen.onMouseDown.connect(event -> {
+            if (event.getButtonId() != 0) return;
+            UIDocument document = document();
+            if (document != null) document.focus().requestPointerFocus(UIVideo.this);
+            // A double click's two presses toggle twice, so it carries on as it was
+            toggle();
+            if (event.getDetail() == 2) fullScreen(!fullScreen);
+        });
+        ActionButton full = ActionButton.command(MediaCommands.FULL_SCREEN).context(this)
+                .icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen");
+        bar().append(full);
+        append(screen, errorLine(), bar());
+    }
+
+    public UIVideo(String src) {
+        this();
+        src(src);
+    }
+
+    /** Fills the whole UI, over everything, or goes back to its place. */
+    public UIVideo fullScreen(boolean on) {
+        UIDocument document = document();
+        if (on == fullScreen || document == null) return this;
+        fullScreen = on;
+        setState(FULLSCREEN_STATE, on);
+        if (on) {
+            document.promote(this);
+            document.focus().requestPointerFocus(this);
+        } else {
+            document.demote(this);
+        }
+        bar().stir();
+        return this;
+    }
+
+    public boolean isFullScreen() {
+        return fullScreen;
+    }
+
+    @Override
+    void opened(CgMediaPlayer player) {
+        // Paused, there is one picture to draw: when it arrives, and after each seek
+        player.on(CgMediaEvent.LOADEDDATA, screen::repaint);
+        player.on(CgMediaEvent.CANPLAY, screen::repaint);
+        player.on(CgMediaEvent.SEEKED, screen::repaint);
+    }
+
+    @Override
+    void released() {
+        screen.repaint();
+    }
+
+    @Override
+    void frame(CgMediaPlayer player, float seconds) {
+        if (player.hasVideo() && !player.paused()) screen.repaint();
+    }
+
+    /** Where the film is drawn. */
+    private final class Screen extends UIElement {
+
+        @Nullable
+        private CgMediaPlayer playing;
+        @Nullable
+        private CgTexture picture;
+        /** Kept, so a paint makes no lambda. A paint only records, so the picture is converted in its recording. */
+        private final Consumer<CgRecording> convert = recording -> picture = playing.frame(recording);
+
+        @Override
+        public void paintContent(CgUiPaintContext ctx, Box box) {
+            playing = playerIfOpen();
+            if (playing == null) return;
+            picture = null;
+            ctx.passes(convert);
+            int w = playing.videoWidth(), h = playing.videoHeight();
+            if (picture == null || w <= 0 || h <= 0) return;
+            float scale = Math.min(box.width() / w, box.height() / h);
+            float width = w * scale, height = h * scale;
+            ctx.canvas().image(picture, (box.width() - width) / 2f, (box.height() - height) / 2f, width, height);
+        }
+    }
+}

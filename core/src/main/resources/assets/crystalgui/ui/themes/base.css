@@ -355,6 +355,10 @@ theme {
     --ghost-label-bg: light-dark(#55565BF0, #3C3F41F0);
     --ghost-row-bg: rgb(from var(--surface-panel) r g b / 62.7%);
 
+    /* A film's letterbox is black in every theme, and what's said over it white */
+    --media-letterbox: #000000;
+    --media-letterbox-fg: #FFFFFF;
+
     /* ── editor/ ───────────────────────────────────────────────────────────────────────────────────────────── */
 
     /* The find bar */

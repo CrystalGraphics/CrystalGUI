@@ -164,7 +164,6 @@ dockgroup > tabview > .tab-strip:state(empty) ~ .tab-panes {
 .panel-header button:state(action),
 .panel-header-trailing button:state(action),
 .picture-toolbar button:state(action),
-.picture-player button:state(action),
 dockgroup .tab-strip-actions button:state(action) {
     width: 28px;
     height: 28px;

@@ -4668,10 +4668,12 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final DELETE Ljava/lang/String;
   field public,static,final DUPLICATE Ljava/lang/String;
   field public,static,final EDIT Ljava/lang/String;
+  field public,static,final EXIT_FULL_SCREEN Ljava/lang/String;
   field public,static,final EXPAND_ALL Ljava/lang/String;
   field public,static,final FIT Ljava/lang/String;
   field public,static,final FREE_TRANSFORM Ljava/lang/String;
   field public,static,final FROM_START Ljava/lang/String;
+  field public,static,final FULL_SCREEN Ljava/lang/String;
   field public,static,final HIDE Ljava/lang/String;
   field public,static,final INTENTION_BULB Ljava/lang/String;
   field public,static,final JAVASCRIPT_FILE Ljava/lang/String;
@@ -4685,6 +4687,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final MESH_CYLINDER Ljava/lang/String;
   field public,static,final MESH_QUAD Ljava/lang/String;
   field public,static,final MESH_SPHERE Ljava/lang/String;
+  field public,static,final MUTED Ljava/lang/String;
   field public,static,final NEXT_FRAME Ljava/lang/String;
   field public,static,final PACKAGE Ljava/lang/String;
   field public,static,final PASTE Ljava/lang/String;
@@ -4710,6 +4713,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final UNDO Ljava/lang/String;
   field public,static,final VIEW_CARDS Ljava/lang/String;
   field public,static,final VIEW_ROWS Ljava/lang/String;
+  field public,static,final VOLUME Ljava/lang/String;
   field public,static,final ZOOM_IN Ljava/lang/String;
   field public,static,final ZOOM_OUT Ljava/lang/String;
   method public,static carriesItsOwnPalette (Ljava/lang/String;)Z
@@ -26121,6 +26125,97 @@ com/crystalgui/widget/layout/TabView$TabSide
   method public isVertical ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/layout/TabView$TabSide;
   method public,static values ()[Lcom/crystalgui/widget/layout/TabView$TabSide;
+com/crystalgui/widget/media/MediaBar
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CLASS Ljava/lang/String;
+  field public,static,final PLAYING_STATE Ljava/lang/String;
+  field public,static,final RESTING_STATE Ljava/lang/String;
+  method protected <init> ()V
+  method protected,final fade (FZ)V
+  method protected,final playButton (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
+  method protected,final playing (Z)V
+  method protected,final time ()Lcom/crystalgui/ui/dom/UIElement;
+  method protected,final time (JJ)V
+  method protected,static buttons ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method protected,static group (Ljava/lang/String;[Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method protected,static say (Lcom/crystalgui/widget/text/UIText;Ljava/lang/String;)Z
+  method public pointerAt (FF)V
+  method public rest ()V
+  method public stir ()V
+  method public,final isResting ()Z
+  method public,final timeline ()Lcom/crystalgui/widget/control/Slider;
+  method public,final track ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,static clock (JJ)Ljava/lang/String;
+  method public,static speedName (D)Ljava/lang/String;
+com/crystalgui/widget/media/MediaCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final BACK Ljava/lang/String;
+  field public,static,final COPY_TIME Ljava/lang/String;
+  field public,static,final EXIT_FULL_SCREEN Ljava/lang/String;
+  field public,static,final FAR_BACK Ljava/lang/String;
+  field public,static,final FAR_FORWARD Ljava/lang/String;
+  field public,static,final FORWARD Ljava/lang/String;
+  field public,static,final FULL_SCREEN Ljava/lang/String;
+  field public,static,final LOOP Ljava/lang/String;
+  field public,static,final LOUDER Ljava/lang/String;
+  field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
+  field public,static,final MUTE Ljava/lang/String;
+  field public,static,final PLAY Ljava/lang/String;
+  field public,static,final QUIETER Ljava/lang/String;
+  field public,static,final RESTART Ljava/lang/String;
+com/crystalgui/widget/media/UIAudio
+  access public
+  extends com/crystalgui/widget/media/UIMedia
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final SRC Lcom/crystalgui/ui/contract/State;
+  method public <init> ()V
+  method public <init> (Ljava/lang/String;)V
+  method public source (Ljava/lang/String;[B)Lcom/crystalgui/widget/media/UIAudio;
+  method public src (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIAudio;
+com/crystalgui/widget/media/UIMedia
+  access public,abstract
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final MEDIA Lcom/crystalgui/core/data/DataKey;
+  field public,static,final PLAYING_STATE Ljava/lang/String;
+  implements com/crystalgui/core/data/DataProvider
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method protected bindKeys ()V
+  method public autoplay (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public controls (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
+  method public isMuted ()Z
+  method public loop (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public loops ()Z
+  method public mute (Z)V
+  method public pause ()Lcom/crystalgui/widget/media/UIMedia;
+  method public play ()Lcom/crystalgui/widget/media/UIMedia;
+  method public player ()Lcom/crystalgraphics/media/CgMediaPlayer;
+  method public playing ()Z
+  method public seek (D)V
+  method public skip (D)V
+  method public source (Ljava/lang/String;[B)Lcom/crystalgui/widget/media/UIMedia;
+  method public speed ()D
+  method public speed (D)Lcom/crystalgui/widget/media/UIMedia;
+  method public src ()Ljava/lang/String;
+  method public src (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIMedia;
+  method public title ()Ljava/lang/String;
+  method public toggle ()V
+  method public volume ()F
+  method public volume (F)V
+com/crystalgui/widget/media/UIVideo
+  access public
+  extends com/crystalgui/widget/media/UIMedia
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final FULLSCREEN_STATE Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final SRC Lcom/crystalgui/ui/contract/State;
+  method public <init> ()V
+  method public <init> (Ljava/lang/String;)V
+  method public fullScreen (Z)Lcom/crystalgui/widget/media/UIVideo;
+  method public isFullScreen ()Z
 com/crystalgui/widget/overlay/ContextMenu
   access public,final
   extends java/lang/Object

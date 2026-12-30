@@ -9,11 +9,11 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.media.MediaBar;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
-import java.util.Locale;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -25,15 +25,8 @@ import javax.annotation.Nullable;
  * <p>Pointing at the timeline shows the frame there, small, over it. While the pointer is still or elsewhere, the controls
  * fade out of the picture's way, playing or paused; a move, a step, or play or pause brings them back.</p>
  */
-final class PicturePlayer extends UIElement {
+final class PicturePlayer extends MediaBar {
 
-    static final String CLASS = "picture-player";
-    /** Faded away. */
-    static final String RESTING_STATE = "resting";
-    /** The play button's, while a press pauses. */
-    static final String PLAYING_STATE = "playing";
-
-    private static final float REST_SECONDS = 2f;
     /** The small copy is kept this long after the pointer leaves, for its next pass along the timeline. */
     private static final float PEEK_SECONDS = 2f;
     /** The small frame's largest sides. */
@@ -42,9 +35,9 @@ final class PicturePlayer extends UIElement {
     private static final float MARK_ROOM = 7f;
 
     private final PictureCanvas canvas;
-    private final UIElement track = new UIElement(), marks = new UIElement(), peek = new UIElement();
-    private final Slider timeline = new Slider();
-    private final UIText at = new UIText(""), length = new UIText(""), frames = new UIText(""), peeked = new UIText("");
+    private final UIElement marks = new UIElement(), peek = new UIElement();
+    private final Slider timeline = timeline();
+    private final UIText frames = new UIText(""), peeked = new UIText("");
     private final TextField frame = new TextField();
     private final ActionButton play, loop, speed;
     private final PictureElement peekPicture = new PictureElement(null);
@@ -60,9 +53,7 @@ final class PicturePlayer extends UIElement {
     private int peekFrame = -1;
     /** The value under the pointer, on the timeline. */
     private float pointer;
-    private float pointerX = Float.NaN, pointerY = Float.NaN;
     private float unpointed;
-    private float still;
     /** The frame it was held at, or -1 while it plays: a change of it was asked for. */
     private int heldAt = -1;
     /** While the timeline is dragged: the picture holds, and plays on after if it did before. */
@@ -73,20 +64,13 @@ final class PicturePlayer extends UIElement {
 
     PicturePlayer(PictureCanvas canvas) {
         this.canvas = canvas;
-        addClass(CLASS);
-        // Drawn by the sheet, which turns one shape into the other: these name what it does
+        addClass("picture-player");
         play = button(PictureCommands.PLAY, ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause");
-        play.addClass("picture-player-play");
-        play.append(new UIElement().addClass("picture-player-mark").setHitTest(false));
-        UIElement buttons = group("picture-player-buttons", button(PictureCommands.PREVIOUS_FRAME, ActionIcons.PREVIOUS_FRAME),
-                play, button(PictureCommands.NEXT_FRAME, ActionIcons.NEXT_FRAME));
+        UIElement buttons = buttons(button(PictureCommands.PREVIOUS_FRAME, ActionIcons.PREVIOUS_FRAME),
+                playButton(play), button(PictureCommands.NEXT_FRAME, ActionIcons.NEXT_FRAME));
+        UIElement time = time();
 
-        length.addClass("picture-player-of");
-        UIElement time = group("picture-player-time", at, length);
-
-        timeline.addClass("picture-player-timeline");
         // The picture has the keys: a frame back and a frame on, where a slider's arrows go a hundredth
-        timeline.setFocusPolicy(FocusPolicy.NONE);
         timeline.onDragging.connect(this::dragged);
         timeline.onValueChanged.connect(this::go);
         timeline.onMouseMove.attachListener((element, event) ->
@@ -96,8 +80,7 @@ final class PicturePlayer extends UIElement {
         peek.addClass("picture-player-peek");
         peek.setHitTest(false);
         peek.append(peekPicture, peeked);
-        track.addClass("picture-player-track");
-        track.append(timeline, marks, peek);
+        track().append(marks, peek);
 
         frame.addClass("picture-player-frame");
         frame.setMode(TextField.Mode.INTEGER);
@@ -109,10 +92,10 @@ final class PicturePlayer extends UIElement {
             UIDocument window = document();
             if (window != null) window.focus().requestPointerFocus(canvas);
         });
-        frames.addClass("picture-player-of");
+        frames.addClass("media-bar-of");
 
-        speed = ActionButton.menu("Speed", () -> ContextMenu.of(PictureCommands.SPEED_MENU).styled("picture-player-menu")).context(canvas);
-        speed.addClass("picture-player-speed");
+        speed = ActionButton.menu("Speed", () -> ContextMenu.of(PictureCommands.SPEED_MENU).styled("media-bar-menu")).context(canvas);
+        speed.addClass("media-bar-speed");
         // The mark would sit on its text
         speed.setDropdownMark(false);
         speed.onMouseScroll.connect(event -> {
@@ -121,15 +104,8 @@ final class PicturePlayer extends UIElement {
             event.preventDefault();
         });
         loop = button(PictureCommands.LOOP, ActionIcons.LOOP);
-        append(buttons, time, track, group("picture-player-frames", frame, frames), speed, loop);
+        append(buttons, time, track(), group("picture-player-frames", frame, frames), speed, loop);
         setDisplayed(false);
-    }
-
-    private static UIElement group(String name, UIElement... children) {
-        UIElement group = new UIElement();
-        group.addClass(name);
-        group.append(children);
-        return group;
     }
 
     private ActionButton button(String command, String icon) {
@@ -140,19 +116,6 @@ final class PicturePlayer extends UIElement {
     void peeksWith(@Nullable Supplier<CgImage> copy) {
         this.copy = copy;
         closePeek();
-    }
-
-    /** The pointer is here, over the preview: said every frame, moved or not. */
-    void pointerAt(float x, float y) {
-        if (x == pointerX && y == pointerY) return;
-        pointerX = x;
-        pointerY = y;
-        still = 0f;
-    }
-
-    /** The pointer left the preview. */
-    void rest() {
-        still = REST_SECONDS;
     }
 
     /** To the frame at {@code ms}, whole: a press between two of them is on the one before it. */
@@ -169,7 +132,7 @@ final class PicturePlayer extends UIElement {
     private void dragged(boolean on) {
         CgImage image = canvas.image();
         dragging = on;
-        still = 0f;
+        stir();
         if (image == null) return;
         if (on) {
             resume = PictureCommands.plays(canvas);
@@ -185,6 +148,7 @@ final class PicturePlayer extends UIElement {
         if (isDisplayed() != moves) setDisplayed(moves);
         if (!moves) {
             setState(RESTING_STATE, false);
+            stir();
             closePeek();
             return;
         }
@@ -197,21 +161,19 @@ final class PicturePlayer extends UIElement {
         if (timeline.getMax() != last) timeline.setRange(0f, last);
         if (!dragging) timeline.setValue(Math.min(now, last));
         following = false;
-        say(at, clock(now, total));
-        say(length, "/ " + clock(total, total));
-        play.setState(PLAYING_STATE, PictureCommands.plays(canvas) || dragging && resume);
+        time(now, total);
+        playing(PictureCommands.plays(canvas) || dragging && resume);
         loop.setState(PreviewSplit.SELECTED_STATE, image.loops());
-        String fast = PictureCommands.speedName(image.playback().speed());
+        String fast = speedName(image.playback().speed());
         if (!fast.equals(speed.getText())) speed.setText(fast);
         number(times);
         mark(times);
         peek(times, seconds);
 
-        boolean busy = isHovered() || dragging || typing || speed.isMenuOpen();
         int held = PictureCommands.plays(canvas) ? -1 : PictureCommands.frameOf(canvas);
-        still = busy || held != heldAt ? 0f : still + seconds;
+        if (held != heldAt) stir();
         heldAt = held;
-        setState(RESTING_STATE, still > REST_SECONDS);
+        fade(seconds, dragging || typing || speed.isMenuOpen());
     }
 
     /** The frame it is at, until somebody types there: it holds still for them. */
@@ -233,7 +195,7 @@ final class PicturePlayer extends UIElement {
 
     /** Where each frame starts, on a film short enough to tell them apart. */
     private void mark(CgImageTimeline times) {
-        float width = track.box() == null ? 0f : track.box().width();
+        float width = track().box() == null ? 0f : track().box().width();
         if (times == marked && width == markedWidth) return;
         marked = times;
         markedWidth = width;
@@ -285,17 +247,5 @@ final class PicturePlayer extends UIElement {
         peekedFrom = null;
         peekFrame = -1;
         peekPicture.show(null, null);
-    }
-
-    private static boolean say(UIText label, String text) {
-        if (text.equals(label.getText())) return false;
-        label.setText(text);
-        return true;
-    }
-
-    /** Hundredths for a short one, where they are most of what changes. */
-    private static String clock(long ms, long total) {
-        return total < 10_000 ? String.format(Locale.ROOT, "%d.%02ds", ms / 1000, ms % 1000 / 10)
-                : String.format(Locale.ROOT, "%d:%02d", ms / 60_000, ms / 1000 % 60);
     }
 }

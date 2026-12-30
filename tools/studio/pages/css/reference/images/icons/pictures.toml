@@ -378,6 +378,14 @@ name = "actions-loop"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/loop\")" } }] }] }
 
 [[picture]]
+name = "actions-volume"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume\")" } }] }] }
+
+[[picture]]
+name = "actions-muted"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/muted\")" } }] }] }
+
+[[picture]]
 name = "actions-refresh"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/refresh\")" } }] }] }
 
@@ -640,6 +648,10 @@ stage = { class = "stage", children = [{ class = "tiles", children = [{ class = 
 [[picture]]
 name = "elements-checkbox"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/checkbox\")" } }] }] }
+
+[[picture]]
+name = "elements-picturecontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/picturecontrol\")" } }] }] }
 
 [[picture]]
 name = "elements-switch"
@@ -944,6 +956,14 @@ stage = { class = "stage", children = [{ class = "tiles", children = [{ class = 
 [[picture]]
 name = "actions-fit"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/fit\")" } }] }] }
+
+[[picture]]
+name = "actions-full-screen"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/full-screen\")" } }] }] }
+
+[[picture]]
+name = "actions-exit-full-screen"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/exit-full-screen\")" } }] }] }
 
 [[picture]]
 name = "actions-actual-size"

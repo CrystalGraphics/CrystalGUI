@@ -47,6 +47,8 @@
 @import "widgets/navigator.css" layer(widgets);
 @import "widgets/empty-state.css" layer(widgets);
 @import "widgets/image-picker.css" layer(widgets);
+@import "widgets/media-bar.css" layer(widgets);
+@import "widgets/media.css" layer(widgets);
 @import "widgets/progress-bar.css" layer(widgets);
 @import "widgets/chart.css" layer(widgets);
 
