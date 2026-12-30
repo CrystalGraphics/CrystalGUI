@@ -26,6 +26,7 @@ public class SystemControlsTest {
     public void controls() {
         CgPlatform.provide(CgMediaControls.HOST, new CgMediaControls.Host() {
             @Override public void show(CgMediaControls.Showing showing) { shown = showing; }
+            @Override public void artwork(byte[] image) { }
             @Override public void clear() { shown = null; }
             @Override public CgMediaControls.Press poll() { return presses.poll(); }
         });
