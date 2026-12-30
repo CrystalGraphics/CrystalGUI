@@ -115,6 +115,11 @@ public final class ActionIcons {
     public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
     public static final String NEXT_FRAME = ACTION + "next-frame";
     public static final String LOOP = ACTION + "loop";
+    public static final String SPEED = ACTION + "speed";
+    public static final String SKIP_BACK = ACTION + "skip-back";
+    public static final String SKIP_FORWARD = ACTION + "skip-forward";
+    public static final String SKIP_BACK_TEN = ACTION + "skip-back-10";
+    public static final String SKIP_FORWARD_TEN = ACTION + "skip-forward-10";
     public static final String VOLUME = ACTION + "volume";
     public static final String VOLUME_MEDIUM = ACTION + "volume-medium";
     public static final String VOLUME_LOW = ACTION + "volume-low";

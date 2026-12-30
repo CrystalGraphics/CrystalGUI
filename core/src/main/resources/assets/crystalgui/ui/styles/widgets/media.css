@@ -45,14 +45,17 @@ audio {
 
     > .media-bar {
         position: relative;
-        left: 0;
-        right: 0;
-        bottom: 0;
         width: 100%;
         max-width: 720px;
         flex-shrink: 0;
-
         /* There is nothing behind it to clear */
+        padding-top: 0;
+        background: transparent;
+
+        .media-bar-menu-anchor {
+            top: -8px;
+        }
+
         &:state(resting) {
             opacity: 1;
         }
@@ -91,7 +94,7 @@ video {
         align-items: center;
         row-gap: 2px;
         /* Above the bar while it is up */
-        padding: 0 16px 76px;
+        padding: 0 16px 92px;
 
         > .media-cue {
             max-width: 100%;
@@ -160,8 +163,28 @@ audio.html-player {
     background: transparent;
 
     /* Glass over a page's white would hide its own icons */
+    /* One line, as tall as the tag a page gives it */
     > .media-bar {
+        flex-wrap: nowrap;
+        padding: 4px 8px;
+        border-radius: var(--radius-pill);
         background: var(--surface-editor);
+
+        > .media-bar-track {
+            order: 0;
+            width: 0;
+            flex-grow: 1;
+        }
+
+        > .media-bar-buttons > button.media-bar-play {
+            width: 40px;
+            height: 40px;
+        }
+
+        > .media-bar-space,
+        > .media-bar-buttons > button:not(.media-bar-play) {
+            display: none;
+        }
     }
 }
 
@@ -212,10 +235,18 @@ audio.html-player {
     position: absolute;
     z-index: -1;
     left: 6px;
-    top: 12px;
+    top: 10px;
     height: 4px;
     border-radius: var(--radius-pill);
     background: rgb(from var(--fg) r g b / 30%);
+    transition: top var(--motion-move-fast), height var(--motion-move-fast);
+
+    /* As thick as the line it's on */
+    .media-bar-track:hover > &,
+    .media-bar-track:active > & {
+        top: 9px;
+        height: 6px;
+    }
 }
 
 .media-bar-sound {
@@ -223,28 +254,44 @@ audio.html-player {
     display: flex;
     flex-direction: row;
     align-items: center;
-    column-gap: 4px;
     min-width: 0;
     min-height: 0;
     flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    transition: background var(--motion-fade-fast);
+
+    &:hover,
+    &:has(> .media-bar-volume:active) {
+        background: rgb(from var(--fg) r g b / 14%);
+
+        > .media-bar-volume {
+            width: 72px;
+            /* YouTube's: close to the speaker, and as far again from the pill's end */
+            margin: 0 7px 0 -4px;
+            padding: 0 7px;
+            opacity: 1;
+        }
+    }
 }
 
-/* The timeline's look, in white */
+/* The timeline's look, in white, though it doesn't thicken. Folded away until the speaker is pointed at */
 .media-bar-volume {
-    width: 92px;
+    width: 0;
     height: 28px;
+    min-width: 0;
     box-sizing: border-box;
-    /* Half the handle at each end */
-    padding: 0 6px;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: width var(--motion-move), margin var(--motion-move), padding var(--motion-move), opacity var(--motion-fade-fast);
 
     &::part(fill),
     &::part(spacer) {
         height: 4px;
-        transition: height var(--motion-move-fast);
     }
 
     &::part(fill) {
-        background: var(--fg);
+        background: var(--media-controls-fg);
     }
 
     &::part(spacer) {
@@ -252,24 +299,18 @@ audio.html-player {
     }
 
     &::part(thumb) {
-        width: 12px;
-        height: 12px;
-        margin: 0 -6px;
+        width: 14px;
+        height: 14px;
+        /* Half the handle at each end is the slider's padding while it's out */
+        margin: 0 -7px;
         border: none;
-        background: var(--fg);
+        background: var(--media-controls-fg);
         transition: scale var(--motion-move-fast);
     }
 
-    &:hover,
-    &:active {
-        &::part(fill),
-        &::part(spacer) {
-            height: 6px;
-        }
-
-        &::part(thumb) {
-            scale: 1.2;
-        }
+    &:hover::part(thumb),
+    &:active::part(thumb) {
+        scale: 1.15;
     }
 }
 

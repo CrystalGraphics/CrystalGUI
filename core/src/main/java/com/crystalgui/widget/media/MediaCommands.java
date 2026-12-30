@@ -55,8 +55,10 @@ public final class MediaCommands {
     public static final String NEXT_FRAME = "media.nextFrame";
     public static final String SUBTITLES = "media.subtitles";
     public static final String ADD_SUBTITLES = "media.addSubtitles";
+    /** Opens or closes the player's settings panel. */
+    public static final String SETTINGS = "media.settings";
 
-    static final MenuId TRACKS_MENU = MenuId.of("widget/media/tracks");
+    static final MenuId SKIP_MENU = MenuId.of("widget/media/skip");
     static final MenuId SPEED_MENU = MenuId.of("widget/media/speed");
     private static final double[] SPEEDS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4};
 
@@ -92,10 +94,14 @@ public final class MediaCommands {
             media.seek(0);
             media.play();
         }).icon(ActionIcons.FROM_START).menu(MENU, "1_play", 10));
-        registry.register(on(BACK, "Back 5 Seconds", media -> media.skip(-5)).repeats().menu(MENU, "1_play", 20));
-        registry.register(on(FORWARD, "Forward 5 Seconds", media -> media.skip(5)).repeats().menu(MENU, "1_play", 30));
-        registry.register(on(FAR_BACK, "Back 10 Seconds", media -> media.skip(-10)).repeats());
-        registry.register(on(FAR_FORWARD, "Forward 10 Seconds", media -> media.skip(10)).repeats());
+        registry.register(on(BACK, "Back 5 Seconds", media -> media.skip(-5)).repeats()
+                .icon(ActionIcons.SKIP_BACK).menu(SKIP_MENU, "1_five", 0));
+        registry.register(on(FORWARD, "Forward 5 Seconds", media -> media.skip(5)).repeats()
+                .icon(ActionIcons.SKIP_FORWARD).menu(SKIP_MENU, "1_five", 10));
+        registry.register(on(FAR_BACK, "Back 10 Seconds", media -> media.skip(-10)).repeats()
+                .icon(ActionIcons.SKIP_BACK_TEN).menu(SKIP_MENU, "2_ten", 0));
+        registry.register(on(FAR_FORWARD, "Forward 10 Seconds", media -> media.skip(10)).repeats()
+                .icon(ActionIcons.SKIP_FORWARD_TEN).menu(SKIP_MENU, "2_ten", 10));
         registry.register(on(PREVIOUS_FRAME, "Previous Frame", media -> step(media, -1)).repeats()
                 .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "1_play", 32));
         registry.register(on(NEXT_FRAME, "Next Frame", media -> step(media, 1)).repeats()
@@ -106,11 +112,8 @@ public final class MediaCommands {
                 .menu(MENU, "2_sound", 5));
         registry.register(on(ADD_SUBTITLES, "Add Subtitles…", media -> ((UIVideo) media).chooseSubtitles())
                 .enabledWhen(when(media -> media instanceof UIVideo && CgFileDialog.isAvailable()))
-                .menu(MENU, "2_sound", 7).menu(TRACKS_MENU, "3_add", 0));
-        registry.contributeMenu(TRACKS_MENU, (menu, context) -> {
-            UIMedia media = context.data().get(UIMedia.MEDIA);
-            return media == null ? List.of() : tracks(media);
-        });
+                .menu(MENU, "2_sound", 7));
+        registry.register(on(SETTINGS, "Settings", UIMedia::toggleSettings).icon(ActionIcons.SETTINGS));
         registry.register(on(LOOP, "Loop", media -> media.loop(!media.loops())).icon(ActionIcons.LOOP)
                 .toggledWhen(when(UIMedia::loops)).menu(MENU, "1_play", 40));
         registry.register(on(MUTE, "Mute", media -> media.mute(!media.isMuted())).icon(ActionIcons.VOLUME)
@@ -132,7 +135,8 @@ public final class MediaCommands {
                     .toggledWhen(when(media -> media.speed() == each)).menu(SPEED_MENU, "1_speed", i * 10));
         }
         registry.contributeMenu(MENU, (menu, context) -> context.data().get(UIMedia.MEDIA) == null ? List.of()
-                : List.of(new MenuEntry.Submenu(SPEED_MENU, "Speed", "1_play", 50)));
+                : List.of(new MenuEntry.Submenu(SKIP_MENU, "Skip", "1_play", 20),
+                        new MenuEntry.Submenu(SPEED_MENU, "Speed", "1_play", 50)));
         registry.register(on(COPY_TIME, "Copy Time", media -> {
             if (media.player() == null) return;
             long ms = (long) (media.player().currentTime() * 1000);
@@ -184,36 +188,8 @@ public final class MediaCommands {
         return player == null ? List.of() : player.textTracks();
     }
 
-    /** The subtitle and audio tracks to choose among; made as the menu opens, as the file says what there is. */
-    private static List<MenuEntry> tracks(UIMedia media) {
-        CgMediaPlayer player = media.playerIfOpen();
-        List<MenuEntry> out = new ArrayList<>();
-        if (player == null) return out;
-        List<CgMediaTrack> text = player.textTracks(), audio = player.audioTracks();
-        if (!text.isEmpty()) {
-            out.add(choice("media.textTrack.off", "Subtitles Off", "1_text", 0, player.textTrack() < 0,
-                    () -> media.showSubtitles(-1)));
-            for (int i = 0; i < text.size(); i++) {
-                int at = i;
-                out.add(choice("media.textTrack." + i, name(text.get(i), "Subtitles", i), "1_text", i + 1,
-                        player.textTrack() == i, () -> media.showSubtitles(at)));
-            }
-        }
-        if (audio.size() > 1) {
-            for (int i = 0; i < audio.size(); i++) {
-                int at = i;
-                out.add(choice("media.audioTrack." + i, name(audio.get(i), "Audio", i), "2_audio", i,
-                        player.audioTrack() == i, () -> media.audioTrack(at)));
-            }
-        }
-        return out;
-    }
-
-    private static MenuEntry choice(String id, String label, String group, int order, boolean chosen, Runnable choose) {
-        return new MenuEntry.Item(Command.of(id, label).run(context -> choose.run()), group, order, true, true, chosen);
-    }
-
-    private static String name(CgMediaTrack track, String kind, int index) {
+    /** A track's own name, else its language, else its kind and number. */
+    static String name(CgMediaTrack track, String kind, int index) {
         if (!track.label().isEmpty()) return track.label();
         String language = track.language().isEmpty() || track.language().equals("und") ? ""
                 : Locale.forLanguageTag(track.language()).getDisplayLanguage();

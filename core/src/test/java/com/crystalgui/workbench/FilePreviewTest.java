@@ -560,7 +560,9 @@ public class FilePreviewTest extends UiDocumentTestBase {
         release(at.x(), at.y());
         frames(2);
         assertEquals(400, image.playback().positionMs());
-        assertEquals("the handle is on that frame's mark", centreOf(mark)[0], centreOf(thumb)[0], 1f);
+        // Under the pointer the handle is scaled: its centre is its own middle, mapped out
+        float handle = thumb.box().localToWorld().transformPosition(new Vector3f(thumb.box().width() / 2f, 0f, 0f)).x();
+        assertEquals("the handle is on that frame's mark", centreOf(mark)[0], handle, 1f);
         move(2f, 2f);
         frames(2);
         assertFalse(peek.hasState("shown"));

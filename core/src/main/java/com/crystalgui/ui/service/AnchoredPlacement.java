@@ -113,9 +113,10 @@ public final class AnchoredPlacement {
      *
      * <p>{@link #START} hangs it from the anchor's leading edge, which is what a dropdown wants. {@link
      * #CENTER} centres it, which is what a LABEL wants: a tooltip beside a 20px rail button is taller
-     * than the button, so a leading edge shared with it puts the words visibly low.</p>
+     * than the button, so a leading edge shared with it puts the words visibly low. {@link #END} shares the
+     * far edge, for a panel that opens back from the side it belongs to.</p>
      */
-    public enum CrossAlign { START, CENTER }
+    public enum CrossAlign { START, CENTER, END }
 
     /**
      * Places {@code popup} at a <b>point</b> in document space — a zero-sized anchor.
@@ -255,9 +256,8 @@ public final class AnchoredPlacement {
             y = side == Side.BOTTOM
                     ? anchor.y() + anchor.height() + gap
                     : anchor.y() - selfH - gap;
-            x = cross == CrossAlign.CENTER
-                    ? anchor.x() + (anchor.width() - selfW) / 2f
-                    : anchor.x();
+            x = cross == CrossAlign.CENTER ? anchor.x() + (anchor.width() - selfW) / 2f
+                    : cross == CrossAlign.END ? anchor.x() + anchor.width() - selfW : anchor.x();
         } else {
             float roomRight = availableW - (anchor.x() + anchor.width());
             float roomLeft = anchor.x();
@@ -268,9 +268,8 @@ public final class AnchoredPlacement {
             x = side == Side.RIGHT
                     ? anchor.x() + anchor.width() + gap
                     : anchor.x() - selfW - gap;
-            y = cross == CrossAlign.CENTER
-                    ? anchor.y() + (anchor.height() - selfH) / 2f
-                    : anchor.y();
+            y = cross == CrossAlign.CENTER ? anchor.y() + (anchor.height() - selfH) / 2f
+                    : cross == CrossAlign.END ? anchor.y() + anchor.height() - selfH : anchor.y();
         }
 
         // Clamp both axes into the containing block. The main axis is clamped too, AFTER flipping: if

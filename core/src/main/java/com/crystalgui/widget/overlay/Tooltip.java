@@ -199,6 +199,24 @@ public class Tooltip extends UIElement {
         return this;
     }
 
+    @Nullable
+    private UIElement within;
+
+    /**
+     * Keeps a tooltip that sits against an {@linkplain #setEdgeOf edge} inside {@code box} across: near either end it
+     * slides in rather than hanging out past it.
+     *
+     * <pre>{@code
+     * tooltip.setSide(AnchoredPlacement.Side.TOP).setEdgeOf(timeline).setWithin(timeline);
+     * }</pre>
+     *
+     * <p>Only above or below, and only while it is narrower than {@code box}.</p>
+     */
+    public Tooltip setWithin(@Nullable UIElement box) {
+        this.within = box;
+        return this;
+    }
+
     /** How far the pointer's own picture reaches below its tip, which {@link #setAtPointer} keeps clear of. */
     private static final float POINTER_REACH = 18f;
 
@@ -1020,6 +1038,7 @@ public class Tooltip extends UIElement {
                 AnchoredPlacement.Rect rect = side.isVertical()
                         ? new AnchoredPlacement.Rect(own.x(), edge.y(), own.width(), edge.height())
                         : new AnchoredPlacement.Rect(edge.x(), own.y(), edge.width(), own.height());
+                if (side.isVertical()) rect = keptWithin(rect, document);
                 placed = AnchoredPlacement.placeInRect(this, rect, side, clear, cross);
             }
         }
@@ -1027,6 +1046,17 @@ public class Tooltip extends UIElement {
         if (placed == null) return;
         setState(ABOVE_STATE, placed.side() == AnchoredPlacement.Side.TOP);
         if (arrow != null) arrow.point(this, placed);
+    }
+
+    /** {@code anchor}, or where it has to be for a tooltip centred on it to stay inside {@link #within}. */
+    private AnchoredPlacement.Rect keptWithin(AnchoredPlacement.Rect anchor, UIDocument document) {
+        if (within == null || box() == null || document.box() == null) return anchor;
+        AnchoredPlacement.Rect bounds = AnchoredPlacement.anchorRectInRoot(within, document);
+        float width = box().width() * box().zoom() / document.box().zoom();
+        if (bounds == null || width > bounds.width()) return anchor;
+        float centred = anchor.x() + (anchor.width() - width) / 2f;
+        float left = Math.max(bounds.x(), Math.min(centred, bounds.x() + bounds.width() - width));
+        return new AnchoredPlacement.Rect(left, anchor.y(), width, anchor.height());
     }
 
     /** The wait is over: shows the tip, unless its anchor has gone or the pointer is no longer on it. */

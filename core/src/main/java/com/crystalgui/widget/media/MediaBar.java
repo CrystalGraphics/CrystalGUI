@@ -1,17 +1,24 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
- * The bar something that plays is controlled by: its buttons, the time, a timeline, and whatever a subclass adds at the
- * end. It fades out of the way while the pointer is still.
+ * The bar something that plays is controlled by: a timeline, and under it its buttons, the time and whatever a subclass
+ * adds. It fades out of the way while the pointer is still.
  *
  * <pre>{@code
  * final class TapeBar extends MediaBar {
@@ -19,7 +26,7 @@ import java.util.Locale;
  *             .whenToggled(ActionIcons.PAUSE, "Pause");
  *
  *     TapeBar() {
- *         append(buttons(playButton(play)), time(), track(), loopButton);
+ *         append(track(), buttons(playButton(play)), time(), space(), loopButton);
  *         timeline().setRange(0f, tape.length());
  *     }
  *
@@ -41,12 +48,23 @@ public class MediaBar extends UIElement {
     /** The play button's, while a press pauses. */
     public static final String PLAYING_STATE = "playing";
 
+    /** While the handle says how far a skip went. */
+    public static final String SKIPPING_STATE = "skipping";
+
     private static final float REST_SECONDS = 2f;
 
     private final UIElement track = new UIElement();
     private final Slider timeline = new Slider();
     private final UIText at = new UIText(""), length = new UIText("");
     private ActionButton play;
+    private final List<Tooltip> tips = new ArrayList<>();
+    private final UIElement jump = new UIElement();
+    private final UIText jumped = new UIText("");
+    private Connection jumpEnds = Connection.DISCONNECTED;
+    /** The seconds the handle is saying, several skips the same way added up. */
+    private double skipped;
+    /** Where the handle is gliding from after a skip, and for how long it has: negative when it isn't. */
+    private float glideFrom, gliding = -1f;
     private float pointerX = Float.NaN, pointerY = Float.NaN;
     private float still;
     private final UIElement peek = new UIElement();
@@ -65,6 +83,10 @@ public class MediaBar extends UIElement {
         peek.setHitTest(false);
         peek.append(peeked);
         track.append(peek);
+        jump.addClass("media-bar-jump");
+        jump.setHitTest(false);
+        jump.append(jumped);
+        track.append(jump);
         timeline.onMouseMove.attachListener((element, event) ->
                 pointed = timeline.valueAt(event.getPosition().x(), event.getPosition().y()), true, false);
     }
@@ -95,10 +117,67 @@ public class MediaBar extends UIElement {
         say(peeked, text);
         Box line = timeline.box();
         if (line == null) return;
-        float width = peek.box() == null ? 0f : peek.box().width();
+        place(peek, value, line);
+    }
+
+    /** Centres {@code element} over {@code value}, inside the timeline. */
+    private void place(UIElement element, float value, Box line) {
+        float width = element.box() == null ? 0f : element.box().width();
         float along = (value - timeline.getMin()) / Math.max(1e-6f, timeline.getMax() - timeline.getMin());
         float left = Math.max(0f, Math.min(line.width() - width, line.padding().left + along * line.contentBoxWidth() - width / 2f));
-        peek.layout(l -> l.left(left));
+        element.layout(l -> l.left(left));
+    }
+
+    /**
+     * Says on the handle that it jumped {@code seconds}, for {@code --skip-hold}: skips the same way while it is said add
+     * up.
+     */
+    public void skipped(double seconds) {
+        boolean adds = jumpEnds.isConnected() && Math.signum(seconds) == Math.signum(skipped);
+        skipped = adds ? skipped + seconds : seconds;
+        long whole = Math.round(Math.abs(skipped));
+        say(jumped, (skipped < 0 ? "\u2212" : "+") + whole);
+        // The timeline still shows where it was
+        glideFrom = timeline.getValue();
+        gliding = 0f;
+        Box line = timeline.box();
+        if (line != null) place(jump, glideFrom, line);
+        setState(SKIPPING_STATE, true);
+        jumpEnds.disconnect();
+        UIDocument document = document();
+        if (document != null) {
+            jumpEnds = document.scheduler().after(this, seconds("--skip-hold"), () -> {
+                jumpEnds = Connection.DISCONNECTED;
+                setState(SKIPPING_STATE, false);
+            });
+        }
+        stir();
+    }
+
+    /**
+     * What the timeline shows this frame for a position of {@code value}: after a skip it eases there over
+     * {@code --skip-glide}, {@code seconds} further on each call.
+     */
+    protected final float glide(float value, float seconds) {
+        if (gliding < 0f) return value;
+        gliding += seconds;
+        float done = gliding / Math.max(1e-3f, seconds("--skip-glide"));
+        if (done >= 1f) {
+            gliding = -1f;
+            return value;
+        }
+        float left = (1f - done) * (1f - done) * (1f - done);
+        return value + (glideFrom - value) * left;
+    }
+
+    /** A time the stylesheet gives, or 0. */
+    private float seconds(String name) {
+        String value = variable(name);
+        try {
+            return value == null ? 0f : TransitionSpec.parseTime(value.trim(), value) / 1e9f;
+        } catch (IllegalArgumentException notATime) {
+            return 0f;
+        }
     }
 
     public final Slider timeline() {
@@ -118,13 +197,42 @@ public class MediaBar extends UIElement {
         return button;
     }
 
+    /** {@code button} naming itself over the timeline, so its tooltip covers neither that nor what is under the bar. */
+    protected final ActionButton named(ActionButton button) {
+        Tooltip tip = button.tooltip();
+        tip.setSide(AnchoredPlacement.Side.TOP).setEdgeOf(track).setWithin(track);
+        tip.addClass("media-bar-tooltip");
+        tips.add(tip);
+        return button;
+    }
+
+    /** Puts the buttons' tooltips away, while something the bar opened is where they would be. */
+    protected final void hush() {
+        for (Tooltip tip : tips) {
+            if (tip.isShown() || tip.isShowPending()) tip.hide();
+        }
+    }
+
     protected static UIElement buttons(UIElement... children) {
         return group("media-bar-buttons", children);
     }
 
+    /** What pushes the rest of the row to its far end. */
+    protected static UIElement space() {
+        return group("media-bar-space");
+    }
+
     /** Where it is, and of how long. */
     protected final UIElement time() {
-        return group("media-bar-time", at, length);
+        UIElement time = group("media-bar-time", at, length);
+        // A press switches between what has played and what is left, as a web player's does
+        time.onMouseDown.connect(event -> {
+            if (event.getButtonId() != 0) return;
+            MediaChoice.remaining(!MediaChoice.remaining());
+            stir();
+            event.stopPropagation();
+        });
+        return time;
     }
 
     protected static UIElement group(String name, UIElement... children) {
@@ -139,7 +247,8 @@ public class MediaBar extends UIElement {
 
     /** Both in milliseconds; a negative total is one not known, or {@link #LIVE}. */
     protected final void time(long now, long total) {
-        say(at, clock(now, total));
+        boolean left = total >= 0 && MediaChoice.remaining();
+        say(at, left ? "\u2212" + clock(Math.max(0, total - now), total) : clock(now, total));
         say(length, total == LIVE ? "· Live" : total < 0 ? "" : "/ " + clock(total, total));
     }
 
@@ -173,6 +282,8 @@ public class MediaBar extends UIElement {
     protected final void fade(float seconds, boolean busy) {
         still = busy || isHovered() ? 0f : still + seconds;
         setState(RESTING_STATE, isResting());
+        Box line = timeline.box();
+        if (line != null && jumpEnds.isConnected()) place(jump, timeline.getValue(), line);
     }
 
     protected static boolean say(UIText label, String text) {

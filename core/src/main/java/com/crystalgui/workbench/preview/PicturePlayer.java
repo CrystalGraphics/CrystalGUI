@@ -89,6 +89,7 @@ final class PicturePlayer extends MediaBar {
 
         speed = ActionButton.menu("Speed", () -> ContextMenu.of(PictureCommands.SPEED_MENU).styled("media-bar-menu")).context(canvas);
         speed.addClass("media-bar-speed");
+        named(speed);
         // The mark would sit on its text
         speed.setDropdownMark(false);
         speed.onMouseScroll.connect(event -> {
@@ -97,12 +98,12 @@ final class PicturePlayer extends MediaBar {
             event.preventDefault();
         });
         loop = button(PictureCommands.LOOP, ActionIcons.LOOP);
-        append(buttons, time, track(), group("picture-player-frames", frame, frames), speed, loop);
+        append(track(), buttons, time, space(), group("picture-player-frames", frame, frames), speed, loop);
         setDisplayed(false);
     }
 
     private ActionButton button(String command, String icon) {
-        return ActionButton.command(command).icon(icon).context(canvas);
+        return named(ActionButton.command(command).icon(icon).context(canvas));
     }
 
     /** What opens the picture again, for the small frame over the timeline, or null for a drawing. */
@@ -204,7 +205,7 @@ final class PicturePlayer extends MediaBar {
     }
 
     private void peek(CgImageTimeline times, float seconds) {
-        float ms = peek(dragging, copy != null);
+        float ms = peek(dragging, copy != null && !speed.isMenuOpen());
         unpointed = Float.isNaN(ms) ? unpointed + seconds : 0f;
         if (unpointed > PEEK_SECONDS) closePeek();
         if (Float.isNaN(ms)) return;

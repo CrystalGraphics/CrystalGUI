@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * The volume and mute somebody last chose, every player's, kept in the client's config as {@code media-player.json}.
+ * The volume, mute and way of telling the time somebody last chose, every player's, kept in the client's config as {@code media-player.json}.
  * Read at the first ask that has somewhere to read from; written once a change has stood a moment, so a dragged slider
  * writes once.
  */
@@ -18,6 +18,7 @@ final class MediaChoice {
 
     private static float volume = 1f;
     private static boolean muted;
+    private static boolean remaining;
     private static boolean loaded;
     /** When it last changed and is not yet written; 0 for nothing to write. */
     private static long changed;
@@ -43,6 +44,20 @@ final class MediaChoice {
         changed = System.nanoTime() | 1;
     }
 
+    /** Whether the time says what is left rather than what has played. */
+    static synchronized boolean remaining() {
+        load();
+        return remaining;
+    }
+
+    static synchronized void remaining(boolean left) {
+        load();
+        if (left == remaining) return;
+        remaining = left;
+        changed = System.nanoTime() | 1;
+        settle(true);
+    }
+
     /** Writes a change that has stood a moment, or at once where {@code now}. */
     static synchronized void settle(boolean now) {
         if (changed == 0 || !now && System.nanoTime() - changed < SETTLE_NANOS) return;
@@ -52,6 +67,7 @@ final class MediaChoice {
         JsonObject out = new JsonObject();
         out.addProperty("volume", volume);
         out.addProperty("muted", muted);
+        out.addProperty("remaining", remaining);
         config.write(FILE, out.toString());
     }
 
@@ -66,6 +82,7 @@ final class MediaChoice {
             JsonObject in = new JsonParser().parse(text).getAsJsonObject();
             volume = Math.max(0f, Math.min(1f, in.get("volume").getAsFloat()));
             muted = in.get("muted").getAsBoolean();
+            remaining = in.has("remaining") && in.get("remaining").getAsBoolean();
         } catch (RuntimeException unreadable) {
             CrystalGuiCore.LOGGER.warn("[cgui] {} could not be read: {}", FILE, unreadable.getMessage());
         }

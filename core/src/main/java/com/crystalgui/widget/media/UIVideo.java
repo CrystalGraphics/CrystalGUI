@@ -97,7 +97,7 @@ public class UIVideo extends UIMedia {
         });
         ActionButton full = ActionButton.command(MediaCommands.FULL_SCREEN).context(this)
                 .icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen");
-        bar().append(full);
+        bar().append(bar().named(full));
         poster.addClass("media-poster");
         poster.setHitTest(false);
         poster.setDisplayed(false);
@@ -301,7 +301,9 @@ public class UIVideo extends UIMedia {
         private float covered(float top, float height) {
             Box controls = bar().box();
             if (controls == null || bar().isResting() || height <= 0) return 0;
-            return (top + height - controls.y()) / height;
+            Box line = bar().track().box();
+            // The fade above the timeline covers nothing worth moving a line for
+            return (top + height - controls.y() - (line == null ? 0 : line.y())) / height;
         }
     }
 }

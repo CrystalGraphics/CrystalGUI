@@ -86,7 +86,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         error.setDisplayed(false);
         bar = new PlayerBar(this);
         MediaCommands.register();
-        ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(MediaCommands.MENU));
+        ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(MediaCommands.MENU).styled("media-bar-menu"));
         onMouseMove.attachListener((element, event) -> bar.pointerAt(event.getPosition().x(), event.getPosition().y()), true, false);
         onMouseLeave.connect(event -> bar.rest());
         onConnected(() -> {
@@ -258,6 +258,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return speed;
     }
 
+    void toggleSettings() {
+        bar.toggleSettings();
+    }
+
     /** Plays without sound whatever the volume is, as a backdrop does, until somebody unmutes it. */
     public UIMedia silenced(boolean on) {
         silenced = on;
@@ -329,7 +333,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public void skip(double seconds) {
-        if (player != null) seek(player.currentTime() + seconds);
+        if (player == null) return;
+        seek(player.currentTime() + seconds);
+        bar.skipped(seconds);
     }
 
     public float volume() {
