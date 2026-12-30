@@ -46,8 +46,6 @@ css/css-tables/crashtests/orthogonal-cell-crash.html
   every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
   every element is where Chrome puts it
-css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html
-  every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html
   every element is where Chrome puts it
 css/css-tables/html5-table-formatting-3.html
@@ -57,8 +55,6 @@ css/css-tables/multicol-table-collapsed-border-crash.html
 css/css-tables/multicol-table-crash.html
   every element is where Chrome puts it
 css/css-tables/paint/col-paint-vrl-rtl.html
-  every element is where Chrome puts it
-css/css-tables/percent-height-overflow-auto-in-restricted-block-size-cell.html
   every element is where Chrome puts it
 css/css-tables/percent-height-replaced-in-percent-cell-003.html
   every element is where Chrome puts it
