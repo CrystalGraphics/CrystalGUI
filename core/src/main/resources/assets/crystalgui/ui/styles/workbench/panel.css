@@ -93,6 +93,8 @@ viewcontainer {
 
 /* What a panel's view, or a tab's, is built into */
 .panel-content {
+    /* A panel's own padding stays inside it */
+    box-sizing: border-box;
     width: 100%;
     height: 0;
     display: flex;
