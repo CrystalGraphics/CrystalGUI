@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * What some files look like, shown beside their text as it is written.
@@ -44,6 +45,7 @@ public final class FilePreview {
     private final String name;
     private final List<DocumentKind.Matcher> matchers = new ArrayList<>();
     private BiFunction<WorkbenchContext, Document, DocumentEditor> view;
+    private Predicate<Resource> where = resource -> true;
 
     private FilePreview(String id, String name) {
         this.id = Objects.requireNonNull(id, "id");
@@ -57,6 +59,12 @@ public final class FilePreview {
     /** Which files have it, by name. */
     public FilePreview files(DocumentKind.Matcher... rules) {
         Collections.addAll(matchers, rules);
+        return this;
+    }
+
+    /** Of the files {@link #files} names, only those {@code rule} takes: by folder, say. */
+    public FilePreview where(Predicate<Resource> rule) {
+        where = Objects.requireNonNull(rule, "rule");
         return this;
     }
 
@@ -82,7 +90,7 @@ public final class FilePreview {
 
     public boolean matches(Resource resource) {
         String file = resource.name();
-        for (DocumentKind.Matcher each : matchers) if (each.matches(file)) return true;
+        for (DocumentKind.Matcher each : matchers) if (each.matches(file)) return where.test(resource);
         return false;
     }
 

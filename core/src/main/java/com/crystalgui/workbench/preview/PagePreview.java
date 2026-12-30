@@ -17,8 +17,6 @@ import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.fs.client.ContentProvider;
-import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.tree.HtmlNode;
@@ -196,18 +194,9 @@ public abstract class PagePreview implements DocumentEditor {
      */
     private final class Linked {
 
-        private final Resource file;
+        private final FollowedFile file;
         /** What the sheet's relative addresses resolve against. */
         private final String name;
-        /** A project file's; null for an outside one, whose watcher is polled. */
-        @Nullable
-        private final WorkspaceClient.Watch watch;
-        @Nullable
-        private final ContentProvider.Watcher outside;
-        @Nullable
-        private String saved;
-        /** Whether what was saved has been asked for and hasn't come. */
-        private boolean fetching;
         /** What {@link #sheet} was read from, or is being: a {@link Rope} in an editor, else the text. */
         @Nullable
         private Object source;
@@ -215,40 +204,19 @@ public abstract class PagePreview implements DocumentEditor {
         @Nullable
         private StyleSheet sheet;
 
-        Linked(Resource file) {
-            this.file = file;
-            name = file.isProject() ? file.asPath().toString() : LocalFiles.file(file).toString().replace('\\', '/');
-            ContentProvider provider = file.isProject() ? null : workbench.workspace().providerFor(file);
-            outside = provider == null ? null : provider.watch(file);
-            watch = file.isProject() ? workbench.workspace().watch(file, false) : null;
-            if (watch != null) watch.onChanged.connect(changes -> fetch());
-            fetch();
-        }
-
-        private void fetch() {
-            fetching = true;
-            workbench.workspace().read(file).then(found -> {
-                fetching = false;
-                String now = new String(found.bytes(), StandardCharsets.UTF_8);
-                if (!now.equals(saved)) saved = now;
-            }).onError(missing -> fetching = false);
-        }
-
-        @Nullable
-        private Rope edited() {
-            Document open = workbench.documents().get(file);
-            return open != null && open.model() instanceof TextDocumentModel text ? text.buffer().document() : null;
+        Linked(Resource resource) {
+            name = resource.isProject() ? resource.asPath().toString() : LocalFiles.file(resource).toString().replace('\\', '/');
+            file = new FollowedFile(workbench, resource);
         }
 
         boolean isLoading() {
-            return parsing || fetching && sheet == null && edited() == null;
+            return parsing || file.isLoading() && sheet == null;
         }
 
         /** Reads it again where its text is not what it was read from. */
         void follow() {
-            if (outside != null && outside.poll() != null) fetch();
-            Rope edited = edited();
-            Object now = edited != null ? edited : saved;
+            file.poll();
+            Object now = file.source();
             if (now == null || now == source) return;
             source = now;
             parsing = true;
@@ -274,8 +242,7 @@ public abstract class PagePreview implements DocumentEditor {
         }
 
         void close() {
-            if (watch != null) watch.dispose();
-            if (outside != null) outside.dispose();
+            file.close();
             if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
         }
     }

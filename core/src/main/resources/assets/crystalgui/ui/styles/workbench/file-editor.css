@@ -14,6 +14,9 @@
  *     htmlframe                 the window its page is in
  *     .link-bubble
  *     .editor-zoom              its zoom, as it changes
+ *   .material-preview           a material on a shape or a card, its toolbar a .picture-toolbar
+ *     .material-surface         what it is drawn in
+ *     .material-problem         why the text does not compile, under the last picture that did
  *   .picture-preview            what an SVG or a picture file looks like
  *     .picture-toolbar
  *       .picture-toolbar-rule   between two groups of buttons
@@ -260,7 +263,8 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
 /* A pill over the bottom of the picture, as a video's controls are */
 /* The one glass of the player and its speeds, which open over the document and not in it */
 .picture-player,
-menu.picture-player-menu {
+menu.picture-player-menu,
+.material-pill {
     background: rgb(from var(--surface-panel) r g b / 30%);
     backdrop-filter: blur(8px) saturate(1.5);
     /* What's on it is read by its own shadow, over a picture as light as it is */
@@ -307,7 +311,8 @@ menu.picture-player-menu {
 }
 
 /* Light on the glass, whatever is behind it: panel.css's are for a solid panel, and as specific as its longest selector */
-.picture-stage .picture-player button:state(action) {
+.picture-stage .picture-player button:state(action),
+.material-dock .material-pill button:state(action) {
     width: 32px;
     height: 32px;
     padding: 5px;
@@ -574,5 +579,85 @@ textfield.picture-player-frame {
     padding: 6px 10px;
     background: var(--surface-raised);
     color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+
+
+
+
+.material-preview {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 0;
+    min-width: 0;
+    min-height: 0;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.material-surface {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+
+    &:state(dragging) {
+        cursor: grabbing;
+    }
+
+    &:state(transparency) {
+        background: repeating-conic-gradient(var(--picture-square-a) 0 25%, var(--picture-square-b) 0 50%) 0 0 / 16px 16px;
+    }
+}
+
+.material-name {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    right: 12px;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+.material-dock {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 8px;
+}
+
+.material-pill {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: 2px;
+    height: 44px;
+    padding: 0 8px;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+}
+
+.material-pill-rule {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background: rgb(from var(--fg) r g b / 20%);
+}
+
+.material-problem {
+    box-sizing: border-box;
+    max-width: 560px;
+    padding: 8px 12px;
+    border-radius: var(--radius-control);
+    border: 1px solid rgb(from var(--error) r g b / 60%);
+    background: var(--surface-panel);
+    box-shadow: var(--shadow-popup);
+    color: var(--fg);
     font-size: var(--font-size-caption);
 }

@@ -36,6 +36,12 @@ public final class FilePreviews {
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:html", "Page")
                 .files(DocumentKind.FilePatterns.extension("html"), DocumentKind.FilePatterns.extension("htm"))
                 .view(HtmlPreview::new));
+        // A material is a .yaml under a materials folder; any other .yaml is only text
+        contribute(Owner.PROCESS, FilePreview.of("crystalgui:material", "Material")
+                .files(DocumentKind.FilePatterns.extension("yaml"), DocumentKind.FilePatterns.extension("yml"),
+                        DocumentKind.FilePatterns.extension("shader"))
+                .where(resource -> resource.name().endsWith(".shader") || ("/" + resource.path()).contains("/materials/"))
+                .view(MaterialPreview::new));
     }
 
     public static FilePreviews process() {
