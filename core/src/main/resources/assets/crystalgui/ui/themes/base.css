@@ -363,7 +363,7 @@ theme {
     --media-controls-fg: light-dark(var(--fg), #FFFFFF);
     /* A timeline's sweep, the app icon's (icons/apps/crystal.svg), lifted to show as a line over a film. The accent
        is its blue, and the last is at the handle */
-    --media-progress-start: #5EEAFF;
+    --media-progress-start: #14C8E6;
     --media-progress-mid: #7C3AED;
     --media-progress-end: #D0339F;
     --media-start-bg: rgb(0 0 0 / 60%);
