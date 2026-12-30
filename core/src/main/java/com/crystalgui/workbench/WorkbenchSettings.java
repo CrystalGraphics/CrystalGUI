@@ -183,7 +183,7 @@ public final class WorkbenchSettings {
                     .description("In pixels. Ctrl and the wheel over a preview change it.");
 
     public static final Setting<Boolean> PREVIEW_LINK_CARDS =
-            Setting.bool("editor.previewLinkCards", "Show links in a Markdown preview as cards", false)
+            Setting.bool("editor.previewLinkCards", "Show links in a Markdown preview as cards", true)
                     .description("A web address on a line of its own gets a card under it, loaded from that site.");
 
     public static boolean compactFolders(Workbench workbench) {
