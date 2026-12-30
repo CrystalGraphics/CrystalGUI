@@ -273,9 +273,11 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     column-gap: 3px;
     flex-shrink: 0;
 
+    /* As the time beside it is */
     > text {
-        color: var(--fg);
+        color: var(--media-controls-fg);
         font-size: var(--font-size-caption);
+        font-weight: bold;
         font-variant-numeric: tabular-nums;
     }
 }
@@ -295,8 +297,9 @@ textfield.picture-player-frame {
     border-color: transparent;
     border-radius: var(--radius-small);
     background: transparent;
-    color: var(--fg);
+    color: var(--media-controls-fg);
     font-size: var(--font-size-caption);
+    font-weight: bold;
     font-variant-numeric: tabular-nums;
     text-align: right;
     transition: background var(--motion-fade-fast);

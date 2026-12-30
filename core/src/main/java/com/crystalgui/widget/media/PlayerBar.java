@@ -10,7 +10,6 @@ import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.BoxPainter;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
 import javax.annotation.Nullable;
@@ -22,10 +21,7 @@ final class PlayerBar extends MediaBar {
     private final UIElement buffered = new UIElement();
     private final Slider volume = new Slider();
     private final Frame frame = new Frame();
-    private final ActionButton mute, gear;
-    private final MediaSettings settings;
-    /** What the settings open over. */
-    private final UIElement corner = new UIElement();
+    private final ActionButton mute;
     /** While this moves a handle itself. */
     private boolean following;
     private boolean dragging, resume;
@@ -35,9 +31,7 @@ final class PlayerBar extends MediaBar {
         this.media = media;
         ActionButton play = button(MediaCommands.PLAY).icon(ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause");
         mute = button(MediaCommands.MUTE).icon(ActionIcons.VOLUME).whenToggled(ActionIcons.MUTED, "Unmute");
-        settings = new MediaSettings(media);
-        gear = button(MediaCommands.SETTINGS).icon(ActionIcons.SETTINGS);
-        gear.addClass("media-bar-settings");
+        ActionButton gear = button(MediaCommands.SETTINGS).icon(ActionIcons.SETTINGS);
 
         buffered.addClass("media-bar-buffered");
         buffered.setHitTest(false);
@@ -70,16 +64,32 @@ final class PlayerBar extends MediaBar {
         ActionButton forward = button(MediaCommands.FORWARD).icon(ActionIcons.SKIP_FORWARD);
         append(track(), buttons(playButton(play), back, forward), group("media-bar-sound", mute, volume), time(), space(),
                 gear);
-        corner.addClass("media-bar-menu-anchor");
-        corner.setHitTest(false);
-        append(corner);
-        settings.setPreferredSide(AnchoredPlacement.Side.TOP, 0f);
-        settings.setCrossAlign(AnchoredPlacement.CrossAlign.END);
-    }
+        settings(gear, new Playback() {
+            @Override
+            public boolean loops() {
+                return media.loops();
+            }
 
-    void toggleSettings() {
-        settings.toggle(corner, gear);
-        stir();
+            @Override
+            public void loop(boolean on) {
+                media.loop(on);
+            }
+
+            @Override
+            public double speed() {
+                return media.speed();
+            }
+
+            @Override
+            public void speed(double speed) {
+                media.speed(speed);
+            }
+
+            @Override
+            public UIMedia media() {
+                return media;
+            }
+        });
     }
 
     private ActionButton button(String command) {
@@ -102,16 +112,14 @@ final class PlayerBar extends MediaBar {
         playing(media.playing() || dragging && resume);
         float part = known ? (float) Math.max(0, Math.min(1, player.buffered() / length)) : 0f;
         buffered.layout(l -> l.widthPercent(part * 100f));
-        float pointed = peek(dragging, known && !settings.isPopoverOpen());
+        float pointed = peek(dragging, known && !isSettingsOpen());
         if (!Float.isNaN(pointed)) {
             frame.show(player, pointed);
             peekSays(pointed, clock((long) (pointed * 1000), (long) (length * 1000)));
         }
         // Held up while there is nothing else to look at, or it is being used
         if (!media.playing() || dragging || volume.isHovered()) stir();
-        settings.tick();
-        if (settings.isPopoverOpen()) hush();
-        fade(seconds, settings.isPopoverOpen());
+        fade(seconds, false);
     }
 
     /** More waves the louder, in thirds; crossed out with no sound at all. */

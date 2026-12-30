@@ -337,8 +337,11 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
         Commands.process().run("picture.speed.0.5", on);
         assertEquals(0.5, canvas.image().playback().speed(), 0.0);
-        frames(1);
-        assertEquals("0.5×", ((ActionButton) preview.view().querySelector(".media-bar-speed")).getText());
+        Commands.process().run(PictureCommands.SETTINGS, on);
+        frames(10);
+        assertEquals("0.5×", valueOf("media-settings-speed-row"));
+        Commands.process().run(PictureCommands.SETTINGS, on);
+        frames(20);
         boolean looped = canvas.image().loops();
         Commands.process().run(PictureCommands.LOOP, on);
         assertEquals(!looped, canvas.image().loops());
@@ -350,6 +353,11 @@ public class FilePreviewTest extends UiDocumentTestBase {
         frame.setText("7");
         frame.onSubmit.emit("7");
         assertEquals(600, canvas.image().playback().positionMs());
+    }
+
+    /** What a row of the open settings says at its end. */
+    private String valueOf(String row) {
+        return ((UIText) document.querySelector("." + row + " > .media-settings-value")).getText();
     }
 
     /** The triangle's two halves become the two bars, and not all at once. */
@@ -384,37 +392,16 @@ public class FilePreviewTest extends UiDocumentTestBase {
         until(() -> image.timeline() != null);
         frames(3);
         UIElement play = (UIElement) preview.view().querySelector(".media-bar-play");
-        clickOn((UIElement) preview.view().querySelector(".media-bar-speed"));
-        frames(3);
-        for (UIElement each : document.querySelectorAll("menuitem")) {
-            if (((MenuItem) each).getText().startsWith("0.5")) {
-                clickOn(each);
-                break;
-            }
-        }
+        UIElement gear = (UIElement) preview.view().querySelector(".media-bar-settings");
+        boolean looped = image.loops();
+        clickOn(gear);
         frames(20);
-        assertEquals(0.5, image.playback().speed(), 0.0);
+        clickOn((UIElement) document.querySelector(".media-settings-loop"));
+        frames(3);
+        assertEquals("the gear's panel changes the picture", !looped, image.loops());
+        clickOn(gear);
+        frames(20);
         assertSame(preview.canvas(), document.focus().focused());
-        UIElement speed = (UIElement) preview.view().querySelector(".media-bar-speed");
-        UIElement track = (UIElement) preview.view().querySelector(".media-bar-track");
-        float width = track.box().width();
-        for (double each : new double[] {0.2, 1.0, 1.1, 4.0}) {
-            image.playback().speed(each);
-            frames(2);
-            assertEquals("the timeline stays as it is at " + each, width, track.box().width(), 0.01f);
-            UIText label = (UIText) speed.shadowRoot().querySelector("[part=label]");
-            assertTrue("and the speed fits", label.box().width() <= speed.box().width());
-        }
-        image.playback().speed(0.5);
-        int[] over = centreOf(speed);
-        wheel(over[0], over[1], 1f);
-        frames(1);
-        assertEquals("a notch of the wheel is a tenth", 0.6, image.playback().speed(), 0.0);
-        for (int i = 0; i < 8; i++) {
-            wheel(over[0], over[1], -1f);
-            frames(1);
-        }
-        assertEquals("and never stops it", 0.1, image.playback().speed(), 0.0);
 
         clickOn(play);
         assertTrue("a press on its mark", image.playback().paused());

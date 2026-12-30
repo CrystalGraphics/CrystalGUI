@@ -15,11 +15,11 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 
 /**
- * A player's settings: one panel over the bar, a page at a time. A row opens its page in the same panel, which slides
+ * A bar's settings: one panel over the bar, a page at a time. A row opens its page in the same panel, which slides
  * it in and takes its size; the arrow by the title goes back.
  *
  * <pre>{@code
- * MediaSettings settings = new MediaSettings(media);
+ * MediaSettings settings = new MediaSettings(playback);
  * settings.toggle(corner, button);    // on the button
  * settings.tick();                    // each frame
  * }</pre>
@@ -29,6 +29,9 @@ final class MediaSettings extends Popover {
     private static final float[] PRESETS = {1f, 1.25f, 1.5f, 2f, 3f};
     private static final float SPEED_STEP = 0.05f;
 
+    private final MediaBar.Playback playback;
+    /** Null where there is no sound or film behind the bar. */
+    @Nullable
     private final UIMedia media;
     /** The pages over the first, the shown one last. */
     private final List<Runnable> open = new ArrayList<>();
@@ -37,8 +40,9 @@ final class MediaSettings extends Popover {
     @Nullable
     private UIElement page;
 
-    MediaSettings(UIMedia media) {
-        this.media = media;
+    MediaSettings(MediaBar.Playback playback) {
+        this.playback = playback;
+        this.media = playback.media();
         addClass("media-settings");
     }
 
@@ -89,8 +93,8 @@ final class MediaSettings extends Popover {
     // ── Pages ──
 
     private void rootPage() {
-        Row loop = row("media-settings-loop", "Loop", () -> media.loop(!media.loops()));
-        CgMediaPlayer player = media.playerIfOpen();
+        Row loop = row("media-settings-loop", "Loop", () -> playback.loop(!playback.loops()));
+        CgMediaPlayer player = media == null ? null : media.playerIfOpen();
         boolean files = media instanceof UIVideo && CgFileDialog.isAvailable();
         Row subtitles = null;
         if (files || player != null && (!player.textTracks().isEmpty() || player.audioTracks().size() > 1)) {
@@ -103,8 +107,8 @@ final class MediaSettings extends Popover {
         speed.leads();
         Row tracks = subtitles;
         refresh = () -> {
-            loop.chosen(media.loops());
-            speed.value(media.speed() == 1 ? "Normal" : MediaBar.speedName(media.speed()));
+            loop.chosen(playback.loops());
+            speed.value(playback.speed() == 1 ? "Normal" : MediaBar.speedName(playback.speed()));
             if (tracks != null) tracks.value(subtitleName());
         };
     }
@@ -160,21 +164,21 @@ final class MediaSettings extends Popover {
         // Written from the speed each frame, which must not be read back as a choice
         boolean[] following = {false};
         slider.onValueChanged.connect(value -> {
-            if (!following[0]) media.speed(value);
+            if (!following[0]) playback.speed(value);
         });
         UIElement line = group("media-settings-adjust");
-        line.append(pill("media-settings-step", "−", () -> media.speed(stepped(-SPEED_STEP))), slider,
-                pill("media-settings-step", "+", () -> media.speed(stepped(SPEED_STEP))));
+        line.append(pill("media-settings-step", "−", () -> playback.speed(stepped(-SPEED_STEP))), slider,
+                pill("media-settings-step", "+", () -> playback.speed(stepped(SPEED_STEP))));
 
         UIElement presets = group("media-settings-presets");
         List<Button> pills = new ArrayList<>();
         for (float preset : PRESETS) {
-            Button pill = pill("media-settings-preset", MediaBar.speedName(preset), () -> media.speed(preset));
+            Button pill = pill("media-settings-preset", MediaBar.speedName(preset), () -> playback.speed(preset));
             pills.add(pill);
             presets.append(pill);
         }
         refresh = () -> {
-            float speed = (float) media.speed();
+            float speed = (float) playback.speed();
             MediaBar.say(readout, String.format(Locale.ROOT, "%.2f×", speed));
             following[0] = true;
             if (slider.getValue() != speed) slider.setValue(speed);
@@ -187,7 +191,7 @@ final class MediaSettings extends Popover {
 
     /** The speed a step away, on a whole step. */
     private double stepped(float by) {
-        return Math.round((media.speed() + by) / SPEED_STEP) / (double) Math.round(1 / SPEED_STEP);
+        return Math.round((playback.speed() + by) / SPEED_STEP) / (double) Math.round(1 / SPEED_STEP);
     }
 
     private String subtitleName() {

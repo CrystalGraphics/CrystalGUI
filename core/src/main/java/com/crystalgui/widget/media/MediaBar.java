@@ -15,6 +15,7 @@ import com.crystalgui.widget.text.UIText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * The bar something that plays is controlled by: a timeline, and under it its buttons, the time and whatever a subclass
@@ -26,7 +27,8 @@ import java.util.Locale;
  *             .whenToggled(ActionIcons.PAUSE, "Pause");
  *
  *     TapeBar() {
- *         append(track(), buttons(playButton(play)), time(), space(), loopButton);
+ *         append(track(), buttons(playButton(play)), time(), space(), gear);
+ *         settings(gear, tape);                        // Loop and Playback Speed, behind the gear
  *         timeline().setRange(0f, tape.length());
  *     }
  *
@@ -71,6 +73,40 @@ public class MediaBar extends UIElement {
     private final UIText peeked = new UIText("");
     /** The value under the pointer, on the timeline. */
     private float pointed;
+    @Nullable
+    private MediaSettings settings;
+    /** The point the settings open from, and the button that opens them. */
+    private final UIElement corner = new UIElement();
+    @Nullable
+    private ActionButton gear;
+
+    /**
+     * What a bar's settings change.
+     *
+     * <pre>{@code
+     * settings(gear, new Playback() {
+     *     public boolean loops() { return tape.loops(); }
+     *     public void loop(boolean on) { tape.loop(on); }
+     *     public double speed() { return tape.speed(); }
+     *     public void speed(double speed) { tape.speed(speed); }
+     * });
+     * }</pre>
+     */
+    public interface Playback {
+        boolean loops();
+
+        void loop(boolean on);
+
+        double speed();
+
+        void speed(double speed);
+
+        /** The sound or film whose subtitles and audio tracks the settings offer too, or null. */
+        @Nullable
+        default UIMedia media() {
+            return null;
+        }
+    }
 
     protected MediaBar() {
         addClass(CLASS);
@@ -89,6 +125,36 @@ public class MediaBar extends UIElement {
         track.append(jump);
         timeline.onMouseMove.attachListener((element, event) ->
                 pointed = timeline.valueAt(event.getPosition().x(), event.getPosition().y()), true, false);
+    }
+
+    /**
+     * Gives the bar its settings panel, which {@code gear} opens over the bar's far end: once, with {@code gear} appended
+     * by the caller and its press reaching {@link #toggleSettings}.
+     */
+    protected final void settings(ActionButton gear, Playback playback) {
+        this.gear = gear;
+        gear.addClass("media-bar-settings");
+        corner.addClass("media-bar-menu-anchor");
+        corner.setHitTest(false);
+        append(corner);
+        settings = new MediaSettings(playback);
+        settings.setPreferredSide(AnchoredPlacement.Side.TOP, 0f);
+        settings.setCrossAlign(AnchoredPlacement.CrossAlign.END);
+    }
+
+    /** Opens the settings, or closes them. */
+    public final void toggleSettings() {
+        if (settings == null) return;
+        settings.toggle(corner, gear);
+        stir();
+    }
+
+    public final boolean isSettingsOpen() {
+        return settings != null && settings.isPopoverOpen();
+    }
+
+    protected final void closeSettings() {
+        if (isSettingsOpen()) settings.hide();
     }
 
     /** The box over the timeline saying what is pointed at. Anything more it shows goes before its words. */
@@ -278,9 +344,17 @@ public class MediaBar extends UIElement {
         return still > REST_SECONDS;
     }
 
-    /** Each frame: fades once {@code busy}, a hover or a drag has been over for a while. */
+    /**
+     * Each frame: fades once {@code busy}, a hover or a drag has been over for a while. Open settings hold it up, and are
+     * kept true here.
+     */
     protected final void fade(float seconds, boolean busy) {
-        still = busy || isHovered() ? 0f : still + seconds;
+        boolean open = isSettingsOpen();
+        if (open) {
+            settings.tick();
+            hush();
+        }
+        still = busy || open || isHovered() ? 0f : still + seconds;
         setState(RESTING_STATE, isResting());
         Box line = timeline.box();
         if (line != null && jumpEnds.isConnected()) place(jump, timeline.getValue(), line);

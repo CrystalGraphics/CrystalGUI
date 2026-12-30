@@ -55,6 +55,10 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
     private final Vector2f lastSize = new Vector2f(), lastPicture = new Vector2f();
     private static final float REST_SECONDS = 1f;
 
+    /** Opens its player's settings, once it has a player. */
+    @Nullable
+    Runnable settings;
+
     private final FrameScheduler.Hook settle = this::settle;
     /** Since it last moved or zoomed. */
     private float still;

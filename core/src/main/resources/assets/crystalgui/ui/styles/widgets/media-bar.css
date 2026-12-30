@@ -12,14 +12,13 @@
  *         .media-bar-mark
  *     .media-bar-time          .media-bar-of the total; a press switches to the time left
  *     .media-bar-space         pushes what follows to the far end
- *     .media-bar-speed         a picture's speed
- *     .media-bar-settings      a player's subtitles, speed and loop
+ *     .media-bar-settings      the gear: loop, speed and a film's subtitles
  *   .media-bar-menu-anchor   the point its settings open from
  *   popover.media-settings   the settings, :state(paging) once a page has been left
  *     .media-settings-page     .media-settings-forward or -back as it comes in
  *       button.media-settings-row  :state(selected); -icon, -name, -value, -end (.media-settings-leads an arrow)
  *       .media-settings-header   -back-button, -title; then on the speed page -readout, -adjust, -presets
- *   menu.media-bar-menu        the right-click menu, and the picture player's speeds
+ *   menu.media-bar-menu        the right-click menu
  *   tooltip.media-bar-tooltip  what a button is called, over the timeline
  */
 
@@ -501,17 +500,6 @@ popover.media-settings:state(paging):open {
     }
 }
 
-.media-bar button.media-bar-speed:state(action) {
-    /* As wide for 1× as for 1.1×, so that a change moves nothing beside it */
-    width: calc(4ch + 8px);
-    padding: 0;
-    border: none;
-    outline: none;
-    color: var(--media-controls-fg);
-    font-size: var(--font-size-caption);
-    font-variant-numeric: tabular-nums;
-}
-
 .media-bar-track {
     position-scheme: none;
     /* A line of its own, above the buttons */
@@ -571,8 +559,7 @@ popover.media-settings:state(paging):open {
 }
 
 @container (max-width: 560px) {
-    .media-bar-time > .media-bar-of,
-    .media-bar button.media-bar-speed:state(action) {
+    .media-bar-time > .media-bar-of {
         display: none;
     }
 }

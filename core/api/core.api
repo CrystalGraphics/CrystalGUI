@@ -26277,6 +26277,7 @@ com/crystalgui/widget/media/MediaBar
   field public,static,final RESTING_STATE Ljava/lang/String;
   field public,static,final SKIPPING_STATE Ljava/lang/String;
   method protected <init> ()V
+  method protected,final closeSettings ()V
   method protected,final fade (FZ)V
   method protected,final glide (FF)F
   method protected,final hush ()V
@@ -26286,6 +26287,7 @@ com/crystalgui/widget/media/MediaBar
   method protected,final peekSays (FLjava/lang/String;)V
   method protected,final playButton (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
   method protected,final playing (Z)V
+  method protected,final settings (Lcom/crystalgui/widget/composite/ActionButton;Lcom/crystalgui/widget/media/MediaBar$Playback;)V
   method protected,final time ()Lcom/crystalgui/ui/dom/UIElement;
   method protected,final time (JJ)V
   method protected,static buttons ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
@@ -26297,10 +26299,20 @@ com/crystalgui/widget/media/MediaBar
   method public skipped (D)V
   method public stir ()V
   method public,final isResting ()Z
+  method public,final isSettingsOpen ()Z
   method public,final timeline ()Lcom/crystalgui/widget/control/Slider;
+  method public,final toggleSettings ()V
   method public,final track ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static clock (JJ)Ljava/lang/String;
   method public,static speedName (D)Ljava/lang/String;
+com/crystalgui/widget/media/MediaBar$Playback
+  access public,abstract,interface
+  extends java/lang/Object
+  method public media ()Lcom/crystalgui/widget/media/UIMedia;
+  method public,abstract loop (Z)V
+  method public,abstract loops ()Z
+  method public,abstract speed ()D
+  method public,abstract speed (D)V
 com/crystalgui/widget/media/MediaCommands
   access public,final
   extends java/lang/Object
@@ -30767,6 +30779,7 @@ com/crystalgui/workbench/preview/PictureCommands
   field public,static,final PLAY Ljava/lang/String;
   field public,static,final PREVIOUS_FRAME Ljava/lang/String;
   field public,static,final RESTART Ljava/lang/String;
+  field public,static,final SETTINGS Ljava/lang/String;
   field public,static,final TRANSPARENCY Ljava/lang/String;
   field public,static,final ZOOM_IN Ljava/lang/String;
   field public,static,final ZOOM_OUT Ljava/lang/String;
