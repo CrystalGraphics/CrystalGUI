@@ -87,6 +87,15 @@ final class SvgPage implements Page {
 
     private static final Pattern SHORTHAND = Pattern.compile("(?<![-\\w])font:[^;}\"]+");
     private static final Pattern FAMILY = Pattern.compile("font-family=\"([^\"]+)\"");
+    private static final Pattern RULE_FAMILY = Pattern.compile("([^{}<>]*)(\\{[^{}<]*?(?<![-\\w])font-family\\s*:[^;{}!<]+)");
+
+    /** The same fallback in a sheet's rules; {@code @font-face} names one family, so it is left alone. */
+    private static String sheetFamilies(String source) {
+        return SHEET.matcher(source).replaceAll(sheet -> Matcher.quoteReplacement(RULE_FAMILY.matcher(sheet.group())
+                .replaceAll(rule -> Matcher.quoteReplacement(rule.group(1).contains("@font-face") ? rule.group()
+                        : rule.group(1) + rule.group(2).stripTrailing() + ", Times New Roman"))));
+    }
+
     private static final Pattern STYLE_FAMILY = Pattern.compile("style=\"[^\"]*?(?<![-\\w])font-family\\s*:[^;\"!]+");
     private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'](?!100%)[^\"']*[\"']", Pattern.DOTALL);
 
@@ -153,6 +162,7 @@ final class SvgPage implements Page {
                 source = FAMILY.matcher(source).replaceAll("font-family=\"$1, 'Times New Roman'\"");
                 source = SHORTHAND.matcher(source).replaceAll("$0, 'Times New Roman'");
                 source = STYLE_FAMILY.matcher(source).replaceAll("$0, Times New Roman");
+                source = sheetFamilies(source);
                 // The suite's fonts are files outside the game, which a sheet may not name: given to it written out
                 source = inline(source, root.resolve(path).getParent());
                 source = pageFont(source);
