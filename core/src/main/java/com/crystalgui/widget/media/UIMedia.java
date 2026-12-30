@@ -287,7 +287,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         CgMediaPlayer now = player();
         if (now == null) return;
         double length = now.duration();
-        now.seek(Math.max(0, Double.isNaN(length) ? seconds : Math.min(length, seconds)));
+        // A live stream's length is -1, and an unread one's NaN: neither bounds a seek
+        now.seek(Math.max(0, length > 0 ? Math.min(length, seconds) : seconds));
         bar.stir();
     }
 

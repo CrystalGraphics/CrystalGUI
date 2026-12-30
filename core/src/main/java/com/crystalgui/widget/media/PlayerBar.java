@@ -85,7 +85,7 @@ final class PlayerBar extends MediaBar {
         float level = media.isMuted() ? 0f : media.volume();
         if (volume.getValue() != level) volume.setValue(level);
         following = false;
-        time((long) (now * 1000), known ? (long) (length * 1000) : -1);
+        time((long) (now * 1000), known ? (long) (length * 1000) : length < 0 ? LIVE : -1);
         playing(media.playing() || dragging && resume);
         loop.setState("selected", media.loops());
         tracks.setDisplayed(!player.textTracks().isEmpty() || player.audioTracks().size() > 1);

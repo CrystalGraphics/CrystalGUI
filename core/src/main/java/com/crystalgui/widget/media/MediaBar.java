@@ -134,10 +134,13 @@ public class MediaBar extends UIElement {
         return group;
     }
 
-    /** Both in milliseconds; a negative total is one not known. */
+    /** A total for a stream that has no end, as it is broadcast. */
+    protected static final long LIVE = -2;
+
+    /** Both in milliseconds; a negative total is one not known, or {@link #LIVE}. */
     protected final void time(long now, long total) {
         say(at, clock(now, total));
-        say(length, total < 0 ? "" : "/ " + clock(total, total));
+        say(length, total == LIVE ? "· Live" : total < 0 ? "" : "/ " + clock(total, total));
     }
 
     protected final void playing(boolean on) {
