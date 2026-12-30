@@ -10,13 +10,13 @@ import java.util.List;
 /**
  * The bar coming on screen and leaving it. In: it slides up out of the screen's edge, the light along its top draws out
  * from the middle, and its buttons rise into it one after another, each popping a little past its size. Out: it slides
- * back down, fading, its buttons sinking out one after another, last first, and its top light pulling into the middle.
+ * back down. Both slides are the auto-hide's.
  * What each looks like is the sheet's ({@code taskbar:state(entering)} and {@code :state(leaving-screen)} in
- * {@code desktop/taskbar.css}); this marks the buttons and their order.
+ * {@code desktop/taskbar.css}); this marks the buttons and their order on the way in.
  *
  * <pre>{@code
  * TaskbarMotion in = TaskbarMotion.enter(bar, buttons);                    // the start button first, then the entries
- * TaskbarMotion out = TaskbarMotion.leave(bar, buttons, false, () -> hide(bar));  // hide once off screen
+ * TaskbarMotion out = TaskbarMotion.leave(bar, false, () -> hide(bar));  // hide once off screen
  * in.stop();                                                               // everything back at rest, at once
  * }</pre>
  *
@@ -57,19 +57,13 @@ final class TaskbarMotion {
         return motion;
     }
 
-    /**
-     * {@code bar} slides down out of sight, fading, its {@code buttons} sinking out last first and its top light pulling
-     * back into the middle as it goes, then {@code done}; with {@code holds}, all of it stays out of sight until stopped.
-     */
-    static TaskbarMotion leave(UIElement bar, List<? extends UIElement> buttons, boolean holds, Runnable done) {
-        TaskbarMotion motion = new TaskbarMotion(buttons);
+    /** {@code bar} slides down out of sight, then {@code done}; with {@code holds}, it stays there until stopped. */
+    static TaskbarMotion leave(UIElement bar, boolean holds, Runnable done) {
+        TaskbarMotion motion = new TaskbarMotion(List.of());
         if (!WindowAnimator.isEnabled()) {
             done.run();
             return motion;
         }
-        int count = motion.buttons.size();
-        for (int i = 0; i < count; i++) motion.mark(motion.buttons.get(count - 1 - i), "--taskbar-sink-index", i);
-        bar.setVariable("--taskbar-sink-gaps", String.valueOf(Math.max(1, count - 1)));
         motion.playing = bar.playState(LEAVING, () -> {
             done.run();
             if (!holds) motion.stop();

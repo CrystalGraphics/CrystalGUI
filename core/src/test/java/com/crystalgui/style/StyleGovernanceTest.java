@@ -83,7 +83,7 @@ public class StyleGovernanceTest {
      */
     private static final Set<String> SET_BY_JAVA = Set.of(
             "--window-minimise-x", "--window-minimise-y", "--window-minimise-sx", "--window-minimise-sy",
-            "--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps",
+            "--taskbar-rise-index",
             "--loading-progress");
 
     private static boolean isFallbackOnly(String token) {
@@ -405,9 +405,10 @@ public class StyleGovernanceTest {
     private static final Set<String> OWN_TIMES = Set.of(
             "view-transition-group",                                    // the page's to set, as on the web
             "window:state(restoring)",                                  // its fade lands before the window does
-            "taskbar:state(entering)", "taskbar:state(entering) .taskbar-highlight", "taskbar:state(entering) :state(rising)",
-            "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .taskbar-highlight",
-            "taskbar:state(leaving-screen) :state(rising)",
+            "taskbar:state(auto-hide)", "taskbar:state(tucked)",         // springs, which no role can say
+            "taskbar:state(entering)", "taskbar:state(leaving-screen)",
+            ":is(taskbar:state(entering), taskbar:state(revealing)) .taskbar-highlight",
+            ":is(taskbar:state(entering), taskbar:state(revealing)) :state(rising)",
             ".taskbar-entry:state(attention)",
             ".last-look", ".loading-face", ".loading-cover > .loading-face", ".loading-icon",   // after its window; a loop
             "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close

@@ -336,12 +336,11 @@ desktop:state(screen-over-game) > taskbar {
 
 /* ── Coming on screen and leaving it ───────────────────────────────────────────────────────────────────── */
 
-/* The bar slides up on out-quint (sampled, within 0.3% of the curve), fading in over its first 120 ms. Its highlight
-   draws out from the middle from 110 ms. Each button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one
-   before, and pops on an out-back overshooting to 2.6 */
+/* The auto-hide slide, its springs and all. Coming on, the highlight draws out from the middle from 110 ms, and each
+   button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one before, popping on a spring that bounces
+   past its size */
 taskbar:state(entering) {
-    animation: taskbar-slide-in 380ms linear(0, 0.1559, 0.2918, 0.4095, 0.5111, 0.5981, 0.6723, 0.7351, 0.7879, 0.8319, 0.8683, 0.8981, 0.9222, 0.9416, 0.9568, 0.9688, 0.9779, 0.9847, 0.9898, 0.9934, 0.9959, 0.9976, 0.9987, 0.9993, 0.9997, 0.9999, 1, 1, 1, 1, 1) both, taskbar-fade-in 120ms linear both;
-
+    animation: taskbar-slide-in 360ms spring(0) both;
 }
 
 /* Also how a hidden bar is revealed, whose slide is its transition above */
@@ -353,31 +352,15 @@ taskbar:state(entering), taskbar:state(revealing) {
 
     :state(rising) {
         animation-name: taskbar-button-rise, taskbar-fade-in;
-        animation-duration: 320ms, 120ms;
-        animation-timing-function: cubic-bezier(0.333333, 1.866667, 0.666667, 1), linear;
+        animation-duration: 420ms, 120ms;
+        animation-timing-function: spring(0.45), linear;
         animation-delay: calc(110ms + var(--taskbar-rise-index) * 35ms);
         animation-fill-mode: both;
     }
 }
 
-/* The buttons sink last first, all started within 60 ms, as the highlight pulls back in and the bar slides down, slowly
-   fading at first */
 taskbar:state(leaving-screen) {
-    animation: taskbar-slide-out 220ms cubic-bezier(0.333333, 1, 0.666667, 1) both,
-               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0.333333) both;
-
-    .taskbar-highlight {
-        animation: taskbar-edge-gather 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both,
-                   taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both;
-    }
-
-    :state(rising) {
-        animation-name: taskbar-button-sink, taskbar-fade-out;
-        animation-duration: 120ms;
-        animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, -0.567193), linear;
-        animation-delay: calc(var(--taskbar-sink-index) * min(20ms, 60ms / var(--taskbar-sink-gaps)));
-        animation-fill-mode: both;
-    }
+    animation: taskbar-slide-out 460ms spring(0) both;
 }
 
 /* Each button moves as a picture of its own */
@@ -400,28 +383,12 @@ taskbar :state(rising) {
     to { opacity: 1; }
 }
 
-@keyframes taskbar-fade-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
-
-/* Not from zero: a box scaled to nothing has no picture to grow back from */
 @keyframes taskbar-edge-draw {
     from { transform: scale(0.02, 1); }
     to { transform: scale(1, 1); }
 }
 
-@keyframes taskbar-edge-gather {
-    from { transform: scale(1, 1); }
-    to { transform: scale(0.02, 1); }
-}
-
 @keyframes taskbar-button-rise {
     from { transform: translate(0px, 12px) scale(0.6, 0.6); }
     to { transform: translate(0px, 0px) scale(1, 1); }
-}
-
-@keyframes taskbar-button-sink {
-    from { transform: translate(0px, 0px) scale(1, 1); }
-    to { transform: translate(0px, 12px) scale(0.6, 0.6); }
 }

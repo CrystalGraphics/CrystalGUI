@@ -1057,7 +1057,7 @@ public class Taskbar extends UIElement {
         }
         // OUT OF FLOW WHILE IT LEAVES, so the work area takes the bar's row at once and the bar slides away over it.
         setState(LEAVING_STATE, true);
-        motion = TaskbarMotion.leave(this, buttons(), false, this::gone);
+        motion = TaskbarMotion.leave(this, false, this::gone);
     }
 
     /**
@@ -1070,7 +1070,7 @@ public class Taskbar extends UIElement {
             done.run();
             return;
         }
-        motion = TaskbarMotion.leave(this, buttons(), true, done);
+        motion = TaskbarMotion.leave(this, true, done);
     }
 
     /** The desktop is opening again: the bar comes in, its buttons rising into it. */

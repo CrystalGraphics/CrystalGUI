@@ -46,7 +46,7 @@ public class ShippedSheetsParseTest {
         }
         assertTrue("the shipped sheets are not being read: " + sheets.keySet(), sheets.size() >= 15);
         // Java sets these, on each taskbar button
-        for (String index : List.of("--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps")) {
+        for (String index : List.of("--taskbar-rise-index")) {
             definitions.putIfAbsent(index, VarText.parse("1"));
         }
         StyleEnvironment environment = StyleEnvironment.EMPTY.with(definitions);
