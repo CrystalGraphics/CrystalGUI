@@ -734,6 +734,8 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
 - A video is drawn by `object-fit` and `object-position`, `contain` unless a sheet says otherwise.
 - A player opens when the element is first shown and is given back when it leaves the tree. Out of sight it pauses.
 - The volume and mute somebody last chose are every player's, and are kept for next time.
+- The keyboard's play key and the system's media card (Windows) act on the player last started with sound, through
+  `CgMediaControls`; a `silenced` backdrop never takes them.
 - `clip.poster(address)` is shown until it first plays; `silenced(true)` starts with no sound until somebody unmutes;
   `take.waveform(false)` leaves only the bar.
 - In a page or in Markdown, `<video>` and `<audio>` are these (`src` or `<source>`, `poster`, `controls`, `loop`,

@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
  *   <li>Keys, while focused: Space or K plays, arrows go 5 seconds and change the volume, J and L go 10, M mutes,
  *       Home starts again.</li>
  *   <li>The volume and mute somebody last chose are every player's, and are kept for next time.</li>
+ *   <li>The system's media controls, such as the keyboard's play key, act on the player last started with sound.</li>
  * </ul>
  */
 public abstract class UIMedia extends UIElement implements DataProvider {
@@ -68,6 +69,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private double resumeAt;
     private boolean resume;
     private float away;
+    /** Heard as of the last frame. */
+    private boolean heard;
 
     protected UIMedia(Name name) {
         super(name);
@@ -326,7 +329,21 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         bar.stir();
     }
 
+    /** Playing with a sound somebody could want to stop: not a muted backdrop, nor a picture with none. */
+    boolean audible() {
+        return !silenced && playing() && player.hasAudio();
+    }
+
+    private void controlled() {
+        if (player == null) return;
+        boolean now = audible();
+        SystemControls.tick(this, player, now && !heard);
+        heard = now;
+    }
+
     private void tick(float seconds) {
+        // Out of sight too: the play key still reaches it
+        controlled();
         if (box() == null) {
             away += seconds;
             if (playing()) {
@@ -360,6 +377,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void letGo() {
+        SystemControls.release(this);
+        heard = false;
         MediaChoice.settle(true);
         if (player == null) return;
         resume |= playing();

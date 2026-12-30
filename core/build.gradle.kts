@@ -46,6 +46,8 @@ dependencies {
     // that actually allocate GL objects still need a live context and remain harness-only.
     testImplementation("com.crystalgraphics:core:$crystalgraphics")
     testImplementation("com.crystalgraphics:platform:$crystalgraphics")
+    // FFmpeg, so a player opens in a test
+    testRuntimeOnly("com.crystalgraphics:media:$crystalgraphics")
     // Text shaping. This source set is the one that's *supposed* to have fonts (headlessTest is the
     // one that deliberately doesn't), but the bindings were never wired in — so any test that laid
     // out a non-empty UIText died with NoClassDefFoundError: FreeTypeException, several frames deep
