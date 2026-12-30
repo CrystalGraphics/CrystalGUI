@@ -154,6 +154,8 @@ public final class WorkspaceHost {
      * client end as well, both ends answering {@code fs.*} on one wire.</p>
      */
     public void contribute() {
+        // Both ends: somebody is waiting on every file message
+        CgProtocols.contribute("workspace-prompt", connection -> connection.prompt("fs/"));
         CgProtocols.server("workspace", this::bind);
         CrystalGuiCore.LOGGER.info("[cgui-fs] workspace contributed to the protocol");
     }
