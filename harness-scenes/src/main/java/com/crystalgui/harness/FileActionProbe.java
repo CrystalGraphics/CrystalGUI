@@ -79,7 +79,7 @@ public final class FileActionProbe {
         switch (step) {
             case 0 -> start("create", () -> workbench.files().create(Resource.of(made), content), () -> listed(made));
             case 1 -> start("read", () -> workbench.files().readWhole(Resource.of(made)), () -> answered >= 0);
-            case 2 -> start("read again", () -> workbench.files().readWhole(Resource.of(made)), () -> answered >= 0);
+            case 2 -> start("reopen", () -> workbench.workspace().readHeld(Resource.of(made)), () -> answered >= 0);
             case 3 -> start("rename", () -> workbench.files().rename(Resource.of(made), Resource.of(moved), false),
                     () -> listed(moved) && !listed(made));
             default -> start("delete", () -> workbench.files().delete(Resource.of(moved)), () -> !listed(moved));

@@ -242,7 +242,7 @@ public final class WorkspaceDocuments implements Disposable {
         // ONE DOOR. A project resource goes over the wire; a decompiled class or a generated shader goes
         // to whatever registered its scheme. Routing here is what makes this the ONE open lane -- the
         // second lane existed because there was nowhere else to say it.
-        workspace.read(resource)
+        workspace.readHeld(resource)
                 .onError(opened::fail)
                 .then(content -> {
                     Document document;

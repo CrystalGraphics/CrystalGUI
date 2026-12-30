@@ -8147,6 +8147,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public providerFor (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/client/ContentProvider;
   method public providers ()Ljava/util/List;
   method public read (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public readHeld (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public rebind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
   method public rebind (Lcom/crystalgui/fs/client/FsCall$Caller;Lcom/crystalgui/fs/client/WorkspaceClient$Subscriber;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
   method public registerScheme (Ljava/lang/String;Lcom/crystalgui/fs/client/ContentProvider;)Lcom/crystalgui/core/dispose/Disposable;

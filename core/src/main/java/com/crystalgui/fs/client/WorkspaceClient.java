@@ -260,6 +260,24 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return files.readWhole(resource);
     }
 
+    /**
+     * {@link #read}, answered at once where this client already holds what its copy of the project says the file
+     * is. For opening: a change the copy has not heard of yet arrives on the file's watch.
+     *
+     * <pre>{@code
+     * workspace.readHeld(resource).then(content -> show(content.bytes()));
+     * }</pre>
+     *
+     * <p>Not for a reload or a comparison, which want the server's bytes now.</p>
+     */
+    public CgReply<FileOperations.Content> readHeld(Resource resource) {
+        if (resource.isProject()) {
+            FileOperations.Content held = service.cached(resource);
+            if (held != null) return CgReply.of(held);
+        }
+        return read(resource);
+    }
+
     /** Writes any resource, routed as {@link #read} is, and refused with a conflict if it is no longer {@code etag}. */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
         ContentProvider provider = resource.isProject() ? null : providerFor(resource);

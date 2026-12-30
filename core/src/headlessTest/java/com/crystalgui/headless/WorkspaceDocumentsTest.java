@@ -179,6 +179,17 @@ public class WorkspaceDocumentsTest {
 
     /** Two callers for one resource are one document — two split panes, a tab and the Problems panel. */
     @Test
+    public void aFileAlreadyHeldOpensWithoutAskingTheServer() {
+        CgReply<DocumentReference> first = documents.open(MAIN);
+        pump();
+        first.then(DocumentReference::dispose);
+
+        CgReply<DocumentReference> again = documents.open(MAIN);
+
+        assertTrue("answered before anything crossed the wire", again.isDone());
+    }
+
+    @Test
     public void openingTwiceIsOneDocument() {
         Document first = open(MAIN);
         Document second = open(MAIN);
