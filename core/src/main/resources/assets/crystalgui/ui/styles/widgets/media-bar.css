@@ -337,6 +337,8 @@ popover.media-settings:state(paging):open {
 
 /* The whole width of what it's over, on a fade that carries it over a bright picture */
 .media-bar {
+    /* A frame's width over its height, until the film says its own */
+    --frame-ratio: 1.7778;
     /* How long the handle says how far a skip went */
     --skip-hold: 0.7s;
     /* And how long the handle takes to get there */
@@ -624,10 +626,10 @@ popover.media-settings:state(paging):open {
     }
 }
 
-/* Its height is the film's shape at this width. Dark until the picture is made */
+/* The film's shape, its longer side 224px, so a tall one's is no taller than a wide one's is wide */
 .media-bar-frame {
-    width: 224px;
-    height: 126px;
+    width: min(224px, calc(224px * var(--frame-ratio)));
+    aspect-ratio: var(--frame-ratio);
     overflow: hidden;
     background: var(--media-letterbox);
 }

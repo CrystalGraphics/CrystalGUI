@@ -4,7 +4,6 @@ import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaPlayer;
-import com.crystalgraphics.media.CgMediaThumbnails;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
@@ -140,17 +139,13 @@ final class PlayerBar extends MediaBar {
 
         void show(CgMediaPlayer player, double seconds) {
             boolean video = player.hasVideo() && player.videoWidth() > 0;
-            setDisplayed(video);
-            if (!video) return;
+            CgTexture picture = video ? player.thumbnails().at(seconds) : null;
+            // No empty box before the first picture is made, or where there is never one
+            setDisplayed(picture != null);
+            if (picture == null) return;
             at = seconds;
-            CgMediaThumbnails thumbnails = player.thumbnails();
-            // The sheet gives the width; the film gives the shape
-            Box box = box();
-            if (box != null) {
-                float height = box.width() * player.videoHeight() / player.videoWidth();
-                layout(l -> l.height(height));
-            }
-            CgTexture picture = thumbnails.at(seconds);
+            // The sheet gives the size; the film gives the shape
+            setVariable("--frame-ratio", String.valueOf((float) player.videoWidth() / player.videoHeight()));
             if (picture != shown) {
                 shown = picture;
                 repaint();
