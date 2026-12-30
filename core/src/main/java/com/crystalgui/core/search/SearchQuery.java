@@ -60,7 +60,8 @@ public final class SearchQuery {
         if (trimmed.isEmpty()) return opts == Options.DEFAULT ? EMPTY : new SearchQuery("", opts, null);
         // NOT LOWER-CASED WHEN MATCHING CASE. Normalising once per query is the reason this type exists,
         // and that argument is unchanged -- what changes is which normal form is correct.
-        String text = opts.matchCase() ? trimmed : trimmed.toLowerCase(Locale.ROOT);
+        // A regex keeps its case: lower-cased, \S would be \s
+        String text = opts.matchCase() || opts.regex() ? trimmed : trimmed.toLowerCase(Locale.ROOT);
         Pattern pattern = null;
         if (opts.regex()) {
             try {

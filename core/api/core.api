@@ -30731,6 +30731,57 @@ com/crystalgui/workbench/region/WorkbenchRegions
   method public sync ()V
   method public unfold (Lcom/crystalgui/workbench/region/DockRegion;)V
   method public weightOf (Lcom/crystalgui/workbench/region/DockRegion;)F
+com/crystalgui/workbench/search/ContentSearch
+  access public,final
+  extends java/lang/Object
+  field public,static,final MAX_BYTES J
+  field public,static,final MAX_MATCHES I
+  method public <init> (Lcom/crystalgui/workbench/search/ContentSearch$Source;)V
+  method public <init> (Lcom/crystalgui/workbench/search/ContentSearch$Source;Lcom/crystalgui/core/async/JobScheduler;)V
+  method public start (Lcom/crystalgui/core/search/SearchQuery;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/search/ContentSearch$Run;
+com/crystalgui/workbench/search/ContentSearch$FileMatches
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public matches ()Ljava/util/List;
+  method public path ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/ContentSearch$Match
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IIILjava/lang/String;I)V
+  method public at ()I
+  method public length ()I
+  method public line ()I
+  method public offset ()I
+  method public preview ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/ContentSearch$Run
+  access public,final
+  extends java/lang/Object
+  method public cancel ()V
+  method public isDone ()Z
+com/crystalgui/workbench/search/ContentSearch$Source
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract files ()Ljava/util/List;
+  method public,abstract open (Ljava/lang/String;)Lcom/crystalgui/text/Rope;
+  method public,abstract read (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+com/crystalgui/workbench/search/ContentSearch$Summary
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IIIZ)V
+  method public files ()I
+  method public limited ()Z
+  method public matches ()I
+  method public skipped ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/workbench/search/GoToFile
   access public,final
   extends java/lang/Object
