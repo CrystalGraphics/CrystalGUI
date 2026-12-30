@@ -361,10 +361,11 @@ theme {
     --media-letterbox-fg: #FFFFFF;
     /* A player's controls: pure white on a dark theme's fade, its own dark on a light one's */
     --media-controls-fg: light-dark(var(--fg), #FFFFFF);
-    /* A timeline runs from the first, through the accent, to the last at its handle: aqua, and the pink of Crystal's
-       own light */
-    --media-progress-start: #6FF2E4;
-    --media-progress-end: #E0409F;
+    /* A timeline's sweep, the app icon's (icons/apps/crystal.svg), lifted to show as a line over a film. The accent
+       is its blue, and the last is at the handle */
+    --media-progress-start: #5EEAFF;
+    --media-progress-mid: #7C3AED;
+    --media-progress-end: #D0339F;
     --media-start-bg: rgb(0 0 0 / 60%);
     /* Subtitles sit on the film, so the same in every theme */
     --media-caption-fg: #FFFFFF;

@@ -538,7 +538,8 @@ popover.media-settings:state(paging):open {
 
     /* The whole sweep, however little is played, since this is only the played part */
     &::part(fill) {
-        background: linear-gradient(to right, var(--media-progress-start), var(--accent) 45%, var(--media-progress-end));
+        background: linear-gradient(to right, var(--media-progress-start), var(--accent) 38%, var(--media-progress-mid) 75%,
+                var(--media-progress-end));
     }
 
     &::part(spacer) {

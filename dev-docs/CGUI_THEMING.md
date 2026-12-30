@@ -690,8 +690,9 @@ Islands Dark's own colours.
 | `--media-controls-fg` | `light-dark(var(--fg), #FFFFFF)` | base.css |
 | `--media-letterbox` | `#000000` | base.css |
 | `--media-letterbox-fg` | `#FFFFFF` | base.css |
-| `--media-progress-end` | `#E0409F` | base.css |
-| `--media-progress-start` | `#6FF2E4` | base.css |
+| `--media-progress-end` | `#D0339F` | base.css |
+| `--media-progress-mid` | `#7C3AED` | base.css |
+| `--media-progress-start` | `#5EEAFF` | base.css |
 | `--media-start-bg` | `rgb(0 0 0 / 60%)` | base.css |
 | `--menu-accelerator` | `var(--fg-secondary)` | base.css |
 | `--menu-arrow` | `var(--fg-secondary)` | base.css |
