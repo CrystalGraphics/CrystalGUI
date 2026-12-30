@@ -90,6 +90,9 @@ public class Desktop extends UIElement implements DataProvider {
     public static final String WINDOW_LAYER_CLASS = "desktop-windows";
 
     private final WindowLayer windows = new WindowLayer();
+    private static final String PREVIEW_STAGE_CLASS = "desktop-preview-stage";
+    /** Over the work area and as big as it, so a window on it keeps the size it had. */
+    private final UIElement previewStage = new UIElement();
 
     /** @see #overlayLayer() */
     private final UIElement overlayLayer = new UIElement();
@@ -167,6 +170,9 @@ public class Desktop extends UIElement implements DataProvider {
         // THE TOASTS ARE THE SHELL'S: one place above every window, whichever application said it (Windows'
         // notification centre). An application's own list is a view of the same service.
         overlayLayer.append(new NotificationBalloons());
+        previewStage.addClass(PREVIEW_STAGE_CLASS);
+        previewStage.setInert(true);
+        overlayLayer.append(previewStage);
         // STATIC ROUTES ONLY: the service outlives a desktop's screen, so nothing it holds may name the desktop.
         NotificationService.install(runtime.notifications(), Desktop::notificationsOfRunningDocument,
                 Desktop::focusedApplicationOfRunningDocument);
@@ -546,6 +552,11 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     /** Puts a hidden window back on the layer. Driven by {@link WindowFrame#show}, which owns the state. */
+    /** Holds a minimised window whose picture is wanted. @see WindowFrame#wantPicture */
+    public void stage(WindowFrame frame) {
+        if (frame.parent() == null) previewStage.append(frame);
+    }
+
     public void reattach(WindowFrame frame) {
         if (frame.parent() == null) windows.append(frame);
         windowManager.raise(frame);

@@ -5,9 +5,11 @@ import com.crystalgui.application.Application;
 
 import com.crystalgui.application.ApplicationDocument;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -593,9 +595,19 @@ public final class AppDocument implements ApplicationDocument {
     }
 
     @Override
-    public void suspend(boolean suspended) {
-        backend.suspend(suspended);
+    public synchronized void suspend(boolean suspended) {
+        this.suspended = suspended;
+        backend.suspend(suspended && previews.isEmpty());
     }
+
+    /** Frames a suspended document while {@code by} shows its picture: a minimised window's preview. Any thread. */
+    synchronized void preview(Object by, boolean shown) {
+        if (shown ? !previews.add(by) : !previews.remove(by)) return;
+        backend.suspend(suspended && previews.isEmpty());
+    }
+
+    private boolean suspended;
+    private final Set<Object> previews = new HashSet<>();
 
     /** What the application is called in a fault's report. */
     @Override

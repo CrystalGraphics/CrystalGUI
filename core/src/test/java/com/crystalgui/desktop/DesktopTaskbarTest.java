@@ -476,4 +476,31 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
         for (int i = 0; i < 120; i++) frame();
         assertEquals("back at rest", rest, taskbar.box().worldY(), 0.51f);
     }
+
+    @Test
+    public void aMinimisedWindowIsLiveOnlyWhileItsPictureIsWanted() {
+        build();
+        WindowFrame frame = open("One");
+        frame.minimize();
+        settle();
+        assertNull("out of the tree", frame.box());
+
+        Object preview = new Object();
+        frame.wantPicture(preview, true);
+        settle();
+        assertNotNull("laid out again", frame.box());
+        assertEquals("still minimised", WindowState.HIDDEN, frame.state());
+        assertTrue(frame.pictureOnly());
+
+        frame.wantPicture(preview, false);
+        settle();
+        assertNull(frame.box());
+
+        frame.wantPicture(preview, true);
+        settle();
+        frame.show(false);
+        settle();
+        assertFalse(frame.pictureOnly());
+        assertSame(desktop.windowLayer(), frame.parent());
+    }
 }

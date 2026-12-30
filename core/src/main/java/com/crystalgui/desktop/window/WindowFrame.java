@@ -315,6 +315,44 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public void wantPicture(Object by, boolean wanted) {
         if (wanted ? !pictureWanters.add(by) : !pictureWanters.remove(by)) return;
         if (wanted) repaint();
+        // NEXT TICK: a thumbnail says this as it is attached and detached, where the tree must not change
+        Desktop desktop = owner;
+        if (desktop != null && desktop.document() != null) {
+            desktop.document().scheduler().after(desktop, 0f, this::syncStage);
+        }
+    }
+
+    /** Minimised and on the desktop's preview stage: laid out and painted into its picture, shown nowhere. */
+    private boolean staged;
+
+    /** A minimised window is live while its picture is wanted: on the stage then, out of the tree otherwise. */
+    private void syncStage() {
+        boolean wanted = record.state() == WindowState.HIDDEN && !pictureWanters.isEmpty() && owner != null;
+        if (wanted && !staged && parent() == null) {
+            staged = true;
+            setLeaving(true);
+            owner.stage(this);
+        } else if (!wanted) {
+            unstage();
+        }
+    }
+
+    private void unstage() {
+        if (!staged) return;
+        captureVisibleSize();
+        staged = false;
+        UIElement stage = parentElement();
+        if (stage != null) stage.remove(this);
+    }
+
+    @Override
+    public boolean shownAsPicture() {
+        return staged;
+    }
+
+    @Override
+    public boolean pictureOnly() {
+        return staged;
     }
 
     @Override
@@ -1862,6 +1900,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // state that had never moved. Detaching is the only part the parent can be trusted with; the
         // state is ours either way, and markHidden is idempotent so the layer path is unaffected.
         markHidden();
+        // Its preview may be up already
+        syncStage();
     }
 
     /**
@@ -1875,6 +1915,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         }
         if (record.state() == WindowState.VISIBLE && parent() != null) return;
         if (owner == null) return;
+        unstage();
         minimizing = false;
         setLeaving(false);
         record.state(WindowState.VISIBLE);
@@ -1931,6 +1972,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Override
     public void dispose() {
         if (record.state() == WindowState.DESTROYED) return;
+        unstage();
         // BEFORE anything else: adopted chrome belongs to the content, so it goes home rather than being
         // destroyed with the window that borrowed it.
         releaseChrome();
@@ -2041,12 +2083,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * sheet made it.</p>
      */
     public float recordedWidth() {
-        return parent() == null || box() == null ? lastVisibleWidth : box().width();
+        return staged || parent() == null || box() == null ? lastVisibleWidth : box().width();
     }
 
     /** @see #recordedWidth() */
     public float recordedHeight() {
-        return parent() == null || box() == null ? lastVisibleHeight : box().height();
+        return staged || parent() == null || box() == null ? lastVisibleHeight : box().height();
     }
 
     private void captureVisibleSize() {

@@ -13,6 +13,8 @@ import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.window.LastLook;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.render.CgUiPaintContext;
@@ -107,6 +109,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         });
         if (!caption) onConnected(this::showGlass);
+        // ON THE PREVIEW STAGE, the application frames again for as long as it is there
+        whileConnected(() -> {
+            WindowFrame window = frame();
+            if (window == null || window.state() != WindowState.HIDDEN) return Connection.DISCONNECTED;
+            appDocument.preview(this, true);
+            return () -> appDocument.preview(this, false);
+        });
         onConnected(() -> document().scheduler().every(this, seconds -> placeClient()));
         onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.

@@ -370,6 +370,8 @@ public class WindowSwitcher extends UIElement {
         open = false;
         shown = false;
         order.clear();
+        // Or every window it listed would stay wanted, and a minimised one would never stop
+        for (Tile tile : entries) tile.thumbnail.setFrame(null);
         document().demote(this);
         setPanelShown(false);
     }

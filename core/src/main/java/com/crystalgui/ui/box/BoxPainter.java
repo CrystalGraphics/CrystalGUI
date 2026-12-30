@@ -429,6 +429,13 @@ public final class BoxPainter {
             CgTrace.add(UiTrace.FRAME, "culled", 1);
             return;
         }
+        // ONLY ITS PICTURE: a minimised window a preview shows, drawn as at rest whatever its last animation left
+        if (box.node() instanceof Surface.Owner pictured && pictured.pictureOnly()) {
+            Matrix4f own = new Matrix4f(base);
+            if (box.isTransformed()) own.mul(box.restToWorld()).mul(new Matrix4f(box.localToWorld()).invert());
+            paintSurface(box, ctx, own, null, null, asContext, 1f, false);
+            return;
+        }
         float opacity = box.opacity();
         // Unseen, unless the compositor fades it in: then it is painted, as Chromium paints an element whose opacity
         // animation the compositor plays, so the fade has something to show

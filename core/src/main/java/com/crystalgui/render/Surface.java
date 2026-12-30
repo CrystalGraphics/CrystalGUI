@@ -70,6 +70,11 @@ public final class Surface {
             return false;
         }
 
+        /** Whether it is painted into its surface and composited nowhere: a minimised window while a preview shows it. */
+        default boolean pictureOnly() {
+            return false;
+        }
+
         /**
          * Whether its picture is always shown over a background of its own, so glass over nothing in it stays
          * see-through. False: glass there is its filter's {@code fallback()}.

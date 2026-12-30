@@ -6236,6 +6236,7 @@ com/crystalgui/desktop/Desktop
   method public showWhenOpened (Ljava/lang/String;)V
   method public showsScreen ()Z
   method public snapPreview ()Lcom/crystalgui/desktop/SnapPreview;
+  method public stage (Lcom/crystalgui/desktop/window/WindowFrame;)V
   method public suspend ()V
   method public switcher ()Lcom/crystalgui/desktop/switcher/WindowSwitcher;
   method public takeCancelledLoading (Lcom/crystalgui/application/ApplicationKind;)Z
@@ -7373,6 +7374,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public onUserResize (IIFF)V
   method public overlaySlot ()Lcom/crystalgui/ui/dom/UIElement;
   method public ownerWindow ()Lcom/crystalgui/desktop/window/WindowFrame;
+  method public pictureOnly ()Z
   method public playOpenAnimation ()V
   method public playTakeoverFade (Ljava/lang/Runnable;)V
   method public policy ()Lcom/crystalgui/core/window/WindowPolicy;
@@ -7420,6 +7422,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public setTitleShown (Z)Lcom/crystalgui/desktop/window/WindowFrame;
   method public setToolWindow (Z)Lcom/crystalgui/desktop/window/WindowFrame;
   method public show (Z)V
+  method public shownAsPicture ()Z
   method public snapTo (Lcom/crystalgui/desktop/window/SnapZones$Zone;FFFF)Lcom/crystalgui/desktop/window/WindowFrame;
   method public snappedZone ()Lcom/crystalgui/desktop/window/SnapZones$Zone;
   method public stackOrder ()I
@@ -11474,6 +11477,7 @@ com/crystalgui/render/Surface
 com/crystalgui/render/Surface$Owner
   access public,abstract,interface
   extends java/lang/Object
+  method public pictureOnly ()Z
   method public picturesInk ()Z
   method public reserveHeight ()I
   method public reserveWidth ()I

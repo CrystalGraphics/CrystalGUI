@@ -390,8 +390,11 @@ public final class CgUiPaintContext {
         Iterator<Map.Entry<Object, Surface>> each = surfaces.entrySet().iterator();
         while (each.hasNext()) {
             Map.Entry<Object, Surface> entry = each.next();
-            if (frameId - entry.getValue().lastFrame < IDLE_FRAMES) continue;
-            if (entry.getKey() instanceof Surface.Owner owner && owner.keepsSurface()) continue;
+            boolean keeps = entry.getKey() instanceof Surface.Owner owner && owner.keepsSurface();
+            // SAID HERE TOO: a window stops being painted as it is minimised, before it could say so itself, and the
+            // canvas frees a layer nobody keeps
+            if (entry.getKey() instanceof Surface.Owner) entry.getValue().layer.keep(keeps);
+            if (frameId - entry.getValue().lastFrame < IDLE_FRAMES || keeps) continue;
             entry.getValue().layer.keep(false);
             each.remove();
         }
