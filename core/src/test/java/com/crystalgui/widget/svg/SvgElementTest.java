@@ -1,6 +1,8 @@
 package com.crystalgui.widget.svg;
 
 import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.SvgGeometry;
+import com.crystalgraphics.svg.element.SvgImage;
 import com.crystalgraphics.svg.anim.SvgAnimation;
 import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.element.SvgGroup;
@@ -199,6 +201,24 @@ public class SvgElementTest extends UiDocumentTestBase {
         assertEquals("pointer-events: none lets it through", svg, overGhost);
         UIElement outside = svg.refineHit(svg.box().localToWorld().m30() + 2f, svg.box().localToWorld().m31() + 48f);
         assertEquals(svg, outside);
+    }
+
+    /** A picture 20 by 10 in an image 40 wide: drawn 40 by 20, so clicked and measured there. */
+    @Test
+    public void anImageWithOneSideIsClickedAndMeasuredAsDrawn() throws InterruptedException {
+        SvgElement svg = svg();
+        SvgImage image = new SvgImage("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='10'/>")
+                .at(0, 0, 40, 0);
+        svg.append(image);
+        for (int i = 0; i < 200 && SvgGeometry.box(image).height() == 0f; i++) {
+            Thread.sleep(10);
+            frame();
+        }
+        assertEquals(40f, SvgGeometry.box(image).width(), 0.01f);
+        assertEquals(20f, SvgGeometry.box(image).height(), 0.01f);
+        float ox = svg.box().localToWorld().m30(), oy = svg.box().localToWorld().m31();
+        UIElement hit = svg.refineHit(ox + 30f, oy + 15f);
+        assertTrue(hit instanceof SvgTwin s && s.node() == image);
     }
 
     @Test
