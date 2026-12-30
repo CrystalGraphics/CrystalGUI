@@ -44,8 +44,6 @@ css/css-tables/crashtests/negative_caption_margin.html
   every element is where Chrome puts it
 css/css-tables/crashtests/orthogonal-cell-crash.html
   every element is where Chrome puts it
-css/css-tables/crashtests/uninitialized_read_crash.html
-  every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html
@@ -88,17 +86,11 @@ css/css-tables/tentative/rowspan-height-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-fixed-minmax.html
   every element is where Chrome puts it
-css/css-tables/tentative/table-height-redistribution.html
-  every element is where Chrome puts it
 css/css-tables/tentative/table-rows-with-zero-columns.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-003.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-col-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-col-002.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-col-003.html
   every element is where Chrome puts it
