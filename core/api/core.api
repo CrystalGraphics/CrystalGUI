@@ -30776,7 +30776,7 @@ com/crystalgui/workbench/search/ContentSearch$Run
 com/crystalgui/workbench/search/ContentSearch$Source
   access public,abstract,interface
   extends java/lang/Object
-  method public,abstract files ()Ljava/util/List;
+  method public,abstract files ()Lcom/crystalgraphics/job/reply/CgReply;
   method public,abstract open (Ljava/lang/String;)Lcom/crystalgui/text/Rope;
   method public,abstract read (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
 com/crystalgui/workbench/search/ContentSearch$Summary
@@ -30787,6 +30787,37 @@ com/crystalgui/workbench/search/ContentSearch$Summary
   method public limited ()Z
   method public matches ()I
   method public skipped ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/FindExtension
+  access public,final
+  extends java/lang/Object
+  field public,static,final ID Ljava/lang/String;
+  field public,static,final SHOW Ljava/lang/String;
+  field public,static,final TYPE Ljava/lang/String;
+  implements com/crystalgui/workbench/extension/WorkbenchExtension
+  method public <init> ()V
+  method public activate (Lcom/crystalgui/workbench/WorkbenchContext;)Lcom/crystalgui/core/dispose/Disposable;
+  method public id ()Ljava/lang/String;
+com/crystalgui/workbench/search/FindPanel
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,final onMatchChosen Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public bind (Lcom/crystalgui/workbench/search/ContentSearch;)V
+  method public queryField ()Lcom/crystalgui/widget/control/TextField;
+  method public search (Ljava/lang/String;)V
+  method public step (I)V
+com/crystalgui/workbench/search/FindPanel$Row
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/workbench/search/ContentSearch$FileMatches;Lcom/crystalgui/workbench/search/ContentSearch$Match;)V
+  method public file ()Lcom/crystalgui/workbench/search/ContentSearch$FileMatches;
+  method public isFile ()Z
+  method public match ()Lcom/crystalgui/workbench/search/ContentSearch$Match;
+  method public path ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;

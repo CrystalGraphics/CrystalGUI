@@ -79,6 +79,7 @@
 @import "workbench/menu-bar.css" layer(workbench);
 @import "workbench/quick-pick.css" layer(workbench);
 @import "workbench/problems.css" layer(workbench);
+@import "workbench/find.css" layer(workbench);
 @import "workbench/file-editor.css" layer(workbench);
 @import "workbench/project-tree.css" layer(workbench);
 @import "workbench/file-states.css" layer(workbench);

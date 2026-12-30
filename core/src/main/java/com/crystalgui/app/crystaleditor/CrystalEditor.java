@@ -16,6 +16,7 @@ import com.crystalgui.workbench.extension.InspectorExtension;
 import com.crystalgui.workbench.extension.NotificationsExtension;
 import com.crystalgui.workbench.extension.PresenceExtension;
 import com.crystalgui.workbench.extension.ProblemsExtension;
+import com.crystalgui.workbench.search.FindExtension;
 import com.crystalgui.workbench.extension.ProjectExtension;
 
 /**
@@ -66,6 +67,7 @@ public final class CrystalEditor {
     public static final List<String> EXTENSIONS = List.of(
             ProjectExtension.ID,
             ProblemsExtension.ID,
+            FindExtension.ID,
             InspectorExtension.ID,
             NotificationsExtension.ID,
             PresenceExtension.ID,

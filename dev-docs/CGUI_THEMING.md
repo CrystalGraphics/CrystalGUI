@@ -465,8 +465,10 @@ Islands Dark's own colours.
 | `--find-bar-toggle-hover-fg` | `var(--fg)` | base.css |
 | `--find-bar-toggle-on-bg` | `var(--accent)` | base.css |
 | `--find-bar-toggle-on-fg` | `var(--fg-on-accent)` | base.css |
+| `--find-bg` | `var(--problems-bg)` | base.css |
 | `--find-match-bg` | `#C87D2E` | islands-dark.css |
 | `--find-match-fg` | `#1E1F22` | islands-dark.css |
+| `--find-muted-fg` | `var(--fg-hint)` | base.css |
 | `--flyout-bg` | `var(--taskbar-bg)` | base.css |
 | `--flyout-border` | `light-dark(#00000033, #00000040)` | base.css |
 | `--flyout-glass` | `var(--glass)` | base.css |

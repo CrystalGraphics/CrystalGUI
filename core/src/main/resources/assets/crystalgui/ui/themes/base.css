@@ -665,6 +665,10 @@ theme {
     --status-bar-sep: var(--border-base);
     --status-bar-warning-fg: var(--warning);
 
+    /* Find in Files */
+    --find-bg: var(--problems-bg);
+    --find-muted-fg: var(--fg-hint);
+
     /* Problems, and running a program */
     --problems-bg: transparent;
     --problems-count-fg: var(--fg-hint);

@@ -29,10 +29,10 @@ public class ContentSearchTest {
 
     private final ContentSearch.Source source = new ContentSearch.Source() {
         @Override
-        public List<TreeEntry> files() {
+        public CgReply<List<TreeEntry>> files() {
             List<TreeEntry> out = new ArrayList<>();
             disk.forEach((path, text) -> out.add(new TreeEntry(path, false, text.length(), 0, "", "")));
-            return out;
+            return CgReply.of(out);
         }
 
         @Override

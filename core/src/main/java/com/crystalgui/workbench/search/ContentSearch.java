@@ -40,8 +40,8 @@ public final class ContentSearch {
 
     /** Where the files are. Every method is called on the frame thread. */
     public interface Source {
-        /** Every file and folder of the project. */
-        List<TreeEntry> files();
+        /** Every file and folder of the project, once they are known. */
+        CgReply<List<TreeEntry>> files();
 
         /** The text of an open document, or null when {@code path} is not open as text. */
         @Nullable
@@ -67,7 +67,7 @@ public final class ContentSearch {
     public static final int MAX_MATCHES = 10_000;
     public static final long MAX_BYTES = 2L << 20;
     private static final int IN_FLIGHT = 4;
-    private static final int PREVIEW = 200, BEFORE = 40;
+    private static final int PREVIEW = 200, BEFORE = 16;
 
     private final Source source;
     private final JobScheduler jobs;
@@ -87,13 +87,17 @@ public final class ContentSearch {
      */
     public Run start(SearchQuery query, String mask, Consumer<FileMatches> found, Consumer<Summary> done) {
         Run run = new Run(query, found, done);
-        if (!query.text().isEmpty() && !query.isInvalidPattern()) {
-            Mask wanted = Mask.of(mask);
-            for (TreeEntry each : source.files()) {
+        if (query.text().isEmpty() || query.isInvalidPattern()) {
+            run.pump();
+            return run;
+        }
+        Mask wanted = Mask.of(mask);
+        source.files().then(files -> {
+            for (TreeEntry each : files) {
                 if (!each.directory() && wanted.accepts(each.path())) run.pending.add(each);
             }
-        }
-        run.pump();
+            run.pump();
+        }).onError(failure -> run.pump());
         return run;
     }
 
@@ -111,7 +115,12 @@ public final class ContentSearch {
             // Leading indentation says nothing in a result row
             while (from < column && Character.isWhitespace(content.charAt(from))) from++;
             String preview = content.substring(from, Math.min(content.length(), from + PREVIEW));
-            out.add(new Match(range.start(), range.end() - range.start(), line, preview, column - from));
+            int at = column - from;
+            if (column > BEFORE) {
+                preview = "…" + preview;
+                at++;
+            }
+            out.add(new Match(range.start(), range.end() - range.start(), line, preview, at));
         }
         return out;
     }

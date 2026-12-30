@@ -1634,3 +1634,19 @@ tree on screen.
 
 `WorkspaceTreeSource.FindMode.HIGHLIGHT` (default) marks matches; `FILTER` removes the rest. A renderer reads
 `isMatch(path)` and `descendantMatches(directory)`, both over what has been listed.
+
+## Find in Files — `workbench.search`
+
+`FindExtension` contributes the tool window (`workbench.findInFiles`, Ctrl+Shift+F) over the project of the file in
+front. The engine is its own class, for anything else that needs a project's text searched:
+
+```java
+ContentSearch.Run run = new ContentSearch(source).start(SearchQuery.of("TODO"), "*.java, !build/*",
+        file -> list.add(file.path(), file.matches()),
+        summary -> status.setText(summary.matches() + " matches"));
+run.cancel();
+```
+
+- Open documents are searched as their unsaved text; the rest is read through the workspace.
+- Binary files and files over `ContentSearch.MAX_BYTES` are skipped and counted; a run stops at `MAX_MATCHES`.
+- `FindPanel.step(1)` / `step(-1)` goes through the matches, shown or not.
