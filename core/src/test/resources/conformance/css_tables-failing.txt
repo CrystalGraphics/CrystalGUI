@@ -1,7 +1,5 @@
 css/css-tables/absolute-tables-009.tentative.html
   every element is where Chrome puts it
-css/css-tables/anonymous-table-cell-margin-collapsing.html
-  every element is where Chrome puts it
 css/css-tables/border-conflict-resolution.html
   every element is where Chrome puts it
 css/css-tables/caption-cyclic-percentage.html
@@ -42,15 +40,9 @@ css/css-tables/crashtests/move-oof-inside-section-row-with-borders.html
   every element is where Chrome puts it
 css/css-tables/crashtests/negative_caption_margin.html
   every element is where Chrome puts it
-css/css-tables/crashtests/orthogonal-cell-borders.html
-  every element is where Chrome puts it
 css/css-tables/crashtests/orthogonal-cell-crash.html
   every element is where Chrome puts it
-css/css-tables/crashtests/uninitialized_read_crash.html
-  every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
-  every element is where Chrome puts it
-css/css-tables/height-distribution/percentage-sizing-of-table-cell-007.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html
   every element is where Chrome puts it
@@ -62,23 +54,11 @@ css/css-tables/multicol-table-crash.html
   every element is where Chrome puts it
 css/css-tables/paint/col-paint-vrl-rtl.html
   every element is where Chrome puts it
-css/css-tables/percent-height-overflow-auto-in-restricted-block-size-cell.html
-  every element is where Chrome puts it
 css/css-tables/percent-height-replaced-in-percent-cell-003.html
-  every element is where Chrome puts it
-css/css-tables/percent-height-replaced-in-percent-cell-004.html
-  every element is where Chrome puts it
-css/css-tables/remove-caption-from-anon-table.html
-  every element is where Chrome puts it
-css/css-tables/remove-colgroup-from-anon-table.html
   every element is where Chrome puts it
 css/css-tables/rules-groups.html
   every element is where Chrome puts it
-css/css-tables/table-cell-overflow-auto.html
-  every element is where Chrome puts it
 css/css-tables/table-collapsed-row-or-column-crash.html
-  every element is where Chrome puts it
-css/css-tables/table-intrinsic-size-002.html
   every element is where Chrome puts it
 css/css-tables/table-intrinsic-size-003.html
   every element is where Chrome puts it
@@ -88,47 +68,25 @@ css/css-tables/table-model-fixup.html
   every element is where Chrome puts it
 css/css-tables/table-row-group-nested-anonymous-001.html
   every element is where Chrome puts it
-css/css-tables/table_grid_size_col_colspan.html
-  every element is where Chrome puts it
 css/css-tables/tentative/baseline-td.html
   every element is where Chrome puts it
 css/css-tables/tentative/caption.html
   every element is where Chrome puts it
 css/css-tables/tentative/col-collapse-table-size.html
   every element is where Chrome puts it
-css/css-tables/tentative/colspan-redistribution.html
-  every element is where Chrome puts it
-css/css-tables/tentative/element-sizing.html
-  every element is where Chrome puts it
-css/css-tables/tentative/padding-percentage.html
-  every element is where Chrome puts it
 css/css-tables/tentative/rowspan-height-redistribution.html
   every element is where Chrome puts it
-css/css-tables/tentative/table-fixed-minmax.html
-  every element is where Chrome puts it
-css/css-tables/tentative/table-height-redistribution.html
-  every element is where Chrome puts it
-css/css-tables/tentative/table-minmax.html
-  every element is where Chrome puts it
 css/css-tables/tentative/table-rows-with-zero-columns.html
-  every element is where Chrome puts it
-css/css-tables/tentative/table-width-redistribution-fixed-padding.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution.html
   every element is where Chrome puts it
 css/css-tables/tentative/td-box-sizing-003.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-col-001.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-col-002.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-col-003.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-colgroup-crash.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-colspan-003.html
-  every element is where Chrome puts it
-css/css-tables/visibility-collapse-row-003-dynamic.html
   every element is where Chrome puts it
 css/css-tables/visibility-collapse-rowcol-001.html
   every element is where Chrome puts it

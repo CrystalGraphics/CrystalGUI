@@ -61,7 +61,9 @@
     }
     const old = new Map(all().map(e => [e, getComputedStyle(e).display]));
     // Floats only do anything among blocks, so a page with one keeps its blocks. CrystalGUI has both
-    const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none');
+    // Loose table parts in the body need it a block too, to stand in an anonymous table
+    const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none')
+      || [...document.body.children].some(e => /^table-/.test(old.get(e)));
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
       if (/^(FIELDSET|BUTTON|INPUT|SELECT|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
@@ -83,6 +85,8 @@
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
       // No box of its own to rewrite: its children are its parent's
       else if (d === 'contents') continue;
+      // A block holding loose rows or cells stays one, or no anonymous table is made round them
+      else if (d === 'block' && [...e.children].some(k => /^table-/.test(old.get(k)))) e.style.setProperty('display', 'block', 'important');
       // A list item is a block here: its marker is drawing, not a box
       else if (d !== 'none' && flows) {
         e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
@@ -102,13 +106,19 @@
     const own = e => {
       const out = {}, root = parseFloat(getComputedStyle(document.documentElement).fontSize), em = parseFloat(getComputedStyle(e).fontSize);
       const vertical = getComputedStyle(e).writingMode !== 'horizontal-tb';
+      // A `ch` is the width of this element's font's zero, and the font isn't recorded
+      const ch = () => {
+        const s = getComputedStyle(e), pen = document.createElement('canvas').getContext('2d');
+        pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        return pen.measureText('0').width;
+      };
       const put = (style, important) => {
         for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
           const v = style.getPropertyValue(p);
           // A vertical element keeps its logical names: which side each is, the page under test decides
           // A var() means nothing without its custom property, which isn't recorded
           const said = v.includes('var(') ? getComputedStyle(e).getPropertyValue(p) : v;
-          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = said.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = said.replace(/(-?[\d.]+)(rem|em|ch)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : unit === 'ch' ? ch() : root)) + 'px');
         }
       };
       const hits = [];
@@ -122,7 +132,7 @@
       // A lanes container's `normal` tolerance is its font's size, which only the browser's page knows
       if (/grid-lanes/.test(c.display)) out['fit-tolerance'] ||= em + 'px';
       // What the browser's own stylesheet gives a heading, a paragraph, a rule, a list or other block text
-      if (/^(P|H[1-6]|HR|PRE|UL|OL|DL|BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      if (/^(P|H[1-6]|HR|PRE|XMP|LISTING|UL|OL|DL|BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       if (/^(BLOCKQUOTE|FIGURE)$/.test(e.tagName)) for (const side of ['left', 'right']) out[`margin-${side}`] ||= c[`margin-${side}`];
       // A rule is centred by its auto margins, which the computed style gives as lengths
       if (e.tagName === 'HR') for (const side of ['left', 'right']) out[`margin-${side}`] ||= 'auto';
@@ -143,7 +153,14 @@
       // What the browser's own stylesheet and HTML's attributes give a table's parts
       if (/table/.test(old.get(e) || '')) {
         for (const p of ['box-sizing', 'border-spacing', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells',
-          'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) out[p] = c.getPropertyValue(p);
+          'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) {
+          // Chrome answers padding in used pixels, which would replace a percentage a rule wrote
+          if (!(p.startsWith('padding-') && /%/.test(out[p] || ''))) out[p] = c.getPropertyValue(p);
+        }
+      }
+      // What the anonymous table round loose rows and cells inherits from the element holding them
+      else if ([...e.children].some(k => /^table-/.test(old.get(k)))) {
+        for (const p of ['border-spacing', 'border-collapse']) out[p] = c.getPropertyValue(p);
       }
       // Which lays a table out differently: a collapsed row or column takes no room
       if (c.visibility === 'collapse' && /table/.test(old.get(e) || '')) out.visibility = 'collapse';

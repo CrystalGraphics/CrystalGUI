@@ -98,12 +98,6 @@ css/css-flexbox/flex-container-min-content-002.tentative.html
   every element is where Chrome puts it
 css/css-flexbox/flex-grow-009.html
   every element is where Chrome puts it
-css/css-flexbox/flex-item-min-block-size-intrinsic-max-block-size.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-item-transferred-sizes-padding-border-sizing.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-item-transferred-sizes-padding-content-sizing.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-minimum-height-flex-items-025.html
   every element is where Chrome puts it
 css/css-flexbox/flex-minimum-height-flex-items-029.html
