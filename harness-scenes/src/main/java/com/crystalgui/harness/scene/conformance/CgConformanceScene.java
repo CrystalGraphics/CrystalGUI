@@ -46,7 +46,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
      * By time, since on a busy machine one outlasts any count of frames; past the first limit only while no glyph is
      * left to make, and past the second regardless.
      */
-    private static final long STAND_IN_NANOS = 250_000_000L, STAND_IN_MOST_NANOS = 6_000_000_000L;
+    private static final long STAND_IN_NANOS = 250_000_000L, STAND_IN_MOST_NANOS = 30_000_000_000L;
     /** A page is given at least this many frames before its patience counts. */
     private static final int CEILING = 240;
     /** The longest the startup's own jobs may keep a page's patience from counting. */
@@ -197,13 +197,17 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
                     && fonts && !slot.fontsAwaited
                     && page.ready()
                     && frame.picture() != null;
-            if (!startup.isDone() && System.nanoTime() - started < STARTUP_MOST_NANOS) slot.since = System.nanoTime();
+            if (!startup.isDone() && System.nanoTime() - started < STARTUP_MOST_NANOS) {
+                slot.since = System.nanoTime();
+                if (slot.stoodInSince != 0) slot.stoodInSince = slot.since;
+            }
             long waited = System.nanoTime() - Math.max(slot.since, progressed);
             if (!done && (slot.age < CEILING || waited < page.patienceNanos())) {
                 if (slot.age >= FLOOR) slot.paintAt = System.nanoTime() + REPAINT_NANOS;
                 return;
             }
-            if (done) read(stage, frame, page.index(), page.comparison(), slot.age, !sharp);
+            if (done) read(stage, frame, page.index(), page.comparison(), slot.age, !sharp,
+                    sharp ? 0 : (System.nanoTime() - slot.stoodInSince) / 1_000_000);
             else results.failed(page.index(), "never came complete");
         } catch (RuntimeException | StackOverflowError e) {
             results.failed(page.index(), e.toString());
@@ -221,7 +225,9 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     }
 
     private void read(CgStageFrame stage, CgCanvasFrame frame, int index, Comparison comparison, int age,
-            boolean stoodIn) {
+            boolean stoodIn, long waitedMs) {
+        if (stoodIn) System.out.printf("[conformance] %d taken with a stand-in after %d ms, %d glyphs pending, %d frames%n", index, waitedMs,
+                CgFontRegistry.get().getPendingAsyncGlyphCount(), age);
         reading++;
         stage.recording().readback(frame.picture(), 0, 0, 0, 800, 600, data -> {
             reading--;
