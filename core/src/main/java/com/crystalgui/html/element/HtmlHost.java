@@ -56,6 +56,14 @@ public interface HtmlHost {
     default void over(@Nullable String address) {
     }
 
+    /**
+     * Whether a page's {@code autoplay} is honoured; true unless the host says not, as a preview of a file does. A video
+     * that does not autoplay shows a play button over it.
+     */
+    default boolean autoplay() {
+        return true;
+    }
+
     /** What a {@code <source>}'s {@code media} and {@code srcset} are chosen for. */
     default MediaQuery.Screen screen() {
         return new MediaQuery.Screen(1280f, 720f, 1f, true);

@@ -792,6 +792,8 @@ https://www.youtube.com/watch?v=aqz-KE-bpKQ
 - A bare address on a line of its own gets a card under it. `<https://…>` and `[words](https://…)` don't.
   `MarkdownView.linkCards(false)` turns it off, and so does `editor.previewLinkCards` for the workbench's
   preview. Each card loads from its site.
+- A `<video>` that is not autoplaying shows a round play button over its middle. The workbench's previews ignore
+  `autoplay` (`HtmlHost.autoplay()`).
 - Every address a page's card loads is asked of `HtmlHost.picture` first, so a host that refuses the web gets an
   empty card.
 

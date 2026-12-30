@@ -7,6 +7,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.media.UIAudio;
 import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.widget.media.UIVideo;
@@ -25,6 +26,8 @@ public final class HtmlMedia extends HtmlElement {
 
     private final HtmlHost host;
     private final UIMedia media;
+    /** The play button over a video that waits to be started. */
+    private final UIElement start = new UIElement();
 
     public HtmlMedia(HtmlNode node, HtmlHost host) {
         super(node);
@@ -33,6 +36,11 @@ public final class HtmlMedia extends HtmlElement {
         media.addClass("html-player");
         ShadowRoot shadow = attachShadow();
         shadow.append(media);
+        if (media instanceof UIVideo) {
+            start.addClass("html-player-start");
+            start.append(new UIElement().addClass("media-bar-mark"));
+            shadow.append(start);
+        }
         whileConnected(() -> {
             UIDocument document = document();
             if (document == null) return () -> { };
@@ -50,7 +58,9 @@ public final class HtmlMedia extends HtmlElement {
         media.controls(hasAttribute("controls"));
         media.loop(hasAttribute("loop"));
         tracks();
-        media.autoplay(hasAttribute("autoplay"));
+        boolean autoplays = hasAttribute("autoplay") && host.autoplay();
+        media.autoplay(autoplays);
+        start.setDisplayed(!autoplays);
         media.silenced(hasAttribute("muted"));
         if (media instanceof UIVideo video) {
             String poster = address(attribute("poster"));

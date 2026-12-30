@@ -255,6 +255,12 @@ public abstract class PagePreview implements DocumentEditor {
     /** The page's pictures and links, looked up beside the file and then from the project's folder. */
     private final class Project implements HtmlHost {
 
+        // Opening a file to read it should start nothing
+        @Override
+        public boolean autoplay() {
+            return false;
+        }
+
         @Override
         @Nullable
         public String picture(String address) {

@@ -50,6 +50,7 @@
 @import "widgets/image-picker.css" layer(widgets);
 @import "widgets/media-bar.css" layer(widgets);
 @import "widgets/media.css" layer(widgets);
+@import "widgets/media-start.css" layer(widgets);
 @import "widgets/progress-bar.css" layer(widgets);
 @import "widgets/chart.css" layer(widgets);
 

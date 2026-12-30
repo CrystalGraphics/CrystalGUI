@@ -10030,6 +10030,7 @@ com/crystalgui/html/element/HtmlHost
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/html/element/HtmlHost;
+  method public autoplay ()Z
   method public open (Ljava/lang/String;)V
   method public over (Ljava/lang/String;)V
   method public parsedStylesheet (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;

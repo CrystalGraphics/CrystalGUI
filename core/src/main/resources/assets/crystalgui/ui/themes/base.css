@@ -359,6 +359,7 @@ theme {
     /* A film's letterbox is black in every theme, and what's said over it white */
     --media-letterbox: #000000;
     --media-letterbox-fg: #FFFFFF;
+    --media-start-bg: rgb(0 0 0 / 60%);
     /* Subtitles sit on the film, so the same in every theme */
     --media-caption-fg: #FFFFFF;
     --media-caption-bg: rgb(0 0 0 / 75%);

@@ -318,6 +318,11 @@ public class HtmlView extends UIElement {
         }
 
         @Override
+        public boolean autoplay() {
+            return host.autoplay();
+        }
+
+        @Override
         public MediaQuery.Screen screen() {
             return host.screen();
         }
