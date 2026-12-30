@@ -710,7 +710,7 @@ UIAudio take = new UIAudio();
 take.source("take.wav", bytes);                           // a file you already hold
 take.speed(1.5).seek(12);
 
-clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT or SubRip, shown at once
+clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT, SubRip or ASS, shown at once
 ```
 
 - Both are `UIMedia`: `play`, `pause`, `seek`, `skip`, `volume`, `mute`, `speed`, `loop`, `controls(false)`.

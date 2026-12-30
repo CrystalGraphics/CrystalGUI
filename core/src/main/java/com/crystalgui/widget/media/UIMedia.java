@@ -85,7 +85,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     /**
-     * A subtitle file (WebVTT or SubRip) offered beside the file's own tracks; {@code shown} turns it on once read.
+     * A subtitle file (WebVTT, SubRip or ASS) offered beside the file's own tracks; {@code shown} turns it on once read.
      * Asked twice for one address, the first stands.
      *
      * <pre>{@code
