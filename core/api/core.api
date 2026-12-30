@@ -28306,11 +28306,13 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   method public definitionLine (I)Lcom/crystalgui/widget/text/UIText;
   method public definitionLineCount ()I
   method public definitionText ()Ljava/lang/String;
+  method public endWarm ()V
   method public headerText ()Ljava/lang/String;
   method public hide ()Lcom/crystalgui/widget/overlay/Popover;
   method public isBodyShown ()Z
   method public isPinned ()Z
   method public isPointerOver ()Z
+  method public isWarming ()Z
   method public navigateTo (Lcom/crystalgui/text/lang/SymbolInfo;)V
   method public offeredActions ()Ljava/util/List;
   method public primaryAction ()Lcom/crystalgui/text/lang/CodeAction;
@@ -28324,6 +28326,7 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   method public showProblems (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/List;Lcom/crystalgui/ui/dom/UIElement;)V
   method public showProblemsAt (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/List;FFF)V
   method public shownSymbol ()Lcom/crystalgui/text/lang/SymbolInfo;
+  method public warm (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/text/lang/SymbolInfo;)V
 com/crystalgui/widget/texteditor/doc/HoverCards
   access public,abstract,interface
   extends java/lang/Object
@@ -28473,6 +28476,7 @@ com/crystalgui/widget/texteditor/lang/EditorLanguageFeatures
   method public showDocumentationAt (ILjava/util/function/BooleanSupplier;)Z
   method public showProblemPopupAt (Lcom/crystalgui/text/diagnostic/Diagnostic;Lcom/crystalgui/ui/dom/UIElement;)V
   method public showQuickDocumentation ()Z
+  method public warmDocumentation ()V
 com/crystalgui/widget/texteditor/part/CodeAreasPart
   access public,final
   extends com/crystalgui/widget/texteditor/part/EditorViewPart

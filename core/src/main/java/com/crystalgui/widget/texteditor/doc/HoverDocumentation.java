@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.text.WordOperations;
@@ -52,14 +53,11 @@ public final class HoverDocumentation {
         return Float.isFinite(value) ? value : 0f;
     }
 
-        /**
-     * How long the pointer must rest on a token before its documentation appears.
-     *
-     * <p>Long enough that crossing a line of code does not strobe popups, short enough that resting on a
-     * name feels like asking. VS Code's {@code editor.hover.delay} defaults to 300ms and IntelliJ's is in
-     * the same range; this sits between them.</p>
+    /**
+     * How long the pointer rests on a token before its documentation is asked for: the sheet's
+     * {@code --editor-hover-delay}. This stands in without a sheet.
      */
-    private static final float DELAY_SECONDS = 0.4f;
+    private static final float DEFAULT_DELAY_SECONDS = 0.3f;
 
     /**
      * How long the popup survives the pointer leaving the word.
@@ -72,6 +70,10 @@ public final class HoverDocumentation {
      * {@code editor.hover.sticky} is the same idea with a different name.</p>
      */
     private static final float GRACE_SECONDS = 0.125f;
+
+    /** How long after a document gets its language before the popup is warmed, behind the file's opening. */
+    private static final float WARM_AFTER_SECONDS = 0.5f;
+    private boolean warmed;
 
     private boolean enabled = true;
     private int wordUnderPointer = -1;
@@ -167,7 +169,7 @@ public final class HoverDocumentation {
         if (word == wordUnderPointer) return;
         wordUnderPointer = word;
         rest.disconnect();
-        if (word >= 0 && word != shownFor) rest = after(DELAY_SECONDS, this::rested);
+        if (word >= 0 && word != shownFor) rest = after(delaySeconds(), this::rested);
         if (shownFor < 0) return;
         if (word == shownFor) {
             grace.disconnect();
@@ -223,6 +225,9 @@ public final class HoverDocumentation {
     public void cancel() {
         wordUnderPointer = -1;
         rest.disconnect();
+        // Asked and nothing opened: coming back to that word asks again
+        DocumentationPopup popup = editor.documentationPopup();
+        if (popup == null || !popup.isOpen()) shownFor = -1;
     }
 
     /**
@@ -236,6 +241,10 @@ public final class HoverDocumentation {
     /** Whether the popup has been pinned by a press — see {@code DocumentationPopup.isPinned()}. */
     /** Where the text is scrolled to, each frame. Moving closes the box, since its word moved, unless it is pinned. */
     public void scrolledTo(float top, float left) {
+        if (!warmed && enabled && editor.languageServices() != null) {
+            warmed = true;
+            after(WARM_AFTER_SECONDS, () -> editor.langFeatures().warmDocumentation());
+        }
         boolean moved = !Float.isNaN(seenTop) && (top != seenTop || left != seenLeft);
         seenTop = top;
         seenLeft = left;
@@ -263,6 +272,16 @@ public final class HoverDocumentation {
         if (editor.documentationPopup() != null && editor.documentationPopup().isOpen()) editor.documentationPopup().hide();
     }
 
+    private float delaySeconds() {
+        String value = editor.variable("--editor-hover-delay");
+        if (value == null) return DEFAULT_DELAY_SECONDS;
+        try {
+            return TransitionSpec.parseTime(value.trim(), value) / 1e9f;
+        } catch (IllegalArgumentException notATime) {
+            return DEFAULT_DELAY_SECONDS;
+        }
+    }
+
     private Connection after(float seconds, Runnable run) {
         UIDocument document = editor.document();
         return document == null ? Connection.DISCONNECTED : document.scheduler().after(editor, seconds, run);
@@ -279,7 +298,7 @@ public final class HoverDocumentation {
         // word win would repopulate the pinned box with a different symbol and yank it to that word's anchor.
         if (!enabled || isPinned() || wordUnderPointer < 0 || wordUnderPointer == shownFor) return;
         if (pointerInPopup()) {
-            rest = after(DELAY_SECONDS, this::rested);
+            rest = after(delaySeconds(), this::rested);
             return;
         }
         int word = wordUnderPointer;

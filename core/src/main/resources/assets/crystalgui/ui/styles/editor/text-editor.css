@@ -35,6 +35,8 @@ texteditor,
 }
 
 texteditor {
+    /* How long the pointer rests on a name before its documentation opens */
+    --editor-hover-delay: 0.3s;
     overflow: auto;
     padding-left: 2px;
     padding-right: 6px;

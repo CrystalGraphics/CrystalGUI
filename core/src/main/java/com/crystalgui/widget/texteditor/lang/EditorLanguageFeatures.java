@@ -14,6 +14,7 @@ import com.crystalgui.text.lang.CodeActionProvider;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.Resolver;
 import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.overlay.Menu;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.BooleanSupplier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -435,6 +437,32 @@ public final class EditorLanguageFeatures {
             // left of where it was measured.
             docPopup.reposition();
         });
+    }
+
+    /**
+     * Builds the documentation popup and opens it once unseen, a step a frame, so the first hover does not
+     * pay for either. Does nothing once a popup exists.
+     */
+    public void warmDocumentation() {
+        if (docPopup != null) return;
+        DocumentationPopup popup = ensureDocPopup();
+        later(() -> {
+            UIDocument window = editor.document();
+            if (window == null) return;
+            popup.warm(window, new SymbolInfo("warm", SymbolKind.METHOD, null, "java.lang.Warm",
+                    "<p>A <code>sample</code> with a <a href=\"warm\">link</a>.</p><pre>int i = 0;</pre>"
+                            + "<ul><li>one</li></ul>", Set.of(), null, List.of(), null));
+            // Only into what warm() opened: a popup a hover got to first keeps its own
+            if (!popup.isWarming()) return;
+            fillProblemSection(0);
+            later(popup::endWarm);
+        });
+    }
+
+    /** A few frames on, so each step of the warming has a frame to itself. */
+    private void later(Runnable step) {
+        UIDocument window = editor.document();
+        if (window != null) window.scheduler().after(editor, 0.05f, step);
     }
 
     /**

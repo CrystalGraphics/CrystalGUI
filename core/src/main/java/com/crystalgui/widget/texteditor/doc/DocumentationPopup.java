@@ -336,6 +336,12 @@ public final class DocumentationPopup extends Popover {
     @Getter
     private boolean pinned;
 
+    /** Open but unseen, so the first real showing costs what a later one does. @see #warm */
+    private static final String WARMING_STATE = "warming";
+    private boolean warming;
+    /** Shown at least once, so there is nothing left to warm. */
+    private boolean opened;
+
     public DocumentationPopup() {
         super(NAME);
         // AUTO: light dismiss and Escape, both from the stacks UIDocument already keeps. MANUAL would mean
@@ -912,6 +918,40 @@ public final class DocumentationPopup extends Popover {
     }
 
     /**
+     * Shows {@code sample} where nobody sees it, running everything a first showing sets up: classes, styles,
+     * the documentation renderer. Call {@link #endWarm} a few frames later; any real showing ends it too.
+     *
+     * <pre>{@code
+     * popup.warm(document, sample);
+     * document.scheduler().after(owner, 0.05f, popup::endWarm);
+     * }</pre>
+     *
+     * <p>Does nothing once the popup has been shown.</p>
+     */
+    public void warm(UIDocument window, SymbolInfo sample) {
+        if (opened) return;
+        // MANUAL, so opening it unseen closes nobody's menu
+        setMode(Mode.MANUAL);
+        show(window, sample, 0f, 0f, 0f);
+        warming = true;
+        setState(WARMING_STATE, true);
+    }
+
+    /** Whether it is open unseen, by {@link #warm}. */
+    public boolean isWarming() {
+        return warming;
+    }
+
+    /** Closes what {@link #warm} opened; does nothing otherwise. */
+    public void endWarm() {
+        if (!warming) return;
+        warming = false;
+        hide();
+        setState(WARMING_STATE, false);
+        setMode(Mode.AUTO);
+    }
+
+    /**
      * Whether the press belongs to a part that will act on it itself: a handle, a scrollbar or a link.
      *
      * <p>The resize grabber and the scrollbars both start drags of their own and neither stops
@@ -980,6 +1020,8 @@ public final class DocumentationPopup extends Popover {
      */
     @Override
     public Popover showAt(float rootX, float rootY, @Nullable UIElement invoker) {
+        endWarm();
+        opened = true;
         unpin();
         dropCard();
         return super.showAt(rootX, rootY, invoker);
@@ -988,6 +1030,8 @@ public final class DocumentationPopup extends Popover {
     /** @see #showAt */
     @Override
     public Popover showFor(UIElement anchorElement, @Nullable UIElement invoker) {
+        endWarm();
+        opened = true;
         unpin();
         dropCard();
         return super.showFor(anchorElement, invoker);
