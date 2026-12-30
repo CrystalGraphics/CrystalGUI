@@ -20,7 +20,6 @@ import org.joml.Vector2f;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import javax.annotation.Nullable;
 
@@ -175,7 +174,8 @@ public final class HtmlFrame extends UIElement implements CursorSource {
             for (StyleSheet each : sheets) inner.styles().addStylesheet(each);
             inner.styles().addStylesheet(LOOK);
         }
-        if (!Objects.equals(scroller.themeId(), themeId())) scroller.setTheme(themeId());
+        String theme = theme().id();
+        if (!theme.equals(scroller.themeId())) scroller.setTheme(theme);
     }
 
     @Override

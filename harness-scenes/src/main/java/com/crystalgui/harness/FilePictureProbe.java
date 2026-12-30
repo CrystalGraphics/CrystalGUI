@@ -160,6 +160,8 @@ public final class FilePictureProbe {
 
     /** Whether the file has no page to show, or has shown it. */
     private boolean made() {
+        String theme = System.getProperty("crystalgui.harness.desktop.filePicture.theme");
+        if (theme != null) workbench.root().document().setTheme(theme);
         // What to find, and after "=>" what to replace it with, in the Find tool window
         String find = System.getProperty("crystalgui.harness.desktop.filePicture.find");
         if (find != null && workbench.revealPanel(FindExtension.TYPE)) {
