@@ -26379,6 +26379,7 @@ com/crystalgui/widget/media/UIMedia
   method public play ()Lcom/crystalgui/widget/media/UIMedia;
   method public player ()Lcom/crystalgraphics/media/CgMediaPlayer;
   method public playing ()Z
+  method public readViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public seek (D)V
   method public showSubtitles (I)V
   method public silenced (Z)Lcom/crystalgui/widget/media/UIMedia;
@@ -26394,6 +26395,7 @@ com/crystalgui/widget/media/UIMedia
   method public toggleSubtitles ()V
   method public volume ()F
   method public volume (F)V
+  method public writeViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
 com/crystalgui/widget/media/UIVideo
   access public
   extends com/crystalgui/widget/media/UIMedia

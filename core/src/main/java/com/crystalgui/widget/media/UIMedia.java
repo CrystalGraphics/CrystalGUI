@@ -5,6 +5,7 @@ import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.media.subtitle.CgTextCue;
+import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
@@ -15,6 +16,7 @@ import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ArrayList;
@@ -47,7 +49,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     /** Out of sight this long, the decoders are given back. */
     private static final float AWAY_SECONDS = 20f;
-
+    /** A saved place this near the end starts over: this many seconds, or this share of a short file. */
+    private static final double END_SECONDS = 5, END_SHARE = 0.05;
 
     private final PlayerBar bar;
     private final UIText error = new UIText("");
@@ -60,7 +63,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** The subtitles wanted, as {@link #key}; null for none. */
     @Nullable
     private String subtitle, lastSubtitle;
-    private int audio = -1;
+    /** The audio track chosen, as {@link #key} and its place among them; null for the file's own. */
+    @Nullable
+    private String audio;
+    private int audioAt;
     @Nullable
     private CgMediaPlayer player;
     private String src = "", title = "";
@@ -71,6 +77,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private double speed = 1;
     /** Where one given back was, and whether it should be playing when it returns. */
     private double resumeAt;
+    /** How long it was when given back; 0 for not known. */
+    private double length;
     private boolean resume;
     private float away;
     /** Heard as of the last frame. */
@@ -155,9 +163,73 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public void audioTrack(int index) {
         CgMediaPlayer now = player();
         if (now == null) return;
-        audio = index;
+        if (index < 0 || index >= now.audioTracks().size()) return;
+        audio = key(now.audioTracks().get(index));
+        audioAt = index;
         now.audioTrack(index);
         bar.stir();
+    }
+
+    /** The tracks are known: the ones wanted are picked. */
+    private void tracksRead() {
+        if (player == null) return;
+        List<CgMediaTrack> heardTracks = player.audioTracks();
+        if (audio != null) {
+            // Two tracks can share a language and label: its old place decides between them
+            int at = audioAt < heardTracks.size() && key(heardTracks.get(audioAt)).equals(audio) ? audioAt : -1;
+            for (int i = 0; at < 0 && i < heardTracks.size(); i++) {
+                if (key(heardTracks.get(i)).equals(audio)) at = i;
+            }
+            if (at >= 0) player.audioTrack(at);
+        }
+        cuesChanged();
+    }
+
+    /**
+     * Saves where somebody is in this file: the place, speed, loop, subtitles and audio track. The volume is every
+     * player's and is kept apart; playing is never saved.
+     *
+     * <pre>{@code
+     * video.writeViewState(state);          // on the way out
+     * video.source(file);                   // later: the same file first,
+     * video.readViewState(state);           // then its state, and it waits paused
+     * }</pre>
+     */
+    public <T> void writeViewState(CgStateMap<T> out) {
+        double at = player == null ? resumeAt : player.ended() ? 0 : player.currentTime();
+        double whole = player == null ? length : player.duration();
+        if (whole > 0 && at > whole - Math.min(END_SECONDS, whole * END_SHARE)) at = 0;
+        if (at > 0) out.putDouble("media.time", at);
+        if (speed != 1) out.putDouble("media.speed", speed);
+        if (loop) out.putBool("media.loop", true);
+        if (subtitle != null) out.putString("media.subtitle", subtitle);
+        if (lastSubtitle != null) out.putString("media.lastSubtitle", lastSubtitle);
+        if (audio != null) out.putString("media.audio", audio).putInt("media.audioAt", audioAt);
+        if (!added.isEmpty()) out.putList("media.tracks", added, (each, track) -> each
+                .putString("address", track.address).putString("language", track.language).putString("label", track.label));
+    }
+
+    /** Puts back what {@link #writeViewState} saved, after the source is set. */
+    public <T> void readViewState(CgStateMap<T> in) {
+        resumeAt = Math.max(0, in.getDouble("media.time", 0));
+        speed(in.getDouble("media.speed", 1));
+        loop(in.getBool("media.loop", loop));
+        subtitle = in.getString("media.subtitle", null);
+        lastSubtitle = in.getString("media.lastSubtitle", subtitle);
+        audio = in.getString("media.audio", null);
+        audioAt = Math.max(0, in.getInt("media.audioAt", 0));
+        for (Added track : in.getList("media.tracks", each -> new Added(each.getString("address", ""),
+                each.getString("language", ""), each.getString("label", "")))) {
+            // A subtitle file since moved or deleted is forgotten
+            File local = new File(track.address);
+            if (!track.address.isEmpty() && (!local.isAbsolute() || local.exists())) {
+                addTrack(track.address, track.language, track.label, false);
+            }
+        }
+        if (player != null) {
+            if (resumeAt > 0) player.seek(resumeAt);
+            tracksRead();
+        }
     }
 
     private static String key(CgMediaTrack track) {
@@ -225,6 +297,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         title = name;
         source = open;
         resumeAt = 0;
+        length = 0;
         resume = false;
         error.setDisplayed(false);
         sourceChanged();
@@ -292,7 +365,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             if (resume || autoplay && resumeAt == 0) player.play();
             resume = false;
             player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
-            if (audio >= 0) player.audioTrack(audio);
+            player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
             for (Added each : added) player.addTextTrack(each.address, each.language, each.label);
             opened(player);
         }
@@ -416,6 +489,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (player == null) return;
         resume |= playing();
         resumeAt = player.ended() ? 0 : player.currentTime();
+        length = player.duration();
         player.release();
         player = null;
         released();

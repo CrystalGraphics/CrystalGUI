@@ -5,6 +5,7 @@ import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.FileDocumentModel;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
@@ -83,6 +84,16 @@ final class MediaPreview implements DocumentEditor {
     @Override
     public void chosen() {
         if (media instanceof UIVideo) media.play();
+    }
+
+    @Override
+    public <T> void writeViewState(CgStateMap<T> out) {
+        media.writeViewState(out);
+    }
+
+    @Override
+    public <T> void readViewState(CgStateMap<T> in) {
+        media.readViewState(in);
     }
 
     @Override
