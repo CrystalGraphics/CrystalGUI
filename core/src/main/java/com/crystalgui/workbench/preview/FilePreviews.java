@@ -21,7 +21,7 @@ public final class FilePreviews {
 
     /** The extensions that are a sound, and a film. */
     static final List<String> SOUNDS = List.of("wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "ac3", "eac3");
-    static final List<String> FILMS = List.of("mp4", "m4v", "mov", "mkv", "webm", "avi", "m2ts");
+    static final List<String> FILMS = List.of("mp4", "m4v", "mov", "mkv", "webm", "avi", "m2ts", "m3u8");
 
     private static final FilePreviews PROCESS = new FilePreviews();
 
