@@ -33,6 +33,7 @@
  *           .picture-player-frame   a textfield
  *     .picture-problem          what is unfinished in the text
  *   .media-preview              a sound or film file (media.css)
+ *     .media-preview-header     .media-preview-details, then Open in Associated Application
  *   .picture-card               the picture an address names, in the box a hover opens
  */
 
@@ -352,6 +353,35 @@ textfield.picture-player-frame {
     display: flex;
     flex-direction: column;
     background: var(--surface-editor);
+
+    > .media-preview-header {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+        column-gap: 12px;
+        padding: 2px 8px;
+        overflow: hidden;
+
+        > .media-preview-details {
+            color: var(--fg-secondary);
+            font-size: var(--font-size-caption);
+            font-variant-numeric: tabular-nums;
+        }
+
+        > button:state(labelled) {
+            padding: 2px 8px;
+            border: none;
+            border-radius: var(--radius-small);
+            background: transparent;
+            font-size: var(--font-size-caption);
+
+            &:hover {
+                background: rgb(from var(--fg) r g b / 10%);
+            }
+        }
+    }
 
     > video,
     > audio {
