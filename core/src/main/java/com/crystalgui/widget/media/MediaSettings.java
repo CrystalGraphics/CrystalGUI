@@ -4,20 +4,24 @@ import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.text.UIText;
+import org.joml.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 
 /**
- * A bar's settings: one panel over the bar, a page at a time. A row opens its page in the same panel: the pages slide
- * past each other while the panel takes the new one's size. The arrow by the title goes back.
+ * A bar's settings: one panel over the bar, a page at a time. A row opens into its page: its rectangle grows to the
+ * whole panel as the panel takes the page's size, and its name flies up to be the title. The arrow goes back, which
+ * closes the page into its row again.
  *
  * <pre>{@code
  * MediaSettings settings = new MediaSettings(playback);
@@ -35,15 +39,20 @@ final class MediaSettings extends Popover {
     @Nullable
     private final UIMedia media;
     /** The pages over the first, the shown one last. */
-    private final List<Runnable> open = new ArrayList<>();
+    private final List<Opened> open = new ArrayList<>();
     /** Keeps the shown page's values true. */
     private Runnable refresh = () -> {};
     @Nullable
     private UIElement page;
-    /** The page sliding out, and the ticks it has had. */
+    /** The page being morphed away from. */
     @Nullable
     private UIElement leaving;
-    private int leavingFor;
+    /** The shown page's title, which the first page has none of. */
+    @Nullable
+    private UIText title;
+    /** Waiting for both pages to have been laid out. */
+    @Nullable
+    private Runnable morph;
 
     MediaSettings(MediaBar.Playback playback) {
         this.playback = playback;
@@ -59,67 +68,143 @@ final class MediaSettings extends Popover {
         open.clear();
         setState("paging", false);
         drop();
-        show(this::rootPage, null);
+        show(this::rootPage, null, null);
         showFor(anchor, invoker);
     }
 
     /** Takes the shown page's size, which the sheet eases to, and keeps what it says current. */
     void tick() {
         if (!isPopoverOpen() || page == null) return;
-        if (leaving != null && left(leaving, ++leavingFor)) drop();
         refresh.run();
         Box box = page.box();
         if (box == null || box.width() <= 0f) return;
         float width = box.width(), height = box.height();
         layout(l -> l.width(width).height(height));
+        if (morph != null && leaving != null && leaving.box() != null) {
+            Runnable start = morph;
+            morph = null;
+            start.run();
+            page.removeClass("media-settings-arriving");
+        }
     }
 
-    private void go(Runnable next) {
-        open.add(next);
+    /** A page, and the class of the row it opened from. */
+    private record Opened(String row, Runnable page) {}
+
+    private void go(String row, Runnable next) {
+        open.add(new Opened(row, next));
         setState("paging", true);
-        show(next, "forward");
+        show(next, row, true);
     }
 
     private void back() {
         if (open.isEmpty()) return;
-        open.remove(open.size() - 1);
-        show(open.isEmpty() ? this::rootPage : open.get(open.size() - 1), "back");
-    }
-
-    /** Whether {@code old}'s slide is over: the sheet's animation says, and one that gives none has nothing to wait for. */
-    private static boolean left(UIElement old, int ticks) {
-        List<Animation> slides = old.getAnimations();
-        // The first tick is before its style has been computed
-        if (slides.isEmpty()) return ticks > 1;
-        for (Animation slide : slides) if (slide.playState() != Animation.PlayState.FINISHED) return false;
-        return true;
+        String row = open.remove(open.size() - 1).row();
+        show(open.isEmpty() ? this::rootPage : open.get(open.size() - 1).page(), row, false);
     }
 
     private void drop() {
         if (leaving != null) remove(leaving);
         leaving = null;
+        morph = null;
     }
 
-    /** {@code way} is how the panel is moving, "forward" or "back", or null for a page that is simply there. */
-    private void show(Runnable build, @Nullable String way) {
+    /** {@code row} and {@code opening} say what to morph between, both null for a page that is simply there. */
+    private void show(Runnable build, @Nullable String row, @Nullable Boolean opening) {
         drop();
-        if (page != null && way != null) {
+        if (page != null && opening != null) {
             leaving = page;
-            leavingFor = 0;
-            leaving.removeClass("media-settings-forward");
-            leaving.removeClass("media-settings-back");
-            leaving.addClass("media-settings-leaving-" + way);
             leaving.setHitTest(false);
+            if (!opening) leaving.addClass("media-settings-closing");
         } else if (page != null) {
             remove(page);
         }
         page = new UIElement();
         page.addClass("media-settings-page");
-        if (way != null) page.addClass("media-settings-" + way);
+        if (opening != null) page.addClass("media-settings-arriving");
+        title = null;
+        UIText left = leaving == null ? null : titleOf(leaving);
         refresh = () -> {};
         build.run();
         append(page);
         refresh.run();
+        if (opening != null) morph = () -> morph(row, opening, opening ? title : left);
+    }
+
+    @Nullable
+    private static UIText titleOf(UIElement page) {
+        return (UIText) page.querySelector(".media-settings-title");
+    }
+
+    /**
+     * Opens {@code row} into the page it leads to, or closes that page back into it. Both pages hang from the panel's
+     * bottom right, so a place is as far from that corner in one as in the other, whatever size the panel is on the way.
+     */
+    private void morph(String rowClass, boolean opening, @Nullable UIText heading) {
+        UIElement list = opening ? leaving : page, whole = opening ? page : leaving;
+        UIElement row = list.querySelector("." + rowClass);
+        if (row == null || row.box() == null || heading == null || heading.box() == null) {
+            drop();
+            return;
+        }
+        UIElement name = row.querySelector(".media-settings-name");
+        EffectTiming motion = EffectTiming.of(this, "--motion-morph", "250ms ease");
+        EffectTiming stays = motion.fill(EffectTiming.Fill.BACKWARDS), goes = motion.fill(EffectTiming.Fill.BOTH);
+
+        Vector2f at = Box.originIn(row.box(), list.box());
+        float right = list.box().width() - at.x - row.box().width();
+        float bottom = list.box().height() - at.y - row.box().height();
+        String shut = String.format(Locale.ROOT, "inset(%.2fpx %.2fpx %.2fpx %.2fpx round var(--radius-small))",
+                whole.box().height() - bottom - row.box().height(), right, bottom,
+                whole.box().width() - right - row.box().width());
+        String full = "inset(0px 0px 0px 0px round var(--radius-small))";
+        String lit = "rgb(from var(--fg) r g b / 14%)", unlit = "rgb(from var(--fg) r g b / 0%)";
+        Keyframe asRow = Keyframe.at(opening ? 0 : 1).set("clip-path", shut).set("background-color", lit);
+        Keyframe asPage = Keyframe.at(opening ? 1 : 0).set("clip-path", full).set("background-color", unlit);
+        Animation grows = whole.animate(opening ? List.of(asRow, asPage) : List.of(asPage, asRow),
+                opening ? stays : goes);
+        UIElement gone = leaving;
+        grows.onFinish.connect(done -> {
+            if (leaving == gone) drop();
+        });
+
+        if (opening) {
+            fade(list, 1, 0, 0, 0.35, goes);
+            // The title is it, from here
+            name.animate(List.of(Keyframe.at(0).set("opacity", "0"), Keyframe.at(1).set("opacity", "0")), goes);
+            for (UIElement part : whole.children()) {
+                if (part.querySelector(".media-settings-title") == null) fade(part, 0, 1, 0.3, 1, stays);
+            }
+            for (UIElement part : heading.parentElement().children()) {
+                if (part != heading) fade(part, 0, 1, 0.3, 1, stays);
+            }
+            fly(heading, whole, name, list, stays);
+        } else {
+            fade(whole, 1, 0, 0, 0.6, goes);
+            for (UIElement other : list.children()) {
+                if (other != row) fade(other, 0, 1, 0.3, 1, stays);
+            }
+            for (UIElement part : row.children()) {
+                if (part != name) fade(part, 0, 1, 0.5, 1, stays);
+            }
+            fly(name, list, heading, whole, stays);
+        }
+    }
+
+    private static void fade(UIElement element, int from, int to, double start, double end, EffectTiming timing) {
+        element.animate(List.of(Keyframe.at(0).set("opacity", String.valueOf(from)),
+                Keyframe.at(start).set("opacity", String.valueOf(from)),
+                Keyframe.at(end).set("opacity", String.valueOf(to)),
+                Keyframe.at(1).set("opacity", String.valueOf(to))), timing);
+    }
+
+    /** Moves {@code words} to where they are from where {@code before} is. */
+    private static void fly(UIElement words, UIElement on, UIElement before, UIElement was, EffectTiming timing) {
+        Vector2f to = Box.originIn(words.box(), on.box()), from = Box.originIn(before.box(), was.box());
+        float x = (from.x - was.box().width()) - (to.x - on.box().width());
+        float y = (from.y - was.box().height()) - (to.y - on.box().height());
+        words.animate(List.of(Keyframe.at(0).set("translate", String.format(Locale.ROOT, "%.2fpx %.2fpx", x, y)),
+                Keyframe.at(1).set("translate", "0px 0px")), timing);
     }
 
     // ── Pages ──
@@ -132,10 +217,10 @@ final class MediaSettings extends Popover {
         if (files || player != null && (!player.textTracks().isEmpty() || player.audioTracks().size() > 1)) {
             boolean audio = player != null && player.audioTracks().size() > 1;
             subtitles = row("media-settings-subtitles", audio ? "Subtitles and Audio" : "Subtitles",
-                    () -> go(this::tracksPage));
+                    () -> go("media-settings-subtitles", this::tracksPage));
             subtitles.leads();
         }
-        Row speed = row("media-settings-speed-row", "Playback Speed", () -> go(this::speedPage));
+        Row speed = row("media-settings-speed-row", "Playback Speed", () -> go("media-settings-speed-row", this::speedPage));
         speed.leads();
         Row tracks = subtitles;
         refresh = () -> {
@@ -242,6 +327,7 @@ final class MediaSettings extends Popover {
         UIText text = new UIText(title);
         text.addClass("media-settings-title");
         header.append(arrow, text);
+        this.title = text;
     }
 
     private void heading(String title) {
