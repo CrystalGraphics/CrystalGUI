@@ -15,7 +15,8 @@ import javax.annotation.Nullable;
  * What a web page says about itself for a link to it: its Open Graph tags, its {@code <title>}, and the oEmbed
  * document it advertises. Each part is empty where the page says nothing. {@code small} is a page that asks for its
  * picture as a thumbnail ({@code twitter:card} is {@code summary}), such as a profile with a square one. {@code tall}
- * is a picture higher than it is wide.
+ * is a picture higher than it is wide. {@code film} is a video file that plays where it is, and {@code loops} one that
+ * is a GIF: only an X post has them.
  *
  * <pre>{@code
  * LinkPreview page = LinkPreview.page(html, "https://example.com/watch?v=1");
@@ -24,16 +25,19 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>Parsing a large page takes milliseconds: not on the frame thread.</li>
- *   <li>{@link #picture} and {@link #oembed} are absolute addresses.</li>
+ *   <li>{@link #picture}, {@link #oembed} and {@link #film} are absolute addresses, or empty.</li>
  * </ul>
  */
 public record LinkPreview(String title, String site, String author, String description, String picture, boolean video,
-                          boolean small, boolean tall, String oembed) {
+                          boolean small, boolean tall, String oembed, String film, boolean loops) {
 
-    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "");
+    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "", "", false);
 
     private static final Pattern POST = Pattern.compile(
             "https?://(?:www\\.|mobile\\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx)\\.com/(\\w+)/status/(\\d+)(?:[/?#].*)?");
+
+    /** The most of a video's bit rate to fetch, in bits a second: about 720p, which a card and its full screen suit. */
+    private static final long BITRATE = 3_000_000;
 
     public static LinkPreview page(String html, String address) {
         Found found = new Found();
@@ -41,7 +45,7 @@ public record LinkPreview(String title, String site, String author, String descr
         // A video page's description is the uploader's notes, which its picture says more than
         return new LinkPreview(first(found.title, found.plainTitle), found.site, "", found.video ? "" : found.description,
                 resolve(address, found.picture), found.video, found.small && !found.video, found.height > found.width,
-                resolve(address, found.oembed));
+                resolve(address, found.oembed), "", false);
     }
 
     /**
@@ -68,16 +72,34 @@ public record LinkPreview(String title, String site, String author, String descr
             JsonObject media = post.has("media") ? post.getAsJsonObject("media") : null;
             if (media == null || !media.has("all")) {
                 String avatar = string(by, "avatar_url");
-                return new LinkPreview(name, "X", "", string(post, "text"), avatar, false, true, false, "");
+                return new LinkPreview(name, "X", "", string(post, "text"), avatar, false, true, false, "", "", false);
             }
             JsonObject first = media.getAsJsonArray("all").get(0).getAsJsonObject();
             boolean moving = !string(first, "type").equals("photo");
             boolean tall = first.has("width") && first.get("height").getAsInt() > first.get("width").getAsInt();
             return new LinkPreview(name, "X", "", string(post, "text"), string(first, moving ? "thumbnail_url" : "url"),
-                    moving, false, tall, "");
+                    moving, false, tall, "", moving ? film(first) : "", string(first, "type").equals("gif"));
         } catch (RuntimeException notAPost) {
             return EMPTY;
         }
+    }
+
+    /* Its MP4 of the highest bit rate up to BITRATE, else its smallest; the post's own address where it lists none */
+    private static String film(JsonObject media) {
+        String best = "";
+        long bits = 0;
+        if (media.has("formats")) {
+            for (JsonElement each : media.getAsJsonArray("formats")) {
+                JsonObject format = each.getAsJsonObject();
+                if (!string(format, "container").equals("mp4") || !format.has("bitrate")) continue;
+                long rate = format.get("bitrate").getAsLong();
+                boolean better = best.isEmpty() || (rate <= BITRATE ? bits > BITRATE || rate > bits : rate < bits);
+                if (!better) continue;
+                best = string(format, "url");
+                bits = rate;
+            }
+        }
+        return best.isEmpty() ? string(media, "url") : best;
     }
 
     /**
@@ -135,7 +157,8 @@ public record LinkPreview(String title, String site, String author, String descr
         JsonObject in = parsed.getAsJsonObject();
         return new LinkPreview(first(string(in, "title"), title), first(string(in, "provider_name"), site),
                 first(string(in, "author_name"), author), description, first(picture, string(in, "thumbnail_url")),
-                video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), tall, oembed);
+                video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), tall, oembed,
+                film, loops);
     }
 
     private static final class Found {

@@ -772,10 +772,11 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - **An X post** (`x.com`, `twitter.com`) is read from `api.fxtwitter.com`, a third-party service, as X gives a plain
   request nothing. That service is told each post a card shows. A tall picture keeps its shape (`:state(tall)`).
 - The title, the picture and the button on it open the link in the player's browser (`WebLink`): `http` and `https` only.
-- **No embedded player.** A site's own player needs a browser engine.
+- **An X post's video plays in the card**, streamed from X, about 720p; a GIF loops silently. `play()` starts it.
+- **No other site's player is embedded.** It needs a browser engine, so its button opens the browser.
 - **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked
   page names is refused by the route, so such a card needs a `thumbnail`.
-- Parts: `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`. States: `pictured`,
+- Parts: `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`, `player`. States: `pictured`,
   `video`, `compact`, `tall`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
 
 **In an HTML or Markdown view** the same card comes three ways:

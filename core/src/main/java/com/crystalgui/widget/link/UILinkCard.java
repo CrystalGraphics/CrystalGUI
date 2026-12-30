@@ -4,6 +4,8 @@ import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgui.html.view.WebLink;
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -11,9 +13,11 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
@@ -25,7 +29,8 @@ import javax.annotation.Nullable;
 
 /**
  * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title, the description
- * and a picture, read from the page itself. The title, the picture and the button on it open the page in the player's browser.
+ * and a picture, read from the page itself. The title, the picture and the button on it open the page in the player's
+ * browser, except that an X post's video plays in the card.
  *
  * <pre>{@code
  * page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
@@ -39,10 +44,11 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
  *   <li>Only {@code http} and {@code https} links open.</li>
- *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}).</li>
+ *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}), and its video is streamed
+ *       from X.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there.</li>
- *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}. States:
+ *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, and {@code player} once a video has been started. States:
  *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
@@ -58,6 +64,7 @@ public class UILinkCard extends UIElement {
     public static final String PICTURE_PART = "picture";
     public static final String PLAY_PART = "play";
     public static final String DESCRIPTION_PART = "description";
+    public static final String PLAYER_PART = "player";
 
     public static final String PICTURED_STATE = "pictured";
     public static final String VIDEO_STATE = "video";
@@ -101,6 +108,9 @@ public class UILinkCard extends UIElement {
     private CgWebResource loading;
     /** Raised by every new load, so a late answer for an old address is dropped. */
     private int load;
+    /** The video playing in the picture's place; null until one is started. */
+    @Nullable
+    private Player player;
     private boolean connected;
     private String siteState = "";
 
@@ -124,9 +134,9 @@ public class UILinkCard extends UIElement {
         shadow.append(described);
         shadow.append(frame);
         heading.onPressed.connect(this::open);
-        play.onPressed.connect(this::open);
+        play.onPressed.connect(this::play);
         picture.onMouseDown.connect(event -> {
-            if (event.getButtonId() == 0) open();
+            if (event.getButtonId() == 0) play();
         });
         address = Tooltip.attach(heading, "");
         whileConnected(() -> {
@@ -153,6 +163,7 @@ public class UILinkCard extends UIElement {
         if (value.equals(href)) return this;
         href = value;
         found = LinkPreview.EMPTY;
+        stopVideo();
         address.setText(CgWeb.address(href));
         show();
         if (connected) fetch();
@@ -181,6 +192,31 @@ public class UILinkCard extends UIElement {
     public void open() {
         URI page = WebLink.of(CgWeb.address(href));
         if (page != null) WebLink.open(page);
+    }
+
+    /** What the picture and its button do: plays the card's video where it has one, else {@link #open}s the link. */
+    public void play() {
+        // The address is a third party's, and the player opens files too
+        if (WebLink.of(found.film()) == null) {
+            open();
+            return;
+        }
+        if (player != null) return;
+        player = new Player();
+        player.set(Attribute.PART, PLAYER_PART);
+        player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(true)
+                .src(found.film());
+        picture.setDisplayed(false);
+        play.setDisplayed(false);
+        frame.append(player);
+    }
+
+    private void stopVideo() {
+        if (player == null) return;
+        player.removeSelf();
+        player = null;
+        picture.setDisplayed(true);
+        play.setDisplayed(true);
     }
 
     private void stop() {
@@ -253,6 +289,25 @@ public class UILinkCard extends UIElement {
             if (!siteState.isEmpty()) setState(siteState, false);
             if (!state.isEmpty()) setState(state, true);
             siteState = state;
+        }
+    }
+
+    /* The built-in styles reach a video's parts only from a sheet on its own tree */
+    private static final class Player extends UIElement {
+
+        final UIVideo video = new UIVideo();
+
+        Player() {
+            ShadowRoot shadow = attachShadow();
+            video.addClass("link-card-video");
+            shadow.append(video);
+            whileConnected(() -> {
+                UIDocument document = document();
+                if (document == null) return () -> { };
+                StyleEngine styles = document.styles();
+                styles.addStylesheet(StyleSheet.DEFAULT, shadow);
+                return () -> styles.removeStylesheet(StyleSheet.DEFAULT, shadow);
+            });
         }
     }
 

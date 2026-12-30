@@ -11,6 +11,8 @@
  *     ::part(thumbnail)
  *       ::part(picture)
  *       ::part(play)         a button over the picture
+ *       ::part(player)       the video, in the picture's place once started
+ *   .link-card-video         that video, inside the player
  *
  * A theme sets the --link-card-* variables.
  */
@@ -117,6 +119,11 @@ linkcard {
         background: var(--link-card-play-hover);
     }
 
+    &::part(player) {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+
     &:state(video)::part(play) {
         overlay: icon("crystalgui:actions/play");
     }
@@ -126,7 +133,8 @@ linkcard {
         max-width: 100%;
     }
 
-    &:state(tall)::part(picture) {
+    &:state(tall)::part(picture),
+    &:state(tall)::part(player) {
         aspect-ratio: 9 / 16;
     }
 
@@ -152,4 +160,9 @@ linkcard {
     &:state(compact)::part(play) {
         display: none;
     }
+}
+
+.link-card-video {
+    width: 100%;
+    height: 100%;
 }

@@ -26217,9 +26217,11 @@ com/crystalgui/widget/link/LinkPreview
   access public,final,record
   extends java/lang/Record
   field public,static,final EMPTY Lcom/crystalgui/widget/link/LinkPreview;
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;Z)V
   method public author ()Ljava/lang/String;
   method public description ()Ljava/lang/String;
+  method public film ()Ljava/lang/String;
+  method public loops ()Z
   method public oembed ()Ljava/lang/String;
   method public picture ()Ljava/lang/String;
   method public site ()Ljava/lang/String;
@@ -26247,6 +26249,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PICTURED_STATE Ljava/lang/String;
   field public,static,final PICTURE_PART Ljava/lang/String;
+  field public,static,final PLAYER_PART Ljava/lang/String;
   field public,static,final PLAY_PART Ljava/lang/String;
   field public,static,final SITE_PART Ljava/lang/String;
   field public,static,final TALL_STATE Ljava/lang/String;
@@ -26262,6 +26265,7 @@ com/crystalgui/widget/link/UILinkCard
   method public href ()Ljava/lang/String;
   method public href (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
   method public open ()V
+  method public play ()V
   method public thumbnail (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
   method public title (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
 com/crystalgui/widget/media/MediaBar

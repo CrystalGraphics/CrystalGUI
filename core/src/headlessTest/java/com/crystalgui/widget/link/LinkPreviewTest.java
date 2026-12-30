@@ -54,6 +54,24 @@ public class LinkPreviewTest {
     }
 
     @Test
+    public void aPostsVideoIsItsBestModestFile() {
+        String formats = "{\"container\": \"m3u8\", \"url\": \"l\"},"
+                + "{\"container\": \"mp4\", \"bitrate\": 10368000, \"url\": \"big\"},"
+                + "{\"container\": \"mp4\", \"bitrate\": 632000, \"url\": \"small\"},"
+                + "{\"container\": \"mp4\", \"bitrate\": 2176000, \"url\": \"fair\"}";
+        assertEquals("fair", post("video", formats).film());
+        assertEquals("big", post("video", "{\"container\": \"mp4\", \"bitrate\": 9000000, \"url\": \"big\"}").film());
+        assertEquals("own", post("gif", "").film());
+        assertTrue(post("gif", "").loops() && !post("video", formats).loops());
+        assertEquals("", post("photo", "").film());
+    }
+
+    private static LinkPreview post(String type, String formats) {
+        return LinkPreview.post("{\"tweet\": {\"author\": {}, \"media\": {\"all\": [{\"type\": \"" + type
+                + "\", \"url\": \"own\", \"formats\": [" + formats + "]}]}}}");
+    }
+
+    @Test
     public void anEmbedIsItsPage() {
         assertEquals("https://www.youtube.com/watch?v=abc", LinkPreview.pageOf("https://www.youtube.com/embed/abc?si=1"));
         assertEquals("https://vimeo.com/12", LinkPreview.pageOf("https://player.vimeo.com/video/12"));
