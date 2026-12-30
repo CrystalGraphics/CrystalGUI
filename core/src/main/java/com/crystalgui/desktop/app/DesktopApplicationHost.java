@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgraphics.job.reply.CgPendingReply;
+import com.crystalgraphics.job.reply.CgReply;
 import java.util.HashMap;
 import java.util.function.Consumer;
 import java.util.ArrayList;
@@ -447,20 +449,33 @@ public final class DesktopApplicationHost implements ApplicationHost {
      * </ul>
      */
     public void launchBehindLoading(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
-        ApplicationRegistry applications = runtime.applications();
+        launchBehindLoading(runtime.applications(), kind, workspace, List.of());
+    }
+
+    @Override
+    public CgReply<Application> launchBehindLoading(ApplicationRegistry applications, ApplicationKind kind,
+                                                    @Nullable WorkspaceClient workspace, List<Resource> open) {
         applications.bootstrap();
-        boolean runsAlready = kind.isSingleInstance() && !applications.running(kind).isEmpty();
+        boolean runsAlready = applications.instanceFor(kind, open) != null;
         boolean refused = kind.factory() == null || (kind.requiresConnection() && workspace == null)
                 || runtime.config() == null;
         if (runsAlready || refused || desktop.document() == null || kind.presents() != Presentation.WINDOW) {
-            Application launched = applications.launch(kind, workspace);
+            Application launched = applications.launch(kind, workspace, open);
             if (launched != null) activate(launched);
-            return;
+            return CgReply.of(launched);
         }
-        if (desktop.isLoading(kind)) {
+        CgPendingReply<Application> answer = loadingAnswers.get(kind.id());
+        if (desktop.isLoading(kind) && answer != null) {
             desktop.windowManager().activate(desktop.openLoadingWindow(kind));
-            return;
+            if (open.equals(loadingOpens.get(kind.id()))) return answer;
+            // ONE LOADING WINDOW A KIND: another of it takes its turn
+            CgPendingReply<Application> after = new CgPendingReply<>(null);
+            answer.then(first -> launchBehindLoading(applications, kind, workspace, open).then(after::resolve));
+            return after;
         }
+        CgPendingReply<Application> built = new CgPendingReply<>(null);
+        loadingAnswers.put(kind.id(), built);
+        loadingOpens.put(kind.id(), open);
         WindowFrame loading = desktop.openLoadingWindow(kind);
         boolean[] sent = {false};
         Connection[] waiting = {Connection.DISCONNECTED};
@@ -480,11 +495,22 @@ public final class DesktopApplicationHost implements ApplicationHost {
             });
             return () -> stopped[0] = true;
         });
+        return built;
     }
+
+    /** What each loading launch answers and opens, by kind id. */
+    private final Map<String, CgPendingReply<Application>> loadingAnswers = new HashMap<>();
+    private final Map<String, List<Resource>> loadingOpens = new HashMap<>();
 
     /** Builds {@code kind} behind its opening window: on its own thread, so the window's open is not held by it. */
     private void build(ApplicationKind kind, @Nullable WorkspaceClient workspace, WindowFrame loading) {
-        runtime.applications().launchLater(kind, workspace).then(application -> handOver(kind, loading, application));
+        runtime.applications().launchLater(kind, workspace, loadingOpens.getOrDefault(kind.id(), List.of()))
+                .then(application -> {
+                    handOver(kind, loading, application);
+                    CgPendingReply<Application> answer = loadingAnswers.remove(kind.id());
+                    // Null where its window was closed meanwhile, which quit it
+                    if (answer != null) answer.resolve(application != null && mainOf(application) != null ? application : null);
+                });
     }
 
     /**
@@ -543,21 +569,18 @@ public final class DesktopApplicationHost implements ApplicationHost {
      *   <li>Launches nothing when one runs, so a second key press raises rather than duplicates.</li>
      * </ul>
      */
-    @Nullable
-    public Application openPrimary(@Nullable WorkspaceClient workspace) {
+    public CgReply<Application> openPrimary(@Nullable WorkspaceClient workspace) {
         ApplicationKind kind = runtime.applications().primary();
-        if (kind == null) return null;
+        if (kind == null) return CgReply.of(null);
         for (Application live : runtime.applications().running(kind)) {
-            if (mainOf(live) != null) return live;
+            if (mainOf(live) != null) return CgReply.of(live);
         }
-        Application launched;
         try {
-            launched = runtime.applications().launch(kind, workspace);
+            return launchBehindLoading(runtime.applications(), kind, workspace, List.of());
         } catch (RuntimeException refused) {
             CrystalGuiCore.LOGGER.debug("[cgui] '{}' cannot launch yet", kind.id(), refused);
-            return null;
+            return CgReply.of(null);
         }
-        return launched == null || mainOf(launched) == null ? null : launched;
     }
 
     /** A value drag from {@code from}'s application released on the bare desktop: its resources open there. */

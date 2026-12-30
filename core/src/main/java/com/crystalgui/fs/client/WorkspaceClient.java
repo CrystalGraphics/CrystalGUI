@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import java.util.function.Function;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
 import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
@@ -88,6 +89,21 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
             @Override
             public void arrived(String version, byte[] content) {
                 service.cache().put(version, content);
+            }
+
+            @Override
+            public FileOperations.Expectation creating(Resource resource, boolean directory, byte[] content) {
+                return expect(by -> service.expectCreated(by, resource, directory, content, server().actor()));
+            }
+
+            @Override
+            public FileOperations.Expectation removing(Resource resource) {
+                return expect(by -> service.expectRemoved(by, resource));
+            }
+
+            @Override
+            public FileOperations.Expectation moving(Resource from, Resource to, boolean keep) {
+                return expect(by -> service.expectMoved(by, from, to, keep));
             }
 
             @Override
@@ -244,6 +260,43 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return files.readWhole(resource);
     }
 
+    /**
+     * {@link #read}, answered at once where this client already holds what its copy of the project says the file
+     * is. For opening: a change the copy has not heard of yet arrives on the file's watch.
+     *
+     * <pre>{@code
+     * workspace.readHeld(resource).then(content -> show(content.bytes()));
+     * }</pre>
+     *
+     * <p>Not for a reload or a comparison, which want the server's bytes now.</p>
+     */
+    public CgReply<FileOperations.Content> readHeld(Resource resource) {
+        if (resource.isProject()) {
+            FileOperations.Content held = service.cached(resource);
+            if (held != null) return CgReply.of(held);
+        }
+        return read(resource);
+    }
+
+    /** A file larger than this is read when it is opened, not before. */
+    private static final long FETCH_AHEAD_BYTES = 1024 * 1024;
+
+    /**
+     * Starts reading a file that is likely to be opened next, so the {@link #readHeld} that follows has it or joins
+     * the read already on its way. Does nothing for a large file, a folder, or one already held.
+     *
+     * <pre>{@code
+     * tree.onSelectionChanged.connect(selected -> workspace.fetchAhead(selectedFile()));
+     * }</pre>
+     */
+    public void fetchAhead(Resource resource) {
+        CgPath path = resource.isProject() ? resource.asPath() : null;
+        ProjectCopy copy = path == null ? null : service.copy(path.project());
+        FsMessages.TreeEntry entry = copy == null ? null : copy.entry(path.path());
+        if (entry == null || entry.directory() || entry.size() > FETCH_AHEAD_BYTES) return;
+        if (service.cached(resource) == null) read(resource);
+    }
+
     /** Writes any resource, routed as {@link #read} is, and refused with a conflict if it is no longer {@code etag}. */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
         ContentProvider provider = resource.isProject() ? null : providerFor(resource);
@@ -282,6 +335,19 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
 
     /** The list of projects changed on the server; {@link Workspace#projects()} holds it. */
     public final Signal.Action onDidChangeProjects = new Signal.Action();
+
+    /** A folder whose listing shows something asked for and not yet done, or has just lost it. */
+    public final Signal.Value<CgPath> onDidExpect = new Signal.Value<>();
+
+    private FileOperations.Expectation expect(Function<Object, List<CgPath>> change) {
+        Object by = new Object();
+        List<CgPath> folders = change.apply(by);
+        folders.forEach(onDidExpect::emit);
+        return done -> {
+            service.settled(by, folders, done);
+            if (!done) folders.forEach(onDidExpect::emit);
+        };
+    }
 
     /** This project's tree, kept current from now on. @see Workspace#follow */
     @Override

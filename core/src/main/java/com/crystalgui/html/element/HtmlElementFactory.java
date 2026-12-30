@@ -4,6 +4,7 @@ import com.crystalgui.core.data.PageLink;
 import com.crystalgui.html.element.form.HtmlBar;
 import com.crystalgui.html.element.form.HtmlInput;
 import com.crystalgui.html.element.media.HtmlImage;
+import com.crystalgui.html.element.media.HtmlMedia;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.ui.dom.TextPlace;
 import com.crystalgui.ui.dom.TextReader;
@@ -90,8 +91,8 @@ public final class HtmlElementFactory {
             case "img", "image" -> {
                 return image(node);
             }
-            case "video" -> {
-                if (node.attribute("poster") != null) return styled(new HtmlImage(node, host));
+            case "video", "audio" -> {
+                return styled(new HtmlMedia(node, host));
             }
             case "object", "embed" -> {
                 // One that is not a picture shows what is in it

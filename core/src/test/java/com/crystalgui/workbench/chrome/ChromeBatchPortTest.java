@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.chrome;
 
+import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.core.notify.StatusBar;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.workbench.chrome.menu.MenuBarView;
@@ -198,6 +199,9 @@ public class ChromeBatchPortTest extends UiDocumentTestBase {
     @Test
     public void every63ChromePanelLaysOutWithItsContent() {
         withDefaultStyles();
+        // The panel reads the service a desktop would have installed. Held here: the install is weak
+        NotificationService service = new NotificationService();
+        NotificationService.install(service, () -> service, () -> null);
         QuickPick pick = new QuickPick();
         ProblemsPanel problems = new ProblemsPanel();
         NotificationsView notifications = new NotificationsView();

@@ -47,7 +47,7 @@ final class TrashItems {
         if (directory) makeFolders(files, original);
     }
 
-    private static void makeFolders(CgFileSystem files, CgPath folder) {
+    static void makeFolders(CgFileSystem files, CgPath folder) {
         if (folder == null || folder.isProjectRoot() || files.exists(folder)) return;
         makeFolders(files, folder.parent());
         files.mkdir(folder);

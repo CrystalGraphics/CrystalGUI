@@ -18,6 +18,8 @@
 | `UIText` | `text` | `cgui-text`, `cgui-text-stress` |
 | `UIImage` | `image` | `cgui-picture-montage` — a picture as content, effects round its shape (`widget.display`); CGUI_WIDGETS § 6c |
 | `SvgElement` | `svg` | `cgui-svg` — nodes (CrystalGraphics' `com.crystalgraphics.svg`: `SvgShape`, `SvgGroup`...) inside it, each with a twin element (`SvgTwin`) the cascade styles, drawn by the `svg` in its `viewBox` (`widget.svg`). **The twins have no box**: `UIElement.hasLayoutBox()` is false, so `BoxTree` skips them and CrystalGraphics' `SvgPainter` draws them. Geometry is style (`d`, `cx`, `r`, `x`, `width`...); Java setters write presentation attributes (STYLESHEET origin, specificity 0, before every rule) |
+| `UIVideo` | `video` | `cgui-desktop` (open a film file) — click plays, F fills the screen (`widget.media`); CGUI_WIDGETS § 6e |
+| `UIAudio` | `audio` | `cgui-desktop` (open a sound file) — a waveform over the shared player bar (`widget.media`); CGUI_WIDGETS § 6e |
 | `ImagePicker` | `imagepicker` | `cgui-desktop` — New Project's icon tile. Drop or paste a picture, crop and zoom it (`widget.image`); CGUI_WIDGETS § 6d |
 | `PictureView` | `pictureview` | `game-gallery` — a `CgPicture` Minecraft draws (`widget.game`); CGUI_WIDGETS § 12g |
 | `SceneView` | `sceneview` | `game-gallery` (Scenes page) — a 3D scene with a pocket level, a camera, navigation, tools (`widget.scene`); CGUI_WIDGETS § 12h |

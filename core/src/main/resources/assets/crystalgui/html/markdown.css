@@ -95,3 +95,7 @@ body > * { content-visibility: auto; contain-intrinsic-size: auto 40px; }
     vertical-align: -0.05em;
 }
 
+
+/* A clip wider than the column shrinks to it, keeping its shape, as a picture does */
+video, audio { max-width: 100%; box-sizing: border-box; }
+video[width][height] { height: auto; }

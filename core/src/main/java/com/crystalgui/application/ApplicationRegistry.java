@@ -384,6 +384,12 @@ public final class ApplicationRegistry {
      * </ul>
      */
     public CgReply<Application> launchLater(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+        return launchLater(kind, workspace, List.of());
+    }
+
+    /** As {@link #launchLater(ApplicationKind, WorkspaceClient)}, handing {@code open} to the instance. */
+    public CgReply<Application> launchLater(ApplicationKind kind, @Nullable WorkspaceClient workspace,
+                                            List<Resource> open) {
         requireListed(kind);
         CgPendingReply<Application> answer = new CgPendingReply<>(null);
         CgConfigStorage storage = runtime.config();
@@ -394,7 +400,7 @@ public final class ApplicationRegistry {
             return answer;
         }
         int sent = buildsSent;
-        Application now = start(kind, workspace, storage, runtime.cacheRoot(), List.of(), null, answer, false, false);
+        Application now = start(kind, workspace, storage, runtime.cacheRoot(), open, null, answer, false, false);
         // answered here unless its build went out
         if (buildsSent == sent) answer.resolve(now);
         return answer;
@@ -463,10 +469,9 @@ public final class ApplicationRegistry {
         return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), Presentation.WINDOW, null, false, true);
     }
 
-    /** Builds {@link #launchLater} has sent to their own thread, counted. */
     /** The running instance a launch with {@code open} belongs to, or null where it gets its own. */
     @Nullable
-    private Application instanceFor(ApplicationKind kind, List<Resource> open) {
+    public Application instanceFor(ApplicationKind kind, List<Resource> open) {
         if (kind.isWindowPerResource() && !open.isEmpty()) {
             for (Application live : running(kind)) {
                 if (live.claims(open.get(0))) return live;

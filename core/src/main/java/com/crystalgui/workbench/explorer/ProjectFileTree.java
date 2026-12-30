@@ -1,5 +1,7 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.fs.Resource;
+import java.util.Set;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.command.ActionIcons;
@@ -222,6 +224,12 @@ public class ProjectFileTree extends UIElement
         return workspace;
     }
 
+    private void fetchSelected(Set<Integer> selected) {
+        if (selected.size() != 1) return;
+        TreeRow<CgPath> row = tree.rowAt(selected.iterator().next());
+        if (row != null && !source.isDirectory(row.item())) workspace.fetchAhead(Resource.of(row.item()));
+    }
+
     /** @param source and {@code decorations} are the WORKBENCH's; see the field note. */
     public ProjectFileTree(WorkspaceClient workspace, WorkspaceTreeSource source, FileDecorations decorations) {
         super(NAME);
@@ -245,6 +253,8 @@ public class ProjectFileTree extends UIElement
             TreeRow<CgPath> row = tree.rowAt(index);
             if (row != null) activate(row.item());
         });
+        // A file opens on the second click or on Enter; its bytes are asked for on the first
+        tree.onSelectionChanged.connect(this::fetchSelected);
         // MULTIPLE, which ListView already implements in full -- Ctrl to toggle, Shift for a range. This
         // is configuration rather than code, and it is what every file command that acts on "the
         // selection" rather than "the selected path" needs.

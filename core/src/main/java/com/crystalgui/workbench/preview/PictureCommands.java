@@ -19,6 +19,7 @@ import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
+import com.crystalgui.widget.media.MediaBar;
 import com.crystalgui.ui.input.keymap.Keymap;
 
 import java.util.ArrayList;
@@ -104,7 +105,7 @@ public final class PictureCommands {
                 .toggledWhen(when(canvas -> moves(canvas) && canvas.image().loops())));
         for (int i = 0; i < SPEEDS.length; i++) {
             double each = SPEEDS[i];
-            registry.register(on("picture.speed." + each, speedName(each), canvas -> canvas.image().playback().speed(each))
+            registry.register(on("picture.speed." + each, MediaBar.speedName(each), canvas -> canvas.image().playback().speed(each))
                     .enabledWhen(when(PictureCommands::moves))
                     .toggledWhen(when(canvas -> moves(canvas) && canvas.image().playback().speed() == each)).menu(SPEED_MENU, "1_speed", i * 10));
         }
@@ -155,11 +156,6 @@ public final class PictureCommands {
         double tenths = speed * 10.0;
         double next = notches > 0f ? Math.floor(tenths + 1e-6) + 1 : Math.ceil(tenths - 1e-6) - 1;
         return Math.max(1.0, Math.min(40.0, next)) / 10.0;
-    }
-
-    /** {@code 0.2×}, {@code 1×}. */
-    static String speedName(double speed) {
-        return (speed == Math.rint(speed) ? String.valueOf((long) speed) : String.valueOf(speed)) + "×";
     }
 
     static boolean moves(PictureCanvas canvas) {

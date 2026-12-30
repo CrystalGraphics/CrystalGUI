@@ -634,6 +634,15 @@ version held and the server answers "unchanged" without the bytes. Contents over
 Changes reach a client only for projects it follows, as the `FileChange`s its watches hand out; a removal and a
 creation of the same bytes are one rename.
 
+A create, folder, delete, rename or copy shows in the copy as soon as it is asked for, and is taken back if the
+server refuses. Watches still fire only for what the server says; a view listing folders also redraws on
+`onDidExpect`:
+
+```java
+workspace.files().create(Resource.of(path), bytes);   // copy.entry(path.path()) is already there
+workspace.onDidExpect.connect(folder -> relist(folder));
+```
+
 ### A workbench over one project
 
 ```java
@@ -944,8 +953,8 @@ Every shipped kind splits:
 
 ### Previews: a file beside what it looks like
 
-`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs, picture files
-and Markdown are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
+`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs, picture files,
+Markdown, HTML, materials (`.shader`, and `.yaml` under `materials/`) and fonts are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
 project's other files. A text file opens as a `PreviewSplit`, its text beside its preview; one that isn't text opens as the preview alone.
 
 ```java
@@ -954,6 +963,7 @@ workbench.previews().contribute(workbench.owner(), FilePreview.of("mymod:recipe"
         .view(document -> new RecipeCard(document)));          // a DocumentEditor, made once per pane
 ```
 
+- **`.where(resource -> ...)` narrows what the patterns match**: the material preview takes `.yaml` only under `materials/`.
 - **A view's editor may be a split**, so never cast it: `TextEditorView.in(editor)` is the text in it, or null.
 - **Follow the model, not the disk**: `document.model().onChanged()` fires for unsaved edits. Read on a job, and keep the
   last good picture while the text doesn't parse.
@@ -1624,3 +1634,19 @@ tree on screen.
 
 `WorkspaceTreeSource.FindMode.HIGHLIGHT` (default) marks matches; `FILTER` removes the rest. A renderer reads
 `isMatch(path)` and `descendantMatches(directory)`, both over what has been listed.
+
+## Find in Files — `workbench.search`
+
+`FindExtension` contributes the tool window (`workbench.findInFiles`, Ctrl+Shift+F) over the project of the file in
+front. The engine is its own class, for anything else that needs a project's text searched:
+
+```java
+ContentSearch.Run run = new ContentSearch(source).start(SearchQuery.of("TODO"), "*.java, !build/*",
+        file -> list.add(file.path(), file.matches()),
+        summary -> status.setText(summary.matches() + " matches"));
+run.cancel();
+```
+
+- Open documents are searched as their unsaved text; the rest is read through the workspace.
+- Binary files and files over `ContentSearch.MAX_BYTES` are skipped and counted; a run stops at `MAX_MATCHES`.
+- `FindPanel.step(1)` / `step(-1)` goes through the matches, shown or not.

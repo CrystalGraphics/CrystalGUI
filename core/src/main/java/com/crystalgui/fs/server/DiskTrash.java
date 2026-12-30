@@ -9,6 +9,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import java.util.Map;
+import java.util.HashMap;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.FileVisitResult;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -44,22 +49,25 @@ public final class DiskTrash implements WorkspaceTrash {
 
     private static final long MAX_BYTES = 1L << 30;
 
+    private static final long EXPIRE_EVERY_MILLIS = 10 * 60 * 1000L;
     private static final String MANIFEST = "entry.json";
+    /** The file or folder itself, where it could be moved. */
+    private static final String CONTENT = "content";
 
     /** What an id from a client may look like: it becomes a folder name. */
     private static final Pattern ID = Pattern.compile("[0-9a-z]+-[0-9]+");
 
     private final Path root;
     private long counter;
+    private final Map<String, Long> expired = new HashMap<>();
 
     public DiskTrash(Path root) {
         this.root = root;
     }
 
     @Override
-    public synchronized String capture(CgFileSystem files, CgPath path, String actor) {
+    public synchronized String take(CgFileSystem files, CgPath path, String actor) {
         boolean directory = files.stat(path).isDirectory();
-        List<TrashItems.Item> items = TrashItems.capture(files, path);
         long now = System.currentTimeMillis();
         String id;
         Path folder;
@@ -70,6 +78,19 @@ public final class DiskTrash implements WorkspaceTrash {
 
         try {
             Files.createDirectories(folder);
+            JsonObject manifest = new JsonObject();
+            manifest.addProperty("path", path.toString());
+            manifest.addProperty("actor", actor);
+            manifest.addProperty("at", now);
+            manifest.addProperty("directory", directory);
+            Path content = folder.resolve(CONTENT);
+            if (files.moveOut(path, content)) {
+                manifest.addProperty("size", sizeOf(content));
+                write(folder, manifest);
+                return id;
+            }
+            // Not on this volume, or not on disk: copied, then deleted
+            List<TrashItems.Item> items = TrashItems.capture(files, path);
             JsonArray names = new JsonArray();
             long size = 0;
             for (int i = 0; i < items.size(); i++) {
@@ -80,22 +101,34 @@ public final class DiskTrash implements WorkspaceTrash {
                 item.addProperty("path", items.get(i).relativePath());
                 names.add(item);
             }
-            JsonObject manifest = new JsonObject();
-            manifest.addProperty("path", path.toString());
-            manifest.addProperty("actor", actor);
-            manifest.addProperty("at", now);
-            manifest.addProperty("directory", directory);
             manifest.addProperty("size", size);
             manifest.add("items", names);
-            // Written last and moved into place: an entry without one was cut short, and is ignored
-            Path part = folder.resolve(MANIFEST + ".part");
-            Files.write(part, manifest.toString().getBytes(StandardCharsets.UTF_8));
-            Files.move(part, folder.resolve(MANIFEST), StandardCopyOption.ATOMIC_MOVE);
+            write(folder, manifest);
+            files.delete(path, true);
         } catch (IOException e) {
-            throw failed("could not keep a copy of " + path, e);
+            throw failed("could not move " + path + " to the trash", e);
         }
-        prune(path.project());
         return id;
+    }
+
+    /** Written last and moved into place: an entry without one was cut short, and is ignored. */
+    private static void write(Path folder, JsonObject manifest) throws IOException {
+        Path part = folder.resolve(MANIFEST + ".part");
+        Files.write(part, manifest.toString().getBytes(StandardCharsets.UTF_8));
+        Files.move(part, folder.resolve(MANIFEST), StandardCopyOption.ATOMIC_MOVE);
+    }
+
+    private static long sizeOf(Path content) throws IOException {
+        long[] size = {0};
+        // Attributes come with the listing: nothing is opened
+        Files.walkFileTree(content, new SimpleFileVisitor<Path>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                size[0] += attributes.size();
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        return size[0];
     }
 
     @Override
@@ -103,19 +136,43 @@ public final class DiskTrash implements WorkspaceTrash {
         Path folder = folderOf(id);
         Entry entry = folder == null ? null : read(folder);
         if (entry == null) throw new CgFileSystemException(CgFileError.FILE_NOT_FOUND, "no such trash entry: " + id);
-        List<TrashItems.Item> items = new ArrayList<>();
+        CgPath original = entry.originalPath();
         try {
-            int i = 0;
-            for (JsonElement item : manifest(folder).getAsJsonArray("items")) {
-                items.add(new TrashItems.Item(item.getAsJsonObject().get("path").getAsString(),
-                        Files.readAllBytes(folder.resolve(Integer.toString(i++)))));
+            Path content = folder.resolve(CONTENT);
+            JsonArray names = manifest(folder).getAsJsonArray("items");
+            if (names == null) {
+                if (files.exists(original)) {
+                    throw new CgFileSystemException(CgFileError.FILE_EXISTS, "something is already at " + original);
+                }
+                TrashItems.makeFolders(files, original.parent());
+                if (!files.moveIn(content, original)) {
+                    TrashItems.restore(files, original, entry.directory(), itemsUnder(content));
+                }
+            } else {
+                List<TrashItems.Item> items = new ArrayList<>();
+                int i = 0;
+                for (JsonElement item : names) {
+                    items.add(new TrashItems.Item(item.getAsJsonObject().get("path").getAsString(),
+                            Files.readAllBytes(folder.resolve(Integer.toString(i++)))));
+                }
+                TrashItems.restore(files, original, entry.directory(), items);
             }
         } catch (IOException e) {
-            throw failed("could not read the copy of " + entry.originalPath(), e);
+            throw failed("could not read the copy of " + original, e);
         }
-        TrashItems.restore(files, entry.originalPath(), entry.directory(), items);
         delete(folder);
-        return entry.originalPath();
+        return original;
+    }
+
+    private static List<TrashItems.Item> itemsUnder(Path content) throws IOException {
+        List<TrashItems.Item> items = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(content)) {
+            for (Path file : walk.filter(Files::isRegularFile).collect(Collectors.toList())) {
+                String relative = content.relativize(file).toString().replace('\\', '/');
+                items.add(new TrashItems.Item(relative, Files.readAllBytes(file)));
+            }
+        }
+        return items;
     }
 
     @Override
@@ -139,7 +196,13 @@ public final class DiskTrash implements WorkspaceTrash {
         return found;
     }
 
-    private void prune(String project) {
+    @Override
+    public synchronized void expire(String project) {
+        long now = System.currentTimeMillis();
+        Long last = expired.get(project);
+        // Every entry's manifest is read, and the next file request waits behind it
+        if (last != null && now - last < EXPIRE_EVERY_MILLIS) return;
+        expired.put(project, now);
         long oldest = System.currentTimeMillis() - KEEP_DAYS * 24L * 60 * 60 * 1000;
         long bytes = 0;
         List<Entry> entries = list(project);

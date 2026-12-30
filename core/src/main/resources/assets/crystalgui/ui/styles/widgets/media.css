@@ -1,0 +1,218 @@
+/*
+ * Sound and video (UIMedia). Their bar is media-bar.css.
+ *
+ *   audio                        :state(playing)
+ *     .media-title               what it is called
+ *     .media-waveform            `color` to come, `border-top-color` played
+ *       .media-seeker            a slider over it: the playhead
+ *     .media-error
+ *     .media-bar
+ *   video                        :state(playing), :state(fullscreen)
+ *     .media-screen              where the film is drawn
+ *     .media-error
+ *     .media-bar                 over the film
+ *       .media-bar-buffered      how much of the file has come
+ *       .media-bar-sound         .media-bar-volume, a slider
+ *     .media-poster              until it first plays
+ *
+ * In a page, .html-player is the widget, filling its tag.
+ */
+
+audio {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    container-type: inline-size;
+    width: 100%;
+    height: 180px;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 12px 16px 16px;
+    row-gap: 8px;
+    border-radius: var(--radius-panel);
+    background: var(--surface-editor);
+
+    > .media-title {
+        flex-shrink: 0;
+        color: var(--fg);
+        font-size: var(--font-size-heading);
+    }
+
+    > .media-bar {
+        position: relative;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 720px;
+        flex-shrink: 0;
+
+        /* There is nothing behind it to clear */
+        &:state(resting) {
+            opacity: 1;
+        }
+    }
+}
+
+video {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    container-type: inline-size;
+    width: 100%;
+    height: 240px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--media-letterbox);
+
+    > .media-screen {
+        position: absolute;
+        inset: 0;
+    }
+
+    /* Where the film would be, under nothing */
+    > .media-error {
+        position: relative;
+        color: var(--media-letterbox-fg);
+    }
+
+    &:state(fullscreen) {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* The pointer goes with the bar */
+    &:state(fullscreen):has(> .media-bar:state(resting)) > .media-screen {
+        cursor: none;
+    }
+}
+
+video > .media-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+video.html-player,
+audio.html-player {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+}
+
+/* The bar is the whole player there, as a browser's is */
+audio.html-player {
+    background: transparent;
+
+    /* Glass over a page's white would hide its own icons */
+    > .media-bar {
+        background: var(--surface-editor);
+    }
+}
+
+/* As tall as there's room for, up to the height a waveform still reads at */
+.media-waveform {
+    width: 100%;
+    max-width: 960px;
+    height: 0;
+    min-height: 0;
+    max-height: 200px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    color: rgb(from var(--fg) r g b / 35%);
+    border-top-color: var(--accent);
+    cursor: pointer;
+}
+
+.media-seeker {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+
+    /* The waveform is what's seen: only the playhead is drawn */
+    &::part(fill),
+    &::part(spacer) {
+        background: transparent;
+    }
+
+    &::part(thumb) {
+        width: 2px;
+        height: 100%;
+        margin: 0 -1px;
+        border: none;
+        border-radius: 0;
+        background: var(--fg);
+    }
+}
+
+.media-error {
+    align-self: center;
+    flex-shrink: 0;
+    color: var(--error);
+    font-size: var(--font-size-caption);
+}
+
+.media-bar-buffered {
+    position: absolute;
+    z-index: -1;
+    left: 6px;
+    top: 12px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: rgb(from var(--fg) r g b / 30%);
+}
+
+.media-bar-sound {
+    position-scheme: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    column-gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+.media-bar-volume {
+    width: 64px;
+    height: 24px;
+
+    &::part(fill),
+    &::part(spacer) {
+        height: 4px;
+    }
+
+    &::part(fill) {
+        background: var(--fg);
+    }
+
+    &::part(spacer) {
+        background: rgb(from var(--fg) r g b / 22%);
+    }
+
+    &::part(thumb) {
+        width: 10px;
+        height: 10px;
+        margin: 0 -5px;
+        border: none;
+        background: var(--fg);
+    }
+}
+
+@container (max-width: 480px) {
+    .media-bar-volume {
+        display: none;
+    }
+}

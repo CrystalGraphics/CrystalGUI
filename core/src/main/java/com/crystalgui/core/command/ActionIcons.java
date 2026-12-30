@@ -115,6 +115,10 @@ public final class ActionIcons {
     public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
     public static final String NEXT_FRAME = ACTION + "next-frame";
     public static final String LOOP = ACTION + "loop";
+    public static final String VOLUME = ACTION + "volume";
+    public static final String MUTED = ACTION + "muted";
+    public static final String FULL_SCREEN = ACTION + "full-screen";
+    public static final String EXIT_FULL_SCREEN = ACTION + "exit-full-screen";
 
     /** The eye and the struck-through eye — a {@link Command#whenToggled} pair, never used singly. */
     public static final String SHOW = "crystalgui:actions/show";

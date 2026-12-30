@@ -6,7 +6,7 @@
 |---|---|---|
 | **IntelliJ Platform**, JetBrains | every file with a JetBrains notice inside, and `files/c`, `files/python`, `status/success` | Apache 2.0, © 2000–2026 JetBrains s.r.o. and contributors |
 | **Feather**, Cole Bemis | `actions/center`, `panels/profiler` | MIT, © 2013–2023 Cole Bemis |
-| **CrystalGUI** | `actions/duplicate`, `actions/free-transform`, `actions/loop`, `actions/menu`, `actions/next-frame`, `actions/previous-frame`, `actions/rename`, `actions/view-cards`, `actions/view-rows`, `apps/*`, `elements/*`, `emoji/*`, `files/cgui`, `files/shadergraph`, `meshes/*`, `panels/library`, `status/failure` | CrystalGUI's own |
+| **CrystalGUI** | `actions/duplicate`, `actions/exit-full-screen`, `actions/free-transform`, `actions/full-screen`, `actions/muted`, `actions/volume`, `actions/loop`, `actions/menu`, `actions/next-frame`, `actions/previous-frame`, `actions/rename`, `actions/view-cards`, `actions/view-rows`, `apps/*`, `elements/*`, `emoji/*`, `files/cgui`, `files/shadergraph`, `meshes/*`, `panels/library`, `status/failure` | CrystalGUI's own |
 | **Not recorded** | `files/shader` | |
 
 A row covers an icon's `_dark` file too.

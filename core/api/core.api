@@ -3193,6 +3193,7 @@ com/crystalgui/application/ApplicationHost
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/application/ApplicationHost;
+  method public launchBehindLoading (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public loading (Lcom/crystalgui/application/AppContext;Ljava/lang/String;F)V
   method public loading (Lcom/crystalgui/application/Application;Z)V
   method public menu (Lcom/crystalgui/application/Application;I)V
@@ -3430,6 +3431,7 @@ com/crystalgui/application/ApplicationRegistry
   method public install (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public installPrimary (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public installed ()Ljava/util/List;
+  method public instanceFor (Lcom/crystalgui/application/ApplicationKind;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public isInstalled (Lcom/crystalgui/application/ApplicationKind;)Z
   method public kindOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationKind;
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
@@ -3438,6 +3440,7 @@ com/crystalgui/application/ApplicationRegistry
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public launchLater (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public launchLater (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public lifeOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationRegistry$Life;
   method public list (Ljava/lang/String;)V
   method public listed ()Ljava/util/List;
@@ -4665,10 +4668,12 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final DELETE Ljava/lang/String;
   field public,static,final DUPLICATE Ljava/lang/String;
   field public,static,final EDIT Ljava/lang/String;
+  field public,static,final EXIT_FULL_SCREEN Ljava/lang/String;
   field public,static,final EXPAND_ALL Ljava/lang/String;
   field public,static,final FIT Ljava/lang/String;
   field public,static,final FREE_TRANSFORM Ljava/lang/String;
   field public,static,final FROM_START Ljava/lang/String;
+  field public,static,final FULL_SCREEN Ljava/lang/String;
   field public,static,final HIDE Ljava/lang/String;
   field public,static,final INTENTION_BULB Ljava/lang/String;
   field public,static,final JAVASCRIPT_FILE Ljava/lang/String;
@@ -4682,6 +4687,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final MESH_CYLINDER Ljava/lang/String;
   field public,static,final MESH_QUAD Ljava/lang/String;
   field public,static,final MESH_SPHERE Ljava/lang/String;
+  field public,static,final MUTED Ljava/lang/String;
   field public,static,final NEXT_FRAME Ljava/lang/String;
   field public,static,final PACKAGE Ljava/lang/String;
   field public,static,final PASTE Ljava/lang/String;
@@ -4707,6 +4713,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final UNDO Ljava/lang/String;
   field public,static,final VIEW_CARDS Ljava/lang/String;
   field public,static,final VIEW_ROWS Ljava/lang/String;
+  field public,static,final VOLUME Ljava/lang/String;
   field public,static,final ZOOM_IN Ljava/lang/String;
   field public,static,final ZOOM_OUT Ljava/lang/String;
   method public,static carriesItsOwnPalette (Ljava/lang/String;)Z
@@ -6434,8 +6441,9 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public loading (Lcom/crystalgui/application/AppContext;Ljava/lang/String;F)V
   method public loading (Lcom/crystalgui/application/Application;Z)V
   method public menu (Lcom/crystalgui/application/Application;I)V
+  method public launchBehindLoading (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public openDocument (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/ApplicationDocument;
-  method public openPrimary (Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
+  method public openPrimary (Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
   method public post (Ljava/lang/Runnable;)V
   method public present (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/Presentation;)V
   method public quietly (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/application/Application;Ljava/lang/Runnable;)V
@@ -8113,6 +8121,7 @@ com/crystalgui/fs/client/WorkspaceClient
   access public,final
   extends java/lang/Object
   field public,final onDidChangeProjects Lcom/crystalgui/core/signal/Signal$Action;
+  field public,final onDidExpect Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidGreet Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidReconnect Lcom/crystalgui/core/signal/Signal$Action;
   implements com/crystalgui/core/dispose/Disposable
@@ -8126,6 +8135,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public diskPath (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
   method public dispose ()V
   method public documentKeyStrategy ()Ljava/util/function/UnaryOperator;
+  method public fetchAhead (Lcom/crystalgui/fs/Resource;)V
   method public files ()Lcom/crystalgui/fs/client/FileOperations;
   method public follow (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public greet ()V
@@ -8146,6 +8156,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public providerFor (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/client/ContentProvider;
   method public providers ()Ljava/util/List;
   method public read (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public readHeld (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
   method public rebind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
   method public rebind (Lcom/crystalgui/fs/client/FsCall$Caller;Lcom/crystalgui/fs/client/WorkspaceClient$Subscriber;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
   method public registerScheme (Ljava/lang/String;Lcom/crystalgui/fs/client/ContentProvider;)Lcom/crystalgui/core/dispose/Disposable;
@@ -8975,6 +8986,8 @@ com/crystalgui/fs/provider/CgFileSystem
   extends java/lang/Object
   method public exists (Lcom/crystalgui/fs/CgPath;)Z
   method public has (Lcom/crystalgui/fs/provider/CgFileCapability;)Z
+  method public moveIn (Ljava/nio/file/Path;Lcom/crystalgui/fs/CgPath;)Z
+  method public moveOut (Lcom/crystalgui/fs/CgPath;Ljava/nio/file/Path;)Z
   method public read (Lcom/crystalgui/fs/CgPath;JI)[B
   method public watch (Lcom/crystalgui/fs/project/WorkspaceProject;)Lcom/crystalgui/fs/provider/CgFileEvent$Source;
   method public,abstract capabilities ()Ljava/util/Set;
@@ -9012,6 +9025,8 @@ com/crystalgui/fs/provider/LocalFileSystem
   method public delete (Lcom/crystalgui/fs/CgPath;Z)V
   method public list (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/CgPath;)V
+  method public moveIn (Ljava/nio/file/Path;Lcom/crystalgui/fs/CgPath;)Z
+  method public moveOut (Lcom/crystalgui/fs/CgPath;Ljava/nio/file/Path;)Z
   method public read (Lcom/crystalgui/fs/CgPath;)[B
   method public read (Lcom/crystalgui/fs/CgPath;JI)[B
   method public rename (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Z)V
@@ -9035,10 +9050,11 @@ com/crystalgui/fs/server/DiskTrash
   field public,static,final MAX_ENTRIES I
   implements com/crystalgui/fs/server/WorkspaceTrash
   method public <init> (Ljava/nio/file/Path;)V
-  method public capture (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
+  method public expire (Ljava/lang/String;)V
   method public list (Ljava/lang/String;)Ljava/util/List;
   method public purge (Ljava/lang/String;)Z
   method public restore (Lcom/crystalgui/fs/provider/CgFileSystem;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public take (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/fs/server/FileLane
   access public,final
   extends java/lang/Object
@@ -9203,6 +9219,7 @@ com/crystalgui/fs/server/WorkspaceService
   method public delete (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)V
   method public deleteProject (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)V
   method public deleteToTrash (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)Ljava/lang/String;
+  method public expireTrash (Ljava/lang/String;)V
   method public manifest (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)V
   method public onProjectDeleting (Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/fs/server/WorkspaceService;
@@ -9255,10 +9272,11 @@ com/crystalgui/fs/server/WorkspaceTrash
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/fs/server/WorkspaceTrash;
-  method public,abstract capture (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
+  method public expire (Ljava/lang/String;)V
   method public,abstract list (Ljava/lang/String;)Ljava/util/List;
   method public,abstract purge (Ljava/lang/String;)Z
   method public,abstract restore (Lcom/crystalgui/fs/provider/CgFileSystem;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public,abstract take (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/fs/server/WorkspaceTrash$Entry
   access public,final,record
   extends java/lang/Record
@@ -9279,10 +9297,10 @@ com/crystalgui/fs/server/WorkspaceTrash$InMemory
   implements com/crystalgui/fs/server/WorkspaceTrash
   method public <init> ()V
   method public <init> (I)V
-  method public capture (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
   method public list (Ljava/lang/String;)Ljava/util/List;
   method public purge (Ljava/lang/String;)Z
   method public restore (Lcom/crystalgui/fs/provider/CgFileSystem;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public take (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/gauntlet/AppScreenTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
@@ -9964,6 +9982,11 @@ com/crystalgui/html/element/media/HtmlImage
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public,static address (Lcom/crystalgui/html/tree/HtmlNode;Lcom/crystalgui/html/element/HtmlHost;)Ljava/lang/String;
   method public,static shows (Lcom/crystalgui/html/tree/HtmlNode;)Z
+com/crystalgui/html/element/media/HtmlMedia
+  access public,final
+  extends com/crystalgui/html/element/HtmlElement
+  method public <init> (Lcom/crystalgui/html/tree/HtmlNode;Lcom/crystalgui/html/element/HtmlHost;)V
+  method public attributesChanged ()V
 com/crystalgui/html/parser/HtmlBuilder
   access public,final
   extends java/lang/Object
@@ -26107,6 +26130,103 @@ com/crystalgui/widget/layout/TabView$TabSide
   method public isVertical ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/layout/TabView$TabSide;
   method public,static values ()[Lcom/crystalgui/widget/layout/TabView$TabSide;
+com/crystalgui/widget/media/MediaBar
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CLASS Ljava/lang/String;
+  field public,static,final PLAYING_STATE Ljava/lang/String;
+  field public,static,final RESTING_STATE Ljava/lang/String;
+  method protected <init> ()V
+  method protected,final fade (FZ)V
+  method protected,final peek (ZZ)F
+  method protected,final peekBox ()Lcom/crystalgui/ui/dom/UIElement;
+  method protected,final peekSays (FLjava/lang/String;)V
+  method protected,final playButton (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
+  method protected,final playing (Z)V
+  method protected,final time ()Lcom/crystalgui/ui/dom/UIElement;
+  method protected,final time (JJ)V
+  method protected,static buttons ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method protected,static group (Ljava/lang/String;[Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method protected,static say (Lcom/crystalgui/widget/text/UIText;Ljava/lang/String;)Z
+  method public pointerAt (FF)V
+  method public rest ()V
+  method public stir ()V
+  method public,final isResting ()Z
+  method public,final timeline ()Lcom/crystalgui/widget/control/Slider;
+  method public,final track ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,static clock (JJ)Ljava/lang/String;
+  method public,static speedName (D)Ljava/lang/String;
+com/crystalgui/widget/media/MediaCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final BACK Ljava/lang/String;
+  field public,static,final COPY_TIME Ljava/lang/String;
+  field public,static,final EXIT_FULL_SCREEN Ljava/lang/String;
+  field public,static,final FAR_BACK Ljava/lang/String;
+  field public,static,final FAR_FORWARD Ljava/lang/String;
+  field public,static,final FORWARD Ljava/lang/String;
+  field public,static,final FULL_SCREEN Ljava/lang/String;
+  field public,static,final LOOP Ljava/lang/String;
+  field public,static,final LOUDER Ljava/lang/String;
+  field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
+  field public,static,final MUTE Ljava/lang/String;
+  field public,static,final PLAY Ljava/lang/String;
+  field public,static,final QUIETER Ljava/lang/String;
+  field public,static,final RESTART Ljava/lang/String;
+com/crystalgui/widget/media/UIAudio
+  access public
+  extends com/crystalgui/widget/media/UIMedia
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final SRC Lcom/crystalgui/ui/contract/State;
+  method public <init> ()V
+  method public <init> (Ljava/lang/String;)V
+  method public source (Ljava/lang/String;[B)Lcom/crystalgui/widget/media/UIAudio;
+  method public src (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIAudio;
+  method public waveform (Z)Lcom/crystalgui/widget/media/UIAudio;
+com/crystalgui/widget/media/UIMedia
+  access public,abstract
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final MEDIA Lcom/crystalgui/core/data/DataKey;
+  field public,static,final PLAYING_STATE Ljava/lang/String;
+  implements com/crystalgui/core/data/DataProvider
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method protected bindKeys ()V
+  method public autoplay (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public controls (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
+  method public isMuted ()Z
+  method public loop (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public loops ()Z
+  method public mute (Z)V
+  method public pause ()Lcom/crystalgui/widget/media/UIMedia;
+  method public play ()Lcom/crystalgui/widget/media/UIMedia;
+  method public player ()Lcom/crystalgraphics/media/CgMediaPlayer;
+  method public playing ()Z
+  method public seek (D)V
+  method public silenced (Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public skip (D)V
+  method public source (Ljava/lang/String;[B)Lcom/crystalgui/widget/media/UIMedia;
+  method public speed ()D
+  method public speed (D)Lcom/crystalgui/widget/media/UIMedia;
+  method public src ()Ljava/lang/String;
+  method public src (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIMedia;
+  method public title ()Ljava/lang/String;
+  method public toggle ()V
+  method public volume ()F
+  method public volume (F)V
+com/crystalgui/widget/media/UIVideo
+  access public
+  extends com/crystalgui/widget/media/UIMedia
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final FULLSCREEN_STATE Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final SRC Lcom/crystalgui/ui/contract/State;
+  method public <init> ()V
+  method public <init> (Ljava/lang/String;)V
+  method public fullScreen (Z)Lcom/crystalgui/widget/media/UIVideo;
+  method public isFullScreen ()Z
+  method public poster (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIVideo;
 com/crystalgui/widget/overlay/ContextMenu
   access public,final
   extends java/lang/Object
@@ -30356,6 +30476,7 @@ com/crystalgui/workbench/preview/FilePreview
   method public name ()Ljava/lang/String;
   method public view (Ljava/util/function/BiFunction;)Lcom/crystalgui/workbench/preview/FilePreview;
   method public view (Ljava/util/function/Function;)Lcom/crystalgui/workbench/preview/FilePreview;
+  method public where (Ljava/util/function/Predicate;)Lcom/crystalgui/workbench/preview/FilePreview;
   method public,static of (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/workbench/preview/FilePreview;
 com/crystalgui/workbench/preview/FilePreviews
   access public,final
@@ -30365,6 +30486,15 @@ com/crystalgui/workbench/preview/FilePreviews
   method public open (Lcom/crystalgui/workbench/WorkbenchContext;Lcom/crystalgui/document/Document;)Lcom/crystalgui/document/DocumentEditor;
   method public removeOwner (Lcom/crystalgui/core/async/Owner;)V
   method public,static process ()Lcom/crystalgui/workbench/preview/FilePreviews;
+com/crystalgui/workbench/preview/FontPreview
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/document/DocumentEditor
+  method public <init> (Lcom/crystalgui/document/Document;)V
+  method public characterCount ()I
+  method public disposeView ()V
+  method public font ()Lcom/crystalgraphics/api/font/CgFont;
+  method public view ()Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/workbench/preview/HtmlPreview
   access public,final
   extends com/crystalgui/workbench/preview/PagePreview
@@ -30389,6 +30519,23 @@ com/crystalgui/workbench/preview/MarkdownPreview
   method public scroller ()Lcom/crystalgui/widget/scroll/ScrollerView;
   method public zoomBy (I)V
   method public,static isWeb (Ljava/lang/String;)Z
+com/crystalgui/workbench/preview/MaterialPreview
+  access public,final
+  extends java/lang/Object
+  field public,static,final MATERIAL Lcom/crystalgui/core/data/DataKey;
+  implements com/crystalgui/document/DocumentEditor
+  method public <init> (Lcom/crystalgui/workbench/WorkbenchContext;Lcom/crystalgui/document/Document;)V
+  method public disposeView ()V
+  method public isFlat ()Z
+  method public isPaused ()Z
+  method public isTransparencyShown ()Z
+  method public mesh ()Lcom/crystalgraphics/shadergraph/CgPreviewMesh;
+  method public problem ()Ljava/lang/String;
+  method public resetView ()V
+  method public setMesh (Lcom/crystalgraphics/shadergraph/CgPreviewMesh;)V
+  method public setPaused (Z)V
+  method public setTransparencyShown (Z)V
+  method public view ()Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/workbench/preview/PageCommands
   access public,final
   extends java/lang/Object
@@ -30704,6 +30851,88 @@ com/crystalgui/workbench/region/WorkbenchRegions
   method public sync ()V
   method public unfold (Lcom/crystalgui/workbench/region/DockRegion;)V
   method public weightOf (Lcom/crystalgui/workbench/region/DockRegion;)F
+com/crystalgui/workbench/search/ContentSearch
+  access public,final
+  extends java/lang/Object
+  field public,static,final MAX_BYTES J
+  field public,static,final MAX_MATCHES I
+  method public <init> (Lcom/crystalgui/workbench/search/ContentSearch$Source;)V
+  method public <init> (Lcom/crystalgui/workbench/search/ContentSearch$Source;Lcom/crystalgui/core/async/JobScheduler;)V
+  method public start (Lcom/crystalgui/core/search/SearchQuery;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/workbench/search/ContentSearch$Run;
+com/crystalgui/workbench/search/ContentSearch$FileMatches
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public matches ()Ljava/util/List;
+  method public path ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/ContentSearch$Match
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IIILjava/lang/String;I)V
+  method public at ()I
+  method public length ()I
+  method public line ()I
+  method public offset ()I
+  method public preview ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/ContentSearch$Run
+  access public,final
+  extends java/lang/Object
+  method public cancel ()V
+  method public isDone ()Z
+com/crystalgui/workbench/search/ContentSearch$Source
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract files ()Lcom/crystalgraphics/job/reply/CgReply;
+  method public,abstract open (Ljava/lang/String;)Lcom/crystalgui/text/Rope;
+  method public,abstract read (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+com/crystalgui/workbench/search/ContentSearch$Summary
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IIIZ)V
+  method public files ()I
+  method public limited ()Z
+  method public matches ()I
+  method public skipped ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/FindExtension
+  access public,final
+  extends java/lang/Object
+  field public,static,final ID Ljava/lang/String;
+  field public,static,final SHOW Ljava/lang/String;
+  field public,static,final TYPE Ljava/lang/String;
+  implements com/crystalgui/workbench/extension/WorkbenchExtension
+  method public <init> ()V
+  method public activate (Lcom/crystalgui/workbench/WorkbenchContext;)Lcom/crystalgui/core/dispose/Disposable;
+  method public id ()Ljava/lang/String;
+com/crystalgui/workbench/search/FindPanel
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,final onMatchChosen Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public bind (Lcom/crystalgui/workbench/search/ContentSearch;)V
+  method public queryField ()Lcom/crystalgui/widget/control/TextField;
+  method public search (Ljava/lang/String;)V
+  method public step (I)V
+com/crystalgui/workbench/search/FindPanel$Row
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/workbench/search/ContentSearch$FileMatches;Lcom/crystalgui/workbench/search/ContentSearch$Match;)V
+  method public file ()Lcom/crystalgui/workbench/search/ContentSearch$FileMatches;
+  method public isFile ()Z
+  method public match ()Lcom/crystalgui/workbench/search/ContentSearch$Match;
+  method public path ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/workbench/search/GoToFile
   access public,final
   extends java/lang/Object

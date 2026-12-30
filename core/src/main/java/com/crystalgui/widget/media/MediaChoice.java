@@ -1,0 +1,78 @@
+package com.crystalgui.widget.media;
+
+import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgui.application.ApplicationRuntime;
+import com.crystalgui.core.CrystalGuiCore;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * The volume and mute somebody last chose, every player's, kept in the client's config as {@code media-player.json}.
+ * Read at the first ask that has somewhere to read from; written once a change has stood a moment, so a dragged slider
+ * writes once.
+ */
+final class MediaChoice {
+
+    private static final String FILE = "media-player.json";
+    private static final long SETTLE_NANOS = 500_000_000L;
+
+    private static float volume = 1f;
+    private static boolean muted;
+    private static boolean loaded;
+    /** When it last changed and is not yet written; 0 for nothing to write. */
+    private static long changed;
+
+    private MediaChoice() {
+    }
+
+    static synchronized float volume() {
+        load();
+        return volume;
+    }
+
+    static synchronized boolean muted() {
+        load();
+        return muted;
+    }
+
+    static synchronized void choose(float level, boolean off) {
+        load();
+        if (level == volume && off == muted) return;
+        volume = level;
+        muted = off;
+        changed = System.nanoTime() | 1;
+    }
+
+    /** Writes a change that has stood a moment, or at once where {@code now}. */
+    static synchronized void settle(boolean now) {
+        if (changed == 0 || !now && System.nanoTime() - changed < SETTLE_NANOS) return;
+        changed = 0;
+        CgConfigStorage config = config();
+        if (config == null || !config.isWritable()) return;
+        JsonObject out = new JsonObject();
+        out.addProperty("volume", volume);
+        out.addProperty("muted", muted);
+        config.write(FILE, out.toString());
+    }
+
+    private static void load() {
+        if (loaded) return;
+        CgConfigStorage config = config();
+        if (config == null) return;
+        loaded = true;
+        String text = config.read(FILE);
+        if (text == null) return;
+        try {
+            JsonObject in = new JsonParser().parse(text).getAsJsonObject();
+            volume = Math.max(0f, Math.min(1f, in.get("volume").getAsFloat()));
+            muted = in.get("muted").getAsBoolean();
+        } catch (RuntimeException unreadable) {
+            CrystalGuiCore.LOGGER.warn("[cgui] {} could not be read: {}", FILE, unreadable.getMessage());
+        }
+    }
+
+    private static CgConfigStorage config() {
+        ApplicationRuntime runtime = ApplicationRuntime.client();
+        return runtime == null ? null : runtime.config();
+    }
+}

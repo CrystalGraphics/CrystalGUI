@@ -699,6 +699,30 @@ document.focus().requestFocus(picker);                             // so Ctrl+V 
   enough is kept byte for byte. A moving picture and an SVG must keep the rules as they are.
 - `ImageRules.refusal(name, bytes)` is the same judgement in words, for a server or a tool.
 
+## 6e. `UIAudio` and `UIVideo` — sound and film (`widget.media`)
+
+```java
+UIVideo clip = new UIVideo("mymod:video/trailer.webm");   // a resource id, a data: URL or a web address
+clip.loop(true).autoplay(true);
+page.append(clip);                                        // the sheet gives video 240px; audio 180px
+
+UIAudio take = new UIAudio();
+take.source("take.wav", bytes);                           // a file you already hold
+take.speed(1.5).seek(12);
+```
+
+- Both are `UIMedia`: `play`, `pause`, `seek`, `skip`, `volume`, `mute`, `speed`, `loop`, `controls(false)`.
+- A player opens when the element is first shown and is given back when it leaves the tree. Out of sight it pauses.
+- The volume and mute somebody last chose are every player's, and are kept for next time.
+- `clip.poster(address)` is shown until it first plays; `silenced(true)` starts with no sound until somebody unmutes;
+  `take.waveform(false)` leaves only the bar.
+- In a page or in Markdown, `<video>` and `<audio>` are these (`src` or `<source>`, `poster`, `controls`, `loop`,
+  `muted`, `autoplay`). The tag is the box a page's CSS sizes; its sheets don't reach the controls.
+- Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, Home; on a video, F and Esc for full
+  screen. A click on the picture plays or pauses, a double click fills the screen.
+- Pieces and states for a sheet are in `ui/styles/widgets/media.css`; the bar is `media-bar.css`, shared with the
+  animated picture's player.
+
 ## 7. `Scroller` and `ScrollerView`
 
 **Scrolling is an ordinary `UINode` capability**: an element with `overflow: hidden`/`auto` scrolls

@@ -74,6 +74,8 @@ public final class FilePictureProbe {
     private long since;
     /** Whether the application has done what was last asked of it: it may be seconds behind, making a page. */
     private volatile boolean ran = true;
+    /** {@link #made()}, as the application last answered it. */
+    private volatile boolean isMade;
 
     public FilePictureProbe(int startFrame, List<Shot> shots, AppDocument application, Workbench workbench) {
         this.startFrame = startFrame;
@@ -91,14 +93,20 @@ public final class FilePictureProbe {
         if (fast >= 0 && fast < 1300) return String.format("palette-fast-%04d", fast);
         if (at >= 0 && now - since < (stage > 0 && (RUN || shots.get(at).word() != null) ? ENGINE_NANOS : WAIT_NANOS)) return null;
         // A big page is only made some seconds after its file opens: shown, then given its wait again for its pictures
-        if (!ran || at >= 0 && stage == 1 && !made() && now - since < ENGINE_NANOS) {
-            if (!ran) since = now;
+        if (!ran) {
+            since = now;
+            return null;
+        }
+        if (at >= 0 && stage == 1 && !isMade && now - since < ENGINE_NANOS) {
+            // On the application's sequence: asking a tab for its view may build it
+            application.execute(() -> isMade = made());
             return null;
         }
         since = now;
         if (at < 0 || stage == 3) {
             if (at++ >= 0 && done()) return null;
             stage = 0;
+            isMade = false;
             run(() -> {
                 workbench.open(Resource.of(shots.get(at).file()));
                 if (OPTIONS != null) workbench.showPanel(OPTIONS);

@@ -1,0 +1,66 @@
+package com.crystalgui.workbench.preview;
+
+import com.crystalgui.document.BytesDocumentModel;
+import com.crystalgui.document.Document;
+import com.crystalgui.document.DocumentEditor;
+import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.composite.ActionButton;
+import com.crystalgui.widget.media.UIMedia;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.workbench.OpenInCommands;
+import com.crystalgui.workbench.editor.BinaryFileView;
+
+import java.util.Locale;
+
+/**
+ * A sound or film file, playing, under what it is: its picture's size, its type and its size, and a way to open it
+ * elsewhere.
+ */
+final class MediaPreview implements DocumentEditor {
+
+    private final Document document;
+    private final UIElement root = new UIElement();
+    private final UIMedia media;
+    private final UIText info = new UIText("");
+    private int bytes;
+
+    MediaPreview(Document document, UIMedia media) {
+        this.document = document;
+        this.media = media;
+        root.addClass("media-preview");
+        UIElement header = new UIElement();
+        header.addClass("media-preview-header");
+        info.addClass("media-preview-details");
+        ActionButton open = ActionButton.command(OpenInCommands.APPLICATION).context(root);
+        open.setText("Open in Associated Application");
+        header.append(info, open);
+        root.append(header, media);
+        root.onConnected(() -> {
+            UIDocument window = root.document();
+            if (window != null) window.scheduler().every(root, seconds -> tell());
+        });
+        read();
+        root.whileConnected(() -> document.model().onChanged().connect(this::read));
+    }
+
+    private void read() {
+        if (!(document.model() instanceof BytesDocumentModel file)) return;
+        bytes = file.bytes().length;
+        media.source(document.resource().name(), file.bytes());
+    }
+
+    private void tell() {
+        if (root.box() == null) return;
+        CgMediaPlayer player = media.player();
+        String size = player != null && player.videoWidth() > 0 ? player.videoWidth() + " × " + player.videoHeight() + "   " : "";
+        String now = size + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size(bytes);
+        if (!now.equals(info.getText())) info.setText(now);
+    }
+
+    @Override
+    public UIElement view() {
+        return root;
+    }
+}

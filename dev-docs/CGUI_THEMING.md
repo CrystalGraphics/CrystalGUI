@@ -465,8 +465,10 @@ Islands Dark's own colours.
 | `--find-bar-toggle-hover-fg` | `var(--fg)` | base.css |
 | `--find-bar-toggle-on-bg` | `var(--accent)` | base.css |
 | `--find-bar-toggle-on-fg` | `var(--fg-on-accent)` | base.css |
+| `--find-bg` | `var(--problems-bg)` | base.css |
 | `--find-match-bg` | `#C87D2E` | islands-dark.css |
 | `--find-match-fg` | `#1E1F22` | islands-dark.css |
+| `--find-muted-fg` | `var(--fg-hint)` | base.css |
 | `--flyout-bg` | `var(--taskbar-bg)` | base.css |
 | `--flyout-border` | `light-dark(#00000033, #00000040)` | base.css |
 | `--flyout-glass` | `var(--glass)` | base.css |
@@ -673,6 +675,8 @@ Islands Dark's own colours.
 | `--mc-slot-shade` | `#373737` | base.css |
 | `--mc-white` | `#FFFFFF` | base.css |
 | `--mc-yellow` | `#FFFF55` | base.css |
+| `--media-letterbox` | `#000000` | base.css |
+| `--media-letterbox-fg` | `#FFFFFF` | base.css |
 | `--menu-accelerator` | `var(--fg-secondary)` | base.css |
 | `--menu-arrow` | `var(--fg-secondary)` | base.css |
 | `--menu-bar-bg` | `var(--surface-base)` | base.css |

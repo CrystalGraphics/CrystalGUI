@@ -325,7 +325,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         for (int i = 0; i < 3; i++) Commands.process().run(PictureCommands.PREVIOUS_FRAME, on);
         assertEquals("round to the last", 900, canvas.image().playback().positionMs());
 
-        Slider timeline = (Slider) preview.view().querySelector(".picture-player-timeline");
+        Slider timeline = (Slider) preview.view().querySelector(".media-bar-timeline");
         frames(1);
         assertEquals(900f, timeline.getValue(), 0f);
         timeline.setValue(450f);
@@ -338,7 +338,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         Commands.process().run("picture.speed.0.5", on);
         assertEquals(0.5, canvas.image().playback().speed(), 0.0);
         frames(1);
-        assertEquals("0.5×", ((ActionButton) preview.view().querySelector(".picture-player-speed")).getText());
+        assertEquals("0.5×", ((ActionButton) preview.view().querySelector(".media-bar-speed")).getText());
         boolean looped = canvas.image().loops();
         Commands.process().run(PictureCommands.LOOP, on);
         assertEquals(!looped, canvas.image().loops());
@@ -360,7 +360,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
         CgImage image = preview.canvas().image();
         until(() -> image.timeline() != null);
-        UIElement mark = (UIElement) preview.view().querySelector(".picture-player-mark");
+        UIElement mark = (UIElement) preview.view().querySelector(".media-bar-mark");
         image.playback().pause();
         frames(60);
         ClipPath triangle = mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH);
@@ -383,8 +383,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
         CgImage image = preview.canvas().image();
         until(() -> image.timeline() != null);
         frames(3);
-        UIElement play = (UIElement) preview.view().querySelector(".picture-player-play");
-        clickOn((UIElement) preview.view().querySelector(".picture-player-speed"));
+        UIElement play = (UIElement) preview.view().querySelector(".media-bar-play");
+        clickOn((UIElement) preview.view().querySelector(".media-bar-speed"));
         frames(3);
         for (UIElement each : document.querySelectorAll("menuitem")) {
             if (((MenuItem) each).getText().startsWith("0.5")) {
@@ -395,8 +395,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
         frames(20);
         assertEquals(0.5, image.playback().speed(), 0.0);
         assertSame(preview.canvas(), document.focus().focused());
-        UIElement speed = (UIElement) preview.view().querySelector(".picture-player-speed");
-        UIElement track = (UIElement) preview.view().querySelector(".picture-player-track");
+        UIElement speed = (UIElement) preview.view().querySelector(".media-bar-speed");
+        UIElement track = (UIElement) preview.view().querySelector(".media-bar-track");
         float width = track.box().width();
         for (double each : new double[] {0.2, 1.0, 1.1, 4.0}) {
             image.playback().speed(each);
@@ -421,7 +421,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         int[] at = centreOf(play);
         click(at[0] - 13, at[1]);
         assertFalse("a press beside it", image.playback().paused());
-        for (String control : new String[] {".picture-player-play", ".picture-player-timeline", ".picture-player-buttons > button", ".picture-toolbar > button"}) {
+        for (String control : new String[] {".media-bar-play", ".media-bar-timeline", ".media-bar-buttons > button", ".picture-toolbar > button"}) {
             clickOn((UIElement) preview.view().querySelector(control));
             assertSame(control, preview.canvas(), document.focus().focused());
             boolean before = image.playback().paused();
@@ -509,7 +509,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
             release(2f, 2f);
             frames(40);
             boolean dipped = !down.equals(String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE)));
-            assertEquals(button + " dips", button.hasClass("picture-player-play"), dipped);
+            assertEquals(button + " dips", button.hasClass("media-bar-play"), dipped);
         }
     }
 
@@ -544,8 +544,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
         image.playback().pause();
         image.playback().seek(0);
         frames(3);
-        UIElement line = (UIElement) preview.view().querySelector(".picture-player-timeline");
-        UIElement peek = (UIElement) preview.view().querySelector(".picture-player-peek");
+        UIElement line = (UIElement) preview.view().querySelector(".media-bar-timeline");
+        UIElement peek = (UIElement) preview.view().querySelector(".media-bar-peek");
         assertFalse(peek.hasState("shown"));
         Vector3f at = line.box().localToWorld().transformPosition(new Vector3f(line.box().width() * 0.5f, line.box().height() / 2f, 0f));
         move(at.x(), at.y());

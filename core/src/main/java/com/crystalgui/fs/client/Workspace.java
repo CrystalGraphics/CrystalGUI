@@ -1,5 +1,6 @@
 package com.crystalgui.fs.client;
 
+import com.crystalgui.fs.ContentHash;
 import java.nio.file.Paths;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -486,6 +487,52 @@ public final class Workspace {
         synchronized (lock) {
             Followed known = followed.get(project);
             return known == null ? null : known.copy;
+        }
+    }
+
+    /** Shows a create in its project's copy, and answers the folders that now differ. */
+    List<CgPath> expectCreated(Object by, Resource resource, boolean directory, byte[] content, String author) {
+        CgPath path = resource.asPath();
+        ProjectCopy copy = path == null || path.isProjectRoot() ? null : copy(path.project());
+        if (copy == null || copy.entry(path.path()) != null) return List.of();
+        String version = directory ? "" : ContentHash.of(content);
+        // Held already, so opening it asks for nothing
+        if (!directory) cache.put(version, content);
+        copy.expect(by, path.path(), new FsMessages.TreeEntry(path.path(), directory, directory ? 0 : content.length,
+                System.currentTimeMillis(), version, author));
+        return List.of(path.parent());
+    }
+
+    List<CgPath> expectRemoved(Object by, Resource resource) {
+        CgPath path = resource.asPath();
+        ProjectCopy copy = path == null || path.isProjectRoot() ? null : copy(path.project());
+        if (copy == null) return List.of();
+        for (FsMessages.TreeEntry each : copy.subtree(path.path())) copy.expect(by, each.path(), null);
+        return List.of(path.parent());
+    }
+
+    List<CgPath> expectMoved(Object by, Resource from, Resource to, boolean keep) {
+        CgPath source = from.asPath(), target = to.asPath();
+        if (source == null || target == null || source.isProjectRoot() || target.isProjectRoot()) return List.of();
+        ProjectCopy had = copy(source.project()), gets = copy(target.project());
+        if (had == null || gets == null) return List.of();
+        List<FsMessages.TreeEntry> moved = had.subtree(source.path());
+        if (!keep) for (FsMessages.TreeEntry each : moved) had.expect(by, each.path(), null);
+        for (FsMessages.TreeEntry each : moved) {
+            String at = target.path() + each.path().substring(source.path().length());
+            gets.expect(by, at, new FsMessages.TreeEntry(at, each.directory(), each.size(), each.mtime(), each.hash(),
+                    each.author()));
+        }
+        return source.parent().equals(target.parent()) ? List.of(source.parent())
+                : List.of(source.parent(), target.parent());
+    }
+
+    void settled(Object by, List<CgPath> folders, boolean done) {
+        for (CgPath folder : folders) {
+            ProjectCopy copy = copy(folder.project());
+            if (copy == null) continue;
+            if (done) copy.confirm(by);
+            else copy.refuse(by);
         }
     }
 

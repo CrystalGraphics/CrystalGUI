@@ -29,6 +29,7 @@ import com.crystalgui.workbench.extension.InspectorExtension;
 import com.crystalgui.workbench.extension.NotificationsExtension;
 import com.crystalgui.workbench.extension.PresenceExtension;
 import com.crystalgui.workbench.extension.ProblemsExtension;
+import com.crystalgui.workbench.search.FindExtension;
 import com.crystalgui.workbench.extension.ProjectExtension;
 import com.crystalgui.app.screens.InventoryScreen;
 
@@ -77,6 +78,7 @@ public final class CrystalGuiCorePlugin implements CrystalGuiPlugin {
                 .workbenchExtension(InspectorExtension::new)
                 .workbenchExtension(NotificationsExtension::new)
                 .workbenchExtension(ProblemsExtension::new)
+                .workbenchExtension(FindExtension::new)
                 .workbenchExtension(PresenceExtension::new)
                 .workbenchExtension(ProjectExtension::new)
                 .workbenchExtension(ShaderGraphContribution::new)

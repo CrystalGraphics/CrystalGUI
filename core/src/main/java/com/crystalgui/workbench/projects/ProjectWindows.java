@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -131,9 +132,14 @@ public final class ProjectWindows {
             if (there.isEmpty()) return;
             // A turn later: this window may still be being built
             context.runtime().host().post(() -> {
-                boolean opened = false;
-                for (String id : there) opened |= launch(id) != null;
-                if (opened) context.runtime().host().close(window);
+                boolean[] closed = {false};
+                for (String id : there) {
+                    launch(id).then(opened -> {
+                        if (opened == null || closed[0]) return;
+                        closed[0] = true;
+                        context.runtime().host().close(window);
+                    });
+                }
             });
         });
     }
@@ -171,20 +177,21 @@ public final class ProjectWindows {
             AppWindow from = DesktopApplicationHost.mainOf(window);
             WindowBounds bounds = from == null || project == null ? null : from.bounds(0, 0);
             boolean maximized = bounds != null && from.frame().isMaximized();
-            Application opened = launch(id);
-            if (opened == null || opened == window || alreadyOpen && project != null) return;
-            AppWindow to = DesktopApplicationHost.mainOf(opened);
-            if (!alreadyOpen && to != null && bounds != null) {
-                if (maximized) to.frame().maximize();
-                else to.moveTo(bounds.left(), bounds.top()).resizeTo(bounds.width(), bounds.height());
-            }
-            context.runtime().host().close(window);
+            launch(id).then(opened -> {
+                if (opened == null || opened == window || alreadyOpen && project != null) return;
+                AppWindow to = DesktopApplicationHost.mainOf(opened);
+                if (!alreadyOpen && to != null && bounds != null) {
+                    if (maximized) to.frame().maximize();
+                    else to.moveTo(bounds.left(), bounds.top()).resizeTo(bounds.width(), bounds.height());
+                }
+                context.runtime().host().close(window);
+            });
         });
     }
 
-    @Nullable
-    private Application launch(String id) {
-        return context.runtime().applications().launch(context.kind(), workspace, List.of(root(id)));
+    private CgReply<Application> launch(String id) {
+        return context.runtime().host().launchBehindLoading(context.runtime().applications(), context.kind(), workspace,
+                List.of(root(id)));
     }
 
     private static Resource root(String id) {

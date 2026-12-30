@@ -1,5 +1,6 @@
 package com.crystalgui.fs.server;
 
+import com.crystalgraphics.platform.service.CgGameThreads;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.async.SerialQueue;
@@ -46,9 +47,16 @@ public final class FileLane {
         work.run(onFileThread);
     }
 
+    /** Runs {@code then} on the server's thread: posted to it, or at the next {@link #deliver} where none is bound. */
     void onServer(Runnable then) {
-        if (jobs == null) then.run();
-        else back.add(then);
+        if (jobs == null) {
+            then.run();
+            return;
+        }
+        back.add(then);
+        CgGameThreads.Binding server = CgGameThreads.server();
+        // From the file thread only: a game's executor runs its own thread's work at once, inside whatever is delivering
+        if (server != null && server.isAvailable() && !server.isCurrent()) server.execute(this::deliver);
     }
 
     /** Runs what finished work left for the server thread. */

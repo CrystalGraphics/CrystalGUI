@@ -1,5 +1,11 @@
 package com.crystalgui.headless;
 
+import static org.junit.Assert.assertTrue;
+import java.util.List;
+import java.nio.file.Files;
+import com.crystalgui.fs.project.WorkspaceProject;
+import com.crystalgui.fs.project.ProjectRegistry;
+import com.crystalgui.fs.provider.LocalFileSystem;
 import com.crystalgui.fs.CgFileSystemException;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.provider.InMemoryFileSystem;
@@ -28,8 +34,8 @@ public class DiskTrashTest {
         Path root = temp.newFolder("trash").toPath();
         InMemoryFileSystem files = new InMemoryFileSystem().seed("p:dir/a.txt", "one").seed("p:dir/b.txt", "two");
         CgPath dir = CgPath.parse("p:dir");
-        String id = new DiskTrash(root).capture(files, dir, "someone");
-        files.delete(dir, true);
+        String id = new DiskTrash(root).take(files, dir, "someone");
+        assertFalse(files.exists(dir));
 
         DiskTrash restarted = new DiskTrash(root);
         WorkspaceTrash.Entry entry = restarted.list("p").get(0);
@@ -40,6 +46,27 @@ public class DiskTrashTest {
 
         assertArrayEquals("two".getBytes(StandardCharsets.UTF_8), files.read(CgPath.parse("p:dir/b.txt")));
         assertEquals(0, restarted.list("p").size());
+    }
+
+    @Test
+    public void aFolderOnDiskIsMovedOutAndBack() throws IOException {
+        Path project = temp.newFolder("project").toPath();
+        Files.createDirectories(project.resolve("dir/empty"));
+        Files.write(project.resolve("dir/a.txt"), "one".getBytes(StandardCharsets.UTF_8));
+        WorkspaceProject served = new WorkspaceProject("p", "p", project);
+        LocalFileSystem files = new LocalFileSystem(new ProjectRegistry().register(() -> List.of(served)));
+        Path root = temp.newFolder("moved").toPath();
+        DiskTrash trash = new DiskTrash(root);
+
+        String id = trash.take(files, CgPath.parse("p:dir"), "someone");
+        assertFalse(Files.exists(project.resolve("dir")));
+        assertTrue(Files.isRegularFile(root.resolve("p").resolve(id).resolve("content/a.txt")));
+        assertEquals(3, trash.list("p").get(0).size());
+
+        trash.restore(files, id);
+        assertTrue(Files.isDirectory(project.resolve("dir/empty")));
+        assertArrayEquals("one".getBytes(StandardCharsets.UTF_8), Files.readAllBytes(project.resolve("dir/a.txt")));
+        assertEquals(0, trash.list("p").size());
     }
 
     @Test
