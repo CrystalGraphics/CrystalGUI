@@ -34,6 +34,49 @@ public record LinkPreview(String title, String site, String author, String pictu
                 resolve(address, found.picture), found.video, resolve(address, found.oembed));
     }
 
+    /**
+     * The page an embed's address is of, which is where its title and picture are: YouTube's, Vimeo's and Twitch's
+     * players. Any other address is returned as it is.
+     *
+     * <pre>{@code
+     * LinkPreview.pageOf("https://www.youtube.com/embed/abc?si=1");   // https://www.youtube.com/watch?v=abc
+     * }</pre>
+     */
+    public static String pageOf(String address) {
+        URI uri;
+        try {
+            uri = URI.create(address);
+        } catch (IllegalArgumentException wrong) {
+            return address;
+        }
+        String host = uri.getHost(), path = uri.getPath(), query = uri.getRawQuery();
+        if (host == null || path == null) return address;
+        host = host.startsWith("www.") ? host.substring(4) : host;
+        if ((host.equals("youtube.com") || host.equals("youtube-nocookie.com")) && path.startsWith("/embed/")) {
+            String id = path.substring("/embed/".length());
+            if (!id.equals("videoseries")) return "https://www.youtube.com/watch?v=" + id;
+            String list = parameter(query, "list");
+            return list.isEmpty() ? address : "https://www.youtube.com/playlist?list=" + list;
+        }
+        if (host.equals("player.vimeo.com") && path.startsWith("/video/")) {
+            return "https://vimeo.com/" + path.substring("/video/".length());
+        }
+        if (host.equals("player.twitch.tv")) {
+            String channel = parameter(query, "channel"), video = parameter(query, "video");
+            if (!channel.isEmpty()) return "https://www.twitch.tv/" + channel;
+            if (!video.isEmpty()) return "https://www.twitch.tv/videos/" + video.replaceFirst("^v", "");
+        }
+        return address;
+    }
+
+    private static String parameter(@Nullable String query, String name) {
+        if (query == null) return "";
+        for (String each : query.split("&")) {
+            if (each.startsWith(name + "=")) return each.substring(name.length() + 1);
+        }
+        return "";
+    }
+
     /** This, with what {@code json} adds. What is not an oEmbed document leaves it as it is. */
     public LinkPreview withOembed(String json) {
         JsonElement parsed;

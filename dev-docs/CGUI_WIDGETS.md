@@ -774,6 +774,23 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - Parts: `site`, `author`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`. States: `pictured`,
   `video`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
 
+**In an HTML or Markdown view** the same card comes three ways:
+
+```html
+<linkcard href="https://example.com/raid" title="Raid notes" thumbnail="raid.png"></linkcard>
+<iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ"></iframe>     <!-- a pasted embed: the video's own page -->
+```
+
+```markdown
+https://www.youtube.com/watch?v=aqz-KE-bpKQ
+```
+
+- A bare address on a line of its own gets a card under it. `<https://…>` and `[words](https://…)` don't.
+  `MarkdownView.linkCards(false)` turns it off; the workbench's preview has it off until
+  `editor.previewLinkCards` is set, as each card loads from its site.
+- Every address a page's card loads is asked of `HtmlHost.picture` first, so a host that refuses the web gets an
+  empty card.
+
 ## 7. `Scroller` and `ScrollerView`
 
 **Scrolling is an ordinary `UINode` capability**: an element with `overflow: hidden`/`auto` scrolls

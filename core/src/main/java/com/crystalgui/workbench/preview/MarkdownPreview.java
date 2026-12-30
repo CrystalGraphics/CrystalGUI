@@ -32,15 +32,21 @@ public final class MarkdownPreview extends PagePreview {
     private final MarkdownView page = new MarkdownView(host);
     /** The text's scroll offset the page was last put at. */
     private float followed = Float.NaN;
+    /** Read by the worker that makes the page. */
+    private volatile boolean linkCards;
 
     public MarkdownPreview(WorkbenchContext workbench, Document document) {
         super(workbench, document);
         root.addClass(CLASS);
         scroller.append(page);
         holds(scroller);
-        root.whileConnected(() -> WorkbenchSettings.host(root, workbench).onChanged.connect(change -> resize()));
+        root.whileConnected(() -> WorkbenchSettings.host(root, workbench).onChanged.connect(change -> {
+            resize();
+            cards();
+        }));
         root.onConnected(() -> {
             resize();
+            cards();
             root.document().scheduler().afterLayout(root, seconds -> follow());
         });
     }
@@ -57,7 +63,14 @@ public final class MarkdownPreview extends PagePreview {
 
     @Override
     protected HtmlNode read(String text) {
-        return MarkdownHtml.of(text);
+        return linkCards ? MarkdownHtml.withLinkCards(text) : MarkdownHtml.of(text);
+    }
+
+    private void cards() {
+        boolean wanted = workbench.resolve(WorkbenchSettings.PREVIEW_LINK_CARDS);
+        if (wanted == linkCards) return;
+        linkCards = wanted;
+        reread();
     }
 
     /** How big the page's text is, in pixels: every Markdown preview's. */

@@ -116,11 +116,29 @@ public final class MarkdownHtml {
         return of(text, PARSER);
     }
 
+    /**
+     * As {@link #of}, with a {@code <linkcard>} under every bare address that has a line to itself, as a chat shows a
+     * link. {@code <https://...>} and {@code [words](https://...)} stay links alone.
+     *
+     * <pre>{@code
+     * view.show(MarkdownHtml.withLinkCards("Watch this:\n\nhttps://www.youtube.com/watch?v=aqz-KE-bpKQ"));
+     * }</pre>
+     */
+    public static HtmlNode withLinkCards(String text) {
+        return of(text, PARSER, true);
+    }
+
     /** Read by a parser of your own, from {@link #parser}. */
     public static HtmlNode of(String text, Parser parser) {
+        return of(text, parser, false);
+    }
+
+    private static HtmlNode of(String text, Parser parser, boolean cards) {
         int start = pastFrontMatter(text);
         Writer writer = new Writer(start);
-        writer.write(parser.parse(start == 0 ? text : text.substring(start)));
+        String body = start == 0 ? text : text.substring(start);
+        if (cards) writer.cardSource = body;
+        writer.write(parser.parse(body));
         HtmlNode page = writer.page.finish();
         // What a stylesheet for Markdown looks for, GitHub's and IntelliJ's
         page.first("body").offer(new HtmlAttribute("class", "markdown-body"));
@@ -255,6 +273,7 @@ public final class MarkdownHtml {
                 ticked = null;
                 if (task == null) {
                     block("p", paragraph);
+                    if (cardSource != null) card(paragraph);
                     return;
                 }
                 page.line();
@@ -265,6 +284,23 @@ public final class MarkdownHtml {
                 at(paragraph);
                 page.end("p").line();
             }
+        }
+
+        /** The Markdown, when bare addresses get cards. */
+        private String cardSource;
+
+        // <...> and [words](...) start with their bracket, a bare address with itself
+        private void card(Paragraph paragraph) {
+            if (!(paragraph.getFirstChild() instanceof Link link) || link.getNext() != null
+                    || !(link.getFirstChild() instanceof Text words) || words.getNext() != null) return;
+            List<SourceSpan> spans = link.getSourceSpans();
+            if (spans.isEmpty()) return;
+            char opens = cardSource.charAt(spans.get(0).getInputIndex());
+            String to = link.getDestination();
+            if (opens == '<' || opens == '[' || !to.startsWith("http://") && !to.startsWith("https://")) return;
+            page.line();
+            page.start("linkcard", new HtmlAttribute("href", Escaping.percentEncodeUrl(to)));
+            page.end("linkcard").line();
         }
 
         /** A box to tick whose item's paragraph has not started yet. */

@@ -10036,6 +10036,10 @@ com/crystalgui/html/element/HtmlHost
   method public picture (Ljava/lang/String;)Ljava/lang/String;
   method public screen ()Lcom/crystalgui/style/sheet/MediaQuery$Screen;
   method public stylesheet (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/html/element/HtmlLinkCard
+  access public,final
+  extends com/crystalgui/html/element/HtmlElement
+  method public attributesChanged ()V
 com/crystalgui/html/element/HtmlPatch
   access public,final
   extends java/lang/Object
@@ -10257,6 +10261,7 @@ com/crystalgui/markdown/MarkdownHtml
   method public,static parser (Ljava/util/List;)Lcom/crystalgui/markdown/parser/Parser;
   method public,static pastFrontMatter (Ljava/lang/String;)I
   method public,static tree (Ljava/lang/String;)Lcom/crystalgui/markdown/node/Node;
+  method public,static withLinkCards (Ljava/lang/String;)Lcom/crystalgui/html/tree/HtmlNode;
 com/crystalgui/markdown/edit/MarkdownCommands
   access public,final
   extends java/lang/Object
@@ -11407,6 +11412,7 @@ com/crystalgui/markdown/view/MarkdownView
   method protected disconnected ()V
   method protected finish (Lcom/crystalgui/html/tree/HtmlNode;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public <init> (Lcom/crystalgui/html/element/HtmlHost;)V
+  method public linkCards (Z)Lcom/crystalgui/markdown/view/MarkdownView;
   method public text (Ljava/lang/String;)Lcom/crystalgui/markdown/view/MarkdownView;
   method public,static language (Ljava/lang/String;)Lcom/crystalgui/text/syntax/Language;
 com/crystalgui/render/CgUiPaintContext
@@ -26216,6 +26222,7 @@ com/crystalgui/widget/link/LinkPreview
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static page (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
+  method public,static pageOf (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/widget/link/UILinkCard
   access public
   extends com/crystalgui/ui/dom/UIElement

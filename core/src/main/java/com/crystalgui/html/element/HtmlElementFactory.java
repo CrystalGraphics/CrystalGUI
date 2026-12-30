@@ -94,6 +94,13 @@ public final class HtmlElementFactory {
             case "video", "audio" -> {
                 return styled(new HtmlMedia(node, host));
             }
+            case "linkcard" -> {
+                return styled(new HtmlLinkCard(node, host));
+            }
+            case "iframe" -> {
+                // A frame of a file or of nothing stays an empty box
+                if (HtmlLinkCard.framed(node) != null) return styled(new HtmlLinkCard(node, host));
+            }
             case "object", "embed" -> {
                 // One that is not a picture shows what is in it
                 if (HtmlImage.shows(node)) return styled(new HtmlImage(node, host));

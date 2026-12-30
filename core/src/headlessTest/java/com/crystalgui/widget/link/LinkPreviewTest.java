@@ -1,8 +1,10 @@
 package com.crystalgui.widget.link;
 
+import com.crystalgui.markdown.MarkdownHtml;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class LinkPreviewTest {
@@ -26,6 +28,27 @@ public class LinkPreviewTest {
         assertEquals("BiggZim Ch.", named.author());
         assertEquals("YouTube", named.site());
         assertEquals(page.picture(), named.picture());
+    }
+
+    @Test
+    public void anEmbedIsItsPage() {
+        assertEquals("https://www.youtube.com/watch?v=abc", LinkPreview.pageOf("https://www.youtube.com/embed/abc?si=1"));
+        assertEquals("https://vimeo.com/12", LinkPreview.pageOf("https://player.vimeo.com/video/12"));
+        assertEquals("https://www.twitch.tv/videos/34", LinkPreview.pageOf("https://player.twitch.tv/?video=v34&parent=x"));
+        assertEquals("https://example.com/embed/abc", LinkPreview.pageOf("https://example.com/embed/abc"));
+    }
+
+    @Test
+    public void onlyABareAddressOnItsOwnLineGetsACard() {
+        for (String bare : new String[] {"https://youtu.be/a_b_c?t=1&x=2", "https://example.com/watch   ",
+                "text\n\n  https://example.com\n\nmore", "www.example.com"}) {
+            assertTrue(bare, MarkdownHtml.withLinkCards(bare).markup().contains("<linkcard"));
+        }
+        for (String plain : new String[] {"<https://example.com>", "[https://example.com](https://example.com)",
+                "see https://example.com", "- https://example.com\n- https://example.org", "a@example.com"}) {
+            assertFalse(plain, MarkdownHtml.withLinkCards(plain).markup().contains("<linkcard"));
+        }
+        assertFalse(MarkdownHtml.of("https://example.com").markup().contains("<linkcard"));
     }
 
     @Test
