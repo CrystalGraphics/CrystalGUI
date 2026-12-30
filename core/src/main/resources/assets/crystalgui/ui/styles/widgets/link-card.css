@@ -27,6 +27,7 @@ linkcard {
     border-left: 4px solid var(--link-card-accent);
     border-radius: var(--radius-small);
     background: var(--link-card-bg);
+    box-shadow: var(--link-card-shadow);
 
     &:state(site-youtube) {
         border-left-color: var(--link-card-youtube);
