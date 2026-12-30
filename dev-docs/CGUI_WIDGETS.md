@@ -744,7 +744,8 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
 - In a page or in Markdown, `<video>` and `<audio>` are these (`src` or `<source>`, `poster`, `controls`, `loop`,
   `muted`, `autoplay`). The tag is the box a page's CSS sizes; its sheets don't reach the controls.
 - Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC menu
-  chooses them, and the audio track where a file has several. Captions draw over the film, above the bar.
+  chooses them, and the audio track where a file has several. Captions draw over the film, above the bar, and so
+  do an ASS track's bottom lines while the bar is up (signs a script places stay where they are).
 - A subtitle file (ASS, SSA, SubRip, WebVTT) dropped on a video is added and shown, as is one picked with *Add
   Subtitles…*; in Java, `video.addSubtitles(List.of(path))`.
 - The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.

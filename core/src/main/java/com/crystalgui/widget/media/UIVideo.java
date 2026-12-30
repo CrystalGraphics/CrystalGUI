@@ -78,7 +78,7 @@ public class UIVideo extends UIMedia {
     private final UIImage poster = new UIImage();
     private final UIElement captions = new UIElement();
     private String posterAddress = "";
-    private boolean fullScreen, started;
+    private boolean fullScreen, started, barUp;
     /** A single click's play or pause, held until it cannot be the first of a double click. */
     @Nullable
     private Connection click;
@@ -249,7 +249,10 @@ public class UIVideo extends UIMedia {
             started = true;
             poster.setDisplayed(false);
         }
-        if (player.hasVideo() && !player.paused()) screen.repaint();
+        boolean up = !bar().isResting();
+        // Paused too: the subtitles move out from under the bar, or back
+        if (player.hasVideo() && (!player.paused() || up != barUp)) screen.repaint();
+        barUp = up;
     }
 
     /** Where the film is drawn. */
@@ -285,12 +288,20 @@ public class UIVideo extends UIMedia {
             DrawableAlign at = style.get(StylePropertyRegistry.OBJECT_POSITION);
             shownWidth = Math.round(width * ctx.canvas().deviceScale());
             shownHeight = Math.round(height * ctx.canvas().deviceScale());
+            float top = (box.height() - height) * at.yFactor() + at.yOffset();
+            playing.subtitleLift(covered(top, height));
             picture = null;
             ctx.passes(convert);
             if (picture == null) return;
             // The element clips what cover and none spill
-            ctx.canvas().image(picture, (box.width() - width) * at.xFactor() + at.xOffset(),
-                    (box.height() - height) * at.yFactor() + at.yOffset(), width, height);
+            ctx.canvas().image(picture, (box.width() - width) * at.xFactor() + at.xOffset(), top, width, height);
+        }
+
+        /** How much of the picture's height is under the bar. */
+        private float covered(float top, float height) {
+            Box controls = bar().box();
+            if (controls == null || bar().isResting() || height <= 0) return 0;
+            return (top + height - controls.y()) / height;
         }
     }
 }
