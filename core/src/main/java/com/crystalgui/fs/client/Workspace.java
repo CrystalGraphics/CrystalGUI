@@ -376,6 +376,11 @@ public final class Workspace {
         }
 
         @Override
+        public String stamp(Resource resource) {
+            return delegate.stamp(resource);
+        }
+
+        @Override
         @Nullable
         public Watcher watch(Resource resource) {
             return delegate.watch(resource);

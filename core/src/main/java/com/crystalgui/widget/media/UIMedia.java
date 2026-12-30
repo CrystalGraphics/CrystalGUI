@@ -15,6 +15,7 @@ import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -190,6 +191,13 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         Objects.requireNonNull(bytes, "bytes");
         src = "";
         source(name, () -> CgMedia.open(name, bytes));
+        return this;
+    }
+
+    /** A file on this computer, streamed from where it is: called again, it starts over. */
+    public UIMedia source(Path file) {
+        src = "";
+        source(String.valueOf(file.getFileName()), () -> CgMedia.open(file.toString()));
         return this;
     }
 

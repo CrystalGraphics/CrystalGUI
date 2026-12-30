@@ -9,6 +9,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -48,6 +49,7 @@ import com.crystalgui.ui.service.TransferFiles;
 import org.joml.Vector2f;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.document.DocumentState;
+import com.crystalgui.document.FileDocumentModel;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -148,6 +150,29 @@ public class OutsideFileTest extends UiDocumentTestBase {
         if (clientEnd != null) clientEnd.close("test over");
         if (serverEnd != null) serverEnd.close("test over");
         CgProtocols.resetForTesting();
+    }
+
+    /** Over what a file may be to be read into memory: a film is streamed, so it opens all the same. */
+    @Test
+    public void aLargeFilmOpensWithoutBeingRead() throws IOException {
+        Path film = folder.newFile("episode.mp4").toPath();
+        try (RandomAccessFile sparse = new RandomAccessFile(film.toFile(), "rw")) {
+            sparse.setLength(65L << 20);
+        }
+        Resource at = LocalFiles.resource(film);
+        workbench.open(at);
+        waitFor("the film to open", () -> workbench.editors().tabs().stream()
+                .anyMatch(tab -> at.equals(tab.resource()) && tab.document() != null));
+        Document opened = workbench.editors().tabs().stream().filter(tab -> at.equals(tab.resource()))
+                .findFirst().orElseThrow(AssertionError::new).document();
+        assertTrue(opened.model() instanceof FileDocumentModel);
+
+        String before = opened.etag();
+        try (RandomAccessFile sparse = new RandomAccessFile(film.toFile(), "rw")) {
+            sparse.setLength(66L << 20);
+        }
+        waitFor("the change to be noticed", () -> !before.equals(opened.etag()));
+        assertEquals(DocumentState.CLEAN, opened.state());
     }
 
     @Test

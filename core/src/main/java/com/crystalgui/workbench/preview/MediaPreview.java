@@ -3,6 +3,7 @@ package com.crystalgui.workbench.preview;
 import com.crystalgui.document.BytesDocumentModel;
 import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentEditor;
+import com.crystalgui.document.FileDocumentModel;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -26,7 +27,7 @@ final class MediaPreview implements DocumentEditor {
     private final UIElement root = new UIElement();
     private final UIMedia media;
     private final UIText info = new UIText("");
-    private int bytes;
+    private long bytes;
 
     MediaPreview(Document document, UIMedia media) {
         this.document = document;
@@ -48,9 +49,13 @@ final class MediaPreview implements DocumentEditor {
     }
 
     private void read() {
-        if (!(document.model() instanceof BytesDocumentModel file)) return;
-        bytes = file.bytes().length;
-        media.source(document.resource().name(), file.bytes());
+        if (document.model() instanceof FileDocumentModel streamed) {
+            bytes = streamed.file().toFile().length();
+            media.source(streamed.file());
+        } else if (document.model() instanceof BytesDocumentModel file) {
+            bytes = file.bytes().length;
+            media.source(document.resource().name(), file.bytes());
+        }
     }
 
     private void tell() {

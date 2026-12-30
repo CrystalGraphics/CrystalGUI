@@ -3,8 +3,10 @@ package com.crystalgui.fs.client;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.fs.protocol.FsMethods;
+import com.crystalgui.document.FileDocumentModel;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.core.async.JobScheduler;
+import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -242,13 +244,15 @@ public final class WorkspaceDocuments implements Disposable {
         // ONE DOOR. A project resource goes over the wire; a decompiled class or a generated shader goes
         // to whatever registered its scheme. Routing here is what makes this the ONE open lane -- the
         // second lane existed because there was nowhere else to say it.
-        workspace.readHeld(resource)
-                .onError(opened::fail)
+        Path disk = !fromServer && kind.readsFromDisk(resource) ? workspace.diskPath(resource) : null;
+        CgReply<FileOperations.Content> read = disk == null ? workspace.readHeld(resource)
+                : CgReply.of(new FileOperations.Content(new byte[0], stamp(resource)));
+        read.onError(opened::fail)
                 .then(content -> {
                     Document document;
                     try {
-                        document = new Document(resource, kind,
-                                kind.createModel(resource, content.bytes()));
+                        document = new Document(resource, kind, disk == null
+                                ? kind.createModel(resource, content.bytes()) : new FileDocumentModel(disk));
                     } catch (RuntimeException undecodable) {
                         // A model that cannot take the bytes must FAIL rather than open empty: an empty
                         // document reports itself modified against the file it could not read, and the
@@ -281,6 +285,11 @@ public final class WorkspaceDocuments implements Disposable {
                     opened.resolve(reference);
                 });
         return opened;
+    }
+
+    private String stamp(Resource resource) {
+        ContentProvider provider = workspace.providerFor(resource);
+        return provider == null ? "" : provider.stamp(resource);
     }
 
     /** Another reference on a document already open, or null. */
@@ -403,7 +412,8 @@ public final class WorkspaceDocuments implements Disposable {
                 // ALREADY WHAT WE HOLD. Every client hears about its own writes, so this is mostly a
                 // document being told about the save it just made -- and re-reading the file it just
                 // wrote is a round trip to arrive where it already is.
-                if (!change.etag().isEmpty() && change.etag().equals(document.etag())) {
+                String etag = document.model() instanceof FileDocumentModel ? stamp(document.resource()) : change.etag();
+                if (!etag.isEmpty() && etag.equals(document.etag())) {
                     // Put back as it was: there is a file to save to again
                     if (document.state() == DocumentState.ORPHANED) {
                         document.setState(document.isDirty() ? DocumentState.DIRTY : DocumentState.CLEAN);
@@ -431,6 +441,10 @@ public final class WorkspaceDocuments implements Disposable {
         if (document.isDirty() && !force) {
             return CgReply.failed(FsError.conflict(
                     "there is unsaved work; reloading would discard it", document.etag()));
+        }
+        if (document.model() instanceof FileDocumentModel) {
+            document.adopt(new byte[0], stamp(document.resource()));
+            return CgReply.of(null);
         }
         CgPendingReply<Void> done = new CgPendingReply<>(null);
         // THE ONE DOOR, exactly as the open path takes. Read straight through `files().read` this took

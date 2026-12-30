@@ -78,7 +78,8 @@ final class LocalFileWatcher implements ContentProvider.Watcher {
             missingSince = 0;
             reportedGone = false;
             if (!back && at == modified && attributes.size() == size) return;
-            String version = LocalFiles.versionOf(Files.readAllBytes(file));
+            String version = attributes.size() > LocalFiles.MOST_BYTES ? LocalFiles.stamp(attributes)
+                    : LocalFiles.versionOf(Files.readAllBytes(file));
             modified = at;
             size = attributes.size();
             found = new FsMessages.FileChange(resource.toString(), FsMessages.ChangeKind.MODIFIED, version);

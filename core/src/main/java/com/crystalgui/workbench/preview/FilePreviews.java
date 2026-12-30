@@ -47,13 +47,13 @@ public final class FilePreviews {
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:html", "Page")
                 .files(DocumentKind.FilePatterns.extension("html"), DocumentKind.FilePatterns.extension("htm"))
                 .view(HtmlPreview::new));
-        FilePreview sounds = FilePreview.of("crystalgui:sound", "Sound")
+        FilePreview sounds = FilePreview.of("crystalgui:sound", "Sound").streams()
                 .view(document -> new MediaPreview(document, new UIAudio()));
         for (String each : SOUNDS) {
             sounds.files(DocumentKind.FilePatterns.extension(each));
         }
         contribute(Owner.PROCESS, sounds);
-        FilePreview films = FilePreview.of("crystalgui:film", "Video")
+        FilePreview films = FilePreview.of("crystalgui:film", "Video").streams()
                 .view(document -> new MediaPreview(document, new UIVideo()));
         for (String each : FILMS) {
             films.files(DocumentKind.FilePatterns.extension(each));

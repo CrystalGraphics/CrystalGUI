@@ -61,7 +61,7 @@ public final class BinaryFileView implements DocumentEditor {
      * {@code 1.4 MB}. Powers of 1024 with decimal names, which is what every file manager on every
      * platform shows and therefore what a reader will compare this against.
      */
-    public static String size(int bytes) {
+    public static String size(long bytes) {
         if (bytes < 1024) return bytes + (bytes == 1 ? " byte" : " bytes");
         String[] units = {"KB", "MB", "GB"};
         double scaled = bytes;

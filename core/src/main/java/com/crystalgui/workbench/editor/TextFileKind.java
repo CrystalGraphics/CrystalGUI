@@ -1,10 +1,12 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.workbench.preview.FilePreview;
 import com.crystalgui.workbench.preview.PictureHover;
 import com.crystalgui.workbench.preview.PreviewSplit;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.BytesDocumentModel;
 import com.crystalgui.document.DocumentKind;
+import com.crystalgui.document.FileDocumentModel;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.text.TextEncoding;
 import com.crystalgui.text.cursor.IndentationProvider;
@@ -40,6 +42,10 @@ public final class TextFileKind {
         // class opens through this one too, which is what makes the viewer lane unnecessary rather than
         // merely shorter -- see EditorService.
         return DocumentKind.of(Workbench.FILE_TYPE, "File").fallback()
+                .fromDisk(resource -> {
+                    FilePreview preview = workbench.previews().forResource(resource);
+                    return preview != null && preview.isStreaming();
+                })
                 // THE MODEL WIRES THE LANGUAGE, because the language belongs to the DOCUMENT and not to a
                 // view of it. It hung off the editor, so two panes onto one file held two parse trees and
                 // a document with no tab could not analyse at all -- which is the state the Problems
@@ -74,6 +80,7 @@ public final class TextFileKind {
                     // and offers no way to write nonsense back; VS Code's binary editor and IntelliJ's
                     // "file is not displayable" occupy the same slot.
                     DocumentEditor preview = workbench.previews().open(workbench, document);
+                    if (document.model() instanceof FileDocumentModel && preview != null) return preview;
                     if (document.model() instanceof BytesDocumentModel binary) {
                         if (preview != null) return preview;
                         return new BinaryFileView(document.resource(), binary);
