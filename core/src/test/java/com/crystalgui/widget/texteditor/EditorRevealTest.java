@@ -27,6 +27,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class EditorRevealTest extends EditorTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /** Long enough that the middle of the file is nowhere near either end's clamp. */
     private static String lines() {
         StringBuilder text = new StringBuilder();

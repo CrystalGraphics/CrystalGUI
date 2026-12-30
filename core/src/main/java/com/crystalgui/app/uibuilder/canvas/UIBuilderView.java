@@ -22,8 +22,6 @@ import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.undo.CompositeEdit;
 import com.crystalgui.core.undo.Edit;
 import com.crystalgui.document.DocumentEditor;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.layout.ContextToolbar;
@@ -185,7 +183,6 @@ public final class UIBuilderView implements DocumentEditor {
         this.contextBar = new ContextToolbar(toolbar);
         surface.modes().showOptionsIn(contextBar);
         this.pane = new BuilderPane(contextBar, surface);
-        pane.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // The document's own sheets, once there is a window to put them on. Installing them here would
         // reach a file from a constructor that a server also runs.
         surface.onDidConnect.connect(this::installSheets);

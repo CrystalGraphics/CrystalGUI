@@ -9,6 +9,9 @@
  */
 
 tableview {
+    box-sizing: border-box;
+    display: flex;
+
     .table-header,
     .table-header-cell,
     .list-row {

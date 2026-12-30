@@ -81,16 +81,8 @@ public final class FlexShorthand implements Shorthand {
         return token.indexOf('(') >= 0 && LayoutProperties.FLEX_BASIS.valueParser.parse(token).compute() != null;
     }
 
-    /**
-     * The basis {@code flex: 1} leaves out: CSS's {@code 0%}. A negative zero, so that today's layout can go on reading
-     * it as {@code 0px} and a written {@code 0%} stays what it says.
-     */
-    private static final TaffyDimension OMITTED_BASIS = TaffyDimension.percent(-0f);
-
-    /** Whether a flex basis is the one the shorthand filled in. */
-    public static boolean isOmitted(TaffyDimension basis) {
-        return basis.isPercent() && Float.floatToRawIntBits(basis.getValue()) == Float.floatToRawIntBits(-0f);
-    }
+    /** The basis {@code flex: 1} leaves out. */
+    private static final TaffyDimension OMITTED_BASIS = TaffyDimension.percent(0f);
 
     private static boolean isKeyword(String token) {
         String t = token.toLowerCase(Locale.ROOT);

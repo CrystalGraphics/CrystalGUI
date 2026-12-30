@@ -134,6 +134,11 @@ scrollerview {
     display: flex;
 }
 
+listview {
+    box-sizing: border-box;
+    display: flex;
+}
+
 :state(scroll-view) {
     position: relative;
 

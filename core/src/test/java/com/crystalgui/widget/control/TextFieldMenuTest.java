@@ -17,6 +17,11 @@ import static org.junit.Assert.*;
 /** A text field's right-click menu: it opens and stays, and a popover the field is in stays open under it. */
 public class TextFieldMenuTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private TextField field;
 
     @Before

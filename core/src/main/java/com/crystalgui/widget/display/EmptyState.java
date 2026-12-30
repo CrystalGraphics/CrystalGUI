@@ -93,11 +93,6 @@ public class EmptyState extends UIElement {
         return note;
     }
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public EmptyState(String heading, String... lines) {
         super(NAME);
         ShadowRoot shadow = attachShadow();

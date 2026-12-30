@@ -29,6 +29,11 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 /** Where the shell puts an application's popups, on the shell's real styles: over where the application drew them. */
 public class PopupPlacementTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final class Stub implements AppDocument.Backend {
         final List<CgSystemInput.Mouse.Event> mouse = new ArrayList<>();
         final List<CgSystemInput.Keyboard.Event> keys = new ArrayList<>();

@@ -434,8 +434,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (unsized()) return "";
         String piece = lead + ownContent(true) + trail;
         String mode = computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
-        // Today's values start at preserve and have always dropped it, so only an app on the web's keeps it
-        boolean kept = getStyle().webDefaultsInside() && (mode.equals("preserve") || mode.equals("break-spaces"));
+        boolean kept = mode.equals("preserve") || mode.equals("break-spaces");
         return afterSpace && !kept && piece.startsWith(" ") ? piece.substring(1) : piece;
     }
 
@@ -518,11 +517,6 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     @Override
-    public float inlineLineHeight() {
-        return lineHeightPx();
-    }
-
-    @Override
     public CgTextLayout.Request inlineRequest(CgStyledText paragraph) {
         return styled(CgTextLayout.of(paragraph, resolveGroup()));
     }
@@ -551,9 +545,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /**
-     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values,
-     * unless {@code pixel-snap} is {@code none}. 0
-     * elsewhere, a widget's own label in another app included.
+     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are; 0 where
+     * {@code pixel-snap} is {@code none}.
      */
     private float wholePixels() {
         if (!getStyle().wholePixels()) return 0f;
@@ -2188,9 +2181,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return "UIText(" + Objects.toString(text.get(), "") + ")";
     }
 
-    /** What {@code font-variant-emoji} comes to: on a browser's values {@code normal} is Unicode's own list, as in Chrome, so an arrow is text. */
+    /** What {@code font-variant-emoji} comes to: {@code normal} is Unicode's own list, as in Chrome, so an arrow is text. */
     private CgFontVariantEmoji variantEmoji(GeneralGroup general) {
         CgFontVariantEmoji written = general.fontVariantEmoji();
-        return written == CgFontVariantEmoji.NORMAL && getStyle().webDefaultsInside() ? CgFontVariantEmoji.UNICODE : written;
+        return written == CgFontVariantEmoji.NORMAL ? CgFontVariantEmoji.UNICODE : written;
     }
 }

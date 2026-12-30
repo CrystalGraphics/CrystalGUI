@@ -41,6 +41,11 @@ import org.junit.Test;
  */
 public class TextEditorBatchPortTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private TextEditor editor;
 
     private TextEditor editor(String text) {

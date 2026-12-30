@@ -194,11 +194,10 @@ final class InlineLayout {
         // And `-webkit-box` with a line clamp, which is how the web writes one
         boolean clampBox = style.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT)
                 && style.get(StylePropertyRegistry.LINE_CLAMP).lines() > 0;
-        // A web table's cells and captions are blocks to the layout, though their `display` value is not
+        // A table's cells and captions are blocks to the layout, though their `display` value is not
         TableDisplay part = style.get(StylePropertyRegistry.TABLE_DISPLAY);
-        boolean cell = box.bridge.style.webLayout && (part == TableDisplay.CELL || part == TableDisplay.CAPTION);
-        return (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
-                && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox || cell)
+        boolean cell = part == TableDisplay.CELL || part == TableDisplay.CAPTION;
+        return (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox || cell)
                 && (style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE || blockified(box))
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY
                 && !(box.node instanceof InlineText);
@@ -206,7 +205,6 @@ final class InlineLayout {
 
     /** Whether an inline element is a block where it is: a float, out of flow, or an item of a flex or grid container. */
     private static boolean blockified(Box box) {
-        if (!box.node.computedStyle().webDefaults()) return false;
         if (floated(box) || outOfFlow(box)) return true;
         // A table's cell is a flex container to the layout, and holds lines all the same
         if (box.host() == null || formsRuns(box.host())) return false;
@@ -254,10 +252,8 @@ final class InlineLayout {
         if (position == TaffyPosition.ABSOLUTE || box.fixedIn != null) return false;
         InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
         if (level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK || level == InlineDisplay.RUBY) return true;
-        // Nothing placed it. On today's values a text joins the line; on a browser's it is a block, as a <p> is, and only
-        // ::before and ::after start as inline
-        if (style.isSet(LayoutProperties.DISPLAY)) return false;
-        return style.webDefaults() ? box.node.generatedFor() != null || box.node.isTextNode() : box.node instanceof InlineText;
+        // Nothing placed it: a block, as a <p> is, and only ::before and ::after start as inline
+        return !style.isSet(LayoutProperties.DISPLAY) && (box.node.generatedFor() != null || box.node.isTextNode());
     }
 
     // Positioned against something else: it neither joins a line nor ends one
@@ -567,7 +563,7 @@ final class InlineLayout {
                 // The narrowest a paragraph can be: broken after every word
                 boolean narrowest = Float.isNaN(known.width)
                         && (available.width.isMinContent() || available.width.isDefinite() && width <= 0f);
-                if (narrowest && web(run)) {
+                if (narrowest) {
                     fresh(run);
                     // One line cut short is no narrower for it: only what clips it is
                     if (run.cuts && !run.wraps) narrowest = false;
@@ -577,7 +573,7 @@ final class InlineLayout {
                 Flowed flowed = narrowest ? narrowest(run, width / zoom) : flow(run, Float.isNaN(width) ? 0f : width / zoom);
                 // Whole pixels up: the engine rounds, and a hair under its own width would wrap the last word. A browser's
                 // layout keeps 64ths of one, and so does ours on its values
-                float step = web(run) ? 64f : 1f;
+                float step = 64f;
                 float whole = (float) Math.ceil(flowed.width() * zoom * step) / step;
                 if (!flowed.floats().isEmpty()) run.placed = placed(run, flowed);
                 float inked = !Float.isNaN(width) && width > 1f ? Math.min(whole, width) : whole;
@@ -789,7 +785,7 @@ final class InlineLayout {
                     continue;
                 }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, part.drop(),
-                        web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item),
+                        extent(run, item), part.drop() - raisedInside(run, item), decoratedSize(run, item),
                         relativeShift(run, item, true) / zoom, relativeShift(run, item, false) / zoom, spans);
                 if (content instanceof TextPlace.Text words) {
                     String read = words.readText();
@@ -837,7 +833,7 @@ final class InlineLayout {
         if (lead != null && !lead.inlineShadow().isEmpty()) run.shadows.clear();
         run.lead = lead;
         // A line of boxes alone is still held open by its block's line-height
-        run.lineHeight = lead != null && !web(run) ? lead.inlineLineHeight() : lineHeight(run.container.node);
+        run.lineHeight = lineHeight(run.container.node);
         run.shaped = cut(run, lead != null ? request(run, lead, paragraph)
                 : CgTextLayout.of(paragraph, run.font.group(run.container.node)).lineHeightOverride(run.lineHeight)
                         .wholePixelLines(wholePixels(run)));
@@ -847,8 +843,7 @@ final class InlineLayout {
     }
 
     private static CgTextLayout.Request request(Run run, InlineText lead, CgStyledText paragraph) {
-        CgTextLayout.Request request = lead.inlineRequest(paragraph);
-        return !web(run) ? request : request.lineHeightOverride(run.lineHeight)
+        return lead.inlineRequest(paragraph).lineHeightOverride(run.lineHeight)
                 .strut(run.font.family(run.container.node).getLayoutMetrics());
     }
 
@@ -875,11 +870,6 @@ final class InlineLayout {
 
     private static boolean isBidiControl(char c) {
         return c >= '\u202A' && c <= '\u202E' || c >= '\u2066' && c <= '\u2069';
-    }
-
-    /** Whether a line is as tall as a browser has it: each inline element its own font and line height, about the block's. */
-    private static boolean web(Run run) {
-        return run.container.node.computedStyle().webDefaults();
     }
 
     /** What {@code item}'s words and every inline element around them take of the line, about the words' baseline. */
@@ -999,7 +989,7 @@ final class InlineLayout {
     private static float above(Box box) {
         ComputedStyle style = box.node.computedStyle();
         // An inline block that scrolls or hides what overflows it stands on its bottom margin (CSS2 10.8.1)
-        boolean onItsEdge = style.webDefaults() && style.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK
+        boolean onItsEdge = style.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK
                 && box.clips() && style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.CLIP && style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK;
         float baseline = onItsEdge ? Float.NaN : baselineOf(box);
         return Float.isNaN(baseline) ? box.height + box.margin.top + box.margin.bottom : baseline + box.margin.top;
@@ -1475,10 +1465,7 @@ final class InlineLayout {
         return laid.metrics().halfLeading(height, wholePixels(run));
     }
 
-    /**
-     * Device pixels per CSS pixel where {@code run}'s line metrics are whole pixels, as Blink's are; 0 elsewhere. Asks
-     * what the app chose: a widget's parts are on the web's values in every app, and keep its lines' heights.
-     */
+    /** Device pixels per CSS pixel where {@code run}'s line metrics are whole pixels, as Blink's are; 0 elsewhere. */
     private static float wholePixels(Run run) {
         return run.container.node.getStyle().wholePixels() ? run.container.zoom : 0f;
     }

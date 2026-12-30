@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import static org.junit.Assert.assertEquals;
 
@@ -29,6 +30,7 @@ public class ScrollRangeIgnoresTheBorderTest {
 
     private Box regionWith(float border) {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         UIElement region = new UIElement();
         StyleGroup.inlinePipeline(region.getStyle().getLayoutGroup(),
                 l -> l.width(200f).height(100f).borderAll(border));
@@ -63,6 +65,7 @@ public class ScrollRangeIgnoresTheBorderTest {
     @Test
     public void realOverflowIsStillMeasured() {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         UIElement region = new UIElement();
         StyleGroup.inlinePipeline(region.getStyle().getLayoutGroup(),
                 l -> l.width(200f).height(100f).borderAll(1f));

@@ -269,6 +269,7 @@ configuratorgroup configuratorgroup configuratorgroup > .config-group-content > 
     position: relative;
     box-sizing: border-box;
     display: flex;
+    flex-direction: column;
 
     text,
     textfield,
@@ -742,6 +743,7 @@ arraycontrol {
 /* ── Names as chips ──────────────────────────────────────────────────── */
 
 classchips {
+    display: flex;
     flex-direction: column;
 
     /* Looks like a text box */

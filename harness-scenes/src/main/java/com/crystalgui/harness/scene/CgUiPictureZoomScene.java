@@ -5,8 +5,6 @@ import com.crystalgraphics.harness.capture.HarnessCapture;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
@@ -71,7 +69,6 @@ public class CgUiPictureZoomScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement page = new UIElement().addClass("page");
-        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         file = new UIElement().addClass("sample").addClass("file");
         icon = new UIElement().addClass("sample").addClass("icon");
         page.append(file);

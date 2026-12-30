@@ -3,8 +3,6 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -73,7 +71,6 @@ public class CgUiSpringInterruptionScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement all = new UIElement().addClass("rows");
-        all.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         row(all, "timed-timed", "timed, then timed: the web's");
         row(all, "timed-spring", "timed, then a spring: speed kept");
         row(all, "spring-timed", "a spring, then timed: speed kept");

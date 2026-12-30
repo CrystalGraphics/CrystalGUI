@@ -5,8 +5,6 @@ import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -52,7 +50,6 @@ public class CgUiThemesScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement columns = new UIElement().addClass("columns");
-        columns.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         columns.append(panel("The player's theme"));
         first = panel("Crystal Light").setTheme(LIGHT);
         columns.append(first);

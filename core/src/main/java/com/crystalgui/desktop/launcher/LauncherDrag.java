@@ -4,12 +4,10 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.desktop.taskbar.Taskbar;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.service.FrameScheduler;
@@ -78,7 +76,6 @@ final class LauncherDrag {
 
     LauncherDrag(Launcher launcher) {
         this.launcher = launcher;
-        ghost.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         ghost.addClass(GHOST_CLASS);
         ghost.restoresFocus(false);
         ghost.setHitTest(false);

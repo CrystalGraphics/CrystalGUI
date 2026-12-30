@@ -41,6 +41,7 @@ import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.ui.input.FocusPolicy;
 import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
 import java.util.Objects;
@@ -416,7 +417,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // not laid out among its siblings. This is also what earns the four LEADING resize handles --
         // an origin write only means anything for a box that is positioned.
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.positionType(TaffyPosition.ABSOLUTE).flexDirection(FlexDirection.COLUMN));
+                l -> l.display(TaffyDisplay.FLEX).positionType(TaffyPosition.ABSOLUTE).flexDirection(FlexDirection.COLUMN));
 
         // THE FIELD TOO, not the label alone: getTitle answers from the field so a caption that draws
         // no title still HAS one, and this constructor does not go through setTitle.

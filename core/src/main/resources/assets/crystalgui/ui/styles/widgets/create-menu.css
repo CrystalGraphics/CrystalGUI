@@ -19,6 +19,7 @@
  */
 
 :state(create-menu) {
+    display: flex;
     width: 560px;
     height: 680px;
     min-width: 400px;
@@ -48,6 +49,7 @@
     }
 
     .insert-menu-header {
+        display: flex;
         height: 48px;
         flex-direction: row;
         flex-shrink: 0;

@@ -338,8 +338,7 @@ public class StylePropertyRegistry {
             .setInterpolator(CssNumbers::blendZoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
-    public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true)
-            .webInitial(0xFF000000);
+    public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", 0xFF000000)).setInheritable(true);
     // Matches real CSS: font-size/font-family both inherit by default. Default font-family points
     // at the same default font CgUiPaintContext already loads, so an element with no font-family
     // anywhere in its ancestor chain still resolves to something that works.
@@ -1222,8 +1221,7 @@ public class StylePropertyRegistry {
                     raw -> StyleValue.of(raw, ScrollbarGutter.parse(raw))).setWriter(ScrollbarGutter::toString);
     /** Whether {@code position} said {@code sticky} or {@code fixed}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
     public static final StyleProperty<PositionScheme> POSITION_SCHEME =
-            create("position-scheme", PositionScheme.class, PositionScheme.NONE)
-                    .webInitial(PositionScheme.STATIC);
+            create("position-scheme", PositionScheme.class, PositionScheme.STATIC);
     public static final StyleProperty<OverflowAnchor> OVERFLOW_ANCHOR =
             create("overflow-anchor", OverflowAnchor.class, OverflowAnchor.AUTO);
     /** CSS {@code scroll-padding}: how far inside its edges a scroll container snaps and reveals to. */
@@ -1310,7 +1308,7 @@ public class StylePropertyRegistry {
     /** The inline level {@code display} names; written through it. */
     public static final StyleProperty<InlineDisplay> INLINE_DISPLAY =
             create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display")
-                    .webKeywordInitial(InlineDisplay.INLINE);
+                    .keywordInitial(InlineDisplay.INLINE);
     public static final StyleProperty<BorderCollapse> BORDER_COLLAPSE =
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
@@ -1357,7 +1355,7 @@ public class StylePropertyRegistry {
             raw -> StyleValue.of(raw, PositionVisibility.parse(raw))).setWriter(PositionVisibility::css);
 
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
-            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true).webInitial(OverflowWrap.NORMAL);
+            create("overflow-wrap", OverflowWrap.class, OverflowWrap.NORMAL).setInheritable(true);
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
     public static final StyleProperty<CgWordBreak> WORD_BREAK =
             create("word-break", CgWordBreak.class, CgWordBreak.NORMAL).setInheritable(true)

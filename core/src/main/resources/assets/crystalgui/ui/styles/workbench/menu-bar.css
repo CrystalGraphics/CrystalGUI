@@ -85,6 +85,7 @@ menubarview {
 }
 
 .menu-bar-project {
+    box-sizing: border-box;
     min-width: 0;
     height: 32px;
     display: flex;

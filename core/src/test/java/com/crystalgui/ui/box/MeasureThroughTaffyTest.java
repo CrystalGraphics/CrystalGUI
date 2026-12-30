@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -42,6 +43,7 @@ public class MeasureThroughTaffyTest extends UiDocumentTestBase {
 
     private static UIDocument rowOfTwo(FlexWrap wrap, UIText[] out) {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         UIElement row = new UIElement();
         StyleGroup.inlinePipeline(row.getStyle().getLayoutGroup(), l -> {
             l.width(200);

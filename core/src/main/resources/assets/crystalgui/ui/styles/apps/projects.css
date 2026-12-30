@@ -26,6 +26,9 @@
  */
 
 .welcome-view {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     align-items: center;
@@ -35,6 +38,8 @@
 }
 
 .welcome-column {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 760px;
     height: 0;
@@ -43,6 +48,7 @@
 }
 
 .welcome-head {
+    display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -63,6 +69,7 @@ button.open-project-here {
 }
 
 .welcome-buttons {
+    display: flex;
     flex-direction: row;
     gap: 8px;
 }
@@ -91,6 +98,7 @@ button.project-row {
     text-align: left;
 
     &::part(button-content) {
+        display: flex;
         width: 100%;
         flex-direction: row;
         align-items: center;
@@ -131,6 +139,8 @@ button.project-row {
 }
 
 .welcome-empty {
+    display: flex;
+    flex-direction: column;
     height: 0;
     flex-grow: 1;
     align-items: center;
@@ -163,6 +173,8 @@ button.project-row {
 
 .project-icon {
     --project-icon-fg: #FFFFFF;
+    display: flex;
+    flex-direction: column;
     width: 40px;
     height: 40px;
     align-items: center;
@@ -244,6 +256,7 @@ dialog.open-project {
 }
 
 .open-project-actions {
+    display: flex;
     flex-direction: row;
     justify-content: flex-end;
     gap: 12px;
@@ -296,6 +309,7 @@ dialog.new-project dropdown .new-project-none {
 
 /* Glass as the launcher's, with no chrome of a dialog's own */
 dialog.new-project {
+    box-sizing: border-box;
     width: 540px;
     padding-bottom: 4px;
     outline-color: var(--launcher-border);
@@ -346,6 +360,7 @@ dialog.new-project {
 /* The icon's own menu, in a menu's look */
 /* A picture: the way to choose one, then its bin */
 .new-project-picture-row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 6px;
@@ -370,6 +385,7 @@ popover.new-project-icon-menu button.new-project-choose {
 }
 
 .new-project-picture-content {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -410,6 +426,7 @@ popover.new-project-icon-menu button.new-project-remove {
 }
 
 .new-project-swatches {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 10px;
@@ -512,17 +529,22 @@ dialog.new-project.new-project-picture {
 }
 
 .new-project-form {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     gap: 16px;
 }
 
 .new-project-identity {
+    display: flex;
+    flex-direction: column;
     position: relative;
     width: 100%;
 }
 
 /* One field: the icon, then the name */
 .new-project-head {
+    display: flex;
     width: 100%;
     box-sizing: border-box;
     height: 64px;
@@ -624,6 +646,8 @@ dialog.new-project text.new-project-note {
 }
 
 .new-project-kinds {
+    box-sizing: border-box;
+    display: flex;
     width: 100%;
     flex-direction: row;
     gap: 10px;
@@ -641,6 +665,7 @@ dialog.new-project button.new-project-kind {
                 opacity var(--motion-fade-fast);
 
     &::part(button-content) {
+        display: flex;
         width: 100%;
         flex-direction: column;
         align-items: center;
@@ -666,6 +691,7 @@ dialog.new-project button.new-project-kind {
 }
 
 .new-project-marks {
+    display: flex;
     height: 28px;
     flex-direction: row;
     align-items: center;
@@ -692,12 +718,16 @@ dialog.new-project button.new-project-kind {
 }
 
 .new-project-group {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     border-radius: var(--radius-control);
     background: var(--new-project-card-bg);
 }
 
 .new-project-option {
+    box-sizing: border-box;
+    display: flex;
     width: 100%;
     min-height: 48px;
     flex-direction: row;
@@ -726,6 +756,8 @@ dialog.new-project button.new-project-kind {
 }
 
 .new-project-foot {
+    box-sizing: border-box;
+    display: flex;
     width: 100%;
     flex-direction: row;
     gap: 10px;

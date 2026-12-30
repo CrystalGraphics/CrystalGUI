@@ -51,6 +51,11 @@ import com.crystalgui.workbench.editor.EditorService;
 /** <b>A torn-out window is a split in another window</b>: what a group does, it does there too. */
 public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final String PROJECT = "scratch";
     private static final CgPath TOP = CgPath.of(PROJECT, "top.txt");
     private static final CgPath BOTTOM = CgPath.of(PROJECT, "bottom.txt");

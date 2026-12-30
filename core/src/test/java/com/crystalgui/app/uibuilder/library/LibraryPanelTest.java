@@ -1,5 +1,8 @@
 package com.crystalgui.app.uibuilder.library;
 
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -37,9 +40,11 @@ public class LibraryPanelTest extends UiDocumentTestBase {
     public void panel() {
         UIElementRegistry.bootstrap();
         UIElementRegistry.register(GIZMO, UIElement::new, UIElementRegistry.plain(GIZMO, true));
+        ColumnBoxes.remove(document);
         withDefaultStyles();
         viewport(2 * W, 2 * H);
         host = sized("host", 600f, 800f);
+        host.layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
         panel = new LibraryPanel(LibraryCatalog.current());
         host.append(panel);
         document.append(host);

@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import java.util.ArrayList;
 import com.crystalgui.workbench.chrome.palette.QuickPick;
 import com.crystalgui.widget.overlay.MenuItem;
@@ -203,6 +204,7 @@ public class OutsideFileKeyTest extends UiDocumentTestBase {
 
     @Test
     public void aBreadcrumbListShowsItsPathAndTheFoldersAsTheTreeDoes() {
+        ColumnBoxes.remove(document);
         app.workbench().open(Resource.of(CgPath.of("scratch", "src/main/java/Main.java")));
         waitFor(() -> app.workbench().activeDocument() != null);
         pump(10);

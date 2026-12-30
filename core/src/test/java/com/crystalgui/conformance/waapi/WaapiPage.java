@@ -110,7 +110,7 @@ abstract class WaapiPage {
         StyleProperty<?> named = StylePropertyRegistry.byName(property);
         Object value = element.getStyle().getComputed(named);
         // What no rule sets is its initial value
-        return String.valueOf(value == null ? element.getStyle().startingValue(named) : value);
+        return String.valueOf(value == null ? named.initialValue : value);
     }
 
     /** A new document, a frame old. */

@@ -45,8 +45,6 @@ public final class ComputedStyle {
     /** The inheritable properties {@code values} holds: far fewer than there are, and all a child has to look at. */
     private final StyleProperty<?>[] inherited;
     private final float effectiveZoom;
-    /** Whether what nothing set starts at a browser's value. */
-    private boolean web, webInside;
 
     private ComputedStyle(PropertyTable values, StyleProperty<?>[] inherited, float effectiveZoom) {
         this.values = values;
@@ -115,8 +113,7 @@ public final class ComputedStyle {
             Object justify = out.get(LayoutProperties.JUSTIFY_ITEMS);
             if (justify == null || justify == AlignItems.AUTO) out.put(LayoutProperties.JUSTIFY_ITEMS, above);
         }
-        // The web's pairing, so only where the web's values were chosen: it clips what an app lets stick out
-        if (style.webDefaultsInside()) scrollBothAxes(out);
+        scrollBothAxes(out);
         sesameDownTheLine(out);
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
         // The parent's array itself where this element adds no name to it: most elements
@@ -129,8 +126,6 @@ public final class ComputedStyle {
         ComputedStyle made = new ComputedStyle(out, inherited,
                 zoom == null ? zoomBase : zoomBase * (Float) zoom);
         made.inheritsExplicitly = explicit;
-        made.web = style.webDefaults();
-        made.webInside = style.webDefaultsInside();
         return made;
     }
 
@@ -205,7 +200,7 @@ public final class ComputedStyle {
      * answer saves a repaint.
      */
     public static boolean sameExcept(ComputedStyle a, ComputedStyle b, StyleProperty<?>[] except) {
-        if (a.effectiveZoom != b.effectiveZoom || a.web != b.web || a.webInside != b.webInside) return false;
+        if (a.effectiveZoom != b.effectiveZoom) return false;
         int skippedA = 0, skippedB = 0;
         for (StyleProperty<?> each : except) {
             if (a.values.contains(each)) skippedA++;
@@ -234,12 +229,7 @@ public final class ComputedStyle {
     @SuppressWarnings("unchecked")
     public <T> T get(StyleProperty<T> property) {
         Object value = values.get(property);
-        return value != null ? (T) value : property.initialValue(property.isInheritable() ? webInside : web);
-    }
-
-    /** Whether its element takes a browser's starting values. @see CssDefaults */
-    public boolean webDefaults() {
-        return web;
+        return value != null ? (T) value : property.initialValue;
     }
 
     /**

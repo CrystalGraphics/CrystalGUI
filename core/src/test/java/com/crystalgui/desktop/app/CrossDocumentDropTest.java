@@ -34,6 +34,11 @@ import com.crystalgui.widget.dnd.DragGhost;
 /** A drag of values leaves its application's document: another application's window hears it, the bare desktop opens it. */
 public class CrossDocumentDropTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /** What a viewport does on the document's thread: hands each event to the document's input. */
     private static final class Live implements AppDocument.Backend {
         UIDocument own;

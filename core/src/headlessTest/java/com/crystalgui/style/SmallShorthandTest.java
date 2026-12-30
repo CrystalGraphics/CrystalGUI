@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -14,6 +15,7 @@ public class SmallShorthandTest {
 
     private static Box child(String parent, String child) {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse(".p { width: 200px; height: 100px; " + parent + " } .c { " + child + " }"));
         UIElement box = new UIElement().addClass("p");
         UIElement inside = new UIElement().addClass("c");

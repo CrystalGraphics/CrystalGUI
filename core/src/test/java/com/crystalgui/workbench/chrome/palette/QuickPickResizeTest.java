@@ -31,6 +31,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class QuickPickResizeTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /** Far more rows than the popup's own cap, so content sizing and filling cannot coincide. */
     private static final int ROWS = 40;
 

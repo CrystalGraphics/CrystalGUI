@@ -110,15 +110,15 @@ row.layout(l -> l
         .paddingAll(6));
 ```
 
-**The idiom for "why is my panel zero-high"**:
+**The idiom for "fill what is left"**, in a column:
 
-```java
-content.layout(l -> l.widthPercent(100f).height(0).flexGrow(1f));   // fill the parent
+```css
+.panel   { display: flex; flex-direction: column; }
+.content { flex: 1; min-height: 0; }   /* takes the rest, and may be smaller than what is in it, so it scrolls */
 ```
 
-`flex-shrink` defaults to `0` here, so a growing child needs a zero basis or it keeps its content size and
-overflows. Do not set `flexShrink(1)`: it squashes content below its own size. In a subtree on the web's starting
-values (`Attribute.CSS_DEFAULTS`), it defaults to `1`, and the idiom is `flex: 1; min-height: 0`.
+Layout starts where CSS starts it: an element is a block, so `flex` does nothing until its parent is
+`display: flex`; `flex-shrink` is `1`, and `min-height: auto` holds a child as tall as its content.
 
 ## 3. Styling
 
@@ -961,7 +961,7 @@ l.flexDirection(FlexDirection.ROW).gapAll(8)     // a row
 | Symptom | Usually |
 |---|---|
 | Nothing is styled | `StyleSheet.DEFAULT` was not added, or the document was never framed |
-| A panel is zero-high | missing `height(0).flexGrow(1)`: `flex-shrink` is `0` here |
+| A panel is zero-high | its parent isn't `display: flex; flex-direction: column`, so `flex: 1` does nothing |
 | One widget never updates while the rest do | it reads the replica once instead of binding `value(...)` |
 | Nothing on screen ever updates | the state never arrived: the kind does not hold it, or the server opened it on another key |
 | An edit snaps back | the key is `readOnly` or outside its `range` on the server |

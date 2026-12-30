@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Before;
@@ -54,6 +55,7 @@ public class StackingOrderTest extends UiDocumentTestBase {
 
     @Test
     public void aTransformedBoxTakesThePointerOverTheRowAfterIt() {
+        ColumnBoxes.remove(document);
         assertEquals(row2, at());
         moveSaveIntoRow2();
         assertEquals("a transform is a stacking context, painted over the normal flow after it", save, at());
@@ -63,6 +65,7 @@ public class StackingOrderTest extends UiDocumentTestBase {
 
     @Test
     public void aPositionedBoxRisesOutOfARowThatIsNotAContext() {
+        ColumnBoxes.remove(document);
         save.layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(0).top(45));
         assertEquals("positioned, it is painted after its context's normal flow", save, at());
     }

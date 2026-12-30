@@ -1,8 +1,6 @@
 package com.crystalgui.desktop.notification;
 
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.NotificationDisplay;
@@ -100,7 +98,6 @@ public class NotificationBalloons extends UIElement {
 
     public NotificationBalloons() {
         super(NAME);
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         whileConnected(() -> NotificationService.current().onDidChange.subscribe(this::apply));
         // A wait is the layer's, so it goes with a detach: what is left of each is kept, read on the clock it was set on,
         // and moved to another window it runs on from there

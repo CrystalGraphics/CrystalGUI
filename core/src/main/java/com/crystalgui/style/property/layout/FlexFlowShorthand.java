@@ -40,7 +40,7 @@ public final class FlexFlowShorthand implements Shorthand {
             before = lower;
         }
         if (words.isEmpty()) return false;
-        // Left out, the direction is the element's starting one: a column in an app, a row with web defaults
+        // Left out, the direction is the initial one, a row
         out.add(direction == null ? Shorthand.initial(LayoutProperties.FLEX_DIRECTION, important)
                 : Shorthand.declaration(LayoutProperties.FLEX_DIRECTION, direction, important));
         out.add(Shorthand.declaration(LayoutProperties.FLEX_WRAP, wrap == null ? "nowrap" : wrap, important));

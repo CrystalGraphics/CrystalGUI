@@ -8,6 +8,8 @@
     "kind": "element",
     "id": "root",
     "style": {
+      "display": "flex",
+      "flex-direction": "column",
       "align-items": "center",
       "justify-content": "center",
       "width": "1280px",
@@ -20,6 +22,8 @@
         "id": "furnace",
         "class": "panel",
         "style": {
+          "display": "flex",
+          "box-sizing": "border-box",
           "width": "300px",
           "flex-direction": "column",
           "transform": "scale(3, 3)",

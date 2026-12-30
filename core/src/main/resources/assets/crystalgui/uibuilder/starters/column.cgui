@@ -3,6 +3,7 @@
   "root": {
     "kind": "element",
     "style": {
+      "display": "flex",
       "flex-direction": "column",
       "gap": "12px 12px"
     },

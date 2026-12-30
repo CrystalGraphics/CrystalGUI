@@ -1,5 +1,6 @@
 package com.crystalgui.widget.collection.table;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -35,6 +36,8 @@ public class TableViewTest extends UiDocumentTestBase {
     private TableColumn<File> sizeColumn;
 
     private TableView<File> build(String... names) {
+        ColumnBoxes.remove(document);
+        withDefaultStyles();
         source = new ObservableList<>();
         long size = 100;
         for (String name : names) {

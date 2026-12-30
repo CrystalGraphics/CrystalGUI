@@ -22,6 +22,11 @@ import static org.junit.Assert.*;
  */
 public class BlackboardStyleTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private BlackboardPanel board;
     private MainPreviewPanel preview;
 

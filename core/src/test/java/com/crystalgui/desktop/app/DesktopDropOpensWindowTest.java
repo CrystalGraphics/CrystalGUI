@@ -31,6 +31,11 @@ import com.crystalgui.ui.service.Drag;
 /** A value drag of an application released on the bare desktop opens its resources in a window of that application. */
 public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final List<List<Resource>> OPENED = new ArrayList<>();
     private static final DraggedResources FILE = new DraggedResources(List.of(Resource.of("scratch", "Main.java")));
 

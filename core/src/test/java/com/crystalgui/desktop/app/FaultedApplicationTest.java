@@ -32,6 +32,11 @@ import com.crystalgui.widget.text.UIText;
 /** A fault in one application shows its box, names it, and leaves every other window alone. */
 public class FaultedApplicationTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final long SECOND = 1_000_000_000L;
 
     private static final class Probe implements AppDocument.Backend {

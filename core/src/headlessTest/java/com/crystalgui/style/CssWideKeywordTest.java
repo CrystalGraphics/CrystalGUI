@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
@@ -17,6 +18,7 @@ public class CssWideKeywordTest {
 
     private void style(String css) {
         document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse(css));
         parent = new UIElement().addClass("parent");
         child = new UIElement().addClass("child");

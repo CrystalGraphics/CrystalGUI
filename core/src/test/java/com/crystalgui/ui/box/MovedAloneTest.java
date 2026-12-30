@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -60,6 +61,7 @@ public class MovedAloneTest extends UiDocumentTestBase {
     /** A percentage of a height that comes from the content is nothing, and is left to a layout to say. */
     @Test
     public void aPercentageOfNothingIsLaidOut() {
+        ColumnBoxes.remove(document);
         UIElement around = new UIElement().layout(l -> l.width(100));
         UIElement box = new UIElement().layout(l -> l.positionType(TaffyPosition.RELATIVE).width(20).height(20).topPercent(10f));
         around.append(box);
@@ -80,7 +82,7 @@ public class MovedAloneTest extends UiDocumentTestBase {
 
     @Test
     public void whatItsPlaceDecidesIsLaidOut() {
-        host.generalStyle(g -> g.overflow(Overflow.SCROLL));
+        host.generalStyle(g -> g.overflow(Overflow.HIDDEN));
         host.append(thumb);
         document.append(host);
         document.update(W, H);

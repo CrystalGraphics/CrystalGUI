@@ -25,8 +25,6 @@ import org.apache.logging.log4j.core.config.Property;
 import org.junit.Test;
 
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.PropertyAliases;
@@ -225,8 +223,6 @@ public class ReadingConformanceTest {
 
     private static UIDocument document(String... sheets) {
         UIDocument document = new UIDocument();
-        // Chrome's recording, so a browser's starting values
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String css : sheets) {
             if (css == null) continue;
             // web-platform-tests' own test fonts, which a page links or names beside itself

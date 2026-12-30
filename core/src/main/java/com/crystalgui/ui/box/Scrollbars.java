@@ -24,7 +24,7 @@ import dev.vfyjxf.taffy.style.TaffyDirection;
 import dev.vfyjxf.taffy.tree.TaffyTree;
 
 /**
- * A browser's own scrollbars, on the scroll containers of an app that chose the web's values ({@code css-defaults: web}).
+ * A browser's own scrollbars, on every scroll container that doesn't draw its own.
  * They look like Chrome's and take room in layout as its do: the arrows step, the track pages and the thumb
  * drags.
  *
@@ -56,7 +56,7 @@ public final class Scrollbars {
     /** As a box's style is applied, after {@link BoxStyle}. */
     void styled(Box box, ComputedStyle style) {
         Overflow x = style.get(StylePropertyRegistry.OVERFLOW_X), y = style.get(StylePropertyRegistry.OVERFLOW_Y);
-        boolean on = style.webDefaults() && box.node.getStyle().webDefaultsInside() && !box.node.drawsOwnScrollbars()
+        boolean on = !box.node.drawsOwnScrollbars()
                 && (x.isScrollContainer() || y.isScrollContainer())
                 && style.get(StylePropertyRegistry.SCROLLBAR_WIDTH) != ScrollbarWidth.NONE;
         if (on) {

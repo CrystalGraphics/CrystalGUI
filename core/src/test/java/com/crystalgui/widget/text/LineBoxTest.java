@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -35,8 +36,9 @@ public class LineBoxTest extends UiDocumentTestBase {
 
     @Test
     public void aCellPlacesItsContentByVerticalAlign() {
-        document.styles().addStylesheet(StyleSheet.parse(".table { display: table; } .row { display: table-row; }"
-                + " .cell { display: table-cell; width: 40px; } .tall { height: 60px; width: 10px; }"
+        ColumnBoxes.remove(document);
+        document.styles().addStylesheet(StyleSheet.parse(".table { display: table; } .row { display: table-row; vertical-align: top; }"
+                + " .cell { display: table-cell; width: 40px; vertical-align: inherit; } .tall { height: 60px; width: 10px; }"
                 + " .low { height: 10px; width: 10px; } .middle { vertical-align: middle; }"
                 + " .bottom { vertical-align: bottom; }"));
         UIElement table = element("table", document), row = element("row", table);

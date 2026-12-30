@@ -1,7 +1,5 @@
 package com.crystalgui.ui.box;
 
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.display.UIImage;
 import static org.junit.Assert.assertEquals;
@@ -37,7 +35,6 @@ public class ContainStyleTest extends UiDocumentTestBase {
     @Test
     public void aContainedPictureKeepsTheRatioItsStyleGives() {
         UIDocument document = new UIDocument();
-        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement row = new UIElement();
         UIImage shaped = picture(), bare = picture();
         shaped.setId("shaped");

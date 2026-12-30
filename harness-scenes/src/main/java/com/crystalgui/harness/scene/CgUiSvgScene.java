@@ -4,8 +4,6 @@ import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -65,7 +63,6 @@ public class CgUiSvgScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement row = new UIElement().addClass("row");
-        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         if (SECOND) return second(row);
         row.append(cell("Fill and ring", shapes(cls(SvgShape.rect(15, 15, 70, 70), "fill"),
                 cls(SvgShape.circle(50, 50, 38), "ring"))));

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.testsupport.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -14,6 +15,7 @@ public class DisplayContentsTest {
     @Test
     public void childrenAreLaidOutInTheParent() {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse("#row { flex-direction: row; width: 100px; height: 10px; }"
                 + " .item { width: 10px; height: 10px; } #wrap.gone { display: contents; }"));
         UIElement row = new UIElement().setId("row"), wrap = new UIElement().setId("wrap");
@@ -44,6 +46,7 @@ public class DisplayContentsTest {
     @Test
     public void onlyAContainerHoldingOneWalksTheDocument() {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse(".row { flex-direction: row; width: 100px; height: 10px; }"
                 + " .item { width: 10px; height: 10px; } #wrap { display: contents; } .gone { display: none; }"));
         UIElement held = new UIElement().addClass("row"), plain = new UIElement().addClass("row");

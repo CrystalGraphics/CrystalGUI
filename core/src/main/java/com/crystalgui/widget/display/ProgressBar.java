@@ -89,11 +89,6 @@ public class ProgressBar extends UIElement {
     /** Held, so the service can tell it is already live. @see FrameScheduler#afterLayoutIfAbsent */
     private final FrameScheduler.StoppingHook sweepHook = this::tickFrame;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public ProgressBar() {
         super(NAME);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
@@ -235,5 +230,4 @@ public class ProgressBar extends UIElement {
         float left = (sweep * (1f + SWEEP_WIDTH)) - SWEEP_WIDTH;
         stripe.setTransform(Transform.translate(left * track.contentBoxWidth(), 0f));
     }
-
 }

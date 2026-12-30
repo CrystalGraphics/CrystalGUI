@@ -1,7 +1,5 @@
 package com.crystalgui.harness.scene;
 
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.dom.UIElement;
@@ -67,7 +65,6 @@ public class CgUiSpriteStressScene extends UiDocumentScene {
     protected UIElement build(HarnessContext ctx) {
         UIElement root = new UIElement();
         root.addClass("grid");
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // PLAIN ELEMENTS, NOT BUTTONS, and that is the whole point of the instrument: a Button also
         // draws a label, text owns a different material, and the switch per widget buries the very
         // difference being measured. An element whose background IS the sprite draws the sprite and

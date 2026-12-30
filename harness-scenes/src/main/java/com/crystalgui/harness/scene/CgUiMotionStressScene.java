@@ -3,8 +3,6 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -58,7 +56,6 @@ public class CgUiMotionStressScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement grid = new UIElement().addClass("grid");
-        grid.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (int i = 0; i < CELLS; i++) {
             UIElement cell = new UIElement().addClass("cell");
             cells.add(cell);

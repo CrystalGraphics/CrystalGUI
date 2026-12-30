@@ -396,8 +396,7 @@ public final class TextReader {
         TableDisplay table = style.get(StylePropertyRegistry.TABLE_DISPLAY);
         return level == InlineDisplay.INLINE || level == InlineDisplay.RUBY || table == TableDisplay.CELL
                 || table == TableDisplay.CAPTION
-                || (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
-                        && style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK;
+                || style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK;
     }
 
     /** A flex or grid container makes blocks of its items; a table's cell is one to the layout alone. */

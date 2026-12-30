@@ -19,9 +19,7 @@ import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.project.SourceRoots;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.text.Rope;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.composite.ActionButton;
@@ -90,7 +88,6 @@ public final class PicturePreview implements DocumentEditor {
     public PicturePreview(Document document) {
         this.document = document;
         root.addClass(CLASS);
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         toolbar.addClass(TOOLBAR_CLASS);
         info.addClass(INFO_CLASS);
         info.addClass("picture-details");

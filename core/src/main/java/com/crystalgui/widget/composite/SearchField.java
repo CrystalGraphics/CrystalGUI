@@ -135,11 +135,6 @@ public class SearchField extends UIElement {
     /** Fires on every keystroke — see the constructor's note on why this is not deferred to Enter. */
     public final Signal.Action onQueryChanged = new Signal.Action();
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public SearchField() {
         super(NAME);
         this.shadow = attachShadow();

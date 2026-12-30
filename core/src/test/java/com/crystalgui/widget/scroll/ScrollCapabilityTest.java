@@ -280,7 +280,7 @@ public class ScrollCapabilityTest extends UiDocumentTestBase {
         UIElement scroller = withOverflow(mode);
         scroller.layout(l -> l.width(80).height(VIEWPORT).flexDirection(FlexDirection.COLUMN));
         for (int i = 0; i < ROWS; i++) {
-            scroller.append(new UIElement().layout(l -> l.width(80).height(ROW_H)));
+            scroller.append(new UIElement().layout(l -> l.height(ROW_H)));
         }
         layOut(scroller);
         return scroller;

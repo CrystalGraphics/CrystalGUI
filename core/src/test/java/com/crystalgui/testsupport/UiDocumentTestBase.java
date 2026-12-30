@@ -123,6 +123,22 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     public final void buildDocument() {
         document = new UIDocument().markFrameThread();
         document.timeline().virtualClock(() -> documentNanos);
+        if (fixtureBoxes()) ColumnBoxes.install(document);
+    }
+
+    /**
+     * Whether the document starts with {@link ColumnBoxes}, for elements a test builds and styles itself. A test of
+     * what the product's own sheets lay out answers false:
+     *
+     * <pre>{@code
+     * @Override
+     * protected boolean fixtureBoxes() {
+     *     return false;
+     * }
+     * }</pre>
+     */
+    protected boolean fixtureBoxes() {
+        return true;
     }
 
     /** Installs the user-agent sheet. NOT automatic: a test that asserts on it must say so. */

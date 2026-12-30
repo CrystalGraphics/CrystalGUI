@@ -57,6 +57,7 @@ desktop {
 }
 
 .snap-preview {
+    box-sizing: border-box;
     position: absolute;
     border: var(--border-width) solid var(--snap-preview-border);
     border-radius: var(--radius-panel);

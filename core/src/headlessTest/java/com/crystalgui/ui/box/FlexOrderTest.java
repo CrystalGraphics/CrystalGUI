@@ -5,6 +5,7 @@ import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -15,6 +16,7 @@ public class FlexOrderTest {
     @Test
     public void itemsAreLaidAndHitInOrder() {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse(".row { flex-direction: row; } .i { width: 20px; height: 10px; }"
                 + " .last { order: 2; } .first { order: -1; }"));
         UIElement row = new UIElement().addClass("row");

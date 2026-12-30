@@ -10,8 +10,6 @@ import com.crystalgraphics.asset.kind.CgSequenceKinds;
 import com.crystalgraphics.sequence.CgSequencePlayer;
 import com.crystalgraphics.sequence.CgSequencer;
 import com.crystalgraphics.sequence.definition.CgSequenceDefinition;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationTimeline;
@@ -82,7 +80,6 @@ public class CgUiSequenceHudScene extends UiDocumentScene {
         player = sequencer.play(definition, Map.of());
 
         UIElement hud = new UIElement().addClass("hud");
-        hud.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement banner = new UIElement().addClass("banner");
         banner.append(new UIText("Objective: reach the north gate"));
         UIElement marker = new UIElement().addClass("marker");

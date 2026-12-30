@@ -1,8 +1,6 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.core.notify.StatusBar;
 import com.crystalgui.ui.dom.UIElement;
@@ -224,7 +222,6 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
     private UIElement buildRoot() {
         UIElement page = new UIElement().setId("page");
-        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         ScrollerView scroller = new ScrollerView();
         StyleGroup.inlinePipeline(scroller.getStyle().getLayoutGroup(),
@@ -915,5 +912,4 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
     protected void afterFrame(HarnessContext ctx, FrameInfo frame) {
         if (viewport().presentedFrames() == 5) ctx.getArtifactService().requestCapture("startup");
     }
-
 }

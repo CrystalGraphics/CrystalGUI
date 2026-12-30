@@ -7,8 +7,6 @@ import javax.annotation.Nullable;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -100,7 +98,6 @@ public final class FailureWindow {
                                     String detail, List<Action> actions, boolean report) {
         WindowFrame frame = new WindowFrame(title);
         frame.addClass(CLASS);
-        frame.content().set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         if (report) {
             frame.addClass(REPORT_CLASS);
             // THE BODY MAY GIVE WAY, so the content fills the window's height: a content-sized slot never shrinks it.

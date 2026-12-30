@@ -3,8 +3,6 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -115,7 +113,6 @@ public class CgUiTextScene extends UiDocumentScene {
                         .flexWrap(FlexWrap.WRAP)
                 ).setFocusPolicy(FocusPolicy.NONE);
         root.addClass("demo");
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
 
         // Case 1: plain single-line, auto-sized.
         UIElement plainCard = new UIElement();

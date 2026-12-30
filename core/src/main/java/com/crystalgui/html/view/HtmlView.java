@@ -15,14 +15,12 @@ import com.crystalgui.html.element.HtmlElementFactory;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlPatch;
 import com.crystalgui.html.tree.HtmlNode;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
@@ -413,7 +411,6 @@ public class HtmlView extends UIElement {
     }
 
     private static UIElement web(UIElement root) {
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         return root;
     }
 

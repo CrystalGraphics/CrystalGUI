@@ -38,6 +38,11 @@ import com.crystalgui.widget.text.UIText;
  */
 public class TreeEditingTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /** A node of the double's tree. Identity is the node. */
     static final class Node {
         final String name;

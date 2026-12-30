@@ -36,6 +36,11 @@ import com.crystalgui.ui.input.keymap.KeyStroke;
  */
 public class GraphEditingTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     private static final PortType VEC3 = new BasicPortType("vec3", 3);
 
     private GraphView graph;

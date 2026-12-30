@@ -66,7 +66,7 @@ public class ProgressStatusItem extends UIElement {
         // every index and count in the bar. A reserved slot is styled by its own class, as breadcrumbs is.
         setState(StatusBarView.CLICKABLE_STATE, true);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
 
         label.addClass(LABEL_CLASS);
         count.addClass(COUNT_CLASS);

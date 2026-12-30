@@ -6,7 +6,7 @@ import java.util.Locale;
 
 /**
  * CSS {@code scrollbar-gutter}: whether room for a scrollbar is kept before there is anything to scroll, so content
- * does not shift when there is. Read by a {@code ScrollerView}, and by the bars of an app on the web's values.
+ * does not shift when there is. Read by a {@code ScrollerView} and the engine's scrollbars.
  *
  * <pre>{@code
  * .log     { scrollbar-gutter: stable; }

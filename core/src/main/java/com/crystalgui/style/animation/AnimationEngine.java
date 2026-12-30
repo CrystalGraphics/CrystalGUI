@@ -1539,7 +1539,7 @@ public final class AnimationEngine {
      * {@code allow-discrete}. A widget's parts are on those values in every app, and go on fading in the others.
      */
     private static boolean flipsOnTheWeb(Styleable element, Object from, Object to) {
-        if (!element.getStyle().webDefaultsInside() || from.equals(to)) return false;
+        if (from.equals(to)) return false;
         if (from instanceof LayerList<?> a && to instanceof LayerList<?> b) {
             for (int i = 0, count = Math.max(a.values().size(), b.values().size()); i < count; i++) {
                 if (flipsOnTheWeb(element, a.at(i), b.at(i))) return true;
@@ -3356,8 +3356,7 @@ public final class AnimationEngine {
         T whole = GapDecoration.wholeWidths(property, value);
         // The same instance for every property but a line's width, so the styles are asked for those two alone
         if (whole == value) return value;
-        boolean wanted = element.getStyle().webDefaultsInside()
-                && element.getStyle().getComputed(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
+        boolean wanted = element.getStyle().getComputed(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
         return wanted ? whole : value;
     }
 
@@ -3423,7 +3422,7 @@ public final class AnimationEngine {
             } else {
                 found = (T) value.compute();
                 if (property == StylePropertyRegistry.FONT_FAMILY && found != null) {
-                    found = (T) FontShorthand.systemFamily((List<String>) found, element.getStyle().webDefaultsInside());
+                    found = (T) FontShorthand.systemFamily((List<String>) found);
                 }
             }
         }
@@ -3447,7 +3446,7 @@ public final class AnimationEngine {
             if (inherited != null) return inherited;
         }
         T medium = medium(element, property);
-        return medium != null ? medium : element.getStyle().startingValue(property);
+        return medium != null ? medium : property.initialValue;
     }
 
     /** A border width's initial value on the web, {@code medium}, where the side has a line; null otherwise. */
@@ -3457,7 +3456,7 @@ public final class AnimationEngine {
                 : property == LayoutProperties.BORDER_RIGHT ? StylePropertyRegistry.BORDER_RIGHT_STYLE
                 : property == LayoutProperties.BORDER_BOTTOM ? StylePropertyRegistry.BORDER_BOTTOM_STYLE
                 : property == LayoutProperties.BORDER_LEFT ? StylePropertyRegistry.BORDER_LEFT_STYLE : null;
-        if (side == null || !element.getStyle().webDefaultsInside()) return null;
+        if (side == null) return null;
         BorderStyle line = element.getStyle().getComputed(side);
         return line == BorderStyle.NONE || line == BorderStyle.HIDDEN ? null : (T) LengthPercentageAuto.length(3f);
     }

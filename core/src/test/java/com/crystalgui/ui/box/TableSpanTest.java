@@ -1,9 +1,7 @@
 package com.crystalgui.ui.box;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
 
@@ -11,6 +9,11 @@ import static org.junit.Assert.assertEquals;
 
 /** Cells over several columns and rows of a web table. What each should measure is what Chrome measured. */
 public class TableSpanTest extends UiDocumentTestBase {
+
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
 
     private static final class Cell extends UIElement {
         private final int columns, rows;
@@ -39,7 +42,6 @@ public class TableSpanTest extends UiDocumentTestBase {
         document.styles().addStylesheet(StyleSheet.parse(".table { display: table; border-spacing: 2px; " + css + " }"
                 + ".row { display: table-row; } .cell { display: table-cell; vertical-align: top; }"));
         UIElement page = new UIElement(), table = new UIElement().addClass("table");
-        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (Cell[] cells : rows) {
             UIElement row = new UIElement().addClass("row");
             for (Cell cell : cells) row.append(cell);

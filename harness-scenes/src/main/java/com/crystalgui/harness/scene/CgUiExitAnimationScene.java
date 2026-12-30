@@ -3,8 +3,6 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -52,7 +50,6 @@ public class CgUiExitAnimationScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         column = new UIElement().addClass("column");
-        column.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         fill();
         return column;
     }

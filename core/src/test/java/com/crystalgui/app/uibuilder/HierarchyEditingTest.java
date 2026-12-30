@@ -48,6 +48,7 @@ import com.crystalgui.widget.config.inspector.InspectorSection;
 import com.crystalgui.widget.text.UIText;
 
 import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /**
  * <b>L4.7 — the Hierarchy edits the document like a file tree</b>: a drop, a paste, a duplicate and a
@@ -320,7 +321,7 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
         assertEquals("crystalgui:elements/column", hierarchy.glyphOnRow(root).icon());
 
         // NOT THROUGH THE DOCUMENT, so nothing tells the panel: only the per-frame check can notice.
-        root.layout(l -> l.flexDirection(FlexDirection.ROW));
+        root.layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
         settle();
         assertEquals("crystalgui:elements/row", hierarchy.glyphOnRow(root).icon());
     }

@@ -332,7 +332,7 @@ public final class KeyframeEffect extends AnimationEffect {
         }
         for (StyleProperty<?> property : missing) {
             Object value = target.getStyle().getSettled(property);
-            set(own, property, value != null ? value : target.getStyle().startingValue(property));
+            set(own, property, value != null ? value : property.initialValue);
         }
     }
 

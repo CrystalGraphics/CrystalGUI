@@ -101,8 +101,8 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  * }</pre>
  *
  * <ul>
- *   <li>Without a {@code width} and {@code height} it is as big as its {@code viewBox}, or 300 by 150. In a page on
- *       the web's values the {@code viewBox} is only its shape, and it is as wide as the room it has, as in a browser.</li>
+ *   <li>Without a {@code width}, a {@code height} or a {@code viewBox} it is 300 by 150. A
+ *       {@code viewBox} alone is only its shape, and it is as wide as the room it has, as in a browser.</li>
  *   <li>With one side set, the other follows the {@code viewBox}'s shape.</li>
  *   <li>{@code preserveAspectRatio} says where a {@code viewBox} of another shape sits ({@code xMidYMid meet}, the web's
  *       initial) and whether it is fitted inside or covers the box ({@code slice}).</li>
@@ -1003,8 +1003,8 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
     public Size measure(Constraints constraints) {
         float[] vb = document.viewBox();
         float w = vb == null ? DEFAULT_WIDTH : vb[2], h = vb == null ? DEFAULT_HEIGHT : vb[3];
-        // On the web's values a viewBox is a shape and not a size: the picture is as wide as the room it has
-        if (vb != null && getStyle().webDefaults() && !constraints.hasKnownWidth() && !constraints.hasKnownHeight()) {
+        // A viewBox is a shape and not a size: the picture is as wide as the room it has
+        if (vb != null && !constraints.hasKnownWidth() && !constraints.hasKnownHeight()) {
             float width = constraints.hasAvailableWidth() ? constraints.availableWidth()
                     : constraints.wantsMinContentWidth() ? 0f : DEFAULT_WIDTH;
             return new Size(width, width * h / w);

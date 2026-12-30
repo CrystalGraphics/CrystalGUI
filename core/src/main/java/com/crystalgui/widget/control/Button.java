@@ -122,11 +122,6 @@ public class Button extends UIElement {
     @Nullable
     private UIElement dropdownMark;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     /**
      * The no-argument constructor the registry's factory needs.
      *

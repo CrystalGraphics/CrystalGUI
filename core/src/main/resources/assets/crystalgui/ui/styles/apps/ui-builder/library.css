@@ -39,6 +39,7 @@ librarypanel {
 
 librarypanel {
     height: 100%;
+    display: flex;
     color: var(--tree-fg);
 
     .search-tree-field {
@@ -188,6 +189,7 @@ previewcard {
 
 .preview-frame {
     position: absolute;
+    flex-direction: column;
     left: 0;
     top: 0;
 
@@ -281,8 +283,4 @@ librarydetail {
 
 librarytoolwindow {
     display: flex;
-
-    > librarypanel {
-        display: flex;
-    }
 }

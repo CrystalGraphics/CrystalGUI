@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -14,6 +15,7 @@ public class GridPlacementTest {
     /** The box of a grid's first child, under {@code grid} and {@code item}; the child holds two 40px blocks that wrap. */
     private static Box item(String grid, String item) {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse("#g { display: grid; width: 400px; " + grid + " } #i { " + item
                 + " } .words { flex-direction: row; flex-wrap: wrap; } .word { width: 40px; height: 10px; }"));
         UIElement container = named("g");
@@ -56,7 +58,7 @@ public class GridPlacementTest {
     @Test
     public void anFrColumnFitsItsContentUnlessTheItemSaysLess() {
         String narrow = "width: 60px; grid-template-columns: 1fr 1fr;";
-        at(0, 40, item(narrow, ""));
+        at(0, 40, item(narrow, "min-width: auto;"));
         at(0, 30, item(narrow, "min-width: 0;"));
     }
 

@@ -7,7 +7,6 @@ import com.crystalgui.style.property.visual.lanes.LanesPack;
 import dev.vfyjxf.taffy.style.LanesStyle;
 import com.crystalgui.style.CssLength;
 import dev.vfyjxf.taffy.style.AlignItems;
-import com.crystalgui.style.property.layout.FlexShorthand;
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
@@ -50,9 +49,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  *
  * <h3>Starting values</h3>
  *
- * <p>What an unset property starts at depends on the element's {@link com.crystalgui.style.CssDefaults}: a
- * browser's, or this engine's (a flexbox column that doesn't shrink, sized by its border box). Every one comes from
- * {@link ComputedStyle#get}, so a layout property added here never states a default of its own.</p>
+ * <p>Every one comes from {@link ComputedStyle#get}, so a layout property added here never states a default of its own.</p>
  *
  * <p>The bridge is reused for its value conversions (our {@code LengthPercentageAuto} into the
  * engine's {@code LengthPercentage}, our grid types into track lists), not for its defaults.</p>
@@ -62,7 +59,7 @@ public final class BoxStyle {
     private BoxStyle() {
     }
 
-    /** {@code position: static}: said outright, or the web's set with no {@code position} written from a sheet or Java. */
+    /** {@code position: static}: said outright, or no {@code position} written from a sheet or Java. */
     static boolean isStatic(ComputedStyle c) {
         return c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STATIC
                 && c.get(LayoutProperties.POSITION) == TaffyPosition.RELATIVE
@@ -152,7 +149,6 @@ public final class BoxStyle {
         bridge.setPosition(hosted ? TaffyPosition.ABSOLUTE : c.get(LayoutProperties.POSITION));
         bridge.setBoxSizing(c.get(LayoutProperties.BOX_SIZING));
 
-        // Flex -- the two divergent defaults go back to CSS's when nothing set them.
         bridge.setFlexDirection(c.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT) || c.isSet(LegacyBoxProperties.WEBKIT_BOX_DIRECTION)
                 ? LegacyBoxProperties.flexDirection(c.get(LegacyBoxProperties.WEBKIT_BOX_ORIENT),
                         c.get(LegacyBoxProperties.WEBKIT_BOX_DIRECTION))
@@ -161,21 +157,15 @@ public final class BoxStyle {
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
         bridge.setFlexLineCount(c.get(LayoutProperties.FLEX_LINE_COUNT));
         TaffyDimension basis = c.get(LayoutProperties.FLEX_BASIS);
-        // The 0% that `flex: 1` leaves out is 0px to today's layout
-        if (!c.webDefaults() && FlexShorthand.isOmitted(basis)) basis = TaffyDimension.length(0f);
         bridge.setFlexBasis(ZoomedLengths.of(basis, z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
-
-        bridge.setWebLayout(c.webDefaults());
 
         // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
         bridge.setAlignSelf(centred(c.get(LayoutProperties.ALIGN_SELF)));
-        // `normal` stretches, as CSS does; a flexbox that says nothing starts its lines at the top (style/CLAUDE.md)
+        // `normal` is Taffy's unset
         AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
-        bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
-                : bridge.style.display == TaffyDisplay.GRID || c.webDefaults() || c.isSet(LayoutProperties.ALIGN_CONTENT)
-                ? null : AlignContent.FLEX_START);
+        bridge.setAlignContent(alignContent == AlignContent.AUTO ? null : alignContent);
         bridge.setJustifyItems(centred(c.get(LayoutProperties.JUSTIFY_ITEMS)));
         bridge.setJustifySelf(centred(c.get(LayoutProperties.JUSTIFY_SELF)));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
@@ -326,7 +316,7 @@ public final class BoxStyle {
     /** In the web layout a table's parts are blocks that taffy's table computer lays out. */
     private static void table(TaffyBridge bridge, ComputedStyle c) {
         TableDisplay role = c.get(StylePropertyRegistry.TABLE_DISPLAY);
-        TableStyle table = bridge.style.webLayout ? TableLayout.web(c, role) : null;
+        TableStyle table = TableLayout.web(c, role);
         bridge.setTable(table);
         if (table == null) {
             // A column says how wide cells are and shows nothing of its own

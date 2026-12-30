@@ -103,56 +103,30 @@ public class StyleProperty<VALUE> {
         return resetElided;
     }
 
-    /** A browser's starting value, where it isn't {@link #initialValue}. */
+    /** What a written {@code initial} is, where that isn't {@link #initialValue}. */
     @Nullable
-    private VALUE webInitial;
-    private VALUE webKeywordInitial;
+    private VALUE keywordInitial;
 
     /**
-     * Says it starts somewhere else in a browser. Set where the property is declared.
+     * What a written {@code initial} or {@code unset} gives, where that isn't what an element saying nothing starts at:
+     * a {@code div} is a block, and {@code display: initial} is inline.
      *
      * <pre>{@code
-     * FLEX_SHRINK = create("flex-shrink", 0f).webInitial(1f);
+     * INLINE_DISPLAY.keywordInitial(InlineDisplay.INLINE);
      * }</pre>
      */
-    public StyleProperty<VALUE> webInitial(VALUE value) {
-        webInitial = value;
-        return this;
-    }
-
-    /**
-     * What a browser gives a written {@code initial} or {@code unset}, where that isn't what an element saying nothing
-     * starts at: a {@code div} is a block, and {@code display: initial} is inline.
-     *
-     * <pre>{@code
-     * INLINE_DISPLAY.webKeywordInitial(InlineDisplay.INLINE);
-     * }</pre>
-     */
-    public StyleProperty<VALUE> webKeywordInitial(VALUE value) {
-        webKeywordInitial = value;
+    public StyleProperty<VALUE> keywordInitial(VALUE value) {
+        keywordInitial = value;
         return this;
     }
 
     public boolean hasKeywordInitial() {
-        return webKeywordInitial != null;
+        return keywordInitial != null;
     }
 
-    /** What a written {@code initial} is under a browser's values. */
+    /** What a written {@code initial} comes to. */
     public VALUE writtenInitial() {
-        return webKeywordInitial != null ? webKeywordInitial : initialValue(true);
-    }
-
-    /**
-     * What it starts at on an element, by which values that element's unsaid properties take.
-     *
-     * <pre>{@code
-     * float shrink = FLEX_SHRINK.initialValue(true);    // 1, as in a browser
-     * }</pre>
-     *
-     * <p>For an element, ask {@code ElementStyle.startingValue}, which knows the values it takes.</p>
-     */
-    public VALUE initialValue(boolean web) {
-        return web && webInitial != null ? webInitial : initialValue;
+        return keywordInitial != null ? keywordInitial : initialValue;
     }
 
     public static <T> StyleProperty<T> of(String name, Class<T> type, T initialValue, ValueParser<T> valueParser) {

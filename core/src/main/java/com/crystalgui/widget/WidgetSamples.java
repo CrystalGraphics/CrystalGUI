@@ -412,7 +412,7 @@ public final class WidgetSamples {
                 @Override
                 public UIElement createTemplate() {
                     UIElement row = new UIElement();
-                    row.layout(l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
+                    row.layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
                     row.append(new UIElement().addClass(TWISTY_CLASS));
                     row.append(new UIText(""));
                     return row;
@@ -450,7 +450,7 @@ public final class WidgetSamples {
     public static Preview popover() {
         return Preview.sample(() -> {
             UIElement anchored = new UIElement();
-            anchored.layout(l -> l.alignItems(AlignItems.CENTER));
+            anchored.layout(l -> l.display(TaffyDisplay.FLEX).alignItems(AlignItems.CENTER));
             anchored.append(new Button("Style"));
             // BEFORE THE POPOVER, so the popover paints over its lower half and only the point shows.
             anchored.append(new UIElement().addClass(NOTCH_CLASS).append(new UIElement().addClass(NOTCH_TIP_CLASS)));
@@ -458,7 +458,7 @@ public final class WidgetSamples {
             popover.addClass(POPOVER_CLASS);
             popover.append(new UIText("Opacity").addClass(TITLE_CLASS));
             UIElement row = new UIElement();
-            row.layout(l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER).gapAll(8f));
+            row.layout(l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER).gapAll(8f));
             Slider opacity = new Slider().setValue(0.7f);
             opacity.layout(l -> l.width(100f));
             row.append(opacity);
@@ -649,7 +649,7 @@ public final class WidgetSamples {
     /** Bars of decreasing length standing in for a page's text. */
     private static UIElement page(int lines) {
         UIElement page = new UIElement();
-        page.layout(l -> l.gapAll(6f).paddingAll(8f));
+        page.layout(l -> l.display(TaffyDisplay.FLEX).gapAll(6f).paddingAll(8f));
         for (int i = 0; i < lines; i++) {
             float width = 80f - i * 18f;
             UIElement line = new UIElement().addClass(LINE_CLASS);

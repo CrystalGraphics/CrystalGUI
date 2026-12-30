@@ -85,8 +85,8 @@ public interface Measurable {
     }
 
     /**
-     * Whether it is a picture, which a percentage {@code width} or {@code max-width} lets shrink to nothing in an app on
-     * the web's values, as an {@code img} does in a browser.
+     * Whether it is a picture, which a percentage {@code width} or {@code max-width} lets shrink to nothing, as an
+     * {@code img} does in a browser.
      *
      * <pre>{@code
      * // In a narrow flex row, a picture with max-width: 100% shrinks with the row

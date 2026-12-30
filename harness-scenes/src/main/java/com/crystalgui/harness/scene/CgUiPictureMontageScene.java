@@ -5,8 +5,6 @@ import com.crystalgraphics.harness.capture.HarnessCapture;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
@@ -93,7 +91,6 @@ public class CgUiPictureMontageScene extends UiDocumentScene {
     @Override
     protected UIElement build(HarnessContext ctx) {
         UIElement page = new UIElement().addClass("page");
-        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         header = new UIElement().addClass("line");
         header.append(new UIText("").addClass("name"));
         for (int k = 0; k < looks.size(); k++) header.append(new UIText(looks.name(k)).addClass("head"));

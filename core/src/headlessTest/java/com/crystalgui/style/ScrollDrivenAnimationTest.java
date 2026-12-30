@@ -7,6 +7,7 @@ import java.util.function.LongSupplier;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.animation.DocumentTimeline;
@@ -26,10 +27,11 @@ public class ScrollDrivenAnimationTest {
 
     private void lay(String css) {
         document = new UIDocument();
+        ColumnBoxes.install(document);
         if (clock != null) document.timeline().virtualClock(clock);
         document.styles().addStylesheet(StyleSheet.parse(
                 "@keyframes grow { from { width: 10px; } to { width: 110px; } }"
-                        + " .list { width: 100px; height: 100px; overflow: auto; }"
+                        + " .list { width: 100px; height: 100px; overflow: auto; scrollbar-width: none; }"
                         + " .space { height: 140px; } .card { height: 20px; width: 50px; align-self: flex-start; }"
                         + " .bar { height: 5px; width: 20px; align-self: flex-start; } " + css));
         list = new UIElement().addClass("list");

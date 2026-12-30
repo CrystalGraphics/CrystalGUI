@@ -164,11 +164,6 @@ public class ScrollerView extends UIElement implements ViewState {
     /** @see #setFitsCrossAxis */
     private boolean fitsCrossAxis;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public ScrollerView() {
         this(NAME);
     }

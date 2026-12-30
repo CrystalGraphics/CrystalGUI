@@ -55,6 +55,11 @@ import org.junit.Test;
  */
 public class WidgetBatchPortTest extends UiDocumentTestBase {
 
+    @Override
+    protected boolean fixtureBoxes() {
+        return false;
+    }
+
     /** Every kind this batch registered, with the class the factory must build. */
     private static final List<Object[]> KINDS = List.of(
             new Object[]{Switch.NAME, Switch.class},

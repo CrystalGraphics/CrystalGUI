@@ -41,7 +41,7 @@ final class AnonymousTables {
 
     private static boolean wraps(Box box) {
         ComputedStyle style = box.node.computedStyle();
-        if (!style.webDefaults() || style.get(LayoutProperties.DISPLAY) != TaffyDisplay.BLOCK) return false;
+        if (style.get(LayoutProperties.DISPLAY) != TaffyDisplay.BLOCK) return false;
         TableDisplay role = TableLayout.roleOf(box);
         return role == TableDisplay.NONE || role == TableDisplay.CELL || role == TableDisplay.CAPTION;
     }
@@ -108,7 +108,6 @@ final class AnonymousTables {
             if (table.equals(taffy.getStyle(ids[i]).table)) continue;
             TaffyStyle style = new TaffyStyle();
             style.display = TaffyDisplay.BLOCK;
-            style.webLayout = true;
             style.table = table;
             style.itemIsTable = true;
             taffy.setStyle(ids[i], style);

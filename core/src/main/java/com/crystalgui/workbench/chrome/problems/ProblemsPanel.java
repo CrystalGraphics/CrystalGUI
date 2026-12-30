@@ -1,8 +1,6 @@
 package com.crystalgui.workbench.chrome.problems;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.style.CssDefaults;
-import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.workbench.view.HeaderContributor;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -435,7 +433,6 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
 
     public ProblemsPanel() {
         super(NAME);
-        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         content.addClass(CONTENT_CLASS);
         buildHead();
         // Into the BODY, beside the gutter — not straight onto the panel, which is now a column of

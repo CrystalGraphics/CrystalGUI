@@ -55,11 +55,6 @@ public final class DragGhost extends UIElement {
     private int appliedVersion = -1;
     private String appliedStyle = "";
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public DragGhost() {
         super(NAME);
         // A ghost parked in a hittable widget is hittable until a drag registers it.

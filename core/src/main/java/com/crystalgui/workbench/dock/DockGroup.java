@@ -24,7 +24,6 @@ import com.crystalgui.widget.layout.TabView;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.workbench.dock.banner.DockBannerBar;
-import com.crystalgui.workbench.dock.panel.ContributedContent;
 import com.crystalgui.workbench.dock.drag.DockDropZone;
 import com.crystalgui.workbench.dock.drag.DockDropZones;
 import com.crystalgui.workbench.dock.layout.DockLeaf;
@@ -33,6 +32,7 @@ import com.crystalgui.workbench.dock.panel.DockInput;
 import com.crystalgui.workbench.dock.panel.DockPane;
 import com.crystalgui.workbench.dock.panel.DockPaneProvider;
 import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
 import com.crystalgui.core.dispose.Disposer;
@@ -715,7 +715,7 @@ public class DockGroup extends UIElement {
         }
 
         UIElement host = content.get(active);
-        if (host != null) host.setOnlyChild(ContributedContent.hosted(pane.view()));
+        if (host != null) host.setOnlyChild(pane.view());
     }
 
     /**
@@ -866,7 +866,7 @@ public class DockGroup extends UIElement {
         UIElement column = new UIElement();
         column.addClass(BANNERED_CLASS);
         StyleGroup.defaultPipeline(column.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(FlexDirection.COLUMN).flexGrow(1f).flexBasis(0));
+                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN).flexGrow(1f).flexBasis(0));
         for (Notification banner : banners) column.append(new DockBannerBar(banner));
         StyleGroup.defaultPipeline(built.getStyle().getLayoutGroup(),
                 l -> l.flexGrow(1f).flexBasis(0));
@@ -888,7 +888,7 @@ public class DockGroup extends UIElement {
             return host;
         }
         UIElement built = area.registry().create(ref);
-        if (built != null) return ContributedContent.hosted(built);
+        if (built != null) return built;
         // An unbuildable panel is shown as an empty box rather than skipped: a tab with nothing
         // behind it is visible and reportable, while a silently absent tab looks like the layout
         // failed to restore.

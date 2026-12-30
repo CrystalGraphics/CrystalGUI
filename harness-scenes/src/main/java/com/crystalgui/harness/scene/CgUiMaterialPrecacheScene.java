@@ -14,8 +14,6 @@ import com.crystalgraphics.material.CgMaterialProxy;
 import com.crystalgraphics.asset.kind.CgLookKinds;
 import com.crystalgraphics.render.draw.CgInstanceKind;
 import com.crystalgraphics.render.draw.CgPipeline;
-import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -64,7 +62,6 @@ public class CgUiMaterialPrecacheScene extends UiDocumentScene {
         small = new UIText("and built");
         small.addClass("small");
         UIElement root = new UIElement().addClass("root").append(panel).append(large).append(small);
-        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         return root;
     }
 

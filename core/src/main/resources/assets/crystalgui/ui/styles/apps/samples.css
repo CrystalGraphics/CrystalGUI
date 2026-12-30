@@ -1,6 +1,7 @@
 /* Widget samples: what the Widget Gallery and the UI Builder's library draw around a widget to show it. */
 
 .sample-block {
+    box-sizing: border-box;
     border: var(--border-width) solid var(--sample-block-border);
     border-radius: var(--radius-small);
     background: var(--sample-block-bg);

@@ -1,8 +1,8 @@
 /*
- * What isn't rounded to whole pixels: the desktop and the IDE, whose apps otherwise start from the web's values.
+ * What isn't rounded to whole pixels: the desktop and the IDE.
  */
 
-/* Our own look keeps lines and box edges between pixels, which the web's set would snap */
+/* Our own look keeps lines and box edges between pixels, which would otherwise snap */
 .app-inspector,
 .binary-file,
 .command-palette,

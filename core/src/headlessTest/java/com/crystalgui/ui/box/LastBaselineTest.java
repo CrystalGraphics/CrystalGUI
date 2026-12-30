@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.headless.ColumnBoxes;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -14,6 +15,7 @@ public class LastBaselineTest {
     @Test
     public void aRowLinesUpItsItemsLastBaselines() {
         UIDocument document = new UIDocument();
+        ColumnBoxes.install(document);
         document.styles().addStylesheet(StyleSheet.parse(".row { flex-direction: row; align-items: last baseline;"
                 + " align-self: flex-start; } .tall { width: 20px; height: 60px; } .line { height: 20px; }"
                 + " .plain { width: 20px; height: 50px; }"));

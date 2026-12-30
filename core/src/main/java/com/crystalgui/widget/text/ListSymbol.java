@@ -10,7 +10,7 @@ import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A bullet or a disclosure triangle, drawn as a shape on the web's starting values, as a browser does: a font's own
+ * A bullet or a disclosure triangle, drawn as a shape, as a browser does: a font's own
  * bullet is smaller, and some fonts have none. Blink's {@code ListMarker} and {@code TextFragmentPainter::PaintSymbol}.
  */
 enum ListSymbol {
@@ -24,7 +24,7 @@ enum ListSymbol {
     static ListSymbol of(UIText text) {
         if (!text.isPseudo(GeneratedContent.MARKER)) return null;
         Styleable item = text.generatedFor();
-        if (!(item instanceof UIElement element) || !element.getStyle().webDefaultsInside() || !text.getText().endsWith("\u00A0")) return null;
+        if (!(item instanceof UIElement element) || !text.getText().endsWith("\u00A0")) return null;
         return switch (element.computedStyle().get(WebCompat.LIST_STYLE_TYPE)) {
             case "disc" -> DISC;
             case "circle" -> CIRCLE;

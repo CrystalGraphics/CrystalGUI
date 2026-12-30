@@ -39,6 +39,7 @@ dockgroup {
     position: relative;
     min-width: 220px;
     min-height: 140px;
+    display: flex;
     flex-direction: column;
     border-radius: var(--radius-panel);
     background: var(--dock-bg);
