@@ -167,6 +167,40 @@ video.html-player {
     }
 }
 
+/* An embedded film's controls are sized by it: 7% of its shorter side, from 28px to the player's own 40px */
+video.html-player:not(:state(fullscreen)),
+video.link-card-video:not(:state(fullscreen)) {
+    container-type: size;
+
+    .media-bar {
+        padding: clamp(12px, 4.2cqmin, 24px) 12px clamp(4px, 1.4cqmin, 8px);
+    }
+
+    .media-bar button:state(action) {
+        width: clamp(28px, 7cqmin, 40px);
+        height: clamp(28px, 7cqmin, 40px);
+        padding: clamp(4px, 1.05cqmin, 6px);
+    }
+
+    .media-bar-buttons > button.media-bar-play:state(action) {
+        width: clamp(34px, 8.4cqmin, 48px);
+        height: clamp(34px, 8.4cqmin, 48px);
+        padding: 0;
+    }
+
+    .media-bar-time {
+        padding: 4px 8px;
+    }
+}
+
+/* The play button's mark is drawn at one size, so it shrinks in a step */
+@container (max-height: 480px) {
+    video.html-player:not(:state(fullscreen)) .media-bar-mark,
+    video.link-card-video:not(:state(fullscreen)) .media-bar-mark {
+        scale: 1.4;
+    }
+}
+
 /* The bar is the whole player there, as a browser's is */
 audio.html-player {
     background: transparent;

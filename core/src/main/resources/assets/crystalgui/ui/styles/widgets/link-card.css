@@ -225,21 +225,5 @@ linkcard {
         .media-bar-settings {
             display: none;
         }
-
-        .media-bar button:state(action),
-        .media-bar-buttons > button.media-bar-play:state(action) {
-            width: 32px;
-            height: 32px;
-            padding: 4px;
-        }
-
-        /* The play button draws this instead of an icon */
-        .media-bar-buttons .media-bar-mark {
-            scale: 1.4;
-        }
-
-        .media-bar-time {
-            padding: 4px 6px;
-        }
     }
 }

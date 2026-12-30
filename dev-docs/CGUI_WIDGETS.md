@@ -774,6 +774,7 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - The title, the picture and the button on it open the link in the player's browser (`WebLink`): `http` and `https` only.
 - **A link to a picture file** (`.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`) shows it whole, and an animated one plays
   (`:state(image)`).
+- **Video controls in a page or a card are sized by the video**: 28px buttons on a small one, up to the player's 40px.
 - **A link to a picture or video file has no card round it** (`:state(bare)`): the media alone, in its own shape, up to
   360px high. A title or author, or a file that fails, keeps the card.
 - **A video plays in the card** where the link gives its file: a link to an `.mp4`, `.webm` or `.m3u8`, a page naming one
