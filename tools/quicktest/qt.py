@@ -121,7 +121,7 @@ def signatures(java, folder, names):
     return result
 
 
-def compile_stale(cfg, sources, front, out, work):
+def compile_stale(cfg, sources, front, out, work, test_module):
     """Compiles the edited files, then the files that use any class whose signatures changed."""
     javac = os.path.join(os.path.dirname(cfg["JAVA"]), "javac")
     todo = set(sources.stale())
@@ -184,7 +184,7 @@ def run(module, source_set, classes):
     try:
         out = os.path.join(work, "classes")
         os.makedirs(out)
-        count = compile_stale(cfg, sources, front, out, work)
+        count = compile_stale(cfg, sources, front, out, work, test_module)
         compiled = time.time()
         print("compiled %d files in %.1fs" % (count, compiled - start), flush=True)
 
