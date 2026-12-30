@@ -122,13 +122,6 @@ public final class CompletionPopup extends Popover {
     public static final String MATCH_HIGHLIGHT = "completion-match";
 
     /**
-     * Row height in logical px. <b>Paired with {@code .completion-row { height }} in the sheet</b>, for
-     * the reason {@code QuickPick} states: a virtualised list needs the number in Java to turn an index into
-     * a scroll offset, and it cannot read the cascade.
-     */
-    private static final float ROW_HEIGHT = 32f;
-
-    /**
      * How many rows before it scrolls.
      *
      * <p>IntelliJ shows about nineteen. Eleven was chosen when the rows were taller and it made the popup
@@ -156,19 +149,17 @@ public final class CompletionPopup extends Popover {
      * The popup's own vertical padding, which its declared height has to CARRY.
      *
      * <p>Paired with {@code completionpopup { padding }}, and the third number here that is duplicated
-     * from the sheet for the same reason as {@link #ROW_HEIGHT} and {@link #HINT_HEIGHT} — this widget
+     * from the sheet for the same reason as {@link #HINT_HEIGHT} — this widget
      * writes its own geometry and cannot read the cascade.</p>
      *
      * <p><b>Because the box is {@code border-box}</b>, which is this engine's default and not CSS's: a
      * declared height is the OUTSIDE of the box, so the list inside it gets that height minus the padding.
-     * Writing {@code rows * ROW_HEIGHT + HINT_HEIGHT} therefore left the content four pixels short — the
+     * Writing {@code rows * rowHeight + HINT_HEIGHT} therefore left the content four pixels short — the
      * last row clipped and a scrollbar on a list that fits, at every row count, including one. It reads as
      * a scrolling bug and is an arithmetic one.</p>
      */
     private static final float VERTICAL_PADDING = 8f;
 
-    /** Two rows and the strip — below this the popup is a box with nothing readable in it. */
-    private static final float MIN_HEIGHT = 2f * ROW_HEIGHT + HINT_HEIGHT + VERTICAL_PADDING;
 
     private final ObservableList<CompletionSession.Row> rows = new ObservableList<>();
     private final ListView<CompletionSession.Row> list = new ListView<>(rows);
@@ -275,7 +266,7 @@ public final class CompletionPopup extends Popover {
         setFocusPolicy(FocusPolicy.NONE);
 
         list.setSelectionMode(SelectionMode.SINGLE);
-        list.setItemHeight(ROW_HEIGHT);
+        list.onRowHeightChanged.connect(() -> sizeToContent(rows.size()));
         list.setFocusPolicy(FocusPolicy.NONE);
         list.setRenderer(renderer);
         append(list);
@@ -627,6 +618,11 @@ public final class CompletionPopup extends Popover {
         }
     }
 
+    /** Two rows and the strip: below this the popup is a box with nothing readable in it. */
+    private float minHeight() {
+        return 2f * list.rowHeight() + HINT_HEIGHT + VERTICAL_PADDING;
+    }
+
     /**
      * Height from the row count, width fixed.
      *
@@ -636,7 +632,7 @@ public final class CompletionPopup extends Popover {
      */
     private void sizeToContent(int rowCount) {
         if (isUserSizedHeight()) return;
-        float height = Math.min(rowCount, MAX_VISIBLE_ROWS) * ROW_HEIGHT + HINT_HEIGHT
+        float height = Math.min(rowCount, MAX_VISIBLE_ROWS) * list.rowHeight() + HINT_HEIGHT
                 + VERTICAL_PADDING;
         // DEFAULT origin, not IMPORTANT -- see the note on the width write in reposition().
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.height(height));
@@ -700,7 +696,7 @@ public final class CompletionPopup extends Popover {
         float x1 = bounds == null ? documentWidth(window) : x0 + bounds.width();
         float y1 = bounds == null ? documentHeight(window) : y0 + bounds.height();
         float width = Math.max(0f, Math.min(wanted, x1 - x0 - 2f * MARGIN));
-        float height = Math.min(Math.max(rows.size(), 1), MAX_VISIBLE_ROWS) * ROW_HEIGHT + HINT_HEIGHT
+        float height = Math.min(Math.max(rows.size(), 1), MAX_VISIBLE_ROWS) * list.rowHeight() + HINT_HEIGHT
                 + VERTICAL_PADDING;
 
         float left = Math.max(x0 + MARGIN, Math.min(anchorX, x1 - width - MARGIN));
@@ -728,9 +724,9 @@ public final class CompletionPopup extends Popover {
             fitted = height;
         } else if (roomBelow >= roomAbove) {
             top = below;
-            fitted = Math.max(MIN_HEIGHT, roomBelow);
+            fitted = Math.max(minHeight(), roomBelow);
         } else {
-            fitted = Math.max(MIN_HEIGHT, roomAbove);
+            fitted = Math.max(minHeight(), roomAbove);
             top = Math.max(y0 + MARGIN, anchorY - fitted);
         }
 

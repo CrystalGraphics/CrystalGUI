@@ -62,8 +62,6 @@ public class CreateMenu<N, T> extends Popover {
     /** What the footer says with nothing to describe, unless a subclass says otherwise. @see #setHints */
     public static final String DEFAULT_HINTS = "↑↓ to choose · Enter to insert · Esc to close";
 
-    /** A row, tall enough for a 14px mark beside the label: the command palette's rhythm. */
-    private static final float ROW_HEIGHT = 40f;
 
     public static final String TITLE_BAR_CLASS = "create-menu-title-bar";
     public static final String TITLE_CLASS = "create-menu-title";
@@ -106,7 +104,6 @@ public class CreateMenu<N, T> extends Popover {
         footer.addClass(FOOTER_CLASS);
         footer.setHitTest(false);
         // The view's to say, not the sheet's: a virtualised row's height is written from Java.
-        body.treeView().setItemHeight(ROW_HEIGHT);
 
         append(titleBar);
         append(body);

@@ -305,7 +305,6 @@ public final class CueSelector {
                 @Override public boolean hasChildren(Node item) { return !item.children.isEmpty(); }
             });
             tree.addClass("cue-tree");
-            tree.setItemHeight(44f);
             // Only the twisty folds: a double press on a cue is two plays, not a fold
             tree.setFoldsOnActivate(false);
             tree.setRenderer(new Rows(tree));

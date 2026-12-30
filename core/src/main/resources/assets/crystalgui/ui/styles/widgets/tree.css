@@ -7,6 +7,9 @@
  *                           :state(drop-into | drop-before | drop-after) under a dragged row
  *       .tree-twisty        the arrow that opens and closes a row
  *
+ * A list places its rows itself, so their height is --list-row-height on the list, never a height on the row. A tree's
+ * indent is --tree-indent.
+ *
  * A theme sets --tree-*, --list-* and --radius-control.
  */
 
@@ -30,7 +33,17 @@
     }
 }
 
+listview,
+treeview,
+tableview {
+    --list-row-height: 28px;
+}
+
 treeview {
+    --tree-indent: 24px;
+    /* How much of a row is out of view, which the list sets while it scrolls sideways */
+    --list-overflow-start: 0px;
+    --list-overflow-end: 0px;
     box-sizing: border-box;
     display: flex;
 
@@ -39,22 +52,30 @@ treeview {
     }
 
     .list-row {
-        border-radius: var(--radius-control);
+        --row-radius: var(--radius-control);
+        --row-top-radius: var(--row-radius);
+        --row-bottom-radius: var(--row-radius);
+        border-radius: var(--row-top-radius) var(--row-top-radius) var(--row-bottom-radius) var(--row-bottom-radius);
 
         /* Selected rows that touch look like one block, round at its ends */
         &:state(selected) {
-            border-radius: 0;
+            --row-top-radius: 0px;
+            --row-bottom-radius: 0px;
         }
 
         &:state(selected):state(run-start) {
-            border-top-left-radius: var(--radius-control);
-            border-top-right-radius: var(--radius-control);
+            --row-top-radius: var(--row-radius);
         }
 
         &:state(selected):state(run-end) {
-            border-bottom-left-radius: var(--radius-control);
-            border-bottom-right-radius: var(--radius-control);
+            --row-bottom-radius: var(--row-radius);
         }
+    }
+
+    /* A row is as wide as the longest one, so it's clipped to what's in view and its fill keeps both ends */
+    &:state(horizontal-scroll) .list-row {
+        clip-path: inset(0 var(--list-overflow-end) 0 var(--list-overflow-start)
+            round var(--row-top-radius) var(--row-top-radius) var(--row-bottom-radius) var(--row-bottom-radius));
     }
 
     :state(cut) {

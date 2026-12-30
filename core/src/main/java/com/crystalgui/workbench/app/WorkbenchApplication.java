@@ -336,6 +336,21 @@ public class WorkbenchApplication extends UIElement
         workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
     }
 
+    @Override
+    public void activated() {
+        if (recent != null && !disposed) recent.focused(workbench.project().id());
+    }
+
+    /** The projects with a window now. */
+    private List<String> openProjects() {
+        List<String> open = new ArrayList<>();
+        for (Application running : desktop.applications().running(kind)) {
+            if (running instanceof WorkbenchApplication editor) open.add(editor.workbench().project().id());
+        }
+        open.add(workbench.project().id());
+        return open;
+    }
+
     /** Which project and file, on the taskbar and the switcher: the caption draws the menu bar, not this. */
     private void retitle() {
         AppWindow main = DesktopApplicationHost.mainOf(this);
@@ -614,6 +629,10 @@ public class WorkbenchApplication extends UIElement
         lifetime.add(workbench.editors().onDidRestoreUnsavedWork.connect(this::announceRestored));
         recent = new RecentProjects(mine);
         recent.opened(project);
+        recent.showing(openProjects());
+        // Told it was in front before there was a record to write it to
+        AppWindow main = DesktopApplicationHost.mainOf(this);
+        if (main != null && main.frame().isActive()) recent.focused(project);
         recent.reopening(workbench.resolve(WorkbenchSettings.REOPEN_PROJECTS));
         workbench.editors().restoreUnsavedWork(
                 resource -> !resource.isProject() || resource.asPath().project().equals(project));

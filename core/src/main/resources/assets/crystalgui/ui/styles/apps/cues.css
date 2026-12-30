@@ -114,10 +114,10 @@
     box-sizing: border-box;
     padding: 8px 12px 12px;
     background: none;
+    --list-row-height: 44px;
 }
 
 .cue-row {
-    height: 48px;
     display: flex;
     flex-direction: column;
     border-radius: var(--radius-card);

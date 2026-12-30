@@ -373,9 +373,7 @@ public class CommandPaletteTest extends UiDocumentTestBase {
      * The list is exactly as tall as the rows it is showing.
      *
      * <p>Asserted as a <b>relationship</b> rather than against a pixel count, so it catches drift in either
-     * direction: {@code QuickPick.ROW_HEIGHT} and {@code quickpick .list-row { height }} in the built-in stylesheet
-     * are a forced pair (a virtualised list needs the row height in Java to map an index to a scroll offset,
-     * and cannot read the cascade), and nothing else would notice them disagreeing.</p>
+     * direction: the rows are the sheet's {@code --list-row-height} high, and the list is sized from the same number.</p>
      *
      * <p>It is also the regression test for a real collapse: the list was first written as
      * {@code flex-grow: 1; flex-basis: 0}, which resolves to <b>zero</b> inside a popover — growing

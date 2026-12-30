@@ -381,7 +381,6 @@ public final class WidgetSamples {
             ListView<String> list = new ListView<>(rows);
             list.setRenderer(textRows());
             // EXACTLY ITS ROWS: a sliced fourth row and a scrollbar read as a broken list, not a long one.
-            list.setItemHeight(28f);
             list.layout(l -> l.height(84f));
             return list.select(1);
         }).width(140f);
@@ -424,7 +423,6 @@ public final class WidgetSamples {
                 }
             });
             tree.setExpandedItems(List.of("assets", "textures"));
-            tree.setItemHeight(28f);
             tree.layout(l -> l.height(140f));
             return tree;
         }).width(160f);

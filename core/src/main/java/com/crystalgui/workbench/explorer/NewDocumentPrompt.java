@@ -46,12 +46,6 @@ import java.util.function.BiConsumer;
 public final class NewDocumentPrompt {
 
 
-    /**
-     * The row height, which has to be stated here as well as in the sheet: a virtualised list turns an
-     * index into a scroll offset in Java and cannot read the cascade. Same forced duplication
-     * {@code CompletionPopup.ROW_HEIGHT} documents, and the same fix if it ever drifts — change both.
-     */
-    public static final float ROW_HEIGHT = 32f;
 
     public static final String PROMPT_CLASS = "new-file";
     public static final String NAME_ROW_CLASS = "new-file-name";
@@ -109,7 +103,6 @@ public final class NewDocumentPrompt {
         ListView<NewDocumentKind.Variant> kinds = new ListView<>(model);
         kinds.addClass(KINDS_CLASS);
         kinds.setRenderer(new KindRow());
-        kinds.setItemHeight(ROW_HEIGHT);
         kinds.select(0);
         popup.append(kinds);
 

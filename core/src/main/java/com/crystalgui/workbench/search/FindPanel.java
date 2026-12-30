@@ -96,7 +96,6 @@ public class FindPanel extends UIElement {
         summary.addClass("find-summary");
         tree = new TreeView<>(source());
         tree.addClass("find-results");
-        tree.setItemHeight(28f);
         tree.setRenderer(renderer());
         tree.onRowActivated.connect(this::choose);
 

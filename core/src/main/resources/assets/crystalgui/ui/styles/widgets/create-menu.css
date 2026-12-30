@@ -83,6 +83,10 @@
         padding: 12px;
     }
 
+    searchtree treeview {
+        --list-row-height: 40px;
+    }
+
     .search-tree-field {
         height: 44px;
         flex-shrink: 0;

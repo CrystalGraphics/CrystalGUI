@@ -75,8 +75,6 @@ public class NavigatorView<T> extends UIElement {
     /** On a node with nothing above it, which the sheet draws heavier. */
     public static final String TOP_STATE = "top";
 
-    /** How tall a node is, in pixels. */
-    private static final float NODE_HEIGHT = 26f;
 
     /** The node's text. */
     public static final String LABEL_CLASS = "nav-label";
@@ -294,7 +292,6 @@ public class NavigatorView<T> extends UIElement {
         // beside a working page, which reads as the tree having no items rather than no way to paint
         // them. A caller wanting icons or badges replaces it; a caller wanting a list of names should not
         // have to write one to see anything.
-        tree.setItemHeight(NODE_HEIGHT);
         tree.setRenderer(new TitleRenderer());
         tree.onSelectionChanged.connect(selected -> onTreeSelection());
         // The one event that changes what the widest row could be. A fold must be able to give the width

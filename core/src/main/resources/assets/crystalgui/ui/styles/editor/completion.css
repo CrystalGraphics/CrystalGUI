@@ -26,10 +26,12 @@ completionpopup {
     background: var(--palette-bg);
     backdrop-filter: var(--palette-glass);
 
-    /* CompletionPopup.ROW_HEIGHT is the same number */
+    listview {
+        --list-row-height: 32px;
+    }
+
     .completion-row {
         position-scheme: none;
-        height: 32px;
         flex-shrink: 0;
         box-sizing: border-box;
         display: flex;

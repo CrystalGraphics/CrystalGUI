@@ -42,6 +42,10 @@ librarypanel {
     display: flex;
     color: var(--tree-fg);
 
+    treeview {
+        --list-row-height: 40px;
+    }
+
     .search-tree-field {
         width: 100%;
         height: 32px;

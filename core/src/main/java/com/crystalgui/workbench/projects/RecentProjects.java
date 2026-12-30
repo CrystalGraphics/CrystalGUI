@@ -3,6 +3,7 @@ package com.crystalgui.workbench.projects;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -12,9 +13,14 @@ import java.util.List;
  * RecentProjects recent = new RecentProjects(runtime.workspaceStore(identity));
  * recent.opened("quest-board");
  * recent.ids();          // every one opened, most recent first
- * recent.toReopen();     // those with a window when the client last had one
+ * recent.showing(List.of("quest-board"));  // the windows there are now: anything else is dropped
+ * recent.focused("quest-board");           // in front, so reopened last
+ * recent.toReopen();     // those with a window when the client last had one, the focused one last
  * recent.closed("quest-board");
  * }</pre>
+ *
+ * <p>A run that opens projects for its own ends (a probe, a test drive) leaves the player's record alone with
+ * {@code -Dcrystalgui.projects.remember=false}.</p>
  */
 public final class RecentProjects {
 
@@ -35,15 +41,38 @@ public final class RecentProjects {
 
     /** Records that {@code id} has a window now. */
     public void opened(String id) {
-        List<String> ids = read(RECORD);
-        ids.remove(id);
-        ids.add(0, id);
-        write(RECORD, ids.subList(0, Math.min(KEPT, ids.size())));
+        recent(id);
         List<String> open = read(OPEN);
         if (!open.contains(id)) {
             open.add(id);
             write(OPEN, open);
         }
+    }
+
+    /** {@code id}'s window came to the front: {@link #toReopen} answers it last, so it ends up in front again. */
+    public void focused(String id) {
+        recent(id);
+        List<String> open = read(OPEN);
+        if (!open.isEmpty() && open.get(open.size() - 1).equals(id)) return;
+        open.remove(id);
+        open.add(id);
+        write(OPEN, open);
+    }
+
+    /**
+     * {@code ids} are the projects with a window now: one left in the record by an earlier run is dropped, so the
+     * last window closed is what comes back and not every one before it.
+     */
+    public void showing(Collection<String> ids) {
+        List<String> open = read(OPEN);
+        if (open.retainAll(ids)) write(OPEN, open);
+    }
+
+    private void recent(String id) {
+        List<String> ids = read(RECORD);
+        ids.remove(id);
+        ids.add(0, id);
+        write(RECORD, ids.subList(0, Math.min(KEPT, ids.size())));
     }
 
     /** {@code id}'s window was closed for good: it isn't opened again. */
@@ -52,7 +81,7 @@ public final class RecentProjects {
         if (open.remove(id)) write(OPEN, open);
     }
 
-    /** In the order they were opened. Empty when reopening is turned off. */
+    /** In the order to open them, the last focused one last. Empty when reopening is turned off. */
     public List<String> toReopen() {
         return "true".equals(store.read(OFF)) ? new ArrayList<>() : read(OPEN);
     }
@@ -73,6 +102,7 @@ public final class RecentProjects {
     }
 
     private void write(String record, List<String> ids) {
+        if ("false".equals(System.getProperty("crystalgui.projects.remember"))) return;
         store.write(record, String.join("\n", ids));
     }
 }

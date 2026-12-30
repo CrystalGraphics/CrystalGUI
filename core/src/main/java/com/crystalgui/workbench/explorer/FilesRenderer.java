@@ -255,8 +255,10 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         ProjectFileTree.swapPrefixedClass(template, ProjectFileTree.DECORATION_PREFIX,
                 decoration == null ? null : decoration.styleClass());
         parts.icon().setRunning(decoration != null && decoration.running());
-        parts.badge().setText(decoration == null || decoration.letter() == null
-                ? "" : decoration.letter());
+        String letter = decoration == null ? null : decoration.letter();
+        parts.badge().setText(letter == null ? "" : letter);
+        // An empty one would still add its padding to every row's width
+        parts.badge().setDisplayed(letter != null);
     }
 
     /**

@@ -81,6 +81,8 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
 
     @Getter
     private float indentPerDepth = 24f;
+    private boolean indentChosen;
+    private final SheetLength indentLength = new SheetLength("--tree-indent", 24f);
 
     /** The tree-level renderer, which {@link com.crystalgui.ui.elements.tree.TreeSearch} decorates. */
     @Getter
@@ -204,9 +206,21 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
         return this;
     }
 
-    /** Indentation per level, in logical pixels. Applied by the view rather than the renderer, so a row
-     * template is the same at every depth. */
+    @Override
+    protected void followSheet() {
+        super.followSheet();
+        float indent = indentLength.get();
+        if (indentChosen || indent == indentPerDepth) return;
+        indentPerDepth = indent;
+        refresh();
+    }
+
+    /**
+     * Indentation per level, in logical pixels, overruling the sheet's {@code --tree-indent}. Applied by the view
+     * rather than the renderer, so a row template is the same at every depth.
+     */
     public TreeView<T> setIndentPerDepth(float indent) {
+        this.indentChosen = true;
         this.indentPerDepth = Math.max(0f, indent);
         refresh();
         return this;

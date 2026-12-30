@@ -85,8 +85,6 @@ public final class LibraryPanel extends UIElement implements DataProvider {
     /** On a user's group's row while a card dragged over it would land there. */
     public static final String DROP_STATE = "drop-target";
 
-    /** A folder or compact row's height. The view positions rows, so the heights are the view's to state. */
-    static final float ROW_HEIGHT = 40f;
 
     /** A strip's height before a card has been measured. */
     private static final float DEFAULT_STRIP_HEIGHT = 128f;
@@ -238,6 +236,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
         search.searchBox().setPlaceholder("Search elements");
         tree().setRenderer(new Renderer());
         tree().setSizeStrategy(heights);
+        tree().onRowHeightChanged.connect(heights::invalidate);
         tree().getModel().onChange(change -> heights.invalidate());
         // KEPT, NOT RECYCLED: a strip scrolling back in re-creates its cards' boxes and lays their samples out again.
         // Measured against the default two: a scroll's p90 7.5ms against 8.6, for about 2ms more on a re-flow frame.
@@ -522,12 +521,12 @@ public final class LibraryPanel extends UIElement implements DataProvider {
     }
 
     /**
-     * A folder or a row is {@link #ROW_HEIGHT}; a strip is a card's height. Prefix sums over the visible rows,
+     * A folder or a row is the sheet's row height; a strip is a card's height. Prefix sums over the visible rows,
      * re-read from the tree on the first query after its rows or the strip height changed.
      */
     private final class Heights implements ItemSizeStrategy {
 
-        private final VariableHeightStrategy sizes = new VariableHeightStrategy(ROW_HEIGHT);
+        private final VariableHeightStrategy sizes = new VariableHeightStrategy(28f);
         private boolean stale = true;
 
         void invalidate() {
@@ -541,7 +540,7 @@ public final class LibraryPanel extends UIElement implements DataProvider {
             sizes.setCount(count);
             for (int i = 0; i < count; i++) {
                 TreeRow<Row> row = tree().rowAt(i);
-                sizes.setSize(i, row != null && row.item() instanceof Strip ? stripHeight : ROW_HEIGHT);
+                sizes.setSize(i, row != null && row.item() instanceof Strip ? stripHeight : tree().rowHeight());
             }
             return sizes;
         }

@@ -23487,6 +23487,7 @@ com/crystalgui/widget/collection/list/ListView
   field public,static,final RUN_TOP_STATE Ljava/lang/String;
   field public,static,final SELECTED_STATE Ljava/lang/String;
   implements com/crystalgui/core/data/ClipboardActions
+  field public,final onRowHeightChanged Lcom/crystalgui/core/signal/Signal$Action;
   implements com/crystalgui/core/data/DataProvider
   method protected <init> (Lcom/crystalgui/ui/dom/Name;Lcom/crystalgui/core/property/ObservableList;)V
   method protected connected ()V
@@ -23501,6 +23502,7 @@ com/crystalgui/widget/collection/list/ListView
   method protected viewportHeight ()F
   method protected withoutAnnouncing (Ljava/lang/Runnable;)V
   method protected withoutAnnouncing (Ljava/lang/Runnable;Ljava/util/function/BooleanSupplier;)V
+  method protected followSheet ()V
   method public <init> (Lcom/crystalgui/core/property/ObservableList;)V
   method public acceptsPublicChildren ()Z
   method public canCopy ()Z
@@ -23558,8 +23560,14 @@ com/crystalgui/widget/collection/list/RowEditing
   method public <init> (Lcom/crystalgui/widget/collection/list/ListView;Ljava/util/function/Function;Ljava/lang/Runnable;)V
   method public apply (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/control/TextField;Ljava/lang/Object;)V
   method public begin (Lcom/crystalgui/widget/collection/list/RowEditing$Edit;)V
+  method public,final rowHeight ()F
   method public cancel ()V
   method public installEditor (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/control/TextField;)V
+com/crystalgui/widget/collection/list/ListView$SheetLength
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/widget/collection/list/ListView;Ljava/lang/String;F)V
+  method public get ()F
   method public isEditing ()Z
   method public item ()Ljava/lang/Object;
 com/crystalgui/widget/collection/list/RowEditing$Edit
@@ -23828,6 +23836,7 @@ com/crystalgui/widget/collection/tree/TreeView
   method public expandSubtrees (Ljava/util/Collection;)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public expandedItems ()Ljava/util/List;
   method public getIndentPerDepth ()F
+  method protected followSheet ()V
   method public getSource ()Lcom/crystalgui/core/collection/tree/TreeDataSource;
   method public getTreeRenderer ()Lcom/crystalgui/widget/collection/tree/TreeRenderer;
   method public hasExpanded ()Z
@@ -30194,7 +30203,6 @@ com/crystalgui/workbench/explorer/NewDocumentPrompt
   field public,static,final NAME_ROW_CLASS Ljava/lang/String;
   field public,static,final PROMPT_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final ROW_HEIGHT F
   method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/document/NewDocumentKind;Ljava/util/function/BiConsumer;)V
 com/crystalgui/workbench/explorer/ProjectFileTree
   access public

@@ -141,6 +141,7 @@ problemspanel {
 }
 
 .problems-list {
+    --list-row-height: 32px;
     height: 100%;
     min-width: 0;
     min-height: 0;

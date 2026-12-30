@@ -128,16 +128,6 @@ public class QuickPick extends Popover implements DataProvider {
      * VS Code's placement rather than IntelliJ's centred one, because this floats over a game. */
     private static final float TOP_OFFSET = 96f;
 
-    /**
-     * Row height, in logical px. <b>Must match {@code quickpick .list-row { height }} in {@code workbench/quick-pick.css}</b>
-     * — the two are a pair, and the duplication is forced rather than sloppy.
-     *
-     * <p>A virtualised list already needs its row height in Java: {@code FixedHeightStrategy} is what turns
-     * a model index into a scroll offset, and it cannot read the cascade. Given that the number has to exist
-     * here, deriving the list's own height from it is consistent rather than a second violation of
-     * "no pixel values in Java".</p>
-     */
-    private static final float ROW_HEIGHT = 44f;   // authoritative: the sheet cannot override it
 
     /** How many rows are shown before the list scrolls. VS Code shows roughly this many. */
     private static final int MAX_VISIBLE_ROWS = 12;
@@ -203,7 +193,7 @@ public class QuickPick extends Popover implements DataProvider {
 
         list.addClass(RESULTS_CLASS);
         list.setSelectionMode(SelectionMode.SINGLE);
-        list.setItemHeight(ROW_HEIGHT);
+        list.onRowHeightChanged.connect(() -> sizeListToContent(results.size()));
         list.setRenderer(new RowRenderer());
         content.append(list);
 
@@ -559,11 +549,11 @@ public class QuickPick extends Popover implements DataProvider {
         UIDocument window = document();
         if (window == null || window.box() == null || box() == null || list.box() == null) return Float.MAX_VALUE;
         float around = box().height() - list.box().height();
-        return Math.max(ROW_HEIGHT, window.box().height() - TOP_OFFSET - MIN_MARGIN - around);
+        return Math.max(list.rowHeight(), window.box().height() - TOP_OFFSET - MIN_MARGIN - around);
     }
 
     /**
-     * Gives the list an explicit height of {@code min(rows, MAX_VISIBLE_ROWS) * ROW_HEIGHT}.
+     * Gives the list an explicit height of {@code min(rows, MAX_VISIBLE_ROWS)} rows.
      *
      * <p><b>Not {@code flex-grow: 1; flex-basis: 0}</b>, which is the obvious thing to write and is silently
      * wrong here. Growing distributes <em>free space</em>, and a popover's height is derived from its own
@@ -594,7 +584,7 @@ public class QuickPick extends Popover implements DataProvider {
                     l -> l.height(0f).flexGrow(1f));
             return;
         }
-        float height = Math.min(Math.min(rowCount, MAX_VISIBLE_ROWS) * ROW_HEIGHT, room());
+        float height = Math.min(Math.min(rowCount, MAX_VISIBLE_ROWS) * list.rowHeight(), room());
         // flexGrow BACK TO 0, not merely a height: the two are written by the same method and a popup that
         // was user-sized and then reopened would otherwise keep growing into whatever space it is given.
         StyleGroup.inlinePipeline(list.getStyle().getLayoutGroup(),

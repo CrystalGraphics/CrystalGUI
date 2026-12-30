@@ -115,10 +115,17 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     private ListRenderer<T> renderer;
 
     @Getter
-    /** A row of ordinary text, as the panels that set their own use. */
+    /** A row of ordinary text, until a sheet has said. */
     private static final float DEFAULT_ROW_HEIGHT = 28f;
 
     private ItemSizeStrategy sizeStrategy = new FixedHeightStrategy(DEFAULT_ROW_HEIGHT);
+
+    private boolean strategyChosen;
+    private float sheetRowHeight = DEFAULT_ROW_HEIGHT;
+    private final SheetLength rowHeightLength = new SheetLength("--list-row-height", DEFAULT_ROW_HEIGHT);
+
+    /** Fires when the sheet's row height changes: what something sized by its rows measures again on. */
+    public final Signal.Action onRowHeightChanged = new Signal.Action();
 
     /** Realised rows by model index. Not a list: the window is a moving range, and keying by index is
      * what makes "is this row already realised?" a lookup rather than a scan. */
@@ -248,7 +255,8 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     }
 
     public ListView<T> setSizeStrategy(ItemSizeStrategy strategy) {
-        this.sizeStrategy = strategy == null ? new FixedHeightStrategy(DEFAULT_ROW_HEIGHT) : strategy;
+        this.strategyChosen = strategy != null;
+        this.sizeStrategy = strategy == null ? new FixedHeightStrategy(sheetRowHeight) : strategy;
         recycleAll();
         invalidateWindow();
         return this;
@@ -272,7 +280,64 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         return this;
     }
 
-    /** Convenience for the common case. */
+    /**
+     * The height the sheet gives this list's rows, in px:
+     *
+     * <pre>{@code
+     * .project-tree { --list-row-height: 32px; }
+     * }</pre>
+     *
+     * <p>A list places its rows itself, so this is where their height is set, never a {@code height} on the row.
+     * {@link #setItemHeight} and {@link #setSizeStrategy} overrule it.</p>
+     */
+    public final float rowHeight() {
+        float height = rowHeightLength.get();
+        return height > 0f ? height : DEFAULT_ROW_HEIGHT;
+    }
+
+    /** Takes up what the sheet has changed; runs before the rows are placed. */
+    protected void followSheet() {
+        float height = rowHeight();
+        if (height == sheetRowHeight) return;
+        sheetRowHeight = height;
+        if (!strategyChosen) sizeStrategy = new FixedHeightStrategy(height);
+        invalidateWindow();
+        onRowHeightChanged.emit();
+    }
+
+    /** A px length a sheet sets in a CSS variable on this list, read again only when its text changes. */
+    protected final class SheetLength {
+        private final String variable;
+        private final float otherwise;
+        @Nullable
+        private String text;
+        private float value;
+
+        public SheetLength(String variable, float otherwise) {
+            this.variable = variable;
+            this.otherwise = otherwise;
+            this.value = otherwise;
+        }
+
+        public float get() {
+            String now = variable(variable);
+            if (Objects.equals(now, text)) return value;
+            text = now;
+            value = otherwise;
+            if (now != null) {
+                String number = now.trim();
+                if (number.endsWith("px")) number = number.substring(0, number.length() - 2);
+                try {
+                    value = Math.max(0f, Float.parseFloat(number));
+                } catch (NumberFormatException ignored) {
+                    // not a px length: the built-in one stands
+                }
+            }
+            return value;
+        }
+    }
+
+    /** A row height set from Java, which the sheet's does not replace. */
     public ListView<T> setItemHeight(float height) {
         return setSizeStrategy(new FixedHeightStrategy(height));
     }
@@ -420,12 +485,32 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             if (rowBox != null) widest = Math.max(widest, rowBox.scrollWidth());
         }
         if (widest > widestRealised) widestRealised = widest;
+        publishRowOverflow();
         // AGAINST THE EXTENT, which is max(viewport, widest) — so a list dragged wider re-writes its rows
         // even though no row got longer. Comparing the maximum alone is what left them stale.
         float extent = scrollExtent(true);
         if (Math.abs(extent - appliedRowWidth) < 0.5f) return;
         appliedRowWidth = extent;
         applyRowWidths();
+    }
+
+    private float overflowStart, overflowEnd;
+
+    /**
+     * How much of every row is out of view on each side, as {@code --list-overflow-start} and {@code -end}, so a sheet
+     * can clip a row's fill to the part that shows.
+     */
+    private void publishRowOverflow() {
+        Box box = box();
+        if (box == null) return;
+        float start = scrollLeft();
+        // Out to the view's edge, so a long row shows under the vertical bar as one does under the horizontal
+        float end = Math.max(0f, scrollExtent(true) - start - box.clientWidth());
+        if (start == overflowStart && end == overflowEnd) return;
+        overflowStart = start;
+        overflowEnd = end;
+        setVariable("--list-overflow-start", start + "px");
+        setVariable("--list-overflow-end", end + "px");
     }
 
     private void applyRowWidths() {
@@ -645,6 +730,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      */
     public void updateWindow() {
         if (renderer == null || document() == null) return;
+        followSheet();
 
         // Held until now so the old rows stayed on screen -- recycling at invalidation time hid every row
         // the instant the model changed, and the frame that had already ticked painted empty.

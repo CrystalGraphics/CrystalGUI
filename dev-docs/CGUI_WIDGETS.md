@@ -353,6 +353,20 @@ card.kind();                                        // null: a starter is no one
 card.build();                                       // a fresh tree of the snippet each call
 ```
 
+### Row height and indent — the sheet's
+
+A list places its rows itself, so it reads their height from a variable on the list, not from the row:
+
+```css
+.project-tree {
+    --list-row-height: 32px;   /* any ListView, TreeView or TableView; 28px unless set */
+    --tree-indent: 20px;       /* a TreeView's indent per level; 24px unless set */
+}
+```
+
+A `height` on the row does nothing. `setItemHeight`, `setSizeStrategy` and `setIndentPerDepth` overrule the sheet, for
+rows whose size the program works out; `onRowHeightChanged` is for something sized by its rows, as a popup is.
+
 ### Keeping rows realised — `ListView.setOverscan`
 
 A list realises the viewport plus two rows each side. One with few, costly rows keeps them: `tree.setOverscan(64)`.

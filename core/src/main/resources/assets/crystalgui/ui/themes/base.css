@@ -277,6 +277,7 @@ theme {
     --tree-drop-bg: var(--accent-soft);
     --tree-editor-bg: var(--surface-recessed);
     --tree-editor-border: var(--accent);
+    --tree-font-size: 16px;
     --tree-match-fg: var(--fg);
     --tree-selected-inactive-bg: var(--selection-inactive-bg);
     --tree-selected-inactive-fg: var(--fg);

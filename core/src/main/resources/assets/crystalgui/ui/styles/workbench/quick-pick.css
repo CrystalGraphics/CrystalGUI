@@ -207,11 +207,10 @@ quickpick {
 /* ── Results ─────────────────────────────────────────────────────────── */
 
 .quick-pick-results {
+    --list-row-height: 44px;
     overflow: auto;
 
     .list-row {
-        /* The same as QuickPick.ROW_HEIGHT */
-        height: 44px;
         flex-direction: row;
         align-items: center;
         padding-left: 16px;

@@ -1128,6 +1128,7 @@ Islands Dark's own colours.
 | `--tree-editor-bg` | `var(--surface-recessed)` | base.css |
 | `--tree-editor-border` | `var(--accent)` | base.css |
 | `--tree-fg` | `var(--fg)` | base.css |
+| `--tree-font-size` | `16px` | base.css |
 | `--tree-match-fg` | `var(--fg)` | base.css |
 | `--tree-selected-bg` | `var(--accent-soft)` | base.css |
 | `--tree-selected-fg` | `var(--fg-on-accent)` | base.css |

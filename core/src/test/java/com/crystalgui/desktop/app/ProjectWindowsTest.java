@@ -26,6 +26,7 @@ import com.crystalgui.text.lang.ProjectSourcesRegistry;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.config.inspector.InspectorRegistry;
 import com.crystalgui.workbench.app.WorkbenchApplication;
+import com.crystalgui.workbench.projects.RecentProjects;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -123,6 +124,35 @@ public class ProjectWindowsTest {
         assertEquals(List.of(CgPath.of("board", "")), board.workbench().projects().roots());
         assertSame("a project already open is brought forward", quest, open("quest"));
         assertEquals(2, desktop.applications().running().size());
+    }
+
+    private List<String> toReopen() {
+        return new RecentProjects(desktop.runtime().workspaceStore(WorkbenchApplication.identityFor(workspace))).toReopen();
+    }
+
+    @Test
+    public void theProjectLastInFrontIsReopenedLast() {
+        WorkbenchApplication quest = open("quest");
+        open("board");
+        assertEquals(List.of("quest", "board"), toReopen());
+
+        desktop.applicationHost().activate(quest);
+        frames(3);
+        assertEquals(List.of("board", "quest"), toReopen());
+
+        // Quitting activates what is behind each window as it goes, which is nobody's choice
+        for (Application running : desktop.applications().running()) running.dispose();
+        frames(3);
+        assertEquals(List.of("board", "quest"), toReopen());
+
+        open("board");
+        assertEquals("a project with no window in this run is dropped", List.of("board"), toReopen());
+    }
+
+    @Test
+    public void eachProjectWindowIsSavedUnderItsOwnKey() {
+        assertEquals("test:project-editor.quest", DesktopApplicationHost.mainOf(open("quest")).frame().key());
+        assertEquals("test:project-editor.board", DesktopApplicationHost.mainOf(open("board")).frame().key());
     }
 
     @Test
