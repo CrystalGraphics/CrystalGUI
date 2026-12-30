@@ -197,30 +197,9 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
             tokens.edited(change, buffer.version());
             schedule();
         });
-        // SYNCHRONOUS FOR A DOCUMENT THAT HAS TEXT, SCHEDULED FOR ONE THAT DOES NOT.
-        //
-        // "A document is analysed when the services are created" is a contract with a test named for it
-        // and eight more resting on it, and it is a real one -- those tests hand this class a scheduler
-        // and assert before draining it, so "analysed" means before the constructor returns. Turning the
-        // whole thing into a `schedule()` fails nine of them, which is the contract doing its job.
-        //
-        // The discriminator is not the scheduler, it is whether there is anything to analyse. An EMPTY
-        // buffer's analysis has no tokens and no diagnostics in it; the entire cost is ECJ building a
-        // name environment over the classpath, and that environment travels with the analysis and is
-        // released when the next one replaces it. Measured at 15ms on the frame thread, inside the
-        // keystroke that opens a library viewer -- 15ms whose whole output is discarded.
-        //
-        // And a viewer is exactly that case by construction: `Workbench.viewerFor` builds the editor
-        // empty and `readViewer` fills it from a job, so the text arriving fires `onChanged` and
-        // schedules the analysis that matters. Deferring here does not lose an answer, it coalesces the
-        // empty v0 into the v1 that has the document in it. A document created WITH text -- every test
-        // above, and every path that opens a file whose bytes are already in hand -- still analyses
-        // before this returns, because for it the eager pass is the only one there will be.
-        if (buffer.length() > 0) {
-            analyzeNow();
-        } else {
-            schedule();
-        }
+        // At once, not debounced: opening a file waits for this on a worker, never on the caller. Without a
+        // scheduler it runs here.
+        schedule(0);
     }
 
     // ── What the engine fills in ────────────────────────────────────────────────────────────────
@@ -621,6 +600,10 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
     // ── Scheduling ──────────────────────────────────────────────────────────────────────────────
 
     private void schedule() {
+        schedule(DEBOUNCE_MILLIS);
+    }
+
+    private void schedule(long debounce) {
         if (closed) return;
         if (scheduler == null) {
             analyzeNow();
@@ -634,7 +617,7 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
                     // AND ITS TOKENS, while this thread still owns it exclusively. @see #semanticTokensOf
                     return new Analysed(analysed, semanticTokensOf(analysed));
                 })
-                .debounce(DEBOUNCE_MILLIS)
+                .debounce(debounce)
                 .onDone(done -> {
                     analysisPending = false;
                     if (done != null) install(done.analysis(), done.tokens());

@@ -66,7 +66,10 @@ public class JavaLanguageServicesTest {
     }
 
     private JavaLanguageServices servicesFor(TextBuffer buffer) {
-        return new JavaLanguageServices(buffer, engine, scheduler, "Script", List.of());
+        JavaLanguageServices services = new JavaLanguageServices(buffer, engine, scheduler, "Script", List.of());
+        // The first pass is a job like any other
+        settle();
+        return services;
     }
 
     /** Advances past the debounce window and drains, which is what a frame does. */
