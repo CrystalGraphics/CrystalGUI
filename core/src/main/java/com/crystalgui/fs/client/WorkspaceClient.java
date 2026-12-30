@@ -2,6 +2,7 @@ package com.crystalgui.fs.client;
 
 import java.util.function.Function;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import com.crystalgui.fs.project.ProjectInfo;
 import java.util.concurrent.ConcurrentHashMap;
@@ -240,7 +241,13 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         CgPath path = resource.asPath();
         if (path == null) return null;
         Path folder = service.folderOf(path.project());
-        return folder == null ? null : folder.resolve(path.path());
+        if (folder == null) return null;
+        try {
+            return folder.resolve(path.path());
+        } catch (InvalidPathException unnameable) {
+            // A name this machine can't hold is not on it: the tree's row for a file still being named
+            return null;
+        }
     }
 
     /** Every registered provider, for a caller that must subscribe to all of them. */
