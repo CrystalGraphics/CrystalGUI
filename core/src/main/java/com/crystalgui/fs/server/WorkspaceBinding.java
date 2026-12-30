@@ -355,6 +355,7 @@ public final class WorkspaceBinding<T> {
             return change(request.op(), () -> {
                 return FileTask.of(() -> trusted.deleteToTrash(actor, path, true, null))
                         .then(trashId -> {
+                            lane.run(() -> trusted.expireTrash(path.project()));
                             service.presence().closed(actor, path);
                             touched(path);
                             audit.record(actor, WorkspaceOperation.WRITE, path);

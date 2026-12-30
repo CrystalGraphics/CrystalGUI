@@ -8975,6 +8975,8 @@ com/crystalgui/fs/provider/CgFileSystem
   extends java/lang/Object
   method public exists (Lcom/crystalgui/fs/CgPath;)Z
   method public has (Lcom/crystalgui/fs/provider/CgFileCapability;)Z
+  method public moveIn (Ljava/nio/file/Path;Lcom/crystalgui/fs/CgPath;)Z
+  method public moveOut (Lcom/crystalgui/fs/CgPath;Ljava/nio/file/Path;)Z
   method public read (Lcom/crystalgui/fs/CgPath;JI)[B
   method public watch (Lcom/crystalgui/fs/project/WorkspaceProject;)Lcom/crystalgui/fs/provider/CgFileEvent$Source;
   method public,abstract capabilities ()Ljava/util/Set;
@@ -9012,6 +9014,8 @@ com/crystalgui/fs/provider/LocalFileSystem
   method public delete (Lcom/crystalgui/fs/CgPath;Z)V
   method public list (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/CgPath;)V
+  method public moveIn (Ljava/nio/file/Path;Lcom/crystalgui/fs/CgPath;)Z
+  method public moveOut (Lcom/crystalgui/fs/CgPath;Ljava/nio/file/Path;)Z
   method public read (Lcom/crystalgui/fs/CgPath;)[B
   method public read (Lcom/crystalgui/fs/CgPath;JI)[B
   method public rename (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Z)V
@@ -9035,10 +9039,11 @@ com/crystalgui/fs/server/DiskTrash
   field public,static,final MAX_ENTRIES I
   implements com/crystalgui/fs/server/WorkspaceTrash
   method public <init> (Ljava/nio/file/Path;)V
-  method public capture (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
+  method public expire (Ljava/lang/String;)V
   method public list (Ljava/lang/String;)Ljava/util/List;
   method public purge (Ljava/lang/String;)Z
   method public restore (Lcom/crystalgui/fs/provider/CgFileSystem;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public take (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/fs/server/FileLane
   access public,final
   extends java/lang/Object
@@ -9203,6 +9208,7 @@ com/crystalgui/fs/server/WorkspaceService
   method public delete (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)V
   method public deleteProject (Lcom/crystalgui/fs/server/WorkspaceActor;Ljava/lang/String;)V
   method public deleteToTrash (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;ZLjava/lang/String;)Ljava/lang/String;
+  method public expireTrash (Ljava/lang/String;)V
   method public manifest (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public mkdir (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)V
   method public onProjectDeleting (Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/fs/server/WorkspaceService;
@@ -9255,10 +9261,11 @@ com/crystalgui/fs/server/WorkspaceTrash
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/fs/server/WorkspaceTrash;
-  method public,abstract capture (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
+  method public expire (Ljava/lang/String;)V
   method public,abstract list (Ljava/lang/String;)Ljava/util/List;
   method public,abstract purge (Ljava/lang/String;)Z
   method public,abstract restore (Lcom/crystalgui/fs/provider/CgFileSystem;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public,abstract take (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/fs/server/WorkspaceTrash$Entry
   access public,final,record
   extends java/lang/Record
@@ -9279,10 +9286,10 @@ com/crystalgui/fs/server/WorkspaceTrash$InMemory
   implements com/crystalgui/fs/server/WorkspaceTrash
   method public <init> ()V
   method public <init> (I)V
-  method public capture (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
   method public list (Ljava/lang/String;)Ljava/util/List;
   method public purge (Ljava/lang/String;)Z
   method public restore (Lcom/crystalgui/fs/provider/CgFileSystem;Ljava/lang/String;)Lcom/crystalgui/fs/CgPath;
+  method public take (Lcom/crystalgui/fs/provider/CgFileSystem;Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/gauntlet/AppScreenTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController

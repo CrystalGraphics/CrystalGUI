@@ -571,12 +571,15 @@ public final class WorkspaceService {
                                 String expectedEtag) {
         authorise(actor, path, WorkspaceOperation.WRITE);
         requireUnchanged(path, expectedEtag);
-        // CAPTURE FIRST, and only then delete. The reverse order is a delete that loses the file whenever
-        // the capture throws -- and the capture is the half that reads every byte, so it is the half that
-        // can fail.
-        String id = trash.capture(files, path, actor.id());
-        files.delete(path, recursive);
-        return id;
+        if (!recursive && files.stat(path).isDirectory() && !files.list(path).isEmpty()) {
+            throw new CgFileSystemException(CgFileError.FILE_IS_A_DIRECTORY, "directory is not empty: " + path);
+        }
+        return trash.take(files, path, actor.id());
+    }
+
+    /** Lets the trash drop what it keeps no longer. After the delete is answered. */
+    public void expireTrash(String project) {
+        trash.expire(project);
     }
 
     /** Puts a trashed entry back where it came from. Refuses if something has taken its place. */

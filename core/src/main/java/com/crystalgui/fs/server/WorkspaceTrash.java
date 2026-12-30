@@ -54,7 +54,8 @@ public interface WorkspaceTrash {
      */
     WorkspaceTrash NONE = new WorkspaceTrash() {
         @Override
-        public String capture(CgFileSystem files, CgPath path, String actor) {
+        public String take(CgFileSystem files, CgPath path, String actor) {
+            files.delete(path, true);
             return null;
         }
 
@@ -75,12 +76,12 @@ public interface WorkspaceTrash {
     };
 
     /**
-     * Copies whatever is at {@code path} into the trash, before it is deleted.
+     * Removes {@code path} and everything under it from {@code files}, keeping it here.
      *
-     * @return the entry id, or {@code null} when this trash keeps nothing
+     * @return the id to {@link #restore} it by, or null when nothing was kept
      */
     @Nullable
-    String capture(CgFileSystem files, CgPath path, String actor);
+    String take(CgFileSystem files, CgPath path, String actor);
 
     /**
      * Writes an entry back where it came from and forgets it.
@@ -95,6 +96,10 @@ public interface WorkspaceTrash {
 
     /** Everything recoverable for one project, newest first. */
     List<Entry> list(String project);
+
+    /** Drops what is too old or too much to keep. After a delete has been answered: it may read every entry. */
+    default void expire(String project) {
+    }
 
     /**
      * Keeps deletions for as long as the process runs, bounded by count. For a workspace whose files are no
@@ -119,7 +124,7 @@ public interface WorkspaceTrash {
         }
 
         @Override
-        public String capture(CgFileSystem files, CgPath path, String actor) {
+        public String take(CgFileSystem files, CgPath path, String actor) {
             boolean directory = files.stat(path).isDirectory();
             List<TrashItems.Item> items = TrashItems.capture(files, path);
             long size = 0;
@@ -128,6 +133,7 @@ public interface WorkspaceTrash {
             String id = "trash-" + (nextId++);
             entries.put(id, new Entry(id, path, actor, System.currentTimeMillis(), directory, size));
             contents.put(id, items);
+            files.delete(path, true);
             evictOldest(path.project());
             return id;
         }

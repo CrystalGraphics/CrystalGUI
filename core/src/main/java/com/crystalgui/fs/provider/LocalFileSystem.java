@@ -322,6 +322,28 @@ public final class LocalFileSystem implements CgFileSystem {
         }
     }
 
+    @Override
+    public boolean moveOut(CgPath path, Path target) {
+        Path source = resolve(path);
+        if (!Files.exists(source, LinkOption.NOFOLLOW_LINKS)) throw CgFileSystemException.notFound(path);
+        return moved(source, target);
+    }
+
+    @Override
+    public boolean moveIn(Path source, CgPath path) {
+        return moved(source, resolve(path));
+    }
+
+    private static boolean moved(Path source, Path target) {
+        try {
+            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException refused) {
+            // Another volume, or a handle held inside it on Windows: the caller copies instead
+            return false;
+        }
+    }
+
     // ── Resolution: the one security boundary this class owns ───────────────────────────────────
 
     /**

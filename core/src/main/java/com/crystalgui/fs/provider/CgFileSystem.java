@@ -1,5 +1,6 @@
 package com.crystalgui.fs.provider;
 
+import java.nio.file.Path;
 import com.crystalgui.fs.project.WorkspaceProject;
 import com.crystalgui.fs.CgFileError;
 import com.crystalgui.fs.CgFileSystemException;
@@ -148,6 +149,20 @@ public interface CgFileSystem {
     void rename(CgPath from, CgPath to, boolean overwrite);
 
     /** Whether an entry exists, without the exception. */
+    /**
+     * Moves a file or folder out to {@code target}, a place on disk with nothing at it, without reading it.
+     *
+     * @return false, with nothing moved, where this filesystem cannot: not on disk, another volume, or held open
+     */
+    default boolean moveOut(CgPath path, Path target) {
+        return false;
+    }
+
+    /** The way back: moves {@code source} on disk to {@code path}, whose folder exists and which is free. */
+    default boolean moveIn(Path source, CgPath path) {
+        return false;
+    }
+
     default boolean exists(CgPath path) {
         try {
             stat(path);
