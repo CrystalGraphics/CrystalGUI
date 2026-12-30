@@ -629,6 +629,9 @@ one it would take is over it. For anything else, `DragEvent.Over` accepts with `
 
 ```java
 TransferProvider.of(TransferFiles.class, "Attach files", files -> attach(files.files())).on(chat);   // paste and drop
+TransferProvider.of(TransferFiles.class, "Add pictures", files -> add(files.files()))
+        .only(files -> allPictures(files.files()))                  // other drops go to what is around it
+        .on(gallery);
 
 field.events.getGroup(DragEvent.Drop.class).connect(event -> {
     if (event.isDefaultPrevented()) return;                        // something inside took it
@@ -742,6 +745,9 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   `muted`, `autoplay`). The tag is the box a page's CSS sizes; its sheets don't reach the controls.
 - Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC menu
   chooses them, and the audio track where a file has several. Captions draw over the film, above the bar.
+- A subtitle file (ASS, SSA, SubRip, WebVTT) dropped on a video is added and shown, as is one picked with *Add
+  Subtitles…*; in Java, `video.addSubtitles(List.of(path))`.
+- The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.
 - Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
   and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.
 - Full screen takes the window with it (`ui.service.FullscreenHost`): its title bar and the taskbar go, and come back.

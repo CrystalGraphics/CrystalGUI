@@ -4,6 +4,7 @@ import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.subtitle.CgTextCue;
+import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.CommandContext;
@@ -22,11 +23,16 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.FullscreenHost;
+import com.crystalgui.ui.service.TransferFiles;
+import com.crystalgui.ui.service.TransferProvider;
+import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
 
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -98,6 +104,9 @@ public class UIVideo extends UIMedia {
         captions.addClass("media-captions");
         captions.setHitTest(false);
         append(screen, captions, poster, errorLine(), bar());
+        TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
+                .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
+                .on(this);
         // Taken off the page while full screen, the window goes back with it
         whileConnected(() -> () -> {
             restoreWindow();
@@ -124,6 +133,40 @@ public class UIVideo extends UIMedia {
     public UIVideo(String src) {
         this();
         src(src);
+    }
+
+    /**
+     * Offers subtitle files on this computer (ASS, SSA, SubRip or WebVTT) beside the film's own tracks, and shows the
+     * first. Other files are ignored. Dropping such a file on the video does the same.
+     *
+     * <pre>{@code
+     * video.addSubtitles(List.of(Paths.get("subs/Episode 2.ass")));
+     * }</pre>
+     */
+    public UIVideo addSubtitles(List<Path> files) {
+        boolean first = true;
+        for (Path each : files) {
+            if (!isSubtitles(each)) continue;
+            String name = each.getFileName().toString();
+            String label = name.substring(0, name.lastIndexOf('.'));
+            addTrack(each.toAbsolutePath().toString(), "", label, false);
+            if (first) showSubtitles("", label);
+            first = false;
+        }
+        return this;
+    }
+
+    /** Asks for subtitle files with the system's dialog, starting beside the film. */
+    void chooseSubtitles() {
+        CgFileDialog dialog = CgFileDialog.files().title("Add Subtitles").filter("Subtitles", "*.ass;*.ssa;*.srt;*.vtt");
+        Path film = file();
+        if (film != null && film.getParent() != null) dialog.in(film.getParent().toString());
+        UiFileDialog.show(dialog, this::addSubtitles);
+    }
+
+    private static boolean isSubtitles(Path file) {
+        String name = String.valueOf(file.getFileName()).toLowerCase(Locale.ROOT);
+        return name.endsWith(".ass") || name.endsWith(".ssa") || name.endsWith(".srt") || name.endsWith(".vtt");
     }
 
     /** A picture shown until it first plays. */

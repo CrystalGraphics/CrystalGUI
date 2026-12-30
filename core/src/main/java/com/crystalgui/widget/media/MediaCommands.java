@@ -5,6 +5,7 @@ import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMediaPicture;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
+import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
@@ -53,6 +54,7 @@ public final class MediaCommands {
     public static final String PREVIOUS_FRAME = "media.previousFrame";
     public static final String NEXT_FRAME = "media.nextFrame";
     public static final String SUBTITLES = "media.subtitles";
+    public static final String ADD_SUBTITLES = "media.addSubtitles";
 
     static final MenuId TRACKS_MENU = MenuId.of("widget/media/tracks");
     static final MenuId SPEED_MENU = MenuId.of("widget/media/speed");
@@ -102,6 +104,9 @@ public final class MediaCommands {
                 .enabledWhen(when(media -> !textTracks(media).isEmpty()))
                 .toggledWhen(when(media -> media.playerIfOpen() != null && media.playerIfOpen().textTrack() >= 0))
                 .menu(MENU, "2_sound", 5));
+        registry.register(on(ADD_SUBTITLES, "Add Subtitles…", media -> ((UIVideo) media).chooseSubtitles())
+                .enabledWhen(when(media -> media instanceof UIVideo && CgFileDialog.isAvailable()))
+                .menu(MENU, "2_sound", 7).menu(TRACKS_MENU, "3_add", 0));
         registry.contributeMenu(TRACKS_MENU, (menu, context) -> {
             UIMedia media = context.data().get(UIMedia.MEDIA);
             return media == null ? List.of() : tracks(media);

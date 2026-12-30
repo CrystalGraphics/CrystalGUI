@@ -64,6 +64,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     @Nullable
     private CgMediaPlayer player;
     private String src = "", title = "";
+    /** The source's file on this computer; null for any other kind. */
+    @Nullable
+    private Path file;
     private boolean autoplay, loop, silenced;
     private double speed = 1;
     /** Where one given back was, and whether it should be playing when it returns. */
@@ -121,6 +124,15 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         subtitle = index < 0 || index >= tracks.size() ? null : key(tracks.get(index));
         if (subtitle != null) lastSubtitle = subtitle;
         now.textTrack(subtitle == null ? -1 : index);
+        bar.stir();
+    }
+
+    /** Shows the track of this name, now or once it has been read. */
+    void showSubtitles(String language, String label) {
+        subtitle = lastSubtitle = language + "\n" + label;
+        if (player == null) return;
+        player.textTrack(-1);
+        cuesChanged();
         bar.stir();
     }
 
@@ -198,11 +210,18 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public UIMedia source(Path file) {
         src = "";
         source(String.valueOf(file.getFileName()), () -> CgMedia.open(file.toString()));
+        this.file = file;
         return this;
+    }
+
+    @Nullable
+    Path file() {
+        return file;
     }
 
     private void source(String name, @Nullable Supplier<CgMediaPlayer> open) {
         letGo();
+        file = null;
         title = name;
         source = open;
         resumeAt = 0;

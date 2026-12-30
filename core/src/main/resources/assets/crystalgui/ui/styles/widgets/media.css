@@ -7,7 +7,7 @@
  *       .media-seeker            a slider over it: the playhead
  *     .media-error
  *     .media-bar
- *   video                        those, and :state(fullscreen)
+ *   video                        those, and :state(fullscreen), :state(drop-target)
  *   htmlframe                    :state(fullscreen)
  *     .media-screen              where the film is drawn
  *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
@@ -127,6 +127,11 @@ video {
         max-width: none;
         max-height: none;
         margin: 0;
+    }
+
+    /* A subtitle file is being dragged over it */
+    &:state(drop-target) {
+        outline: var(--border-width) solid var(--accent);
     }
 
     /* The pointer goes with the bar */

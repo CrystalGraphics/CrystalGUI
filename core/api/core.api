@@ -23266,7 +23266,8 @@ com/crystalgui/ui/service/TransferProvider
   access public,final,record
   extends java/lang/Record
   field public,static,final DROP_STATE Ljava/lang/String;
-  method public <init> (Ljava/lang/Class;Ljava/lang/String;Ljava/util/function/Consumer;)V
+  method public <init> (Ljava/lang/Class;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Predicate;)V
+  method public accepts ()Ljava/util/function/Predicate;
   method public label ()Ljava/lang/String;
   method public on (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/core/signal/Connection;
   method public take ()Ljava/util/function/Consumer;
@@ -23278,6 +23279,7 @@ com/crystalgui/ui/service/TransferProvider
 com/crystalgui/ui/service/UiClipboard
   access public,final
   extends java/lang/Object
+  method public only (Ljava/util/function/Predicate;)Lcom/crystalgui/ui/service/TransferProvider;
   method public <init> ()V
   method public clear ()V
   method public copy (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)V
@@ -26228,6 +26230,7 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final FORWARD Ljava/lang/String;
   field public,static,final FULL_SCREEN Ljava/lang/String;
   field public,static,final LOOP Ljava/lang/String;
+  field public,static,final ADD_SUBTITLES Ljava/lang/String;
   field public,static,final LOUDER Ljava/lang/String;
   field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final MUTE Ljava/lang/String;
@@ -26305,6 +26308,7 @@ com/crystalgui/widget/overlay/ContextMenu
   method public build (Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
   method public contributions (Lcom/crystalgui/core/command/MenuId;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public item (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
+  method public addSubtitles (Ljava/util/List;)Lcom/crystalgui/widget/media/UIVideo;
   method public item (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public rows (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public separator ()Lcom/crystalgui/widget/overlay/ContextMenu;
