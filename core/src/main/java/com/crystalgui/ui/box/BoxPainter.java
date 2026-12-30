@@ -2781,27 +2781,38 @@ public final class BoxPainter {
         float bottom = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height) + band;
         float left = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width) + band;
         float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + band;
-        // AROUND WHAT SHOWS while a clip-path cuts the box, its corners the clip's: the rim follows the reveal.
+        // AROUND WHAT SHOWS while a clip-path cuts the box, its corners the clip's: the rim follows the reveal. A clip
+        // reaching past the box (room for a shadow) cuts nothing there, and the rim stays on the box.
         float x = 0f, y = 0f;
-        Radii ring;
+        // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
+        Radii ring = radiiOf(style, width, height);
         if (clipRect(box, style, outlineClip)) {
-            x = outlineClip[0];
-            y = outlineClip[1];
-            width = Math.max(0f, outlineClip[2]);
-            height = Math.max(0f, outlineClip[3]);
-            ring = radii;
-            ring.rxTL = outlineClip[4];
-            ring.ryTL = outlineClip[5];
-            ring.rxTR = outlineClip[6];
-            ring.ryTR = outlineClip[7];
-            ring.rxBR = outlineClip[8];
-            ring.ryBR = outlineClip[9];
-            ring.rxBL = outlineClip[10];
-            ring.ryBL = outlineClip[11];
-            ring.shapeTL = ring.shapeTR = ring.shapeBR = ring.shapeBL = CornerShape.ROUND;
-        } else {
-            // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
-            ring = radiiOf(style, width, height);
+            float l = outlineClip[0], t = outlineClip[1], r = l + outlineClip[2], b = t + outlineClip[3];
+            boolean cutLeft = l >= 0f, cutTop = t >= 0f, cutRight = r <= width, cutBottom = b <= height;
+            x = Math.max(0f, l);
+            y = Math.max(0f, t);
+            width = Math.max(0f, Math.min(width, r) - x);
+            height = Math.max(0f, Math.min(height, b) - y);
+            if (cutTop || cutLeft) {
+                ring.rxTL = outlineClip[4];
+                ring.ryTL = outlineClip[5];
+                ring.shapeTL = CornerShape.ROUND;
+            }
+            if (cutTop || cutRight) {
+                ring.rxTR = outlineClip[6];
+                ring.ryTR = outlineClip[7];
+                ring.shapeTR = CornerShape.ROUND;
+            }
+            if (cutBottom || cutRight) {
+                ring.rxBR = outlineClip[8];
+                ring.ryBR = outlineClip[9];
+                ring.shapeBR = CornerShape.ROUND;
+            }
+            if (cutBottom || cutLeft) {
+                ring.rxBL = outlineClip[10];
+                ring.ryBL = outlineClip[11];
+                ring.shapeBL = CornerShape.ROUND;
+            }
         }
         outlineArea[0] = x - left;
         outlineArea[1] = y - top;
