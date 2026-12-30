@@ -26,7 +26,7 @@ public enum CgUiMark {
 
     /** A stroke's half-width over the mark's size. */
     private static final float HALF_WIDTH = 0.055f;
-    /** A chevron's: finer and shallower, the proportions of IntelliJ's fold icon, {@code actions/fold}. */
+    /** A chevron's and an arrow's: IntelliJ's 1-unit line in a 16-unit icon, as in {@code actions/fold}. */
     private static final float CHEVRON_HALF_WIDTH = 0.04f;
     /** The mark's size over the box's shorter side. */
     private static final float SIZE = 0.78f;
@@ -69,10 +69,10 @@ public enum CgUiMark {
                 line(canvas, x0, y0, size, w, argb, 0.5f, 0.22f, 0.5f, 0.78f);
             }
             case MINUS -> line(canvas, x0, y0, size, w, argb, 0.22f, 0.5f, 0.78f, 0.5f);
-            case ARROW_RIGHT -> arrow(canvas, x0, y0, size, w, argb, 0.16f, 0.5f, 0.62f, 0.5f);
-            case ARROW_LEFT -> arrow(canvas, x0, y0, size, w, argb, 0.84f, 0.5f, 0.38f, 0.5f);
-            case ARROW_DOWN -> arrow(canvas, x0, y0, size, w, argb, 0.5f, 0.16f, 0.5f, 0.62f);
-            case ARROW_UP -> arrow(canvas, x0, y0, size, w, argb, 0.5f, 0.84f, 0.5f, 0.38f);
+            case ARROW_RIGHT -> arrow(canvas, x0, y0, size, thin, argb, 0.14f, 0.50f, 0.86f, 0.50f, 0.56f, 0.20f, 0.56f, 0.80f);
+            case ARROW_LEFT -> arrow(canvas, x0, y0, size, thin, argb, 0.86f, 0.50f, 0.14f, 0.50f, 0.44f, 0.20f, 0.44f, 0.80f);
+            case ARROW_DOWN -> arrow(canvas, x0, y0, size, thin, argb, 0.50f, 0.14f, 0.50f, 0.86f, 0.20f, 0.56f, 0.80f, 0.56f);
+            case ARROW_UP -> arrow(canvas, x0, y0, size, thin, argb, 0.50f, 0.86f, 0.50f, 0.14f, 0.20f, 0.44f, 0.80f, 0.44f);
         }
     }
 
@@ -94,9 +94,10 @@ public enum CgUiMark {
         canvas.triangle(x + s * ax, y + s * ay, x + s * bx, y + s * by, x + s * cx, y + s * cy).color(argb).draw();
     }
 
-    private static void arrow(CgCanvas canvas, float x, float y, float s, float w, int argb,
-                              float ax, float ay, float bx, float by) {
-        canvas.spline().line(x + s * ax, y + s * ay, x + s * bx, y + s * by).width(w).color(argb)
-                .cap(CgStrokeCap.ROUND, CgStrokeCap.BUTT).arrowAtEnd().draw();
+    /** A shaft and an open head, the head's two arms meeting at the shaft's far end. */
+    private static void arrow(CgCanvas canvas, float x, float y, float s, float w, int argb, float tailX, float tailY,
+                              float tipX, float tipY, float ax, float ay, float bx, float by) {
+        line(canvas, x, y, s, w, argb, tailX, tailY, tipX, tipY);
+        polyline(canvas, x, y, s, w, argb, ax, ay, tipX, tipY, bx, by);
     }
 }
