@@ -44,6 +44,14 @@ window {
         border-radius: 0;
     }
 
+    /* In the top layer, over the taskbar: the whole screen */
+    &:state(immersive) {
+        border-width: 0;
+        border-radius: 0;
+        max-width: none;
+        max-height: none;
+    }
+
     &:state(immersive) > .window-title-bar {
         display: none;
     }
@@ -61,6 +69,16 @@ window {
 
     .window-caption > menubarview {
         display: flex;
+    }
+}
+
+/* The app's side of a caption, in its own document: what's in it is measured there, so it keeps its natural width */
+clientroot:state(caption) {
+    display: flex;
+    flex-direction: row;
+
+    > * {
+        flex-shrink: 0;
     }
 }
 
@@ -83,7 +101,7 @@ window {
         background: none;
     }
 
-    window:is(:state(maximized), :state(fullscreen)) > & {
+    window:is(:state(maximized), :state(fullscreen), :state(immersive)) > & {
         border-radius: 0;
     }
 }
@@ -121,7 +139,7 @@ window:state(page-glass) {
     background: var(--window-title-glass-tint);
     color: var(--window-title-active-fg);
 
-    window:is(:state(maximized), :state(fullscreen)) > & {
+    window:is(:state(maximized), :state(fullscreen), :state(immersive)) > & {
         border-radius: 0;
     }
 }

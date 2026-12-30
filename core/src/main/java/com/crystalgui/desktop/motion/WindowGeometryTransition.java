@@ -112,9 +112,20 @@ public final class WindowGeometryTransition {
     @Nullable
     public static Handle play(UIElement window, Runnable settle, BooleanSupplier drawn) {
         UIElement layer = window.parent() instanceof UIElement parent ? parent : null;
+        return play(window, layer, settle, drawn);
+    }
+
+    /** The same move played over the whole document: for a window going above the taskbar or coming back under it. */
+    @Nullable
+    public static Handle playOverDocument(UIElement window, Runnable settle, BooleanSupplier drawn) {
+        return play(window, window.document(), settle, drawn);
+    }
+
+    @Nullable
+    private static Handle play(UIElement window, @Nullable UIElement layer, Runnable settle, BooleanSupplier drawn) {
         UIDocument document = window.document();
-        if (layer == null || document == null
-                || layer.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE) != ViewTransitionScope.ALL) {
+        if (layer == null || document == null || layer != document
+                && layer.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE) != ViewTransitionScope.ALL) {
             return null;
         }
         Handle handle = new Handle(window, settle, drawn, "window-geometry-" + MADE.incrementAndGet());

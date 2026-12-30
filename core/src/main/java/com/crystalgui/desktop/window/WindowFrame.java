@@ -1424,6 +1424,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
             minimizing = false;
             setLeaving(false);
         }
+        if (!active) leaveScreen(false);
         if (active) setState(ACTIVE_STATE, true);
         else setState(ACTIVE_STATE, false);
     }
@@ -1787,6 +1788,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void hide() {
         if (record.state() != WindowState.VISIBLE) return;
+        leaveScreen(false);
         // BEFORE THE DETACH: a detached frame has no box, and its listeners ask for the bounds as it leaves.
         measureBounds();
         // FIRST, while this window is still the thing they are owned by and still has a box. Win32's
@@ -2113,15 +2115,55 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         else enterFullscreen();
     }
 
+    /**
+     * The window goes into the top layer, over the other windows and the taskbar, so nothing else on the desktop
+     * moves. Deactivating, hiding or minimising it brings it back down.
+     */
     public Runnable fillScreen() {
-        boolean was = record.fullscreen();
-        setState(IMMERSIVE_STATE, true);
-        enterFullscreen();
-        return () -> {
-            setState(IMMERSIVE_STATE, false);
-            if (!was) exitFullscreen();
-        };
+        if (immersive || record.state() != WindowState.VISIBLE || document() == null) return () -> { };
+        immersive = true;
+        if (!record.maximized()) {
+            Box current = box();
+            record.restoreLeft(record.placedLeft());
+            record.restoreTop(record.placedTop());
+            record.restoreWidth(current == null ? 0f : current.width());
+            record.restoreHeight(current == null ? 0f : current.height());
+        }
+        overDesktop(() -> {
+            UIDocument document = document();
+            if (!immersive || document == null) return;
+            setState(IMMERSIVE_STATE, true);
+            document.promoteBeneath(this);
+            applyMaximizedRect();
+        });
+        return () -> leaveScreen(true);
     }
+
+    private void leaveScreen(boolean animated) {
+        if (!immersive) return;
+        immersive = false;
+        Runnable land = () -> {
+            UIDocument document = document();
+            if (document != null) document.demote(this);
+            setState(IMMERSIVE_STATE, false);
+            if (record.maximized()) applyMaximizedRect();
+            else applyRestoredRect();
+        };
+        if (animated) overDesktop(land);
+        else land.run();
+    }
+
+    private void overDesktop(Runnable change) {
+        setGeometryAnimating(true);
+        Runnable land = () -> {
+            setGeometryAnimating(false);
+            change.run();
+        };
+        if (!animator.playOverDesktop(land)) land.run();
+    }
+
+    /** Whether an element of it fills the screen, from the moment it asks. */
+    private boolean immersive;
 
     public void enterFullscreen() {
         if (record.fullscreen() || record.state() != WindowState.VISIBLE) return;
@@ -2513,6 +2555,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void minimize() {
         if (record.state() != WindowState.VISIBLE) return;
+        leaveScreen(false);
         // DEACTIVATED ON THE PRESS, not when the animation lands. Every window manager treats a minimise
         // as having happened the moment it is asked for and animates a window that has logically already
         // gone; deferring the state with the detach made the whole of it 400ms late, so the caption
@@ -2876,7 +2919,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // A MAXIMISED WINDOW HAS NO POSITION, and neither does one mid-resize. The intent above is
         // still recorded -- it is what restore comes back to -- but writing it would fight the 100% rect
         // on every layout pass, and this runs from the layout callback and from the work-area re-clamp.
-        if (record.maximized() || geometryAnimating) return;
+        if (record.maximized() || geometryAnimating || immersive) return;
 
         float clampedLeft = left;
         float clampedTop = top;

@@ -592,6 +592,22 @@ public final class UIDocument extends UIElement {
         fireStructureChanged();
     }
 
+    /**
+     * {@link #promote(UIElement)} beneath everything already promoted: for what covers the page and not the menus
+     * over it, as a window filling the screen.
+     *
+     * <pre>{@code
+     * document.promoteBeneath(window);   // over every window and the taskbar, under the popups
+     * }</pre>
+     */
+    public void promoteBeneath(UIElement node) {
+        LinkedHashMap<UIElement, UIElement> above = new LinkedHashMap<>(promoted);
+        above.remove(node);
+        promoted.clear();
+        promote(node);
+        promoted.putAll(above);
+    }
+
     /** Where {@code node} was promoted to; null for the top layer, and when it is not promoted. */
     @Nullable
     public UIElement promotionHost(UIElement node) {
