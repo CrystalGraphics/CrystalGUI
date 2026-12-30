@@ -26,6 +26,8 @@ public class IconLibraryTest {
 
     private static final Path ROOT = root();
     private static final Path ICONS = ROOT.resolve("core/src/main/resources/assets/crystalgui/ui/icons");
+    /** A sheet is named as an icon is ({@code crystalgui:apps/projects}), and {@code apps/} is a folder of both. */
+    private static final Path STYLES = ROOT.resolve("core/src/main/resources/assets/crystalgui/ui/styles");
 
     private static final String FOLDERS = "actions|status|files|symbols|elements|meshes|panels|window|apps|emoji";
     private static final Pattern NAMED = Pattern.compile("crystalgui:((?:" + FOLDERS + ")/[\\w-]+)(?![\\w/-])");
@@ -98,7 +100,12 @@ public class IconLibraryTest {
         everywhere.putAll(WIKI);
         everywhere.forEach((file, source) -> {
             Matcher full = NAMED.matcher(source);
-            while (full.find()) if (!DRAWINGS.containsKey(full.group(1))) missing.add(full.group(1) + " in " + file.getFileName());
+            while (full.find()) {
+                String name = full.group(1);
+                if (!DRAWINGS.containsKey(name) && !Files.exists(STYLES.resolve(name + ".css"))) {
+                    missing.add(name + " in " + file.getFileName());
+                }
+            }
             Matcher built = BUILT.matcher(source);
             while (built.find()) {
                 String name = (built.group(1).equals("ACTION") ? "actions/" : "meshes/") + built.group(2);
