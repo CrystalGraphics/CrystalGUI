@@ -3,6 +3,7 @@ package com.crystalgui.widget.media;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.render.CgUiPaintContext;
@@ -14,9 +15,11 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.display.UIImage;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -58,6 +61,7 @@ public class UIVideo extends UIMedia {
 
     private final Screen screen = new Screen();
     private final UIImage poster = new UIImage();
+    private final UIElement captions = new UIElement();
     private String posterAddress = "";
     private boolean fullScreen, started;
 
@@ -78,7 +82,9 @@ public class UIVideo extends UIMedia {
         poster.addClass("media-poster");
         poster.setHitTest(false);
         poster.setDisplayed(false);
-        append(screen, poster, errorLine(), bar());
+        captions.addClass("media-captions");
+        captions.setHitTest(false);
+        append(screen, captions, poster, errorLine(), bar());
     }
 
     public UIVideo(String src) {
@@ -95,7 +101,23 @@ public class UIVideo extends UIMedia {
     }
 
     @Override
+    void cues(List<CgTextCue> cues) {
+        captions.removeAll();
+        for (CgTextCue cue : cues) {
+            UIText line = new UIText(cue.plain());
+            line.addClass("media-cue");
+            // A cue that says where it goes is put there; the rest stack at the bottom
+            float at = cue.line();
+            boolean placed = !Float.isNaN(at) && (cue.percent() || at >= 0);
+            line.setState("placed", placed);
+            if (placed) line.layout(l -> l.topPercent(cue.percent() ? at : at * 6f));
+            captions.append(line);
+        }
+    }
+
+    @Override
     void sourceChanged() {
+        cues(List.of());
         started = false;
         poster.setDisplayed(!posterAddress.isEmpty());
     }
@@ -130,6 +152,7 @@ public class UIVideo extends UIMedia {
 
     @Override
     void released() {
+        cues(List.of());
         screen.repaint();
     }
 

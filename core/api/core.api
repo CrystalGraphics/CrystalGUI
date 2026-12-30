@@ -26172,9 +26172,12 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final LOUDER Ljava/lang/String;
   field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final MUTE Ljava/lang/String;
+  field public,static,final NEXT_FRAME Ljava/lang/String;
   field public,static,final PLAY Ljava/lang/String;
+  field public,static,final PREVIOUS_FRAME Ljava/lang/String;
   field public,static,final QUIETER Ljava/lang/String;
   field public,static,final RESTART Ljava/lang/String;
+  field public,static,final SUBTITLES Ljava/lang/String;
 com/crystalgui/widget/media/UIAudio
   access public
   extends com/crystalgui/widget/media/UIMedia
@@ -26194,6 +26197,8 @@ com/crystalgui/widget/media/UIMedia
   implements com/crystalgui/core/data/DataProvider
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method protected bindKeys ()V
+  method public addTrack (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/crystalgui/widget/media/UIMedia;
+  method public audioTrack (I)V
   method public autoplay (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public controls (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
@@ -26206,6 +26211,7 @@ com/crystalgui/widget/media/UIMedia
   method public player ()Lcom/crystalgraphics/media/CgMediaPlayer;
   method public playing ()Z
   method public seek (D)V
+  method public showSubtitles (I)V
   method public silenced (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public skip (D)V
   method public source (Ljava/lang/String;[B)Lcom/crystalgui/widget/media/UIMedia;
@@ -26215,6 +26221,7 @@ com/crystalgui/widget/media/UIMedia
   method public src (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIMedia;
   method public title ()Ljava/lang/String;
   method public toggle ()V
+  method public toggleSubtitles ()V
   method public volume ()F
   method public volume (F)V
 com/crystalgui/widget/media/UIVideo

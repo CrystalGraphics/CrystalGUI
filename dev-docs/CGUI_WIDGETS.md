@@ -709,17 +709,23 @@ page.append(clip);                                        // the sheet gives vid
 UIAudio take = new UIAudio();
 take.source("take.wav", bytes);                           // a file you already hold
 take.speed(1.5).seek(12);
+
+clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT or SubRip, shown at once
 ```
 
 - Both are `UIMedia`: `play`, `pause`, `seek`, `skip`, `volume`, `mute`, `speed`, `loop`, `controls(false)`.
+- A pasted video, audio or subtitle link dropped on a project is saved as its file (`LinkedPicture.fetchFile`); given
+  to `src` instead, it streams.
 - A player opens when the element is first shown and is given back when it leaves the tree. Out of sight it pauses.
 - The volume and mute somebody last chose are every player's, and are kept for next time.
 - `clip.poster(address)` is shown until it first plays; `silenced(true)` starts with no sound until somebody unmutes;
   `take.waveform(false)` leaves only the bar.
 - In a page or in Markdown, `<video>` and `<audio>` are these (`src` or `<source>`, `poster`, `controls`, `loop`,
   `muted`, `autoplay`). The tag is the box a page's CSS sizes; its sheets don't reach the controls.
-- Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, Home; on a video, F and Esc for full
-  screen. A click on the picture plays or pauses, a double click fills the screen.
+- Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC menu
+  chooses them, and the audio track where a file has several. Captions draw over the film, above the bar.
+- Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
+  and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.
 - Pieces and states for a sheet are in `ui/styles/widgets/media.css`; the bar is `media-bar.css`, shared with the
   animated picture's player.
 

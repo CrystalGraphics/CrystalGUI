@@ -9,6 +9,7 @@
  *     .media-bar
  *   video                        :state(playing), :state(fullscreen)
  *     .media-screen              where the film is drawn
+ *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
  *     .media-error
  *     .media-bar                 over the film
  *       .media-bar-buffered      how much of the file has come
@@ -74,6 +75,37 @@ video {
     > .media-screen {
         position: absolute;
         inset: 0;
+    }
+
+    > .media-captions {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        row-gap: 2px;
+        /* Above the bar while it is up */
+        padding: 0 16px 76px;
+
+        > .media-cue {
+            max-width: 100%;
+            padding: 1px 8px;
+            background: var(--media-caption-bg);
+            color: var(--media-caption-fg);
+            font-size: max(12px, 2.6cqi);
+            text-align: center;
+            white-space: pre-line;
+
+            &:state(placed) {
+                position: absolute;
+            }
+        }
+    }
+
+    &:has(> .media-bar:state(resting)) > .media-captions {
+        padding-bottom: 16px;
     }
 
     /* Where the film would be, under nothing */

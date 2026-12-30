@@ -13,7 +13,7 @@ final class PlayerBar extends MediaBar {
     private final UIMedia media;
     private final UIElement buffered = new UIElement();
     private final Slider volume = new Slider();
-    private final ActionButton mute, loop, speed;
+    private final ActionButton mute, loop, speed, tracks;
     /** While this moves a handle itself. */
     private boolean following;
     private boolean dragging, resume;
@@ -28,6 +28,12 @@ final class PlayerBar extends MediaBar {
         speed.addClass("media-bar-speed");
         // The mark would sit on its text
         speed.setDropdownMark(false);
+
+        tracks = ActionButton.menu("Subtitles and Audio", () -> ContextMenu.of(MediaCommands.TRACKS_MENU).styled("media-bar-menu")).context(media);
+        tracks.addClass("media-bar-tracks");
+        tracks.setDropdownMark(false);
+        tracks.setText("CC");
+        tracks.setDisplayed(false);
 
         buffered.addClass("media-bar-buffered");
         buffered.setHitTest(false);
@@ -52,7 +58,7 @@ final class PlayerBar extends MediaBar {
             if (!following) media.volume(level);
         });
 
-        append(buttons(playButton(play)), time(), track(), group("media-bar-sound", mute, volume), speed, loop);
+        append(buttons(playButton(play)), time(), track(), group("media-bar-sound", mute, volume), tracks, speed, loop);
     }
 
     private ActionButton button(String command) {
@@ -72,6 +78,8 @@ final class PlayerBar extends MediaBar {
         time((long) (now * 1000), known ? (long) (length * 1000) : -1);
         playing(media.playing() || dragging && resume);
         loop.setState("selected", media.loops());
+        tracks.setDisplayed(!player.textTracks().isEmpty() || player.audioTracks().size() > 1);
+        tracks.setState("selected", player.textTrack() >= 0);
         String fast = speedName(media.speed());
         if (!fast.equals(speed.getText())) speed.setText(fast);
         float part = known ? (float) Math.max(0, Math.min(1, player.buffered() / length)) : 0f;

@@ -1,7 +1,10 @@
 package com.crystalgui.widget.media;
 
 import com.crystalgraphics.media.CgMedia;
+import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.CgMediaTrack;
+import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
@@ -12,6 +15,8 @@ import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -43,6 +48,14 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private final UIText error = new UIText("");
     @Nullable
     private Supplier<CgMediaPlayer> source;
+    private record Added(String address, String language, String label) {
+    }
+
+    private final List<Added> added = new ArrayList<>();
+    /** The subtitles wanted, as {@link #key}; null for none. */
+    @Nullable
+    private String subtitle, lastSubtitle;
+    private int audio = -1;
     @Nullable
     private CgMediaPlayer player;
     private String src = "", title = "";
@@ -69,6 +82,79 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             if (document != null) document.scheduler().every(this, this::tick);
         });
         whileConnected(() -> this::letGo);
+    }
+
+    /**
+     * A subtitle file (WebVTT or SubRip) offered beside the file's own tracks; {@code shown} turns it on once read.
+     * Asked twice for one address, the first stands.
+     *
+     * <pre>{@code
+     * video.addTrack("mymod:subtitles/intro.en.vtt", "en", "English", true);
+     * }</pre>
+     */
+    public UIMedia addTrack(String address, String language, String label, boolean shown) {
+        Objects.requireNonNull(address, "address");
+        for (Added each : added) {
+            if (each.address.equals(address)) return this;
+        }
+        Added track = new Added(address, language == null ? "" : language, label == null ? "" : label);
+        added.add(track);
+        if (shown) subtitle = track.language + "\n" + track.label;
+        if (player != null) player.addTextTrack(track.address, track.language, track.label);
+        return this;
+    }
+
+    /** Shows the {@code index}th of the player's {@code textTracks()}, or none for -1. */
+    public void showSubtitles(int index) {
+        CgMediaPlayer now = player();
+        if (now == null) return;
+        List<CgMediaTrack> tracks = now.textTracks();
+        subtitle = index < 0 || index >= tracks.size() ? null : key(tracks.get(index));
+        if (subtitle != null) lastSubtitle = subtitle;
+        now.textTrack(subtitle == null ? -1 : index);
+        bar.stir();
+    }
+
+    /** Off where subtitles show, else the ones last shown, else the first. */
+    public void toggleSubtitles() {
+        CgMediaPlayer now = player();
+        if (now == null || now.textTracks().isEmpty()) return;
+        if (now.textTrack() >= 0) {
+            showSubtitles(-1);
+            return;
+        }
+        int at = 0;
+        for (int i = 0; i < now.textTracks().size(); i++) {
+            if (key(now.textTracks().get(i)).equals(lastSubtitle)) at = i;
+        }
+        showSubtitles(at);
+    }
+
+    /** Plays the {@code index}th of the player's {@code audioTracks()}. */
+    public void audioTrack(int index) {
+        CgMediaPlayer now = player();
+        if (now == null) return;
+        audio = index;
+        now.audioTrack(index);
+        bar.stir();
+    }
+
+    private static String key(CgMediaTrack track) {
+        return track.language() + "\n" + track.label();
+    }
+
+    private void cuesChanged() {
+        if (player == null) return;
+        if (subtitle != null && player.textTrack() < 0) {
+            List<CgMediaTrack> tracks = player.textTracks();
+            for (int i = 0; i < tracks.size(); i++) {
+                if (!key(tracks.get(i)).equals(subtitle)) continue;
+                lastSubtitle = subtitle;
+                player.textTrack(i);
+                return;
+            }
+        }
+        cues(player.activeCues());
     }
 
     /** A file, a resource id, a {@code data:} URL or a web address. */
@@ -159,6 +245,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             if (resumeAt > 0) player.seek(resumeAt);
             if (resume || autoplay && resumeAt == 0) player.play();
             resume = false;
+            player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
+            if (audio >= 0) player.audioTrack(audio);
+            for (Added each : added) player.addTextTrack(each.address, each.language, each.label);
             opened(player);
         }
         return player;
@@ -273,6 +362,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     UIText errorLine() {
         return error;
+    }
+
+    /** The subtitles to show changed. */
+    void cues(List<CgTextCue> cues) {
     }
 
     /** The source was replaced. */

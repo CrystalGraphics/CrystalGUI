@@ -49,11 +49,21 @@ public final class HtmlMedia extends HtmlElement {
         media.src(address == null ? "" : address);
         media.controls(hasAttribute("controls"));
         media.loop(hasAttribute("loop"));
+        tracks();
         media.autoplay(hasAttribute("autoplay"));
         media.silenced(hasAttribute("muted"));
         if (media instanceof UIVideo video) {
             String poster = address(attribute("poster"));
             video.poster(poster == null ? "" : poster);
+        }
+    }
+
+    private void tracks() {
+        for (HtmlNode each : html().node().children()) {
+            if (!each.is("track")) continue;
+            String kind = each.attribute("kind"), file = address(each.attribute("src"));
+            if (file == null || kind != null && !kind.equals("subtitles") && !kind.equals("captions")) continue;
+            media.addTrack(file, each.attribute("srclang"), each.attribute("label"), each.attribute("default") != null);
         }
     }
 
