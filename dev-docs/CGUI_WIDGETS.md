@@ -767,12 +767,14 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 
 - Reads the page's Open Graph tags and the oEmbed it advertises (`LinkPreview`), once the card is on screen. What
   `title`, `author` and `thumbnail` say wins over the page.
+- A page that marks itself `twitter:card: summary` gets a small picture in the corner (`:state(compact)`), and any
+  page but a video shows its description.
 - The title, the picture and the button on it open the link in the player's browser (`WebLink`): `http` and `https` only.
 - **No embedded player.** A site's own player needs a browser engine.
 - **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked
   page names is refused by the route, so such a card needs a `thumbnail`.
-- Parts: `site`, `author`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`. States: `pictured`,
-  `video`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
+- Parts: `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`. States: `pictured`,
+  `video`, `compact`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
 
 **In an HTML or Markdown view** the same card comes three ways:
 

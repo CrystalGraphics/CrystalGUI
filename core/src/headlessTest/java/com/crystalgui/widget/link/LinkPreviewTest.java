@@ -31,6 +31,16 @@ public class LinkPreviewTest {
     }
 
     @Test
+    public void aSummaryPageWantsASmallPicture() {
+        LinkPreview page = LinkPreview.page("""
+                <meta property="og:description" content="Streams live.">
+                <meta property="og:image" content="/a.jpeg"><meta name="twitter:card" content="summary">
+                """, "https://www.twitch.tv/x");
+        assertEquals("Streams live.", page.description());
+        assertTrue(page.small());
+    }
+
+    @Test
     public void anEmbedIsItsPage() {
         assertEquals("https://www.youtube.com/watch?v=abc", LinkPreview.pageOf("https://www.youtube.com/embed/abc?si=1"));
         assertEquals("https://vimeo.com/12", LinkPreview.pageOf("https://player.vimeo.com/video/12"));

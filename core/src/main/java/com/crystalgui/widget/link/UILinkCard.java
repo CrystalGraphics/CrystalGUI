@@ -24,8 +24,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 /**
- * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title and a picture, read
- * from the page itself. The title, the picture and the button on it open the page in the player's browser.
+ * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title, the description
+ * and a picture, read from the page itself. The title, the picture and the button on it open the page in the player's browser.
  *
  * <pre>{@code
  * page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
@@ -41,8 +41,8 @@ import javax.annotation.Nullable;
  *   <li>Only {@code http} and {@code https} links open.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there.</li>
- *   <li>Parts: {@code site}, {@code author}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}. States:
- *       {@code :state(pictured)}, {@code :state(video)}, and the site's name, as {@code :state(site-youtube)}.</li>
+ *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}. States:
+ *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
 public class UILinkCard extends UIElement {
@@ -56,9 +56,14 @@ public class UILinkCard extends UIElement {
     public static final String THUMBNAIL_PART = "thumbnail";
     public static final String PICTURE_PART = "picture";
     public static final String PLAY_PART = "play";
+    public static final String DESCRIPTION_PART = "description";
 
     public static final String PICTURED_STATE = "pictured";
     public static final String VIDEO_STATE = "video";
+    public static final String COMPACT_STATE = "compact";
+
+    /** The most of a page's description the card shows, in characters. */
+    private static final int DESCRIBED = 300;
 
     public static final State<UILinkCard, String> HREF = State.<UILinkCard, String>of("href", StateTypes.STRING,
                     UILinkCard::href, UILinkCard::href, "").omittedWhen("")
@@ -82,6 +87,7 @@ public class UILinkCard extends UIElement {
     private final Button heading = new Button();
     /* Its own text, so the title wraps: a button's label does not */
     private final UIText headingText = new UIText("");
+    private final UIText described = new UIText("");
     private final UIElement frame = new UIElement();
     private final UIImage picture = new UIImage();
     private final Button play = new Button("");
@@ -104,6 +110,7 @@ public class UILinkCard extends UIElement {
         heading.set(Attribute.PART, TITLE_PART);
         headingText.set(Attribute.PART, TITLE_TEXT_PART);
         heading.append(headingText);
+        described.set(Attribute.PART, DESCRIPTION_PART);
         frame.set(Attribute.PART, THUMBNAIL_PART);
         picture.set(Attribute.PART, PICTURE_PART);
         play.set(Attribute.PART, PLAY_PART);
@@ -112,6 +119,7 @@ public class UILinkCard extends UIElement {
         shadow.append(site);
         shadow.append(authorText);
         shadow.append(heading);
+        shadow.append(described);
         shadow.append(frame);
         heading.onPressed.connect(this::open);
         play.onPressed.connect(this::open);
@@ -217,6 +225,10 @@ public class UILinkCard extends UIElement {
         String shown = !title.isEmpty() ? title : !found.title().isEmpty() ? found.title() : CgWeb.address(href);
         headingText.setText(shown);
 
+        // A video's is the uploader's notes, which its picture says more than
+        String about = found.video() ? "" : found.description();
+        line(described, about.length() <= DESCRIBED ? about : about.substring(0, DESCRIBED).trim() + "…");
+
         String art = thumbnail;
         if (art.isEmpty() && !found.picture().isEmpty()) {
             art = CgWeb.isOfServer(href) ? CgWeb.ofServer(found.picture()) : found.picture();
@@ -225,6 +237,7 @@ public class UILinkCard extends UIElement {
         frame.setDisplayed(!art.isEmpty());
         setState(PICTURED_STATE, !art.isEmpty());
         setState(VIDEO_STATE, found.video());
+        setState(COMPACT_STATE, !art.isEmpty() && found.small());
 
         // Prefixed: the name is the page's to choose, and must not turn on a state of the card's own
         String state = name.isEmpty() ? "" : "site-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");

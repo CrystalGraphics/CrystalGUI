@@ -11,7 +11,8 @@ import javax.annotation.Nullable;
 
 /**
  * What a web page says about itself for a link to it: its Open Graph tags, its {@code <title>}, and the oEmbed
- * document it advertises. Each part is empty where the page says nothing.
+ * document it advertises. Each part is empty where the page says nothing. {@code small} is a page that asks for its
+ * picture as a thumbnail ({@code twitter:card} is {@code summary}), such as a profile with a square one.
  *
  * <pre>{@code
  * LinkPreview page = LinkPreview.page(html, "https://example.com/watch?v=1");
@@ -23,15 +24,16 @@ import javax.annotation.Nullable;
  *   <li>{@link #picture} and {@link #oembed} are absolute addresses.</li>
  * </ul>
  */
-public record LinkPreview(String title, String site, String author, String picture, boolean video, String oembed) {
+public record LinkPreview(String title, String site, String author, String description, String picture, boolean video,
+                          boolean small, String oembed) {
 
-    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", false, "");
+    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, "");
 
     public static LinkPreview page(String html, String address) {
         Found found = new Found();
         found.read(HtmlParser.document(html));
-        return new LinkPreview(first(found.title, found.plainTitle), found.site, "",
-                resolve(address, found.picture), found.video, resolve(address, found.oembed));
+        return new LinkPreview(first(found.title, found.plainTitle), found.site, "", found.description,
+                resolve(address, found.picture), found.video, found.small && !found.video, resolve(address, found.oembed));
     }
 
     /**
@@ -88,13 +90,13 @@ public record LinkPreview(String title, String site, String author, String pictu
         if (!parsed.isJsonObject()) return this;
         JsonObject in = parsed.getAsJsonObject();
         return new LinkPreview(first(string(in, "title"), title), first(string(in, "provider_name"), site),
-                first(string(in, "author_name"), author), first(picture, string(in, "thumbnail_url")),
-                video || string(in, "type").equals("video"), oembed);
+                first(string(in, "author_name"), author), description, first(picture, string(in, "thumbnail_url")),
+                video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), oembed);
     }
 
     private static final class Found {
-        String title = "", plainTitle = "", site = "", picture = "", oembed = "";
-        boolean video;
+        String title = "", plainTitle = "", site = "", description = "", picture = "", oembed = "";
+        boolean video, small;
 
         void read(HtmlNode node) {
             if (node.is("meta")) {
@@ -111,6 +113,8 @@ public record LinkPreview(String title, String site, String author, String pictu
             switch (key) {
                 case "og:title" -> title = value;
                 case "og:site_name" -> site = value;
+                case "og:description" -> description = value;
+                case "twitter:card" -> small = value.equals("summary");
                 case "og:image", "og:image:secure_url" -> picture = first(picture, value);
                 case "twitter:image" -> picture = first(picture, value);
                 case "og:type" -> video |= value.startsWith("video");

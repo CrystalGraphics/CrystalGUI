@@ -26210,11 +26210,13 @@ com/crystalgui/widget/link/LinkPreview
   access public,final,record
   extends java/lang/Record
   field public,static,final EMPTY Lcom/crystalgui/widget/link/LinkPreview;
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;)V
   method public author ()Ljava/lang/String;
+  method public description ()Ljava/lang/String;
   method public oembed ()Ljava/lang/String;
   method public picture ()Ljava/lang/String;
   method public site ()Ljava/lang/String;
+  method public small ()Z
   method public title ()Ljava/lang/String;
   method public video ()Z
   method public withOembed (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
@@ -26228,7 +26230,9 @@ com/crystalgui/widget/link/UILinkCard
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final AUTHOR Lcom/crystalgui/ui/contract/State;
   field public,static,final AUTHOR_PART Ljava/lang/String;
+  field public,static,final COMPACT_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final DESCRIPTION_PART Ljava/lang/String;
   field public,static,final HREF Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PICTURED_STATE Ljava/lang/String;
