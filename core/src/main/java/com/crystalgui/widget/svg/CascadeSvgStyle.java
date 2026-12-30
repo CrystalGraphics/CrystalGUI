@@ -428,8 +428,10 @@ final class CascadeSvgStyle implements SvgStyle {
     @Nullable
     private static String markerId(@Nullable String written) {
         if (written == null || !written.regionMatches(true, 0, "url(", 0, 4) || !written.endsWith(")")) return null;
-        String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
-        return id.startsWith("#") ? id.substring(1) : id.contains(".svg#") ? id : null;
+        String id = written.substring(4, written.length() - 1).trim();
+        if (id.startsWith("\"") || id.startsWith("'")) id = id.substring(1, Math.max(1, id.length() - 1)).trim();
+        if (id.startsWith("#")) return id.substring(1);
+        return id.contains(".svg#") || id.startsWith("data:") && id.indexOf('#') > 0 ? id : null;
     }
 
     @Override
