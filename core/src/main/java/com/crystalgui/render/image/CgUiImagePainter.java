@@ -1192,6 +1192,8 @@ public final class CgUiImagePainter {
 
     /** A system icon's natural size: what our own file icons are drawn at. */
     private static final float SYSTEM_ICON_SIZE = 16f;
+    /** How much of its box a system icon covers: they are drawn edge to edge, ours in a 16 box with a unit round them. */
+    private static final float SYSTEM_ICON_FILL = 14f / 16f;
 
     /**
      * The icon's document now: read again when a document changed, or when a reload may have added or removed its
@@ -1229,12 +1231,14 @@ public final class CgUiImagePainter {
     private void systemIcon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
                             int pictureTint) {
         CgCanvas canvas = ctx.canvas();
-        SystemIcons.Look look = SystemIcons.look(i.source(), (int) Math.ceil(Math.min(w, h) * canvas.deviceScale()));
+        float device = canvas.deviceScale();
+        float side = Math.min(w, h) * SYSTEM_ICON_FILL;
+        SystemIcons.Look look = SystemIcons.look(i.source(), Math.max(1, Math.round(side * device)));
         if (look.loading) canvas.loading();
         CgTexture2D texture = look.texture;
         SvgPicture svg = look.svg;
         if (svg != null && !svg.isEmpty()) {
-            canvas.box(x, y, w, h).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
+            canvas.box(x + (w - side) / 2f, y + (h - side) / 2f, side, side).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
                     .fill(CgBrush.svg(svg)).draw();
             return;
         }
@@ -1243,11 +1247,15 @@ public final class CgUiImagePainter {
             if (page != null) icon(ctx, page, x, y, w, h, color, pictureTint);
             return;
         }
-        float scale = Math.min(w / texture.getWidth(), h / texture.getHeight());
+        float scale = Math.min(side / texture.getWidth(), side / texture.getHeight());
+        // A picture made for these pixels is drawn one to one
+        if (Math.abs(texture.getWidth() - side * device) <= 0.5f) scale = 1f / device;
         float width = texture.getWidth() * scale, height = texture.getHeight() * scale;
+        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(ctx, side));
         canvas.box(x + (w - width) / 2f, y + (h - height) / 2f, width, height)
                 .tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
                 .fill(CgBrush.texture(texture)).draw();
+        canvas.restore();
     }
 
     private void icon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,

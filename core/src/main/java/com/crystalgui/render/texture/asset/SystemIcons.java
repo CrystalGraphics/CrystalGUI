@@ -7,6 +7,7 @@ import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.platform.CgFileIcons;
 import com.crystalgraphics.platform.rhi.format.CgFormat;
 import com.crystalgraphics.svg.SvgPicture;
+import com.crystalgraphics.util.io.CgTextureIO;
 
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
@@ -52,6 +53,8 @@ public final class SystemIcons {
 
     /** The sizes systems keep; asking between them gets a scaled one. */
     private static final int[] SIZES = {16, 32, 48, 256};
+    /** Up to here a picture is made at the very pixels it covers; drawing scales a larger one. */
+    private static final int EXACT_UP_TO = 64;
 
     /** What a name looks like at one size. */
     public static final class Look {
@@ -64,6 +67,10 @@ public final class SystemIcons {
         @Nullable
         public final SvgPicture svg;
         public final boolean loading;
+
+        /** The texture's pixels, to make a smaller one from. */
+        @Nullable
+        private byte[] rgba;
 
         private Look(@Nullable CgTexture2D texture, @Nullable SvgPicture svg, boolean loading) {
             this.texture = texture;
@@ -110,6 +117,24 @@ public final class SystemIcons {
 
     /** The picture to draw for {@code name} across {@code pixels} device pixels. */
     public static Look look(String name, int pixels) {
+        Look kept = kept(name, pixels);
+        if (kept.texture == null || pixels > EXACT_UP_TO || pixels >= kept.texture.getWidth()) return kept;
+        // Shrunk here by area: sampling a larger picture while drawing skips pixels and breaks thin lines
+        return LOOKS.computeIfAbsent(pixels + "px|" + name, key -> shrunk(kept, pixels));
+    }
+
+    private static Look shrunk(Look from, int pixels) {
+        int width = from.texture.getWidth(), height = from.texture.getHeight();
+        ByteBuffer in = ByteBuffer.allocateDirect(from.rgba.length);
+        in.put(from.rgba).flip();
+        int tall = Math.max(1, Math.round((float) height * pixels / width));
+        byte[] out = new byte[pixels * tall * 4];
+        CgTextureIO.resize(in, width, height, ByteBuffer.wrap(out), pixels, tall, false);
+        return upload(new CgFileIcons.Picture(pixels, tall, out));
+    }
+
+    /** The system's own picture, at the size it keeps that is no smaller than {@code pixels}. */
+    private static Look kept(String name, int pixels) {
         int size = SIZES[SIZES.length - 1];
         for (int each : SIZES) {
             if (pixels <= each) {
@@ -179,7 +204,9 @@ public final class SystemIcons {
             ByteBuffer data = ByteBuffer.allocateDirect(picture.rgba.length);
             data.put(picture.rgba).flip();
             texture.write(0, 0, 0, picture.width, picture.height, CgFormat.RGBA8_UNORM, data);
-            return new Look(texture, null, false);
+            Look look = new Look(texture, null, false);
+            look.rgba = picture.rgba;
+            return look;
         });
     }
 }
