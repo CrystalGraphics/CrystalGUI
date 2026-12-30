@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <pre>{@code
  * String why = ImageRules.ICON.refusal("icon.png", bytes);      // null: it may be used as it is
- * ImageRules banner = new ImageRules(4 << 20, 64, 1024, 32L << 20);
+ * ImageRules banner = new ImageRules(4 << 20, 64, 2048, 128L << 20);
  * }</pre>
  *
  * <p>An SVG is judged by its file size alone, having no pixels of its own.</p>
@@ -26,8 +26,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public record ImageRules(int maxBytes, int minSide, int maxSide, long maxUnpacked) {
 
-    /** A square icon, such as a project's: up to 10 MB, 16 to 512 pixels a side. */
-    public static final ImageRules ICON = new ImageRules(10 << 20, 16, 512, 256L << 20);
+    /** A square icon, such as a project's: up to 10 MB, 16 to 1024 pixels a side. */
+    public static final ImageRules ICON = new ImageRules(10 << 20, 16, 1024, 1L << 30);
 
     /**
      * Why {@code file} cannot be used as it is, as the end of a sentence about it ("is over 10 MB"), or null when it

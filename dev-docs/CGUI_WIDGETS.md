@@ -700,7 +700,7 @@ A page that fills what it is put in: a well to drop or paste a picture into, the
 zoom, with a preview of the result over a corner.
 
 ```java
-ImagePicker picker = new ImagePicker(ImageRules.ICON);             // 10 MB, 16 to 512 pixels a side
+ImagePicker picker = new ImagePicker(ImageRules.ICON);             // 10 MB, 16 to 1024 pixels a side
 picker.onPicked.connect(picked -> save("icon." + picked.extension(), picked.bytes()));
 picker.onCancelled.connect(this::closePage);
 page.append(picker);
