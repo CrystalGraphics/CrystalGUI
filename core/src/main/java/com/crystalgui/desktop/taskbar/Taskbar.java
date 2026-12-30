@@ -743,7 +743,7 @@ public class Taskbar extends UIElement {
     };
 
     private final TaskbarAutoHide autoHide = new TaskbarAutoHide(this);
-    private final FrameScheduler.Hook autoHideTick = autoHide::tick;
+    private final FrameScheduler.Hook autoHideTick = delta -> autoHide.tick();
 
     /** Whether the launcher, a jump list, a preview, a drag along the bar or a window's flash is up on it. */
     boolean hasSomethingUp() {

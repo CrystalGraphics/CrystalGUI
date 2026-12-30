@@ -13,7 +13,7 @@ import com.crystalgui.widget.overlay.Popover;
  *
  * <pre>{@code
  * TaskbarAutoHide autoHide = new TaskbarAutoHide(bar);
- * autoHide.tick(deltaSeconds);   // every frame the bar is in the tree
+ * autoHide.tick();   // every frame the bar is in the tree
  * }</pre>
  *
  * <p>What it looks like is {@code taskbar:state(auto-hide)} and {@code :state(tucked)} in {@code desktop/taskbar.css}.</p>
@@ -24,24 +24,19 @@ final class TaskbarAutoHide {
 
     /** How close to the desktop's bottom edge the pointer calls the bar up, in surface pixels. */
     private static final float REVEAL = 4f;
-    /** How long nothing has to hold it before it goes. */
-    private static final float LINGER_SECONDS = 0.4f;
-
     private final Taskbar bar;
-    private float free;
 
     TaskbarAutoHide(Taskbar bar) {
         this.bar = bar;
     }
 
-    void tick(float deltaSeconds) {
+    void tick() {
         Desktop desktop = bar.desktop();
         UIDocument document = bar.document();
         boolean on = desktop != null && document != null && desktop.desktopSettings().taskbarAutoHide();
         bar.setState(AUTO_HIDE, on);
         bar.setState(STILL, on && !WindowAnimator.isEnabled());
         if (!on || held(desktop, document)) {
-            free = 0f;
             if (!bar.hasState(TUCKED)) return;
             // Only from all the way down: turned around mid-slide, the buttons are still in view
             boolean down = bar.getAnimations().isEmpty();
@@ -49,8 +44,7 @@ final class TaskbarAutoHide {
             if (on && down) bar.playReveal();
             return;
         }
-        free += deltaSeconds;
-        if (free >= LINGER_SECONDS) bar.setState(TUCKED, true);
+        bar.setState(TUCKED, true);
     }
 
     private boolean held(Desktop desktop, UIDocument document) {
