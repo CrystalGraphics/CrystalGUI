@@ -278,6 +278,25 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
         return read(resource);
     }
 
+    /** A file larger than this is read when it is opened, not before. */
+    private static final long FETCH_AHEAD_BYTES = 1024 * 1024;
+
+    /**
+     * Starts reading a file that is likely to be opened next, so the {@link #readHeld} that follows has it or joins
+     * the read already on its way. Does nothing for a large file, a folder, or one already held.
+     *
+     * <pre>{@code
+     * tree.onSelectionChanged.connect(selected -> workspace.fetchAhead(selectedFile()));
+     * }</pre>
+     */
+    public void fetchAhead(Resource resource) {
+        CgPath path = resource.isProject() ? resource.asPath() : null;
+        ProjectCopy copy = path == null ? null : service.copy(path.project());
+        FsMessages.TreeEntry entry = copy == null ? null : copy.entry(path.path());
+        if (entry == null || entry.directory() || entry.size() > FETCH_AHEAD_BYTES) return;
+        if (service.cached(resource) == null) read(resource);
+    }
+
     /** Writes any resource, routed as {@link #read} is, and refused with a conflict if it is no longer {@code etag}. */
     public CgReply<String> write(Resource resource, byte[] content, @Nullable String etag) {
         ContentProvider provider = resource.isProject() ? null : providerFor(resource);

@@ -190,6 +190,16 @@ public class WorkspaceDocumentsTest {
     }
 
     @Test
+    public void aFileFetchedAheadOpensWithoutAskingAgain() {
+        workspace.follow("proj");
+        pump();
+        workspace.fetchAhead(MAIN);
+        pump();
+
+        assertTrue(documents.open(MAIN).isDone());
+    }
+
+    @Test
     public void openingTwiceIsOneDocument() {
         Document first = open(MAIN);
         Document second = open(MAIN);

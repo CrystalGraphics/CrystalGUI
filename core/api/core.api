@@ -8127,6 +8127,7 @@ com/crystalgui/fs/client/WorkspaceClient
   method public diskPath (Lcom/crystalgui/fs/Resource;)Ljava/nio/file/Path;
   method public dispose ()V
   method public documentKeyStrategy ()Ljava/util/function/UnaryOperator;
+  method public fetchAhead (Lcom/crystalgui/fs/Resource;)V
   method public files ()Lcom/crystalgui/fs/client/FileOperations;
   method public follow (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public greet ()V
