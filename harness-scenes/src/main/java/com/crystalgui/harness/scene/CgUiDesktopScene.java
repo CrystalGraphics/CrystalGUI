@@ -398,7 +398,16 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // -Dcrystalgui.harness.desktop.welcome=true: the editor with no project, as a player first meets it
         List<Resource> open = Boolean.getBoolean("crystalgui.harness.desktop.welcome") ? List.of()
                 : List.of(Resource.of(CgPath.ofProject(HarnessServer.PROJECT_ID)));
-        Application launched = desktop.applications().launch(CrystalEditor.KIND, CgUiScreen.workspace(), open);
+        // The baseline times what a player gets: behind the loading window
+        if (BASELINE) {
+            desktop.applicationHost().launchBehindLoading(desktop.applications(), CrystalEditor.KIND,
+                    CgUiScreen.workspace(), open).then(this::editorOpened);
+        } else {
+            editorOpened(desktop.applications().launch(CrystalEditor.KIND, CgUiScreen.workspace(), open));
+        }
+    }
+
+    private void editorOpened(Application launched) {
         if (!(launched instanceof WorkbenchApplication)) return;
         editor = (WorkbenchApplication) launched;
         if (GRAPH_COST) graphCost = graphCostProbe();
