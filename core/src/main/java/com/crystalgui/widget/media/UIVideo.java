@@ -191,6 +191,7 @@ public class UIVideo extends UIMedia {
         player.on(CgMediaEvent.LOADEDDATA, screen::repaint);
         player.on(CgMediaEvent.CANPLAY, screen::repaint);
         player.on(CgMediaEvent.SEEKED, screen::repaint);
+        player.on(CgMediaEvent.CUECHANGE, screen::repaint);
     }
 
     @Override
@@ -215,17 +216,18 @@ public class UIVideo extends UIMedia {
         private CgMediaPlayer playing;
         @Nullable
         private CgTexture picture;
+        /** The picture's size in device pixels this paint. */
+        private int shownWidth, shownHeight;
         /** Kept, so a paint makes no lambda. A paint only records, so the picture is converted in its recording. */
-        private final Consumer<CgRecording> convert = recording -> picture = playing.frame(recording);
+        private final Consumer<CgRecording> convert =
+                recording -> picture = playing.frame(recording, shownWidth, shownHeight);
 
         @Override
         public void paintContent(CgUiPaintContext ctx, Box box) {
             playing = playerIfOpen();
             if (playing == null) return;
-            picture = null;
-            ctx.passes(convert);
             int w = playing.videoWidth(), h = playing.videoHeight();
-            if (picture == null || w <= 0 || h <= 0) return;
+            if (w <= 0 || h <= 0) return;
             ComputedStyle style = UIVideo.this.computedStyle();
             ObjectFit fit = style.get(StylePropertyRegistry.OBJECT_FIT);
             float contain = Math.min(box.width() / w, box.height() / h);
@@ -238,6 +240,11 @@ public class UIVideo extends UIMedia {
             float width = fit == ObjectFit.FILL ? box.width() : w * scale;
             float height = fit == ObjectFit.FILL ? box.height() : h * scale;
             DrawableAlign at = style.get(StylePropertyRegistry.OBJECT_POSITION);
+            shownWidth = Math.round(width * ctx.canvas().deviceScale());
+            shownHeight = Math.round(height * ctx.canvas().deviceScale());
+            picture = null;
+            ctx.passes(convert);
+            if (picture == null) return;
             // The element clips what cover and none spill
             ctx.canvas().image(picture, (box.width() - width) * at.xFactor() + at.xOffset(),
                     (box.height() - height) * at.yFactor() + at.yOffset(), width, height);
