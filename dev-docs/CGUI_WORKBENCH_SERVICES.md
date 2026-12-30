@@ -1637,8 +1637,9 @@ tree on screen.
 
 ## Find in Files — `workbench.search`
 
-`FindExtension` contributes the tool window (`workbench.findInFiles`, Ctrl+Shift+F) over the project of the file in
-front. The engine is its own class, for anything else that needs a project's text searched:
+`FindExtension` contributes the tool window over the project of the file in front. Ctrl+Shift+F
+(`workbench.findInFiles`) finds and Ctrl+Shift+R (`workbench.replaceInFiles`) replaces, both starting from the editor's
+selection; Alt+F3 and Alt+Shift+F3 go to the next and previous match. The engine is its own class, for anything else that needs a project's text searched:
 
 ```java
 ContentSearch.Run run = new ContentSearch(source).start(SearchQuery.of("TODO"), "*.java, !build/*",
@@ -1650,3 +1651,16 @@ run.cancel();
 - Open documents are searched as their unsaved text; the rest is read through the workspace.
 - Binary files and files over `ContentSearch.MAX_BYTES` are skipped and counted; a run stops at `MAX_MATCHES`.
 - `FindPanel.step(1)` / `step(-1)` goes through the matches, shown or not.
+
+Replacing goes through each file's document:
+
+```java
+ContentReplace replace = new ContentReplace(target);   // opens and saves documents
+replace.replace(query, Map.of("src/A.java", matches), "color", false,
+        done -> status.setText(done.matches() + " replaced"));
+```
+
+- One undo step a file. A file with no unsaved changes is saved; one that had some is left unsaved.
+- The documents of the last replace stay held, so a file opened afterwards can still undo it.
+- A match that moved since the search is left alone and counted.
+- A regex replacement names groups as `$1` (`TextSearch.expand`), in the editor's Find too.

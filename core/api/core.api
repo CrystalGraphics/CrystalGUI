@@ -20712,6 +20712,7 @@ com/crystalgui/text/search/SearchResults
 com/crystalgui/text/search/TextSearch
   access public,final
   extends java/lang/Object
+  method public,static expand (Ljava/lang/CharSequence;Lcom/crystalgui/text/TextRange;Lcom/crystalgui/core/search/SearchQuery;Ljava/lang/String;)Ljava/lang/String;
   method public,static findAll (Lcom/crystalgui/text/Rope;Lcom/crystalgui/core/search/SearchQuery;)Ljava/util/List;
   method public,static findAll (Ljava/lang/CharSequence;Lcom/crystalgui/core/search/SearchQuery;)Ljava/util/List;
   method public,static preserveCase (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -30851,6 +30852,28 @@ com/crystalgui/workbench/region/WorkbenchRegions
   method public sync ()V
   method public unfold (Lcom/crystalgui/workbench/region/DockRegion;)V
   method public weightOf (Lcom/crystalgui/workbench/region/DockRegion;)F
+com/crystalgui/workbench/search/ContentReplace
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/workbench/search/ContentReplace$Target;)V
+  method public release ()V
+  method public replace (Lcom/crystalgui/core/search/SearchQuery;Ljava/util/Map;Ljava/lang/String;ZLjava/util/function/Consumer;)V
+com/crystalgui/workbench/search/ContentReplace$Report
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IIII)V
+  method public failed ()I
+  method public files ()I
+  method public matches ()I
+  method public moved ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/workbench/search/ContentReplace$Target
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract open (Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public,abstract save (Lcom/crystalgui/document/Document;)Lcom/crystalgraphics/job/reply/CgReply;
 com/crystalgui/workbench/search/ContentSearch
   access public,final
   extends java/lang/Object
@@ -30906,7 +30929,10 @@ com/crystalgui/workbench/search/FindExtension
   access public,final
   extends java/lang/Object
   field public,static,final ID Ljava/lang/String;
+  field public,static,final NEXT Ljava/lang/String;
+  field public,static,final PREVIOUS Ljava/lang/String;
   field public,static,final SHOW Ljava/lang/String;
+  field public,static,final SHOW_REPLACE Ljava/lang/String;
   field public,static,final TYPE Ljava/lang/String;
   implements com/crystalgui/workbench/extension/WorkbenchExtension
   method public <init> ()V
@@ -30918,9 +30944,14 @@ com/crystalgui/workbench/search/FindPanel
   field public,final onMatchChosen Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
+  method public bind (Lcom/crystalgui/workbench/search/ContentReplace;)V
   method public bind (Lcom/crystalgui/workbench/search/ContentSearch;)V
+  method public isReplacing ()Z
   method public queryField ()Lcom/crystalgui/widget/control/TextField;
+  method public replaceCurrent ()V
+  method public replaceField ()Lcom/crystalgui/widget/control/TextField;
   method public search (Ljava/lang/String;)V
+  method public showReplace (Z)V
   method public step (I)V
 com/crystalgui/workbench/search/FindPanel$Row
   access public,final,record

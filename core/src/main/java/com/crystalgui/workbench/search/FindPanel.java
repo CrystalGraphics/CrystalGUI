@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.search;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.search.SearchQuery;
 import com.crystalgui.core.signal.Signal;
@@ -12,19 +13,25 @@ import com.crystalgui.widget.collection.tree.TreeView;
 import com.crystalgui.widget.composite.SearchField;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.widget.text.UIText;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * The Find in Files tool window: a query with its options, a file mask, and the matches grouped by file.
+ * The Find in Files tool window: a query with its options, a file mask, and the matches grouped by file. Its replace
+ * row, folded away until asked for, replaces the match last chosen or all of them; Delete drops a result from both.
  *
  * <pre>{@code
  * FindPanel panel = new FindPanel();
  * panel.bind(new ContentSearch(source));
  * panel.onMatchChosen.connect(at -> open(at.path(), at.match()));
  * panel.search("TODO");
+ * panel.bind(new ContentReplace(target));
+ * panel.showReplace(true);
  * }</pre>
  */
 public class FindPanel extends UIElement {
@@ -50,13 +57,23 @@ public class FindPanel extends UIElement {
     private final Button words = SearchField.optionToggle("search-option-words", "Words", "Alt+W");
     private final Button regex = SearchField.optionToggle("search-option-regex", "Regex", "Alt+X");
     private final UIText summary = new UIText("");
+    private final Button fold = new Button("");
+    private final UIElement replacing = new UIElement();
+    private final SearchField replacement = new SearchField();
+    private final Button preserveCase = SearchField.optionToggle("search-option-preserve-case", "Preserve Case", "Alt+P");
+    private final Button replaceAll = new Button("Replace All");
 
     private final List<Row> files = new ArrayList<>();
     private final TreeView<Row> tree;
 
     private ContentSearch search;
     private ContentSearch.Run run;
+    private ContentReplace replace;
+    private SearchQuery wanted = SearchQuery.EMPTY;
     private Row current;
+    private boolean preserving;
+    /** What the last replace did, said ahead of the search that follows it. */
+    private String replaced = "";
     private SearchQuery.Options options = SearchQuery.Options.DEFAULT;
 
     public FindPanel() {
@@ -72,8 +89,8 @@ public class FindPanel extends UIElement {
                 new SearchQuery.Options(options.matchCase(), !options.wholeWords(), options.regex()), !options.wholeWords()));
         regex.onPressed.connect(() -> option(regex,
                 new SearchQuery.Options(options.matchCase(), options.wholeWords(), !options.regex()), !options.regex()));
-        query.field().onTextChanged.connect(text -> run());
-        mask.field().onTextChanged.connect(text -> run());
+        query.field().onTextChanged.connect(text -> retype());
+        mask.field().onTextChanged.connect(text -> retype());
         query.field().onSubmit.connect(text -> step(1));
 
         summary.addClass("find-summary");
@@ -85,7 +102,37 @@ public class FindPanel extends UIElement {
 
         query.addClass("find-query");
         mask.addClass("find-mask");
-        append(query);
+
+        fold.addClass("find-fold");
+        fold.onPressed.connect(() -> showReplace(!isReplacing()));
+        replacement.setPlaceholder("Replace with");
+        replacement.field().setPlaceholderShownUnfocused(true);
+        replacement.addOption(preserveCase);
+        preserveCase.onPressed.connect(() -> {
+            preserving = !preserving;
+            SearchField.setOptionOn(preserveCase, preserving);
+        });
+        replacement.field().onSubmit.connect(text -> replaceCurrent());
+        replaceAll.addClass("find-replace-all");
+        replaceAll.onPressed.connect(this::confirmReplaceAll);
+        replacing.addClass("find-replacing");
+        replacing.append(replacement);
+        replacing.append(replaceAll);
+        replacing.setDisplayed(false);
+
+        UIElement head = new UIElement();
+        head.addClass("find-head");
+        head.append(query);
+        head.append(fold);
+        onKeyDown.connect(event -> {
+            int key = event.getKeyCode();
+            if (key == CgKeyCodes.KEY_DELETE && !tree.selectedItems().isEmpty()) {
+                dismiss(tree.selectedItems());
+                event.stopPropagation();
+            }
+        });
+        append(head);
+        append(replacing);
         append(mask);
         append(summary);
         append(tree);
@@ -95,10 +142,35 @@ public class FindPanel extends UIElement {
         this.search = search;
     }
 
+    public void bind(ContentReplace replace) {
+        this.replace = replace;
+    }
+
+    public void showReplace(boolean shown) {
+        replacing.setDisplayed(shown);
+        fold.setState("open", shown);
+        enable();
+    }
+
+    public boolean isReplacing() {
+        return replacing.isDisplayed();
+    }
+
+    public TextField replaceField() {
+        return replacement.field();
+    }
+
+    /** Replaces the match last chosen, else the first, and goes on to the next. */
+    public void replaceCurrent() {
+        if (current == null) step(1);
+        if (current == null || !isReplacing()) return;
+        replace(Map.of(current.path(), List.of(current.match())));
+    }
+
     /** Searches for {@code text}, as typing it does. */
     public void search(String text) {
         query.setText(text);
-        run();
+        retype();
     }
 
     /** The keyboard in the query, its text selected. */
@@ -131,6 +203,70 @@ public class FindPanel extends UIElement {
         run();
     }
 
+    private void retype() {
+        replaced = "";
+        run();
+    }
+
+    private void confirmReplaceAll() {
+        Map<String, List<ContentSearch.Match>> all = new LinkedHashMap<>();
+        int matches = 0;
+        for (Row file : files) {
+            all.put(file.path(), file.file().matches());
+            matches += file.file().matches().size();
+        }
+        if (matches == 0) return;
+        String text = replacement.getText();
+        InputDialog.confirm(this, "Replace All", "Replace " + count(matches, "match", "matches") + " in "
+                        + count(all.size(), "file", "files") + " with \u201c" + text + "\u201d?",
+                "Each file takes one undo.", "Replace", () -> replace(all));
+    }
+
+    private void replace(Map<String, List<ContentSearch.Match>> chosen) {
+        if (replace == null || wanted.isEmpty()) return;
+        replaceAll.setEnabled(false);
+        replace.replace(wanted, chosen, replacement.getText(), preserving, done -> {
+            replaced = "Replaced " + done.matches() + " in " + count(done.files(), "file", "files");
+            if (done.moved() > 0) replaced += ", " + done.moved() + " had moved";
+            if (done.failed() > 0) replaced += ", " + count(done.failed(), "file", "files") + " not written";
+            run();
+        });
+    }
+
+    private void dismiss(List<Row> gone) {
+        for (Row row : new ArrayList<>(gone)) {
+            for (int i = 0; i < files.size(); i++) {
+                Row file = files.get(i);
+                if (!file.path().equals(row.path())) continue;
+                if (row.isFile()) {
+                    files.remove(i);
+                } else {
+                    List<ContentSearch.Match> left = new ArrayList<>(file.file().matches());
+                    if (!left.remove(row.match())) break;
+                    if (left.isEmpty()) {
+                        files.remove(i);
+                    } else {
+                        Row next = new Row(new ContentSearch.FileMatches(file.path(), left), null);
+                        files.set(i, next);
+                        tree.setExpanded(next, true);
+                    }
+                }
+                break;
+            }
+        }
+        current = null;
+        tree.refresh();
+        enable();
+    }
+
+    private void enable() {
+        replaceAll.setEnabled(!files.isEmpty() && run != null && run.isDone());
+    }
+
+    private static String count(int n, String one, String many) {
+        return n + " " + (n == 1 ? one : many);
+    }
+
     private void run() {
         if (run != null) run.cancel();
         files.clear();
@@ -138,7 +274,8 @@ public class FindPanel extends UIElement {
         tree.refresh();
         query.setNotFound(false);
         if (search == null) return;
-        SearchQuery wanted = SearchQuery.of(query.getText(), options);
+        wanted = SearchQuery.of(query.getText(), options);
+        enable();
         if (wanted.text().isEmpty()) {
             summary.setText("");
             return;
@@ -156,8 +293,10 @@ public class FindPanel extends UIElement {
                     + done.files() + (done.files() == 1 ? " file" : " files");
             if (done.limited()) text += " (stopped here)";
             if (done.skipped() > 0) text += ", " + done.skipped() + " skipped";
-            summary.setText(text);
+            summary.setText(replaced.isEmpty() ? text : replaced + ". " + text);
+            enable();
         });
+        enable();
     }
 
     private void add(ContentSearch.FileMatches found) {

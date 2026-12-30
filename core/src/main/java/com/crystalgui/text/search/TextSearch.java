@@ -86,6 +86,34 @@ public final class TextSearch {
         return matches;
     }
 
+    /**
+     * What replaces {@code match}: {@code replacement} as written, except that for a regex query {@code $1} and
+     * {@code ${name}} are the match's groups and {@code \\$} is a dollar.
+     *
+     * <pre>{@code
+     * TextSearch.expand("x = 10", TextRange.of(4, 6), regex("(\\d)0"), "$1");   // "1"
+     * }</pre>
+     *
+     * <p>A replacement naming a group the pattern has not, or ending in a lone backslash, is taken as written.</p>
+     *
+     * @param text the whole text the match was found in, so a lookaround sees what is around it
+     */
+    public static String expand(CharSequence text, TextRange match, SearchQuery query, String replacement) {
+        Pattern pattern = query.options().regex() ? query.pattern() : null;
+        if (pattern == null || replacement.indexOf('$') < 0 && replacement.indexOf('\\') < 0) return replacement;
+        Matcher matcher = pattern.matcher(text).useTransparentBounds(true).useAnchoringBounds(false);
+        matcher.region(match.start(), match.end());
+        if (!matcher.lookingAt() || matcher.end() != match.end()) return replacement;
+        StringBuffer out = new StringBuffer();
+        try {
+            matcher.appendReplacement(out, replacement);
+        } catch (RuntimeException notAReference) {
+            return replacement;
+        }
+        // What came before the match is appended ahead of its replacement
+        return out.substring(match.start());
+    }
+
     /** {@code String.indexOf}, or its case-insensitive twin — without lowercasing anything. */
     private static int indexOf(String haystack, String needle, int from, boolean matchCase) {
         if (matchCase) return haystack.indexOf(needle, from);

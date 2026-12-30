@@ -1,5 +1,7 @@
 package com.crystalgui.harness;
 
+import com.crystalgui.workbench.search.FindExtension;
+import com.crystalgui.workbench.search.FindPanel;
 import com.crystalgui.fs.Resource;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -158,6 +160,17 @@ public final class FilePictureProbe {
 
     /** Whether the file has no page to show, or has shown it. */
     private boolean made() {
+        // What to find, and after "=>" what to replace it with, in the Find tool window
+        String find = System.getProperty("crystalgui.harness.desktop.filePicture.find");
+        if (find != null && workbench.revealPanel(FindExtension.TYPE)) {
+            FindPanel panel = workbench.find("find-panel", FindPanel.class);
+            String[] wanted = find.split("=>", 2);
+            if (wanted.length > 1) {
+                panel.showReplace(true);
+                panel.replaceField().setText(wanted[1]);
+            }
+            panel.search(wanted[0]);
+        }
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text == null) return false;

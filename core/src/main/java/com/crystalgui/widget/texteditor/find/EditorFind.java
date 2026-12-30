@@ -270,7 +270,9 @@ public final class EditorFind {
 
     /** The replacement as it will be written — shaped like what it replaces when Preserve case is on. */
     private String replacementFor(TextRange match, String text) {
-        return preserveCase ? TextSearch.preserveCase(textIn(match), text) : text;
+        String with = lastSearch == null || !lastSearch.options().regex() ? text
+                : TextSearch.expand(editor.buffer().document().toString(), match, lastSearch, text);
+        return preserveCase ? TextSearch.preserveCase(textIn(match), with) : with;
     }
 
     /** The document text a match covers — what Preserve case reads to decide the replacement's shape. */
