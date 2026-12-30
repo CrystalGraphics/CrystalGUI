@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.application.Presentation;
 
@@ -952,15 +953,27 @@ public final class CgUiScreen {
         // THE WORKSPACE FIRST: the launch reads one, and the first open comes before any tick has bound it.
         connection.bind(game.connection());
         List<Resource> opens = launchOpens;
-        Application app = opens.isEmpty() ? shown.applicationHost().openPrimary(connection.workspace())
-                : shown.applications().launch(shown.applications().primary(), connection.workspace(), opens);
-        if (app == null) {
-            launchPending = true;
-            return;
-        }
+        CgReply<Application> opening = opens.isEmpty() ? shown.applicationHost().openPrimary(connection.workspace())
+                : shown.applicationHost().launchBehindLoading(shown.applications(), shown.applications().primary(),
+                connection.workspace(), opens);
         launchPending = false;
         raiseOnShow = false;
         launchOpens = List.of();
+        // An answer already there was never sent to build, so it is asked again; one that failed while building says
+        // so in its loading window
+        boolean sent = !opening.isDone();
+        opening.then(app -> {
+            if (app != null) {
+                raise(shown, app);
+            } else if (!sent) {
+                raiseOnShow = true;
+                launchPending = true;
+                launchOpens = opens;
+            }
+        });
+    }
+
+    private static void raise(Desktop shown, Application app) {
         WindowFrame window = DesktopApplicationHost.mainOf(app).frame();
         if (app != primary) {
             primary = app;

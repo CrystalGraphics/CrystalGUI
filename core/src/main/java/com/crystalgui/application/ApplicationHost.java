@@ -1,5 +1,9 @@
 package com.crystalgui.application;
 
+import java.util.List;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.Resource;
+import com.crystalgraphics.job.reply.CgReply;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.CrystalGuiCore;
@@ -59,6 +63,21 @@ public interface ApplicationHost {
 
     /** Runs {@code work} on the host's thread: at once when there is none. */
     void execute(Runnable work);
+
+    /**
+     * A launch a player asked for: where this host can show one loading, it does, and builds on the application's own
+     * thread. Answers the application, or null where it was not launched.
+     *
+     * <pre>{@code
+     * host.launchBehindLoading(runtime.applications(), kind, workspace, List.of(file)).then(app -> { ... });
+     * }</pre>
+     *
+     * <p>An answer that is already there was not sent to build: a null then means it may be asked again later.</p>
+     */
+    default CgReply<Application> launchBehindLoading(ApplicationRegistry applications, ApplicationKind kind,
+                                                     @Nullable WorkspaceClient workspace, List<Resource> open) {
+        return CgReply.of(applications.launch(kind, workspace, open));
+    }
 
     /**
      * {@code application}'s container has opened as the game's menu {@code menuId}: the host's container screen over it

@@ -3193,6 +3193,7 @@ com/crystalgui/application/ApplicationHost
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/application/ApplicationHost;
+  method public launchBehindLoading (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public loading (Lcom/crystalgui/application/AppContext;Ljava/lang/String;F)V
   method public loading (Lcom/crystalgui/application/Application;Z)V
   method public menu (Lcom/crystalgui/application/Application;I)V
@@ -3430,6 +3431,7 @@ com/crystalgui/application/ApplicationRegistry
   method public install (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public installPrimary (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public installed ()Ljava/util/List;
+  method public instanceFor (Lcom/crystalgui/application/ApplicationKind;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public isInstalled (Lcom/crystalgui/application/ApplicationKind;)Z
   method public kindOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationKind;
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
@@ -3438,6 +3440,7 @@ com/crystalgui/application/ApplicationRegistry
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public launchLater (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public launchLater (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public lifeOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationRegistry$Life;
   method public list (Ljava/lang/String;)V
   method public listed ()Ljava/util/List;
@@ -6434,8 +6437,9 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public loading (Lcom/crystalgui/application/AppContext;Ljava/lang/String;F)V
   method public loading (Lcom/crystalgui/application/Application;Z)V
   method public menu (Lcom/crystalgui/application/Application;I)V
+  method public launchBehindLoading (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public openDocument (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/ApplicationDocument;
-  method public openPrimary (Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
+  method public openPrimary (Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
   method public post (Ljava/lang/Runnable;)V
   method public present (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/Presentation;)V
   method public quietly (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/application/Application;Ljava/lang/Runnable;)V
