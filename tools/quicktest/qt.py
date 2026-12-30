@@ -51,6 +51,9 @@ def read_config(module, source_set):
                 cfg[key].append(value)
             else:
                 cfg[key] = value.split(os.pathsep) if key in ("CP", "COMPILECP") else value
+    for deps in glob.glob(os.path.join(CACHE, "deps-*.txt")):
+        with open(deps, encoding="utf-8") as f:
+            cfg["COMPILECP"] += [e for e in f.read().splitlines() if e and e not in cfg["COMPILECP"]]
     return cfg
 
 

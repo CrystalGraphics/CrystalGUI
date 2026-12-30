@@ -1,4 +1,21 @@
 // Writes each test task's classpath and JVM settings for qt.py, without building anything.
+
+// What every library module here compiles against, in the included builds too: an edited CrystalGraphics file can
+// need a module or a jar that nothing on CrystalGUI's own test classpath does
+gradle.projectsEvaluated {
+    def root = System.getProperty('qt.root')
+    def base = new File(root).canonicalPath
+    gradle.rootProject.allprojects { p ->
+        def dir = p.projectDir.canonicalPath
+        if (!dir.startsWith(base) || dir.substring(base.length()).split('[/\\\\]').any { it == 'runtime' }) return
+        def main = p.extensions.findByName('sourceSets')?.findByName('main')
+        if (main == null) return
+        def out = new File(root, "build/quicktest/deps-${dir.substring(base.length()).replaceAll('[/\\\\]', '-')}.txt")
+        out.parentFile.mkdirs()
+        out.setText(main.compileClasspath.files.join('\n') + '\n', 'UTF-8')
+    }
+}
+
 allprojects {
     afterEvaluate {
         def root = System.getProperty('qt.root')
