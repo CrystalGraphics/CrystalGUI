@@ -84,8 +84,6 @@ css/css-tables/tentative/caption.html
   every element is where Chrome puts it
 css/css-tables/tentative/col-collapse-table-size.html
   every element is where Chrome puts it
-css/css-tables/tentative/colspan-redistribution.html
-  every element is where Chrome puts it
 css/css-tables/tentative/element-sizing.html
   every element is where Chrome puts it
 css/css-tables/tentative/rowspan-height-redistribution.html
