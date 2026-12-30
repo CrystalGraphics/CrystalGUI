@@ -84,8 +84,6 @@ css/css-tables/tentative/col-collapse-table-size.html
   every element is where Chrome puts it
 css/css-tables/tentative/rowspan-height-redistribution.html
   every element is where Chrome puts it
-css/css-tables/tentative/table-fixed-minmax.html
-  every element is where Chrome puts it
 css/css-tables/tentative/table-rows-with-zero-columns.html
   every element is where Chrome puts it
 css/css-tables/tentative/table-width-redistribution.html
