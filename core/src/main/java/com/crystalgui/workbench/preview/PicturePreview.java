@@ -56,6 +56,7 @@ public final class PicturePreview implements DocumentEditor {
     private final Document document;
     private final UIElement root = new UIElement(), toolbar = new UIElement(), stage = new UIElement();
     private final PictureCanvas canvas = new PictureCanvas();
+    private final IconSizes sizes = new IconSizes();
     private final PicturePlayer player = new PicturePlayer(canvas);
     private final UIText info = new UIText(""), zoom = new UIText(""), problem = new UIText("");
     private final ActionButton squares, grid, fit;
@@ -94,7 +95,7 @@ public final class PicturePreview implements DocumentEditor {
         toolbar.append(turning, info, zoom);
         problem.setDisplayed(false);
         stage.addClass(STAGE_CLASS);
-        stage.append(canvas, player);
+        stage.append(canvas, sizes, player);
         root.append(toolbar, stage, problem);
         // A press on any of its controls leaves the keys with the picture, not with the tabs around it
         root.setFocusPolicy(FocusPolicy.CLICK);
@@ -176,6 +177,7 @@ public final class PicturePreview implements DocumentEditor {
         }
         player.closePeek();
         canvas.clear();
+        sizes.show(null);
         stale = true;
     }
 
@@ -200,7 +202,10 @@ public final class PicturePreview implements DocumentEditor {
         JobScheduler.shared().job(CgJobKey.of(this, "read"), CgJobLane.LATENCY, ctx -> read(text.toString(), path)).onDone(read -> {
             if (read == null) return;
             bytes = read.bytes();
-            if (read.drawing() != null) canvas.show(read.drawing());
+            if (read.drawing() != null) {
+                canvas.show(read.drawing());
+                sizes.show(read.drawing());
+            }
             say(read.problem());
         }).submit();
     }
@@ -245,5 +250,6 @@ public final class PicturePreview implements DocumentEditor {
         if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
         player.closePeek();
         canvas.clear();
+        sizes.show(null);
     }
 }

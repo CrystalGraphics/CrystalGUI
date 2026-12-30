@@ -710,3 +710,13 @@ textfield.picture-player-frame {
     flex-shrink: 0;
     color: var(--fg);
 }
+
+/* A small drawing at the sizes a UI uses it */
+.picture-icon-sizes {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    color: var(--fg);
+    background: var(--surface-panel);
+    border-radius: var(--radius-control);
+}
