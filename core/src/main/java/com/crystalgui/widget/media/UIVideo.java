@@ -7,6 +7,7 @@ import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -65,11 +66,16 @@ public class UIVideo extends UIMedia {
     public static final WidgetContract<UIVideo> CONTRACT = WidgetContracts.register(
             WidgetContract.of(UIVideo.class, "video").state(SRC).build());
 
+    private static final float CLICK_HOLD = 0.25f;
+
     private final Screen screen = new Screen();
     private final UIImage poster = new UIImage();
     private final UIElement captions = new UIElement();
     private String posterAddress = "";
     private boolean fullScreen, started;
+    /** A single click's play or pause, held until it cannot be the first of a double click. */
+    @Nullable
+    private Connection click;
     /** Puts the window back as it was before full screen. */
     @Nullable
     private Runnable restore;
@@ -81,9 +87,7 @@ public class UIVideo extends UIMedia {
             if (event.getButtonId() != 0) return;
             UIDocument document = document();
             if (document != null) document.focus().requestPointerFocus(UIVideo.this);
-            // A double click's two presses toggle twice, so it carries on as it was
-            toggle();
-            if (event.getDetail() == 2) fullScreen(!fullScreen);
+            pressed(event.getDetail());
         });
         ActionButton full = ActionButton.command(MediaCommands.FULL_SCREEN).context(this)
                 .icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen");
@@ -100,6 +104,21 @@ public class UIVideo extends UIMedia {
             fullScreen = false;
             setState(FULLSCREEN_STATE, false);
         });
+    }
+
+    // Every second press makes a double click of the pair before it
+    private void pressed(int detail) {
+        UIDocument document = document();
+        if (document == null) return;
+        boolean held = click != null && click.isConnected();
+        if (held) click.disconnect();
+        if (detail % 2 == 1) {
+            click = document.scheduler().after(this, CLICK_HOLD, this::toggle);
+            return;
+        }
+        // A second press slower than the hold finds the first already done, and undoes it
+        if (!held) toggle();
+        fullScreen(!fullScreen);
     }
 
     public UIVideo(String src) {
