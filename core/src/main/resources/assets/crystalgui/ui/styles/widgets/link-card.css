@@ -12,7 +12,7 @@
  *       ::part(picture)
  *       ::part(play)         a button over the picture
  *       ::part(player)       the video, in the picture's place once started
- *   .link-card-video         that video, inside the player
+ *   .link-card-video         that video, inside the player; :state(tall)
  *
  * A theme sets the --link-card-* variables.
  */
@@ -165,4 +165,41 @@ linkcard {
 .link-card-video {
     width: 100%;
     height: 100%;
+
+    /* One row of controls, as narrow as a tall video leaves them. Full screen has the player's own */
+    &:not(:state(fullscreen)) {
+        /* The frame under the pointer is as tall as this is wide makes it */
+        .media-bar-frame {
+            width: 160px;
+        }
+
+        &:state(tall) .media-bar-frame {
+            width: 90px;
+        }
+
+        .media-bar {
+            column-gap: 4px;
+        }
+
+        /* The right-click menu has all it holds */
+        .media-bar-settings {
+            display: none;
+        }
+
+        .media-bar button:state(action),
+        .media-bar-buttons > button.media-bar-play:state(action) {
+            width: 32px;
+            height: 32px;
+            padding: 4px;
+        }
+
+        /* The play button draws this instead of an icon */
+        .media-bar-buttons .media-bar-mark {
+            scale: 1.4;
+        }
+
+        .media-bar-time {
+            padding: 4px 6px;
+        }
+    }
 }

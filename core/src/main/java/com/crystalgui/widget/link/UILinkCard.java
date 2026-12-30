@@ -204,6 +204,7 @@ public class UILinkCard extends UIElement {
         if (player != null) return;
         player = new Player();
         player.set(Attribute.PART, PLAYER_PART);
+        player.video.setState(TALL_STATE, found.tall());
         player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(true)
                 .src(found.film());
         picture.setDisplayed(false);
