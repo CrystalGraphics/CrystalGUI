@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>Keys, while focused: Space or K plays, arrows go 5 seconds and change the volume, J and L go 10, M mutes,
  *       Home starts again.</li>
- *   <li>The volume and mute somebody last chose are every player's.</li>
+ *   <li>The volume and mute somebody last chose are every player's, and are kept for next time.</li>
  * </ul>
  */
 public abstract class UIMedia extends UIElement implements DataProvider {
@@ -38,8 +38,6 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** Out of sight this long, the decoders are given back. */
     private static final float AWAY_SECONDS = 20f;
 
-    static float volume = 1f;
-    static boolean muted;
 
     private final PlayerBar bar;
     private final UIText error = new UIText("");
@@ -156,7 +154,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public CgMediaPlayer player() {
         if (player == null && source != null) {
             player = source.get();
-            player.loop(loop).volume(volume).muted(isMuted());
+            player.loop(loop).volume(volume()).muted(isMuted());
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
             if (resume || autoplay && resumeAt == 0) player.play();
@@ -203,22 +201,22 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public float volume() {
-        return volume;
+        return MediaChoice.volume();
     }
 
     public boolean isMuted() {
-        return muted || silenced;
+        return MediaChoice.muted() || silenced;
     }
 
     public void volume(float level) {
-        volume = Math.max(0f, Math.min(1f, level));
-        muted = silenced = false;
-        if (player != null) player.volume(volume).muted(false);
+        MediaChoice.choose(Math.max(0f, Math.min(1f, level)), false);
+        silenced = false;
+        if (player != null) player.volume(volume()).muted(false);
         bar.stir();
     }
 
     public void mute(boolean on) {
-        muted = on;
+        MediaChoice.choose(volume(), on);
         silenced &= on;
         if (player != null) player.muted(on);
         bar.stir();
@@ -242,7 +240,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             resume = false;
         }
         // Another player's controls may have moved them
-        if (now.volume() != volume) now.volume(volume);
+        float level = volume();
+        if (now.volume() != level) now.volume(level);
+        MediaChoice.settle(false);
         if (now.muted() != isMuted()) now.muted(isMuted());
         setState(PLAYING_STATE, playing());
         String wrong = now.error() == null ? null : "This can't be played: " + now.error().message();
@@ -253,6 +253,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void letGo() {
+        MediaChoice.settle(true);
         if (player == null) return;
         resume |= playing();
         resumeAt = player.ended() ? 0 : player.currentTime();
