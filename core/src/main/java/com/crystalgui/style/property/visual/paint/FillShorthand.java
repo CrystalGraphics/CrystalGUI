@@ -29,7 +29,7 @@ import static com.crystalgui.style.property.StylePropertyRegistry.FILL_IMAGE;
 public final class FillShorthand implements Shorthand {
 
     /** {@code url(#id)}: an svg's gradient or pattern, not a picture's file. */
-    private static final Pattern SVG_SERVER = Pattern.compile("(?i)url\\(\\s*['\"]?#[^)]*\\)");
+    private static final Pattern SVG_SERVER = Pattern.compile("(?i)url\\(\\s*(?:['\"]\\s*)?#[^)]*\\)");
 
     @Override
     public String name() {

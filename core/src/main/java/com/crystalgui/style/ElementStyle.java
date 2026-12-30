@@ -372,7 +372,25 @@ public final class ElementStyle {
         if (engine != null) engine.markDirty(host);
     }
 
-    /** What its other attributes say in {@code em}: under every rule, and worked out with them. */
+    /** As {@link #setDeclared} for one declaration, in the place of any for its property. */
+    public void addDeclared(StyleRule.Declaration declaration) {
+        setDeclared(replacing(declared, declaration.property(), declaration));
+    }
+
+    /** Takes back the declared declaration of {@code property}, where there is one. */
+    public void removeDeclared(StyleProperty<?> property) {
+        if (declared != null) setDeclared(replacing(declared, property, null));
+    }
+
+    private static List<StyleRule.Declaration> replacing(@Nullable List<StyleRule.Declaration> list, StyleProperty<?> property,
+                                                         @Nullable StyleRule.Declaration with) {
+        List<StyleRule.Declaration> now = new ArrayList<>();
+        if (list != null) for (StyleRule.Declaration each : list) if (each.property() != property) now.add(each);
+        if (with != null) now.add(with);
+        return now;
+    }
+
+    /** What its other attributes say that depends on the element ({@code em}, {@code var()}): under every rule. */
     @Nullable
     private List<StyleRule.Declaration> hinted;
 
@@ -383,6 +401,16 @@ public final class ElementStyle {
         hinted = now;
         StyleEngine engine = host.styleEngine();
         if (engine != null) engine.markDirty(host);
+    }
+
+    /** As {@link #setHinted} for one declaration, in the place of any for its property. */
+    public void addHinted(StyleRule.Declaration declaration) {
+        setHinted(replacing(hinted, declaration.property(), declaration));
+    }
+
+    /** Takes back the hinted declaration of {@code property}, where there is one. */
+    public void removeHinted(StyleProperty<?> property) {
+        if (hinted != null) setHinted(replacing(hinted, property, null));
     }
 
     StyleEngine.Match withDeclared(StyleEngine.Match match) {

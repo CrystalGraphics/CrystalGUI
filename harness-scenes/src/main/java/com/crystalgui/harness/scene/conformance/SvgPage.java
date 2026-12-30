@@ -87,6 +87,16 @@ final class SvgPage implements Page {
 
     private static final Pattern SHORTHAND = Pattern.compile("(?<![-\\w])font:[^;}\"]+");
     private static final Pattern FAMILY = Pattern.compile("font-family=\"([^\"]+)\"");
+    private static final Pattern RULE_FAMILY = Pattern.compile("([^{}<>]*)(\\{[^{}<]*?(?<![-\\w])font-family\\s*:[^;{}!<]+)");
+
+    /** The same fallback in a sheet's rules; {@code @font-face} names one family, so it is left alone. */
+    private static String sheetFamilies(String source) {
+        return SHEET.matcher(source).replaceAll(sheet -> Matcher.quoteReplacement(RULE_FAMILY.matcher(sheet.group())
+                .replaceAll(rule -> Matcher.quoteReplacement(rule.group(1).contains("@font-face") ? rule.group()
+                        : rule.group(1) + rule.group(2).stripTrailing() + ", Times New Roman"))));
+    }
+
+    private static final Pattern STYLE_FAMILY = Pattern.compile("style=\"[^\"]*?(?<![-\\w])font-family\\s*:[^;\"!]+");
     private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'](?!100%)[^\"']*[\"']", Pattern.DOTALL);
 
     private final int index;
@@ -151,6 +161,8 @@ final class SvgPage implements Page {
                 // A browser falls back to its default font, Times, where nothing a list names loads
                 source = FAMILY.matcher(source).replaceAll("font-family=\"$1, 'Times New Roman'\"");
                 source = SHORTHAND.matcher(source).replaceAll("$0, 'Times New Roman'");
+                source = STYLE_FAMILY.matcher(source).replaceAll("$0, Times New Roman");
+                source = sheetFamilies(source);
                 // The suite's fonts are files outside the game, which a sheet may not name: given to it written out
                 source = inline(source, root.resolve(path).getParent());
                 source = pageFont(source);
@@ -283,8 +295,22 @@ final class SvgPage implements Page {
                 tag.start() > root && tag.group().startsWith("<svg") ? tag.group() : inWindow(tag.group())));
     }
 
+    /** A document inside a {@code data:} address has a window of its own, so its units are left. */
+    private static final Pattern DATA_ADDRESS = Pattern.compile("\"data:[^\"]*\"|'data:[^']*'");
+
     private static String inWindow(String tag) {
-        return WINDOW.matcher(tag).replaceAll(found ->
+        StringBuilder out = new StringBuilder();
+        Matcher data = DATA_ADDRESS.matcher(tag);
+        int from = 0;
+        while (data.find()) {
+            out.append(inPixels(tag.substring(from, data.start()))).append(data.group());
+            from = data.end();
+        }
+        return out.append(inPixels(tag.substring(from))).toString();
+    }
+
+    private static String inPixels(String text) {
+        return WINDOW.matcher(text).replaceAll(found ->
                 Float.parseFloat(found.group(1)) * (found.group(2).equals("w") ? 8f : 6f) + "px");
     }
 }

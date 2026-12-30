@@ -70,6 +70,22 @@ public final class DeclarationParser {
         return out;
     }
 
+    /**
+     * As {@link #parseBlock}, for what is declared on an element through {@link ElementDeclarations}: a viewport unit
+     * stays one, and is worked out with the element's rules.
+     *
+     * <pre>{@code
+     * ElementDeclarations.hint(rect, DeclarationParser.parseAttribute("width: 50vw"));
+     * }</pre>
+     */
+    public static List<StyleRule.Declaration> parseAttribute(String declarations) {
+        List<StyleRule.Declaration> out = new ArrayList<>();
+        for (CssSyntax.Declaration each : CssSyntax.declarations(declarations)) {
+            if (!each.isCustom()) parse(out, each, SourcePlace.ATTRIBUTE);
+        }
+        return out;
+    }
+
     /** The custom properties of a bare declaration block, {@code --name: value}, the last of a name winning. */
     public static Map<String, String> parseVariables(String declarations) {
         Map<String, String> out = new LinkedHashMap<>();

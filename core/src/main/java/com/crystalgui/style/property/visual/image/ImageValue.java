@@ -704,7 +704,8 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         String text = args.trim();
         // CSS's url modifiers follow the quoted address, and none of them is taken
         if ((text.startsWith("\"") || text.startsWith("'")) && !text.endsWith(text.substring(0, 1))) return null;
-        String path = unquote(text);
+        // Space round an address is no part of it, inside the quotes too
+        String path = unquote(text).trim();
         return path.isEmpty() ? null : ofAddress(path);
     }
 

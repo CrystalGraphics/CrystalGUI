@@ -31,9 +31,11 @@ svg :is(a, switch), :is(svg, g) > svg {
     transform-origin: 0 0;
 }
 
-/* Text takes its size from what it is in, which `* { font-size }` would stop. Inside an svg only: switch is a widget too. */
-svg|text, svg|tspan,
-svg :is(g, a, switch, use, symbol, marker, defs, svg) {
+/* A drawing's words and its em lengths are of the size it is in, which `* { font-size }` would stop. Inside an svg only:
+ * switch is a widget too. */
+svg|text, svg|tspan, svg|image,
+svg :is(g, a, switch, use, symbol, marker, defs, svg, clippath, mask, pattern, foreignobject),
+svg :is(path, rect, circle, ellipse, line, polyline, polygon) {
     font-size: inherit;
 }
 

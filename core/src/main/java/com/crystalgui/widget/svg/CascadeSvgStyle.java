@@ -255,6 +255,10 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     private static Size size(TaffyDimension d) {
+        if (d.isCalc()) {
+            float offset = d.getCalcExpression().resolve(0f);
+            return new Size(Size.Kind.PERCENT, d.getCalcExpression().resolve(1f) - offset, offset);
+        }
         return d.isLength() ? new Size(Size.Kind.LENGTH, d.getValue())
                 : d.isPercent() ? new Size(Size.Kind.PERCENT, d.getValue()) : new Size(Size.Kind.AUTO, 0f);
     }
@@ -424,8 +428,10 @@ final class CascadeSvgStyle implements SvgStyle {
     @Nullable
     private static String markerId(@Nullable String written) {
         if (written == null || !written.regionMatches(true, 0, "url(", 0, 4) || !written.endsWith(")")) return null;
-        String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
-        return id.startsWith("#") ? id.substring(1) : id.contains(".svg#") ? id : null;
+        String id = written.substring(4, written.length() - 1).trim();
+        if (id.startsWith("\"") || id.startsWith("'")) id = id.substring(1, Math.max(1, id.length() - 1)).trim();
+        if (id.startsWith("#")) return id.substring(1);
+        return id.contains(".svg#") || id.startsWith("data:") && id.indexOf('#') > 0 ? id : null;
     }
 
     @Override
@@ -518,11 +524,22 @@ final class CascadeSvgStyle implements SvgStyle {
         // Not inherited: each element's own lines cross the text inside it
         int lines = 0;
         for (UIElement at = element(); at instanceof SvgTwin; at = at.parent() instanceof UIElement up ? up : null) {
-            for (TextDecorationLine line : at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE)) {
-                if (line == TextDecorationLine.UNDERLINE) lines |= UNDERLINE;
-                else if (line == TextDecorationLine.OVERLINE) lines |= OVERLINE;
-                else if (line == TextDecorationLine.LINE_THROUGH) lines |= LINE_THROUGH;
-            }
+            lines |= declared(at);
+        }
+        return lines;
+    }
+
+    @Override
+    public int ownDecorations() {
+        return declared(element());
+    }
+
+    private static int declared(UIElement element) {
+        int lines = 0;
+        for (TextDecorationLine line : element.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE)) {
+            if (line == TextDecorationLine.UNDERLINE) lines |= UNDERLINE;
+            else if (line == TextDecorationLine.OVERLINE) lines |= OVERLINE;
+            else if (line == TextDecorationLine.LINE_THROUGH) lines |= LINE_THROUGH;
         }
         return lines;
     }

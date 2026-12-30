@@ -1,6 +1,8 @@
 package com.crystalgui.widget.svg;
 
 import com.crystalgraphics.svg.SvgNode;
+import com.crystalgraphics.svg.SvgGeometry;
+import com.crystalgraphics.svg.element.SvgImage;
 import com.crystalgraphics.svg.anim.SvgAnimation;
 import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.element.SvgGroup;
@@ -17,6 +19,7 @@ import org.junit.Test;
 
 import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -27,6 +30,10 @@ import com.crystalgui.widget.text.UIText;
 public class SvgElementTest extends UiDocumentTestBase {
 
     private SvgElement owner;
+
+    private LengthPercent radius(SvgShape shape) {
+        return el(shape).computedStyle().get(SvgProperties.R);
+    }
 
     private UIElement el(SvgNode node) {
         return owner.element(node);
@@ -199,6 +206,62 @@ public class SvgElementTest extends UiDocumentTestBase {
         assertEquals("pointer-events: none lets it through", svg, overGhost);
         UIElement outside = svg.refineHit(svg.box().localToWorld().m30() + 2f, svg.box().localToWorld().m31() + 48f);
         assertEquals(svg, outside);
+    }
+
+    /** A picture 20 by 10 in an image 40 wide: drawn 40 by 20, so clicked and measured there. */
+    @Test
+    public void anImageWithOneSideIsClickedAndMeasuredAsDrawn() throws InterruptedException {
+        SvgElement svg = svg();
+        SvgImage image = new SvgImage("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='10'/>")
+                .at(0, 0, 40, 0);
+        svg.append(image);
+        for (int i = 0; i < 200 && SvgGeometry.box(image).height() == 0f; i++) {
+            Thread.sleep(10);
+            frame();
+        }
+        assertEquals(40f, SvgGeometry.box(image).width(), 0.01f);
+        assertEquals(20f, SvgGeometry.box(image).height(), 0.01f);
+        float ox = svg.box().localToWorld().m30(), oy = svg.box().localToWorld().m31();
+        UIElement hit = svg.refineHit(ox + 30f, oy + 15f);
+        assertTrue(hit instanceof SvgTwin s && s.node() == image);
+    }
+
+    /** {@code em} and {@code var()} in an attribute are the element's to say, and a rule still beats them. */
+    @Test
+    public void anAttributeReadsTheElementsFontAndVariables() {
+        document.styles().addStylesheet(StyleSheet.parse("circle { font-size: 10px; --long: 30px; } .set { r: 4px; }"));
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(25, 25, 1);
+        svg.append(circle);
+        SvgShape held = SvgShape.circle(25, 25, 1);
+        svg.append(held);
+        frame();
+        CascadeDeclarations.presentation(el(circle), "r", "2em");
+        CascadeDeclarations.presentation(el(held), "r", "var(--long)");
+        frame();
+        assertEquals(LengthPercent.px(20f), radius(circle));
+        assertEquals(LengthPercent.px(30f), radius(held));
+        el(held).addClass("set");
+        frame();
+        assertEquals(LengthPercent.px(4f), radius(held));
+        CascadeDeclarations.presentation(el(circle), "r", "calc(50% - 10px)");
+        frame();
+        assertEquals(40f, radius(circle).resolve(100f), 0.01f);
+    }
+
+    /** A viewport unit in an attribute or in {@code style=""} is of the document's size. */
+    @Test
+    public void anAttributeReadsTheViewport() {
+        SvgElement svg = svg();
+        SvgShape attribute = SvgShape.circle(25, 25, 1), styled = SvgShape.circle(25, 25, 1);
+        svg.append(attribute);
+        svg.append(styled);
+        frame();
+        CascadeDeclarations.presentation(el(attribute), "r", "10vw");
+        CascadeDeclarations.inline(el(styled), "r: 10vw");
+        frame();
+        assertEquals(LengthPercent.px(W / 10f), radius(attribute));
+        assertEquals(radius(attribute), radius(styled));
     }
 
     @Test
