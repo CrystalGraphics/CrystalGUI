@@ -64,11 +64,11 @@ public final class TaskbarPreviews {
     private static final double SWITCH_DELAY_SECONDS = 0.25;
 
     /**
-     * How long a panel that has just appeared takes no pointer, while it rises. A move is {@link #move}.
+     * How long a panel that has just appeared takes no pointer, while it fades in. A move is {@link #move}.
      */
     private static final double TRAVEL_SECONDS = 0.15;
 
-    /** The gap between the panel and the bar's top edge, in logical pixels. The rise itself is the sheet's. */
+    /** The gap between the panel and the bar's top edge, in logical pixels. The fade itself is the sheet's. */
     private static final float GAP = 2f;
 
     /**
@@ -558,7 +558,7 @@ public final class TaskbarPreviews {
     /**
      * Puts the panel where it belongs, and animates it getting there.
      *
-     * @param entering whether this is a first appearance, which rises in from the sheet's placing state where it
+     * @param entering whether this is a first appearance, which fades in from the sheet's placing state where it
      *                 belongs, rather than a move between entries, which starts wherever it already is
      */
     private void placeAndPlay(boolean entering) {
@@ -614,21 +614,8 @@ public final class TaskbarPreviews {
 
         cancelMotion();
 
-        // BOTH ARE POSITION ANIMATIONS, and the entrance only stopped being one after the fact.
-        //
-        // The rise was a TRANSFORM plus a fade, on the reasoning that a rise is the panel arriving at a
-        // position it already has and so must leave AnchoredPlacement's placement unfought. That reason
-        // does not hold: nothing else writes this panel's position, which is exactly why the slide is
-        // allowed to animate it directly. And the two behaved differently -- a slide onto a minimised
-        // window's entry was smooth while the rise onto the same entry snapped partway, with the picture
-        // being drawn by identical code either way. Whatever the transform-and-fade path was doing to a
-        // texture, the position path does not do, so there is no reason to keep two mechanisms for one
-        // kind of motion.
-        //
-        // A FIRST APPEARANCE IS PLACED WHERE IT RESTS, and rises in from the sheet's placing state as the class
-        // drops: WinUI's flyout slide, a transform and a clip with no fade. Opacity is left alone: at anything
-        // under 1 an element goes through a layer, which for a panel holding a window's picture is the most
-        // expensive frame in the system. The move between entries stays a position animation.
+        // A FIRST APPEARANCE IS PLACED WHERE IT RESTS, and fades in from the sheet's placing state as the class
+        // drops. The move between entries is a position animation.
         preview.setState(PLACING_STATE, false);
 
         // A move slides; the sheet transitions the picture's width beside it, drawn at its final scale.

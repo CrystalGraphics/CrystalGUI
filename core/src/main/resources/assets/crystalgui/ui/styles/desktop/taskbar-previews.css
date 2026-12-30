@@ -12,7 +12,7 @@
  * A theme sets --flyout-*, which the launcher and the window switcher share, and --preview-*.
  */
 
-/* All three open as WinUI's flyouts do: up over half their height, uncovered from the bar, on --motion-move */
+/* The panel all three share */
 taskbar > .window-preview,
 .window-preview-row,
 menu.jump-list {
@@ -20,8 +20,6 @@ menu.jump-list {
     outline: var(--border-width) solid var(--flyout-border);
     border-radius: var(--flyout-radius);
     backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
-    transform: translate(0, 0%);
-    clip-path: inset(0 0 0 0 round var(--flyout-radius));
 }
 
 /* Waiting to open: measured, but not shown */
@@ -29,6 +27,26 @@ taskbar > .window-preview:state(placing),
 .window-preview-row:state(placing),
 menu.jump-list:state(rising) {
     opacity: 0;
+}
+
+/* Previews fade in, lifting a little */
+taskbar > .window-preview,
+.window-preview-row {
+    transform: translate(0, 0px);
+}
+
+taskbar > .window-preview:state(placing),
+.window-preview-row:state(placing) {
+    transform: translate(0, 6px);
+}
+
+/* A menu opens as WinUI's flyouts do: up over half its height, uncovered from the bar */
+menu.jump-list {
+    transform: translate(0, 0%);
+    clip-path: inset(0 0 0 0 round var(--flyout-radius));
+}
+
+menu.jump-list:state(rising) {
     transform: translate(0, 50%);
     clip-path: inset(0 0 50% 0 round var(--flyout-radius));
 }
@@ -183,7 +201,8 @@ menu.jump-list {
 
 taskbar > .window-preview,
 .window-preview-row {
-    transition: transform var(--motion-move), clip-path var(--motion-move), display 83ms linear;
+    transition: opacity var(--preview-open, 220ms ease-out), transform var(--preview-open, 220ms ease-out),
+                display 83ms linear;
 
     /* WinUI's flyout close, after which TaskbarPreviews hides it */
     &:state(closing) {
