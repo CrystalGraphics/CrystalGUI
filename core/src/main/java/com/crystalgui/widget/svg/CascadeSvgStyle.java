@@ -255,6 +255,10 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     private static Size size(TaffyDimension d) {
+        if (d.isCalc()) {
+            float offset = d.getCalcExpression().resolve(0f);
+            return new Size(Size.Kind.PERCENT, d.getCalcExpression().resolve(1f) - offset, offset);
+        }
         return d.isLength() ? new Size(Size.Kind.LENGTH, d.getValue())
                 : d.isPercent() ? new Size(Size.Kind.PERCENT, d.getValue()) : new Size(Size.Kind.AUTO, 0f);
     }

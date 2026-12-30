@@ -19,6 +19,7 @@ import org.junit.Test;
 
 import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.svg.SvgProperties;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -29,6 +30,10 @@ import com.crystalgui.widget.text.UIText;
 public class SvgElementTest extends UiDocumentTestBase {
 
     private SvgElement owner;
+
+    private LengthPercent radius(SvgShape shape) {
+        return el(shape).computedStyle().get(SvgProperties.R);
+    }
 
     private UIElement el(SvgNode node) {
         return owner.element(node);
@@ -219,6 +224,26 @@ public class SvgElementTest extends UiDocumentTestBase {
         float ox = svg.box().localToWorld().m30(), oy = svg.box().localToWorld().m31();
         UIElement hit = svg.refineHit(ox + 30f, oy + 15f);
         assertTrue(hit instanceof SvgTwin s && s.node() == image);
+    }
+
+    /** {@code em} and {@code var()} in an attribute are the element's to say, and a rule still beats them. */
+    @Test
+    public void anAttributeReadsTheElementsFontAndVariables() {
+        document.styles().addStylesheet(StyleSheet.parse("circle { font-size: 10px; --long: 30px; } .set { r: 4px; }"));
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(25, 25, 1);
+        svg.append(circle);
+        SvgShape held = SvgShape.circle(25, 25, 1);
+        svg.append(held);
+        frame();
+        CascadeDeclarations.presentation(el(circle), "r", "2em");
+        CascadeDeclarations.presentation(el(held), "r", "var(--long)");
+        frame();
+        assertEquals(LengthPercent.px(20f), radius(circle));
+        assertEquals(LengthPercent.px(30f), radius(held));
+        el(held).addClass("set");
+        frame();
+        assertEquals(LengthPercent.px(4f), radius(held));
     }
 
     @Test

@@ -5,6 +5,8 @@ import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.FontRelative;
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.StyleValue;
@@ -25,6 +27,8 @@ import java.util.List;
  *   <li>A hint is origin {@code STYLESHEET}, specificity 0, order -1: every rule of a sheet beats it, and the built-in
  *       styles do not.</li>
  *   <li>A declaration the cascade does not read is dropped, as a sheet's is.</li>
+ *   <li>A hint that depends on the element ({@code em}, {@code var()}, {@code vw}) is worked out with its rules, at the
+ *       next style pass.</li>
  * </ul>
  */
 public final class ElementDeclarations {
@@ -41,10 +45,17 @@ public final class ElementDeclarations {
     /** Takes back every hint. */
     public static void clearHints(Styleable element) {
         element.getStyle().removeCandidates(slot -> slot.origin() == StyleOrigin.STYLESHEET && slot.sourceOrder() == HINT);
+        element.getStyle().setHinted(null);
     }
 
     public static void inline(Styleable element, List<StyleRule.Declaration> declarations) {
         declare(element, declarations, StyleOrigin.INLINE, 0);
+    }
+
+    /** Whether what {@code value} comes to is the element's to say. */
+    private static boolean ofElement(StyleValue<?> value) {
+        return value instanceof DeferredValue<?> || value instanceof ViewportValue<?>
+                || value instanceof FontRelative<?> relative && relative.isFontRelative();
     }
 
     /** {@code inherit}, {@code initial} and the rest: the candidate a sheet's rule makes of one. */
@@ -69,6 +80,16 @@ public final class ElementDeclarations {
             if (value instanceof DeferredValue<?> deferred && origin == StyleOrigin.INLINE) {
                 style.putInlineDeferred(property, (DeferredValue<Object>) deferred, deferred.toString());
                 continue;
+            }
+            if (origin == StyleOrigin.STYLESHEET) {
+                if (ofElement(value)) {
+                    // What an earlier write left is not under this one
+                    style.removeCandidates((StyleProperty<?>) property,
+                            slot -> slot.origin() == StyleOrigin.STYLESHEET && slot.sourceOrder() == HINT);
+                    style.addHinted(each);
+                    continue;
+                }
+                style.removeHinted(property);
             }
             Object computed = value.compute();
             if (computed == null) continue;

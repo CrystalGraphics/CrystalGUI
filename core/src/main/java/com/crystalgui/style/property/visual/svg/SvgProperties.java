@@ -11,6 +11,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.border.LengthPercentValue;
 import com.crystalgui.style.property.visual.border.LengthPercentProperty;
 
 /**
@@ -166,8 +167,11 @@ public final class SvgProperties {
         return StylePropertyRegistry.create(new LengthPercentProperty(name, initial, raw -> {
             String text = raw.trim();
             if (allowAuto && text.equalsIgnoreCase("auto")) return StyleValue.of(raw, LengthPercent.px(Float.NaN));
+            LengthPercentValue ofFont = new LengthPercentValue(text);
+            if (ofFont.isFontRelative()) return ofFont;
             LengthPercent length = LengthPercent.parse(text);
-            return StyleValue.of(raw, length == null || length.value < 0f ? null : length);
+            // A calc() that mixes is only negative or not once it has a size
+            return StyleValue.of(raw, length == null || !length.isCalc() && length.value < 0f ? null : length);
         })).setWriter(length -> Float.isNaN(length.value) ? "auto" : length.toString());
     }
 

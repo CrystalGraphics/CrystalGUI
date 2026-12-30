@@ -372,7 +372,7 @@ public final class ElementStyle {
         if (engine != null) engine.markDirty(host);
     }
 
-    /** What its other attributes say in {@code em}: under every rule, and worked out with them. */
+    /** What its other attributes say that depends on the element ({@code em}, {@code var()}): under every rule. */
     @Nullable
     private List<StyleRule.Declaration> hinted;
 
@@ -383,6 +383,20 @@ public final class ElementStyle {
         hinted = now;
         StyleEngine engine = host.styleEngine();
         if (engine != null) engine.markDirty(host);
+    }
+
+    /** As {@link #setHinted} for one declaration, in the place of any for its property. */
+    public void addHinted(StyleRule.Declaration declaration) {
+        List<StyleRule.Declaration> now = new ArrayList<>();
+        if (hinted != null) for (StyleRule.Declaration each : hinted) if (each.property() != declaration.property()) now.add(each);
+        now.add(declaration);
+        setHinted(now);
+    }
+
+    /** Takes back the hinted declaration of {@code property}, where there is one. */
+    public void removeHinted(StyleProperty<?> property) {
+        if (hinted == null) return;
+        setHinted(hinted.stream().filter(each -> each.property() != property).toList());
     }
 
     StyleEngine.Match withDeclared(StyleEngine.Match match) {
