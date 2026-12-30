@@ -812,6 +812,7 @@ theme {
     --loading-wash: rgb(from var(--surface-panel) r g b / 60%);
     --loading-bg: var(--surface-panel);
     --loading-look-opacity: 55%;
+    --loading-look-blur: 8px;
     --loading-light: var(--fg);
     --loading-track: rgb(from var(--fg) r g b / 20%);
     --loading-fg: var(--fg);

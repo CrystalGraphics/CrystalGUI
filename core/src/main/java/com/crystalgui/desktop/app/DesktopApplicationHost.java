@@ -501,6 +501,47 @@ public final class DesktopApplicationHost implements ApplicationHost {
     public CgReply<Application> launchBehindLoading(ApplicationRegistry applications, ApplicationKind kind,
                                                     @Nullable WorkspaceClient workspace, List<Resource> open) {
         applications.bootstrap();
+        // Asked before any window shows: what comes back decides the window's size
+        if (open.isEmpty() && kind.isResumable() && applications.running(kind).isEmpty()) {
+            if (desktop.isLoading(kind) && loadingAnswers.containsKey(kind.id())) {
+                desktop.windowManager().activate(desktop.openLoadingWindow(kind));
+                return loadingAnswers.get(kind.id());
+            }
+            return resume(applications, kind, workspace);
+        }
+        return launchOpening(applications, kind, workspace, open);
+    }
+
+    /** Each kind's launch still waiting to hear what it resumes. */
+    private final Map<String, CgPendingReply<Application>> resuming = new HashMap<>();
+
+    /** Launches what {@code kind} says it left open, the front one answering; itself with nothing where that is none. */
+    private CgReply<Application> resume(ApplicationRegistry applications, ApplicationKind kind,
+                                        @Nullable WorkspaceClient workspace) {
+        CgPendingReply<Application> waiting = resuming.get(kind.id());
+        if (waiting != null) return waiting;
+        CgPendingReply<Application> answer = new CgPendingReply<>(null);
+        resuming.put(kind.id(), answer);
+        Consumer<List<Resource>> go = left -> {
+            resuming.remove(kind.id());
+            if (left.isEmpty()) {
+                launchOpening(applications, kind, workspace, left).then(answer::resolve);
+                return;
+            }
+            Resource front = left.get(left.size() - 1);
+            // Asked for by hand, so it shows though it was left minimised
+            desktop.showWhenOpened(kind.windowKey(List.of(front)));
+            for (Resource each : left) {
+                CgReply<Application> opened = launchOpening(applications, kind, workspace, List.of(each));
+                if (each.equals(front)) opened.then(answer::resolve);
+            }
+        };
+        kind.resume(runtime, workspace).onError(failed -> go.accept(List.of())).then(go);
+        return answer;
+    }
+
+    private CgReply<Application> launchOpening(ApplicationRegistry applications, ApplicationKind kind,
+                                               @Nullable WorkspaceClient workspace, List<Resource> open) {
         boolean runsAlready = applications.instanceFor(kind, open) != null;
         boolean refused = kind.factory() == null || (kind.requiresConnection() && workspace == null)
                 || runtime.config() == null;

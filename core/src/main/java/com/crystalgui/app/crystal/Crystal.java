@@ -1,5 +1,6 @@
 package com.crystalgui.app.crystal;
 
+import com.crystalgui.workbench.projects.ProjectWindows;
 import com.crystalgui.workbench.projects.WelcomeApplication;
 import com.crystalgui.fs.client.WorkspaceClient;
 
@@ -88,6 +89,7 @@ public final class Crystal {
      */
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal").needs(WorkspaceClient.class).windowPerResource()
             .opensByHand()
+            .resumes(ProjectWindows::resumable)
             .icon("crystalgui:apps/crystal").pinnedToStart().startFolder("Create")
             .keywords("code", "editor", "ide", "workbench", "shader", "graph")
             // WHAT IT DECLARES ITSELF THE HANDLER FOR. Answerable with nothing running, which is the

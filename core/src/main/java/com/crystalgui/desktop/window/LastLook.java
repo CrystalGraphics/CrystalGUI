@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * How an application looked as its window last closed: a picture a twelfth of its size, too small to read, drawn over
+ * How an application looked as its window last closed: a picture a quarter of its size, blurred by its sheet, drawn over
  * the window it opens in again. What {@link LoadingView} shows first.
  *
  * <pre>{@code
@@ -28,8 +28,8 @@ import java.util.Objects;
 public final class LastLook extends UIElement {
 
     public static final String LOOK_CLASS = "last-look";
-    /** How much smaller than the window its picture is kept: spread back over it, that is a blur. */
-    private static final float SHRINK = 12f;
+    /** How much smaller than the window its picture is kept: the sheet's blur hides what that loses. */
+    private static final float SHRINK = 4f;
 
     private final Kept kept;
 

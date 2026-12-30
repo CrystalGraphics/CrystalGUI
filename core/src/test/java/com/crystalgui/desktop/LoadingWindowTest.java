@@ -1,6 +1,9 @@
 package com.crystalgui.desktop;
 
 
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.CgPath;
+import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
@@ -70,6 +73,39 @@ public class LoadingWindowTest extends UiDocumentTestBase {
             Thread.sleep(40);
             frame();
         }
+    }
+
+    /** One window, at the place of what it resumes, not at the place a launch with nothing was last left. */
+    @Test
+    public void aPlainLaunchOpensWhatItResumesAtThatPlace() {
+        Resource quest = Resource.of(CgPath.ofProject("quest"));
+        ApplicationKind editor = ApplicationKind.define("test:resuming").title("Editor").windowPerResource()
+                .resumes((runtime, workspace) -> CgReply.of(List.of(quest)))
+                .content(app -> new UIElement()).build();
+        desktop.applications().install(editor);
+        leave("test:resuming", 10f, 10f, 700f, 500f);
+        leave("test:resuming.quest", 40f, 30f, 300f, 200f);
+        desktop.applicationHost().launchBehindLoading(editor, null);
+        List<WindowFrame> windows = desktop.windowManager().registry().windows();
+        assertEquals("one window", 1, windows.size());
+        frames(1);
+        assertEquals(300f, windows.get(0).recordedWidth(), 0.5f);
+        assertEquals(40f, windows.get(0).getWantedLeft(), 0.5f);
+        frames(4);
+        assertEquals("one window still", 1, desktop.windowManager().registry().windows().size());
+    }
+
+    /** A window left under {@code key} at that place, as a last session leaves one. */
+    private void leave(String key, float left, float top, float width, float height) {
+        WindowFrame window = new WindowFrame(key);
+        window.setKey(key);
+        desktop.addWindow(window);
+        window.resizeTo(width, height);
+        window.moveTo(left, top);
+        frames(2);
+        desktop.rememberPlacement(window);
+        window.destroy();
+        frames(2);
     }
 
     @Test

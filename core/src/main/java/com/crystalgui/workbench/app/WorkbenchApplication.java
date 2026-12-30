@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.app;
 
+import com.crystalgui.application.ApplicationHost;
 import com.crystalgui.workbench.projects.ProjectsPopup;
 import com.crystalgui.workbench.projects.ProjectWindows;
 import com.crystalgui.workbench.projects.ProjectCommands;
@@ -292,6 +293,7 @@ public class WorkbenchApplication extends UIElement
         // reconnect, which is what makes rejoining a DIFFERENT server read that server's record --
         // the static "have I asked yet" flag this replaces was per PROCESS, so the project list was
         // asked for at most once per game session however many worlds were joined afterwards.
+        lifetime.add(whileConnected(this::coverWhileRestoring));
         lifetime.add(workspace.onDidGreet.connect(hello -> askForProjects()));
         lifetime.add(workbench.projects().onDidChangeProjects().connect(this::restoreWhenReady));
         projects.preference(() -> ProjectWindows.OpenIn.valueOf(workbench.resolve(WorkbenchSettings.OPEN_PROJECTS_IN)),
@@ -637,6 +639,27 @@ public class WorkbenchApplication extends UIElement
         workbench.editors().restoreUnsavedWork(
                 resource -> !resource.isProject() || resource.asPath().project().equals(project));
         watchArrangement();
+    }
+
+    /** The longest the loading view waits for the last arrangement: a workspace that never answers is shown as it is. */
+    private static final float RESTORE_WAIT = 5f;
+
+    private boolean restored;
+    private float restoringFor;
+
+    /** Holds the loading view until the last arrangement is back, so no window shows without its files. */
+    private Connection coverWhileRestoring() {
+        UIDocument at = document();
+        if (restored || at == null) return Connection.DISCONNECTED;
+        return at.scheduler().every(this, (delta, self) -> {
+            restoringFor += delta;
+            restored = restoringFor >= RESTORE_WAIT
+                    || sessionKey != null && !workbench.editors().isLoading();
+            boolean covered = !restored;
+            ApplicationHost host = context.runtime().host();
+            host.execute(() -> host.loading(this, covered));
+            if (restored) self.disconnect();
+        });
     }
 
     /** Seconds a change waits before the session is written, so a drag or a run of closes is one write. */

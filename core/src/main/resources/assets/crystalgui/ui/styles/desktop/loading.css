@@ -60,6 +60,7 @@ loadingview {
     width: 100%;
     height: 100%;
     opacity: var(--loading-look-opacity);
+    filter: blur(var(--loading-look-blur));
     animation: loading-look-dim var(--motion-fade) 100ms backwards;
 }
 

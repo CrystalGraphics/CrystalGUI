@@ -96,6 +96,7 @@ public final class ApplicationKind {
     private final boolean multiInstance;
     private final boolean windowPerResource;
     private final boolean opensByHand;
+    private final @Nullable BiFunction<ApplicationRuntime, WorkspaceClient, CgReply<List<Resource>>> resumes;
     private final boolean preventPinning;
     private final @Nullable String startGroup;
     private final String startFolder;
@@ -145,6 +146,7 @@ public final class ApplicationKind {
         this.multiInstance = b.multiInstance;
         this.windowPerResource = b.windowPerResource;
         this.opensByHand = b.opensByHand;
+        this.resumes = b.resumes;
         this.preventPinning = b.preventPinning;
         this.startGroup = b.startGroup;
         this.startFolder = b.startFolder;
@@ -231,6 +233,19 @@ public final class ApplicationKind {
     /** Whether a new session leaves it closed: {@link Builder#opensByHand()}. */
     public boolean isOpenedByHand() {
         return opensByHand;
+    }
+
+    /**
+     * What a launch with nothing to open opens instead, one window each and the last in front; none where the kind
+     * says nothing. {@link Builder#resumes}
+     */
+    public CgReply<List<Resource>> resume(ApplicationRuntime runtime, @Nullable WorkspaceClient workspace) {
+        return resumes == null ? CgReply.of(List.of()) : resumes.apply(runtime, workspace);
+    }
+
+    /** Whether it says what to resume: {@link Builder#resumes}. */
+    public boolean isResumable() {
+        return resumes != null;
     }
 
     /** One instance per resource it is launched with: {@link Builder#windowPerResource()}. */
@@ -808,6 +823,7 @@ public final class ApplicationKind {
         private boolean multiInstance;
         private boolean windowPerResource;
         private boolean opensByHand;
+        private @Nullable BiFunction<ApplicationRuntime, WorkspaceClient, CgReply<List<Resource>>> resumes;
         private boolean preventPinning;
         private @Nullable String startGroup;
         private String startFolder = "Other";
@@ -1130,6 +1146,23 @@ public final class ApplicationKind {
          */
         public Builder opensByHand() {
             this.opensByHand = true;
+            return this;
+        }
+
+        /**
+         * What a launch with nothing to open goes back to, asked while none of it runs: one window for each, the last
+         * in front, each at its own saved place. None of them, and it launches with nothing.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:editor").windowPerResource()
+         *         .resumes((runtime, workspace) -> CgReply.of(List.of(Resource.of(CgPath.ofProject("quest")))))
+         *         .launch(Editor::new).build();
+         * }</pre>
+         *
+         * <p>Answered later, the window waits for the answer: its size depends on it.</p>
+         */
+        public Builder resumes(BiFunction<ApplicationRuntime, WorkspaceClient, CgReply<List<Resource>>> resumes) {
+            this.resumes = resumes;
             return this;
         }
 

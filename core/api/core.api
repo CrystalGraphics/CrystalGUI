@@ -3228,6 +3228,7 @@ com/crystalgui/application/ApplicationKind
   method public id ()Ljava/lang/String;
   method public isOpenedByHand ()Z
   method public isPinnable ()Z
+  method public isResumable ()Z
   method public isSingleInstance ()Z
   method public isWindowPerResource ()Z
   method public keywordList ()Ljava/util/List;
@@ -3248,6 +3249,7 @@ com/crystalgui/application/ApplicationKind
   method public presents ()Lcom/crystalgui/application/Presentation;
   method public requiresConnection ()Z
   method public requiresScripts ()Z
+  method public resume (Lcom/crystalgui/application/ApplicationRuntime;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
   method public routes ()Lcom/crystalgui/application/nav/Routes;
   method public run ()Lcom/crystalgraphics/job/reply/CgReply;
   method public screen ()Lcom/crystalgui/application/ApplicationKind$Screen;
@@ -3304,6 +3306,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public presents (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public preventPinning ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public requiresScripts ()Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public resumes (Ljava/util/function/BiFunction;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public routes (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public screen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public server (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -6225,6 +6228,7 @@ com/crystalgui/desktop/Desktop
   method public setCoversSurface (Z)V
   method public setMoveModifier (I)Lcom/crystalgui/desktop/Desktop;
   method public showScreen (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public showWhenOpened (Ljava/lang/String;)V
   method public showsScreen ()Z
   method public snapPreview ()Lcom/crystalgui/desktop/SnapPreview;
   method public suspend ()V
@@ -6405,6 +6409,7 @@ com/crystalgui/desktop/app/ClientPortal
   method public client ()Lcom/crystalgui/desktop/app/ClientRoot;
   method public cursorAt (FF)Lcom/crystalgui/core/cursor/Cursor;
   method public cursorImageAt (FF)Lcom/crystalgraphics/platform/service/CgCursorService$Image;
+  method public drawnToSize ()Z
   method public minimumSize (Z)F
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public picture ()Lcom/crystalgui/render/Surface;
@@ -30060,6 +30065,7 @@ com/crystalgui/workbench/editor/EditorService
   method public flushPendingActivation ()V
   method public focusView (Lcom/crystalgui/ui/dom/UIElement;)V
   method public follow (Ljava/lang/Class;Ljava/util/function/Consumer;)Lcom/crystalgui/core/signal/Connection;
+  method public isLoading ()Z
   method public lastVisible (Ljava/lang/Class;)Lcom/crystalgui/document/DocumentEditor;
   method public open (Lcom/crystalgui/document/EditorInput;)Lcom/crystalgraphics/job/reply/CgReply;
   method public open (Lcom/crystalgui/document/EditorInput;Z)Lcom/crystalgraphics/job/reply/CgReply;
@@ -30698,6 +30704,7 @@ com/crystalgui/workbench/projects/ProjectWindows
   method public project ()Ljava/lang/String;
   method public rename (Lcom/crystalgui/fs/protocol/FsMessages$ProjectEntry;)V
   method public,static of (Lcom/crystalgui/application/AppContext;Lcom/crystalgui/application/Application;Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/workbench/projects/ProjectWindows;
+  method public,static resumable (Lcom/crystalgui/application/ApplicationRuntime;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
 com/crystalgui/workbench/projects/ProjectWindows$OpenIn
   access public,final,enum
   extends java/lang/Enum

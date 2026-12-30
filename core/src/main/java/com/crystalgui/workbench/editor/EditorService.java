@@ -259,6 +259,14 @@ public final class EditorService implements Disposable {
         return active;
     }
 
+    /** Whether a tab is still waiting for its file. */
+    public boolean isLoading() {
+        for (Tab tab : tabs.values()) {
+            if (tab.state == DocumentState.LOADING) return true;
+        }
+        return false;
+    }
+
     /** The document in front, which is what a command resolves its subject to. */
     @Nullable
     public Document activeDocument() {

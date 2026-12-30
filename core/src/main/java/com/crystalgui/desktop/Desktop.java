@@ -896,7 +896,11 @@ public class Desktop extends UIElement implements DataProvider {
             if (each instanceof LoadingView view && !view.seen()) return false;
         }
         for (UIElement each : successor.content().children()) {
-            if (each instanceof ClientPortal portal && (portal.picture() == null || !portal.picture().hasPicture())) return false;
+            // Its own cover: the application says it is not ready
+            if (each instanceof LoadingView) return false;
+            // Nor one drawn before the application had this window's size: it sits in a corner of it
+            if (each instanceof ClientPortal portal
+                    && (portal.picture() == null || !portal.picture().hasPicture() || !portal.drawnToSize())) return false;
         }
         if (starter.hasState(WindowAnimator.OPENING)) {
             for (Animation each : starter.getAnimations()) {
@@ -979,7 +983,11 @@ public class Desktop extends UIElement implements DataProvider {
                     { self.disconnect(); return; }
                 }
                 if (!readyToShow(starter, successor) && (waited[0] += delta) < MAX_WAIT_SECONDS) return;
-                successor.setState(WindowFrame.HANDOVER_STATE, false);
+                // A FRAME UNDER THE STARTER FIRST: the fade takes the starter's title bar off at once
+                if (successor.hasState(WindowFrame.HANDOVER_STATE)) {
+                    successor.setState(WindowFrame.HANDOVER_STATE, false);
+                    return;
+                }
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {
                     over[0] = true;
@@ -1030,6 +1038,11 @@ public class Desktop extends UIElement implements DataProvider {
             if (applicationId.equals(placement.app())) return placement;
         }
         return null;
+    }
+
+    /** The next window under {@code key} opens shown, though it was left minimised. */
+    public void showWhenOpened(String key) {
+        pendingPlacements.computeIfPresent(key, (k, placement) -> placement.shown());
     }
 
     /** A closing window's geometry, for the next window under its key. @see WindowFrame#dispose */

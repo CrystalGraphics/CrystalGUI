@@ -922,6 +922,10 @@ workbench.open(input, DockPlacement.side(SPLIT_RIGHT),
 - `open` returns the leaf it landed in.
 - **The dock decides what is in front; `EditorService.active()` follows it.** `editors.open(input, false)` loads and
   announces a tab without changing the front (restoring unsaved work at launch).
+- `editors.isLoading()` is true while a tab still waits for its file. A workbench keeps its loading view up until
+  the restored session's tabs have theirs.
+- `ApplicationKind.Builder.resumes(ProjectWindows::resumable)`: a launch that names nothing opens what was left, with
+  one loading window of the right size from the start.
 
 ### Split: one document, a view per pane
 

@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.projects;
 
+import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgui.ui.service.UiFileDialog;
@@ -122,13 +123,36 @@ public final class ProjectWindows {
         return new RecentProjects(context.runtime().workspaceStore(WorkbenchApplication.identityFor(workspace)));
     }
 
+    /**
+     * The projects that had windows when the client last had one, the front one last: what a kind with a window per
+     * project resumes. None before the workspace has greeted.
+     *
+     * <pre>{@code
+     * ApplicationKind.define("mymod:editor").windowPerResource().resumes(ProjectWindows::resumable);
+     * }</pre>
+     */
+    public static CgReply<List<Resource>> resumable(ApplicationRuntime runtime, @Nullable WorkspaceClient workspace) {
+        if (workspace == null || !workspace.hasGreeted()) return CgReply.of(List.of());
+        List<String> left = new RecentProjects(runtime.workspaceStore(WorkbenchApplication.identityFor(workspace))).toReopen();
+        if (left.isEmpty()) return CgReply.of(List.of());
+        List<FsMessages.ProjectEntry> heard = workspace.service().projects();
+        CgReply<List<FsMessages.ProjectEntry>> listed = heard.isEmpty() ? workspace.projects() : CgReply.of(heard);
+        return listed.map(entries -> there(left, entries).stream().map(ProjectWindows::root).toList());
+    }
+
+    /** Those of {@code ids} still among {@code entries}. */
+    private static List<String> there(List<String> ids, List<FsMessages.ProjectEntry> entries) {
+        List<String> there = new ArrayList<>();
+        for (String id : ids) {
+            if (entries.stream().anyMatch(entry -> entry.id().equals(id))) there.add(id);
+        }
+        return there;
+    }
+
     /** Opens the projects that had windows when the client last had one, in this window's place. */
     void reopen() {
         list(entries -> {
-            List<String> there = new ArrayList<>();
-            for (String id : recent().toReopen()) {
-                if (entries.stream().anyMatch(entry -> entry.id().equals(id))) there.add(id);
-            }
+            List<String> there = there(recent().toReopen(), entries);
             if (there.isEmpty()) return;
             // A turn later: this window may still be being built
             context.runtime().host().post(() -> {

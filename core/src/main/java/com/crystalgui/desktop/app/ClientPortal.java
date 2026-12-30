@@ -360,7 +360,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     }
 
     /** Whether the client's picture was as large as this when it was last painted. */
-    boolean drawnToSize() {
+    public boolean drawnToSize() {
         return drawnToSize;
     }
 

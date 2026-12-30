@@ -68,6 +68,15 @@ window:state(opening) {
 /* An opening window fading off its application, which is drawn whole under it */
 window:state(fading-out) {
     animation: window-fade-out var(--motion-fade) both;
+
+    /* Cut off below its title bar, so the application's own shows at once: two fading through each other overlap */
+    clip-path: inset(calc(var(--window-title-height) * var(--window-caption-zoom)) 0 0 0);
+    outline: none;
+
+    /* The icon is gone before the application under it is read */
+    .loading-face {
+        animation: window-fade-out var(--motion-fade-fast) both;
+    }
 }
 
 /* Closing, and going with the desktop (held at its end): shrinks to 80% about its centre as it fades, on out-quad */
