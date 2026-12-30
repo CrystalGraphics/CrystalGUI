@@ -1,6 +1,6 @@
 /* Window: what an app opens in on the desktop.
  *
- *   window                          :state(active | maximized | fullscreen | pinned | glass | page-glass | adopted | ...)
+ *   window                          :state(active | maximized | fullscreen | immersive | pinned | glass | page-glass | adopted | ...)
  *                                   .app-<id>, and .dock-window or .tool-window for the editor's own
  *     .window-title-bar
  *       .window-title-icon  .window-title
@@ -42,6 +42,10 @@ window {
     &:state(fullscreen) {
         border-width: 0;
         border-radius: 0;
+    }
+
+    &:state(immersive) > .window-title-bar {
+        display: none;
     }
 
     /* WindowGeometryTransition may take it past the work area on its way */

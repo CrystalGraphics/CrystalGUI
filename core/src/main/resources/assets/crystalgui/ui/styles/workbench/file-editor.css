@@ -383,7 +383,8 @@ textfield.picture-player-frame {
         }
     }
 
-    > video,
+    /* Not full screen, where the video's own rule sizes it */
+    > video:not(:state(fullscreen)),
     > audio {
         height: 0;
         flex-grow: 1;

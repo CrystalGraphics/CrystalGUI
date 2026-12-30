@@ -6,6 +6,7 @@ import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
+import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -19,6 +20,7 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.service.FullscreenHost;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
@@ -68,6 +70,9 @@ public class UIVideo extends UIMedia {
     private final UIElement captions = new UIElement();
     private String posterAddress = "";
     private boolean fullScreen, started;
+    /** Puts the window back as it was before full screen. */
+    @Nullable
+    private Runnable restore;
 
     public UIVideo() {
         super(NAME);
@@ -89,6 +94,12 @@ public class UIVideo extends UIMedia {
         captions.addClass("media-captions");
         captions.setHitTest(false);
         append(screen, captions, poster, errorLine(), bar());
+        // Taken off the page while full screen, the window goes back with it
+        whileConnected(() -> () -> {
+            restoreWindow();
+            fullScreen = false;
+            setState(FULLSCREEN_STATE, false);
+        });
     }
 
     public UIVideo(String src) {
@@ -133,13 +144,22 @@ public class UIVideo extends UIMedia {
         fullScreen = on;
         setState(FULLSCREEN_STATE, on);
         if (on) {
+            FullscreenHost host = CommandContext.of(this).data().get(FullscreenHost.KEY);
+            if (host != null) restore = host.fillScreen();
             document.promote(this);
             document.focus().requestPointerFocus(this);
         } else {
             document.demote(this);
+            restoreWindow();
         }
         bar().stir();
         return this;
+    }
+
+    private void restoreWindow() {
+        if (restore == null) return;
+        restore.run();
+        restore = null;
     }
 
     public boolean isFullScreen() {

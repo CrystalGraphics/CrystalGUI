@@ -6,6 +6,9 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.ui.service.FullscreenHost;
 import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.CrystalGuiCore;
@@ -34,7 +37,7 @@ import com.crystalgui.widget.layout.LayoutMinimum;
  * client's own picture and two windows of one application share no pixels. Applications never build one:
  * {@link AppWindows#open} does.</p>
  */
-public final class ClientRoot extends UIElement implements Surface.Owner {
+public final class ClientRoot extends UIElement implements Surface.Owner, DataProvider {
 
     /**
      * What puts it in a surface and at the document's corner, clipping what overflows it as a browser's viewport does:
@@ -144,6 +147,20 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     /** The window's client this one's content is in the caption of; null for a client that is no caption. */
     @Nullable
     private ClientRoot window;
+
+    /** The window that shows this, for content asking to fill the screen. */
+    @Nullable
+    private FullscreenHost fullscreen;
+
+    void fullscreen(FullscreenHost host) {
+        this.fullscreen = host;
+    }
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        return key == FullscreenHost.KEY ? fullscreen : null;
+    }
 
     /** Lays its content out as a caption's bar: a row at its natural width. The application's thread. */
     void asCaption() {

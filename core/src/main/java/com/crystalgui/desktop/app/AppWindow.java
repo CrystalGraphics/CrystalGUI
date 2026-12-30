@@ -175,6 +175,13 @@ public final class AppWindow {
         });
     }
 
+    /** Full screen for what its content shows: the frame's, on the shell's thread. */
+    Runnable fillScreen() {
+        Runnable[] restore = new Runnable[1];
+        onShell(() -> restore[0] = frame.fillScreen());
+        return () -> onShell(() -> restore[0].run());
+    }
+
     private ClientRoot captionClient(UIElement content) {
         ClientRoot client = new ClientRoot();
         client.asCaption(this.client);

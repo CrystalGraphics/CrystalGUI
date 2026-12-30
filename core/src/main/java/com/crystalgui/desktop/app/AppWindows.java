@@ -108,7 +108,9 @@ public final class AppWindows {
         // BUILT ON THE SHELL'S THREAD: what a frame connects belongs to the sequence that first used it.
         WindowFrame frame = document == null ? build(desktop, kind, null, null, spec)
                 : document.callShell(desktop.home(), () -> build(desktop, kind, document, shown, spec));
-        return AppWindow.of(frame, desktop, document, client);
+        AppWindow window = AppWindow.of(frame, desktop, document, client);
+        if (client != null) client.fullscreen(window::fillScreen);
+        return window;
     }
 
     private static WindowFrame build(Desktop desktop, @Nullable ApplicationKind kind, @Nullable AppDocument document,

@@ -6408,9 +6408,11 @@ com/crystalgui/desktop/app/ClientRoot
   field public,static,final FRONT_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SHEET Ljava/lang/String;
+  implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/render/Surface$Owner
   method public <init> ()V
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public keepsSurface ()Z
   method public onChanged (Ljava/lang/Runnable;)V
   method public overflowing ()Lcom/crystalgui/ui/dom/UIElement;
@@ -7205,6 +7207,7 @@ com/crystalgui/desktop/window/WindowFrame
   field public,static,final HANDOVER_STATE Ljava/lang/String;
   field public,static,final HUD_STATE Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
+  field public,static,final IMMERSIVE_STATE Ljava/lang/String;
   field public,static,final MAXIMIZED_STATE Ljava/lang/String;
   field public,static,final MAXIMIZE_CLASS Ljava/lang/String;
   field public,static,final MAXIMIZE_TOOLTIP Ljava/lang/String;
@@ -7225,6 +7228,7 @@ com/crystalgui/desktop/window/WindowFrame
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/core/dispose/Disposable
   implements com/crystalgui/render/Surface$Owner
+  implements com/crystalgui/ui/service/FullscreenHost
   implements com/crystalgui/widget/layout/MinimumSize
   method protected connected ()V
   method protected focusDelegate ()Lcom/crystalgui/ui/dom/UIElement;
@@ -7258,6 +7262,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public dispose ()V
   method public enterFullscreen ()V
   method public exitFullscreen ()V
+  method public fillScreen ()Ljava/lang/Runnable;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public getTitle ()Ljava/lang/String;
   method public getWantedLeft ()F
@@ -22963,6 +22968,11 @@ com/crystalgui/ui/service/FrameScheduler$StoppingHook
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract frame (FLcom/crystalgui/core/signal/Connection;)V
+com/crystalgui/ui/service/FullscreenHost
+  access public,abstract,interface
+  extends java/lang/Object
+  field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
+  method public,abstract fillScreen ()Ljava/lang/Runnable;
 com/crystalgui/ui/service/Input
   access public,final
   extends java/lang/Object

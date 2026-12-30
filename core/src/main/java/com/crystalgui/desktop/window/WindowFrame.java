@@ -13,6 +13,7 @@ import com.crystalgui.core.window.WindowClamp;
 import com.crystalgui.core.window.WindowPolicy;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
+import com.crystalgui.ui.service.FullscreenHost;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.motion.WindowGeometryTransition;
@@ -99,7 +100,8 @@ import java.util.function.BooleanSupplier;
  * this clamp starts), and the fix belongs with W6's maximise/restore geometry rather than in a special
  * case here.</p>
  */
-public class WindowFrame extends UIElement implements Disposable, DataProvider, Surface.Owner, MinimumSize {
+public class WindowFrame extends UIElement implements Disposable, DataProvider, Surface.Owner, MinimumSize,
+        FullscreenHost {
 
     /** The cascade identity `desktop/window.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.WINDOW;
@@ -1176,7 +1178,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Override
     @Nullable
     public Object getData(DataKey<?> dataKey) {
-        return dataKey == WINDOW_FRAME ? this : null;
+        return dataKey == WINDOW_FRAME || dataKey == FullscreenHost.KEY ? this : null;
     }
 
 
@@ -2110,6 +2112,16 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         else enterFullscreen();
     }
 
+    public Runnable fillScreen() {
+        boolean was = record.fullscreen();
+        setState(IMMERSIVE_STATE, true);
+        enterFullscreen();
+        return () -> {
+            setState(IMMERSIVE_STATE, false);
+            if (!was) exitFullscreen();
+        };
+    }
+
     public void enterFullscreen() {
         if (record.fullscreen() || record.state() != WindowState.VISIBLE) return;
         // REMEMBERED BEFORE maximising, or the answer is always "it was maximised".
@@ -2149,6 +2161,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** @see #isFullscreen() */
     public static final String FULLSCREEN_STATE = "fullscreen";
+    /** While an element of it fills the screen: the title bar goes, as a browser's does around a video. */
+    public static final String IMMERSIVE_STATE = "immersive";
 
 
     /**
