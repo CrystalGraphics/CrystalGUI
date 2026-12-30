@@ -72,6 +72,24 @@ public class LinkPreviewTest {
     }
 
     @Test
+    public void aVideoFileIsPlayedAndAWebPlayerIsNot() {
+        assertTrue(LinkPreview.isFile("https://a.org/b/Clip.MP4?x=1"));
+        assertFalse(LinkPreview.isFile("https://a.mov/watch") || LinkPreview.isFile("https://a.org/w?f=b.mp4"));
+        assertEquals("Clip.webm", LinkPreview.file("https://a.org/Clip.webm#t=3").title());
+        assertEquals("https://a.org/c.mp4", film("<meta property=\"og:video\" content=\"/c.mp4\">"));
+        assertEquals("https://a.org/v/7", film("<meta property=\"og:video:url\" content=\"/v/7\">"
+                + "<meta property=\"og:video:type\" content=\"video/mp4\">"));
+        assertEquals("", film("<meta property=\"og:video:url\" content=\"https://youtube.com/embed/x\">"
+                + "<meta property=\"og:video:type\" content=\"text/html\">"));
+        assertEquals("https://a.org/d.m3u8", film("<script type=\"application/ld+json\">{\"@graph\":[{\"@type\":"
+                + "\"VideoObject\",\"contentUrl\":\"https://a.org/d.m3u8\"}]}</script>"));
+    }
+
+    private static String film(String html) {
+        return LinkPreview.page(html, "https://a.org/page").film();
+    }
+
+    @Test
     public void anEmbedIsItsPage() {
         assertEquals("https://www.youtube.com/watch?v=abc", LinkPreview.pageOf("https://www.youtube.com/embed/abc?si=1"));
         assertEquals("https://vimeo.com/12", LinkPreview.pageOf("https://player.vimeo.com/video/12"));

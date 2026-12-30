@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
 /**
  * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title, the description
  * and a picture, read from the page itself. The title, the picture and the button on it open the page in the player's
- * browser, except that an X post's video plays in the card.
+ * browser, except that a video plays in the card where the link gives its file ({@link LinkPreview#film}).
  *
  * <pre>{@code
  * page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
@@ -44,10 +44,11 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
  *   <li>Only {@code http} and {@code https} links open.</li>
- *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}), and its video is streamed
- *       from X.</li>
+ *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}).</li>
+ *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
+ *       the player at once, paused.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
- *       the linked page names is not: give the card a {@link #thumbnail} there.</li>
+ *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
  *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, and {@code player} once a video has been started. States:
  *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
@@ -196,16 +197,21 @@ public class UILinkCard extends UIElement {
 
     /** What the picture and its button do: plays the card's video where it has one, else {@link #open}s the link. */
     public void play() {
-        // The address is a third party's, and the player opens files too
-        if (WebLink.of(found.film()) == null) {
-            open();
-            return;
-        }
-        if (player != null) return;
+        if (!playable()) open();
+        else if (player != null) player.video.play();
+        else watch(true);
+    }
+
+    /* The address is the page's to choose and the player opens files too; a server's UI fetches only through it */
+    private boolean playable() {
+        return !CgWeb.isOfServer(href) && WebLink.of(found.film()) != null;
+    }
+
+    private void watch(boolean now) {
         player = new Player();
         player.set(Attribute.PART, PLAYER_PART);
         player.video.setState(TALL_STATE, found.tall());
-        player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(true)
+        player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(now)
                 .src(found.film());
         picture.setDisplayed(false);
         play.setDisplayed(false);
@@ -231,6 +237,10 @@ public class UILinkCard extends UIElement {
         if (found != LinkPreview.EMPTY || WebLink.of(CgWeb.address(href)) == null) return;
         int mine = load;
         String from = CgWeb.address(href);
+        if (LinkPreview.isFile(from)) {
+            take(LinkPreview.file(from));
+            return;
+        }
         String post = LinkPreview.postSource(from);
         if (!post.isEmpty()) {
             // A server's page asks its server for this too, which refuses it: the reader's address goes nowhere
@@ -278,8 +288,9 @@ public class UILinkCard extends UIElement {
             art = CgWeb.isOfServer(href) ? CgWeb.ofServer(found.picture()) : found.picture();
         }
         picture.src().set(art);
-        frame.setDisplayed(!art.isEmpty());
-        setState(PICTURED_STATE, !art.isEmpty());
+        boolean framed = !art.isEmpty() || playable();
+        frame.setDisplayed(framed);
+        setState(PICTURED_STATE, framed);
         setState(VIDEO_STATE, found.video());
         setState(COMPACT_STATE, !art.isEmpty() && found.small());
         setState(TALL_STATE, !art.isEmpty() && found.tall() && !found.small());
@@ -291,6 +302,9 @@ public class UILinkCard extends UIElement {
             if (!state.isEmpty()) setState(state, true);
             siteState = state;
         }
+
+        // Its first picture is the only one there is to show
+        if (art.isEmpty() && playable() && player == null) watch(false);
     }
 
     /* The built-in styles reach a video's parts only from a sheet on its own tree */

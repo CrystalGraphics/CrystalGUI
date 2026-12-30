@@ -26233,6 +26233,8 @@ com/crystalgui/widget/link/LinkPreview
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static file (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
+  method public,static isFile (Ljava/lang/String;)Z
   method public,static page (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
   method public,static pageOf (Ljava/lang/String;)Ljava/lang/String;
   method public,static post (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;

@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.net.URI;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -15,8 +16,9 @@ import javax.annotation.Nullable;
  * What a web page says about itself for a link to it: its Open Graph tags, its {@code <title>}, and the oEmbed
  * document it advertises. Each part is empty where the page says nothing. {@code small} is a page that asks for its
  * picture as a thumbnail ({@code twitter:card} is {@code summary}), such as a profile with a square one. {@code tall}
- * is a picture higher than it is wide. {@code film} is a video file that plays where it is, and {@code loops} one that
- * is a GIF: only an X post has them.
+ * is a picture higher than it is wide. {@code film} is a video file that plays where it is: an X post's, or one a page
+ * names in {@code og:video}, {@code twitter:player:stream} or its JSON-LD. A player that is a web page, as YouTube's
+ * is, is no film. {@code loops} is one that is a GIF.
  *
  * <pre>{@code
  * LinkPreview page = LinkPreview.page(html, "https://example.com/watch?v=1");
@@ -39,13 +41,36 @@ public record LinkPreview(String title, String site, String author, String descr
     /** The most of a video's bit rate to fetch, in bits a second: about 720p, which a card and its full screen suit. */
     private static final long BITRATE = 3_000_000;
 
+    private static final Pattern FILE = Pattern.compile(
+            "(?i)https?://[^/?#]+/[^?#]*\\.(?:mp4|m4v|webm|mov|mkv|m3u8)(?:[?#].*)?");
+
+    /** Whether {@code address} is a video file itself, by its name, and not a page about one. */
+    public static boolean isFile(String address) {
+        return FILE.matcher(address).matches();
+    }
+
+    /**
+     * The preview of a video file, which has nothing to read: its name, and itself to play.
+     *
+     * <pre>{@code
+     * if (LinkPreview.isFile(address)) preview = LinkPreview.file(address);   // never fetched as a page
+     * }</pre>
+     */
+    public static LinkPreview file(String address) {
+        String path = address.split("[?#]", 2)[0];
+        return new LinkPreview(path.substring(path.lastIndexOf('/') + 1), "", "", "", "", true, false, false, "",
+                address, false);
+    }
+
     public static LinkPreview page(String html, String address) {
-        Found found = new Found();
+        Found found = new Found(address);
         found.read(HtmlParser.document(html));
         // A video page's description is the uploader's notes, which its picture says more than
-        return new LinkPreview(first(found.title, found.plainTitle), found.site, "", found.video ? "" : found.description,
-                resolve(address, found.picture), found.video, found.small && !found.video, found.height > found.width,
-                resolve(address, found.oembed), "", false);
+        String film = resolve(address, found.film);
+        boolean video = found.video || !film.isEmpty();
+        return new LinkPreview(first(found.title, found.plainTitle), found.site, "", video ? "" : found.description,
+                resolve(address, found.picture), video, found.small && !video, found.height > found.width,
+                resolve(address, found.oembed), film, false);
     }
 
     /**
@@ -165,6 +190,19 @@ public record LinkPreview(String title, String site, String author, String descr
         String title = "", plainTitle = "", site = "", description = "", picture = "", oembed = "";
         boolean video, small;
         int width, height;
+        String film = "";
+        /* The og:video last named, which the og:video:type after it may say is a file */
+        private String player = "";
+        private final String base;
+
+        Found(String base) {
+            this.base = base;
+        }
+
+        /* An address the page names may be relative to it */
+        private boolean named(String address) {
+            return isFile(resolve(base, address));
+        }
 
         void read(HtmlNode node) {
             if (node.is("meta")) {
@@ -173,8 +211,25 @@ public record LinkPreview(String title, String site, String author, String descr
                 plainTitle = node.text().trim();
             } else if (node.is("link") && attribute(node, "type").equalsIgnoreCase("application/json+oembed")) {
                 oembed = first(oembed, attribute(node, "href"));
+            } else if (node.is("script") && attribute(node, "type").equalsIgnoreCase("application/ld+json")) {
+                try {
+                    linked(new JsonParser().parse(node.text()));
+                } catch (RuntimeException notJson) {
+                    // The page's other tags still say what it is
+                }
             }
             for (HtmlNode child : node.children()) read(child);
+        }
+
+        /* A VideoObject's file, however deep the JSON-LD puts it */
+        private void linked(JsonElement at) {
+            if (at.isJsonArray()) {
+                for (JsonElement each : at.getAsJsonArray()) linked(each);
+            } else if (at.isJsonObject()) {
+                String content = string(at.getAsJsonObject(), "contentUrl");
+                if (named(content)) film = first(film, content);
+                for (var each : at.getAsJsonObject().entrySet()) linked(each.getValue());
+            }
         }
 
         private void meta(String key, String value) {
@@ -188,7 +243,16 @@ public record LinkPreview(String title, String site, String author, String descr
                 case "og:image", "og:image:secure_url" -> picture = first(picture, value);
                 case "twitter:image" -> picture = first(picture, value);
                 case "og:type" -> video |= value.startsWith("video");
-                case "og:video", "og:video:url" -> video = true;
+                case "og:video", "og:video:url", "og:video:secure_url" -> {
+                    video = true;
+                    player = value;
+                    if (named(value)) film = first(film, value);
+                }
+                case "og:video:type" -> {
+                    String type = value.toLowerCase(Locale.ROOT);
+                    if (type.startsWith("video/") || type.endsWith("mpegurl")) film = first(film, player);
+                }
+                case "twitter:player:stream" -> film = first(film, value);
                 default -> {
                 }
             }
