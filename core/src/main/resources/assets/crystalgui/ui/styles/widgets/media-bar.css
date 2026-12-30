@@ -11,7 +11,7 @@
  *       .media-bar-peek        what is pointed at, :state(shown)
  *         .media-bar-frame     a film's picture there
  *     .media-bar-speed
- *     .media-bar-tracks        "CC", :state(selected) while subtitles show
+ *     .media-bar-tracks        captions, :state(selected) while subtitles show
  *   .media-bar-menu            a menu it opens
  */
 
@@ -155,8 +155,7 @@ menu.media-bar-menu {
     }
 }
 
-.media-bar button.media-bar-speed:state(action),
-.media-bar button.media-bar-tracks:state(action) {
+.media-bar button.media-bar-speed:state(action) {
     /* As wide for 1× as for 1.1×, so that a change moves nothing beside it */
     width: calc(4ch + 8px);
     padding: 0;
@@ -165,13 +164,6 @@ menu.media-bar-menu {
     color: var(--fg);
     font-size: var(--font-size-caption);
     font-variant-numeric: tabular-nums;
-}
-
-/* Lit while subtitles show */
-.media-bar button.media-bar-tracks:state(action):state(selected) {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
 }
 
 .media-bar-track {

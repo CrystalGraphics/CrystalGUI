@@ -116,6 +116,9 @@ public final class ActionIcons {
     public static final String NEXT_FRAME = ACTION + "next-frame";
     public static final String LOOP = ACTION + "loop";
     public static final String VOLUME = ACTION + "volume";
+    public static final String VOLUME_MEDIUM = ACTION + "volume-medium";
+    public static final String VOLUME_LOW = ACTION + "volume-low";
+    public static final String CAPTIONS = ACTION + "captions";
     public static final String MUTED = ACTION + "muted";
     public static final String FULL_SCREEN = ACTION + "full-screen";
     public static final String EXIT_FULL_SCREEN = ACTION + "exit-full-screen";

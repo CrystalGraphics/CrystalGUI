@@ -23,6 +23,7 @@ final class PlayerBar extends MediaBar {
     /** While this moves a handle itself. */
     private boolean following;
     private boolean dragging, resume;
+    private String shownSpeaker = ActionIcons.VOLUME;
 
     PlayerBar(UIMedia media) {
         this.media = media;
@@ -38,7 +39,7 @@ final class PlayerBar extends MediaBar {
         tracks = ActionButton.menu("Subtitles and Audio", () -> ContextMenu.of(MediaCommands.TRACKS_MENU).styled("media-bar-menu")).context(media);
         tracks.addClass("media-bar-tracks");
         tracks.setDropdownMark(false);
-        tracks.setText("CC");
+        tracks.icon(ActionIcons.CAPTIONS);
         tracks.setDisplayed(false);
 
         buffered.addClass("media-bar-buffered");
@@ -85,6 +86,8 @@ final class PlayerBar extends MediaBar {
         float level = media.isMuted() ? 0f : media.volume();
         if (volume.getValue() != level) volume.setValue(level);
         following = false;
+        String speaker = speaker(level);
+        if (!speaker.equals(shownSpeaker)) mute.icon(shownSpeaker = speaker);
         time((long) (now * 1000), known ? (long) (length * 1000) : length < 0 ? LIVE : -1);
         playing(media.playing() || dragging && resume);
         loop.setState("selected", media.loops());
@@ -102,6 +105,13 @@ final class PlayerBar extends MediaBar {
         // Held up while there is nothing else to look at, or it is being used
         if (!media.playing() || dragging || volume.isHovered()) stir();
         fade(seconds, speed.isMenuOpen());
+    }
+
+    /** More waves the louder, in thirds; crossed out with no sound at all. */
+    private static String speaker(float level) {
+        if (level <= 0f) return ActionIcons.MUTED;
+        if (level <= 1f / 3f) return ActionIcons.VOLUME_LOW;
+        return level <= 2f / 3f ? ActionIcons.VOLUME_MEDIUM : ActionIcons.VOLUME;
     }
 
     /** The picture at the time pointed at, once the player has made it. */

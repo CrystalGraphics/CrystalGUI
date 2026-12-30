@@ -229,13 +229,18 @@ audio.html-player {
     flex-shrink: 0;
 }
 
+/* The timeline's look, in white */
 .media-bar-volume {
-    width: 64px;
-    height: 24px;
+    width: 92px;
+    height: 28px;
+    box-sizing: border-box;
+    /* Half the handle at each end */
+    padding: 0 6px;
 
     &::part(fill),
     &::part(spacer) {
         height: 4px;
+        transition: height var(--motion-move-fast);
     }
 
     &::part(fill) {
@@ -247,11 +252,24 @@ audio.html-player {
     }
 
     &::part(thumb) {
-        width: 10px;
-        height: 10px;
-        margin: 0 -5px;
+        width: 12px;
+        height: 12px;
+        margin: 0 -6px;
         border: none;
         background: var(--fg);
+        transition: scale var(--motion-move-fast);
+    }
+
+    &:hover,
+    &:active {
+        &::part(fill),
+        &::part(spacer) {
+            height: 6px;
+        }
+
+        &::part(thumb) {
+            scale: 1.2;
+        }
     }
 }
 

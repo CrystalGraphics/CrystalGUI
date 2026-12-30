@@ -382,6 +382,18 @@ name = "actions-volume"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume\")" } }] }] }
 
 [[picture]]
+name = "actions-volume-medium"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume-medium\")" } }] }] }
+
+[[picture]]
+name = "actions-volume-low"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/volume-low\")" } }] }] }
+
+[[picture]]
+name = "actions-captions"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/captions\")" } }] }] }
+
+[[picture]]
 name = "actions-muted"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/muted\")" } }] }] }
 

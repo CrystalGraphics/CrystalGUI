@@ -4670,6 +4670,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final ADD Ljava/lang/String;
   field public,static,final ADD_DIRECTORY Ljava/lang/String;
   field public,static,final ADD_FILE Ljava/lang/String;
+  field public,static,final CAPTIONS Ljava/lang/String;
   field public,static,final COLLAPSE_ALL Ljava/lang/String;
   field public,static,final COLOURED Ljava/util/Set;
   field public,static,final COPY Ljava/lang/String;
@@ -4725,6 +4726,8 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final VIEW_CARDS Ljava/lang/String;
   field public,static,final VIEW_ROWS Ljava/lang/String;
   field public,static,final VOLUME Ljava/lang/String;
+  field public,static,final VOLUME_LOW Ljava/lang/String;
+  field public,static,final VOLUME_MEDIUM Ljava/lang/String;
   field public,static,final ZOOM_IN Ljava/lang/String;
   field public,static,final ZOOM_OUT Ljava/lang/String;
   method public,static carriesItsOwnPalette (Ljava/lang/String;)Z
