@@ -283,8 +283,22 @@ final class SvgPage implements Page {
                 tag.start() > root && tag.group().startsWith("<svg") ? tag.group() : inWindow(tag.group())));
     }
 
+    /** A document inside a {@code data:} address has a window of its own, so its units are left. */
+    private static final Pattern DATA_ADDRESS = Pattern.compile("\"data:[^\"]*\"|'data:[^']*'");
+
     private static String inWindow(String tag) {
-        return WINDOW.matcher(tag).replaceAll(found ->
+        StringBuilder out = new StringBuilder();
+        Matcher data = DATA_ADDRESS.matcher(tag);
+        int from = 0;
+        while (data.find()) {
+            out.append(inPixels(tag.substring(from, data.start()))).append(data.group());
+            from = data.end();
+        }
+        return out.append(inPixels(tag.substring(from))).toString();
+    }
+
+    private static String inPixels(String text) {
+        return WINDOW.matcher(text).replaceAll(found ->
                 Float.parseFloat(found.group(1)) * (found.group(2).equals("w") ? 8f : 6f) + "px");
     }
 }

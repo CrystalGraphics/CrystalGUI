@@ -42,7 +42,7 @@ final class CascadeDeclarations {
 
     /** {@code property: css} as the node's presentation attribute. */
     static void presentation(UIElement node, String property, String css) {
-        List<StyleRule.Declaration> declarations = DeclarationParser.parseBlock(property + ": " + spaced(property, css));
+        List<StyleRule.Declaration> declarations = DeclarationParser.parseAttribute(property + ": " + spaced(property, css));
         // An attribute cannot say !important: one that does is invalid, and sets nothing
         for (StyleRule.Declaration each : declarations) if (each.important()) return;
         ElementDeclarations.hint(node, declarations);
@@ -54,16 +54,17 @@ final class CascadeDeclarations {
     }
 
     private static List<StyleRule.Declaration> inlineBlock(String block) {
-        return DeclarationParser.parseBlock(lengths(PAINT_FALLBACK.matcher(block).replaceAll(m -> m.group(1) + ": " + m.group(2) + ", " + fallback(m.group(3)))));
+        return DeclarationParser.parseAttribute(lengths(PAINT_FALLBACK.matcher(block).replaceAll(m -> m.group(1) + ": " + m.group(2) + ", " + fallback(m.group(3)))));
     }
 
     /** Takes back what {@link #inline} or {@link #presentation} wrote from {@code block}. */
     static void undeclare(UIElement node, String block, boolean inline) {
         int colon = block.indexOf(':');
         List<StyleRule.Declaration> declarations = inline ? inlineBlock(block)
-                : DeclarationParser.parseBlock(block.substring(0, colon) + ": " + spaced(block.substring(0, colon), block.substring(colon + 1).trim()));
+                : DeclarationParser.parseAttribute(block.substring(0, colon) + ": " + spaced(block.substring(0, colon), block.substring(colon + 1).trim()));
         for (StyleRule.Declaration each : declarations) {
-            if (!inline) node.getStyle().removeHinted((StyleProperty<?>) each.property());
+            if (inline) node.getStyle().removeDeclared((StyleProperty<?>) each.property());
+            else node.getStyle().removeHinted((StyleProperty<?>) each.property());
             node.getStyle().removeCandidates((StyleProperty<?>) each.property(), slot -> inline ? slot.origin() == StyleOrigin.INLINE
                     : slot.origin() == StyleOrigin.STYLESHEET && slot.sourceOrder() == -1);
         }

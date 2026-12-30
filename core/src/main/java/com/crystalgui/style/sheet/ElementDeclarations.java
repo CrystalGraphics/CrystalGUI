@@ -90,6 +90,12 @@ public final class ElementDeclarations {
                     continue;
                 }
                 style.removeHinted(property);
+            } else if (value instanceof ViewportValue<?>) {
+                style.removeCandidates((StyleProperty<?>) property, slot -> slot.origin() == StyleOrigin.INLINE);
+                style.addDeclared(each);
+                continue;
+            } else {
+                style.removeDeclared(property);
             }
             Object computed = value.compute();
             if (computed == null) continue;

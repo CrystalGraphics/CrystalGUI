@@ -246,6 +246,21 @@ public class SvgElementTest extends UiDocumentTestBase {
         assertEquals(LengthPercent.px(4f), radius(held));
     }
 
+    /** A viewport unit in an attribute or in {@code style=""} is of the document's size. */
+    @Test
+    public void anAttributeReadsTheViewport() {
+        SvgElement svg = svg();
+        SvgShape attribute = SvgShape.circle(25, 25, 1), styled = SvgShape.circle(25, 25, 1);
+        svg.append(attribute);
+        svg.append(styled);
+        frame();
+        CascadeDeclarations.presentation(el(attribute), "r", "10vw");
+        CascadeDeclarations.inline(el(styled), "r: 10vw");
+        frame();
+        assertEquals(LengthPercent.px(W / 10f), radius(attribute));
+        assertEquals(radius(attribute), radius(styled));
+    }
+
     @Test
     public void aShapeGetsHoverFromThePointerOverItsStroke() {
         SvgElement svg = withShapes();
