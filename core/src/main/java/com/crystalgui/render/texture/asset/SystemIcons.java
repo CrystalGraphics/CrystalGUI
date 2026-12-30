@@ -51,8 +51,8 @@ public final class SystemIcons {
     private static final String FILE_PREFIX = "system:file/";
     private static final Pattern EXTENSION = Pattern.compile("[a-z0-9_+\\-]{1,32}");
 
-    /** The sizes systems keep; asking between them gets a scaled one. */
-    private static final int[] SIZES = {16, 32, 48, 256};
+    /** The sizes asked for above {@link #EXACT_UP_TO}. */
+    private static final int[] SIZES = {128, 256};
     /** Up to here a picture is made at the very pixels it covers; drawing scales a larger one. */
     private static final int EXACT_UP_TO = 64;
 
@@ -83,6 +83,8 @@ public final class SystemIcons {
     private static final Map<String, Integer> FILE_TOKENS = new HashMap<>();
 
     private static final Map<String, Look> LOOKS = new ConcurrentHashMap<>();
+    /** A name's last picture, shown while another size of it is loading. */
+    private static final Map<String, Look> LAST = new ConcurrentHashMap<>();
     /** Equal pictures share one texture: most types a computer doesn't know look alike. */
     private static final Map<ByteBuffer, Look> PICTURES = new HashMap<>();
     /** The system's page for a type it knows nothing of, by size. Ours reads better, so it counts as none. */
@@ -118,9 +120,14 @@ public final class SystemIcons {
     /** The picture to draw for {@code name} across {@code pixels} device pixels. */
     public static Look look(String name, int pixels) {
         Look kept = kept(name, pixels);
-        if (kept.texture == null || pixels > EXACT_UP_TO || pixels >= kept.texture.getWidth()) return kept;
+        if (kept.loading) return LAST.getOrDefault(name, kept);
+        if (kept.texture == null) return kept;
+        LAST.put(name, kept);
+        if (pixels > EXACT_UP_TO || pixels >= kept.texture.getWidth()) return kept;
         // Shrunk here by area: sampling a larger picture while drawing skips pixels and breaks thin lines
-        return LOOKS.computeIfAbsent(pixels + "px|" + name, key -> shrunk(kept, pixels));
+        Look small = LOOKS.computeIfAbsent(pixels + "px|" + name, key -> shrunk(kept, pixels));
+        LAST.put(name, small);
+        return small;
     }
 
     private static Look shrunk(Look from, int pixels) {
@@ -133,15 +140,9 @@ public final class SystemIcons {
         return upload(new CgFileIcons.Picture(pixels, tall, out));
     }
 
-    /** The system's own picture, at the size it keeps that is no smaller than {@code pixels}. */
+    /** The system's own picture for {@code pixels}: that size where it has one, else what it answers instead. */
     private static Look kept(String name, int pixels) {
-        int size = SIZES[SIZES.length - 1];
-        for (int each : SIZES) {
-            if (pixels <= each) {
-                size = each;
-                break;
-            }
-        }
+        int size = pixels <= EXACT_UP_TO ? pixels : pixels <= SIZES[0] ? SIZES[0] : SIZES[1];
         String key = size + "|" + name;
         Look known = LOOKS.get(key);
         if (known != null) return known;
