@@ -255,9 +255,29 @@
   "inputs": "0f5b3a93bfeee20c",
   "file": "a0b0e7d0a46aedb1"
  },
+ "actions-skip-back": {
+  "inputs": "cfa8637bc9147ca7",
+  "file": "85ee7c99cb5d6618"
+ },
+ "actions-skip-back-10": {
+  "inputs": "22206a22aeda546a",
+  "file": "6ad39b4569a43fd7"
+ },
+ "actions-skip-forward": {
+  "inputs": "d75120f190535ff8",
+  "file": "1585ac2b570b64b3"
+ },
+ "actions-skip-forward-10": {
+  "inputs": "04415f4b45fb4d51",
+  "file": "80a92bfe7616b6aa"
+ },
  "actions-soft-wrap": {
   "inputs": "56a0df1012ddf431",
   "file": "886cee47c91eebb0"
+ },
+ "actions-speed": {
+  "inputs": "dcd77795ab209c3d",
+  "file": "a52d14a0d572213c"
  },
  "actions-stop": {
   "inputs": "19238e30c801a483",
