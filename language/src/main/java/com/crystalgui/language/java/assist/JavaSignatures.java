@@ -43,7 +43,9 @@ import org.eclipse.jdt.core.dom.VariableDeclarationStatement;
 import javax.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -1023,6 +1025,48 @@ public final class JavaSignatures {
         // one -- so anything still carrying a `$` here is a class with no source name of its own.
         if (qualified == null || qualified.isEmpty() || qualified.indexOf('$') >= 0) return null;
         return qualified;
+    }
+
+    /** As many as one file's reading ahead parses; below what {@link AttachedSources} keeps. */
+    private static final int MAX_READ_AHEAD = 32;
+
+    /**
+     * The attached sources a hover over this unit would parse, one read each, most mentioned first.
+     *
+     * <p>Call on the thread that owns the unit; the reads themselves touch no part of it, and run anywhere.</p>
+     */
+    public List<Runnable> sourceReads() {
+        if (unit == null || attached == null) return List.of();
+        Map<String, Integer> mentions = new LinkedHashMap<>();
+        unit.accept(new ASTVisitor() {
+            @Override
+            public boolean visit(SimpleName name) {
+                IBinding binding = name.resolveBinding();
+                mention(binding);
+                // A variable's popup links its type, which is read the same way
+                if (binding instanceof IVariableBinding) mention(((IVariableBinding) binding).getType());
+                return false;
+            }
+
+            private void mention(IBinding binding) {
+                if (binding == null) return;
+                ITypeBinding type = declaringTypeOf(binding);
+                if (type == null || type.isFromSource()) return;
+                String topLevel = topLevelSourceName(binding);
+                if (topLevel == null || project.pathOf(topLevel) != null) return;
+                mentions.merge(topLevel, 1, Integer::sum);
+            }
+        });
+        List<Map.Entry<String, Integer>> ranked = new ArrayList<>(mentions.entrySet());
+        ranked.sort((a, b) -> b.getValue() - a.getValue());
+        List<Runnable> reads = new ArrayList<>();
+        AttachedSources sources = attached;
+        for (Map.Entry<String, Integer> entry : ranked) {
+            if (reads.size() == MAX_READ_AHEAD) break;
+            String topLevel = entry.getKey();
+            reads.add(() -> sources.readAhead(topLevel));
+        }
+        return reads;
     }
 
     /** What the file {@code binding} is declared in is for: its outermost type's kind. */

@@ -278,6 +278,9 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
      * regardless, and the last job to be submitted always completes.</p>
      */
     private boolean analysisPending;
+    /** The newest question asked ahead of the analysis, run by the install. UI thread. */
+    @Nullable
+    private Runnable awaitingAnalysis;
 
     /**
      * Analyses arbitrary text on the calling thread — the completion probe's shape.
@@ -615,12 +618,14 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
         scheduler.job(analysisKey, CgJobLane.LATENCY, context -> {
                     Analysis analysed = analyse(source, version);
                     // AND ITS TOKENS, while this thread still owns it exclusively. @see #semanticTokensOf
-                    return new Analysed(analysed, semanticTokensOf(analysed));
+                    return new Analysed(analysed, semanticTokensOf(analysed), sourceReadsOf(analysed));
                 })
                 .debounce(debounce)
                 .onDone(done -> {
                     analysisPending = false;
-                    if (done != null) install(done.analysis(), done.tokens());
+                    if (done == null) return;
+                    install(done.analysis(), done.tokens());
+                    readAhead(done.reads());
                 })
                 .submit();
     }
@@ -630,7 +635,29 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
      *
      * @param tokens every semantic token in the document, or null if the pull failed
      */
-    private record Analysed(@Nullable Analysis analysis, @Nullable List<SyntaxToken> tokens) {
+    private record Analysed(@Nullable Analysis analysis, @Nullable List<SyntaxToken> tokens,
+                            List<Runnable> reads) {
+    }
+
+    /** Reads, behind everything, what the first hover over this text would otherwise wait for. */
+    private void readAhead(List<Runnable> reads) {
+        if (closed || reads.isEmpty()) return;
+        scheduler.job(CgJobKey.of(this, id + "-read-ahead"), CgJobLane.BACKGROUND, context -> {
+            for (Runnable read : reads) {
+                if (context.isCancelled()) break;
+                read.run();
+            }
+            return null;
+        }).submit();
+    }
+
+    private static List<Runnable> sourceReadsOf(@Nullable Analysis analysis) {
+        if (analysis == null) return List.of();
+        try {
+            return analysis.sourceReads();
+        } catch (RuntimeException failed) {
+            return List.of();
+        }
     }
 
     /** Analyses on the calling thread — construction, and any caller with no scheduler. */
@@ -699,6 +726,9 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
         Analysis previous = current;
         current = analysis;
         if (previous != null) previous.close();
+        Runnable awaiting = awaitingAnalysis;
+        awaitingAnalysis = null;
+        if (awaiting != null) awaiting.run();
 
         long timed = CgTrace.stamp(UiTrace.FLOW);
         // THE WHOLE DOCUMENT'S TOKENS, MATERIALISED ACROSS THE BRIDGE -- on the WORKER now, handed in.
@@ -855,6 +885,14 @@ public abstract class AnalysedLanguageServices implements LanguageServices {
         @Override
         public void resolveAt(int offset, Consumer<Versioned<SymbolInfo>> answer) {
             Analysis analysis = current;
+            // Asked ahead of the first analysis, as on a file just opened: answered when that lands
+            if (analysis == null && analysisPending) {
+                long asked = buffer.version();
+                awaitingAnalysis = () -> {
+                    if (buffer.version() == asked) resolveAt(offset, answer);
+                };
+                return;
+            }
             if (analysis == null) {
                 answer.accept(Versioned.<SymbolInfo>none(buffer.version()));
                 return;

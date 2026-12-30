@@ -11,11 +11,16 @@ import com.crystalgui.text.lang.ProjectSources;
 import org.eclipse.jdt.core.dom.ASTParser;
 import org.eclipse.jdt.core.dom.CompilationUnit;
 
+import java.lang.ref.Reference;
+import java.lang.ref.SoftReference;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 /**
  * The <b>source</b> behind a classpath symbol, parsed and kept — so a declaration can be quoted rather
@@ -63,16 +68,23 @@ public final class AttachedSources {
 
     private final SourceArchives archives;
     private final String[] classpath;
-    /** Parsed units by top-level type name — the expensive level. */
-    private final Map<String, Attached> units = new LinkedHashMap<>();
+    /**
+     * Parsed units by top-level type name, least recently used first. A slot holds a parse that may still be
+     * running, so asking for one type never waits behind another and never parses one twice.
+     */
+    private final Map<String, FutureTask<Reference<Attached>>> units = new LinkedHashMap<>(16, 0.75f, true);
+
+    /** The answer for a type with no source, which is cached like any other. */
+    private static final Reference<Attached> NO_SOURCE = new SoftReference<>(null);
 
     /**
      * How many attached units to keep parsed.
      *
-     * <p>A reader hovers a handful of types in a sitting and returns to them; past that, holding a
-     * resolved {@code CompilationUnit} costs real memory because it retains its whole binding graph.</p>
+     * <p>Above what one file's {@linkplain #readAhead reading ahead} asks for, or it would evict itself.
+     * A resolved {@code CompilationUnit} retains its binding graph, about 6 MB, so each is held softly and the
+     * host gets the memory back when it needs it.</p>
      */
-    private static final int MAX_UNITS = 24;
+    private static final int MAX_UNITS = 48;
 
     /**
      * Parameter names read straight off the class file — the fallback when no source is attached.
@@ -200,12 +212,9 @@ public final class AttachedSources {
     /**
      * The attached unit declaring {@code topLevelName}, or null when there is no source for it.
      *
-     * <p>Synchronized because the cache is a plain map and analysis runs off the UI thread: two hovers
-     * in flight would otherwise interleave inside {@link LinkedHashMap}. The lock is held across the
-     * parse, which serialises two <em>different</em> types being resolved at once — acceptable, since
-     * the alternative is parsing the same unit twice and keeping whichever finished last.</p>
+     * <p>Safe from any thread. A caller asking for a type another thread is parsing waits for that parse.</p>
      */
-    synchronized Attached unitFor(String topLevelName, ProjectSources project) {
+    Attached unitFor(String topLevelName, ProjectSources project) {
         if (topLevelName == null || topLevelName.isEmpty()) return null;
 
         // THE WORKSPACE FIRST, and never from the cache below.
@@ -226,14 +235,74 @@ public final class AttachedSources {
             // nothing, and the next analysis after the read lands will find it.
             if (text != null) return parseProject(topLevelName, text, projectPath);
         }
+        return attachedUnit(topLevelName);
+    }
 
-        if (units.containsKey(topLevelName)) return units.get(topLevelName);
+    /**
+     * Parses {@code topLevelName}'s attached source now, so a later hover on it finds it ready. Call off the
+     * frame thread; cheap when it is already read, and a type with no source is remembered as such.
+     *
+     * <pre>{@code
+     * for (String type : typesTheFileMentions) attached.readAhead(type);
+     * }</pre>
+     */
+    public void readAhead(String topLevelName) {
+        if (topLevelName != null && !topLevelName.isEmpty()) attachedUnit(topLevelName);
+    }
 
-        SourceArchives.Found found = archives.find(topLevelName);
-        Attached attached = found == null ? null : parse(topLevelName, found);
-        if (units.size() >= MAX_UNITS) units.clear();
-        units.put(topLevelName, attached);
-        return attached;
+    private Attached attachedUnit(String topLevelName) {
+        while (true) {
+            FutureTask<Reference<Attached>> reading;
+            Attached[] read = new Attached[1];
+            boolean mine = false;
+            synchronized (units) {
+                reading = units.get(topLevelName);
+                if (reading == null) {
+                    reading = new FutureTask<>(() -> {
+                        SourceArchives.Found found = archives.find(topLevelName);
+                        read[0] = found == null ? null : parse(topLevelName, found);
+                        return read[0] == null ? NO_SOURCE : new SoftReference<>(read[0]);
+                    });
+                    units.put(topLevelName, reading);
+                    mine = true;
+                    if (units.size() > MAX_UNITS) {
+                        Iterator<String> eldest = units.keySet().iterator();
+                        eldest.next();
+                        eldest.remove();
+                    }
+                }
+            }
+            if (mine) reading.run();
+            Reference<Attached> held = answerOf(reading);
+            if (mine && held != null) return read[0];
+            if (held == NO_SOURCE) return null;
+            Attached attached = held == null ? null : held.get();
+            if (attached != null) return attached;
+            // Failed, or reclaimed since: forget the slot, and read again unless the read itself is what failed
+            synchronized (units) {
+                units.remove(topLevelName, reading);
+            }
+            if (held == null) return null;
+        }
+    }
+
+    /** Waits out the read, interrupted or not; null if it threw. */
+    @Nullable
+    private static Reference<Attached> answerOf(FutureTask<Reference<Attached>> reading) {
+        boolean interrupted = false;
+        try {
+            while (true) {
+                try {
+                    return reading.get();
+                } catch (InterruptedException ignored) {
+                    interrupted = true;
+                } catch (ExecutionException failed) {
+                    return null;
+                }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
     }
 
     /**
@@ -338,6 +407,8 @@ public final class AttachedSources {
         // a signature quotes -- parsed and resolved anyway.
         parser.setStatementsRecovery(true);
         parser.setBindingsRecovery(true);
+        // Only declarations are read from it. Resolving bodies too took 1.5 s over java.lang.String, 0.3 s without
+        parser.setIgnoreMethodBodies(true);
         parser.setCompilerOptions(compilerOptions(platform));
         parser.setEnvironment(classpath, new String[0], new String[0], true);
         Object parsed = parser.createAST(null);

@@ -207,4 +207,13 @@ public interface Analysis extends AutoCloseable {
     /** Releases the AST. Idempotent. */
     @Override
     void close();
+
+    /**
+     * Work that would otherwise be done by the first question about a name here, such as parsing a library
+     * class's source. Ask on the thread that built the analysis; run each in turn on a background one, where
+     * they hold nothing of the analysis, so it may be closed meanwhile.
+     */
+    default List<Runnable> sourceReads() {
+        return List.of();
+    }
 }

@@ -654,6 +654,11 @@ public final class EcjSourceAnalyzer implements SourceAnalyzer {
         }
 
         @Override
+        public List<Runnable> sourceReads() {
+            return signatures.sourceReads();
+        }
+
+        @Override
         public List<SyntaxToken> semanticTokens() {
             final List<SyntaxToken> tokens = new ArrayList<>();
             CompilationUnit resolved = unit;
