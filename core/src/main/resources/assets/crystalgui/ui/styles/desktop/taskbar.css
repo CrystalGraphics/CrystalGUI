@@ -27,6 +27,8 @@ taskbar {
     align-items: center;
     padding: 6px 16px;
     backdrop-filter: var(--taskbar-glass) fallback(var(--taskbar-bg));
+    /* Every slide is this one: auto-hide, coming on screen and leaving it */
+    transition: transform 360ms spring(0);
 
     /* Out of the flow at once, so the windows get its row while it slides away over them */
     &:state(hiding) {
@@ -41,7 +43,6 @@ taskbar {
         bottom: 0;
         left: 0;
         transform: translateY(0px);
-        transition: transform 360ms spring(0);
     }
 
     /* Springs both ways: from rest, and turned around mid-slide at the speed it had. No bounce, or the bar would lift
@@ -336,11 +337,13 @@ desktop:state(screen-over-game) > taskbar {
 
 /* ── Coming on screen and leaving it ───────────────────────────────────────────────────────────────────── */
 
-/* The auto-hide slide, its springs and all. Coming on, the highlight draws out from the middle from 110 ms, and each
-   button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one before, popping on a spring that bounces
-   past its size */
+/* The slide is auto-hide's, the transition above. Coming on, the highlight draws out from the middle from 110 ms, and
+   each button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one before, popping on a spring that
+   bounces past its size */
 taskbar:state(entering) {
-    animation: taskbar-slide-in 360ms spring(0) both;
+    @starting-style {
+        transform: translateY(100%);
+    }
 }
 
 /* Also how a hidden bar is revealed, whose slide is its transition above */
@@ -360,22 +363,13 @@ taskbar:state(entering), taskbar:state(revealing) {
 }
 
 taskbar:state(leaving-screen) {
-    animation: taskbar-slide-out 460ms spring(0) both;
+    transform: translateY(100%);
+    transition: transform 460ms spring(0);
 }
 
 /* Each button moves as a picture of its own */
 taskbar :state(rising) {
     will-change: transform;
-}
-
-@keyframes taskbar-slide-in {
-    from { transform: translate(0%, 100%); }
-    to { transform: translate(0%, 0%); }
-}
-
-@keyframes taskbar-slide-out {
-    from { transform: translate(0%, 0%); }
-    to { transform: translate(0%, 100%); }
 }
 
 @keyframes taskbar-fade-in {

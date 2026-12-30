@@ -406,7 +406,7 @@ public class StyleGovernanceTest {
             "view-transition-group",                                    // the page's to set, as on the web
             "window:state(restoring)",                                  // its fade lands before the window does
             "taskbar:state(auto-hide)", "taskbar:state(tucked)",         // springs, which no role can say
-            "taskbar:state(entering)", "taskbar:state(leaving-screen)",
+            "taskbar", "taskbar:state(leaving-screen)",
             ":is(taskbar:state(entering), taskbar:state(revealing)) .taskbar-highlight",
             ":is(taskbar:state(entering), taskbar:state(revealing)) :state(rising)",
             ".taskbar-entry:state(attention)",

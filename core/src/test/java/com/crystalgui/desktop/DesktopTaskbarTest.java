@@ -455,4 +455,25 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
                 desktop.box().height() - barHeight,
                 desktop.windowLayer().box().height(), 0.51f);
     }
+
+    @Test
+    public void theScreenClosesOnceTheBarHasSlidOffAndItComesBack() {
+        build();
+        float rest = taskbar.box().worldY();
+        Desktop.setAnimationsEnabled(true);
+        int[] done = {0};
+
+        taskbar.leaveScreen(() -> done[0]++);
+        for (int i = 0; i < 6; i++) frame();
+        assertEquals("the close waits for the slide", 0, done[0]);
+        assertTrue("sliding down", taskbar.box().worldY() > rest);
+
+        for (int i = 0; i < 120; i++) frame();
+        assertEquals(1, done[0]);
+        assertEquals("off the screen", rest + taskbar.box().height(), taskbar.box().worldY(), 0.51f);
+
+        taskbar.comeOnScreen();
+        for (int i = 0; i < 120; i++) frame();
+        assertEquals("back at rest", rest, taskbar.box().worldY(), 0.51f);
+    }
 }
