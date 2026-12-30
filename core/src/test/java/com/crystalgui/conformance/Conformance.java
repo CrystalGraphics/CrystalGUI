@@ -45,6 +45,7 @@ public final class Conformance {
         GRID("Grid", LayoutConformanceTest.class, "grid", List.of("grid"), List.of("layout.py grid", "layout.py subgrid")),
         FLEXBOX("Flexbox", LayoutConformanceTest.class, "flexbox", List.of("flexbox"), List.of("layout.py flexbox")),
         CSS_FLEXBOX("Flexbox, web tests", LayoutConformanceTest.class, "cssFlexbox", List.of("css_flexbox"), List.of("layout.py css_flexbox")),
+        CSS_TABLES("Tables, web tests", LayoutConformanceTest.class, "cssTables", List.of("css_tables"), List.of("layout.py css_tables")),
         BLOCK("Block layout", LayoutConformanceTest.class, "block", List.of("block"),
                 List.of("layout.py block", "layout.py blockflex", "layout.py blockgrid", "layout.py gridflex")),
         FLOAT("Floats", LayoutConformanceTest.class, "floats", List.of("float"), List.of("layout.py float")),

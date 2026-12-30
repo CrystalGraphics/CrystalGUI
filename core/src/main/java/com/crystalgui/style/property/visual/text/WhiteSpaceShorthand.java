@@ -19,14 +19,8 @@ import java.util.Locale;
  *   white-space: preserve nowrap;     // the two parts by name, in either order
  *   white-space: nowrap;              // wrapping only
  * </pre>
- *
- * <p>Unlike CSS, {@code normal}, {@code nowrap} and {@code wrap} say nothing about spaces: text here keeps them
- * unless {@code white-space-collapse} says otherwise.</p>
  */
 public final class WhiteSpaceShorthand implements Shorthand {
-
-    /** What {@code normal}, {@code nowrap} and {@code wrap} set {@code white-space-collapse} to; CSS's is "collapse". */
-    private static final String UNSTATED = null;
 
     @Override
     public String name() {
@@ -44,7 +38,7 @@ public final class WhiteSpaceShorthand implements Shorthand {
         String collapse = null;
         boolean wraps = true;
         switch (text) {
-            case "normal" -> collapse = UNSTATED;
+            case "normal" -> collapse = "collapse";
             case "pre" -> {
                 collapse = "preserve";
                 wraps = false;
@@ -69,13 +63,13 @@ public final class WhiteSpaceShorthand implements Shorthand {
                     }
                 }
                 wraps = !"nowrap".equals(mode);
-                if (collapse == null) collapse = UNSTATED;
+                if (collapse == null) collapse = "collapse";
             }
         }
         boolean keeps = "preserve".equals(collapse) || "break-spaces".equals(collapse);
         String wrapping = wraps ? keeps ? "pre-wrap" : "normal" : keeps ? "pre" : "nowrap";
         out.add(Shorthand.declaration(StylePropertyRegistry.WHITE_SPACE, wrapping, important));
-        if (collapse != null) out.add(Shorthand.declaration(WebCompat.WHITE_SPACE_COLLAPSE, collapse, important));
+        out.add(Shorthand.declaration(WebCompat.WHITE_SPACE_COLLAPSE, collapse, important));
         return true;
     }
 }

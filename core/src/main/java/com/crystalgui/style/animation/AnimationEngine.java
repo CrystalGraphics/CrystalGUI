@@ -1291,7 +1291,7 @@ public final class AnimationEngine {
         from = (T) limit(element, property, from, to);
         to = (T) limit(element, property, to, from);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
-        boolean flips = (spec == null || spec.material() == null) && flipsOnTheWeb(element, from, to);
+        boolean flips = (spec == null || spec.material() == null) && flipsOnTheWeb(property, from, to);
         boolean discrete = flips || property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
                 || property instanceof VariableProperty variable && TypedValue.mix(variable.syntax, (String) from, (String) to, 0.5f) == null;
         if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
@@ -1586,21 +1586,27 @@ public final class AnimationEngine {
     }
 
     /**
-     * Whether {@code from} and {@code to} are pictures a browser has nothing between, in an app on the web's starting
-     * values: any two but a pair of {@code cross-fade()}s or colours. There they swap halfway, and transition only with
-     * {@code allow-discrete}. A widget's parts are on those values in every app, and go on fading in the others.
+     * Whether a browser has nothing between {@code from} and {@code to}, two images. It blends two colours, and fades
+     * two {@code url()} pictures, one already fading included, in {@code background-image} and
+     * {@code border-image-source}. Any other pair swaps halfway, and transitions only with {@code allow-discrete}.
      */
-    private static boolean flipsOnTheWeb(Styleable element, Object from, Object to) {
+    private static boolean flipsOnTheWeb(StyleProperty<?> property, Object from, Object to) {
         if (from.equals(to)) return false;
         if (from instanceof LayerList<?> a && to instanceof LayerList<?> b) {
             for (int i = 0, count = Math.max(a.values().size(), b.values().size()); i < count; i++) {
-                if (flipsOnTheWeb(element, a.at(i), b.at(i))) return true;
+                if (flipsOnTheWeb(property, a.at(i), b.at(i))) return true;
             }
             return false;
         }
         return from instanceof CgUiImage a && to instanceof CgUiImage b
-                && !(a instanceof CgUiImage.CrossFade && b instanceof CgUiImage.CrossFade)
+                && !((property == StylePropertyRegistry.BACKGROUND_IMAGE
+                        || property == StylePropertyRegistry.BORDER_IMAGE_SOURCE) && fades(a) && fades(b))
                 && !(a instanceof CgUiImage.Color && b instanceof CgUiImage.Color);
+    }
+
+    private static boolean fades(CgUiImage image) {
+        return image instanceof CgUiImage.Picture || image instanceof CgUiImage.Icon
+                || image instanceof CgUiImage.CrossFade;
     }
 
     /**
@@ -3044,7 +3050,7 @@ public final class AnimationEngine {
         if (at < 0 && property.isDiscrete()) return from;
         // An animation of `display` is at its first value until it has moved; a transition's box is up from the start
         if (!transition && local <= 0 && property == LayoutProperties.DISPLAY) return from;
-        if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
+        if (flipsOnTheWeb(property, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to)) return local < 0.5f ? from : to;
         if (accumulating == null && rawFrom != null && rawTo != null && Composition.ofColours(property, rawFrom)) {

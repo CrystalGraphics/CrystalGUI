@@ -37,20 +37,20 @@ public class WhiteSpaceShorthandTest {
     }
 
     @Test
-    public void normalAndNowrapSayOnlyWhetherLinesWrap() {
-        assertEquals(List.of("normal"), expand("normal"));
-        assertEquals(List.of("nowrap"), expand("nowrap"));
-        assertEquals(List.of("normal"), expand("wrap"));
+    public void aValueThatSaysNoModeCollapses() {
+        assertEquals(List.of("normal", "collapse"), expand("normal"));
+        assertEquals(List.of("nowrap", "collapse"), expand("nowrap"));
+        assertEquals(List.of("normal", "collapse"), expand("wrap"));
         assertNull(expand("pre nowrap"));
         assertNull(expand("preserve collapse"));
         assertNull(expand("balance"));
     }
 
     @Test
-    public void preWinsOverAnInheritedCollapseAndNowrapLeavesIt() {
+    public void preAndNowrapWinOverAnInheritedMode() {
         UIDocument document = new UIDocument();
         document.styles().addStylesheet(StyleSheet.parse(
-                "#a { white-space-collapse: collapse; } #pre { white-space: pre; } #nowrap { white-space: nowrap; }"
+                "#a { white-space-collapse: preserve; } #pre { white-space: pre; } #nowrap { white-space: nowrap; }"
                         + " #var { --w: pre-line; white-space: var(--w); }"));
         UIElement a = new UIElement(), pre = new UIElement(), nowrap = new UIElement(), var = new UIElement();
         a.setId("a");

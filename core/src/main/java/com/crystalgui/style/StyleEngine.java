@@ -2,7 +2,6 @@ package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.style.property.FontRelativeValue;
-import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.layout.WritingMode;
@@ -1745,7 +1744,7 @@ public final class StyleEngine {
         Applied before = style.applied;
         // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
         // here, not from what was.
-        List<StyleSlot<?>> slots = collapsedSpaces(style, resolved.slots());
+        List<StyleSlot<?>> slots = resolved.slots();
         slots = keywordSized(element, match, resolved, slots);
         slots = systemFont(slots);
         style.applied = new Applied(match, resolved, slots);
@@ -1851,17 +1850,6 @@ public final class StyleEngine {
     @SuppressWarnings("unchecked")
     private static <T> int compare(StyleSlot<T> one, StyleSlot<?> other) {
         return one.compareTo((StyleSlot<T>) other);
-    }
-
-    /** {@code slots} with spaces collapsing wherever {@code white-space} is {@code normal} or {@code nowrap}, as CSS's does. */
-    private static List<StyleSlot<?>> collapsedSpaces(ElementStyle style, List<StyleSlot<?>> slots) {
-        StyleSlot<?> said = winning(style, slots, StylePropertyRegistry.WHITE_SPACE);
-        if (said == null || said.unset() || said.wide() != null || !(said.value() == WhiteSpace.NORMAL || said.value() == WhiteSpace.NOWRAP)) return slots;
-        StyleSlot<?> spaces = winning(style, slots, WebCompat.WHITE_SPACE_COLLAPSE);
-        if (spaces != null && compare(spaces, said) >= 0) return slots;
-        List<StyleSlot<?>> out = new ArrayList<>(slots);
-        out.add(StyleSlot.of(WebCompat.WHITE_SPACE_COLLAPSE, said.origin(), said.context(), said.sourceOrder(), "collapse"));
-        return out;
     }
 
     private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {

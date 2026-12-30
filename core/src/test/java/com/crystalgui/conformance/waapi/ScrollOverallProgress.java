@@ -60,7 +60,7 @@ final class ScrollOverallProgress extends WaapiPage {
     }
 
     private void scroll(UIElement scroller, float share) {
-        scroller.scrollTo(0f, share * 200f);
+        scroller.scrollTo(0f, share * scroller.box().maxScrollTop());
         frame(16);
         frame(16);
     }

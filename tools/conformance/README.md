@@ -53,7 +53,7 @@ One group:
 ./gradlew conformance --suite=grid
 ```
 
-The groups are `names`, `reading`, `computed`, `movement`, `web_animations`, `grid`, `flexbox`, `css_flexbox`, `block`, `float`, `grid_lanes`, `text`, `svg_pictures`, `svg_animations` and
+The groups are `names`, `reading`, `computed`, `movement`, `web_animations`, `grid`, `flexbox`, `css_flexbox`, `css_tables`, `block`, `float`, `grid_lanes`, `text`, `svg_pictures`, `svg_animations` and
 `css_pictures`. The last is about 21,000 pictures, so it only runs when you name it.
 
 The picture groups need a graphics card, and download web-platform-tests the first time (about 70 MB, 350 MB on disk).
