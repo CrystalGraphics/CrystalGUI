@@ -4718,6 +4718,11 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final SAVE Ljava/lang/String;
   field public,static,final SETTINGS Ljava/lang/String;
   field public,static,final SHOW Ljava/lang/String;
+  field public,static,final SKIP_BACK Ljava/lang/String;
+  field public,static,final SKIP_BACK_TEN Ljava/lang/String;
+  field public,static,final SKIP_FORWARD Ljava/lang/String;
+  field public,static,final SKIP_FORWARD_TEN Ljava/lang/String;
+  field public,static,final SPEED Ljava/lang/String;
   field public,static,final STOP Ljava/lang/String;
   field public,static,final TEXT_AND_PREVIEW Ljava/lang/String;
   field public,static,final TEXT_ONLY Ljava/lang/String;
@@ -7695,9 +7700,6 @@ com/crystalgui/document/EditorInput
   method public resource ()Lcom/crystalgui/fs/Resource;
   method public toString ()Ljava/lang/String;
   method public,static of (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/document/EditorInput;
-com/crystalgui/document/NewDocumentContext
-  access public,final,record
-  extends java/lang/Record
 com/crystalgui/document/FileDocumentModel
   access public,final
   extends com/crystalgui/document/AbstractDocumentModel
@@ -7714,6 +7716,9 @@ com/crystalgui/document/FileDocumentModel
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/document/NewDocumentContext
+  access public,final,record
+  extends java/lang/Record
 com/crystalgui/document/NewDocumentKind
   access public,final
   extends java/lang/Object
@@ -22844,6 +22849,7 @@ com/crystalgui/ui/service/AnchoredPlacement$CrossAlign
   access public,final,enum
   extends java/lang/Enum
   field public,static,final CENTER Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
+  field public,static,final END Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
   field public,static,final START Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
   method public,static values ()[Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
@@ -23653,6 +23659,13 @@ com/crystalgui/widget/collection/list/ListView
   method public updateWindow ()V
   method public,static getDEFAULT_ROW_HEIGHT ()F
   method public,static setDefaultContextMenuInstaller (Ljava/util/function/Consumer;)V
+com/crystalgui/widget/collection/list/ListView$SheetLength
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/widget/collection/list/ListView;Ljava/lang/String;F)V
+  method public get ()F
+  method public isEditing ()Z
+  method public item ()Ljava/lang/Object;
 com/crystalgui/widget/collection/list/RowEditing
   access public,final
   extends java/lang/Object
@@ -23663,13 +23676,6 @@ com/crystalgui/widget/collection/list/RowEditing
   method public,final rowHeight ()F
   method public cancel ()V
   method public installEditor (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/control/TextField;)V
-com/crystalgui/widget/collection/list/ListView$SheetLength
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/widget/collection/list/ListView;Ljava/lang/String;F)V
-  method public get ()F
-  method public isEditing ()Z
-  method public item ()Ljava/lang/Object;
 com/crystalgui/widget/collection/list/RowEditing$Edit
   access public,final,record
   extends java/lang/Record
@@ -26261,13 +26267,17 @@ com/crystalgui/widget/link/UILinkCard
 com/crystalgui/widget/media/MediaBar
   access public
   extends com/crystalgui/ui/dom/UIElement
+  field protected,static,final LIVE J
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final PLAYING_STATE Ljava/lang/String;
   field public,static,final RESTING_STATE Ljava/lang/String;
+  field public,static,final SKIPPING_STATE Ljava/lang/String;
   method protected <init> ()V
   method protected,final fade (FZ)V
+  method protected,final glide (FF)F
+  method protected,final hush ()V
+  method protected,final named (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
   method protected,final peek (ZZ)F
-  field protected,static,final LIVE J
   method protected,final peekBox ()Lcom/crystalgui/ui/dom/UIElement;
   method protected,final peekSays (FLjava/lang/String;)V
   method protected,final playButton (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
@@ -26277,8 +26287,10 @@ com/crystalgui/widget/media/MediaBar
   method protected,static buttons ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method protected,static group (Ljava/lang/String;[Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method protected,static say (Lcom/crystalgui/widget/text/UIText;Ljava/lang/String;)Z
+  method protected,static space ()Lcom/crystalgui/ui/dom/UIElement;
   method public pointerAt (FF)V
   method public rest ()V
+  method public skipped (D)V
   method public stir ()V
   method public,final isResting ()Z
   method public,final timeline ()Lcom/crystalgui/widget/control/Slider;
@@ -26288,6 +26300,7 @@ com/crystalgui/widget/media/MediaBar
 com/crystalgui/widget/media/MediaCommands
   access public,final
   extends java/lang/Object
+  field public,static,final ADD_SUBTITLES Ljava/lang/String;
   field public,static,final BACK Ljava/lang/String;
   field public,static,final COPY_FRAME Ljava/lang/String;
   field public,static,final COPY_TIME Ljava/lang/String;
@@ -26297,7 +26310,6 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final FORWARD Ljava/lang/String;
   field public,static,final FULL_SCREEN Ljava/lang/String;
   field public,static,final LOOP Ljava/lang/String;
-  field public,static,final ADD_SUBTITLES Ljava/lang/String;
   field public,static,final LOUDER Ljava/lang/String;
   field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final MUTE Ljava/lang/String;
@@ -26307,6 +26319,7 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final QUIETER Ljava/lang/String;
   field public,static,final RESTART Ljava/lang/String;
   field public,static,final SAVE_FRAME Ljava/lang/String;
+  field public,static,final SETTINGS Ljava/lang/String;
   field public,static,final SUBTITLES Ljava/lang/String;
 com/crystalgui/widget/media/UIAudio
   access public
@@ -26323,6 +26336,8 @@ com/crystalgui/widget/media/UIMedia
   access public,abstract
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final MEDIA Lcom/crystalgui/core/data/DataKey;
+  field public,static,final MUTED_STATE Ljava/lang/String;
+  field public,static,final PAUSED_STATE Ljava/lang/String;
   field public,static,final PLAYING_STATE Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
@@ -26331,8 +26346,6 @@ com/crystalgui/widget/media/UIMedia
   method public audioTrack (I)V
   method public autoplay (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public controls (Z)Lcom/crystalgui/widget/media/UIMedia;
-  field public,static,final MUTED_STATE Ljava/lang/String;
-  field public,static,final PAUSED_STATE Ljava/lang/String;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public isMuted ()Z
   method public loop (Z)Lcom/crystalgui/widget/media/UIMedia;
@@ -26347,6 +26360,7 @@ com/crystalgui/widget/media/UIMedia
   method public silenced (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public skip (D)V
   method public source (Ljava/lang/String;[B)Lcom/crystalgui/widget/media/UIMedia;
+  method public source (Ljava/nio/file/Path;)Lcom/crystalgui/widget/media/UIMedia;
   method public speed ()D
   method public speed (D)Lcom/crystalgui/widget/media/UIMedia;
   method public src ()Ljava/lang/String;
@@ -26359,13 +26373,13 @@ com/crystalgui/widget/media/UIMedia
 com/crystalgui/widget/media/UIVideo
   access public
   extends com/crystalgui/widget/media/UIMedia
-  method public source (Ljava/nio/file/Path;)Lcom/crystalgui/widget/media/UIMedia;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FULLSCREEN_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SRC Lcom/crystalgui/ui/contract/State;
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
+  method public addSubtitles (Ljava/util/List;)Lcom/crystalgui/widget/media/UIVideo;
   method public fullScreen (Z)Lcom/crystalgui/widget/media/UIVideo;
   method public isFullScreen ()Z
   method public poster (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIVideo;
@@ -26726,6 +26740,7 @@ com/crystalgui/widget/overlay/Tooltip
   method public setShortcut (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setSide (Lcom/crystalgui/ui/service/AnchoredPlacement$Side;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
+  method public setWithin (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showAfterDelay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
@@ -31471,4 +31486,3 @@ com/crystalgui/workbench/view/ViewId
   method public id ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/workbench/view/ViewId;
-
