@@ -125,15 +125,27 @@ def compile_stale(cfg, sources, front, out, work):
     """Compiles the edited files, then the files that use any class whose signatures changed."""
     javac = os.path.join(os.path.dirname(cfg["JAVA"]), "javac")
     todo = set(sources.stale())
+    left_out = []  # modules that will not compile, run from Gradle's last build of them
     while todo:
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
         classpath = [out] + [c for _, c in sources.roots] + front + cfg["COMPILECP"]
-        code = subprocess.call([javac, argfile(work, "javac.args", cfg["ARG"] + [
+        done = subprocess.run([javac, argfile(work, "javac.args", cfg["ARG"] + [
             "-d", out, "-cp", os.pathsep.join(classpath), "-processorpath", cfg["APT"], "-implicit:none",
-            "-encoding", "UTF-8", "-nowarn", *sorted(todo)])])
-        if code:
-            sys.exit(code)
+            "-encoding", "UTF-8", "-nowarn", *sorted(todo)])], capture_output=True, text=True)
+        if done.returncode:
+            # Another session's half-written module should not stop a test that does not live in it
+            failed = {path.split(os.sep + "src" + os.sep)[0] for path in
+                      (os.path.normpath(p) for p in re.findall(r"^(.+?\.java):\d+: error", done.stderr, re.M))}
+            if not failed or test_module in failed:
+                sys.stderr.write(done.stderr)
+                sys.exit(done.returncode)
+            left_out += failed
+            todo = {p for p in todo if not any(p.startswith(m + os.sep) for m in left_out)}
+            for module in sorted(failed):
+                print("%s does not compile: running its last build" % os.path.relpath(module, ROOT), flush=True)
+            continue
+        sys.stderr.write(done.stderr)
         changed = set()
         for path in todo:
             name, classes = sources.files[path]
@@ -141,6 +153,7 @@ def compile_stale(cfg, sources, front, out, work):
             if old and old != signatures(cfg["JAVA"], out, [name]):
                 changed.add(name.rsplit(".", 1)[-1])
         more = set(sources.mentioning(changed)) - todo if changed else set()
+        more = {p for p in more if not any(p.startswith(m + os.sep) for m in left_out)}
         if not more:
             break
         print("signatures changed in %s: compiling %d files that use them"
