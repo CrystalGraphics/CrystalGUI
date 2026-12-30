@@ -51,7 +51,7 @@ statusbarview {
 }
 
 /* In the editor's window the light behind the panels goes on under it */
-.crystal statusbarview {
+.crystal-editor statusbarview {
     background: none;
 }
 

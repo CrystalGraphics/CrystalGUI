@@ -60,7 +60,7 @@ public final class Crystal {
     public static final String ID = "crystalgui:editor";
 
     /** On its page, so a sheet can tell it from another app's workbench: a window's rules don't reach what is in it. */
-    public static final String EDITOR_CLASS = "crystal";
+    public static final String EDITOR_CLASS = "crystal-editor";
 
     /** {@code language/}'s, contributed by {@code LanguageStack} and absent where there is no band. */
     public static final String SCRIPTING = "crystalgui:scripting";

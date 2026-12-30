@@ -59,7 +59,7 @@ workbench {
     background: var(--workbench-bg);
 
     /* Its window has the same, with a light over it: desktop/editor-window.css */
-    .crystal & {
+    .crystal-editor & {
         background: none;
     }
 }
@@ -118,7 +118,7 @@ regionhost {
 /* ── In a small window, or a page zoomed in ─────────────────────────── */
 
 /* What doesn't fit gives way inside it, so the page never scrolls as a whole */
-.crystal {
+.crystal-editor {
     overflow: clip;
 }
 
