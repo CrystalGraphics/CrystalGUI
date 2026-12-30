@@ -945,7 +945,7 @@ Every shipped kind splits:
 ### Previews: a file beside what it looks like
 
 `workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs, picture files,
-Markdown, HTML and materials (`.shader`, and `.yaml` under `materials/`) are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
+Markdown, HTML, materials (`.shader`, and `.yaml` under `materials/`) and fonts are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
 project's other files. A text file opens as a `PreviewSplit`, its text beside its preview; one that isn't text opens as the preview alone.
 
 ```java

@@ -30366,6 +30366,15 @@ com/crystalgui/workbench/preview/FilePreviews
   method public open (Lcom/crystalgui/workbench/WorkbenchContext;Lcom/crystalgui/document/Document;)Lcom/crystalgui/document/DocumentEditor;
   method public removeOwner (Lcom/crystalgui/core/async/Owner;)V
   method public,static process ()Lcom/crystalgui/workbench/preview/FilePreviews;
+com/crystalgui/workbench/preview/FontPreview
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/document/DocumentEditor
+  method public <init> (Lcom/crystalgui/document/Document;)V
+  method public characterCount ()I
+  method public disposeView ()V
+  method public font ()Lcom/crystalgraphics/api/font/CgFont;
+  method public view ()Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/workbench/preview/HtmlPreview
   access public,final
   extends com/crystalgui/workbench/preview/PagePreview
