@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.chrome.menu;
 
 
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.workbench.projects.ProjectIcon;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.dom.UIElement;
@@ -458,7 +459,7 @@ public class MenuBarView extends UIElement {
 
     private void buildProject() {
         // Without a menu to open, a press on it is one on the title bar, which moves the window
-        project.addClass(PROJECT_CLASS).setHitTest(false);
+        project.addClass(PROJECT_CLASS).addClass(WindowChrome.OWN_PART_CLASS).setHitTest(false);
         project.setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
         projectName.addClass(PROJECT_NAME_CLASS).setHitTest(false);
         projectChevron.addClass(PROJECT_CHEVRON_CLASS).setHitTest(false);

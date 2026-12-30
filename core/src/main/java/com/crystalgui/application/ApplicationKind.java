@@ -104,6 +104,8 @@ public final class ApplicationKind {
     @Nullable
     private final Supplier<? extends UIElement> loadingView;
     @Nullable
+    private final BiFunction<WorkspaceClient, List<Resource>, ? extends UIElement> loadingName;
+    @Nullable
     private final Consumer<AppContext> autostart;
     private final Presentation presents;
     private final Window window;
@@ -152,6 +154,7 @@ public final class ApplicationKind {
         this.startFolder = b.startFolder;
         this.needs = List.copyOf(b.needs);
         this.loadingView = b.loadingView;
+        this.loadingName = b.loadingName;
         this.autostart = b.autostart;
         this.presents = b.presents;
         this.window = b.window;
@@ -295,6 +298,12 @@ public final class ApplicationKind {
     @Nullable
     public UIElement makeLoadingView() {
         return loadingView == null ? null : loadingView.get();
+    }
+
+    /** What names the window opening {@code open}, or null. @see Builder#loadingName */
+    @Nullable
+    public UIElement makeLoadingName(WorkspaceClient workspace, List<Resource> open) {
+        return loadingName == null ? null : loadingName.apply(workspace, open);
     }
 
     /** Whether this application declares it opens {@code resource}. @see Builder#opens */
@@ -831,6 +840,8 @@ public final class ApplicationKind {
         @Nullable
         private Supplier<? extends UIElement> loadingView;
         @Nullable
+        private BiFunction<WorkspaceClient, List<Resource>, ? extends UIElement> loadingName;
+        @Nullable
         private Consumer<AppContext> autostart;
         private Presentation presents = Presentation.WINDOW;
         private final Window window = new Window();
@@ -1163,6 +1174,22 @@ public final class ApplicationKind {
          */
         public Builder resumes(BiFunction<ApplicationRuntime, WorkspaceClient, CgReply<List<Resource>>> resumes) {
             this.resumes = resumes;
+            return this;
+        }
+
+        /**
+         * What names a window in its title bar before the application has built it, where the window borrows another
+         * one's bar: it takes the place of what that bar marked {@code WindowChrome.OWN_PART_CLASS}, and so should look
+         * like it. Null leaves the place empty.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:editor").windowPerResource()
+         *         .loadingName((workspace, open) -> open.isEmpty() ? null : new UIText(open.get(0).name()))
+         *         .launch(Editor::new).build();
+         * }</pre>
+         */
+        public Builder loadingName(BiFunction<WorkspaceClient, List<Resource>, ? extends UIElement> name) {
+            this.loadingName = name;
             return this;
         }
 

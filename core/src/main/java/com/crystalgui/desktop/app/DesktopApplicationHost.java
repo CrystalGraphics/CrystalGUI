@@ -566,7 +566,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
         CgPendingReply<Application> built = new CgPendingReply<>(null);
         loadingAnswers.put(kind.id(), built);
         loadingOpens.put(kind.id(), open);
-        WindowFrame loading = desktop.openLoadingWindow(kind, kind.windowKey(open));
+        WindowFrame loading = desktop.openLoadingWindow(kind, kind.windowKey(open),
+                kind.makeLoadingName(workspace != null ? workspace : runtime.workspace(), open));
         boolean[] sent = {false};
         Connection[] waiting = {Connection.DISCONNECTED};
         // ONCE THE LOADING WINDOW HAS A BOX: a build faster than a frame would take its place from one never laid out.

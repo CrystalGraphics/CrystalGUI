@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.desktop.window.WindowChrome;
+import com.crystalgui.desktop.window.LastLook;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -476,12 +478,32 @@ public final class ClientRoot extends UIElement implements Surface.Owner, DataPr
         long revision = box == null ? -1L : box.innerRevision();
         if (revision == seenRevision) return;
         seenRevision = revision;
+        if (sized != null) ownPart = ownPartIn(box);
         if (content != null && sized == null) {
             minimumWidth = LayoutMinimum.of(content, false);
             minimumHeight = LayoutMinimum.of(content, true);
         }
         Runnable then = changed;
         if (then != null) then.run();
+    }
+
+    @Nullable
+    private volatile LastLook.Span ownPart;
+
+    /** Where its {@link WindowChrome#OWN_PART_CLASS} lies across its picture, or null for none. Any thread. */
+    @Nullable
+    LastLook.Span ownPart() {
+        return ownPart;
+    }
+
+    @Nullable
+    private LastLook.Span ownPartIn(@Nullable Box root) {
+        if (content == null || root == null || root.width() <= 0f) return null;
+        UIElement own = content.querySelector("." + WindowChrome.OWN_PART_CLASS);
+        Box box = own == null ? null : own.box();
+        if (box == null || box.width() <= 0f) return null;
+        float x = Box.originIn(box, root).x;
+        return new LastLook.Span(x / root.width(), (x + box.width()) / root.width());
     }
 
     @Override

@@ -111,5 +111,10 @@
         > .window-content {
             background: none;
         }
+
+        /* The last look is see-through where the editor is, so the light shows as it will */
+        > .window-content > loadingview:state(look) {
+            background: none;
+        }
     }
 }

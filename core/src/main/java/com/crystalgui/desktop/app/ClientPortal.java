@@ -13,6 +13,7 @@ import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.desktop.window.LastLook;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
@@ -329,6 +330,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     @Nullable
     public Surface picture() {
         return client.picture();
+    }
+
+    /** Where in its picture the window's own part lies, or null. @see com.crystalgui.desktop.window.WindowChrome#OWN_PART_CLASS */
+    @Nullable
+    public LastLook.Span ownPart() {
+        return client.ownPart();
     }
 
     /** Whether this shows a window's caption rather than its content. */

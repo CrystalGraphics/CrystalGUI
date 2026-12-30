@@ -3233,6 +3233,7 @@ com/crystalgui/application/ApplicationKind
   method public isSingleInstance ()Z
   method public isWindowPerResource ()Z
   method public keywordList ()Ljava/util/List;
+  method public makeLoadingName (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgui/ui/dom/UIElement;
   method public makeLoadingView ()Lcom/crystalgui/ui/dom/UIElement;
   method public menuType ()Ljava/lang/String;
   method public notifyUser (Ljava/lang/Object;Lcom/crystalgui/core/notify/Notification$Severity;Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/application/session/AppSession$Notice;
@@ -3293,6 +3294,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public icon (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public keywords ([Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public launch (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public loadingName (Ljava/util/function/BiFunction;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public loadingView (Ljava/util/function/Supplier;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public menu (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public multiInstance ()Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -6214,6 +6216,7 @@ com/crystalgui/desktop/Desktop
   method public moveModifier ()I
   method public openLoadingWindow (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public openLoadingWindow (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;)Lcom/crystalgui/desktop/window/WindowFrame;
+  method public openLoadingWindow (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public openNextAsUsual (Ljava/lang/String;)V
   method public openNextQuietly (Ljava/lang/String;Lcom/crystalgui/desktop/window/WindowFrame;)V
   method public overlayLayer ()Lcom/crystalgui/ui/dom/UIElement;
@@ -6413,6 +6416,7 @@ com/crystalgui/desktop/app/ClientPortal
   method public cursorImageAt (FF)Lcom/crystalgraphics/platform/service/CgCursorService$Image;
   method public drawnToSize ()Z
   method public minimumSize (Z)F
+  method public ownPart ()Lcom/crystalgui/desktop/window/LastLook$Span;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public picture ()Lcom/crystalgui/render/Surface;
   method public scriptPointer (FFIZF)V
@@ -7082,15 +7086,57 @@ com/crystalgui/desktop/taskbar/WindowThumbnail
 com/crystalgui/desktop/window/LastLook
   access public,final
   extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CAPTION_LOOK_CLASS Ljava/lang/String;
+  field public,static,final CAPTION_ROW_CLASS Ljava/lang/String;
+  field public,static,final CAPTION_SLICE_CLASS Ljava/lang/String;
   field public,static,final LOOK_CLASS Ljava/lang/String;
+  field public,static,final SHARP_CLASS Ljava/lang/String;
   method public describedChildren ()Ljava/util/List;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public sharp ()Lcom/crystalgui/desktop/window/LastLook;
+  method public,static around (Ljava/util/function/Supplier;FFLcom/crystalgui/desktop/window/LastLook$Span;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static live (Ljava/util/function/Supplier;)Lcom/crystalgui/desktop/window/LastLook;
+  method public,static liveCaption (Ljava/util/function/Supplier;FF)Lcom/crystalgui/desktop/window/LastLook;
+com/crystalgui/desktop/window/LastLook$Caption
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/desktop/window/WindowChrome
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Z)V
+  method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
+  method public captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
+  method public titleShown ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/desktop/window/LastLook$Looks
   access public,final
   extends java/lang/Object
   method public <init> ()V
+  method public caption (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/desktop/window/LastLook$Caption;
+  method public lastCaption (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/window/LastLook$Caption;
   method public of (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/desktop/window/LastLook;
   method public take (Lcom/crystalgui/render/CgUiPaintContext;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/render/Surface;FF)V
+  method public takeCaption (Lcom/crystalgui/render/CgUiPaintContext;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/crystalgui/desktop/window/LastLook$Part;Lcom/crystalgui/desktop/window/LastLook$Part;)V
+com/crystalgui/desktop/window/LastLook$Part
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/render/Surface;FFLcom/crystalgui/desktop/window/LastLook$Span;)V
+  method public height ()F
+  method public own ()Lcom/crystalgui/desktop/window/LastLook$Span;
+  method public picture ()Lcom/crystalgui/render/Surface;
+  method public width ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/desktop/window/LastLook$Span
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (FF)V
+  method public from ()F
+  method public to ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/desktop/window/LoadingView
   access public,final
   extends com/crystalgui/ui/dom/UIElement
@@ -7183,6 +7229,7 @@ com/crystalgui/desktop/window/WindowChrome
   extends java/lang/Object
   field public,static,final ACTION_ON_STATE Ljava/lang/String;
   field public,static,final CAPTION_ACTION_CLASS Ljava/lang/String;
+  field public,static,final OWN_PART_CLASS Ljava/lang/String;
   field public,static,final SETTINGS_ACTION_CLASS Ljava/lang/String;
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public,abstract captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
@@ -30671,6 +30718,10 @@ com/crystalgui/workbench/projects/NewProjectDialog
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
   method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;ZZLjava/util/function/BiConsumer;)Lcom/crystalgui/workbench/projects/NewProjectDialog;
+com/crystalgui/workbench/projects/ProjectCaption
+  access public,final
+  extends java/lang/Object
+  method public,static of (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/workbench/projects/ProjectCommands
   access public,final
   extends java/lang/Object

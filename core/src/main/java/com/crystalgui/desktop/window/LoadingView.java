@@ -144,6 +144,7 @@ public final class LoadingView extends UIElement {
     public LoadingView look(@Nullable LastLook look) {
         if (look == null) return this;
         insertAt(0, look);
+        insertAt(1, look.sharp());
         setState(LOOK_STATE, true);
         return this;
     }

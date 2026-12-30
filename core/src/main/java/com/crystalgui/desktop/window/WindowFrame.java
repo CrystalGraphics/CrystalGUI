@@ -795,6 +795,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return adoptedChrome;
     }
 
+    /** The application's actions this window is currently hosting beside its buttons, or null. */
+    @Nullable
+    public UIElement adoptedActions() {
+        return adoptedActions;
+    }
+
     /** The drag handle. Exposed so a caller may add chrome of its own beside the title. */
     public UIElement titleBar() {
         return titleBar;

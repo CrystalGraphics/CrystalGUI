@@ -2,7 +2,8 @@
  *
  *   loadingview             :state(look), :state(slow), :state(late), :state(progress), :state(failed)
  *                           .loading-cover over a page that waits for its data, :state(leaving) as it goes
- *     .last-look            how the app looked when it was last closed, too small a picture to read
+ *     .last-look            how the app looked when it was last closed, blurred
+ *     .last-look-sharp      the same, faint and in focus over it: a soft glow round what can nearly be read
  *     .loading-face         or the app's own view
  *       .loading-icon       a windowicon, with a light round it
  *       .loading-words
@@ -53,15 +54,25 @@ loadingview {
     }
 }
 
-.last-look {
+.last-look,
+.last-look-sharp {
+    overflow: hidden;
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
+}
+
+.last-look {
     opacity: var(--loading-look-opacity);
     filter: blur(var(--loading-look-blur));
     animation: loading-look-dim var(--motion-fade) 100ms backwards;
+}
+
+.last-look-sharp {
+    opacity: var(--loading-look-sharp-opacity);
+    animation: loading-in var(--motion-fade) 100ms backwards;
 }
 
 /* ── The icon ──────────────────────────────────────────────────────────────────────────────────────────── */
@@ -203,4 +214,23 @@ loadingview:state(leaving) {
 
 @keyframes loading-light {
     to { --loading-light-angle: 360deg; }
+}
+
+
+/* A borrowed title bar, cut round what named the other window's own, with this one's in its place */
+.last-caption-row {
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.last-caption-slice {
+    overflow: hidden;
+    flex-shrink: 0;
+    align-self: stretch;
+}
+
+.last-caption-row > .menu-bar-project {
+    margin: 0;
 }

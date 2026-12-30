@@ -637,7 +637,9 @@ Islands Dark's own colours.
 | `--loading-button-hover-bg` | `rgb(from var(--fg) r g b / 20%)` | base.css |
 | `--loading-fg` | `var(--fg)` | base.css |
 | `--loading-light` | `var(--fg)` | base.css |
-| `--loading-look-opacity` | `55%` | base.css |
+| `--loading-look-blur` | `8px` | base.css |
+| `--loading-look-opacity` | `80%` | base.css |
+| `--loading-look-sharp-opacity` | `35%` | base.css |
 | `--loading-secondary-fg` | `var(--fg-secondary)` | base.css |
 | `--loading-track` | `rgb(from var(--fg) r g b / 20%)` | base.css |
 | `--loading-wash` | `rgb(from var(--surface-panel) r g b / 60%)` | base.css |

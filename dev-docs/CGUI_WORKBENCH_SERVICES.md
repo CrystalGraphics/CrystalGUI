@@ -931,6 +931,9 @@ workbench.open(input, DockPlacement.side(SPLIT_RIGHT),
   the restored session's tabs have theirs.
 - `ApplicationKind.Builder.resumes(ProjectWindows::resumable)`: a launch that names nothing opens what was left, with
   one loading window of the right size from the start.
+- A loading window shows how the application looks, from a window of it that is open or the last one closed
+  (`LastLook`). A title bar borrowed that way leaves out what was marked `WindowChrome.OWN_PART_CLASS`, and
+  `ApplicationKind.Builder.loadingName(ProjectCaption::of)` puts the opening project's icon and name there.
 
 ### Split: one document, a view per pane
 
