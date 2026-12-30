@@ -732,6 +732,7 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT 
   writes it as a PNG into the Pictures folder.
 - Pieces and states for a sheet are in `ui/styles/widgets/media.css`; the bar is `media-bar.css`, shared with the
   animated picture's player.
+- **A code editor's hover plays one too**: resting on `"intro.mp4"` or `"click.wav"` shows a small player (`PictureHover`). A film plays muted and over; a project file over 32 MB has no card.
 
 ## 7. `Scroller` and `ScrollerView`
 

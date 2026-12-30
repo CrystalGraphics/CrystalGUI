@@ -12,6 +12,11 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.project.SourceRoots;
 import com.crystalgui.text.Rope;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.fs.protocol.FsMessages;
+import com.crystalgui.fs.client.ProjectCopy;
+import com.crystalgui.widget.media.UIAudio;
+import com.crystalgui.widget.media.UIMedia;
+import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgui.workbench.LocalFiles;
 import com.crystalgui.workbench.Workbench;
@@ -26,7 +31,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
- * The picture some text names, shown while the pointer rests on it, in any language.
+ * The picture, film or sound some text names, shown while the pointer rests on it, in any language.
  *
  * <pre>
  * background-image: url("card.png");          a file beside this one, or from the project's resources
@@ -65,7 +70,8 @@ public final class PictureHover implements HoverCards {
         if (from == to) return null;
         String address = line.substring(from, to);
         boolean icon = ICON.matcher(line.substring(0, from)).find() && ICON_NAME.matcher(address).matches();
-        if (!icon && !CgImageTypes.isPicture(address)) return null;
+        boolean media = isFilm(address) || isSound(address);
+        if (!icon && !media && !CgImageTypes.isPicture(address)) return null;
         String named = icon ? address.replaceFirst(":", ":ui/icons/") + ".svg" : address;
 
         int colon = named.indexOf(':');
@@ -78,6 +84,14 @@ public final class PictureHover implements HoverCards {
 
     private static boolean inAddress(char c) {
         return Character.isLetterOrDigit(c) || "_-./:@$~%+".indexOf(c) >= 0;
+    }
+
+    private static boolean isFilm(String address) {
+        return FilePreviews.FILMS.contains(extensionOf(address));
+    }
+
+    private static boolean isSound(String address) {
+        return FilePreviews.SOUNDS.contains(extensionOf(address));
     }
 
     private static String extensionOf(String address) {
@@ -112,6 +126,10 @@ public final class PictureHover implements HoverCards {
     }
 
     private void load(@Nullable CgPath path, @Nullable Path outside, String address, Consumer<UIElement> ready) {
+        if (isFilm(address) || isSound(address)) {
+            play(path, outside, address, ready);
+            return;
+        }
         if (outside != null) {
             workbench.workspace.read(LocalFiles.resource(outside)).then(found -> read(address, found.bytes(), ready));
             return;
@@ -120,6 +138,26 @@ public final class PictureHover implements HoverCards {
         if (unsaved != null) read(address, unsaved.getBytes(StandardCharsets.UTF_8), ready);
         else if (path != null) workbench.workspace.read(Resource.of(path)).then(found -> read(address, found.bytes(), ready));
         else read(address, null, ready);
+    }
+
+    /** A project's file is read whole to be played, so a bigger one has no card. */
+    private static final long LARGEST_READ = 32L << 20;
+
+    /** A file on this computer and a resource stream; a project's file is read. */
+    private void play(@Nullable CgPath path, @Nullable Path outside, String address, Consumer<UIElement> ready) {
+        UIMedia media = isFilm(address) ? new UIVideo() : new UIAudio();
+        String extension = extensionOf(address);
+        if (path == null) {
+            String at = outside == null ? address : outside.toAbsolutePath().toString().replace('\\', '/');
+            ready.accept(new MediaCard(media, each -> each.src(at), extension, 0));
+            return;
+        }
+        ProjectCopy copy = workbench.workspace.copy(path.project());
+        FsMessages.TreeEntry entry = copy == null ? null : copy.entry(path.path());
+        if (entry != null && entry.size() > LARGEST_READ) return;
+        String name = address.substring(Math.max(address.lastIndexOf('/'), address.lastIndexOf(':')) + 1);
+        workbench.workspace.read(Resource.of(path)).then(found -> ready.accept(
+                new MediaCard(media, each -> each.source(name, found.bytes()), extension, found.bytes().length)));
     }
 
     /** What a job hands back: the picture's bytes, and what is drawn where it is a drawing. */

@@ -19,6 +19,10 @@ import javax.annotation.Nullable;
 /** The previews every workbench has. The last one contributed for a file is the one it gets. */
 public final class FilePreviews {
 
+    /** The extensions that are a sound, and a film. */
+    static final List<String> SOUNDS = List.of("wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "ac3", "eac3");
+    static final List<String> FILMS = List.of("mp4", "m4v", "mov", "mkv", "webm", "avi");
+
     private static final FilePreviews PROCESS = new FilePreviews();
 
     private final Contributions<FilePreview> contributed =
@@ -45,13 +49,13 @@ public final class FilePreviews {
                 .view(HtmlPreview::new));
         FilePreview sounds = FilePreview.of("crystalgui:sound", "Sound")
                 .view(document -> new MediaPreview(document, new UIAudio()));
-        for (String each : new String[]{"wav", "flac", "mp3", "m4a", "aac", "ogg", "opus", "ac3", "eac3"}) {
+        for (String each : SOUNDS) {
             sounds.files(DocumentKind.FilePatterns.extension(each));
         }
         contribute(Owner.PROCESS, sounds);
         FilePreview films = FilePreview.of("crystalgui:film", "Video")
                 .view(document -> new MediaPreview(document, new UIVideo()));
-        for (String each : new String[]{"mp4", "m4v", "mov", "mkv", "webm", "avi"}) {
+        for (String each : FILMS) {
             films.files(DocumentKind.FilePatterns.extension(each));
         }
         contribute(Owner.PROCESS, films);

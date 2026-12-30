@@ -403,6 +403,22 @@ textfield.picture-player-frame {
     }
 }
 
+/* A film or a sound, under the pointer. As wide as a picture's card can be */
+.media-card {
+    width: 300px;
+
+    > video:not(:state(fullscreen)),
+    > audio {
+        width: 100%;
+        height: 170px;
+    }
+
+    > audio {
+        /* Its title, its waveform and its bar */
+        height: 190px;
+    }
+}
+
 .picture-problem {
     flex-shrink: 0;
     padding: 6px 10px;
