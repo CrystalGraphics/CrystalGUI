@@ -106,13 +106,19 @@
     const own = e => {
       const out = {}, root = parseFloat(getComputedStyle(document.documentElement).fontSize), em = parseFloat(getComputedStyle(e).fontSize);
       const vertical = getComputedStyle(e).writingMode !== 'horizontal-tb';
+      // A `ch` is the width of this element's font's zero, and the font isn't recorded
+      const ch = () => {
+        const s = getComputedStyle(e), pen = document.createElement('canvas').getContext('2d');
+        pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        return pen.measureText('0').width;
+      };
       const put = (style, important) => {
         for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
           const v = style.getPropertyValue(p);
           // A vertical element keeps its logical names: which side each is, the page under test decides
           // A var() means nothing without its custom property, which isn't recorded
           const said = v.includes('var(') ? getComputedStyle(e).getPropertyValue(p) : v;
-          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = said.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = said.replace(/(-?[\d.]+)(rem|em|ch)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : unit === 'ch' ? ch() : root)) + 'px');
         }
       };
       const hits = [];
