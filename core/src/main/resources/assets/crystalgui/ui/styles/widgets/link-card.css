@@ -1,8 +1,8 @@
 /*
  * A link to a web page, shown as a card (UILinkCard).
  *
- *   linkcard                 :state(pictured), :state(video), :state(compact) for a small picture, and the
- *                            site's name: :state(site-youtube)
+ *   linkcard                 :state(pictured), :state(video), :state(compact) for a small picture,
+ *                            :state(tall) for a tall one, and the site's name: :state(site-youtube)
  *     ::part(site)
  *     ::part(author)
  *     ::part(title)          a button
@@ -118,6 +118,15 @@ linkcard {
 
     &:state(video)::part(play) {
         overlay: icon("crystalgui:actions/play");
+    }
+
+    &:state(tall)::part(thumbnail) {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    &:state(tall)::part(picture) {
+        aspect-ratio: 9 / 16;
     }
 
     /* The picture in the corner, with the words kept clear of it */

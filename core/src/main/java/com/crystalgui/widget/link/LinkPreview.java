@@ -7,12 +7,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.net.URI;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
  * What a web page says about itself for a link to it: its Open Graph tags, its {@code <title>}, and the oEmbed
  * document it advertises. Each part is empty where the page says nothing. {@code small} is a page that asks for its
- * picture as a thumbnail ({@code twitter:card} is {@code summary}), such as a profile with a square one.
+ * picture as a thumbnail ({@code twitter:card} is {@code summary}), such as a profile with a square one. {@code tall}
+ * is a picture higher than it is wide.
  *
  * <pre>{@code
  * LinkPreview page = LinkPreview.page(html, "https://example.com/watch?v=1");
@@ -25,15 +28,56 @@ import javax.annotation.Nullable;
  * </ul>
  */
 public record LinkPreview(String title, String site, String author, String description, String picture, boolean video,
-                          boolean small, String oembed) {
+                          boolean small, boolean tall, String oembed) {
 
-    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, "");
+    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "");
+
+    private static final Pattern POST = Pattern.compile(
+            "https?://(?:www\\.|mobile\\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx)\\.com/(\\w+)/status/(\\d+)(?:[/?#].*)?");
 
     public static LinkPreview page(String html, String address) {
         Found found = new Found();
         found.read(HtmlParser.document(html));
-        return new LinkPreview(first(found.title, found.plainTitle), found.site, "", found.description,
-                resolve(address, found.picture), found.video, found.small && !found.video, resolve(address, found.oembed));
+        // A video page's description is the uploader's notes, which its picture says more than
+        return new LinkPreview(first(found.title, found.plainTitle), found.site, "", found.video ? "" : found.description,
+                resolve(address, found.picture), found.video, found.small && !found.video, found.height > found.width,
+                resolve(address, found.oembed));
+    }
+
+    /**
+     * Where an X post's preview is read from, or empty for any other address. X gives a plain request nothing to show,
+     * so it is asked of <a href="https://github.com/FxEmbed/FxEmbed">FxEmbed</a>'s service, a third party, which is
+     * thereby told each post a card shows.
+     *
+     * <pre>{@code
+     * String api = LinkPreview.postSource("https://x.com/user/status/20");   // https://api.fxtwitter.com/user/status/20
+     * if (!api.isEmpty()) preview = LinkPreview.post(json);                  // what that address answered
+     * }</pre>
+     */
+    public static String postSource(String address) {
+        Matcher post = POST.matcher(address);
+        return post.matches() ? "https://api.fxtwitter.com/" + post.group(1) + "/status/" + post.group(2) : "";
+    }
+
+    /** The preview of the post {@link #postSource}'s address answered; {@link #EMPTY} where it holds none. */
+    public static LinkPreview post(String json) {
+        try {
+            JsonObject post = new JsonParser().parse(json).getAsJsonObject().getAsJsonObject("tweet");
+            JsonObject by = post.getAsJsonObject("author");
+            String name = string(by, "name") + " (@" + string(by, "screen_name") + ")";
+            JsonObject media = post.has("media") ? post.getAsJsonObject("media") : null;
+            if (media == null || !media.has("all")) {
+                String avatar = string(by, "avatar_url");
+                return new LinkPreview(name, "X", "", string(post, "text"), avatar, false, true, false, "");
+            }
+            JsonObject first = media.getAsJsonArray("all").get(0).getAsJsonObject();
+            boolean moving = !string(first, "type").equals("photo");
+            boolean tall = first.has("width") && first.get("height").getAsInt() > first.get("width").getAsInt();
+            return new LinkPreview(name, "X", "", string(post, "text"), string(first, moving ? "thumbnail_url" : "url"),
+                    moving, false, tall, "");
+        } catch (RuntimeException notAPost) {
+            return EMPTY;
+        }
     }
 
     /**
@@ -91,12 +135,13 @@ public record LinkPreview(String title, String site, String author, String descr
         JsonObject in = parsed.getAsJsonObject();
         return new LinkPreview(first(string(in, "title"), title), first(string(in, "provider_name"), site),
                 first(string(in, "author_name"), author), description, first(picture, string(in, "thumbnail_url")),
-                video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), oembed);
+                video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), tall, oembed);
     }
 
     private static final class Found {
         String title = "", plainTitle = "", site = "", description = "", picture = "", oembed = "";
         boolean video, small;
+        int width, height;
 
         void read(HtmlNode node) {
             if (node.is("meta")) {
@@ -113,6 +158,8 @@ public record LinkPreview(String title, String site, String author, String descr
             switch (key) {
                 case "og:title" -> title = value;
                 case "og:site_name" -> site = value;
+                case "og:image:width" -> width = number(value);
+                case "og:image:height" -> height = number(value);
                 case "og:description" -> description = value;
                 case "twitter:card" -> small = value.equals("summary");
                 case "og:image", "og:image:secure_url" -> picture = first(picture, value);
@@ -123,6 +170,10 @@ public record LinkPreview(String title, String site, String author, String descr
                 }
             }
         }
+    }
+
+    private static int number(String value) {
+        return value.matches("\\d{1,6}") ? Integer.parseInt(value) : 0;
     }
 
     private static String attribute(HtmlNode node, String name) {

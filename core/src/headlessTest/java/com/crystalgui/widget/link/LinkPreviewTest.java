@@ -41,6 +41,19 @@ public class LinkPreviewTest {
     }
 
     @Test
+    public void anXPostIsReadFromItsService() {
+        assertEquals("https://api.fxtwitter.com/a_b/status/20", LinkPreview.postSource("https://x.com/a_b/status/20?s=1"));
+        assertEquals("", LinkPreview.postSource("https://x.com/a_b"));
+        assertEquals("", LinkPreview.postSource("https://example.com/x.com/a/status/20"));
+        LinkPreview post = LinkPreview.post("{\"tweet\": {\"text\": \"hi\", \"author\": {\"name\": \"Tri\", \"screen_name\": \"t\"},"
+                + "\"media\": {\"all\": [{\"type\": \"video\", \"thumbnail_url\": \"https://a/b.jpg\", \"width\": 9, \"height\": 16}]}}}");
+        assertEquals("Tri (@t)", post.title());
+        assertEquals("https://a/b.jpg", post.picture());
+        assertTrue(post.video() && post.tall() && !post.small());
+        assertEquals(LinkPreview.EMPTY, LinkPreview.post("{\"code\": 404}"));
+    }
+
+    @Test
     public void anEmbedIsItsPage() {
         assertEquals("https://www.youtube.com/watch?v=abc", LinkPreview.pageOf("https://www.youtube.com/embed/abc?si=1"));
         assertEquals("https://vimeo.com/12", LinkPreview.pageOf("https://player.vimeo.com/video/12"));

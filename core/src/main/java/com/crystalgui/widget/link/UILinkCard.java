@@ -39,10 +39,11 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
  *   <li>Only {@code http} and {@code https} links open.</li>
+ *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}).</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there.</li>
  *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}. States:
- *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, and the site's name, as {@code :state(site-youtube)}.</li>
+ *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
 public class UILinkCard extends UIElement {
@@ -61,6 +62,7 @@ public class UILinkCard extends UIElement {
     public static final String PICTURED_STATE = "pictured";
     public static final String VIDEO_STATE = "video";
     public static final String COMPACT_STATE = "compact";
+    public static final String TALL_STATE = "tall";
 
     /** The most of a page's description the card shows, in characters. */
     private static final int DESCRIBED = 300;
@@ -192,6 +194,12 @@ public class UILinkCard extends UIElement {
         if (found != LinkPreview.EMPTY || WebLink.of(CgWeb.address(href)) == null) return;
         int mine = load;
         String from = CgWeb.address(href);
+        String post = LinkPreview.postSource(from);
+        if (!post.isEmpty()) {
+            // A server's page asks its server for this too, which refuses it: the reader's address goes nowhere
+            read(CgWeb.isOfServer(href) ? CgWeb.ofServer(post) : post, mine, json -> take(LinkPreview.post(json)));
+            return;
+        }
         read(href, mine, html -> CgJob.run(() -> LinkPreview.page(html, from)).then(page -> {
             if (mine != load) return;
             take(page);
@@ -225,8 +233,7 @@ public class UILinkCard extends UIElement {
         String shown = !title.isEmpty() ? title : !found.title().isEmpty() ? found.title() : CgWeb.address(href);
         headingText.setText(shown);
 
-        // A video's is the uploader's notes, which its picture says more than
-        String about = found.video() ? "" : found.description();
+        String about = found.description();
         line(described, about.length() <= DESCRIBED ? about : about.substring(0, DESCRIBED).trim() + "…");
 
         String art = thumbnail;
@@ -238,6 +245,7 @@ public class UILinkCard extends UIElement {
         setState(PICTURED_STATE, !art.isEmpty());
         setState(VIDEO_STATE, found.video());
         setState(COMPACT_STATE, !art.isEmpty() && found.small());
+        setState(TALL_STATE, !art.isEmpty() && found.tall() && !found.small());
 
         // Prefixed: the name is the page's to choose, and must not turn on a state of the card's own
         String state = name.isEmpty() ? "" : "site-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");

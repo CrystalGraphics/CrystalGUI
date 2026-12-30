@@ -26210,13 +26210,14 @@ com/crystalgui/widget/link/LinkPreview
   access public,final,record
   extends java/lang/Record
   field public,static,final EMPTY Lcom/crystalgui/widget/link/LinkPreview;
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;)V
   method public author ()Ljava/lang/String;
   method public description ()Ljava/lang/String;
   method public oembed ()Ljava/lang/String;
   method public picture ()Ljava/lang/String;
   method public site ()Ljava/lang/String;
   method public small ()Z
+  method public tall ()Z
   method public title ()Ljava/lang/String;
   method public video ()Z
   method public withOembed (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
@@ -26225,6 +26226,8 @@ com/crystalgui/widget/link/LinkPreview
   method public,final toString ()Ljava/lang/String;
   method public,static page (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
   method public,static pageOf (Ljava/lang/String;)Ljava/lang/String;
+  method public,static post (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
+  method public,static postSource (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/widget/link/UILinkCard
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -26239,6 +26242,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final PICTURE_PART Ljava/lang/String;
   field public,static,final PLAY_PART Ljava/lang/String;
   field public,static,final SITE_PART Ljava/lang/String;
+  field public,static,final TALL_STATE Ljava/lang/String;
   field public,static,final THUMBNAIL Lcom/crystalgui/ui/contract/State;
   field public,static,final THUMBNAIL_PART Ljava/lang/String;
   field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
