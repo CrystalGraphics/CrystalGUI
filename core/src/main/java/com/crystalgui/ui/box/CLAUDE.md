@@ -54,7 +54,7 @@ An absolute box whose host is `position: static` is held the same way, by the ne
 contains fixed boxes, and then scrolls with its holder (`screenFixed` is false). **Its static position is its own
 parent's layout's**: a stand-in (`Box.stand`), an absolute leaf of the box's size, is left in the parent's taffy node,
 and the box takes its place on each axis with both insets `auto`.
-`static` is the web's starting value (`CssDefaults`); today's elements are `relative`.
+`static` is the starting value.
 
 ### Passes beside the one layout
 
@@ -63,7 +63,7 @@ Each is empty, and costs a check, in a tree that asks for none of it.
 | Pass | When | What it may do |
 |---|---|---|
 | `ColumnLayout`, `TableLayout`, `ShrinkToFit` | after a layout that measured | write widths and heights and lay out again, three passes at most; `ShrinkToFit` (`max-content-sizing`) unpins its widths before the first compute |
-| `Scrollbars` | as a box is styled, and after a layout with the passes above | the engine's bars, only in an app on the web's values: write the gutter and overflow Taffy sees, and lay out again where an `auto` box started or stopped overflowing. Painted by `BoxPainter`, dragged from `Input` |
+| `Scrollbars` | as a box is styled, and after a layout with the passes above | the engine's bars: write the gutter and overflow Taffy sees, and lay out again where an `auto` box started or stopped overflowing. Painted by `BoxPainter`, dragged from `Input` |
 | `AnchorLayout.apply` | after a layout, with the passes above | work out `anchor()` and `anchor-size()` against the anchor's box, write the insets, margins and sizes that moved, and lay out again |
 | `InlineLayout` | before the compute (boxes in lines), inside it (one anonymous leaf per run), and after each | form runs in `display: block` containers, and write every inline item's geometry, scrolled and clipped by the container |
 | `AnchorLayout` | between layout and compose | move and hide a `position-area` box, and move an `anchor()` inset's box as far as its anchor moved since `apply`; never resize, so a scroll needs no layout |

@@ -217,36 +217,17 @@ survives as a no-op because its sixty call sites still say which Taffy setter a 
 The two changes that genuinely need telling go through `UINode.computedChanged`: a `font-size` that
 moves an `em` under it, and `resize` growing grab handles.
 
-#### Both engines' defaults, and they diverge from CSS deliberately
+#### Starting values are CSS's
 
-`BoxStyle` states the project's defaults for anything a sheet leaves unset. This was tried the other
-way at M5 — CSS's initials, on the reasoning that the divergences are a standing source of surprise —
-and the bill came due at M6.1: in a 6,200-line user-agent sheet nearly every rule leaves the direction
-unstated, so flipping it turned every unstated column into a row, and the failure is silent. A menu
-came out 166px tall with its rows in the top 43 and nothing errored.
+Every property starts at CSS's initial value: `display: block`, `flex-direction: row`, `flex-shrink: 1`,
+`box-sizing: content-box`, `position: static`, `min-width: auto`, `white-space: normal`. There is no project default and
+no second set, so **a stylesheet written for a browser is used unedited**: where it looks wrong, the engine is what to fix.
 
-| Property | CrystalGUI default | Real CSS |
-|---|---|---|
-| `flex-direction` | `COLUMN` | `row` |
-| `flex-shrink` | `0` | `1` |
-| `box-sizing` | `BORDER_BOX` | `content-box` |
-| `align-content` | `FLEX_START` on a flexbox; a grid's is CSS's | `normal`, which stretches |
-| `min-size` | `0` both axes; in a grid, `auto` until it's set | `auto` |
-
-`border-box` is a project choice matching the common UI-framework convention (Bootstrap et al.) where
-a declared width already includes padding+border. It happens to match Taffy's own default too, but is
-assigned explicitly so it stays self-documented rather than at the mercy of a future Taffy version.
-
-**A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
-column, plus `display: block` (text too), `position: static`, `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
-`style.startingValue(property)`**, never `initialValue`, and never drop a declaration for equalling it
-(`elideReset` only on a property both agree on). A widget's parts take the web's when the widget goes by its
-`webDefaultsFor()` name; the widget itself, and what an app puts in it, take the app's; and a popup or tooltip appended elsewhere its
-opener's (`defaultsSource()`). There too, `white-space: normal` collapses spaces, `font-variant-emoji: normal` is Unicode's list, and a
-`:root` inside an app (`HtmlView`'s `html`) inherits nothing of it but variables and `color-scheme` (`startsPage()`). **A stylesheet
-written for a browser is used unedited**: where it looks wrong, the engine is what to fix. **A widget declares that name once its sheet is written for the web's values**: every
-rule in the widget's own stylesheet states the display, direction, shrink, minimum size, box sizing and position it
-needs.
+- **A rule says `display: flex` before any flex property**, and `flex-direction: column` when it means one.
+- **A size with padding or a border says `box-sizing: border-box`** unless the element's own rule already does
+  (`button`, `textfield`, `slider`, `menu` and their like).
+- **Something absolute needs `position: relative` on what holds it.**
+- A `:root` inside an app (`HtmlView`'s `html`) inherits nothing of it but variables and `color-scheme` (`startsPage()`).
 
 ### Selectors
 

@@ -119,7 +119,7 @@ Guides below are relative to `core/src/main/java/com/crystalgui/` and load thems
 | Add a panel, a file type or a command to a workbench | `dev-docs/CGUI_WORKBENCH_EXTENSIONS.md` |
 | Add a CSS property | `style/CLAUDE.md` § *Adding a CSS property* · `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` |
 | Change how something paints | `render/CLAUDE.md` · `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` §5–§8 |
-| Work on layout / Taffy | `ui/box/CLAUDE.md`, and `style/CLAUDE.md` § *`BoxStyle`* — the defaults diverge from CSS |
+| Work on layout / Taffy | `ui/box/CLAUDE.md`, and `style/CLAUDE.md` § *`BoxStyle`* |
 | Work on events, focus, hover, drag | `ui/service/CLAUDE.md` |
 | Read or write a `.cgui` tree | `template/CLAUDE.md` · `dev-docs/CGUI_SERVER_AND_SERIALIZATION.md` |
 | Keep files, a cache or a download (CrystalGraphics owns the plumbing) | `core/storage/CLAUDE.md` · `CrystalGraphics/docs/STORAGE.md` |
@@ -204,7 +204,7 @@ touch, never front to back. The nine that bite most often:
 | `Box.x()` is **parent-relative** | `a.x() - b.x()` means nothing unless they share a parent. Use `Box.centreIn`/`originIn` |
 | `toLocal` puts the box's **own origin at zero** | So a caller wanting an absolute coordinate adds `box().x()` deliberately |
 | The **frame thread owns the tree**, per tree | Anything touching a node runs there; anything that is a pure function of a snapshot must not |
-| `flex-shrink` is **0** on today's starting values, **1** on the web's | At 0, a `flex-grow: 1` child overflows its parent rather than shrinking. To fill: `width: 100%; height: 0; flex-grow: 1` today, `flex: 1; min-height: 0` on the web's (`style/CLAUDE.md` has which an element takes) |
+| `flex-shrink` is **1**, as in a browser | A child shrinks to its `min-height`, which is `auto`. To fill and scroll: `display: flex; flex-direction: column` on the parent, `flex: 1; min-height: 0` on the child |
 | `font-size` does **not** effectively inherit | `base/reset.css` opens with `* { font-size: ... }`, which is a candidate on every element |
 | A listener on a shadow host can **never see its own parts** | `getTarget()` is retargeted before it runs. Attach inside the shadow tree |
 | A subscription held by hand dies on the first detach | `disconnected()` drops what a node holds and nothing remakes it. Use `whileConnected` |
