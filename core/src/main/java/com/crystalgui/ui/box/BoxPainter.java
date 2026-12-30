@@ -409,9 +409,13 @@ public final class BoxPainter {
         }
     }
 
-    /** Whether nothing of {@code box} can show: never one whose picture is shown elsewhere, wherever it is here. */
+    /**
+     * Whether nothing of {@code box} can show: never one whose picture is shown elsewhere, wherever it is here, nor one
+     * the compositor is moving.
+     */
     private boolean outOfView(Box box, CgUiPaintContext ctx, Matrix4f base) {
-        if (!CULL.get() || box.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return false;
+        if (!CULL.get() || box.animatesOnCompositor()
+                || box.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return false;
         inkThrough(box, base);
         return ctx.canvas().outsideClip(ink[0], ink[1], ink[2], ink[3]);
     }
@@ -482,6 +486,8 @@ public final class BoxPainter {
                     node = canvas.movable(1f, 0f, 0f, 1f, x, y);
                     box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, null);
                 }
+                // Recorded whole: its animation moves it on screen with nothing drawn again
+                if (box.animatesOnCompositor()) canvas.uncull();
                 // GLASS IN IT: drawn into the frame as any box, where its backdrop is the frame behind it -- a surface
                 // holds only the box. Unless its picture is all that is shown of it
                 Surface.Owner owner = box.node() instanceof Surface.Owner o ? o : null;
