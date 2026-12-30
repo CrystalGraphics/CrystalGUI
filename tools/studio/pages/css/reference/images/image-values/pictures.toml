@@ -29,7 +29,8 @@ crop = ".scene"
 
 [setups]
 card = """
-.card { flex-shrink: 0;
+.card {
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
