@@ -3,6 +3,7 @@ package com.crystalgui.widget.media;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.platform.CgFileDialog;
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -15,8 +16,8 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 
 /**
- * A bar's settings: one panel over the bar, a page at a time. A row opens its page in the same panel, which slides
- * it in and takes its size; the arrow by the title goes back.
+ * A bar's settings: one panel over the bar, a page at a time. A row opens its page in the same panel: the pages slide
+ * past each other while the panel takes the new one's size. The arrow by the title goes back.
  *
  * <pre>{@code
  * MediaSettings settings = new MediaSettings(playback);
@@ -39,6 +40,10 @@ final class MediaSettings extends Popover {
     private Runnable refresh = () -> {};
     @Nullable
     private UIElement page;
+    /** The page sliding out, and the ticks it has had. */
+    @Nullable
+    private UIElement leaving;
+    private int leavingFor;
 
     MediaSettings(MediaBar.Playback playback) {
         this.playback = playback;
@@ -53,6 +58,7 @@ final class MediaSettings extends Popover {
         }
         open.clear();
         setState("paging", false);
+        drop();
         show(this::rootPage, null);
         showFor(anchor, invoker);
     }
@@ -60,6 +66,7 @@ final class MediaSettings extends Popover {
     /** Takes the shown page's size, which the sheet eases to, and keeps what it says current. */
     void tick() {
         if (!isPopoverOpen() || page == null) return;
+        if (leaving != null && left(leaving, ++leavingFor)) drop();
         refresh.run();
         Box box = page.box();
         if (box == null || box.width() <= 0f) return;
@@ -70,20 +77,45 @@ final class MediaSettings extends Popover {
     private void go(Runnable next) {
         open.add(next);
         setState("paging", true);
-        show(next, "media-settings-forward");
+        show(next, "forward");
     }
 
     private void back() {
         if (open.isEmpty()) return;
         open.remove(open.size() - 1);
-        show(open.isEmpty() ? this::rootPage : open.get(open.size() - 1), "media-settings-back");
+        show(open.isEmpty() ? this::rootPage : open.get(open.size() - 1), "back");
     }
 
-    private void show(Runnable build, @Nullable String entering) {
-        if (page != null) remove(page);
+    /** Whether {@code old}'s slide is over: the sheet's animation says, and one that gives none has nothing to wait for. */
+    private static boolean left(UIElement old, int ticks) {
+        List<Animation> slides = old.getAnimations();
+        // The first tick is before its style has been computed
+        if (slides.isEmpty()) return ticks > 1;
+        for (Animation slide : slides) if (slide.playState() != Animation.PlayState.FINISHED) return false;
+        return true;
+    }
+
+    private void drop() {
+        if (leaving != null) remove(leaving);
+        leaving = null;
+    }
+
+    /** {@code way} is how the panel is moving, "forward" or "back", or null for a page that is simply there. */
+    private void show(Runnable build, @Nullable String way) {
+        drop();
+        if (page != null && way != null) {
+            leaving = page;
+            leavingFor = 0;
+            leaving.removeClass("media-settings-forward");
+            leaving.removeClass("media-settings-back");
+            leaving.addClass("media-settings-leaving-" + way);
+            leaving.setHitTest(false);
+        } else if (page != null) {
+            remove(page);
+        }
         page = new UIElement();
         page.addClass("media-settings-page");
-        if (entering != null) page.addClass(entering);
+        if (way != null) page.addClass("media-settings-" + way);
         refresh = () -> {};
         build.run();
         append(page);

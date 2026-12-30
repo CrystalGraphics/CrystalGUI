@@ -74,6 +74,9 @@ theme {
     /* Taskbar previews and jump lists, a dialog's pulse, a scene view's camera */
     --motion-move: 300ms cubic-bezier(0, 0, 0, 1);
 
+    /* A panel changing size as its pages change, in a player's settings */
+    --motion-morph: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
     /* Windows opening */
     --motion-move-slow: 350ms cubic-bezier(0, 0, 0, 1);
 

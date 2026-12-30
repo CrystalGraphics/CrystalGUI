@@ -721,6 +721,7 @@ Islands Dark's own colours.
 | `--motion-fade-fast` | `150ms ease-out` | base.css |
 | `--motion-fade-slow` | `450ms ease-out` | base.css |
 | `--motion-leave` | `200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)` | base.css |
+| `--motion-morph` | `250ms cubic-bezier(0.4, 0, 0.2, 1)` | base.css |
 | `--motion-move` | `300ms cubic-bezier(0, 0, 0, 1)` | base.css |
 | `--motion-move-fast` | `150ms ease-out` | base.css |
 | `--motion-move-slow` | `350ms cubic-bezier(0, 0, 0, 1)` | base.css |

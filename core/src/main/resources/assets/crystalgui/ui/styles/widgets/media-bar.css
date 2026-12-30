@@ -15,7 +15,7 @@
  *     .media-bar-settings      the gear: loop, speed and a film's subtitles
  *   .media-bar-menu-anchor   the point its settings open from
  *   popover.media-settings   the settings, :state(paging) once a page has been left
- *     .media-settings-page     .media-settings-forward or -back as it comes in
+ *     .media-settings-page     .media-settings-forward or -back coming in, -leaving-forward or -back going out
  *       button.media-settings-row  :state(selected); -icon, -name, -value, -end (.media-settings-leads an arrow)
  *       .media-settings-header   -back-button, -title; then on the speed page -readout, -adjust, -presets
  *   menu.media-bar-menu        the right-click menu
@@ -93,8 +93,8 @@ popover.media-settings {
 
 /* Not as it opens, which only fades */
 popover.media-settings:state(paging):open {
-    transition: opacity var(--motion-fade-fast), display var(--motion-fade-fast) allow-discrete, width var(--motion-move-fast),
-            height var(--motion-move-fast);
+    transition: opacity var(--motion-fade-fast), display var(--motion-fade-fast) allow-discrete, width var(--motion-morph),
+            height var(--motion-morph);
 }
 
 /* A menu's size of text, on each since a size is not inherited */
@@ -123,25 +123,49 @@ popover.media-settings:state(paging):open {
     width: 300px;
 }
 
+/* One page pushes the other out, on the curve the panel resizes on */
 .media-settings-forward {
-    animation: media-settings-forward var(--motion-move-fast);
+    animation: media-settings-forward var(--motion-morph);
 }
 
 .media-settings-back {
-    animation: media-settings-back var(--motion-move-fast);
+    animation: media-settings-back var(--motion-morph);
+}
+
+/* Held where it went until it is taken out */
+.media-settings-leaving-forward {
+    animation: media-settings-leaving-forward var(--motion-morph) forwards;
+}
+
+.media-settings-leaving-back {
+    animation: media-settings-leaving-back var(--motion-morph) forwards;
 }
 
 @keyframes media-settings-forward {
     from {
         opacity: 0;
-        translate: 40px 0;
+        translate: 100% 0;
     }
 }
 
 @keyframes media-settings-back {
     from {
         opacity: 0;
-        translate: -40px 0;
+        translate: -100% 0;
+    }
+}
+
+@keyframes media-settings-leaving-forward {
+    to {
+        opacity: 0;
+        translate: -100% 0;
+    }
+}
+
+@keyframes media-settings-leaving-back {
+    to {
+        opacity: 0;
+        translate: 100% 0;
     }
 }
 
