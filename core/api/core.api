@@ -6439,11 +6439,11 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public forgotten (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;)V
   method public hide (Lcom/crystalgui/application/Application;)V
   method public launchBehindLoading (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)V
+  method public launchBehindLoading (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public launched (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;)V
   method public loading (Lcom/crystalgui/application/AppContext;Ljava/lang/String;F)V
   method public loading (Lcom/crystalgui/application/Application;Z)V
   method public menu (Lcom/crystalgui/application/Application;I)V
-  method public launchBehindLoading (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgraphics/job/reply/CgReply;
   method public openDocument (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/ApplicationDocument;
   method public openPrimary (Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgraphics/job/reply/CgReply;
   method public post (Ljava/lang/Runnable;)V
@@ -7383,7 +7383,6 @@ com/crystalgui/desktop/window/WindowIcon
   method public monogram ()Ljava/lang/String;
   method public show (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/desktop/window/WindowIcon;
   method public tileClass ()Ljava/lang/String;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static draws (Ljava/lang/String;)Z
   method public,static paletteIndexOf (Ljava/lang/String;)I
 com/crystalgui/desktop/window/WindowKeyboardMove
@@ -12260,7 +12259,6 @@ com/crystalgui/style/ComputedStyle
   method public isSet (Lcom/crystalgui/style/property/StyleProperty;)Z
   method public setProperties ()Ljava/util/Set;
   method public toString ()Ljava/lang/String;
-  method public webDefaults ()Z
   method public,static initial ()Lcom/crystalgui/style/ComputedStyle;
   method public,static sameExcept (Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgui/style/ComputedStyle;[Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/style/CssAngle
@@ -12274,15 +12272,6 @@ com/crystalgui/style/CssComments
   extends java/lang/Object
   method public,static has (Ljava/lang/String;)Z
   method public,static strip (Ljava/lang/String;)Ljava/lang/String;
-com/crystalgui/style/CssDefaults
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final INHERITED Lcom/crystalgui/style/CssDefaults;
-  field public,static,final TODAY Lcom/crystalgui/style/CssDefaults;
-  field public,static,final WEB Lcom/crystalgui/style/CssDefaults;
-  method public,static differs (Lcom/crystalgui/style/property/StyleProperty;)Z
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/CssDefaults;
-  method public,static values ()[Lcom/crystalgui/style/CssDefaults;
 com/crystalgui/style/CssLength
   access public,final,record
   extends java/lang/Record
@@ -12331,6 +12320,8 @@ com/crystalgui/style/ElementStyle
   field public,final layoutGroup Lcom/crystalgui/style/LayoutGroup;
   field public,final taffyBridge Lcom/crystalgui/style/TaffyBridge;
   method public <init> (Lcom/crystalgui/style/Styleable;)V
+  method public addDeclared (Lcom/crystalgui/style/sheet/StyleRule$Declaration;)V
+  method public addHinted (Lcom/crystalgui/style/sheet/StyleRule$Declaration;)V
   method public animateVariable (Ljava/lang/String;Ljava/lang/String;)Z
   method public candidateAt (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/StyleOrigin;)Lcom/crystalgui/style/property/StyleSlot;
   method public clearCandidates ()V
@@ -12367,6 +12358,8 @@ com/crystalgui/style/ElementStyle
   method public putInlineDeferred (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/variable/DeferredValue;Ljava/lang/String;)V
   method public removeCandidates (Lcom/crystalgui/style/property/StyleProperty;Ljava/util/function/Predicate;)V
   method public removeCandidates (Ljava/util/function/Predicate;)V
+  method public removeDeclared (Lcom/crystalgui/style/property/StyleProperty;)V
+  method public removeHinted (Lcom/crystalgui/style/property/StyleProperty;)V
   method public replaceCandidates (Ljava/util/function/Predicate;Ljava/util/List;)V
   method public replaceOrPutCandidate (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/StyleSlot;)V
   method public setDeclared (Ljava/util/List;)V
@@ -12375,11 +12368,8 @@ com/crystalgui/style/ElementStyle
   method public setInlineVariable (Ljava/lang/String;Ljava/lang/String;)V
   method public settledEnvironment ()Lcom/crystalgui/style/variable/StyleEnvironment;
   method public startAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
-  method public startingValue (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/Object;
   method public startsPage ()Z
   method public tickAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
-  method public webDefaults ()Z
-  method public webDefaultsInside ()Z
   method public wholePixels ()Z
 com/crystalgui/style/FontUnits
   access public,final
@@ -12946,9 +12936,7 @@ com/crystalgui/style/Styleable
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentLanguage ()Ljava/lang/String;
   method public contentSize ()[F
-  method public cssDefaults ()Lcom/crystalgui/style/CssDefaults;
   method public customStates ()Ljava/util/Set;
-  method public defaultsSource ()Lcom/crystalgui/style/Styleable;
   method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
@@ -12966,7 +12954,6 @@ com/crystalgui/style/Styleable
   method public isModal ()Z
   method public isOccluded ()Z
   method public isOpen ()Z
-  method public isPart ()Z
   method public isPlaceholderShown ()Z
   method public isPopoverOpen ()Z
   method public isPseudo (Ljava/lang/String;)Z
@@ -12982,9 +12969,7 @@ com/crystalgui/style/Styleable
   method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public matchesOpen ()Z
   method public matchesType (Ljava/lang/String;)Z
-  method public namedByItsWidgetRules ()Z
   method public onThemeLightChanged ()V
-  method public reachedByItsWidgetRules ()Z
   method public restyled ()V
   method public scrollControlsChanged ()V
   method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
@@ -13099,7 +13084,6 @@ com/crystalgui/style/TaffyBridge
   method public setSpans (II)V
   method public setTable (Ldev/vfyjxf/taffy/style/TableStyle;)V
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
-  method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
   method public swapsGrid ()Z
   method public swapsPlacement ()Z
@@ -13951,12 +13935,12 @@ com/crystalgui/style/property/StyleProperty
   method public getInterpolator ()Lcom/crystalgui/style/property/IValueInterpolator;
   method public hasKeywordInitial ()Z
   method public hashCode ()I
-  method public initialValue (Z)Ljava/lang/Object;
   method public isAllowTransition ()Z
   method public isDiscrete ()Z
   method public isInheritable ()Z
   method public isNegativeCoded ()Z
   method public isResetElided ()Z
+  method public keywordInitial (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleProperty;
   method public parsing (Ljava/util/function/UnaryOperator;)Lcom/crystalgui/style/property/StyleProperty;
   method public refusing (Ljava/util/function/Predicate;)Lcom/crystalgui/style/property/StyleProperty;
   method public setAllowTransition (Z)Lcom/crystalgui/style/property/StyleProperty;
@@ -13967,8 +13951,6 @@ com/crystalgui/style/property/StyleProperty
   method public setNegativeCoded (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setWriter (Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
   method public toString ()Ljava/lang/String;
-  method public webInitial (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleProperty;
-  method public webKeywordInitial (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleProperty;
   method public write (Ljava/lang/Object;)Ljava/lang/String;
   method public writtenInitial ()Ljava/lang/Object;
   method public,final spread ()I
@@ -14428,7 +14410,6 @@ com/crystalgui/style/property/layout/FlexShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
-  method public,static isOmitted (Ldev/vfyjxf/taffy/style/TaffyDimension;)Z
 com/crystalgui/style/property/layout/FlowDisplay
   access public,final,enum
   extends java/lang/Enum
@@ -17267,7 +17248,7 @@ com/crystalgui/style/property/visual/text/FontShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
-  method public,static systemFamily (Ljava/util/List;Z)Ljava/util/List;
+  method public,static systemFamily (Ljava/util/List;)Ljava/util/List;
 com/crystalgui/style/property/visual/text/FontSizeValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
@@ -18222,6 +18203,7 @@ com/crystalgui/style/sheet/CustomMedia
 com/crystalgui/style/sheet/DeclarationParser
   access public,final
   extends java/lang/Object
+  method public,static parseAttribute (Ljava/lang/String;)Ljava/util/List;
   method public,static parseBlock (Ljava/lang/String;)Ljava/util/List;
   method public,static parseVariables (Ljava/lang/String;)Ljava/util/Map;
 com/crystalgui/style/sheet/ElementDeclarations
@@ -18391,6 +18373,7 @@ com/crystalgui/style/sheet/SheetUrls
 com/crystalgui/style/sheet/SourcePlace
   access public,final,record
   extends java/lang/Record
+  field public,static,final ATTRIBUTE Lcom/crystalgui/style/sheet/SourcePlace;
   field public,static,final INLINE Lcom/crystalgui/style/sheet/SourcePlace;
   method public <init> (Ljava/lang/String;ILjava/lang/String;)V
   method public line ()I
@@ -21205,7 +21188,6 @@ com/crystalgui/ui/box/InlineText
   method public,abstract inlineContent (Z)Ljava/lang/String;
   method public,abstract inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
   method public,abstract inlineDrawSolid (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFI)V
-  method public,abstract inlineLineHeight ()F
   method public,abstract inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
   method public,abstract inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,abstract inlineSpans (ILjava/lang/String;)Ljava/util/List;
@@ -21517,7 +21499,6 @@ com/crystalgui/ui/data/UiDataKeys
 com/crystalgui/ui/dom/Attribute
   access public,final
   extends java/lang/Object
-  field public,static,final CSS_DEFAULTS Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final DEFAULT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final ENABLED Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final FOCUS_POLICY Lcom/crystalgui/ui/dom/Attribute;
@@ -21997,7 +21978,6 @@ com/crystalgui/ui/dom/UIElement
   method public consumesTextInput ()Z
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentSize ()[F
-  method public defaultsSource ()Lcom/crystalgui/style/Styleable;
   method public drawsOwnScrollbars ()Z
   method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public exitOnRemove (Z)Lcom/crystalgui/ui/dom/UIElement;
@@ -22083,7 +22063,6 @@ com/crystalgui/ui/dom/UIElement
   method public triggerState (Ljava/lang/String;Z)I
   method public variablesChanged ()V
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,final allowsUserScrolling ()Z
   method public,final backdropOver ()[[F
   method public,final bind (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
@@ -22094,7 +22073,6 @@ com/crystalgui/ui/dom/UIElement
   method public,final computedStyle ()Lcom/crystalgui/style/ComputedStyle;
   method public,final containsSurfacePoint (FF)Z
   method public,final contentLanguage ()Ljava/lang/String;
-  method public,final cssDefaults ()Lcom/crystalgui/style/CssDefaults;
   method public,final customStates ()Ljava/util/Set;
   method public,final focusPolicy ()Lcom/crystalgui/ui/input/FocusPolicy;
   method public,final forEachInheritor (Ljava/util/function/Consumer;)V
@@ -22120,7 +22098,6 @@ com/crystalgui/ui/dom/UIElement
   method public,final isHitTest ()Z
   method public,final isHovered ()Z
   method public,final isInertAttribute ()Z
-  method public,final isPart ()Z
   method public,final isPressed ()Z
   method public,final isScrollContainer ()Z
   method public,final isScrollExempt ()Z
@@ -22130,14 +22107,12 @@ com/crystalgui/ui/dom/UIElement
   method public,final leavesOutContents ()Z
   method public,final leavesOutStyle ()Z
   method public,final matchesType (Ljava/lang/String;)Z
-  method public,final namedByItsWidgetRules ()Z
   method public,final onStateReported (Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public,final onThemeLightChanged ()V
   method public,final opener ()Lcom/crystalgui/ui/dom/UIElement;
   method public,final ownShadow ()Lcom/crystalgui/style/StyleScope;
   method public,final paintsItsOwnContent ()Z
   method public,final partName ()Ljava/lang/String;
-  method public,final reachedByItsWidgetRules ()Z
   method public,final rememberSize (FF)V
   method public,final rememberedSize (Z)F
   method public,final removeSelf ()V
@@ -23571,7 +23546,6 @@ com/crystalgui/widget/collection/list/ListView
   method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggle (I)Lcom/crystalgui/widget/collection/list/ListView;
   method public updateWindow ()V
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static getDEFAULT_ROW_HEIGHT ()F
   method public,static setDefaultContextMenuInstaller (Ljava/util/function/Consumer;)V
 com/crystalgui/widget/collection/list/RowEditing
@@ -23660,7 +23634,6 @@ com/crystalgui/widget/collection/table/TableView
   method public resizeColumnTo (Lcom/crystalgui/widget/collection/table/TableColumn;F)Lcom/crystalgui/widget/collection/table/TableView;
   method public resolvedWidths ()Ljava/util/List;
   method public toggleSort (Lcom/crystalgui/widget/collection/table/TableColumn;)Lcom/crystalgui/widget/collection/table/TableView;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/collection/tree/TreeEditCommands
   access public,final
   extends java/lang/Object
@@ -23873,7 +23846,6 @@ com/crystalgui/widget/collection/tree/TreeView
   method public toggleExpanded (Ljava/lang/Object;)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public toggleExpandedAt (I)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleRows ()Ljava/util/List;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/collection/tree/TreeViewCommands
   access public,final
   extends java/lang/Object
@@ -24003,7 +23975,6 @@ com/crystalgui/widget/composite/CreateMenu
   method public treeView ()Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleEntries ()Ljava/util/List;
   method public visibleOffers ()Ljava/util/List;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/composite/RadarChart
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -24043,7 +24014,6 @@ com/crystalgui/widget/composite/RadarChart
   method public setValues ([D)Lcom/crystalgui/widget/composite/RadarChart;
   method public value (Ljava/lang/String;)D
   method public values ()[D
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/composite/RadarChart$Axis
   access public,final,record
   extends java/lang/Record
@@ -24093,7 +24063,6 @@ com/crystalgui/widget/composite/SearchField
   method public setNotFound (Z)Lcom/crystalgui/widget/composite/SearchField;
   method public setPlaceholder (Ljava/lang/String;)Lcom/crystalgui/widget/composite/SearchField;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/composite/SearchField;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static optionToggle (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/control/Button;
   method public,static setOptionOn (Lcom/crystalgui/widget/control/Button;Z)V
 com/crystalgui/widget/composite/SearchTree
@@ -24374,7 +24343,6 @@ com/crystalgui/widget/config/ConfiguratorPanel
   method public row (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/widget/config/ConfigControl;)Lcom/crystalgui/widget/config/Configurator;
   method public scrollExtent (Z)F
   method public setValue (Ljava/lang/String;Ljava/lang/Object;)V
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/config/PanelForm
   access public,final
   extends java/lang/Object
@@ -24767,7 +24735,6 @@ com/crystalgui/widget/control/Button
   method public setPreIcon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/control/Button;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/control/Button;
   method public setUnderlay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/control/Button;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/Checkbox
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -24790,7 +24757,6 @@ com/crystalgui/widget/control/Checkbox
   method public setChecked (Z)Lcom/crystalgui/widget/control/Checkbox;
   method public setGroup (Lcom/crystalgui/widget/control/CheckboxGroup;)Lcom/crystalgui/widget/control/Checkbox;
   method public setLabel (Ljava/lang/String;)Lcom/crystalgui/widget/control/Checkbox;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/CheckboxGroup
   access public,final
   extends java/lang/Object
@@ -24827,7 +24793,6 @@ com/crystalgui/widget/control/Slider
   method public setStep (F)Lcom/crystalgui/widget/control/Slider;
   method public setValue (F)Lcom/crystalgui/widget/control/Slider;
   method public valueAt (FF)F
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/Switch
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -24844,7 +24809,6 @@ com/crystalgui/widget/control/Switch
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/control/Switch;
   method public isChecked ()Z
   method public setChecked (Z)Lcom/crystalgui/widget/control/Switch;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/TextField
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -24995,7 +24959,6 @@ com/crystalgui/widget/display/EmptyState
   method public setLine (ILjava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
   method public setLines ([Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
   method public setVacant (Z)Lcom/crystalgui/widget/display/EmptyState;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
 com/crystalgui/widget/display/FrameScrollbar
   access public
@@ -25146,7 +25109,6 @@ com/crystalgui/widget/display/ProgressBar
   method public fraction ()F
   method public isIndeterminate ()Z
   method public setFraction (F)V
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/display/SpanTrack
   access public
   extends com/crystalgui/widget/display/TimelineTrack
@@ -25203,7 +25165,6 @@ com/crystalgui/widget/display/SymbolIcon
   method public showFile (Ljava/lang/String;Lcom/crystalgui/text/lang/SymbolInfo;Ljava/nio/file/Path;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public showNothing ()Lcom/crystalgui/widget/display/SymbolIcon;
   method public showPicture (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/widget/display/SymbolIcon;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static classFor (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Ljava/lang/String;
@@ -25310,7 +25271,6 @@ com/crystalgui/widget/dnd/DragGhost
   field public,static,final UNLABELLED_STATE Ljava/lang/String;
   method public <init> ()V
   method public apply (Lcom/crystalgui/ui/service/DragPreview;)V
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/dnd/DragGhostPresenter
   access public,final
   extends java/lang/Object
@@ -25490,7 +25450,6 @@ com/crystalgui/widget/game/EntityView
   method public pose ()Lcom/crystalgui/core/property/Property;
   method public show (Lcom/crystalgraphics/mc/render/entity/CgEntityPicture;)Lcom/crystalgui/widget/game/EntityView;
   method public showName ()Lcom/crystalgui/core/property/Property;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/EntityView$Look
   access public,final,record
   extends java/lang/Record
@@ -25550,7 +25509,6 @@ com/crystalgui/widget/game/ItemSlot
   method public slot ()Lcom/crystalgui/core/property/Property;
   method public slotModel ()Lcom/crystalgraphics/mc/container/CgContainers$Slot;
   method public slotModel (Lcom/crystalgraphics/mc/container/CgContainers$Slot;)Lcom/crystalgui/widget/game/ItemSlot;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/ItemTooltip
   access public,final
   extends com/crystalgui/widget/overlay/Tooltip
@@ -25594,7 +25552,6 @@ com/crystalgui/widget/game/ItemView
   method public shown ()Lcom/crystalgraphics/mc/item/CgItemStack;
   method public tooltip ()Lcom/crystalgui/core/property/Property;
   method public tooltipLines (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/game/ItemView;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/ItemView$TooltipStyle
   access public,final,enum
   extends java/lang/Enum
@@ -25618,7 +25575,6 @@ com/crystalgui/widget/game/LabelView
   method public shadow ()Lcom/crystalgui/core/property/Property;
   method public text ()Lcom/crystalgui/core/property/Property;
   method public translated ()Lcom/crystalgui/core/property/Property;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/game/MenuApplication
   access public,final
   extends java/lang/Object
@@ -25897,7 +25853,6 @@ com/crystalgui/widget/graph/node/NodeCreationMenu
   method public openAll (FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/node/NodeCreationMenu;
   method public openForInput (Ljava/lang/String;Lcom/crystalgui/graph/TypeCompatibility;FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/node/NodeCreationMenu;
   method public openForOutput (Ljava/lang/String;Lcom/crystalgui/graph/TypeCompatibility;FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/node/NodeCreationMenu;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/graph/node/NodeFieldBinder
   access public,final
   extends java/lang/Object
@@ -25934,7 +25889,6 @@ com/crystalgui/widget/image/ImagePicker
   method public take (Lcom/crystalgui/ui/service/TransferFiles;)V
   method public take (Lcom/crystalgui/ui/service/TransferPicture;)V
   method public take (Ljava/lang/String;)V
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/image/PickedImage
   access public,final,record
   extends java/lang/Record
@@ -26063,7 +26017,6 @@ com/crystalgui/widget/layout/Tab
   method public isChecked ()Z
   method public isClosable ()Z
   method public setClosable (Z)Lcom/crystalgui/widget/layout/Tab;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/layout/TabView
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -26151,6 +26104,7 @@ com/crystalgui/widget/media/MediaBar
   method protected <init> ()V
   method protected,final fade (FZ)V
   method protected,final peek (ZZ)F
+  field protected,static,final LIVE J
   method protected,final peekBox ()Lcom/crystalgui/ui/dom/UIElement;
   method protected,final peekSays (FLjava/lang/String;)V
   method protected,final playButton (Lcom/crystalgui/widget/composite/ActionButton;)Lcom/crystalgui/widget/composite/ActionButton;
@@ -26360,7 +26314,6 @@ com/crystalgui/widget/overlay/Dropdown
   method public select (I)Lcom/crystalgui/widget/overlay/Dropdown;
   method public select (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public setGroups (Ljava/util/List;)Lcom/crystalgui/widget/overlay/Dropdown;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/Dropdown$Group
   access public,final,record
   extends java/lang/Record
@@ -26427,7 +26380,6 @@ com/crystalgui/widget/overlay/Menu
   method public reposition ()V
   method public setSubmenuDelay (F)V
   method public typingGoesTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/MenuBuilder
   access public,final
   extends java/lang/Object
@@ -26462,7 +26414,6 @@ com/crystalgui/widget/overlay/MenuItem
   method public setCheckable (Z)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setIcon (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setSelected (Z)Lcom/crystalgui/widget/overlay/MenuItem;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/PasteAttributesDialog
   access public,final
   extends java/lang/Object
@@ -26527,7 +26478,6 @@ com/crystalgui/widget/overlay/Popover
   method public showAt (FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showAt (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,final setCrossAlign (Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)V
   method public,final setPreferredSide (Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
   method public,static hostFor (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
@@ -26583,7 +26533,6 @@ com/crystalgui/widget/overlay/Tooltip
   method public anchor ()Lcom/crystalgui/ui/dom/UIElement;
   method public cancelPendingShow ()Lcom/crystalgui/widget/overlay/Tooltip;
   method public clearRegions ()Lcom/crystalgui/widget/overlay/Tooltip;
-  method public defaultsSource ()Lcom/crystalgui/style/Styleable;
   method public detach ()V
   method public getAnchor ()Lcom/crystalgui/ui/dom/UIElement;
   method public getBaseText ()Ljava/lang/String;
@@ -26610,7 +26559,6 @@ com/crystalgui/widget/overlay/Tooltip
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showAfterDelay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
 com/crystalgui/widget/scene/SceneCamera
   access public,final
@@ -26823,7 +26771,6 @@ com/crystalgui/widget/scene/SceneView
   method public view ()Lcom/crystalgraphics/render/view/CgView;
   method public view (Lcom/crystalgui/widget/scene/SceneCamera$View;)Lcom/crystalgui/widget/scene/SceneView;
   method public view (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static showsBlocks ()Z
 com/crystalgui/widget/scene/SceneView$Layers
   access public,final,record
@@ -27022,7 +26969,6 @@ com/crystalgui/widget/scroll/Scroller
   method public tail ()Lcom/crystalgui/ui/dom/UIElement;
   method public thumb ()Lcom/crystalgui/ui/dom/UIElement;
   method public track ()Lcom/crystalgui/ui/dom/UIElement;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/scroll/Scroller$Orientation
   access public,final,enum
   extends java/lang/Enum
@@ -27064,7 +27010,6 @@ com/crystalgui/widget/scroll/ScrollerView
   method public setScroll (FF)Lcom/crystalgui/widget/scroll/ScrollerView;
   method public setScrollbarsVisible (Z)Lcom/crystalgui/widget/scroll/ScrollerView;
   method public verticalScroller ()Lcom/crystalgui/widget/scroll/Scroller;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/surface/DropHandler
   access public,abstract,interface
   extends java/lang/Object
@@ -27296,7 +27241,6 @@ com/crystalgui/widget/surface/insert/InsertMenu
   method public header ()Lcom/crystalgui/ui/dom/UIElement;
   method public openAtWorld (FF)Lcom/crystalgui/widget/surface/insert/InsertMenu;
   method public showHeader (Z)Lcom/crystalgui/widget/surface/insert/InsertMenu;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/surface/insert/InsertMenu$Row
   access public,final,record
   extends java/lang/Record
@@ -27885,7 +27829,6 @@ com/crystalgui/widget/text/UIText
   method public inlineContent (Z)Ljava/lang/String;
   method public inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
   method public inlineDrawSolid (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFI)V
-  method public inlineLineHeight ()F
   method public inlineOffset (Z)I
   method public inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
   method public inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
@@ -28358,7 +28301,6 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   method public showProblems (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/List;Lcom/crystalgui/ui/dom/UIElement;)V
   method public showProblemsAt (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/List;FFF)V
   method public shownSymbol ()Lcom/crystalgui/text/lang/SymbolInfo;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/texteditor/doc/HoverCards
   access public,abstract,interface
   extends java/lang/Object
@@ -28688,7 +28630,6 @@ com/crystalgui/widget/texteditor/suggest/CompletionPopup
   method public rowList ()Lcom/crystalgui/widget/collection/list/ListView;
   method public setAnchor (FFF)V
   method public visibleRows ()Ljava/util/List;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/texteditor/suggest/CompletionPopup$AcceptKey
   access public,final,record
   extends java/lang/Record
@@ -29946,10 +29887,6 @@ com/crystalgui/workbench/dock/layout/DockPath
   method public toString ()Ljava/lang/String;
   method public,static of ([I)Lcom/crystalgui/workbench/dock/layout/DockPath;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/workbench/dock/layout/DockPath;
-com/crystalgui/workbench/dock/panel/ContributedContent
-  access public,final
-  extends java/lang/Object
-  method public,static hosted (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/workbench/dock/panel/DockInput
   access public,final
   extends java/lang/Object
@@ -30599,6 +30536,7 @@ com/crystalgui/workbench/preview/PictureCanvas
   implements com/crystalgui/core/data/DataProvider
   method public <init> ()V
   method public actualSize ()V
+  field public,final onShapeClicked Lcom/crystalgui/core/signal/Signal$Value;
   method public clear ()V
   method public copy (Ljava/lang/String;[B)V
   method public fit ()V
@@ -30613,6 +30551,7 @@ com/crystalgui/workbench/preview/PictureCanvas
   method public setGridShown (Z)V
   method public setTransparencyShown (Z)V
   method public show (Lcom/crystalgraphics/media/image/CgImage;)V
+  method public outline ([F)V
   method public show (Lcom/crystalgraphics/svg/SvgPicture;)V
   method public writeViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public zoomIn ()V
