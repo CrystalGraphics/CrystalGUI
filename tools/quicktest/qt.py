@@ -158,9 +158,12 @@ def run(module, source_set, classes):
     modules = modules_of(cfg)
     test_module = os.path.join(ROOT, module)
     sources = Sources(modules, test_module, source_set)
+    # Everything is compiled against, but only what Gradle's test runs with is run with: another module's services
+    # would load into it
+    running = modules_of({"CP": cfg["CP"], "COMPILECP": []})
     # Source resources ahead of the built ones, so an edited stylesheet is read as it is on disk
     front = [os.path.join(test_module, "src", source_set, "resources")]
-    front += [os.path.join(m, "src", "main", "resources") for m in modules]
+    front += [os.path.join(m, "src", "main", "resources") for m in running]
 
     start = time.time()
     os.makedirs(CACHE, exist_ok=True)
@@ -172,7 +175,8 @@ def run(module, source_set, classes):
         compiled = time.time()
         print("compiled %d files in %.1fs" % (count, compiled - start), flush=True)
 
-        classpath = [out] + front + [c for _, c in sources.roots] + cfg["CP"]
+        built = [c for _, c in sources.roots if c.split(os.sep + "build" + os.sep)[0] in running]
+        classpath = [out] + front + built + cfg["CP"]
         process = subprocess.Popen(
             [cfg["JAVA"], argfile(work, "java.args", cfg["JVM"] + [
                 "-cp", os.pathsep.join(classpath), "org.junit.runner.JUnitCore", *classes])],
