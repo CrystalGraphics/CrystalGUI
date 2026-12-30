@@ -61,7 +61,9 @@
     }
     const old = new Map(all().map(e => [e, getComputedStyle(e).display]));
     // Floats only do anything among blocks, so a page with one keeps its blocks. CrystalGUI has both
-    const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none');
+    // Loose table parts in the body need it a block too, to stand in an anonymous table
+    const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none')
+      || [...document.body.children].some(e => /^table-/.test(old.get(e)));
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
       if (/^(FIELDSET|BUTTON|INPUT|SELECT|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
