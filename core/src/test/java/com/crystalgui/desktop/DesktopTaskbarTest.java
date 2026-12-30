@@ -78,6 +78,40 @@ public class DesktopTaskbarTest extends UiDocumentTestBase {
         return entry;
     }
 
+    @Test
+    public void anAutoHiddenBarGivesItsRowToWindowsAndComesBackAtTheEdge() {
+        build();
+        WindowFrame frame = open("One");
+        frame.maximize();
+        settle();
+        float shown = frame.box().height();
+
+        desktop.desktopSettings().setTaskbarAutoHide(true);
+        move(200, 100);
+        for (int i = 0; i < 60; i++) frame(0.05f);
+        assertTrue("nothing holds it, so it goes", taskbar.hasState("tucked"));
+        assertEquals("the window has the whole height", 300f, frame.box().height(), 0.5f);
+        assertTrue(shown < 300f);
+
+        move(200, 298);
+        settle();
+        assertFalse("the edge calls it", taskbar.hasState("tucked"));
+    }
+
+    @Test
+    public void anAutoHiddenBarSlidesRatherThanJumps() {
+        Desktop.setAnimationsEnabled(true);
+        try {
+            build();
+            desktop.desktopSettings().setTaskbarAutoHide(true);
+            move(200, 100);
+            for (int i = 0; i < 9; i++) frame(0.05f);
+            assertFalse("it is on its way down", taskbar.getAnimations().isEmpty());
+        } finally {
+            Desktop.setAnimationsEnabled(false);
+        }
+    }
+
     // ── The strip is the registry, rendered ─────────────────────────────────
 
     @Test

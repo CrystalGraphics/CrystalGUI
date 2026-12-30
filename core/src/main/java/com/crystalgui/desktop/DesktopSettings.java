@@ -40,6 +40,10 @@ public final class DesktopSettings {
             List.of(TaskbarCombine.ALWAYS.id(), TaskbarCombine.WHEN_FULL.id(), TaskbarCombine.NEVER.id()),
             TaskbarCombine.ALWAYS.id());
 
+    /** Whether the taskbar stays out of the way until the pointer reaches the bottom edge. */
+    public static final Setting<Boolean> TASKBAR_AUTO_HIDE =
+            Setting.bool("taskbar.autoHide", "Automatically hide the taskbar", false);
+
     /** A setting changed, by the user or by a load. */
     public final Signal.Action onDidChange = new Signal.Action();
 
@@ -71,6 +75,14 @@ public final class DesktopSettings {
     public void setTaskbarCombine(TaskbarCombine mode) {
         Objects.requireNonNull(mode, "mode");
         store.set(SettingsLayer.USER, TASKBAR_COMBINE, mode.id());
+    }
+
+    public boolean taskbarAutoHide() {
+        return store.get(TASKBAR_AUTO_HIDE);
+    }
+
+    public void setTaskbarAutoHide(boolean autoHide) {
+        store.set(SettingsLayer.USER, TASKBAR_AUTO_HIDE, autoHide);
     }
 
     /** Loads the settings from {@code config} and saves every later change there. */

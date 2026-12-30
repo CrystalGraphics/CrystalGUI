@@ -35,6 +35,26 @@ taskbar {
         left: 0;
     }
 
+    /* Over the windows, which have the whole height, and down to its 2px top light while nothing holds it */
+    &:state(auto-hide) {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        transform: translateY(0px);
+        transition: transform 360ms spring(0);
+    }
+
+    /* Springs both ways: from rest, and turned around mid-slide at the speed it had. No bounce, or the bar would lift
+       off the edge */
+    &:state(tucked) {
+        transform: translateY(calc(100% - 2px));
+        transition: transform 460ms spring(0);
+    }
+
+    &:state(still) {
+        transition: none;
+    }
+
     :focus-visible {
         outline: var(--border-width) solid var(--taskbar-focus-ring);
     }
@@ -322,6 +342,10 @@ desktop:state(screen-over-game) > taskbar {
 taskbar:state(entering) {
     animation: taskbar-slide-in 380ms linear(0, 0.1559, 0.2918, 0.4095, 0.5111, 0.5981, 0.6723, 0.7351, 0.7879, 0.8319, 0.8683, 0.8981, 0.9222, 0.9416, 0.9568, 0.9688, 0.9779, 0.9847, 0.9898, 0.9934, 0.9959, 0.9976, 0.9987, 0.9993, 0.9997, 0.9999, 1, 1, 1, 1, 1) both, taskbar-fade-in 120ms linear both;
 
+}
+
+/* Also how a hidden bar is revealed, whose slide is its transition above */
+taskbar:state(entering), taskbar:state(revealing) {
     .taskbar-highlight {
         animation: taskbar-edge-draw 800ms cubic-bezier(0.333333, 1, 0.666667, 1) 110ms both,
                    taskbar-fade-in 200ms linear 110ms both;

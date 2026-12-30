@@ -193,6 +193,11 @@ public final class TaskbarPreviews {
         });
     }
 
+    /** Whether a preview is up, one window's or a row of them. */
+    boolean isUp() {
+        return showing != null || rowEntry != null;
+    }
+
     /** The window the panel is showing, or null when it is not up. */
     @Nullable
     WindowFrame showingFrame() {

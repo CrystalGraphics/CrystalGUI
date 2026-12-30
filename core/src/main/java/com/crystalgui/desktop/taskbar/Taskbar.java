@@ -199,7 +199,9 @@ public class Taskbar extends UIElement {
         // stops when the bar leaves the tree and starts again when it comes back.
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.scheduler().everyIfAbsent(this, widthWatch);
+            if (document == null) return;
+            document.scheduler().everyIfAbsent(this, widthWatch);
+            document.scheduler().everyIfAbsent(this, autoHideTick);
         });
         // An application installed late gives its pin a button
         whileConnected(() -> desktop().applications().onDidChange.connect(this::refresh));
@@ -740,6 +742,19 @@ public class Taskbar extends UIElement {
                 && Math.abs(bar.width() - refreshedWidth) > 0.5f) refresh();
     };
 
+    private final TaskbarAutoHide autoHide = new TaskbarAutoHide(this);
+    private final FrameScheduler.Hook autoHideTick = autoHide::tick;
+
+    /** Whether the launcher, a jump list, a preview, a drag along the bar or a window's flash is up on it. */
+    boolean hasSomethingUp() {
+        if (start.launcher().isOpen() || previews.isUp() || reorder.isDragging()) return true;
+        for (int i = 0; i < entries.children().size(); i++) {
+            UIElement entry = (UIElement) entries.children().get(i);
+            if (entry.hasState(MENU_OPEN_STATE) || entry.hasState(ATTENTION_STATE)) return true;
+        }
+        return false;
+    }
+
     /** Whether this refresh combined applications' windows onto one button. */
     private boolean combined = true;
 
@@ -1098,6 +1113,12 @@ public class Taskbar extends UIElement {
         // LEFT THE TREE WHILE LEAVING, whose end never ran.
         if (!barShown) gone();
         else playEnter();
+    }
+
+    /** The buttons rise again as a fully hidden bar comes back. */
+    void playReveal() {
+        stopMotion();
+        motion = TaskbarMotion.reveal(this, buttons());
     }
 
     private void playEnter() {

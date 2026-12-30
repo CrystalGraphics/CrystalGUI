@@ -60,6 +60,7 @@ public final class DesktopCommands {
     public static final String COMBINE_ALWAYS = "desktop.combineAlways";
     public static final String COMBINE_WHEN_FULL = "desktop.combineWhenFull";
     public static final String COMBINE_NEVER = "desktop.combineNever";
+    public static final String TASKBAR_AUTO_HIDE = "desktop.taskbarAutoHide";
     public static final String TASKBAR_DESIGNER = "desktop.taskbarDesigner";
     public static final String FRAME_STATS = "desktop.frameStats";
     public static final String FRAME_STATS_DETAIL = "desktop.frameStatsDetail";
@@ -149,6 +150,20 @@ public final class DesktopCommands {
         // the same IMPORTANT slots on the same island and the loser's sliders would silently stop doing
         // anything -- which reads as the tool being broken rather than as there being two of it.
         // COMBINE TASKBAR BUTTONS, Windows' three choices, one of them ticked
+        registry.register(Command.of(TASKBAR_AUTO_HIDE, "Automatically hide the taskbar")
+                .menu(MenuId.TASKBAR_CONTEXT, "4_show", 10)
+                .run(context -> {
+                    Desktop desktop = desktopFor(context);
+                    if (desktop == null) return;
+                    DesktopSettings settings = desktop.desktopSettings();
+                    settings.setTaskbarAutoHide(!settings.taskbarAutoHide());
+                })
+                .enabledWhen(context -> desktopFor(context) != null)
+                .toggledWhen(context -> {
+                    Desktop desktop = desktopFor(context);
+                    return desktop != null && desktop.desktopSettings().taskbarAutoHide();
+                }));
+
         combineCommand(registry, COMBINE_ALWAYS, "Combine buttons: Always", TaskbarCombine.ALWAYS, 10);
         combineCommand(registry, COMBINE_WHEN_FULL, "Combine buttons: When taskbar is full",
                 TaskbarCombine.WHEN_FULL, 20);

@@ -6253,6 +6253,7 @@ com/crystalgui/desktop/DesktopCommands
   field public,static,final SHOW_DESKTOP Ljava/lang/String;
   field public,static,final SWITCH_WINDOW Ljava/lang/String;
   field public,static,final SWITCH_WINDOW_BACK Ljava/lang/String;
+  field public,static,final TASKBAR_AUTO_HIDE Ljava/lang/String;
   field public,static,final TASKBAR_DESIGNER Ljava/lang/String;
   method public,static open (Lcom/crystalgui/desktop/Desktop;Lcom/crystalgui/application/ApplicationKind;)V
   method public,static register ()V
@@ -6281,9 +6282,12 @@ com/crystalgui/desktop/DesktopSettings
   extends java/lang/Object
   field public,final onDidChange Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final FILE Ljava/lang/String;
+  field public,static,final TASKBAR_AUTO_HIDE Lcom/crystalgui/core/settings/Setting;
   field public,static,final TASKBAR_COMBINE Lcom/crystalgui/core/settings/Setting;
+  method public setTaskbarAutoHide (Z)V
   method public setTaskbarCombine (Lcom/crystalgui/desktop/taskbar/TaskbarCombine;)V
   method public store ()Lcom/crystalgui/core/settings/Settings;
+  method public taskbarAutoHide ()Z
   method public taskbarCombine ()Lcom/crystalgui/desktop/taskbar/TaskbarCombine;
 com/crystalgui/desktop/SnapPreview
   access public,final

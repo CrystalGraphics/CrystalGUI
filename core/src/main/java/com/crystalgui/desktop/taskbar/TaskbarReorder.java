@@ -103,6 +103,10 @@ final class TaskbarReorder {
     }
 
     /** True once, for the release of a press that became a drag. */
+    boolean isDragging() {
+        return live;
+    }
+
     boolean swallowClick() {
         boolean was = swallow;
         swallow = false;

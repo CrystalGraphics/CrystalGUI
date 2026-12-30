@@ -29,7 +29,7 @@ import java.util.List;
 final class TaskbarMotion {
 
     /** The bar's states while it plays. */
-    static final String ENTERING = "entering", LEAVING = "leaving-screen";
+    static final String ENTERING = "entering", LEAVING = "leaving-screen", REVEALING = "revealing";
 
     private final List<UIElement> buttons;
     private Connection playing = Connection.DISCONNECTED;
@@ -40,11 +40,20 @@ final class TaskbarMotion {
 
     /** {@code bar} slides in, its top light draws out from the middle, and {@code buttons} rise into it in their order. */
     static TaskbarMotion enter(UIElement bar, List<? extends UIElement> buttons) {
+        return rise(bar, ENTERING, buttons);
+    }
+
+    /** As {@link #enter} for a bar already sliding back by itself: only its light and its buttons play. */
+    static TaskbarMotion reveal(UIElement bar, List<? extends UIElement> buttons) {
+        return rise(bar, REVEALING, buttons);
+    }
+
+    private static TaskbarMotion rise(UIElement bar, String state, List<? extends UIElement> buttons) {
         TaskbarMotion motion = new TaskbarMotion(buttons);
         if (!WindowAnimator.isEnabled()) return motion;
         for (int i = 0; i < motion.buttons.size(); i++) motion.mark(motion.buttons.get(i), "--taskbar-rise-index", i);
         // At rest once in: nothing to hold
-        motion.playing = bar.playState(ENTERING, motion::stop);
+        motion.playing = bar.playState(state, motion::stop);
         return motion;
     }
 
