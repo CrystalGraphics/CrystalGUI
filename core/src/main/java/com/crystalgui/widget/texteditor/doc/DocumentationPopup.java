@@ -336,8 +336,9 @@ public final class DocumentationPopup extends Popover {
     @Getter
     private boolean pinned;
 
-    /** Open but unseen, so the first real showing costs what a later one does. @see #warm */
-    private static final String WARMING_STATE = "warming";
+    /** Where a warming popup is put: no viewport reaches it, so nothing of it can show. */
+    private static final float UNSEEN = -1e5f;
+    /** Open off screen, so the first real showing costs what a later one does. @see #warm */
     private boolean warming;
     /** Shown at least once, so there is nothing left to warm. */
     private boolean opened;
@@ -933,8 +934,9 @@ public final class DocumentationPopup extends Popover {
         // MANUAL, so opening it unseen closes nobody's menu
         setMode(Mode.MANUAL);
         show(window, sample, 0f, 0f, 0f);
+        // Off screen rather than `visibility: hidden`, which leaves a frame of it to be seen
+        moveTo(UNSEEN, UNSEEN);
         warming = true;
-        setState(WARMING_STATE, true);
     }
 
     /** Whether it is open unseen, by {@link #warm}. */
@@ -947,7 +949,6 @@ public final class DocumentationPopup extends Popover {
         if (!warming) return;
         warming = false;
         hide();
-        setState(WARMING_STATE, false);
         setMode(Mode.AUTO);
     }
 

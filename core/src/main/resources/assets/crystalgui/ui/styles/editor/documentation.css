@@ -24,11 +24,6 @@ documentationpopup {
     /* Read, so its words are copied; a drag anywhere else moves it */
     user-select: contain;
 
-    /* Opened once ahead of the first hover, to pay that showing's setup unseen */
-    &:state(warming) {
-        visibility: hidden;
-    }
-
     .documentation-problem-actions,
     .documentation-footer {
         user-select: none;

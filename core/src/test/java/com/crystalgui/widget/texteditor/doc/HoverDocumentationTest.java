@@ -161,6 +161,28 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         return editor.documentationPopup() != null && editor.documentationPopup().isOpen();
     }
 
+    /** The warm-up opens the popup and closes it, fade included, and no frame of that may be on screen. */
+    @Test
+    public void theWarmUpIsNeverOnScreen() {
+        document.styleEngine().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                "documentationpopup { transition: opacity 0.1s, display 0.1s allow-discrete; }"));
+        editor.langFeatures().warmDocumentation();
+        int warmed = 0;
+        int fading = 0;
+        for (int i = 0; i < 30; i++) {
+            passTime(0.016f);
+            document.frame(0.016f, 800, 600);
+            DocumentationPopup popup = editor.documentationPopup();
+            // Open and not warming is a real hover
+            if (popup.box() == null || popup.isOpen() && !popup.isWarming()) continue;
+            if (popup.isWarming()) warmed++;
+            else fading++;
+            assertTrue("frame " + i + " at " + popup.box().worldX(), popup.box().worldX() + popup.box().width() < 0f);
+        }
+        assertTrue("it never warmed", warmed > 0);
+        assertTrue("it never faded out", fading > 0);
+    }
+
     /** Resting on a token opens the popup — no keystroke involved. */
     @Test
     public void restingOnATokenOpensTheDocumentation() {
