@@ -356,7 +356,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
      *
      * <p>A container in a {@code ToolWindowFloat} would otherwise draw its own header immediately below
      * the frame's caption: two title rows, one of them nearly empty, in a panel that is already small.
-     * It is the same fault {@code CrystalEditor}'s menu bar had and the same seam fixes it — the header
+     * It is the same fault {@code Crystal}'s menu bar had and the same seam fixes it — the header
      * is <b>moved</b> into the caption and moved back when the frame lets go, so there is only ever one
      * of it and every listener on it stays where the user can reach.</p>
      *

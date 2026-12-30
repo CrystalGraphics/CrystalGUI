@@ -126,7 +126,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
      *
      * <h3>What it replaced</h3>
      *
-     * <p>{@code WorkbenchSession.tick()}, called every frame from {@code CrystalEditor}'s ticker, purely
+     * <p>{@code WorkbenchSession.tick()}, called every frame from {@code Crystal}'s ticker, purely
      * to re-attempt an expansion that could not happen yet: a folder cannot be expanded before the
      * listing revealing it lands, and listings arrive over several frames. So the restore asked "has it
      * arrived?" sixty times a second and gave up after a fixed number of tries.</p>

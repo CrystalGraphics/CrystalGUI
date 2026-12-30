@@ -216,7 +216,7 @@ public class ScrollerView extends UIElement implements ViewState {
         // viewport, and it must also be able to FILL one.
         //
         // Nothing inside could fill before this. A window's content slot is a ScrollerView, so the whole
-        // Crystal Editor -- rails, project panel, tab strip, editor, console, status bar -- was laid out
+        // Crystal -- rails, project panel, tab strip, editor, console, status bar -- was laid out
         // at its own natural height inside a 490px window: measured at `slot 582x78` under a
         // `scrollerview 582x468`, which on screen is a menu bar, a 78px sliver and nothing else. It reads
         // as the workbench having failed to build rather than as the box around it having no height.

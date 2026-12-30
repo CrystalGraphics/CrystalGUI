@@ -69,7 +69,7 @@ com/crystalgui/app/bank/BankExample$Account
   field public history Ljava/util/List;
   field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
   method public <init> ()V
-com/crystalgui/app/crystaleditor/CrystalEditor
+com/crystalgui/app/crystal/Crystal
   access public,final
   extends java/lang/Object
   field public,static,final EDITOR_CLASS Ljava/lang/String;

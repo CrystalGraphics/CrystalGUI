@@ -49,7 +49,7 @@ public class LayeringTest {
             // files: putting a class that names a node there would put the engine on a dedicated
             // server's classpath, which is the one thing `headlessTest` exists to prevent. And it
             // is not the workbench's, because four things outside the workbench open documents --
-            // CrystalEditor, the shader graph, the dock and WorkbenchSettings.
+            // Crystal, the shader graph, the dock and WorkbenchSettings.
             "com/crystalgui/document/",
             "com/crystalgui/desktop/",
             // ONE LAYER, and its sub-packages are organisational rather than ordered: a prefix
@@ -398,7 +398,7 @@ public class LayeringTest {
      * <p><b>What it deliberately does not yet assert</b> is the whole rule: nothing under {@code app/}
      * or {@code language/} may name the engine. Both still do, and porting them is the point of two
      * later steps rather than something to smuggle in here — an assertion that fails, or one that is
-     * ignored, is worse than the narrow one that passes. {@code CrystalEditor} holds a {@code Workbench}
+     * ignored, is worse than the narrow one that passes. {@code Crystal} holds a {@code Workbench}
      * field, and the Run shell names it in four files that live in another worktree.</p>
      */
     @Test

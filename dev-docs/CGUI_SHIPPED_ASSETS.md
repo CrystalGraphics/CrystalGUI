@@ -65,9 +65,9 @@ Fifty IntelliJ Platform icons (Apache 2.0): 47 from `platform/icons/src/fileType
 - A row has a `.filetype-*` class, for a stylesheet that colours its label. The icon has its own fills: for one colour, write
   `icon("...", monochrome)`.
 
-### The brand mark: `crystalgui:apps/crystal-editor`
+### The brand mark: `crystalgui:apps/crystal`
 
-`ui/icons/apps/crystal-editor.svg`, original artwork: a crystal cluster of three hexagonal prisms fanning from one base. Its rules:
+`ui/icons/apps/crystal.svg`, original artwork: a crystal cluster of three hexagonal prisms fanning from one base. Its rules:
 
 1. Filled polygons and gradients only, no strokes.
 2. No `currentColor`: that is what tells `WindowIcon` it is artwork and needs no tile.

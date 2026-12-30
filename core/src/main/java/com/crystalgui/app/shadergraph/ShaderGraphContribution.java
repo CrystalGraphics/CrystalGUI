@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
  *
  * <h3>Why this class exists</h3>
  *
- * <p>All of it lived in {@code CrystalEditor}: which extension opens as a graph, how to build one, what
+ * <p>All of it lived in {@code Crystal}: which extension opens as a graph, how to build one, what
  * its generated source is, which panel shows it, and an inspector type named after it. That made the
  * <em>general</em> editor the place a file type is added — invasive, where both references are additive.
  * IntelliJ declares a {@code FileEditorProvider} in a plugin; VS Code declares
@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
  *
  * <p>So the package that owns the type declares it, and an application's only decision is which
  * contributions to enable — <b>an id in a list</b>. Nothing calls this: a line in the jar's
- * {@code CrystalGuiPlugin} is how the jar says it has the feature. It used to be contributed by {@code CrystalEditor}, which made a feature's availability a
+ * {@code CrystalGuiPlugin} is how the jar says it has the feature. It used to be contributed by {@code Crystal}, which made a feature's availability a
  * product's responsibility and put it out of reach of every other product.</p>
  */
 public final class ShaderGraphContribution implements WorkbenchExtension {

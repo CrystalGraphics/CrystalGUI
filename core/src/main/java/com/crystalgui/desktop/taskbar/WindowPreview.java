@@ -174,7 +174,7 @@ public class WindowPreview extends UIElement {
      *
      * <p>A panel sizes to its widest child. Left to itself the header is that child — its title is a
      * word of arbitrary length — so the gap either side of the picture became a function of the WINDOW'S
-     * NAME: generous around "Crystal Editor", almost none around "Geometry", with the picture centred in
+     * NAME: generous around "Crystal", almost none around "Geometry", with the picture centred in
      * whatever was left over. The caption above a preview is not allowed to decide the size of the frame
      * the preview is in.</p>
      *

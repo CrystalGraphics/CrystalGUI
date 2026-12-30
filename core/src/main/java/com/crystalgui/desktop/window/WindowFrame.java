@@ -891,7 +891,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * Whether the caption shows the title at all. Shown by default.
      *
      * <p>For a window whose ICON already says what it is: an application's main window carries its
-     * product icon, and a caption reading <i>Crystal Editor</i> beside the Crystal Editor logo says
+     * product icon, and a caption reading <i>Crystal</i> beside Crystal logo says
      * it twice. The title is still SET -- the taskbar entry, the window switcher and the monogram
      * all read it -- it simply is not drawn here.</p>
      */
@@ -1124,7 +1124,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      *
      * <p>A tool window has no taskbar entry of its own, which is the whole of what {@link #isToolWindow()}
      * means. So while one is active there is nothing for the strip to light, and the application it
-     * belongs to reads as unfocused: click into a floating Run panel and the Crystal Editor's entry goes
+     * belongs to reads as unfocused: click into a floating Run panel and Crystal's entry goes
      * dark, with the panel plainly in front. It belongs to that window and the strip has to say so.</p>
      *
      * <p>The relation is {@link #ownerWindow()}, walked to the first window that is a taskbar citizen —

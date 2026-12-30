@@ -21,7 +21,7 @@ import com.crystalgraphics.harness.ui.HarnessUi;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.ui.service.FrameScheduler;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 import com.crystalgui.core.window.WindowPolicy;
 import com.crystalgui.core.window.WindowState;
@@ -179,7 +179,7 @@ import org.joml.Vector2f;
  *       resize handles go away, and its glyph turns into "restore". Then <b>drag its title bar</b>: it
  *       comes loose under the pointer, keeping the same fraction across the caption. A press alone does
  *       nothing, or a double-click could never work. <i>(W6)</i></li>
- *   <li><b>The Crystal Editor is a window here.</b> The whole workbench — file tree, tabs, dock,
+ *   <li><b>Crystal is a window here.</b> The whole workbench — file tree, tabs, dock,
  *       panels — inside a {@code WindowFrame}, over the harness's own workspace, sharing the desktop
  *       with everything else. <b>Its menu lives in the window's caption</b> — client-side decorations,
  *       so there is one header rather than two stacked on each other. <i>(W7)</i></li>
@@ -402,10 +402,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         List<Resource> open = driven ? List.of(Resource.of(CgPath.ofProject(HarnessServer.PROJECT_ID))) : List.of();
         // The baseline times what a player gets: behind the loading window
         if (BASELINE) {
-            desktop.applicationHost().launchBehindLoading(desktop.applications(), CrystalEditor.KIND,
+            desktop.applicationHost().launchBehindLoading(desktop.applications(), Crystal.KIND,
                     CgUiScreen.workspace(), open).then(this::editorOpened);
         } else {
-            editorOpened(desktop.applications().launch(CrystalEditor.KIND, CgUiScreen.workspace(), open));
+            editorOpened(desktop.applications().launch(Crystal.KIND, CgUiScreen.workspace(), open));
         }
     }
 

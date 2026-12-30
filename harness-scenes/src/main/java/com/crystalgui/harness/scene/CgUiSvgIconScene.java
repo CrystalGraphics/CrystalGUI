@@ -61,7 +61,7 @@ import java.util.List;
  * true-pixel crops this strip is judged against; {@code -Dcrystalgui.svgicon.uiScale} sets the scale.</p>
  *
  * <pre>{@code
- * -Dcrystalgui.svgicon.study=crystalgui:apps/crystal-editor        # the strip's icon, by icon name
+ * -Dcrystalgui.svgicon.study=crystalgui:apps/crystal        # the strip's icon, by icon name
  * -Dcrystalgui.svgicon.extra=scratch/a,scratch/b    # more files under ui/icons/ on the grid
  * }</pre>
  */
@@ -84,7 +84,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     /** Icons from other folders, some that follow {@code color}, so both cases are on one screen. */
     private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
-            "actions/search", "apps/crystal-editor"};
+            "actions/search", "apps/crystal"};
 
     /** The icon under study, and the sizes the workbench draws it at. See {@code plan/svg-fix/}. */
     private static final String STUDY_ICON = "crystalgui:symbols/package";

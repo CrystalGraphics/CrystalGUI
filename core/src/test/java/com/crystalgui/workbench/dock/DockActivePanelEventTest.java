@@ -25,7 +25,7 @@ import static org.junit.Assert.assertTrue;
  * <b>{@code DockArea.onDidChangeActivePanel} — the announcement that replaced three polls.</b>
  *
  * <p>{@code Workbench.revealActiveFile}, {@code Workbench}'s Problems rebind and
- * {@code CrystalEditor.followActiveGraph} each derived the front panel from the dock <em>every frame</em>
+ * {@code Crystal.followActiveGraph} each derived the front panel from the dock <em>every frame</em>
  * and compared it with a remembered copy. That is one missing announcement used three times.</p>
  *
  * <p>What these assert is the contract those three consumers now depend on, and it is deliberately not
@@ -158,7 +158,7 @@ public class DockActivePanelEventTest extends UiDocumentTestBase {
      * never forms a second opinion about it, which is the property that matters.</p>
      *
      * <p>Swallowing the null instead would leave a listener unable to learn it happened. Consumers that
-     * must keep showing the last real panel latch it themselves — {@code CrystalEditor.followed} — and
+     * must keep showing the last real panel latch it themselves — {@code Crystal.followed} — and
      * that latch only works if the null actually arrives.</p>
      */
     @Test

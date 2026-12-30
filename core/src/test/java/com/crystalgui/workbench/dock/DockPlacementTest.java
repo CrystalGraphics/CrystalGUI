@@ -27,7 +27,7 @@ import static org.junit.Assert.assertSame;
  * {@link DockPlacement} and {@code DockArea.groupOf} — "where should this open", as a request.
  *
  * <p>Until placement was a value, a widget wanting to open something beside itself had to find its own
- * panel ref and walk the layout. {@code CrystalEditor.showCompiled} did exactly that, which is why
+ * panel ref and walk the layout. {@code Crystal.showCompiled} did exactly that, which is why
  * "open the generated shader next to its graph" was application code rather than a dock capability.</p>
  */
 public class DockPlacementTest extends UiDocumentTestBase {

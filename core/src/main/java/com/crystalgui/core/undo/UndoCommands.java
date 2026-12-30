@@ -63,7 +63,7 @@ public final class UndoCommands {
      *
      * <p><b>Explicit</b> is deliberately unchanged. A static initialiser would have made registration
      * depend on whether anything had touched this class, so the command palette's contents would vary
-     * with class-loading order — and this engine already refuses that: {@code CrystalEditorCommands}
+     * with class-loading order — and this engine already refuses that: {@code CrystalCommands}
      * states that "a registry that quietly acquired commands nobody registered surprises anything that
      * enumerates it", which is exactly what a palette does.</p>
      *

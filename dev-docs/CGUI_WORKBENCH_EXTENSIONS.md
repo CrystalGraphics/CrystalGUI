@@ -740,7 +740,7 @@ src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin   ->   mymo
 ```
 
 `add.primaryApplication(KIND)` also makes it what the desktop's "open the application" key launches. CrystalGUI
-claims that for Crystal Editor; the first claim wins and a second is logged.
+claims that for Crystal; the first claim wins and a second is logged.
 
 The manifest is **data**: "open with" and a launcher read `opens` without launching anything.
 

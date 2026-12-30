@@ -1,10 +1,10 @@
-/* The windows of CrystalGUI's editors: a panel floated out of one, and the Crystal Editor's own.
+/* The windows of CrystalGUI's editors: a panel floated out of one, and Crystal's own.
  *
  *   window.dock-window              tabs dragged out of the editor
  *   window.tool-window              a tool window, floating or windowed
  *     .window-dock                  puts it back
  *   window.settings-window          Settings
- *   window.app-crystalgui-editor    the Crystal Editor
+ *   window.app-crystalgui-editor    Crystal
  *
  * After window.css, whose rules these change.
  */
@@ -94,7 +94,7 @@
         margin-right: 12px;
     }
 
-    /* One light behind all of it, as large as the zoom makes the title bar. Its page is see-through for it: .crystal-editor, in workbench.css */
+    /* One light behind all of it, as large as the zoom makes the title bar. Its page is see-through for it: .crystal, in workbench.css */
     &:state(adopted) {
         background:
             radial-gradient(ellipse calc(260px * var(--window-caption-zoom)) calc(220px * var(--window-caption-zoom)) at calc(24px * var(--window-caption-zoom)) 0,

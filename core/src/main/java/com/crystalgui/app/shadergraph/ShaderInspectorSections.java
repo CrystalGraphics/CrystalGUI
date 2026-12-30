@@ -78,7 +78,7 @@ public final class ShaderInspectorSections {
      *
      * <p>Instances rather than a factory: a section reads its subject out of the {@code DataContext}
      * it is handed and holds nothing of its own, so one instance answers for every graph in every
-     * window. It used to be {@code new PropertySection()} per call, which is per {@code CrystalEditor}
+     * window. It used to be {@code new PropertySection()} per call, which is per {@code Crystal}
      * — four editors put twenty sections in the registry and drew four copies of every form.</p>
      */
     private static final SectionSet SECTIONS = SectionSet.of(

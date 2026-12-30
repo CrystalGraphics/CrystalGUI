@@ -870,8 +870,8 @@ name = "apps-launcher"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/launcher\")" } }] }] }
 
 [[picture]]
-name = "apps-crystal-editor"
-stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/crystal-editor\")" } }] }] }
+name = "apps-crystal"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/crystal\")" } }] }] }
 
 [[picture]]
 name = "apps-vfx-lab"

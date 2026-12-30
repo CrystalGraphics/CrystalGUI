@@ -597,7 +597,7 @@ cd CrystalGUI
 ```
 
 The first run takes a while, because it downloads what it needs and builds everything. Then CrystalGUI's desktop opens in a
-window of its own. Press **Start** on the taskbar and look around: *Crystal Editor* is the IDE.
+window of its own. Press **Start** on the taskbar and look around: *Crystal* is the IDE.
 
 To try the elements one page at a time, change `cgui-desktop` to `cgui-gallery`.
 

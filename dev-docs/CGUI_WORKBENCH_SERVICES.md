@@ -109,7 +109,7 @@ per-renderer scope prefix; closing a graph releases keys, reopening allocates no
 
 | Owner | Owns |
 |---|---|
-| `CrystalEditor` | every `ShaderGraphEditor` it builds |
+| `Crystal` | every `ShaderGraphEditor` it builds |
 | `ShaderGraphView` | its `MainPreviewPanel` |
 | `DocumentReference` | one holder's claim on a document; the last release disposes the model |
 
@@ -219,7 +219,7 @@ may only post. `Commands` instances fall through to the process one and exist fo
 
 **Exactly when it resolves its subject from `DataContext`.** One that captures an owner runs against the first owner
 forever, since registration is idempotent. The former holdouts resolve their owner now: `Workbench.WORKBENCH`,
-`CrystalEditor.CRYSTAL_EDITOR`, `UiDataKeys.WINDOW`.
+`Crystal.KIND`, `UiDataKeys.WINDOW`.
 
 ### A widget's commands arrive with the widget — two hooks on `UINode`
 
@@ -457,7 +457,7 @@ filesystem SPI. `fs.server`: the workspace over it: authorisation, etags, trash,
 
 **One workspace per connection, one client per application.** `Workspace.of(connection)` lives on the services
 sequence and keeps the greeting, the capabilities, the watches (one subscription per path), the backup and history
-stores and the provider table. `workspace.client("Crystal Editor")` on an application's sequence returns its handle;
+stores and the provider table. `workspace.client("Crystal")` on an application's sequence returns its handle;
 replies and events come back there, and the registry disposes it when the application quits. Document models are per
 client: text files are [edited together](#editing-a-text-file-together), other documents agree **through the file**,
 a dirty copy conflicting on its next save. Each application sees the other in `presence()`.
@@ -654,7 +654,7 @@ One window a project: an application kind declared `windowPerResource()` is laun
 root, which its window `claims`, so launching it again brings that window forward.
 
 ```java
-desktop.applications().launch(CrystalEditor.KIND, workspace, List.of(Resource.of(CgPath.of("quest-board", ""))));
+desktop.applications().launch(Crystal.KIND, workspace, List.of(Resource.of(CgPath.of("quest-board", ""))));
 ```
 
 Each keeps its own arrangement and restores only its own unsaved files.
@@ -1137,7 +1137,7 @@ its main window from `content()`, activates it and quits it when that window goe
 reach it through `open(resource)` once it is built. A kind with one page says `content(app -> view)` and has no
 `Application` of its own. `ApplicationRegistry.install(kind)` is
 for a manifest built at run time. A second product is a second manifest, never a second shell: `WorkbenchApplication`
-is the shared runtime, and `CrystalEditor` is a manifest and three choices.
+is the shared runtime, and `Crystal` is a manifest and three choices.
 
 ### The rules that are easy to get wrong
 
@@ -1324,7 +1324,7 @@ IntelliJ's `EditorNotificationProvider`: facts a tab cannot show itself (generat
 - Ordering is declared (`order()`).
 - Nothing inspectable is an empty state (`inspector:state(empty)`).
 - Rebuild, never retarget: a section holds no per-input state.
-- What counts as the subject is the application's policy (`CrystalEditor` latches the active document).
+- What counts as the subject is the application's policy (`Crystal` latches the active document).
 
 ## Status bar entries
 

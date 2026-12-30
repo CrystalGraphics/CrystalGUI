@@ -16,7 +16,7 @@ assets/crystalgui/ui/
     editor/            the text editor, its popups, syntax colours, diffs
     graph/             the graph view and its nodes
     game/              item slots, entities, scenes
-    workbench/         the Crystal Editor's bars, panels, tree, notifications
+    workbench/         Crystal's bars, panels, tree, notifications
     apps/              each app: the profiler, the UI Builder, the galleries
     desktop/           windows, the taskbar, the launcher
     ore.css, ore/      optional: an index and a folder for each layer, as crystal.css has

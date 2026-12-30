@@ -54,7 +54,7 @@ import javax.annotation.Nullable;
  * Workspace workspace = Workspace.of(connection);
  *
  * // An application, on its own sequence: its reads, writes and events come back there
- * WorkspaceClient mine = workspace.client("Crystal Editor");
+ * WorkspaceClient mine = workspace.client("Crystal");
  * mine.read(resource).then(content -> …);
  * mine.watch(folder, true).onChanged.connect(changes -> …);
  * }</pre>

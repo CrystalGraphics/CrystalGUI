@@ -20,8 +20,8 @@ import org.junit.Test;
  * declares {@code NAME} and never passes it to {@code super} compiles, registers, and then reports the
  * base tag for the rest of its life — and <b>every tag-scoped rule aimed at it matches nothing</b>.</p>
  *
- * <p>Thirteen classes did this at once: the whole workbench layer plus both editors. The Crystal Editor
- * came out as a menu bar, a 78px sliver and a status bar, because {@code crystaleditor > .application-content}
+ * <p>Thirteen classes did this at once: the whole workbench layer plus both editors. Crystal
+ * came out as a menu bar, a 78px sliver and a status bar, because {@code crystal > .application-content}
  * and every {@code workbench ...} rule in the user-agent sheet were addressing a tag no instance had.
  * The left rail is the clearest single symptom — {@code workbench activitybar} never matched, so
  * it laid out as a 582px-wide horizontal bar with full-width buttons instead of a 20px vertical rail

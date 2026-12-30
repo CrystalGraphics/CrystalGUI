@@ -61,7 +61,7 @@ theme {
        menus, dropdowns and popovers closing; a window's fade as it opens */
     --motion-fade-fast: 150ms ease-out;
 
-    /* Dialogs; menus, dropdowns and popovers opening; the taskbar button of an open menu; the Crystal Editor's title bar */
+    /* Dialogs; menus, dropdowns and popovers opening; the taskbar button of an open menu; Crystal's title bar */
     --motion-fade: 250ms ease-out;
 
     /* A taskbar button's attention flash ending, the text editor's zoom indicator */
@@ -787,7 +787,7 @@ theme {
     /* Strong enough for the title to be read over any backdrop */
     --window-glass-tint: light-dark(rgb(from var(--surface-base) r g b / 65%), rgb(from var(--surface-panel) r g b / 40%));
     --window-title-glass-tint: light-dark(#FFFFFF1C, rgb(from var(--fg) r g b / 11%));
-    /* The light behind the Crystal Editor's panels, from its icon and in its colours: cyan, then blue, then pink. Each is
+    /* The light behind Crystal's panels, from its icon and in its colours: cyan, then blue, then pink. Each is
        a gradient's stops, fading as a bell curve does so that none has an edge. Their places: editor-window.css */
     --editor-window-glow-cyan:
         light-dark(#22D3F52E, #22D3F533), light-dark(#22D3F527, #22D3F52B) 20%, light-dark(#22D3F517, #22D3F51A) 40%,

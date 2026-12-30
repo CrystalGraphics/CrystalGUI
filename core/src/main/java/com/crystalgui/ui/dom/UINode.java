@@ -209,7 +209,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      * node is what gets asked.</b> {@code DataContext.fromWindow} calls this on the element a command
      * was invoked FROM, never on the document — so a node answering its own (empty) list means a
      * provider registered through {@link UIDocument#addDataProvider} is never consulted by anything,
-     * and the two that exist ({@code Desktop}, {@code CrystalEditor}) were both silently inert.</p>
+     * and the two that exist ({@code Desktop}, {@code Crystal}) were both silently inert.</p>
      *
      * <p>This javadoc used to say the new engine had no such consumer yet, which was true when it was
      * written and stopped being true without the sentence changing. The failure is the shape that

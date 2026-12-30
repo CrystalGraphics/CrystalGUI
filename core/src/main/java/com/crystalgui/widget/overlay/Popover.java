@@ -544,7 +544,7 @@ public class Popover extends UIElement {
      * <p><b>The window root is not a safe answer, and assuming it was is a shipped crash.</b>
      * {@code TopLayer.add} refuses an element that is not already attached, so a popover has to be
      * parented before it can be promoted — and every call site reached for {@code ui.rootElement}. That
-     * works right up until the root is a composite: {@code CrystalEditor} returns
+     * works right up until the root is a composite: {@code Crystal} returns
      * {@code acceptsPublicChildren() == false}, so right-clicking the Project panel threw
      * {@code UnsupportedOperationException} out of the mouse-down dispatch.</p>
      *

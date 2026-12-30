@@ -19,7 +19,7 @@ import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.app.uibuilder.UiBuilderContribution;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
@@ -63,7 +63,7 @@ public class LibraryToolWindowStoreTest extends UiDocumentTestBase {
         clientEnd = CgProtocols.open(link[1], CgPlainOps.INSTANCE, () -> { }, null);
         new WorkspaceBinding<>(service, new ProjectManager(service, FileLane.inline()), WorkspaceActor.LOCAL, "host",
                 CgPlainOps.INSTANCE).installOn(serverEnd);
-        workbench = new Workbench(WorkspaceClient.of(clientEnd).project("scratch"), CrystalEditor.EXTENSIONS);
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project("scratch"), Crystal.EXTENSIONS);
     }
 
     @After

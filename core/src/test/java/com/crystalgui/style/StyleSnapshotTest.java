@@ -10,7 +10,7 @@ import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.app.cues.CueSelector;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 import com.crystalgui.app.frameprofiler.FrameProfilerPanel;
@@ -173,10 +173,10 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         everyTheme("widgets", this::widgets);
         document.removeAll();
         Desktop desktop = Desktop.of(document);
-        for (ApplicationKind kind : List.of(CrystalEditor.KIND, VfxLab.KIND, CueSelector.KIND, FrameProfiler.KIND,
+        for (ApplicationKind kind : List.of(Crystal.KIND, VfxLab.KIND, CueSelector.KIND, FrameProfiler.KIND,
                 AppInspector.KIND, MachineExample.KIND, ScreenExample.KIND, InventoryScreen.KIND)) {
             everyTheme("app-" + kind.id().replace(':', '-'), () -> launch(desktop, kind));
-            if (kind == CrystalEditor.KIND) editor(desktop);
+            if (kind == Crystal.KIND) editor(desktop);
             closeAll(desktop);
         }
         for (GalleryRoute page : GameGallery.GALLERY.pages()) {
@@ -201,7 +201,7 @@ public class StyleSnapshotTest extends UiDocumentTestBase {
         everyTheme("widgets", this::widgets);
         document.removeAll();
         Desktop desktop = Desktop.of(document);
-        everyTheme("app-editor", () -> launch(desktop, CrystalEditor.KIND));
+        everyTheme("app-editor", () -> launch(desktop, Crystal.KIND));
         editor(desktop);
         write("styles.txt", numbered());
     }

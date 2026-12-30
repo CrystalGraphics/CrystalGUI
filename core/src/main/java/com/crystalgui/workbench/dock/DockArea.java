@@ -246,7 +246,7 @@ public class DockArea extends UIElement implements MinimumSize {
      * <h3>The "next to me" primitive</h3>
      *
      * <p>Without it, a widget that wants to open something beside itself has to find its own panel ref
-     * and ask the layout — {@code CrystalEditor.showCompiled} did precisely that, which is why "show the
+     * and ask the layout — {@code Crystal.showCompiled} did precisely that, which is why "show the
      * generated shader next to its graph" was application code instead of a dock capability.</p>
      *
      * <p>Walks {@code getParent()}, which returns the real parent <b>regardless of how a child was
@@ -585,12 +585,12 @@ public class DockArea extends UIElement implements MinimumSize {
      *
      * <p>Three separate per-frame polls, each deriving the same answer from the dock and comparing it
      * with a remembered copy: {@code Workbench.revealActiveFile}, {@code Workbench}'s
-     * {@code problems.bindTo} rebind, and {@code CrystalEditor.followActiveGraph}. That is not three
+     * {@code problems.bindTo} rebind, and {@code Crystal.followActiveGraph}. That is not three
      * problems, it is one missing announcement used three times.</p>
      *
      * <p><b>Emits null</b> when nothing is active, which is a real state rather than an absence: focusing
      * chrome legitimately means no panel is in front. A listener that must keep showing the last real one
-     * latches it itself — {@code CrystalEditor.followed} is exactly that, and IntelliJ answers the same
+     * latches it itself — {@code Crystal.followed} is exactly that, and IntelliJ answers the same
      * requirement the same way, by firing {@code selectionChanged} on <em>editor</em> selection so
      * clicking a tool window never clears what a tool window is looking at.</p>
      */
@@ -1021,7 +1021,7 @@ public class DockArea extends UIElement implements MinimumSize {
      *
      * <p>Measured at 1,144 ms in a real client, which is the single largest item in a four-second first
      * editor open — three times the shader compile and six times every font and icon together. A rebuild
-     * is where the workbench is actually constructed: {@code CrystalEditor}'s constructor produces a
+     * is where the workbench is actually constructed: {@code Crystal}'s constructor produces a
      * layout and this produces the widgets, a frame later.</p>
      */
     private static final boolean TRACE = Boolean.getBoolean("crystalgui.startup.trace");

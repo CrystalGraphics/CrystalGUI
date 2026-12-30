@@ -221,7 +221,7 @@ dependencies {
 // GRADLE'S DEFAULT WORKER HEAP IS 512 MB, and that was never a decision anybody made here.
 //
 // It became one the moment a test could build a whole application: ApplicationRetentionTest builds
-// and disposes six CrystalEditors and WorkbenchExtensionsTest five workbenches, each of which is a
+// and disposes six Crystals and WorkbenchExtensionsTest five workbenches, each of which is a
 // dock, an editor service, a file tree, a shader-graph contribution and a style engine. Every one of
 // them is correctly released -- that is what those tests assert -- but they are allocated in a worker
 // that has already run 175 other classes, and the peak is what runs out, not the retention.

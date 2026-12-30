@@ -1,4 +1,4 @@
-/* The workbench: an app with panels around an editor, such as the Crystal Editor.
+/* The workbench: an app with panels around an editor, such as Crystal.
  *
  *   workbench
  *     .workbench-content                  a row: the activity bar, the regions, the other activity bar
@@ -59,7 +59,7 @@ workbench {
     background: var(--workbench-bg);
 
     /* Its window has the same, with a light over it: desktop/editor-window.css */
-    .crystal-editor & {
+    .crystal & {
         background: none;
     }
 }
@@ -118,7 +118,7 @@ regionhost {
 /* ── In a small window, or a page zoomed in ─────────────────────────── */
 
 /* What doesn't fit gives way inside it, so the page never scrolls as a whole */
-.crystal-editor {
+.crystal {
     overflow: clip;
 }
 

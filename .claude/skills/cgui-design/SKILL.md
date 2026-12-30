@@ -11,7 +11,7 @@ which of these it is:**
 - **Something people play with**, such as a game screen, a menu or the HUD, looks like **a modern AAA game**: GTA, Call of Duty, the
   PS5's own menus. Sharp, professional and confident, and never a phone game. A player can tell what it belongs to with its
   title covered up.
-- **Something people work in**, such as the workbench, Crystal Editor or a lab, looks like **a professional editor**: Blender and
+- **Something people work in**, such as the workbench, Crystal or a lab, looks like **a professional editor**: Blender and
   Unreal for scenes, graphs, materials and time, and IntelliJ and VS Code for code. ArtCraft's open-source apps, such as
   MaterialCraft and FilmCraft, show how to build one.
 

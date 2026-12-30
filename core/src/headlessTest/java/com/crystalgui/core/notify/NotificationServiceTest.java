@@ -43,7 +43,7 @@ public class NotificationServiceTest {
         assertEquals("crystalgui:vfx-lab", said.getSourceId());
         assertEquals("VFX Lab", said.getSourceName());
 
-        focus = new String[] {"crystalgui:editor", "Crystal Editor"};
+        focus = new String[] {"crystalgui:editor", "Crystal"};
         Notifications.show(Notification.warning("From a job").from("crystalgui:vfx-lab", "VFX Lab"));
         assertEquals("a producer that names its source keeps it", "crystalgui:vfx-lab",
                 service.history().get(1).getSourceId());

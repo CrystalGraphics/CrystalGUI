@@ -35,7 +35,7 @@ package com.crystalgui.workbench.toolwindow;
  * <p>{@code WINDOWED} used to mean "and therefore a citizen of the desktop": a taskbar button, a place
  * in the switcher, and a life that carried on after the window it came out of was minimised. That is
  * wrong, and it is wrong the way a screenshot shows immediately — the strip along the bottom read
- * <i>Welcome · Geometry · Crystal Editor · Inspector · Notifications</i>, as though a panel were a
+ * <i>Welcome · Geometry · Crystal · Inspector · Notifications</i>, as though a panel were a
  * peer of the IDE it belongs to.</p>
  *
  * <p>Win32 has a bit for exactly this ({@code WS_EX_TOOLWINDOW}) and IntelliJ uses it: a floating tool

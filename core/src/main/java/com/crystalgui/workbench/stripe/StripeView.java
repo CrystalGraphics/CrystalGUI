@@ -597,7 +597,7 @@ public class StripeView extends UIElement {
      * Registers a toggle command for every singleton panel type, and gives this rail the buttons it owns.
      *
      * <p>Idempotent, so it is safe to call again after a host registers more panels — which it does:
-     * {@code CrystalEditor} adds its inspector and emitted-source panels after the workbench is
+     * {@code Crystal} adds its inspector and emitted-source panels after the workbench is
      * constructed.</p>
      *
      * <p><b>It removes as well as adds.</b> A type this rail used to own may have been dragged to the other

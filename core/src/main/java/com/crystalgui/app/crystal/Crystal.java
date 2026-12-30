@@ -1,4 +1,4 @@
-package com.crystalgui.app.crystaleditor;
+package com.crystalgui.app.crystal;
 
 import com.crystalgui.workbench.projects.WelcomeApplication;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -20,14 +20,14 @@ import com.crystalgui.workbench.search.FindExtension;
 import com.crystalgui.workbench.extension.ProjectExtension;
 
 /**
- * <b>Crystal Editor, as a manifest</b> - the IDE-shaped product this repository ships.
+ * <b>Crystal, as a manifest</b> - the IDE-shaped product this repository ships.
  *
  * <p>Which is all a product is once there is an engine underneath it: an id, a name, an icon, the files
  * it opens, and the list of features it enables. The workbench, the window, the settings, the
  * session, the status line and the initial focus are all {@link WorkbenchApplication}'s.</p>
  *
  * <p>Nothing installs this - {@link com.crystalgui.app.Applications} declares it as a service, and a
- * desktop lists it. To launch it by hand: {@code desktop.applications().launch(CrystalEditor.KIND,
+ * desktop lists it. To launch it by hand: {@code desktop.applications().launch(Crystal.KIND,
  * workspace, storage)}.</p>
  *
  * <h3>What is actually decided here, and it is three things</h3>
@@ -50,15 +50,15 @@ import com.crystalgui.workbench.extension.ProjectExtension;
  * second dock over the same documents and the same session record. A second launch activates the one
  * running and hands it whatever file it was carrying, exactly as a second {@code open} on macOS does.</p>
  */
-public final class CrystalEditor {
+public final class Crystal {
 
-    private CrystalEditor() {
+    private Crystal() {
     }
 
     public static final String ID = "crystalgui:editor";
 
     /** On its page, so a sheet can tell it from another app's workbench: a window's rules don't reach what is in it. */
-    public static final String EDITOR_CLASS = "crystal-editor";
+    public static final String EDITOR_CLASS = "crystal";
 
     /** {@code language/}'s, contributed by {@code LanguageStack} and absent where there is no band. */
     public static final String SCRIPTING = "crystalgui:scripting";
@@ -86,9 +86,9 @@ public final class CrystalEditor {
      * methods that took them: nothing read either, so the manifest read like a searchable declaration
      * against a desktop that has no search. They come back at W8 beside the thing that consults them.</p>
      */
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal Editor").needs(WorkspaceClient.class).windowPerResource()
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal").needs(WorkspaceClient.class).windowPerResource()
             .opensByHand()
-            .icon("crystalgui:apps/crystal-editor").pinnedToStart().startFolder("Create")
+            .icon("crystalgui:apps/crystal").pinnedToStart().startFolder("Create")
             .keywords("code", "editor", "ide", "workbench", "shader", "graph")
             // WHAT IT DECLARES ITSELF THE HANDLER FOR. Answerable with nothing running, which is the
             // requirement: "open with" is asked of an application that may never have been launched, so

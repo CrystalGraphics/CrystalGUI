@@ -24,7 +24,7 @@ import dev.vfyjxf.taffy.style.FlexDirection;
  * and {@code -Dcrystalgui.harness.isolationApps=false} leaves them out, as for a film of the launcher.
  *
  * <ul>
- *   <li><b>Drop Pad</b>: lists the files dropped on it, from the Crystal Editor's tree or a tab.</li>
+ *   <li><b>Drop Pad</b>: lists the files dropped on it, from Crystal's tree or a tab.</li>
  *   <li><b>Freezer</b>: stops answering by a sleep, an engine loop, a loop the engine cannot see, and a deadlock.</li>
  *   <li><b>Crasher</b>: throws from a handler, a task, a frame hook, a stack overflow, and again on every start.</li>
  *   <li><b>Won't Start</b> and <b>Missing Class</b>: a launch that throws, and one that fails to link.</li>
@@ -107,7 +107,7 @@ public final class IsolationApps implements CrystalGuiPlugin {
         private final List<String> names = new ArrayList<>();
 
         DropPad(AppContext context) {
-            this(context, new Panel("Drag a file from the Crystal Editor's Project tree onto this window.\n"
+            this(context, new Panel("Drag a file from Crystal's Project tree onto this window.\n"
                     + "A tab dropped on the bare desktop opens its own window."), new UIText("Nothing yet"));
         }
 

@@ -647,7 +647,7 @@ public class MenuBarView extends UIElement {
      * by the time this runs, {@code getFocusedElement()} is null.</p>
      *
      * <p>Falling back to the bar looks harmless and is not: the bar is a sibling <em>above</em> the
-     * workbench content, so a context resolved from it can see {@code CrystalEditor} but not the dock, the
+     * workbench content, so a context resolved from it can see {@code Crystal} but not the dock, the
      * editor, the graph or the explorer. The symptom is precise and misleading — File ▸ Save stayed
      * enabled (it resolves against an ancestor of the bar) while Split Right, Next Tab, Close Panel, every
      * Graph entry and every Edit entry greyed out, so it read as those commands being broken rather than

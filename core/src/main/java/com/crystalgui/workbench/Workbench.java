@@ -487,7 +487,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // The old engine's palette took `UiDataKeys.WINDOW`, a `DataKey<UIWindow>`; a key's TYPE is the
         // thing it names, so an engine and its copy cannot share one and the port had to declare
         // `CommandPalette.SURFACE` as a `DataKey<UIDocument>`. The consumers came across with it --
-        // `ChromeCommands`, `ExplorerCommands`, `CrystalEditorCommands` all read it -- and no provider
+        // `ChromeCommands`, `ExplorerCommands`, `CrystalCommands` all read it -- and no provider
         // was ever written, so `context.data().get(SURFACE)` answered null everywhere.
         //
         // What that looks like is not a missing key. `Show All Commands` is `enabledWhen(surface !=

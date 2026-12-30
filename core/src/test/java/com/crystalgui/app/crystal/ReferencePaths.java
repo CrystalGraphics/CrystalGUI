@@ -1,4 +1,4 @@
-package com.crystalgui.app.crystaleditor;
+package com.crystalgui.app.crystal;
 
 import java.io.File;
 import java.lang.reflect.Array;

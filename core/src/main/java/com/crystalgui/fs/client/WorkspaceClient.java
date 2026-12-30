@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * One application's handle on the workspace its desktop owns ({@link Workspace}).
  *
  * <pre>{@code
- * WorkspaceClient workspace = desktop.workspace().client("Crystal Editor");
+ * WorkspaceClient workspace = desktop.workspace().client("Crystal");
  *
  * workspace.read(resource).then(content -> …).onError(error -> …);
  * workspace.watch(folder, true).onChanged.connect(changes -> …);

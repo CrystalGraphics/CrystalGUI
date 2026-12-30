@@ -57,7 +57,7 @@ public final class SettingsCodec {
      *
      * <p>Empty rather than a throw for the same reason {@link Setting#read} degrades: a settings file is
      * hand-edited, and refusing to start because one is malformed is a support burden with no upside. The
-     * caller decides whether to overwrite it — see {@code CrystalEditor}, which does not, so a file
+     * caller decides whether to overwrite it — see {@code Crystal}, which does not, so a file
      * somebody is halfway through editing is not destroyed by having been read.</p>
      */
     public static SettingsModel fromJson(@Nullable String json) {

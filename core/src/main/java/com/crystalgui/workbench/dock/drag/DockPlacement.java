@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * <p>Because "open this next to me" is a request a widget can make, and until it is a value it is not:
  * the caller has to find the target group itself, which means reaching the dock, the layout and the
- * sibling's panel ref. {@code CrystalEditor.showCompiled} did exactly that —
+ * sibling's panel ref. {@code Crystal.showCompiled} did exactly that —
  * {@code layout().leafContaining(refFor(parse(path)))} — which is why opening a generated shader beside
  * its graph was application code rather than a dock capability.</p>
  *

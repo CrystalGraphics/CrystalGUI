@@ -30,7 +30,7 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
             "python", "python_dark", "shader", "text", "typescript", "typescript_dark", "xhtml", "xhtml_dark",
             "xml", "xml_dark", "yaml", "yaml_dark"};
     private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
-            "actions/search", "apps/crystal-editor"};
+            "actions/search", "apps/crystal"};
 
     /** The strip: {@code cgui-svg-icon}'s, so the two captures crop alike. */
     private static final String STUDY = "crystalgui:ui/icons/symbols/package_dark.svg";

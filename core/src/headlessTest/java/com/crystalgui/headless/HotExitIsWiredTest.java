@@ -15,7 +15,7 @@ import static org.junit.Assert.assertTrue;
  * runs through three links that each read as complete from the others. The middle one —
  * {@code EditorService.restoreUnsavedWork} actually restoring the content — is driven directly by
  * {@code EditorServiceTest}. The two at the ends are single calls inside {@code WorkbenchApplication}
- * — they were {@code CrystalEditor}'s until W7 made that a manifest and the runtime a shared one —
+ * — they were {@code Crystal}'s until W7 made that a manifest and the runtime a shared one —
  * and both were missing:</p>
  *
  * <ul>

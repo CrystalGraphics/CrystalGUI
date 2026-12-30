@@ -442,7 +442,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
         reg.register(
             SceneDescriptor.builder("cgui-desktop")
-                .description("CrystalOS on the harness's desktop over an empty world: stacking windows, drag, resize, cascade, the taskbar, per-window modality, maximise, CrystalEditor as a window; Escape is game mode")
+                .description("CrystalOS on the harness's desktop over an empty world: stacking windows, drag, resize, cascade, the taskbar, per-window modality, maximise, Crystal as a window; Escape is game mode")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)

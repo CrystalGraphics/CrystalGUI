@@ -80,7 +80,7 @@ public class TwoApplicationsOneFileTest {
 
         workspace = Workspace.of(clientSide);
         workspace.setStorage(new CgInMemoryConfigStorage());
-        editor = workspace.client("Crystal Editor");
+        editor = workspace.client("Crystal");
         lab = workspace.client("VFX Lab");
         DocumentKinds kinds = new DocumentKinds();
         kinds.contribute(Owner.PROCESS, DocumentKind.of("test:java", "Java")
@@ -148,13 +148,13 @@ public class TwoApplicationsOneFileTest {
         assertTrue(lab.presence().whoElseHasOpen(MAIN).isEmpty());
 
         Document mine = open(editorDocuments);
-        assertEquals(List.of("Crystal Editor"), lab.presence().whoElseHasOpen(MAIN));
+        assertEquals(List.of("Crystal"), lab.presence().whoElseHasOpen(MAIN));
         assertFalse("it names the other, never itself", editor.presence().whoElseHasOpen(MAIN)
-                .contains("Crystal Editor"));
+                .contains("Crystal"));
 
         mine.as(TextDocumentModel.class).buffer().insert(0, "x");
         pump();
-        assertEquals("unsaved work is named too", List.of("Crystal Editor"), lab.presence().whoIsEditing(MAIN));
+        assertEquals("unsaved work is named too", List.of("Crystal"), lab.presence().whoIsEditing(MAIN));
 
         editor.dispose();
         assertTrue("a client that is gone leaves presence", lab.presence().whoElseHasOpen(MAIN).isEmpty());

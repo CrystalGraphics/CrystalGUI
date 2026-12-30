@@ -112,8 +112,8 @@ public class LauncherTest extends UiDocumentTestBase {
         List<String> installed = namesOf(launcher);
         assertTrue("Frame Profiler is not installed on a plain desktop: " + installed,
                 installed.contains("Frame Profiler"));
-        assertTrue("Crystal Editor is not installed on a plain desktop: " + installed,
-                installed.contains("Crystal Editor"));
+        assertTrue("Crystal is not installed on a plain desktop: " + installed,
+                installed.contains("Crystal"));
 
         // NOBODY SEARCHES FOR "frame profiler" when a frame drops; they search for "fps".
         launcher.search("fps");

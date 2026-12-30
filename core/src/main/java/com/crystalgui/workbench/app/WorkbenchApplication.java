@@ -98,7 +98,7 @@ import com.crystalgui.workbench.editor.EditorService;
 public class WorkbenchApplication extends UIElement
         implements Application, WindowChrome, DataProvider {
 
-    /** {@code workbench/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
+    /** {@code workbench/workbench.css} names the tag. */
     public static final Name NAME = Name.of("application");
 
     public static final String CONTENT_CLASS = "application-content";

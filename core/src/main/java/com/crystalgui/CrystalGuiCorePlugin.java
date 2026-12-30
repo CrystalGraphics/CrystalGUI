@@ -1,7 +1,7 @@
 package com.crystalgui;
 
 import com.crystalgui.app.AppKinds;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.app.cues.CueSelector;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 import com.crystalgui.app.frameprofiler.FrameProfilerExtension;
@@ -48,7 +48,7 @@ public final class CrystalGuiCorePlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.primaryApplication(CrystalEditor.KIND)
+        add.primaryApplication(Crystal.KIND)
                 .application(VfxLab.KIND)
                 .application(CueSelector.KIND)
                 .application(MachineExample.KIND)

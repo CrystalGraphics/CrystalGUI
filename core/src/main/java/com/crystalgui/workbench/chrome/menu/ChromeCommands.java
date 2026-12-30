@@ -15,7 +15,7 @@ import com.crystalgui.widget.collection.list.ListContextMenus;
  * <p>Same rule as {@code DockCommands}, {@code GraphCommands} and {@code UndoCommands}: this engine does
  * not inject its own defaults, because a registry that quietly acquired commands nobody registered
  * surprises anything that enumerates it — and a command palette is precisely a thing that enumerates it.
- * {@code CrystalEditor.registerCommands} is what calls this.</p>
+ * {@code Crystal.registerCommands} is what calls this.</p>
  *
  * <h3>The palette lists itself, deliberately</h3>
  *

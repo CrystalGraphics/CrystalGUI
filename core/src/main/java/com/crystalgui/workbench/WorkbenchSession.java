@@ -79,7 +79,7 @@ public final class WorkbenchSession {
      * <p><b>2</b> added {@link #KEY_TOOL_WINDOWS}.</p>
      *
      * <p><b>3</b> is not a shape change at all — it is a <em>meaning</em> change, and that is the harder
-     * case to spot. {@code CrystalEditor}'s {@code shadersource} panel went from a singleton view that
+     * case to spot. {@code Crystal}'s {@code shadersource} panel went from a singleton view that
      * followed the front graph to a document keyed by a graph's path, so a record written at 2 holds a
      * pathless {@code shadersource} entry that decodes perfectly and means nothing: a tab titled
      * {@code compiled_graph.shader} with no graph behind it. Nothing about the record is malformed, which

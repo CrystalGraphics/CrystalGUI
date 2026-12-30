@@ -54,7 +54,7 @@ public final class DockPanelRegistry<C> {
      *
      * <p>{@code ActivityBar.sync()}, called <b>every frame</b> from {@code Workbench.tick}, walking every
      * registered descriptor to find the ones that had no button yet. Its own comment explained why:
-     * <i>"a host registers its own panels AFTER the workbench is built"</i> — {@code CrystalEditor} adds
+     * <i>"a host registers its own panels AFTER the workbench is built"</i> — {@code Crystal} adds
      * its inspector and emitted source that way — so a one-shot pass at construction would miss them.</p>
      *
      * <p>That is a real requirement and the loop was the wrong answer to it: late registration is an

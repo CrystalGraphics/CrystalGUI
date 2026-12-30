@@ -143,7 +143,7 @@ final class LauncherProbe {
         shot(null, () -> click(launcher.searchField(), CgMouseCodes.LEFT_BUTTON));
         shot("pinned-folders", () -> desktop.launcherPins().restore(List.of(new LauncherPins.App(editor), folder("Two", "Cues", "VFX Lab"),
                 folder("Three", "Game Gallery", "Machine Example", "Application Inspector"),
-                folder("Four", "Crystal Editor", "Inventory", "Frame Profiler", "VFX Lab"), new LauncherPins.App(lab))));
+                folder("Four", "Crystal", "Inventory", "Frame Profiler", "VFX Lab"), new LauncherPins.App(lab))));
         shot("empty", () -> desktop.launcherPins().restore(List.of()));
         shot("many", () -> {
             desktop.launcherPins().restore(ARRANGED);

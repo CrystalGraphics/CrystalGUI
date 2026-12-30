@@ -141,7 +141,7 @@ public class PreviewPicturelessTest extends UiDocumentTestBase {
         // flex-grow: 1`, and UIText's self-sizing auto-detect reads it while the panel is still
         // `display: none`, sees a zero box, and latches it SELF-sizing -- after which it pushes its text
         // width at IMPORTANT, cannot shrink, and shoves the close button out past the panel's edge. Only
-        // "Crystal Editor" was long enough to show it; "Geometry" and "Welcome" fit beside the buttons.
+        // "Crystal" was long enough to show it; "Geometry" and "Welcome" fit beside the buttons.
         WindowFrame hidden = openHidden("A never-painted document with a long title");
         // The strip slides to make room for the new entry: a pointer placed before it settles is left behind.
         frames(400);

@@ -1,4 +1,4 @@
-package com.crystalgui.app.crystaleditor;
+package com.crystalgui.app.crystal;
 
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.CgPath;
@@ -73,7 +73,7 @@ import com.crystalgui.widget.config.inspector.InspectorRegistry;
  * <h3>The counter-control is load-bearing</h3>
  *
  * <p>A fixture that constructed nothing would satisfy the census perfectly, and so would a
- * {@code CrystalEditor} that failed to wire itself up. {@link #aLiveEditorIsVisibleInTheCensus} is what
+ * {@code Crystal} that failed to wire itself up. {@link #aLiveEditorIsVisibleInTheCensus} is what
  * separates "nothing leaked" from "nothing happened".</p>
  */
 public class ApplicationRetentionTest {
@@ -282,7 +282,7 @@ public class ApplicationRetentionTest {
 
     /** One launch of the shipped manifest, refused loudly rather than answering null into an NPE. */
     private Application launch() {
-        Application launched = desktop.applications().launch(CrystalEditor.KIND, workspace, storage, null,
+        Application launched = desktop.applications().launch(Crystal.KIND, workspace, storage, null,
                 List.of(Resource.of(CgPath.ofProject(PROJECT))));
         if (launched == null) throw new AssertionError("the editor manifest refused to launch");
         return launched;

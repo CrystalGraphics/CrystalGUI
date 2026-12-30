@@ -1,6 +1,6 @@
 # The look: a professional editor
 
-**For anything somebody works in:** the workbench, Crystal Editor, labs, inspectors, graphs, timelines. It should feel like
+**For anything somebody works in:** the workbench, Crystal, labs, inspectors, graphs, timelines. It should feel like
 software a studio pays for. [`aaa-look.md`](aaa-look.md) is for playing, and this is for making.
 
 ## Follow the best tool for the job

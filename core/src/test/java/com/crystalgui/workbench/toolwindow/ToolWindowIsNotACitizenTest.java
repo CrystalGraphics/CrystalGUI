@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * <p>What these pin is <b>citizenship</b>, which is three separate facts that have to agree: a tool
  * document is in no taskbar, in no switcher, and goes away when the thing it belongs to does. Each was
  * wrong independently, and each is invisible from the others — the strip along the bottom read
- * <i>Welcome · Geometry · Crystal Editor · Inspector · Notifications</i> while the hide cascade did not
+ * <i>Welcome · Geometry · Crystal · Inspector · Notifications</i> while the hide cascade did not
  * exist at all, so minimising the editor left two panels floating over an empty desktop.</p>
  *
  * <p>The counter-assertions matter as much as the assertions. A filter that excluded <em>everything</em>

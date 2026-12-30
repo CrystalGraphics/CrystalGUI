@@ -16,7 +16,7 @@ import java.util.Objects;
  * IntelliJ has {@code VirtualFile} over a {@code VirtualFileSystem}, with {@code LightVirtualFile} for
  * content that lives only in memory.</p>
  *
- * <p>Without it, a derived document has to be faked by the <em>application</em>: {@code CrystalEditor}
+ * <p>Without it, a derived document has to be faked by the <em>application</em>: {@code Crystal}
  * kept a map of graph paths so it could answer "which graph is this generated source for", which is a
  * per-application reimplementation of what a scheme says in one word.</p>
  *

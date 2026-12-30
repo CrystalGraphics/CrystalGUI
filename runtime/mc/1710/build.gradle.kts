@@ -209,7 +209,7 @@ tasks.named<JavaExec>(runTask) {
 
     // UNATTENDED CAPTURE:  ./gradlew :runtime:mc:1710:runClient -PcgAutoTest
     //
-    // Opens CrystalEditor over the main menu, paints ten frames, writes a PNG and quits -- so the whole
+    // Opens Crystal over the main menu, paints ten frames, writes a PNG and quits -- so the whole
     // launch/open/look loop is one blocking command with an artifact at the end, exactly what
     // ArtifactService.requestCapture gives the GL debug harness. Every render defect before this was
     // diagnosed by a person launching the game and describing what they saw, which is slow and puts a

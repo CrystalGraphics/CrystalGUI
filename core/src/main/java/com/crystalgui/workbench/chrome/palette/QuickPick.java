@@ -290,7 +290,7 @@ public class QuickPick extends Popover implements DataProvider {
      * <p>Default is still to clear, so nothing changes for a caller that has not asked. @see #setRetainQuery</p>
      */
     public QuickPick open(UIDocument window) {
-        // hostFor, not the root: a root that refuses public children -- any composite, CrystalEditor
+        // hostFor, not the root: a root that refuses public children -- any composite, Crystal
         // included -- would throw here. Null `near` means "window level", which the palette is.
         window.addOverlay(this, null);
         // SELECTED, not merely present -- but not here. An unselected restored query is the "filtered

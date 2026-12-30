@@ -1,4 +1,4 @@
-package com.crystalgui.app.crystaleditor;
+package com.crystalgui.app.crystal;
 
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;

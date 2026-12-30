@@ -1,7 +1,7 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.platform.input.CgSystemInput;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.application.Application;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.ClientPortal;
@@ -19,7 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * {@code -Dcrystalgui.harness.desktop.launch=true}: Crystal Editor launched as a click on its button does, closed, and
+ * {@code -Dcrystalgui.harness.desktop.launch=true}: Crystal launched as a click on its button does, closed, and
  * launched again, three times. Prints one {@code [launch-probe]} line a launch: when its window showed, when the
  * application took its place, when it first had a picture, when it was all that is left, and the longest frames.
  * {@code .launch.clip=true} captures every frame as {@code launch<n>-<nnn>} instead of timing.
@@ -73,7 +73,7 @@ final class LaunchProbe {
             onScreen = -1f;
             before = presented;
             clicked = System.nanoTime();
-            host.launchBehindLoading(CrystalEditor.KIND, CgUiScreen.workspace());
+            host.launchBehindLoading(Crystal.KIND, CgUiScreen.workspace());
             System.out.printf("[launch-probe] %d: the click itself took %.1f ms%n", launch, (System.nanoTime() - clicked) / 1e6f);
             return CLIP ? name() : null;
         }
@@ -114,7 +114,7 @@ final class LaunchProbe {
             Arrays.sort(sorted);
             System.out.printf("[launch-probe] %d: window %.0f, on screen %.0f, built %.0f, first picture %.0f, over %.0f ms; %d frames, median %.1f, worst %.1f; over 25 ms:%s%n",
                     launch, shown, onScreen, built, pictured, over, sorted.length, sorted[sorted.length / 2], sorted[sorted.length - 1], slow);
-            for (Application each : desktop.applications().running(CrystalEditor.KIND)) {
+            for (Application each : desktop.applications().running(Crystal.KIND)) {
                 DesktopApplicationHost.mainOf(each).frame().requestClose();
             }
             closing = true;
@@ -142,16 +142,16 @@ final class LaunchProbe {
         int frame = at++;
         if (frame == 0) {
             if (set == 1) desktop.document().setTheme("crystalgui:crystal-light");
-            opening = desktop.openLoadingWindow(CrystalEditor.KIND);
+            opening = desktop.openLoadingWindow(Crystal.KIND);
             if (set == 2) opening.resizeTo(420f, 260f);
         }
-        LoadingView view = desktop.loadingView(CrystalEditor.KIND);
+        LoadingView view = desktop.loadingView(Crystal.KIND);
         if (frame == 90) view.says("Opening 12 files", 0.4f);
-        if (frame == 640) view.failed(FaultReport.of(FaultReport.Kind.COULDNT_START, "Crystal Editor",
+        if (frame == 640) view.failed(FaultReport.of(FaultReport.Kind.COULDNT_START, "Crystal",
                 new IllegalStateException("The project folder has moved")), List.of(new LoadingView.Choice("Try again", () -> { }),
                 new LoadingView.Choice("Details", () -> { }), new LoadingView.Choice("Close", () -> { })));
         if (frame == 700) {
-            desktop.endLoadingWindow(CrystalEditor.KIND, null);
+            desktop.endLoadingWindow(Crystal.KIND, null);
             at = 0;
             if (++set == 3) stated = true;
         }
@@ -173,7 +173,7 @@ final class LaunchProbe {
     private List<WindowFrame> windows() {
         List<WindowFrame> mine = new ArrayList<>();
         for (WindowFrame each : desktop.windowManager().registry().windows()) {
-            if (each.application() == CrystalEditor.KIND) mine.add(each);
+            if (each.application() == Crystal.KIND) mine.add(each);
         }
         return mine;
     }

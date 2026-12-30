@@ -22,7 +22,7 @@ import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.app.shadergraph.ShaderGraphContribution;
 import com.crystalgui.core.dispose.Disposer;
 import com.crystalgui.core.notify.Notification;
@@ -217,15 +217,15 @@ public class TwoApplicationsTest {
      * asked for it.</b>
      *
      * <p>Which is the whole of what the change bought. Three hosts each called
-     * {@code CrystalEditor.install(...)} and a fourth would have had to remember; a mod's own
+     * {@code Crystal.install(...)} and a fourth would have had to remember; a mod's own
      * application could not be in that list at all, because the list was in code it does not own. The
      * fixture below installs its own kinds and never mentions the editor.</p>
      */
     @Test
     public void theShippedEditorIsOfferedWithNoHostCodeAtAll() {
-        assertNotNull("nothing installed CrystalEditor, so the desktop offers whatever the loader "
+        assertNotNull("nothing installed Crystal, so the desktop offers whatever the loader "
                         + "remembered rather than what is on the classpath",
-                desktop.applications().byId(CrystalEditor.ID));
+                desktop.applications().byId(Crystal.ID));
     }
 
     /**

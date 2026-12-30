@@ -8,7 +8,7 @@ import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
@@ -98,7 +98,7 @@ public class ProjectTreeUnfoldTest extends UiDocumentTestBase {
 
         WorkspaceClient workspace = WorkspaceClient.of(client);
         if (justMade) workspace.markNew(PROJECT);
-        workbench = new Workbench(workspace.project(PROJECT), CrystalEditor.EXTENSIONS);
+        workbench = new Workbench(workspace.project(PROJECT), Crystal.EXTENSIONS);
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

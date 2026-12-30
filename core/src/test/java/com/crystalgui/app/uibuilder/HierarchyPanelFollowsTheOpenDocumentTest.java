@@ -23,7 +23,7 @@ import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.app.crystaleditor.CrystalEditor;
+import com.crystalgui.app.crystal.Crystal;
 import com.crystalgui.app.uibuilder.canvas.UIBuilderView;
 import com.crystalgui.app.uibuilder.panel.HierarchyToolWindow;
 import com.crystalgui.core.data.Transform2D;
@@ -105,7 +105,7 @@ public class HierarchyPanelFollowsTheOpenDocumentTest extends UiDocumentTestBase
 
         // THE PRODUCT'S OWN LIST, not just the builder's id: the panel came up empty in the running
         // editor while a minimal fixture passed, and the only difference left was what else is on.
-        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT), CrystalEditor.EXTENSIONS);
+        workbench = new Workbench(WorkspaceClient.of(clientEnd).project(PROJECT), Crystal.EXTENSIONS);
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);
