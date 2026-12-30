@@ -524,11 +524,22 @@ final class CascadeSvgStyle implements SvgStyle {
         // Not inherited: each element's own lines cross the text inside it
         int lines = 0;
         for (UIElement at = element(); at instanceof SvgTwin; at = at.parent() instanceof UIElement up ? up : null) {
-            for (TextDecorationLine line : at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE)) {
-                if (line == TextDecorationLine.UNDERLINE) lines |= UNDERLINE;
-                else if (line == TextDecorationLine.OVERLINE) lines |= OVERLINE;
-                else if (line == TextDecorationLine.LINE_THROUGH) lines |= LINE_THROUGH;
-            }
+            lines |= declared(at);
+        }
+        return lines;
+    }
+
+    @Override
+    public int ownDecorations() {
+        return declared(element());
+    }
+
+    private static int declared(UIElement element) {
+        int lines = 0;
+        for (TextDecorationLine line : element.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE)) {
+            if (line == TextDecorationLine.UNDERLINE) lines |= UNDERLINE;
+            else if (line == TextDecorationLine.OVERLINE) lines |= OVERLINE;
+            else if (line == TextDecorationLine.LINE_THROUGH) lines |= LINE_THROUGH;
         }
         return lines;
     }
