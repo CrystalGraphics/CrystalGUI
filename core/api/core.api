@@ -7579,6 +7579,7 @@ com/crystalgui/document/DocumentKind
   method public hasEditor ()Z
   method public icon ()Ljava/lang/String;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/document/DocumentKind;
+  method public fromDisk (Ljava/util/function/Predicate;)Lcom/crystalgui/document/DocumentKind;
   method public id ()Ljava/lang/String;
   method public isFallback ()Z
   method public isSingleView ()Z
@@ -7590,6 +7591,7 @@ com/crystalgui/document/DocumentKind
   method public revealedToolWindows ()Ljava/util/List;
   method public revealsToolWindows ([Ljava/lang/String;)Lcom/crystalgui/document/DocumentKind;
   method public singleView ()Lcom/crystalgui/document/DocumentKind;
+  method public readsFromDisk (Lcom/crystalgui/fs/Resource;)Z
   method public status (Ljava/util/function/Consumer;)Lcom/crystalgui/document/DocumentKind;
   method public text (Lcom/crystalgui/text/syntax/Language;)Lcom/crystalgui/document/DocumentKind;
   method public toString ()Ljava/lang/String;
@@ -7692,6 +7694,13 @@ com/crystalgui/document/EditorInput
 com/crystalgui/document/NewDocumentContext
   access public,final,record
   extends java/lang/Record
+com/crystalgui/document/FileDocumentModel
+  access public,final
+  extends com/crystalgui/document/AbstractDocumentModel
+  method public <init> (Ljava/nio/file/Path;)V
+  method public adopt ([B)V
+  method public encode ()[B
+  method public file ()Ljava/nio/file/Path;
   method public <init> (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)V
   method public directory ()Lcom/crystalgui/fs/CgPath;
   method public inSourceRoot ()Z
@@ -8006,6 +8015,7 @@ com/crystalgui/fs/client/ContentProvider
   method public symbolOf (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/text/lang/SymbolInfo;
   method public watch (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/fs/client/ContentProvider$Watcher;
   method public write (Lcom/crystalgui/fs/Resource;[B)Lcom/crystalgraphics/job/reply/CgReply;
+  method public stamp (Lcom/crystalgui/fs/Resource;)Ljava/lang/String;
   method public write (Lcom/crystalgui/fs/Resource;[BLjava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public,abstract read (Lcom/crystalgui/fs/Resource;)Lcom/crystalgraphics/job/reply/CgReply;
 com/crystalgui/fs/client/ContentProvider$Watcher
@@ -26279,6 +26289,7 @@ com/crystalgui/widget/media/UIMedia
 com/crystalgui/widget/media/UIVideo
   access public
   extends com/crystalgui/widget/media/UIMedia
+  method public source (Ljava/nio/file/Path;)Lcom/crystalgui/widget/media/UIMedia;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FULLSCREEN_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -28860,6 +28871,7 @@ com/crystalgui/workbench/OpenInCommands
   field public,static,final EXPLORER Ljava/lang/String;
   field public,static,final PATH_POPUP Ljava/lang/String;
   field public,static,final TERMINAL Ljava/lang/String;
+  method public stamp (Lcom/crystalgui/fs/Resource;)Ljava/lang/String;
   method public,static register ()V
 com/crystalgui/workbench/ProjectImport
   access public,final
@@ -30092,7 +30104,7 @@ com/crystalgui/workbench/editor/BinaryFileView
   implements com/crystalgui/document/DocumentEditor
   method public <init> (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/document/BytesDocumentModel;)V
   method public view ()Lcom/crystalgui/ui/dom/UIElement;
-  method public,static size (I)Ljava/lang/String;
+  method public,static size (J)Ljava/lang/String;
 com/crystalgui/workbench/editor/DerivedView
   access public,final
   extends java/lang/Object
@@ -30536,8 +30548,10 @@ com/crystalgui/workbench/preview/FilePreviews
   method public forResource (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/workbench/preview/FilePreview;
   method public open (Lcom/crystalgui/workbench/WorkbenchContext;Lcom/crystalgui/document/Document;)Lcom/crystalgui/document/DocumentEditor;
   method public removeOwner (Lcom/crystalgui/core/async/Owner;)V
+  method public isStreaming ()Z
   method public,static process ()Lcom/crystalgui/workbench/preview/FilePreviews;
 com/crystalgui/workbench/preview/FontPreview
+  method public streams ()Lcom/crystalgui/workbench/preview/FilePreview;
   access public,final
   extends java/lang/Object
   implements com/crystalgui/document/DocumentEditor
