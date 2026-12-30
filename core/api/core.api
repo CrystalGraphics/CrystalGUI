@@ -26167,6 +26167,8 @@ com/crystalgui/widget/media/UIMedia
   method public audioTrack (I)V
   method public autoplay (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public controls (Z)Lcom/crystalgui/widget/media/UIMedia;
+  field public,static,final MUTED_STATE Ljava/lang/String;
+  field public,static,final PAUSED_STATE Ljava/lang/String;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public isMuted ()Z
   method public loop (Z)Lcom/crystalgui/widget/media/UIMedia;

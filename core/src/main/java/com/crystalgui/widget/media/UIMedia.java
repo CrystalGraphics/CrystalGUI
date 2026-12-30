@@ -39,6 +39,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public static final DataKey<UIMedia> MEDIA = DataKey.create("widget.media", UIMedia.class);
     static final String CLASS = "media";
     public static final String PLAYING_STATE = "playing";
+    /** Not playing, ended and unopened included, as the web's {@code :paused}. */
+    public static final String PAUSED_STATE = "paused";
+    public static final String MUTED_STATE = "muted";
 
     /** Out of sight this long, the decoders are given back. */
     private static final float AWAY_SECONDS = 20f;
@@ -70,6 +73,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         super(name);
         addClass(CLASS);
         setFocusPolicy(FocusPolicy.CLICK);
+        setState(PAUSED_STATE, true);
+        setState(MUTED_STATE, isMuted());
         error.addClass("media-error");
         error.setDisplayed(false);
         bar = new PlayerBar(this);
@@ -226,6 +231,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** Plays without sound whatever the volume is, as a backdrop does, until somebody unmutes it. */
     public UIMedia silenced(boolean on) {
         silenced = on;
+        setState(MUTED_STATE, isMuted());
         if (player != null) player.muted(isMuted());
         return this;
     }
@@ -307,6 +313,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public void volume(float level) {
         MediaChoice.choose(Math.max(0f, Math.min(1f, level)), false);
         silenced = false;
+        setState(MUTED_STATE, isMuted());
         if (player != null) player.volume(volume()).muted(false);
         bar.stir();
     }
@@ -314,6 +321,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public void mute(boolean on) {
         MediaChoice.choose(volume(), on);
         silenced &= on;
+        setState(MUTED_STATE, isMuted());
         if (player != null) player.muted(on);
         bar.stir();
     }
@@ -329,6 +337,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             return;
         }
         away = 0f;
+        // Another player's button mutes every one
+        setState(MUTED_STATE, isMuted());
         CgMediaPlayer now = player();
         if (now == null) return;
         if (resume) {
@@ -341,6 +351,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         MediaChoice.settle(false);
         if (now.muted() != isMuted()) now.muted(isMuted());
         setState(PLAYING_STATE, playing());
+        setState(PAUSED_STATE, !playing());
         String wrong = now.error() == null ? null : "This can't be played: " + now.error().message();
         error.setDisplayed(wrong != null);
         if (wrong != null && !wrong.equals(error.getText())) error.setText(wrong);

@@ -1,13 +1,13 @@
 /*
  * Sound and video (UIMedia). Their bar is media-bar.css.
  *
- *   audio                        :state(playing)
+ *   audio                        :state(playing), :state(paused), :state(muted)
  *     .media-title               what it is called
  *     .media-waveform            `color` to come, `border-top-color` played
  *       .media-seeker            a slider over it: the playhead
  *     .media-error
  *     .media-bar
- *   video                        :state(playing), :state(fullscreen)
+ *   video                        those, and :state(fullscreen)
  *   htmlframe                    :state(fullscreen)
  *     .media-screen              where the film is drawn
  *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
