@@ -199,7 +199,9 @@ public class UIVideo extends UIMedia {
         poster.setDisplayed(!posterAddress.isEmpty());
     }
 
-    /** Fills the whole UI, over everything, or goes back to its place. */
+    /**
+     * Fills the screen, or goes back: over the whole UI, and the host's window over its monitor, as a web player's does.
+     */
     public UIVideo fullScreen(boolean on) {
         UIDocument document = document();
         if (on == fullScreen || document == null) return this;
@@ -207,7 +209,12 @@ public class UIVideo extends UIMedia {
         setState(FULLSCREEN_STATE, on);
         if (on) {
             FullscreenHost host = CommandContext.of(this).data().get(FullscreenHost.KEY);
-            if (host != null) restore = host.fillScreen();
+            Runnable monitor = FullscreenHost.fillMonitor();
+            Runnable window = host == null ? () -> { } : host.fillScreen();
+            restore = () -> {
+                window.run();
+                monitor.run();
+            };
             document.promote(this);
             document.focus().requestPointerFocus(this);
         } else {

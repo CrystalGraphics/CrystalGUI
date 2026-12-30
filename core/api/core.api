@@ -23055,6 +23055,7 @@ com/crystalgui/ui/service/FullscreenHost
   extends java/lang/Object
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
   method public,abstract fillScreen ()Ljava/lang/Runnable;
+  method public,static fillMonitor ()Ljava/lang/Runnable;
 com/crystalgui/ui/service/Input
   access public,final
   extends java/lang/Object

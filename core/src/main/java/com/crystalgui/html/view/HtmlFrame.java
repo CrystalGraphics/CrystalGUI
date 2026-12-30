@@ -114,6 +114,7 @@ public final class HtmlFrame extends UIElement implements CursorSource {
         UIDocument around = document();
         if (around == null) return () -> { };
         FullscreenHost host = CommandContext.of(this).data().get(FullscreenHost.KEY);
+        Runnable monitor = FullscreenHost.fillMonitor();
         Runnable window = host == null ? null : host.fillScreen();
         setState("fullscreen", true);
         around.promote(this);
@@ -121,6 +122,7 @@ public final class HtmlFrame extends UIElement implements CursorSource {
             around.demote(this);
             setState("fullscreen", false);
             if (window != null) window.run();
+            monitor.run();
         };
     }
 

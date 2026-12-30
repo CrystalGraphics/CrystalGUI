@@ -1,5 +1,7 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.service.CgHostWindow;
 import com.crystalgui.core.data.DataKey;
 
 /**
@@ -17,4 +19,16 @@ public interface FullscreenHost {
 
     /** Fills the screen. Returns what puts it back, which does nothing where it already filled the screen. */
     Runnable fillScreen();
+
+    /**
+     * Makes the host's own window fill its monitor, from the UI's thread: what a film's full screen does besides filling
+     * the UI. Returns what puts it back, which does nothing where the window filled the monitor already.
+     */
+    static Runnable fillMonitor() {
+        Runnable[] back = new Runnable[1];
+        CgHostThread.CLIENT.run(() -> back[0] = CgHostWindow.fillMonitor());
+        return () -> CgHostThread.CLIENT.run(() -> {
+            if (back[0] != null) back[0].run();
+        });
+    }
 }
