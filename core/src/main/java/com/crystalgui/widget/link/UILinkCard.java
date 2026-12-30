@@ -1,6 +1,7 @@
 package com.crystalgui.widget.link;
 
 import com.crystalgraphics.job.CgJob;
+import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgui.html.view.WebLink;
@@ -45,13 +46,15 @@ import javax.annotation.Nullable;
  *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
  *   <li>Only {@code http} and {@code https} links open.</li>
  *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}).</li>
- *   <li>A link to a picture file, such as a {@code .gif}, shows the picture whole, and an animated one plays.</li>
+ *   <li>A link to a picture or video file, such as a {@code .gif} or an {@code .mp4}, is that picture or video alone,
+ *       in its own shape, with no card round it. It keeps the card where you set a title or author, or where the file
+ *       can't be shown.</li>
  *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
  *       the player at once, paused.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
  *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, and {@code player} once a video has been started. States:
- *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, and the site's name, as {@code :state(site-youtube)}.</li>
+ *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
 public class UILinkCard extends UIElement {
@@ -73,6 +76,7 @@ public class UILinkCard extends UIElement {
     public static final String COMPACT_STATE = "compact";
     public static final String TALL_STATE = "tall";
     public static final String IMAGE_STATE = "image";
+    public static final String BARE_STATE = "bare";
 
     /** The most of a page's description the card shows, in characters. */
     private static final int DESCRIBED = 300;
@@ -101,7 +105,7 @@ public class UILinkCard extends UIElement {
     private final UIText headingText = new UIText("");
     private final UIText described = new UIText("");
     private final UIElement frame = new UIElement();
-    private final UIImage picture = new UIImage();
+    private final Picture picture = new Picture();
     private final Button play = new Button("");
     private final Tooltip address;
 
@@ -115,6 +119,8 @@ public class UILinkCard extends UIElement {
     @Nullable
     private Player player;
     private boolean connected;
+    /** Whether a bare video has been given its shape, and whether it can't be played. */
+    private boolean shaped, failed;
     private String siteState = "";
 
     public UILinkCard() {
@@ -142,6 +148,10 @@ public class UILinkCard extends UIElement {
             if (event.getButtonId() == 0) play();
         });
         address = Tooltip.attach(heading, "");
+        onConnected(() -> {
+            UIDocument document = document();
+            if (document != null) document.scheduler().every(this, this::follow);
+        });
         whileConnected(() -> {
             connected = true;
             fetch();
@@ -166,6 +176,7 @@ public class UILinkCard extends UIElement {
         if (value.equals(href)) return this;
         href = value;
         found = LinkPreview.EMPTY;
+        failed = false;
         stopVideo();
         address.setText(CgWeb.address(href));
         show();
@@ -211,6 +222,7 @@ public class UILinkCard extends UIElement {
 
     private void watch(boolean now) {
         player = new Player();
+        shaped = false;
         player.set(Attribute.PART, PLAYER_PART);
         player.video.setState(TALL_STATE, found.tall());
         player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(now)
@@ -226,6 +238,25 @@ public class UILinkCard extends UIElement {
         player = null;
         picture.setDisplayed(true);
         play.setDisplayed(true);
+    }
+
+    /* A file alone takes its own shape, and gets the card back where it turns out not to show */
+    private void follow(float seconds) {
+        if (!hasState(BARE_STATE)) return;
+        if (hasState(IMAGE_STATE)) {
+            if (picture.failed()) show();
+            return;
+        }
+        if (player == null || shaped && !failed) return;
+        CgMediaPlayer media = player.video.player();
+        if (media == null) return;
+        if (media.error() != null) {
+            failed = true;
+            show();
+        } else if (media.videoWidth() > 0 && media.videoHeight() > 0) {
+            player.setVariable("--video-ratio", String.valueOf((float) media.videoWidth() / media.videoHeight()));
+            shaped = true;
+        }
     }
 
     private void stop() {
@@ -298,7 +329,15 @@ public class UILinkCard extends UIElement {
         frame.setDisplayed(framed);
         setState(PICTURED_STATE, framed);
         setState(VIDEO_STATE, found.video());
-        setState(IMAGE_STATE, LinkPreview.isImage(CgWeb.address(href)));
+        boolean image = LinkPreview.isImage(CgWeb.address(href));
+        setState(IMAGE_STATE, image);
+        boolean bare = title.isEmpty() && author.isEmpty()
+                && (image ? !art.isEmpty() && !picture.failed() : LinkPreview.isFile(found.film()) && !failed
+                        && LinkPreview.isFile(CgWeb.address(href)) && playable());
+        setState(BARE_STATE, bare);
+        site.setDisplayed(!bare && !name.isEmpty());
+        if (bare) authorText.setDisplayed(false);
+        heading.setDisplayed(!bare);
         setState(COMPACT_STATE, !art.isEmpty() && found.small());
         setState(TALL_STATE, !art.isEmpty() && found.tall() && !found.small());
 
@@ -312,6 +351,12 @@ public class UILinkCard extends UIElement {
 
         // Its first picture is the only one there is to show
         if (art.isEmpty() && playable() && player == null) watch(false);
+    }
+
+    private static final class Picture extends UIImage {
+        boolean failed() {
+            return hasFailed();
+        }
     }
 
     /* The built-in styles reach a video's parts only from a sheet on its own tree */

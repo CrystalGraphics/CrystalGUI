@@ -774,6 +774,8 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - The title, the picture and the button on it open the link in the player's browser (`WebLink`): `http` and `https` only.
 - **A link to a picture file** (`.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`) shows it whole, and an animated one plays
   (`:state(image)`).
+- **A link to a picture or video file has no card round it** (`:state(bare)`): the media alone, in its own shape, up to
+  360px high. A title or author, or a file that fails, keeps the card.
 - **A video plays in the card** where the link gives its file: a link to an `.mp4`, `.webm` or `.m3u8`, a page naming one
   in `og:video`, `twitter:player:stream` or JSON-LD, or an X post (about 720p; a GIF loops silently). `play()` starts it.
   One with no picture shows the player at once, paused. Never in a server's UI.

@@ -158,6 +158,15 @@ audio.html-player {
     padding: 0;
 }
 
+/* An embedded film's corners are a card's; full screen's are the window's */
+video.html-player {
+    border-radius: var(--radius-panel);
+
+    &:state(fullscreen) {
+        border-radius: 0;
+    }
+}
+
 /* The bar is the whole player there, as a browser's is */
 audio.html-player {
     background: transparent;
