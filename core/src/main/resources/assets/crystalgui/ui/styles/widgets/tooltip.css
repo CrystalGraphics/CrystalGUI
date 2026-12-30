@@ -31,6 +31,13 @@ tooltip {
         opacity: 1;
     }
 
+    /* It was display: none until now, which has no value to fade from */
+    @starting-style {
+        &:state(shown) {
+            opacity: 0;
+        }
+    }
+
     &:state(above),
     &:state(beside) {
         margin-top: 0;
