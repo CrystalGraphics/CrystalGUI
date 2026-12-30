@@ -424,9 +424,16 @@ public final class WorkspaceClient implements ProjectSource, Disposable {
                 project(entry.id()).heard(new ProjectInfo(entry.id(), entry.displayName(), entry.sourceRoots(),
                         entry.excludes(), entry.color()));
                 project(entry.id()).heardIcons(entry.icon(), entry.iconDark());
+                fetchIcon(entry.id(), entry.icon());
+                fetchIcon(entry.id(), entry.iconDark());
             }
             return response.projects();
         });
+    }
+
+    /** Ahead of anything drawing it, which would show the initials until it arrived. */
+    private void fetchIcon(String project, FsMessages.IconFile icon) {
+        if (!icon.hash().isEmpty() && service.cache().get(icon.hash()) == null) iconAddress(project, icon);
     }
 
     /**

@@ -517,11 +517,23 @@ public final class NewProjectDialog {
         // Every project is made with its .crystal folder, so there is none to make first
         workspace.files()
                 .create(Resource.of(CgPath.of(id, ".crystal/icon." + icon.extension())), icon.bytes())
-                .then(written -> done(id))
+                .then(written -> doneWithIcon(id))
                 .onError(failure -> {
                     CrystalGuiCore.LOGGER.warn("[cgui] could not give {} its icon: {}", id, failure.detail());
                     done(id);
                 });
+    }
+
+    /** Listed and fetched first, so what opens has the picture at once rather than the initials. */
+    private void doneWithIcon(String id) {
+        workspace.projects().then(entries -> {
+            for (FsMessages.ProjectEntry entry : entries) {
+                if (!entry.id().equals(id) || entry.icon().hash().isEmpty()) continue;
+                workspace.iconAddress(id, entry.icon()).always(() -> done(id));
+                return;
+            }
+            done(id);
+        }).onError(failure -> done(id));
     }
 
     private void done(String id) {
