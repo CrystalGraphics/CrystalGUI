@@ -309,9 +309,9 @@ audio.html-player {
 
         > .media-bar-volume {
             width: 72px;
-            /* YouTube's: close to the speaker, and as far again from the pill's end */
-            margin: 0 7px 0 -4px;
-            padding: 0 7px;
+            /* Never into the speaker: at no volume the handle is at this edge */
+            margin: 0 7px 0 0;
+            padding: 0 6px;
             opacity: 1;
         }
     }
@@ -342,10 +342,10 @@ audio.html-player {
     }
 
     &::part(thumb) {
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
         /* Half the handle at each end is the slider's padding while it's out */
-        margin: 0 -7px;
+        margin: 0 -6px;
         border: none;
         background: var(--media-controls-fg);
         transition: scale var(--motion-move-fast);
