@@ -649,6 +649,7 @@ public final class BoxPainter {
     }
 
     private final Matrix4f surfaceScratch = new Matrix4f();
+    private final Vector2f shiftScratch = new Vector2f();
 
     /**
      * {@link #paintBox} once it is known to paint, in the node it draws in. {@code surface}: drawn into its own
@@ -665,8 +666,11 @@ public final class BoxPainter {
         ctx.paintingElement(node);
         if (box.isTransformed()) transforms++;
         canvas.pixelSnap(onWholePixels(box));
-        // Its children too: the saved state carries it down
-        if (node.document().styles().animations().sliding(node)) canvas.glyphSnap(false);
+        // Its glyphs, and its children's, snap where it rests and travel from there
+        if (node.document().styles().animations().sliding(node)) {
+            Vector2f moved = box.movedByTransform(shiftScratch);
+            canvas.glyphShift(base.m00() * moved.x + base.m10() * moved.y, base.m01() * moved.x + base.m11() * moved.y);
+        }
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());

@@ -21180,6 +21180,7 @@ com/crystalgui/ui/box/Box
   method public maxScrollTop ()F
   method public minScrollLeft ()F
   method public movedBaked ()Lorg/joml/Matrix4f;
+  method public movedByTransform (Lorg/joml/Vector2f;)Lorg/joml/Vector2f;
   method public movedCornerX ()F
   method public movedCornerY ()F
   method public movedNode (J)I

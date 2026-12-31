@@ -66,6 +66,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import java.util.Objects;
+import org.joml.Vector3f;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector4f;
@@ -929,6 +930,17 @@ public final class Box {
     public boolean fadesOnCompositor() {
         UIDocument document = node.document();
         return document != null && document.styles().animations().promotedFades(node);
+    }
+
+    /**
+     * How far its own transform has its origin from where layout put it, in world pixels, written into {@code out}
+     * and returned. Zero with no transform.
+     */
+    public Vector2f movedByTransform(Vector2f out) {
+        Vector3f rest = new Vector3f(composedLocalX, composedLocalY, 0f);
+        Box host = host();
+        if (host != null) host.localToWorld.transformPosition(rest);
+        return out.set(localToWorld.m30() - rest.x, localToWorld.m31() - rest.y);
     }
 
     /**
