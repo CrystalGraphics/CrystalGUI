@@ -155,7 +155,7 @@ dedicated server's: CrystalGraphics `core` and `platform`, no GL context or font
 server.
 
 ```bash
-./gradlew :core:headlessTest
+python -I tools/quicktest/qt.py <Class>...    # name its classes; Gradle only if this fails
 ```
 
 | Test | Guards |

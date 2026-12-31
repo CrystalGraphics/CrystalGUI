@@ -265,7 +265,7 @@ the hosts'. Before the first run:
 ## 8. Verify — in this order
 
 1. `./gradlew checkAllTargets` — every node compiles (stub mode; minutes).
-2. The logic's tests: `:core:headlessTest` / `:core:test --tests "<Class>"`.
+2. The logic's tests: `python -I tools/quicktest/qt.py <Class>...`.
 3. `serverSmoke -PcgAcceptEula` on one node per toolchain: `forge:1.16.5` (Unimined, Java 8),
    `forge:1.20.1` (legacyForge), `neoforge:1.20.4`, `fabric:1.20.1`, `neoforge:1.21.11`, plus
    `:runtime:mc:1710:serverSmoke` and `runtime/mc/legacy/server_smoke.py` for legacy.

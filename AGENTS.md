@@ -73,8 +73,18 @@ questions too.
 ## Commands, checks and the rules the build will not tell you
 
 All in [`dev-docs/CGUI_BUILD.md`](dev-docs/CGUI_BUILD.md): every command and flag, the two jars, what each check can see,
-running Minecraft (`serverSmoke`, `runClient`, `prodSmoke` and the sweep), and its caveats. Name test
-classes: `./gradlew :core:test --tests "<Class>"` — a `com.crystalgui.ui.*` wildcard never reports.
+running Minecraft (`serverSmoke`, `runClient`, `prodSmoke` and the sweep), and its caveats.
+
+**Tests run through `tools/quicktest/qt.py`, never Gradle** — CrystalGUI's, CrystalGraphics' and taffy's alike:
+
+```bash
+python -I tools/quicktest/qt.py FilePreviewTest CgAnimationTest   # by name, from this repository's root
+python -I tools/quicktest/qt.py "com.crystalgui.style.*"          # or a pattern
+```
+
+Always name what you run, never the whole suite. The last line is `qt: PASSED` or `qt: FAILED`. **Use Gradle's test
+tasks only when `qt.py` itself fails to run them**, and say what it did. Gradle stays for what isn't a JUnit test here:
+`checkAllTargets`, `apiDump`, the smoke runs, the harness and `:CrystalGraphics:core:unicode`.
 
 **`checkAllTargets` is only for finished work on a Minecraft host**: code under `runtime/mc/`, here or in CrystalGraphics.
 Run it once, when that work is done. Never run it for engine, language, docs, harness or test changes, or before every

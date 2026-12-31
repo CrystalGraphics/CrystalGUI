@@ -2,8 +2,10 @@
 
     python -I tools/quicktest/qt.py DesktopTaskbarTest
     python -I tools/quicktest/qt.py com.crystalgui.style.StyleGovernanceTest DesktopTaskbarTest
+    python -I tools/quicktest/qt.py "com.crystalgui.style.*"      every test class whose full name matches
 
-Covers core/src/test, core/src/headlessTest and language/src/test. Gradle is asked for the classpath the first
+Covers every JUnit test set of CrystalGUI, CrystalGraphics and taffy (SETS below); run it from the CrystalGUI
+checkout, for CrystalGraphics' tests too. Gradle is asked for the classpath the first
 time and after a build file changes. Each run compiles the sources newer than Gradle's classes, in every module on
 the classpath, into a folder of its own; Gradle's output is never written. What Gradle builds is read from a copy in
 build/quicktest/m, so a build running beside a test cannot take classes from under it. A test file that does not
@@ -14,6 +16,7 @@ bench.py (edits and builds running beside it) and compare.py (the same classes t
 """
 import contextlib
 import difflib
+import fnmatch
 import glob
 import hashlib
 import os
@@ -29,7 +32,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CACHE = os.path.join(ROOT, "build", "quicktest")
 MIRROR = os.path.join(CACHE, "m")
-SETS = [("core", "test"), ("core", "headlessTest"), ("language", "test")]
+SETS = [(module, source_set) for module, source_sets in [
+    ("core", "test headlessTest trackedTest"), ("language", "test"), ("taffy", "test"),
+    ("CrystalGraphics/core", "test headlessTest"), ("CrystalGraphics/platform", "test"),
+    ("CrystalGraphics/natives/desktop", "test"), ("CrystalGraphics/natives/fonts", "test"),
+    ("CrystalGraphics/natives/media", "test"), ("CrystalGraphics/runtime/lwjgl/2", "test"),
+    ("CrystalGraphics/runtime/lwjgl/vulkan", "test"), ("CrystalGraphics/runtime/mc/shared", "test"),
+] for source_set in source_sets.split()]
 BUILD_FILES = ["*.kts", "gradle.properties", "gradle/*", "core/*.kts", "language/*.kts", "taffy/*.kts",
                "CrystalGraphics/*.kts", "CrystalGraphics/gradle/*", "CrystalGraphics/*/*.kts",
                "CrystalGraphics/natives/*/*.kts"]
@@ -44,13 +53,24 @@ def gradle(*tasks):
         sys.exit(code)
 
 
+# The projects whose names are not their folders (CrystalGraphics/settings.gradle.kts)
+RENAMED = {"CrystalGraphics/natives/desktop": ":CrystalGraphics:desktop",
+           "CrystalGraphics/natives/media": ":CrystalGraphics:media",
+           "CrystalGraphics/natives/fonts": ":CrystalGraphics:freetype-msdfgen-harfbuzz-bindings"}
+
+
+def project(module):
+    """A module's Gradle path: its folders, an included build's name first."""
+    return RENAMED.get(module) or ":" + module.replace("/", ":")
+
+
 def read_config(module, source_set):
-    path = os.path.join(CACHE, "%s-%s.txt" % (module, source_set))
+    path = os.path.join(CACHE, "%s-%s.txt" % (module.replace("/", "-"), source_set))
     changed = max(os.path.getmtime(f) for p in BUILD_FILES for f in glob.glob(os.path.join(ROOT, p))
                   if os.path.isfile(f))
     if not os.path.exists(path) or os.path.getmtime(path) < changed:
         print("asking Gradle for the classpath ...", flush=True)
-        gradle("printQtCp")
+        gradle(project(module) + ":printQtCp")
     cfg = {"JVM": [], "ARG": []}
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -261,7 +281,8 @@ def link_without(folder, view, dropped):
 
 
 class Sources:
-    def __init__(self, modules, test_module, test_set, snapshot, work):
+    def __init__(self, modules, test_module, test_set, snapshot, work, helpers):
+        """`helpers` are the modules whose `test` classes this set is compiled against."""
         self.roots = []  # (source folder, the copy of Gradle's class folder for it, module)
         self.work = work
         self.views = {}  # a copy -> this run's view of it, without what is gone
@@ -269,7 +290,10 @@ class Sources:
         self.read = {}  # a class folder -> {class path: its bytes}, filled when first asked
         wanted = []
         for module in modules:
-            for source_set in ["main"] + ([test_set] if module == test_module else []):
+            # Test fixtures are compiled into what other modules test against
+            used = ["main", "testFixtures"] + ([test_set] + ["test"] * (test_set != "test" and module in helpers)
+                                               if module == test_module else [])
+            for source_set in [s for s in used if s == test_set or os.path.isdir(os.path.join(module, "src", s, "java"))]:
                 folder = os.path.join(module, "build", "classes", "java", source_set)
                 wanted.append((os.path.join(module, "src", source_set, "java"), snapshot.of(folder), module, folder))
         self.files = {}  # source file -> (class name, its index in roots)
@@ -467,7 +491,7 @@ def run(module, source_set, classes):
     if any(not os.path.exists(folder) and not listing(copy_of(folder))
            for folder in (os.path.join(m, "build", "classes", "java", "main") for m in modules_of(cfg))):
         print("building once with Gradle ...", flush=True)
-        gradle(":%s:%sClasses" % (module, source_set))
+        gradle("%s:%sClasses" % (project(module), source_set))
     modules = modules_of(cfg)
     test_module = os.path.join(ROOT, module)
     start = time.time()
@@ -484,7 +508,10 @@ def run(module, source_set, classes):
 
     work = tempfile.mkdtemp(prefix="run-", dir=CACHE)
     try:
-        sources = Sources(modules, test_module, source_set, snapshot, work)
+        # A set such as unicodeTest can use what `test` compiled
+        helpers = [m for m in modules if os.path.join(m, "build", "classes", "java", "test")
+                   in map(os.path.normpath, read_config(module, source_set)["COMPILECP"])]
+        sources = Sources(modules, test_module, source_set, snapshot, work, helpers)
         out = os.path.join(work, "classes")
         os.makedirs(out)
         tests = os.path.join(test_module, "src", source_set, "java")
@@ -508,6 +535,26 @@ def run(module, source_set, classes):
         return code
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def matching(pattern):
+    """Every test class whose full name matches, as find() gives one."""
+    found = []
+    for module, source_set in SETS:
+        root = os.path.join(ROOT, module, "src", source_set, "java")
+        for folder, _, names in os.walk(root):
+            for name in names:
+                path = os.path.join(folder, name)
+                full = os.path.relpath(path, root)[:-5].replace(os.sep, ".")
+                if name.endswith("Test.java") and fnmatch.fnmatchcase(full, pattern):
+                    with open(path, encoding="utf-8", errors="replace") as f:
+                        text = f.read()
+                    # A base class of others has no run of its own
+                    if "@Test" in text and not re.search(r"\babstract\s+class\b", text):
+                        found.append((module, source_set, full))
+    if not found:
+        sys.exit("%s: no such test class" % pattern)
+    return found
 
 
 def find(test):
@@ -534,8 +581,8 @@ def main():
         sys.exit(__doc__)
     groups = {}
     for test in sys.argv[1:]:
-        module, source_set, name = find(test)
-        groups.setdefault((module, source_set), []).append(name)
+        for module, source_set, name in matching(test) if "*" in test else [find(test)]:
+            groups.setdefault((module, source_set), []).append(name)
     codes = [run(module, source_set, names) for (module, source_set), names in groups.items()]
     print("qt: %s" % ("FAILED" if any(codes) else "PASSED"))
     sys.exit(max(codes))
