@@ -1033,7 +1033,8 @@ panel.getContent().append(...);
 ### `Confirmation` — a question before an action (`widget.overlay`)
 
 A `Dialog` with no title bar, classed `confirmation`: a title or a header of your own, a line of what it costs, an
-optional checkbox, then Cancel and the answers.
+optional checkbox, then Cancel and the answers. `.icon(element)` puts a picture of what is asked about beside the
+title. It drags from anywhere but its controls.
 
 ```java
 new Confirmation("Delete 'a.java'?")

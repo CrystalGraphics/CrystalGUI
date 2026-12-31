@@ -1,8 +1,16 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.render.texture.asset.SystemIcons;
+import com.crystalgui.ui.dom.UIElement;
+import java.nio.file.Path;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.widget.display.SymbolIcon;
+import com.crystalgui.widget.display.UIImage;
+import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.core.undo.UndoCommands;
-import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.overlay.Confirmation;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.workbench.LinkedFiles;
@@ -172,7 +180,7 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
                 // that fails must not keep the file they asked to delete.
                 CgReply.all(reverts).always(deleteFiles);
             };
-            new Confirmation(confirmation(paths))
+            asking(paths)
                     .detail("Your unsaved changes will be lost.")
                     .delete("Delete", revertThenDelete)
                     .open(tree);
@@ -182,17 +190,9 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             deleteFiles.run();
             return;
         }
-        Checkbox keep = new Checkbox("Don't ask again");
-        new Confirmation(confirmation(paths))
-                .detail("You can undo this with " + KeyStroke.parse(UndoCommands.UNDO_CHORD) + ".")
-                .option(keep)
-                .delete("Delete", () -> {
-                    if (keep.isChecked()) {
-                        WorkbenchSettings.host(tree, workbench)
-                                .set(WorkbenchSettings.EDITED_AT, WorkbenchSettings.CONFIRM_DELETE, false);
-                    }
-                    deleteFiles.run();
-                })
+        asking(paths)
+                .detail(undoable(paths))
+                .delete("Delete", deleteFiles)
                 .open(tree);
     }
 
@@ -212,11 +212,53 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         return unsaved;
     }
 
+    // For one folder, what goes with it and how much: the files listed under it, which leaves out excluded folders
+    private String undoable(List<CgPath> paths) {
+        String undo = "You can undo this with " + KeyStroke.parse(UndoCommands.UNDO_CHORD) + ".";
+        if (paths.size() != 1 || !tree.isDirectory(paths.get(0))) return undo;
+        String under = paths.get(0) + "/";
+        int files = 0;
+        for (CgPath file : tree.source().knownFiles()) {
+            if (file.toString().startsWith(under)) files++;
+        }
+        String goes = "All files and subdirectories in \"" + paths.get(0).name() + "\" will be deleted.\n";
+        return goes + (files == 0 ? undo : files + (files == 1 ? " file" : " files") + " \u00b7 " + undo);
+    }
+
+    // One file or folder is asked about with its picture
+    private Confirmation asking(List<CgPath> paths) {
+        Confirmation asked = new Confirmation(confirmation(paths));
+        if (paths.size() == 1) asked.icon(pictureOf(paths.get(0)));
+        return asked;
+    }
+
+    // A picture file on this computer is its own thumbnail; anything else wears its icon from the tree
+    private UIElement pictureOf(CgPath path) {
+        boolean directory = tree.isDirectory(path);
+        Path disk = workbench.workspace().diskPath(Resource.of(path));
+        if (!directory && disk != null && CgImageTypes.isPicture(path.name())) {
+            return new UIImage(disk.toString().replace('\\', '/'));
+        }
+        SymbolIcon icon = new SymbolIcon();
+        if (directory) {
+            CgUiImage folder = FileIconTheme.getDefault().imageFor(path.name(), true, false);
+            CgUiImage painted = folder == null ? CgUiImage.NONE : folder;
+            icon.showNothing();
+            // Its background, as a file's icon is: an overlay sits off centre
+            StyleGroup.defaultPipeline(icon.getStyle().getGeneralGroup(), g -> g.background(painted));
+        } else {
+            icon.showFile(path.name(), null, disk);
+            // The system's icons carry their own margin, so the sheet draws them larger
+            if (SystemIcons.is(FileIconTheme.getDefault().iconFor(path.name(), () -> disk))) icon.addClass("system-icon");
+        }
+        return icon;
+    }
+
     private String confirmation(List<CgPath> paths) {
         if (paths.size() > 1) return "Delete " + paths.size() + " items?";
         CgPath path = paths.get(0);
-        return tree.isDirectory(path) ? "Delete '" + path.name() + "' and everything in it?"
-                : "Delete '" + path.name() + "'?";
+        return tree.isDirectory(path) ? "Delete directory \"" + path.name() + "\"?"
+                : "Delete " + path.name() + "?";
     }
 
     @Override

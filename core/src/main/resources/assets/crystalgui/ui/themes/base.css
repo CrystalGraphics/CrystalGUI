@@ -261,6 +261,7 @@ theme {
     --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);
     --confirmation-button-hover-bg: rgb(from var(--fg) r g b / 15%);
     --confirmation-check-hover-bg: rgb(from var(--fg) r g b / 26%);
+    --confirmation-focus-ring: rgb(from var(--fg) r g b / 60%);
     --confirmation-delete-bg: color-mix(in srgb, var(--error) 80%, #4A4A4A);
     --confirmation-delete-hover-bg: var(--error);
 

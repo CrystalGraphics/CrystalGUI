@@ -68,6 +68,16 @@ public final class SystemIcons {
         public final SvgPicture svg;
         public final boolean loading;
 
+        /** This picture shown for a size still on its way: see {@link #standIn}. */
+        @Nullable
+        private Look standIn;
+
+        // Marked loading, or what draws it keeps the drawing and never takes the sharp one
+        private Look standIn() {
+            if (standIn == null) standIn = new Look(texture, svg, true);
+            return standIn;
+        }
+
         /** The texture's pixels, to make a smaller one from. */
         @Nullable
         private byte[] rgba;
@@ -83,7 +93,7 @@ public final class SystemIcons {
     private static final Map<String, Integer> FILE_TOKENS = new HashMap<>();
 
     private static final Map<String, Look> LOOKS = new ConcurrentHashMap<>();
-    /** A name's last picture, shown while another size of it is loading. */
+    /** A name's last picture, shown while another size of it is loading, and said to be loading still. */
     private static final Map<String, Look> LAST = new ConcurrentHashMap<>();
     /** Equal pictures share one texture: most types a computer doesn't know look alike. */
     private static final Map<ByteBuffer, Look> PICTURES = new HashMap<>();
@@ -120,7 +130,10 @@ public final class SystemIcons {
     /** The picture to draw for {@code name} across {@code pixels} device pixels. */
     public static Look look(String name, int pixels) {
         Look kept = kept(name, pixels);
-        if (kept.loading) return LAST.getOrDefault(name, kept);
+        if (kept.loading) {
+            Look last = LAST.get(name);
+            return last == null ? kept : last.standIn();
+        }
         if (kept.texture == null) return kept;
         LAST.put(name, kept);
         if (pixels > EXACT_UP_TO || pixels >= kept.texture.getWidth()) return kept;

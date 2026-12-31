@@ -20,6 +20,19 @@ symbolicon,
     margin-right: 8px;
 }
 
+/* On a confirmation's tile: larger, and no room left for a label beside it. Here, as this sheet's layer wins */
+.confirmation-icon > symbolicon {
+    width: 36px;
+    height: 36px;
+    margin-right: 0;
+
+    /* A system icon is a full-colour picture, and reads smaller than our line icons at one size */
+    &.system-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
 /* A menu's is as large as its other icons, so that words line up */
 menu:state(has-icons) menuitem::part(pre-icon):state(symbol) {
     width: 20px;

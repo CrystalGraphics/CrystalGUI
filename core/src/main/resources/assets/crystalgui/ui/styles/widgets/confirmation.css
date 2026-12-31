@@ -1,6 +1,7 @@
 /* A question before an action: a card with no title bar, over the dimmed page.
  *
  *   dialog.confirmation
+ *     .confirmation-icon         beside the title, a file's icon or picture, in a .confirmation-subject
  *     .confirmation-title        what is asked, unless a header stands there
  *     .confirmation-detail       what the answer costs
  *     .confirmation-message      the question in full, under a header
@@ -41,7 +42,8 @@ dialog.confirmation {
         --checkbox-mark-hover-bg: var(--confirmation-check-hover-bg);
         transition: color var(--motion-fade-fast);
         gap: 8px;
-        padding-top: 4px;
+        /* Its box lines up with what is above it */
+        padding: 4px 2px 2px 0;
         color: var(--confirmation-detail-fg);
         font-size: var(--font-size-caption);
 
@@ -67,6 +69,8 @@ dialog.confirmation {
 
 .confirmation-detail {
     width: 100%;
+    /* A detail may be two lines */
+    white-space: pre-line;
     color: var(--confirmation-detail-fg);
     font-size: var(--font-size-caption);
 }
@@ -74,6 +78,31 @@ dialog.confirmation {
 .confirmation-message {
     width: 100%;
     font-size: var(--font-size-small);
+}
+
+/* A file's icon on a tile the size of a project's, or the picture itself filling it */
+.confirmation-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-control);
+    background: var(--confirmation-button-bg);
+    overflow: hidden;
+}
+
+dialog.confirmation .confirmation-icon > image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* A project's tile, as large as a file's */
+dialog.confirmation .confirmation-subject .project-icon {
+    width: 48px;
+    height: 48px;
 }
 
 .confirmation-subject {
@@ -124,6 +153,12 @@ dialog.confirmation {
         &:hover {
             background: var(--confirmation-button-hover-bg);
         }
+    }
+
+    /* A light ring clear of the button: the theme's blue one fights a filled button */
+    > button:focus-visible {
+        outline: var(--border-width) solid var(--confirmation-focus-ring);
+        outline-offset: 2px;
     }
 
     > button.confirmation-cancel {

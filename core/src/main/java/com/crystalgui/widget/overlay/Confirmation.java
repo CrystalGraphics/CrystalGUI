@@ -46,6 +46,8 @@ public final class Confirmation {
     public static final String CLASS = "confirmation";
 
     public static final String TITLE_CLASS = "confirmation-title";
+    /** On the {@link #icon} beside the title. */
+    public static final String ICON_CLASS = "confirmation-icon";
     public static final String DETAIL_CLASS = "confirmation-detail";
     public static final String MESSAGE_CLASS = "confirmation-message";
     public static final String ACTIONS_CLASS = "confirmation-actions";
@@ -60,6 +62,8 @@ public final class Confirmation {
     private final String title;
     @Nullable
     private UIElement header;
+    @Nullable
+    private UIElement icon;
     @Nullable
     private String detail, message;
     @Nullable
@@ -83,6 +87,18 @@ public final class Confirmation {
     /** Draws {@code header} at the top in place of the title, such as the thing asked about with its picture. */
     public Confirmation header(UIElement header) {
         this.header = header;
+        return this;
+    }
+
+    /**
+     * A picture of what is asked about, beside the title and the detail.
+     *
+     * <pre>{@code
+     * new Confirmation("Delete map.png?").icon(new UIImage(file)).delete("Delete", this::delete).open(row);
+     * }</pre>
+     */
+    public Confirmation icon(UIElement icon) {
+        this.icon = icon;
         return this;
     }
 
@@ -142,9 +158,23 @@ public final class Confirmation {
         UIDocument window = from == null ? null : from.document();
         if (window == null) return;
         UIElement content = dialog.getContent();
-        if (header != null) content.append(header);
-        else content.append(text(title, TITLE_CLASS));
-        if (detail != null) content.append(text(detail, DETAIL_CLASS));
+        UIElement words = content;
+        if (icon != null) {
+            UIElement subject = new UIElement();
+            subject.addClass("confirmation-subject");
+            words = new UIElement();
+            words.addClass("confirmation-subject-words");
+            // In a box of its own: an icon's glyph is its background, which the tile would replace
+            UIElement tile = new UIElement();
+            tile.addClass(ICON_CLASS);
+            tile.append(icon);
+            subject.append(tile);
+            subject.append(words);
+            content.append(subject);
+        }
+        if (header != null) words.append(header);
+        else words.append(text(title, TITLE_CLASS));
+        if (detail != null) words.append(text(detail, DETAIL_CLASS));
         if (message != null) content.append(text(message, MESSAGE_CLASS));
         if (option != null) content.append(option);
         content.append(actions);

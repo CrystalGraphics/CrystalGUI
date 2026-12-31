@@ -1192,8 +1192,6 @@ public final class CgUiImagePainter {
 
     /** A system icon's natural size: what our own file icons are drawn at. */
     private static final float SYSTEM_ICON_SIZE = 16f;
-    /** How much of its box a system icon covers: they are drawn edge to edge, ours in a 16 box with a unit round them. */
-    private static final float SYSTEM_ICON_FILL = 14f / 16f;
 
     /**
      * The icon's document now: read again when a document changed, or when a reload may have added or removed its
@@ -1232,7 +1230,7 @@ public final class CgUiImagePainter {
                             int pictureTint) {
         CgCanvas canvas = ctx.canvas();
         float device = canvas.deviceScale();
-        float side = Math.min(w, h) * SYSTEM_ICON_FILL;
+        float side = Math.min(w, h);
         SystemIcons.Look look = SystemIcons.look(i.source(), Math.max(1, Math.round(side * device)));
         if (look.loading) canvas.loading();
         CgTexture2D texture = look.texture;

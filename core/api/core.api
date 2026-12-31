@@ -26443,6 +26443,7 @@ com/crystalgui/widget/overlay/Confirmation
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final DELETE_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
+  field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final PRIMARY_STATE Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
@@ -26451,6 +26452,7 @@ com/crystalgui/widget/overlay/Confirmation
   method public delete (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public detail (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public header (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public icon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public message (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public open (Lcom/crystalgui/ui/dom/UIElement;)V
   method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;

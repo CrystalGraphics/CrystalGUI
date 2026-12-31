@@ -328,6 +328,7 @@ Islands Dark's own colours.
 | `--confirmation-delete-hover-bg` | `var(--error)` | base.css |
 | `--confirmation-detail-fg` | `rgb(from var(--fg) r g b / 82%)` | base.css |
 | `--confirmation-fg` | `var(--fg)` | base.css |
+| `--confirmation-focus-ring` | `rgb(from var(--fg) r g b / 60%)` | base.css |
 | `--confirmation-glass` | `blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint)) fallback(var(--surface-base))` | base.css |
 | `--confirmation-glass-tint` | `rgb(from var(--surface-base) r g b / 78%)` | base.css |
 | `--confirmation-shadow` | `var(--menu-shadow)` | base.css |
