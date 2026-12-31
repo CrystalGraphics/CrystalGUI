@@ -26506,7 +26506,6 @@ com/crystalgui/widget/overlay/Dialog
   method public getTitleLabel ()Lcom/crystalgui/widget/text/UIText;
   method public dimBackdrop ()Lcom/crystalgui/widget/overlay/Dialog;
   method public dragFromAnywhere ()Lcom/crystalgui/widget/overlay/Dialog;
-  method public dimBackdrop ()Lcom/crystalgui/widget/overlay/Dialog;
   method public isModal ()Z
   method public isOpen ()Z
   method public isPresented ()Z
