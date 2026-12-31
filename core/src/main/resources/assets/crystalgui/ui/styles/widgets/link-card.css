@@ -132,12 +132,16 @@ linkcard {
         aspect-ratio: 16 / 9;
     }
 
-    /* Loaded behind the thumbnail, with the button over it; a click goes through to the picture */
+    /* Loaded behind the thumbnail, which covers it. Not hidden: a video nothing draws gives its decoder back */
     &:state(ready)::part(player) {
         position: absolute;
         inset: 0;
         height: 100%;
-        pointer-events: none;
+    }
+
+    /* Positioned, so that it paints over the player before it */
+    &:state(ready)::part(picture) {
+        position: relative;
     }
 
     &:state(video)::part(play) {

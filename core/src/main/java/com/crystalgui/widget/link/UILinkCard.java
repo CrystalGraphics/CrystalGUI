@@ -370,7 +370,8 @@ public class UILinkCard extends UIElement {
             picture.setDisplayed(false);
             play.setDisplayed(false);
         }
-        frame.insertAt(1, player);
+        // Before the picture, which then covers one that is waiting
+        frame.insertAt(0, player);
     }
 
     private void stopVideo() {
@@ -529,6 +530,8 @@ public class UILinkCard extends UIElement {
             art = CgWeb.isOfServer(href) ? CgWeb.ofServer(found.picture()) : found.picture();
         }
         picture.src().set(art);
+        // A kept look-up answers before the page does, so the player was made with no picture to open on
+        if (player != null && youtube) player.video.poster(art);
         boolean framed = !art.isEmpty() || playable();
         frame.setDisplayed(framed);
         setState(PICTURED_STATE, framed);
