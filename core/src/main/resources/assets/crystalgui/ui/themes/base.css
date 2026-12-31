@@ -259,7 +259,8 @@ theme {
     --confirmation-glass-tint: rgb(from var(--surface-base) r g b / 78%);
     --confirmation-shadow: var(--menu-shadow);
     --confirmation-fg: var(--fg);
-    --confirmation-border: var(--menu-border);
+    /* See-through, so its edge reads light over a white page as over a dark one */
+    --confirmation-border: rgb(from var(--fg) r g b / 25%);
     --confirmation-detail-fg: rgb(from var(--fg) r g b / 82%);
     --confirmation-location-fg: rgb(from var(--fg) r g b / 60%);
     --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);

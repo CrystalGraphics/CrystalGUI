@@ -320,7 +320,7 @@ Islands Dark's own colours.
 | `--config-swatch-border` | `var(--border-base)` | base.css |
 | `--config-value-fg` | `var(--fg)` | base.css |
 | `--confirmation-bg` | `var(--menu-bg)` | base.css |
-| `--confirmation-border` | `var(--menu-border)` | base.css |
+| `--confirmation-border` | `rgb(from var(--fg) r g b / 25%)` | base.css |
 | `--confirmation-button-bg` | `rgb(from var(--fg) r g b / 9%)` | base.css |
 | `--confirmation-button-hover-bg` | `rgb(from var(--fg) r g b / 15%)` | base.css |
 | `--confirmation-check-hover-bg` | `rgb(from var(--fg) r g b / 26%)` | base.css |
