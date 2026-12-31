@@ -896,6 +896,11 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private static void emit(UIElement listener, UIElement target, UIEvent event) {
         event.retarget(UIElement.retarget(target, listener));
         listener.events.emitToGroupDom(event);
+        // A scroll is the default of each element on the way out, innermost first, after its own listeners
+        if (event instanceof MouseEvent.Scroll scroll && event.getPhase() != PropagationPhase.CAPTURE
+                && !event.isDefaultPrevented()) {
+            listener.wheelScroll(scroll);
+        }
     }
 
     /** The composed path from the document down to {@code target}, inclusive. */

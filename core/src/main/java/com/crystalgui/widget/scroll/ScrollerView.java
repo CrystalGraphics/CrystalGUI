@@ -6,12 +6,9 @@ import com.crystalgui.style.property.visual.ScrollbarWidth;
 import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
 import com.crystalgui.ui.contract.ViewState;
 import com.crystalgraphics.serialization.CgStateMap;
-import com.crystalgui.ui.service.Input;
-import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.ui.dom.*;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
-import com.crystalgraphics.platform.input.CgModifiers;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -19,9 +16,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.Overflow;
-import com.crystalgui.style.property.visual.OverscrollBehavior;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.event.MouseEvent;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import dev.vfyjxf.taffy.style.FlexDirection;
@@ -45,7 +40,8 @@ import javax.annotation.Nullable;
  * any element with a scrolling {@code overflow} scrolls, offset by {@code scrollTop}/
  * {@code scrollLeft} through the transform chain. This adds only the two scrollbars, so if you don't
  * want visible bars you don't need this class at all: {@code overflow: hidden} on a plain element is
- * already scrollable, which is exactly what CSS says.</p>
+ * already scrollable, which is exactly what CSS says. The wheel works on a plain element whose overflow is
+ * {@code auto} or {@code scroll} too ({@link UIElement#wheelScroll}).</p>
  *
  * <p>What a caller adds lands in a {@link UISlot} inside the shadow tree, which is how a widget with
  * its own parts still takes content: the bars and the corner cannot be reached by a rule aimed at your
@@ -293,72 +289,6 @@ public class ScrollerView extends UIElement implements ViewState {
         verticalScroller.onDragging.connect(held -> scrollState().hold(held));
         horizontalScroller.onDragging.connect(held -> scrollState().hold(held));
 
-        // The wheel is handled HERE, not by the engine. A bare UIElement is programmatic-only however
-        // its overflow is set; opting in is what makes something a scroll *view*. Relative to the
-        // target so notches spun in quick succession accumulate instead of each restarting the ease.
-        // A BUBBLE listener, not attachDefaultListener: the wheel's target is whichever row is under
-        // the cursor, not this view, and default listeners only fire in the TARGET phase.
-        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
-            if (!isEnabled()) return;
-            // Mod+wheel is NOT scrolling. Declining it here is what lets it fall through to the keymap,
-            // where `editor.zoomIn` and anything else can bind it -- and declining is the only way, since
-            // the resolver runs after dispatch and only on what nothing consumed. Shift+wheel is still
-            // ours: it is this view's horizontal scroll, and the convention everywhere.
-            int held = Input.modifiersNow();
-            if (CgModifiers.hasCtrl(held)
-                    || CgModifiers.hasSuper(held)) {
-                return;
-            }
-            int modifiers = held;
-
-            // MOD+WHEEL IS NOT OURS. Input only consults the keymap for a wheel nothing default-prevented,
-            // so consuming this is what stopped `Mod+WheelUp` reaching editor.zoomIn -- the scroller took
-            // the gesture and the binding never fired. Plain and Shift+wheel stay ours.
-            if (KeyStroke.hasMod(modifiers)) return;
-
-            // Shift+wheel scrolls horizontally — the convention everywhere, and the only way to reach
-            // a horizontal overflow with a plain vertical wheel.
-            boolean horizontal = CgModifiers.hasShift(modifiers);
-
-            // ...and on a view that can ONLY scroll sideways, the plain wheel drives that axis too.
-            // Otherwise a horizontal-only strip (a tab bar, a toolbar) simply ignores the wheel and
-            // looks broken — you'd have to know to hold shift. Browsers do the same.
-            if (!horizontal && maxScrollTop() <= 0f && horizontalRange() > 0f) horizontal = true;
-
-            Box shown = box();
-            float view = shown == null ? 0f : horizontal ? shown.clientWidth() : shown.clientHeight();
-            float delta = event.getScroll() * Math.min(wheelStep(), Math.max(1f, view * WHEEL_MOST_OF_VIEW));
-
-            // THE GESTURE BELONGS TO ONE VIEW. A view further out holding it lets this one pass the wheel on
-            // untouched; this one holding it keeps it even at the end. @see Input#wheelLatch
-            UIDocument window = document();
-            UIElement latched = window == null ? null : window.input().wheelLatch();
-            if (latched != null && latched != this && isComposedAncestor(latched)) return;
-
-            float before = horizontal ? getTargetScrollLeft() : getTargetScrollTop();
-            if (horizontal) scrollBy(delta, 0f);
-            else scrollBy(0f, delta);
-            float after = horizontal ? getTargetScrollLeft() : getTargetScrollTop();
-
-            // Claimed when it moved us, when the gesture is already ours, or when this view contains its
-            // overscroll; otherwise it chains to an outer scroller, as browsers do between gestures.
-            boolean scrollable = (horizontal ? horizontalRange() : maxScrollTop()) > 0f;
-            OverscrollBehavior overscroll = getStyle().computed().get(horizontal
-                    ? StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X : StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y);
-            boolean contains = scrollable && overscroll != null && overscroll != OverscrollBehavior.AUTO;
-            if (after != before || latched == this || contains) {
-                if (window != null && (after != before || latched == this)) window.input().latchWheel(this);
-                event.preventDefault();
-                event.stopPropagation();
-            }
-        });
-    }
-
-    private boolean isComposedAncestor(UIElement candidate) {
-        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
-            if (at == candidate) return true;
-        }
-        return false;
     }
 
     private Scroller newBar(Scroller.Orientation orientation, String partName) {
@@ -641,27 +571,14 @@ public class ScrollerView extends UIElement implements ViewState {
     /** What a single scrollbar-arrow click moves. */
     private static final float LINE_HEIGHT_PX = 80f;
 
-    /** Wheel deltas arrive already normalised to this engine's top-left-origin convention (same sign
-     * as Y), so a positive notch is wheel-DOWN and increases scrollTop. */
-    private static final float WHEEL_PIXELS_PER_NOTCH = 100f;
 
     /** How many lines of text one wheel notch moves: Windows' default. */
     protected static final int WHEEL_LINES = 3;
 
-    /** How far a notch goes at most, as a share of the view, so what was at its edge stays in sight: Chromium's. */
-    private static final float WHEEL_MOST_OF_VIEW = 0.875f;
-
-    /**
-     * How far one wheel notch scrolls, in pixels: Chrome's 100. A view with lines of its own answers three of those.
-     *
-     * <pre>{@code
-     * protected float wheelStep() {
-     *     return WHEEL_LINES * lineHeight();
-     * }
-     * }</pre>
-     */
-    protected float wheelStep() {
-        return WHEEL_PIXELS_PER_NOTCH;
+    /** Always: being a scroll view is what takes the wheel here. */
+    @Override
+    protected boolean takesWheel(boolean horizontal) {
+        return true;
     }
 
     /**
