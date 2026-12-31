@@ -1014,7 +1014,8 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
             inFlight.remove(directory);
             requested.remove(directory);
             if (!failed.is(FsError.NOT_FOUND)) {
-                children.put(directory, List.of());
+                // Every listing is re-sorted in place when the order changes, this one too
+                children.put(directory, new ArrayList<>());
                 indexRevision++;
                 // A refusal is still an answer: a restore waiting on this folder has to hear it arrived empty
                 onDidLoadListing.emit(directory);
