@@ -357,7 +357,10 @@ class Sources:
         return dropped
 
     def stale(self):
-        for path, (name, index) in self.files.items():
+        for path, (name, index) in list(self.files.items()):
+            if not os.path.exists(path):  # deleted since it was listed, as another session's scratch file is
+                del self.files[path]
+                continue
             built = os.path.join(self.classes(index), name.replace(".", os.sep) + ".class")
             if not os.path.exists(built) or os.path.getmtime(path) > os.path.getmtime(built):
                 yield path
@@ -382,7 +385,7 @@ class Sources:
         word = re.compile(r"\b(%s)\b" % "|".join({re.escape(n.rsplit("/", 1)[-1].rsplit("$", 1)[-1]) for n in names}))
         found = set()
         for path in self.files:
-            with open(path, encoding="utf-8", errors="replace") as f:
+            with contextlib.suppress(FileNotFoundError), open(path, encoding="utf-8", errors="replace") as f:
                 if word.search(f.read()):
                     found.add(path)
         by_class = {(index, name.replace(".", os.sep)): path for path, (name, index) in self.files.items()}
@@ -437,6 +440,7 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
     while todo:
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
+        todo = {p for p in todo if os.path.exists(p)}
         classpath = ([out] + [c for _, c, _ in sources.roots] + front
                      + [sources.seen(e) for e in cfg["COMPILECP"]])
         done = subprocess.run([javac, argfile(work, "javac.args", cfg["ARG"] + [
@@ -482,7 +486,50 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
             print("changed: %s. Compiling %d files that use it" % (", ".join(sorted(
                 n.rsplit("/", 1)[-1] for n in changed)), len(more)), flush=True)
         todo |= more
+    unseen = unseen_imports(sources, out, {p for p in todo if p in sources.files})
+    if unseen:
+        print("\n".join(unseen))
+        print("qt: FAILED, it does not compile", flush=True)
+        sys.exit(1)
     return len(todo)
+
+
+def unseen_imports(sources, out, compiled):
+    """Imports in main code of a jar its module's main classpath lacks. The one compile here sees every test jar, so
+    javac would pass what Gradle's compileJava rejects."""
+    built = [out] + [classes for _, classes, _ in sources.roots]
+    names, lines = {}, []
+    for path in sorted(compiled):
+        module = path.split(os.sep + "src" + os.sep)[0]
+        if os.sep + os.path.join("src", "main", "java") + os.sep not in path:
+            continue
+        deps = os.path.join(ROOT, "build", "quicktest",
+                            "deps--%s.txt" % os.path.relpath(module, ROOT).replace(os.sep, "-"))
+        if module not in names:
+            found = names[module] = set()
+            entries = open(deps, encoding="utf-8").read().split("\n") if os.path.exists(deps) else []
+            for entry in entries:
+                if entry.endswith(".jar") and os.path.exists(entry):
+                    with contextlib.suppress(OSError, zipfile.BadZipFile), zipfile.ZipFile(entry) as jar:
+                        found.update(n[:-6] for n in jar.namelist() if n.endswith(".class"))
+                elif os.path.isdir(entry):
+                    found.update(n[:-6].replace(os.sep, "/") for n in listing(entry) if n.endswith(".class"))
+        if not names[module]:
+            continue
+        with open(path, encoding="utf-8", errors="replace") as f:
+            imports = re.findall(r"^import\s+(?!static)([\w.]+);", f.read(), re.M)
+        for name in imports:
+            parts = name.split(".")
+            if parts[0] in ("java", "jdk", "sun") or name.startswith(("javax.crypto.", "javax.net.", "javax.sound.",
+                                                                       "javax.imageio.", "javax.swing.", "javax.tools.")):
+                continue
+            # An import may name a class nested in another, whose file says `$`
+            forms = ["/".join(parts[:i]) + "".join("$" + p for p in parts[i:]) for i in range(len(parts), 1, -1)]
+            if any(form in names[module] or any(os.path.exists(os.path.join(b, form + ".class")) for b in built)
+                   for form in forms):
+                continue
+            lines.append("%s: error: %s is not on this module's main compile classpath" % (path, name))
+    return lines
 
 
 def run(module, source_set, classes):
