@@ -395,12 +395,10 @@ theme {
     --media-letterbox-fg: #FFFFFF;
     /* A player's controls: pure white on a dark theme's fade, its own dark on a light one's */
     --media-controls-fg: light-dark(var(--fg), #FFFFFF);
-    /* A timeline's sweep, the app icon's (icons/apps/crystal.svg) at full strength, to show as a line over a film:
-       cyan, blue, violet, and the last at the handle */
-    --media-progress-start: #00E5FF;
-    --media-progress-blue: #2F6BFF;
-    --media-progress-mid: #8F2BFF;
-    --media-progress-end: #FF2A6D;
+    /* A timeline's played line and its handle: the app icon's pink (icons/apps/crystal.svg) at full strength, and the
+       magenta the line turns toward at its tip */
+    --media-progress: #FF2A6D;
+    --media-progress-tip: #E02AC8;
     --media-start-bg: rgb(0 0 0 / 60%);
     /* Subtitles sit on the film, so the same in every theme */
     --media-caption-fg: #FFFFFF;

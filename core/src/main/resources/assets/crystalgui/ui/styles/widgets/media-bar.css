@@ -535,11 +535,10 @@ popover.media-settings:state(paging):open {
         transition: height var(--motion-move-fast);
     }
 
-    /* The whole sweep, however little is played, since this is only the played part */
+    /* One colour, turning toward magenta at the tip, as YouTube's does */
     &::part(fill) {
         /* In OKLCH, which keeps the colours between two stops as strong as the stops */
-        background: linear-gradient(in oklch to right, var(--media-progress-start), var(--media-progress-blue) 36%,
-                var(--media-progress-mid) 70%, var(--media-progress-end));
+        background: linear-gradient(in oklch to right, var(--media-progress) 80%, var(--media-progress-tip));
     }
 
     &::part(spacer) {
@@ -551,7 +550,7 @@ popover.media-settings:state(paging):open {
         height: 12px;
         margin: 0 -6px;
         border: none;
-        background: var(--media-progress-end);
+        background: var(--media-progress);
         transition: scale var(--motion-move-fast);
     }
 
@@ -564,7 +563,7 @@ popover.media-settings:state(paging):open {
 
         /* Said again here: a pointed-at slider's own thumb colour outranks the one above */
         &::part(thumb) {
-            background: var(--media-progress-end);
+            background: var(--media-progress);
             scale: 1.65;
         }
     }
@@ -589,7 +588,7 @@ popover.media-settings:state(paging):open {
     justify-content: center;
     padding: 0 7px;
     border-radius: var(--radius-pill);
-    background: var(--media-progress-end);
+    background: var(--media-progress);
     opacity: 0;
     scale: 0.6;
     transition: opacity var(--motion-fade-fast), scale var(--motion-move-fast);
