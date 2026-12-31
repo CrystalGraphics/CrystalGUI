@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,7 +31,8 @@ import java.util.TreeMap;
  * });
  * }</pre>
  *
- * <p>Paths are within the project, {@code ""} being its root. Safe to read from any thread.</p>
+ * <p>Paths are within the project, {@code ""} being its root. Safe to read from any thread. A file sent before the
+ * server had read it has an empty hash, which a later delta fills in.</p>
  *
  * <p>It shows this client's own creates, deletes and moves as soon as they are asked for, and takes them back if the
  * server refuses.</p>
@@ -42,6 +44,10 @@ public final class ProjectCopy {
     private String epoch = "";
     private long revision;
     private boolean arrived;
+    private int shape;
+    /** What is directly inside each folder, as expected; null after a change, and made by the next reader. */
+    @Nullable
+    private Map<String, List<TreeEntry>> folders;
     /** What this client has asked for and not yet been told of, over {@link #entries}. */
     private final Map<String, Expected> expected = new LinkedHashMap<>();
 
@@ -85,14 +91,26 @@ public final class ProjectCopy {
         return change == null ? entries.get(path) : change.entry;
     }
 
-    /** What is directly inside {@code folder}. */
+    /**
+     * Changes whenever a file or folder appears or goes, and never for a change to one's contents: what a list of
+     * names derived from this copy is rebuilt on.
+     */
+    public synchronized int shape() {
+        return shape;
+    }
+
+    /** What is directly inside {@code folder}, in path order. */
     public synchronized List<TreeEntry> children(String folder) {
-        String prefix = folder.isEmpty() ? "" : folder + "/";
-        List<TreeEntry> out = new ArrayList<>();
-        for (TreeEntry each : under(folder)) {
-            if (each.path().indexOf('/', prefix.length()) < 0) out.add(each);
+        if (folders == null) {
+            folders = new HashMap<>();
+            for (TreeEntry each : under("")) {
+                int slash = each.path().lastIndexOf('/');
+                folders.computeIfAbsent(slash < 0 ? "" : each.path().substring(0, slash), key -> new ArrayList<>())
+                        .add(each);
+            }
         }
-        return out;
+        List<TreeEntry> inside = folders.get(folder);
+        return inside == null ? new ArrayList<>() : new ArrayList<>(inside);
     }
 
     /** Every file and folder, in path order. */
@@ -118,6 +136,8 @@ public final class ProjectCopy {
     /** {@code path} is expected to hold {@code entry}, or to go where it is null. {@code by} names the request. */
     synchronized void expect(Object by, String path, @Nullable TreeEntry entry) {
         expected.put(path, new Expected(by, entry));
+        folders = null;
+        shape++;
     }
 
     /** {@code path} and everything under it, as expected. */
@@ -137,7 +157,10 @@ public final class ProjectCopy {
     }
 
     synchronized void refuse(Object by) {
-        expected.values().removeIf(each -> each.by == by);
+        if (expected.values().removeIf(each -> each.by == by)) {
+            folders = null;
+            shape++;
+        }
     }
 
     /** Takes a delta, and says what it changed; the first tree changes nothing. */
@@ -161,15 +184,21 @@ public final class ProjectCopy {
 
         List<TreeEntry> created = new ArrayList<>();
         List<TreeEntry> modified = new ArrayList<>();
+        boolean retyped = false;
         for (TreeEntry each : delta.entries()) {
             TreeEntry had = entries.put(each.path(), each);
             if (had == null) created.add(each);
-            else if (had.directory() != each.directory() || !had.hash().equals(each.hash())) modified.add(each);
+            else if (differs(had, each)) {
+                modified.add(each);
+                retyped |= had.directory() != each.directory();
+            }
         }
         epoch = delta.epoch();
         revision = delta.revision();
-        expected.entrySet().removeIf(each -> each.getValue().confirmed
+        boolean settled = expected.entrySet().removeIf(each -> each.getValue().confirmed
                 || entries.containsKey(each.getKey()) == (each.getValue().entry != null));
+        folders = null;
+        if (settled || !arrived || !removed.isEmpty() || !created.isEmpty() || retyped) shape++;
         if (!arrived) {
             arrived = true;
             return Collections.emptyList();
@@ -198,11 +227,23 @@ public final class ProjectCopy {
         return changes;
     }
 
+    /**
+     * Whether the file is no longer what it was. A hash arriving for one sent without is no change, and without both
+     * the size and time stand in.
+     */
+    private static boolean differs(TreeEntry had, TreeEntry now) {
+        if (had.directory() != now.directory()) return true;
+        if (had.directory()) return false;
+        if (!had.hash().isEmpty() && !now.hash().isEmpty()) return !had.hash().equals(now.hash());
+        return had.size() != now.size() || had.mtime() != now.mtime();
+    }
+
     /** A write of this client's was accepted: the copy need not wait to be told. */
     synchronized void written(String path, String hash, long size) {
         TreeEntry had = entries.get(path);
         if (had != null && !had.directory()) {
             entries.put(path, new TreeEntry(path, false, size, had.mtime(), hash, had.author()));
+            folders = null;
         }
     }
 

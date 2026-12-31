@@ -192,7 +192,8 @@ public final class WorkspaceHost {
                 .onProjectDeleting(this::unmount, project -> deleting.remove(project.assetNamespace()));
         CrystalGuiCore.LOGGER.info("[cgui-fs] serving the projects in {}", root);
 
-        manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystal/unsaved"));
+        manager = new ProjectManager(service, host.files()).keepUnsavedIn(root.resolve(".crystal/unsaved"))
+                .keepHashesIn(root.resolve(".crystal/hashes"));
 
         mountAll();
         service.onWritten(path -> files.onServer(() -> {

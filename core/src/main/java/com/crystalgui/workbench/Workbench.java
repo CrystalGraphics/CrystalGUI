@@ -2030,16 +2030,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // A VIEW BUILT THIS FRAME SAYS SO ON THE NEXT ONE, once the dock has it in the tree.
         editors.flushPendingActivation();
         documents.pollOutside();
-        // A few directories a frame, until the workspace is walked. Go to File searches what this has
-        // reached, so warming it in the background is what makes the first Ctrl+P useful rather than
-        // empty -- and it warms the tree's own listing cache, so there is no second index to keep in step.
-        // NOT LATCHED. "Nothing to ask for right now" and "nothing left to walk" are the same answer from
-        // outside, and a latch on that turned the crawl off the first time every known directory happened
-        // to be in flight -- and left it off when a folder appeared later. The step is O(budget) against a
-        // queue, so asking every frame costs nothing once the queue is empty.
-        projectListing.indexStep(WorkspaceTreeSource.DEFAULT_INDEX_BUDGET);
-        // WHAT THE INDEX MAY SEE, re-taken on this thread because the crawl above just grew the list the
-        // analysis thread reads. Before announceProjectSourcesMoved, so a buffer that moved this frame is
+        // WHAT THE INDEX MAY SEE, re-taken on this thread because the analysis thread reads the list. Before announceProjectSourcesMoved, so a buffer that moved this frame is
         // announced this frame rather than next. @see #refreshProjectIndexInputs
         projectSources.refreshProjectIndexInputs();
         // A project file's text landed, so anything that resolved without it is stale. Drained here

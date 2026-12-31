@@ -8183,6 +8183,7 @@ com/crystalgui/fs/client/ProjectCopy
   method public entry (Ljava/lang/String;)Lcom/crystalgui/fs/protocol/FsMessages$TreeEntry;
   method public isReady ()Z
   method public project ()Ljava/lang/String;
+  method public shape ()I
 com/crystalgui/fs/client/ProjectSource
   access public,abstract,interface
   extends java/lang/Object
@@ -8350,7 +8351,6 @@ com/crystalgui/fs/client/WorkspaceProjects
   method public,abstract failure ()Ljava/lang/String;
   method public,abstract hasChildren (Lcom/crystalgui/fs/CgPath;)Z
   method public,abstract indexRevision ()I
-  method public,abstract indexStep (I)Z
   method public,abstract invalidate (Lcom/crystalgui/fs/CgPath;)V
   method public,abstract invalidateAll ()V
   method public,abstract isDirectory (Lcom/crystalgui/fs/CgPath;)Z
@@ -9164,6 +9164,7 @@ com/crystalgui/fs/server/ProjectManager
   method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/FileLane;)V
   method public close ()V
   method public forget (Ljava/lang/Object;)V
+  method public keepHashesIn (Ljava/nio/file/Path;)Lcom/crystalgui/fs/server/ProjectManager;
   method public keepUnsavedIn (Ljava/nio/file/Path;)Lcom/crystalgui/fs/server/ProjectManager;
   method public listen (Ljava/lang/Object;Ljava/lang/Runnable;)V
   method public touched (Lcom/crystalgui/fs/CgPath;Ljava/lang/String;)V
@@ -30559,8 +30560,6 @@ com/crystalgui/workbench/explorer/TrashPicker
 com/crystalgui/workbench/explorer/WorkspaceTreeSource
   access public,final
   extends java/lang/Object
-  field public,static,final DEFAULT_INDEX_BUDGET I
-  field public,static,final MAX_INDEXED_DIRECTORIES I
   implements com/crystalgui/core/collection/tree/TreeDataSource
   implements com/crystalgui/fs/client/WorkspaceProjects
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;)V
@@ -30578,7 +30577,6 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   method public findMode ()Lcom/crystalgui/workbench/explorer/WorkspaceTreeSource$FindMode;
   method public hasChildren (Lcom/crystalgui/fs/CgPath;)Z
   method public indexRevision ()I
-  method public indexStep (I)Z
   method public invalidate (Lcom/crystalgui/fs/CgPath;)V
   method public invalidateAll ()V
   method public isCompactFolders ()Z

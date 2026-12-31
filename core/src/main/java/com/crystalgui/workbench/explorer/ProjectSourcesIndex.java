@@ -27,7 +27,7 @@ import java.util.Map;
  * <b>What the language engines are allowed to see of this workspace</b> - the project's own sources, as
  * a snapshot an analysis thread can read.
  *
- * <p>The workbench's own collaborator. It keeps a {@code ProjectIndex} pointed at the crawled file list,
+ * <p>The workbench's own collaborator. It keeps a {@code ProjectIndex} pointed at the workspace's file list,
  * each project's source roots and the text of every open buffer, one index per project, registered
  * under its project while this workbench is alive.</p>
  *
@@ -157,20 +157,20 @@ public final class ProjectSourcesIndex {
             byProject.keySet().forEach(this::indexOf);
         }
 
-        // A BIGGER WORKSPACE RESOLVES MORE NAMES, so a crawl that grew is a reason to ask again.
+        // A BIGGER WORKSPACE RESOLVES MORE NAMES, so a list that grew is a reason to ask again.
         //
         // This is the case that shipped broken and the hardest to see, because every part of it behaves
-        // correctly. A file is opened immediately; the crawl is still walking; the package it imports has
-        // not been reached yet, so the index truthfully reports that nothing is declared there and the
-        // import is marked unresolvable. The crawl then finds it, the index becomes right, and NOTHING
+        // correctly. A file is opened immediately; a project's copy is still on its way; the package it imports has
+        // not arrived, so the index truthfully reports that nothing is declared there and the
+        // import is marked unresolvable. The copy then lands, the index becomes right, and NOTHING
         // re-runs the analysis that was wrong -- so the error stands for the life of the session while
         // every file opened afterwards resolves perfectly. It reads as a problem with the broken file
         // rather than as a race with a background walk.
         //
-        // ONCE IT SETTLES, not on every change. The crawl lands listings continuously at startup, and a
+        // ONCE IT SETTLES, not on every change. Projects' copies land one after another at startup, and a
         // debounced job whose trigger fires every frame is a job that never runs -- the first analysis
         // would be pushed back until the whole walk finished. Announcing on the frame AFTER the last
-        // change fires at each point the crawl pauses, which is when its answer is worth re-asking.
+        // change fires at each pause, which is when its answer is worth re-asking.
         if (!workspaceMoved && workspaceMovedLastFrame) sourcesMoved = true;
         workspaceMovedLastFrame = workspaceMoved;
 
@@ -266,7 +266,7 @@ public final class ProjectSourcesIndex {
         // ANNOUNCE, NEVER `invalidateAll()`. What is stale here is what a row DRAWS -- a `.java` row
         // shows what its file declares, and that answer arrives after the row does. The listing itself
         // has not changed, so dropping every directory and re-requesting it from the server is both the
-        // wrong instrument and a loop: a re-listing feeds the crawl, the crawl fills the index, filling
+        // wrong instrument and a loop: a re-listing fills the index, filling
         // the index sets the very flag this method is draining, and round it goes -- once per frame,
         // for the life of the screen. It did not even redraw anything, because `invalidateAll` re-fetches
         // without announcing.

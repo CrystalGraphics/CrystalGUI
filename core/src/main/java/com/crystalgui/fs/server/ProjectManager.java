@@ -17,6 +17,8 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+import javax.annotation.Nullable;
+
 /**
  * The projects clients have open: each is watched, and every subscriber is sent what changes in it. A project
  * nobody has open costs nothing but the memory of its last tree.
@@ -37,6 +39,8 @@ public final class ProjectManager {
     /** A watched project is still read now and then: a watcher can miss a change. */
     private static final float SWEEP_SECONDS = 30f;
     private static final float UNWATCHED_SWEEP_SECONDS = 2f;
+    /** How long a refresh spends on hashes a first read left out; other file work waits behind it. */
+    private static final long HASHING_PER_REFRESH = 100_000_000L;
 
     private static final class Open {
         final ProjectSnapshot snapshot;
@@ -70,6 +74,8 @@ public final class ProjectManager {
     private List<ProjectInfo> listed = List.of();
     private float since;
     private float unrefreshed;
+    @Nullable
+    private Path hashFolder;
 
     public ProjectManager(WorkspaceService service, FileLane lane) {
         this.files = Objects.requireNonNull(service, "service").trusted();
@@ -80,6 +86,12 @@ public final class ProjectManager {
     /** Where unsaved edits to shared texts are written, so a restart keeps them. Unset, they live in memory. */
     public ProjectManager keepUnsavedIn(Path folder) {
         lane.run(() -> texts.keepIn(folder));
+        return this;
+    }
+
+    /** Where files' hashes are kept between runs, so unchanged ones are not read again. Unset, they are read. */
+    public ProjectManager keepHashesIn(Path folder) {
+        lane.run(() -> hashFolder = folder);
         return this;
     }
 
@@ -107,10 +119,12 @@ public final class ProjectManager {
                                                 Consumer<FsMessages.ProjectDelta> push) {
         return FileTask.on(lane, () -> {
             Open open = projects.computeIfAbsent(project.id(),
-                    id -> new Open(new ProjectSnapshot(files, project)));
+                    id -> new Open(new ProjectSnapshot(files, project,
+                            hashFolder == null ? HashCache.none() : HashCache.at(hashFolder.resolve(id)))));
             if (open.subscribers.isEmpty()) {
                 open.events = files.watch(project.id());
                 open.snapshot.sync("", "", false);
+                keepIfWhole(open);
                 open.sinceSweep = 0f;
             }
             FsMessages.ProjectDelta first = open.snapshot.delta(epoch, since);
@@ -138,6 +152,7 @@ public final class ProjectManager {
         if (open.subscribers.remove(peer) != null && open.subscribers.isEmpty()) {
             open.events.close();
             open.events = CgFileEvent.Source.NONE;
+            open.snapshot.keep();
         }
     }
 
@@ -178,8 +193,14 @@ public final class ProjectManager {
             Open open = each.getValue();
             if (open.subscribers.isEmpty()) continue;
             readChanges(open, elapsed);
+            if (open.snapshot.hasUnhashed()) open.snapshot.hashSome(HASHING_PER_REFRESH);
             send(open);
         }
+    }
+
+    /** Writes a fully hashed project's hashes now: a server that is killed closes nothing. */
+    private void keepIfWhole(Open open) {
+        if (!open.snapshot.hasUnhashed()) open.snapshot.keep();
     }
 
     /** Sends each subscriber what it has not had. */
@@ -205,6 +226,7 @@ public final class ProjectManager {
         if (everything || open.sinceSweep >= every) {
             open.sinceSweep = 0f;
             open.snapshot.sync("", "", false);
+            keepIfWhole(open);
             texts.diskChanged(CgPath.ofProject(open.snapshot.projectId()));
             return;
         }
@@ -233,7 +255,10 @@ public final class ProjectManager {
     public void close() {
         lane.run(() -> {
             texts.close();
-            for (Open open : projects.values()) open.events.close();
+            for (Open open : projects.values()) {
+                open.events.close();
+                open.snapshot.keep();
+            }
             projects.clear();
             listeners.clear();
         });

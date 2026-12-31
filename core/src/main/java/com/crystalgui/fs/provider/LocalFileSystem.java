@@ -13,15 +13,19 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileVisitOption;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -174,23 +178,30 @@ public final class LocalFileSystem implements CgFileSystem {
         if (!Files.isDirectory(target)) throw CgFileSystemException.notADirectory(directory);
 
         List<CgFileEntry> out = new ArrayList<>();
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(target)) {
-            for (Path child : stream) {
-                try {
+        try {
+            // A walk one level deep, not a DirectoryStream: the walk hands each child's attributes over with its name,
+            // which on Windows is one call for the folder instead of several for every file in it
+            Files.walkFileTree(target, EnumSet.of(FileVisitOption.FOLLOW_LINKS), 1, new SimpleFileVisitor<Path>() {
+                @Override
+                public FileVisitResult visitFile(Path child, BasicFileAttributes attributes) {
                     String name = child.getFileName().toString();
                     // Somebody's write, caught mid-flight. @see #TEMP_PREFIX
-                    if (isWriteTemp(name)) continue;
-                    boolean isDirectory = Files.isDirectory(child);
-                    long mtime = Files.getLastModifiedTime(child).toMillis();
-                    out.add(isDirectory
-                            ? CgFileEntry.directory(name, mtime)
-                            : CgFileEntry.file(name, Files.size(child), mtime));
-                } catch (IOException skip) {
-                    // One unreadable entry must not fail the whole listing -- a directory with a
-                    // permission-denied child is still a directory, and a browser that shows nothing is
-                    // worse than one that shows the rest.
+                    if (!isWriteTemp(name)) {
+                        long mtime = attributes.lastModifiedTime().toMillis();
+                        out.add(attributes.isDirectory()
+                                ? CgFileEntry.directory(name, mtime)
+                                : CgFileEntry.file(name, attributes.size(), mtime));
+                    }
+                    return FileVisitResult.CONTINUE;
                 }
-            }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path child, IOException failed) throws IOException {
+                    // One unreadable entry must not fail the whole listing; the folder itself failing must
+                    if (child.equals(target)) throw failed;
+                    return FileVisitResult.CONTINUE;
+                }
+            });
         } catch (IOException e) {
             throw io(directory, e);
         }

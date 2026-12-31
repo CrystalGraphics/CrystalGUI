@@ -164,7 +164,7 @@ public class DirtyTabMarkerTest extends UiDocumentTestBase {
             }
         });
         for (int i = 0; i < 4; i++) frameAndPump();
-        assertEquals("the tab's and the breadcrumb's", 2, dots());
+        assertEquals("the tree row's, the tab's and the breadcrumb's", 3, dots());
 
         running[0] = false;
         workbench.decorations().invalidate();

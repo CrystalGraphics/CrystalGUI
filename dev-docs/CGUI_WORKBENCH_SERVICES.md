@@ -347,8 +347,7 @@ it; `disconnectAll()` mid-emit stops delivery at once and defers the removal.
 
 ### What stays per-frame
 
-Incremental work, never a poll for change: `WorkspaceTreeSource.indexStep` walks a few directories a frame from
-`Workbench.tick`. `fileTree.loadProjects()` is a retry until the client's session opens; its latch is set on the
+Incremental work, never a poll for change. `fileTree.loadProjects()` is a retry until the client's session opens; its latch is set on the
 attempt, so never call it from `onWindowChanged`.
 
 ## Notifications and status
@@ -473,9 +472,15 @@ in `WorkspaceBinding`. Permission is checked on the server thread and disk work 
 another `FsHello.VERSION` is refused everything (`VERSION_MISMATCH`): bump it when a message changes.
 
 **Following a project.** `FsMethods.SUBSCRIBE` answers a `ProjectDelta`: the whole tree, or only what changed since
-the epoch and revision of the copy the client holds. Each file carries its content hash, and `fs/projectChanged`
-pushes further deltas until `UNSUBSCRIBE`. On the server `ProjectManager` keeps one tree per project that somebody
-follows, and watches no other. `RENAME_PROJECT` changes a project's name, not its id; `DELETE_PROJECT` moves its
+the epoch and revision of the copy the client holds, and `fs/projectChanged` pushes further deltas until
+`UNSUBSCRIBE`. Each file carries its content hash, or an empty one where the server has not read it yet: a first read
+hashes for a moment, sends the tree, and fills the rest in with later deltas. Hashes are kept under the server's
+`.crystal/hashes` by size and time, so an unchanged file is read once. A hash arriving is not a change to the file. On the server `ProjectManager` keeps one tree per project that somebody
+follows, and watches no other.
+
+**The tree is a view of the copy.** `WorkspaceTreeSource` follows every project listed, reads a folder from its
+`ProjectCopy` the first time it is asked for, and lists no folder over the wire. `knownFiles()` is every file of those
+copies, rebuilt only when `indexRevision()` moves, which a file's contents changing does not do. `RENAME_PROJECT` changes a project's name, not its id; `DELETE_PROJECT` moves its
 folder to `.deleted`.
 
 A tab's input need not be a file: it is a `Resource` with a scheme (VS Code's `URI`, IntelliJ's `VirtualFile`).
