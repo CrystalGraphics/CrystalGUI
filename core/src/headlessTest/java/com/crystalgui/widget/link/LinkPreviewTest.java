@@ -15,6 +15,8 @@ public class LinkPreviewTest {
                 + "<link rel=\"icon\" href=\"/v.svg\"><link rel=\"apple-touch-icon\" href=\"t.png\">";
         assertEquals("https://example.com/a/t.png", LinkPreview.page(head, "https://example.com/a/b").icon());
         assertEquals("https://example.com/favicon.ico", LinkPreview.page("", "https://example.com/a/b").icon());
+        assertEquals("https://example.com/v.svg",
+                LinkPreview.page("<link rel=\"icon\" href=\"/v.svg\">", "https://example.com/a/b").icon());
     }
 
     @Test

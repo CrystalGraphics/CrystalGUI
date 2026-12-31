@@ -248,9 +248,11 @@ public record LinkPreview(String title, String site, String author, String descr
 
         private void icon(HtmlNode node) {
             String rel = attribute(node, "rel").toLowerCase(Locale.ROOT), href = attribute(node, "href");
-            // A mask icon is a one-colour shape, and an SVG one is not drawn by an image
-            if (href.isEmpty() || rel.contains("mask") || href.split("[?#]", 2)[0].endsWith(".svg")) return;
-            int rank = rel.contains("apple-touch") ? 3 : href.contains(".png") ? 2 : 1;
+            // A mask icon is a one-colour shape
+            if (href.isEmpty() || rel.contains("mask")) return;
+            // A raster first: a site's SVG may lean on what a browser alone draws
+            int rank = rel.contains("apple-touch") ? 4 : href.contains(".png") ? 3
+                    : href.split("[?#]", 2)[0].endsWith(".svg") ? 1 : 2;
             if (rank <= iconRank) return;
             icon = href;
             iconRank = rank;
