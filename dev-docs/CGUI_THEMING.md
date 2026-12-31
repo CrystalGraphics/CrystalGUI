@@ -328,6 +328,12 @@ Islands Dark's own colours.
 | `--confirmation-delete-hover-bg` | `var(--error)` | base.css |
 | `--confirmation-detail-fg` | `rgb(from var(--fg) r g b / 82%)` | base.css |
 | `--confirmation-fg` | `var(--fg)` | base.css |
+| `--confirmation-field-bg` | `transparent` | base.css |
+| `--confirmation-field-fg` | `light-dark(#000000, #FFFFFF)` | base.css |
+| `--confirmation-field-focus-border` | `color-mix(in srgb, var(--accent) 75%, #FFFFFF)` | base.css |
+| `--confirmation-field-focus-width` | `2px` | base.css |
+| `--confirmation-field-glass` | `brightness(1.4) saturate(2)` | base.css |
+| `--confirmation-field-placeholder` | `rgb(from var(--confirmation-field-fg) r g b / 50%)` | base.css |
 | `--confirmation-focus-ring` | `rgb(from var(--fg) r g b / 60%)` | base.css |
 | `--confirmation-glass` | `blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint)) fallback(var(--surface-base))` | base.css |
 | `--confirmation-glass-tint` | `rgb(from var(--surface-base) r g b / 78%)` | base.css |
@@ -452,6 +458,8 @@ Islands Dark's own colours.
 | `--field-disabled-bg` | `var(--surface-base)` | base.css |
 | `--field-disabled-fg` | `var(--fg-disabled)` | base.css |
 | `--field-fg` | `var(--fg)` | base.css |
+| `--field-focus-border` | `var(--accent)` | base.css |
+| `--field-focus-width` | `1px` | base.css |
 | `--field-invalid-bg` | `light-dark(#FBE9E9, #4A2A2A)` | base.css |
 | `--field-invalid-fg` | `var(--error)` | base.css |
 | `--field-placeholder` | `var(--fg-hint)` | base.css |

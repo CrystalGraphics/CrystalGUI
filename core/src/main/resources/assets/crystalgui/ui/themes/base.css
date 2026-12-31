@@ -140,6 +140,8 @@ theme {
     --field-disabled-bg: var(--surface-base);
     --field-disabled-fg: var(--fg-disabled);
     --field-fg: var(--fg);
+    --field-focus-border: var(--accent);
+    --field-focus-width: 1px;
     --field-invalid-fg: var(--error);
     --field-placeholder: var(--fg-hint);
     --field-invalid-bg: light-dark(#FBE9E9, #4A2A2A);
@@ -265,6 +267,15 @@ theme {
     --confirmation-border: rgb(from var(--fg) r g b / 25%);
     --confirmation-detail-fg: rgb(from var(--fg) r g b / 82%);
     --confirmation-location-fg: rgb(from var(--fg) r g b / 60%);
+    /* It sees the card's glass, already blurred, so it lifts that rather than blurring it again */
+    --confirmation-field-bg: transparent;
+    --confirmation-field-glass: brightness(1.4) saturate(2);
+    /* Stronger than a field's own: the pane can be bright, and a dim hint is lost on it */
+    --confirmation-field-fg: light-dark(#000000, #FFFFFF);
+    --confirmation-field-placeholder: rgb(from var(--confirmation-field-fg) r g b / 50%);
+    /* Brighter and thicker than a field's own: a thin edge is lost on glass */
+    --confirmation-field-focus-border: color-mix(in srgb, var(--accent) 75%, #FFFFFF);
+    --confirmation-field-focus-width: 2px;
     --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);
     --confirmation-button-hover-bg: rgb(from var(--fg) r g b / 15%);
     --confirmation-check-hover-bg: rgb(from var(--fg) r g b / 26%);
