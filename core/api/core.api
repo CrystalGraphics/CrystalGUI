@@ -22154,6 +22154,7 @@ com/crystalgui/ui/dom/UIElement
   method public resizeOriginTop ()F
   method public restyled ()V
   method public rowSpan ()I
+  method public refusedPress ()V
   method public scrollControlsChanged ()V
   method public scrollExtent (Z)F
   method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
@@ -26563,6 +26564,7 @@ com/crystalgui/widget/overlay/Dialog
   method public show ()Lcom/crystalgui/widget/overlay/Dialog;
   method public showModal ()Lcom/crystalgui/widget/overlay/Dialog;
 com/crystalgui/widget/overlay/DialogManager
+  method public refusedPress ()V
   access public,final
   extends java/lang/Object
   field public,static,final DEFAULT_CASCADE_STEP F

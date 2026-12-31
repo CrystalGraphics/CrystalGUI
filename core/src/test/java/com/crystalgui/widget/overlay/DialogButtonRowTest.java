@@ -198,6 +198,26 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         }
     }
 
+    /** A press outside a modal is the refused click, whatever hosts the dialog. */
+    @Test
+    public void aPressOutsideAModalPulsesItAndSounds() {
+        int[] alerts = {0};
+        CgPlatform.provide(CgSystemSounds.HOST, () -> alerts[0]++);
+        try {
+            UiThemeManager.getInstance().installInto(document.styles());
+            new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+            frame();
+            frame();
+            document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(3, 3, 0, 0, CgMouseCodes.LEFT_BUTTON, true, 0f, 1L));
+            document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(3, 3, 0, 0, CgMouseCodes.LEFT_BUTTON, false, 0f, 2L));
+            frame();
+            assertEquals(1, alerts[0]);
+            assertTrue(((Dialog) document.querySelector("." + Confirmation.CLASS)).hasState(Dialog.PULSE_STATE));
+        } finally {
+            CgPlatform.provide(CgSystemSounds.HOST, CgSystemSounds.Host.NONE);
+        }
+    }
+
     private float ringLeft() {
         return document.querySelector("." + Dialog.FOCUS_RING_CLASS).box().worldX();
     }

@@ -2176,6 +2176,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public void pressBlocked(UIElement modal) {
     }
 
+    /**
+     * A press outside this modal was swallowed: what says so to the user, such as a dialog's pulse and sound. Called
+     * on the modal, whatever scope it blocks. Nothing by default.
+     */
+    public void refusedPress() {
+    }
+
     /** Whether {@code content-visibility} gives what is inside no boxes now. */
     private boolean skipsContents;
     /** Whether it is {@code auto}, whose skipped contents are not styled either, and whether a style pass passed any by. */

@@ -2987,10 +2987,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public void pressBlocked(UIElement modal) {
         Desktop desktop = desktop();
         if (desktop != null) desktop.windowManager().activate(this, false, true);
-        // THE FRAME KNOWS WHAT A DIALOG IS and the engine does not -- `desktop` sits above
-        // `widget.overlay`, so this is the legal direction for the type check, and it is why the hook
-        // is on the SCOPE rather than on the modal.
-        if (modal instanceof Dialog dialog) dialog.pulse();
     }
 
     /**

@@ -137,6 +137,11 @@ public class Dialog extends UIElement {
     /** {@code :state(pulse)}, on a modal once a click was swallowed by it: the sheet's pulse plays under it. */
     public static final String PULSE_STATE = "pulse";
 
+    @Override
+    public void refusedPress() {
+        pulse();
+    }
+
     private static final String BLOCKED_SOUND = "--dialog-blocked-sound";
 
     private void playBlockedSound() {

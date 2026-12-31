@@ -1022,7 +1022,10 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         UIElement absorbedBy = modalAbsorbing();
         if (absorbedBy != null) {
             // SWALLOWED, and only a press is worth reporting -- a release has no gesture in it.
-            if (event.state()) document.focus().blockedScopeOf(absorbedBy).pressBlocked(absorbedBy);
+            if (event.state()) {
+                document.focus().blockedScopeOf(absorbedBy).pressBlocked(absorbedBy);
+                absorbedBy.refusedPress();
+            }
             return true;
         }
         UIElement target = hoverTarget();
