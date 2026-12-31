@@ -227,6 +227,10 @@ public class UILinkCard extends UIElement {
         browse.onPressed.connect(this::open);
         heading.onPressed.connect(this::open);
         play.onPressed.connect(this::play);
+        // The waiting yt-dlp retires when unused for long: the pointer coming back starts one before the press
+        onMouseEnter.connect(event -> {
+            if (youtube && player == null) CgYouTube.standBy();
+        });
         picture.onMouseDown.connect(event -> {
             if (event.getButtonId() == 0) play();
         });
@@ -378,6 +382,7 @@ public class UILinkCard extends UIElement {
      * page's wait, and only as they scroll into view a hitch at each
      */
     private void buildPlayer(float seconds) {
+        if (!seen && Boolean.getBoolean("opentmp.noahead")) return; // OPENTMP
         unbuilt += seconds;
         long frame = CgFrameClock.frameIndex();
         if (!seen && (unbuilt < AHEAD_AFTER || frame - builtAt < AHEAD_EVERY)) return;
