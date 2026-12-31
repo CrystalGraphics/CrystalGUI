@@ -522,6 +522,8 @@ popover.media-settings:state(paging):open {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    /* So what sits under its line, the buffered part, stays over the bar's own background */
+    isolation: isolate;
 }
 
 .media-bar-timeline {
