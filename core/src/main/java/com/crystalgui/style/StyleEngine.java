@@ -332,6 +332,9 @@ public final class StyleEngine {
     private final List<Installed> sheets = new ArrayList<>();
     /** Waiting to be matched. */
     private Set<Styleable> dirtyMatch = new HashSet<>();
+    /** Scopes a sheet came to or left since the last drain, whose elements are still to be marked. */
+    private final Set<StyleScope> reachedScopes = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<ScopeGroup> reachedGroups = Collections.newSetFromMap(new IdentityHashMap<>());
     /** Waiting to be resolved again against the rules they already matched. */
     private Set<Styleable> dirtyResolve = new HashSet<>();
     /** Parents whose children have to be looked through, once each, when the next round starts. */
@@ -431,13 +434,14 @@ public final class StyleEngine {
     }
 
     /** Whether a rule scoped to one of {@code scopes} can choose {@code element}, its {@code :host} and slotted ones too. */
-    private static boolean reachedBy(Styleable element, List<StyleScope> scopes) {
+    private boolean reachedBy(Styleable element) {
         // Out through each shadow host too: ::part() reaches into the trees below its scope
         for (Styleable from = element; from != null; from = from.shadowHost()) {
             for (StyleScope at = from; at != null; at = at.styleScopeParent()) {
                 StyleScope own = at instanceof Styleable styleable ? styleable.ownShadow() : null;
-                for (StyleScope scope : scopes) {
-                    if (scope.scopes(at) || own != null && scope.scopes(own)) return true;
+                if (reachedScopes.contains(at) || own != null && reachedScopes.contains(own)) return true;
+                for (ScopeGroup group : reachedGroups) {
+                    if (group.scopes(at) || own != null && group.scopes(own)) return true;
                 }
             }
         }
@@ -456,8 +460,10 @@ public final class StyleEngine {
             markAllDirty();
             return;
         }
-        for (Styleable element : elements.get()) {
-            if (reachedBy(element, reached)) dirtyMatch.add(element);
+        // Marked at the next drain, in one walk however many sheets came at once: a page adds one per player
+        for (StyleScope scope : reached) {
+            if (scope instanceof ScopeGroup group) reachedGroups.add(group);
+            else reachedScopes.add(scope);
         }
         animationEngine.keyframesChanged();
     }
@@ -545,6 +551,8 @@ public final class StyleEngine {
         UiTrace.blame("markAllDirty", "com.crystalgui.style");
         CgTrace.add(UiTrace.FRAME, "whole-window-invalidations", 1);
         dirtyMatch.addAll(elements.get());
+        reachedScopes.clear();
+        reachedGroups.clear();
         // Re-matching says nothing of an element whose own values stay: edited frames reach it from here
         animationEngine.keyframesChanged();
     }
@@ -1053,7 +1061,8 @@ public final class StyleEngine {
      * than acted on here because only the window knows that re-cascading means re-laying-out too.</p>
      */
     public boolean hasPendingMatches() {
-        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty() || !upFrom.isEmpty();
+        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty() || !upFrom.isEmpty()
+                || !reachedScopes.isEmpty() || !reachedGroups.isEmpty();
     }
 
     /** Exactly what the last {@link #resetRematchCountForTesting} onwards re-matched. Tests only. */
@@ -1106,8 +1115,18 @@ public final class StyleEngine {
 
     private boolean draining;
 
+    private void markReached() {
+        if (reachedScopes.isEmpty() && reachedGroups.isEmpty()) return;
+        for (Styleable element : elements.get()) {
+            if (reachedBy(element)) dirtyMatch.add(element);
+        }
+        reachedScopes.clear();
+        reachedGroups.clear();
+    }
+
     private void drainDirtyMatch() {
         if (!hasPendingMatches()) return;
+        markReached();
         draining = true;
         try {
             drain();
