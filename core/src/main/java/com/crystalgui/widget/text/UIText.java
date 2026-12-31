@@ -1835,8 +1835,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     getStyle().getGeneralGroup().fontSize(), ListSymbol.inside(this), getStyle().getGeneralGroup().color());
             return;
         }
-        // In a line with its siblings, the run draws the words
-        if (box.isInline()) return;
+        // In a line with its siblings, the run draws the words; an item of the line draws its own
+        if (box.isInline() && !box.isAtomicInLine()) return;
         var general = getStyle().getGeneralGroup();
         // A vertical box's words are placed as its lines see it, and turned to it as they are drawn
         boolean vertical = box.writing() != null || combined();
@@ -1882,7 +1882,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // Up to a tenth over an em is left alone
         float em = getStyle().getGeneralGroup().fontSize(), scale = wide > em * 1.1f ? em / wide : 1f;
         ctx.canvas().save().translate(box.border().left + box.padding().left + (room - wide * scale) / 2f,
-                box.border().top + box.padding().top).scale(scale, 1f);
+                // Centred down it too: the line is taller than the square it stands in
+                box.border().top + box.padding().top + (box.contentBoxHeight() - layout.totalHeight()) / 2f).scale(scale, 1f);
         try {
             paintWords(ctx, box, family, layout, 0f, 0f, wide, 0f);
         } finally {

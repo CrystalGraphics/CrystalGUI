@@ -1484,6 +1484,8 @@ public final class BoxTree {
             RubyLayout.styled(taffy, box);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
+            // Text in a line is measured by the line's leaf, not its own node
+            if (box.inlineRun != null) inline.changed(taffy, box.inlineRun);
             transformsChanged(box);
             box.reclassify();
         } else if (changedOnly) {
