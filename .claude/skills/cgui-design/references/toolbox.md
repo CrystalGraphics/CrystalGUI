@@ -24,7 +24,7 @@ link has the CSS and pictures of it, so open the page before writing any. Paths 
   `clip-path` and `mask` for torn or cut edges (`images/masks-and-clipping.md`).
 - **Colour:** `light-dark()`, `color-mix()` and `rgb(from …)` work one colour out from another (`values/colours.md`).
 - **Blend modes** make light look like light: `screen` or `plus-lighter` on a glow (`images/blend-modes.md`).
-- **Fonts that ship:** IBM Plex Sans (`--font-ui`), JetBrains Mono (`--font-mono`) and `"Minecraft"`. A mod can bring its own
+- **Fonts that ship:** Roboto (`--font-ui`), JetBrains Mono (`--font-mono`) and `"Minecraft"`. A mod can bring its own
   with `@font-face` (`docs/css/core/19-fonts.md`). Check its licence first.
 - **The theme's sizes, corners, colours and movement** are in `values/theme-variables.md`.
 

@@ -703,7 +703,7 @@ through `@font-face`, whose `url()` is read like any other (`mymod:ui/fonts/Titl
 @font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Regular.ttf"); }
 @font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Bold.ttf"); font-weight: bold; }
 @font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Italic.ttf"); font-style: italic; }
-.title { font-family: "Quest Serif", "IBM Plex Sans"; font-weight: bold; }
+.title { font-family: "Quest Serif", "Roboto"; font-weight: bold; }
 ```
 
 - **A family is a set of faces** (`CgFontFamilyGroup`), and each span's `font-weight` and `font-style` choose one by
@@ -744,14 +744,14 @@ through `@font-face`, whose `url()` is read like any other (`mymod:ui/fonts/Titl
 
   ```css
   @font-face { font-family: "Quest Emoji"; src: url("mymod:ui/fonts/NotoColorEmoji.ttf"); }
-  * { font-family: "IBM Plex Sans", "Quest Emoji", "Twemoji"; }
+  * { font-family: "Roboto", "Quest Emoji", "Twemoji"; }
   ```
-- `base/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
+- `base/fonts.css` declares the shipped **Roboto**, **Inter** and **JetBrains Mono**, each with its variable italic, and
   CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. It also declares
-  CrystalGraphics' **Twemoji**, a COLR font of Twemoji 17, which the default `font-family` puts after IBM Plex Sans, so every
+  CrystalGraphics' **Twemoji**, a COLR font of Twemoji 17, which the default `font-family` puts after Roboto, so every
   emoji draws in Twemoji's own colours on every computer. The
-  default `font-family` is `"IBM Plex Sans", "Twemoji"`. A stack nothing of which loads (text measured before the
-  user-agent sheet is parsed) draws in the platform's sans-serif, else the shipped IBM Plex Sans file.
+  default `font-family` is `"Roboto", "Twemoji"`. A stack nothing of which loads (text measured before the
+  user-agent sheet is parsed) draws in the platform's sans-serif, else the shipped Roboto file.
 
 ## 8d. Text outlines — `stroke-*`
 

@@ -10,6 +10,7 @@ import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.After;
@@ -199,9 +200,9 @@ public class WebSheetTest {
             Files.write(local.toPath(), font);
             files.put("named.ttf", font);
         }
-        List<String> stack = List.of(url("named.ttf"), local.getAbsolutePath(), "IBM Plex Sans");
+        List<String> stack = List.of(url("named.ttf"), local.getAbsolutePath(), "Roboto");
 
-        assertEquals("crystalgui:ui/fonts/IBMPlexSans.ttf",
+        assertEquals("crystalgui:ui/fonts/Roboto.ttf",
                 FontFamilyCache.resolve(stack, 16).getPrimaryFont().getLogicalName());
         FontFamilyCache.resolveGroup(stack, 16);
         Thread.sleep(300);                                  // a fetch would have arrived: the server is this machine
@@ -233,7 +234,7 @@ public class WebSheetTest {
         StyleSheet.parse("@font-face { font-family: " + family + "; src: url(\"" + url("wide.ttf") + "\"); }", "t:" + run);
         UIDocument document = new UIDocument().markFrameThread();
         UIElement row = new UIElement();
-        StyleGroup.inlinePipeline(row.getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.ROW));
+        StyleGroup.inlinePipeline(row.getStyle().getLayoutGroup(), l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
         UIText text = new UIText("iiiiiiiiiiiiiiiiiiii");
         StyleGroup.inlinePipeline(text.getStyle().getGeneralGroup(), g -> g.fontFamily(List.of(family)));
         row.append(text);

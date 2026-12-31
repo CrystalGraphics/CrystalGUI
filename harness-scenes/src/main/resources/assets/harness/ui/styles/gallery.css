@@ -598,7 +598,7 @@
 .lines-spelling { text-decoration-line: spelling-error; font-size: 20px; }
 
 /* ── fonts ── */
-.font-sample { text-offset: 0 0; font-family: "IBM Plex Sans"; font-size: 28px; margin-right: 24px; align-self: center; white-space: nowrap; }
+.font-sample { text-offset: 0 0; font-family: "Roboto"; font-size: 28px; margin-right: 24px; align-self: center; white-space: nowrap; }
 .font-caps { font-variant-caps: small-caps; }
 .font-all-caps { font-variant-caps: all-small-caps; }
 .font-super { font-variant-position: super; }

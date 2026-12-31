@@ -70,7 +70,7 @@ public class FontFamilyCacheTest {
                 List.of("crystalgui:ui/fonts/JetBrainsMono.ttf", "Minecraft"), 12);
         assertTrue(next.getPrimaryFont().getLogicalName().endsWith("Minecraft.otf"));
         CgFontFamily none = FontFamilyCache.resolve(List.of("Minecraft.otf", "No Such Family"), 12);
-        assertTrue(none.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
+        assertTrue(none.getPrimaryFont().getLogicalName().endsWith("Roboto.ttf"));
     }
 
     /** A static font with no bold face gets no bold family: the layout synthesises bold from regular. */
@@ -82,10 +82,10 @@ public class FontFamilyCacheTest {
         assertTrue(group.resolve(700f, false, 0f).syntheticBold());
     }
 
-    /** The shipped IBM Plex Sans is variable: its bold is the 700 instance of its weight axis, nothing synthesised. */
+    /** The shipped Roboto is variable: its bold is the 700 instance of its weight axis, nothing synthesised. */
     @Test
     public void aVariableFamilysBoldIsAnInstance() {
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("IBM Plex Sans"), 12);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Roboto"), 12);
         CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
         assertFalse(bold.syntheticBold());
         assertEquals(700f, bold.family().getPrimaryFont().getVariations().get(0).getValue(), 0f);

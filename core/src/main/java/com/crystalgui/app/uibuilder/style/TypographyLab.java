@@ -49,7 +49,8 @@ public final class TypographyLab {
 
     /** The faces that ship: a stack the cache cannot load throws where it is measured, not where it is set. */
     static final List<String> FACES = List.of(
-            "IBM Plex Sans",
+            "Roboto",
+            "Inter",
             "JetBrains Mono",
             "Minecraft");
 

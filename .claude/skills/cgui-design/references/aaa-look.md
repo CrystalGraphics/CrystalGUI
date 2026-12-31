@@ -54,7 +54,7 @@ subject help too, if they're real: a map reference, a wear percentage, a serial 
 
 ## Fonts
 
-IBM Plex Sans is a good body font, but it doesn't have the width for a huge condensed title. Bring one with `@font-face`. A variable
+Roboto is a good body font, but it doesn't have the width for a huge condensed title. Bring one with `@font-face`. A variable
 font such as Roboto Flex or Archivo has every weight and width in one file, and both are under the SIL Open Font License.
 **Say which weights and widths the file has, or you'll quietly get its regular weight:**
 

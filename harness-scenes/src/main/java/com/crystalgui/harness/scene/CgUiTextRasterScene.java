@@ -42,7 +42,7 @@ import java.util.logging.Logger;
  *
  * <pre>
  * ./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-text-raster" \
- *     -Dcrystalgui.harness.raster.font=&lt;IBMPlexSans.ttf&gt; -Dcrystalgui.harness.raster.out=docs/images/css/reference/text/raster
+ *     -Dcrystalgui.harness.raster.font=&lt;Roboto.ttf&gt; -Dcrystalgui.harness.raster.out=docs/images/css/reference/text/raster
  * </pre>
  *
  * <p>World text is always drawn from the distance field, so the close-up's bitmap side is a bitmap word drawn once at
@@ -67,7 +67,7 @@ public final class CgUiTextRasterScene implements InteractiveSceneLifecycle {
     @Override
     public void init(HarnessContext ctx) {
         String path = System.getProperty("crystalgui.harness.raster.font");
-        if (path == null) throw new IllegalStateException("-Dcrystalgui.harness.raster.font=<IBMPlexSans.ttf>");
+        if (path == null) throw new IllegalStateException("-Dcrystalgui.harness.raster.font=<Roboto.ttf>");
         font = CgFont.load(path, CgFontStyle.REGULAR, BITMAP_PX);
         canvas = new CgCanvas();
         scratch = HarnessTarget.create(256, 128, false);
@@ -157,7 +157,7 @@ public final class CgUiTextRasterScene implements InteractiveSceneLifecycle {
             for (int i = 0; i < pages.size(); i++) {
                 for (CgGlyphKey key : pages.get(i).getGlyphKeys()) {
                     if (key.getGlyphId() != glyph || key.isMsdf() != msdf
-                            || !key.getFontKey().getFontPath().endsWith("IBMPlexSans.ttf")
+                            || !key.getFontKey().getFontPath().endsWith("Roboto.ttf")
                             || !msdf && key.getFontKey().getTargetPx() != BITMAP_PX) {
                         continue;
                     }

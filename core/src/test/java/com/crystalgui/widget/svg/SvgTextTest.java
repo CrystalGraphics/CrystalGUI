@@ -124,7 +124,7 @@ public class SvgTextTest extends UiDocumentTestBase {
 
     @Test
     public void digitsAfterRightToLeftTextReorderWithIt() {
-        var family = FontFamilyCache.resolve(List.of("IBM Plex Sans"), 20);
+        var family = FontFamilyCache.resolve(List.of("Roboto"), 20);
         var runs = CgTextLayout.of("abc \u05e9\u05dc\u05d5\u05dd 123", family).build().lines().get(0);
         int hebrew = -1, digits = -1;
         for (int i = 0; i < runs.size(); i++) {

@@ -26,7 +26,7 @@ public class EditorCaretOffsetsTest {
 
     @Test
     public void everyEmojiAfterTheRowsOwnTextHasItsOwnCaretPosition() throws Exception {
-        try (InputStream in = EditorCaretOffsetsTest.class.getResourceAsStream("/assets/crystalgui/ui/fonts/IBMPlexSans.ttf")) {
+        try (InputStream in = EditorCaretOffsetsTest.class.getResourceAsStream("/assets/crystalgui/ui/fonts/Roboto.ttf")) {
             plex = CgFont.load(in.readAllBytes(), "plex", CgFontStyle.REGULAR, 20);
         }
         CgFontFamily family = CgFontFamily.of(plex).withFallback(CgSystemFonts.of(List.of()).fallback(Locale.ROOT));

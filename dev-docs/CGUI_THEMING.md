@@ -489,14 +489,14 @@ Islands Dark's own colours.
 | `--flyout-glass` | `var(--glass)` | base.css |
 | `--flyout-radius` | `var(--radius-panel)` | base.css |
 | `--focus-ring` | `#0060DF` | base.css |
-| `--font-mono` | `"JetBrains Mono", "IBM Plex Sans"` | base.css |
+| `--font-mono` | `"JetBrains Mono", "Roboto"` | base.css |
 | `--font-size-body` | `20px` | base.css |
 | `--font-size-caption` | `14px` | base.css |
 | `--font-size-heading` | `28px` | base.css |
 | `--font-size-label` | `18px` | base.css |
 | `--font-size-small` | `16px` | base.css |
 | `--font-size-title` | `22px` | base.css |
-| `--font-ui` | `"IBM Plex Sans", "Twemoji"` | base.css |
+| `--font-ui` | `"Roboto", "Twemoji"` | base.css |
 | `--frame-stats-bad` | `#E86A5C` | base.css |
 | `--frame-stats-bg` | `#0C0C0C96` | base.css |
 | `--frame-stats-fg` | `#C3CCD4` | base.css |

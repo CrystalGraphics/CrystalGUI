@@ -9,8 +9,8 @@ package com.crystalgui.style.property.visual.text;
  * label.getStyle().getGeneralGroup().fontWeight(FontWeight.of(550));   // between regular and bold
  * }</pre>
  *
- * <p>A variable font draws every weight, on its {@code wght} axis: the IBM Plex Sans that ships does, from 100 to
- * 700. A family with only regular and bold faces draws 600 and above bold and the rest regular, as CSS's matching
+ * <p>A variable font draws every weight, on its {@code wght} axis: the Roboto that ships does, from 100 to
+ * 900. A family with only regular and bold faces draws 600 and above bold and the rest regular, as CSS's matching
  * does, and a family with no bold face is emboldened from 600 up.</p>
  *
  * <ul>

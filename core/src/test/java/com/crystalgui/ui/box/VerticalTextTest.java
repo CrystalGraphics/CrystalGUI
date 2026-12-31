@@ -53,7 +53,7 @@ public class VerticalTextTest {
         text.addClass("up");
         document.update(400, 300);
         // Stood upright, each letter advances by about the line it would take, not by its width
-        assertEquals(104f, text.box().height(), 4f);
+        assertEquals(80f, text.box().height(), 4f);
         assertEquals(69f, sideways, 4f);
     }
 }

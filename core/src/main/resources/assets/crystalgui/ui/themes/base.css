@@ -21,8 +21,8 @@ theme {
     --attention-mark: #F7A04A;
 
     /* Every word, then code and numbers that line up. A font for each letter the one before doesn't have */
-    --font-ui: "IBM Plex Sans", "Twemoji";
-    --font-mono: "JetBrains Mono", "IBM Plex Sans";
+    --font-ui: "Roboto", "Twemoji";
+    --font-mono: "JetBrains Mono", "Roboto";
     /* Text, by what it's for: marks / badges, a window's title / labels / the window switcher / names in a list / headings */
     --font-size-caption: 14px;
     --font-size-small: 16px;

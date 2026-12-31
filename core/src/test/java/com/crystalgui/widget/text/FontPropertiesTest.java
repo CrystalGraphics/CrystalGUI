@@ -23,10 +23,17 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 /** The {@code font-*} properties that change what is shaped. */
 public class FontPropertiesTest extends UiDocumentTestBase {
 
-    private static final String PLEX = "text { font-family: \"crystalgui:ui/fonts/IBMPlexSans.ttf\"; font-size: 20px; }";
+    private static final String ROBOTO = "text { font-family: \"crystalgui:ui/fonts/Roboto.ttf\"; font-size: 20px; }";
+
+    /** Where Roboto will not do: it has small capitals and no slashed zero. */
+    private static final String INTER = "text { font-family: Inter; font-size: 20px; }";
 
     private UIText show(String content, String css) {
-        document.styles().addStylesheet(StyleSheet.parse(PLEX + " .on {" + css + "}"));
+        return show(ROBOTO, content, css);
+    }
+
+    private UIText show(String face, String content, String css) {
+        document.styles().addStylesheet(StyleSheet.parse(face + " .on {" + css + "}"));
         UIText text = new UIText(content);
         document.append(text);
         frame();
@@ -48,7 +55,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
 
     @Test
     public void aSlashedZeroIsAnotherGlyph() {
-        UIText text = show("1000", "font-variant-numeric: slashed-zero;");
+        UIText text = show(INTER, "1000", "font-variant-numeric: slashed-zero;");
         int[] plain = glyphs(text);
         on(text);
         assertFalse(Arrays.equals(plain, glyphs(text)));
@@ -75,7 +82,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
     @Test
     public void aFacesStretchRangeHoldsTheAxis() {
         com.crystalgui.style.sheet.StyleSheet.parse("@font-face { font-family: \"Stretch Held\"; "
-                + "src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); font-width: condensed; }", "test:stretch-held");
+                + "src: url(\"crystalgui:ui/fonts/Roboto.ttf\"); font-width: condensed; }", "test:stretch-held");
         float held = measured("font-family: \"Stretch Held\"; font-width: normal;");
         float condensed = measured("font-family: \"Stretch Held\"; font-width: condensed;");
         float free = measured("font-width: normal;");
@@ -90,7 +97,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
     /** A text of its own class, so one measurement's rules never reach another's. */
     private float measured(String css) {
         String own = "m" + measures++;
-        document.styles().addStylesheet(StyleSheet.parse(PLEX + " ." + own + " {" + css + "}"));
+        document.styles().addStylesheet(StyleSheet.parse(ROBOTO + " ." + own + " {" + css + "}"));
         UIText text = new UIText("wolves at the lake");
         text.addClass(own);
         document.append(text);
@@ -101,10 +108,10 @@ public class FontPropertiesTest extends UiDocumentTestBase {
     /** A face's own feature and variation settings are what it is shaped with, under the text's own. */
     @Test
     public void aFacesDeclaredFeaturesAndVariationsAreItsDefaults() {
-        StyleSheet.parse("@font-face { font-family: \"Face Defaults\"; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\");"
+        StyleSheet.parse("@font-face { font-family: \"Face Defaults\"; src: url(\"crystalgui:ui/fonts/Roboto.ttf\");"
                 + " font-feature-settings: \"zero\"; font-variation-settings: \"wght\" 300; font-variant: small-caps; }", "test:face-defaults");
         String own = "m" + measures++;
-        document.styles().addStylesheet(StyleSheet.parse(PLEX + " ." + own + " { font-family: \"Face Defaults\"; }"));
+        document.styles().addStylesheet(StyleSheet.parse(ROBOTO + " ." + own + " { font-family: \"Face Defaults\"; }"));
         UIText text = new UIText("1000 Wolves");
         text.addClass(own);
         document.append(text);
@@ -126,7 +133,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
 
     @Test
     public void smallCapitalsAreMadeWhereTheFontHasNone() {
-        UIText text = show("Wolves", "font-variant: small-caps;");
+        UIText text = show(INTER, "Wolves", "font-variant: small-caps;");
         on(text);
         List<CgShapedRun> runs = runs(layout(text, 0f));
         assertEquals(2, runs.size());
@@ -164,7 +171,7 @@ public class FontPropertiesTest extends UiDocumentTestBase {
 
     @Test
     public void featureValuesNameAStyleSet() {
-        document.styles().addStylesheet(StyleSheet.parse("@font-feature-values \"crystalgui:ui/fonts/IBMPlexSans.ttf\""
+        document.styles().addStylesheet(StyleSheet.parse("@font-feature-values \"crystalgui:ui/fonts/Roboto.ttf\""
                 + " { @styleset { /* a comment */ plain: 2 5; } @swash { fancy: 3; } }"));
         UIText text = show("agr", "font-variant-alternates: styleset(plain) swash(fancy) historical-forms;");
         on(text);

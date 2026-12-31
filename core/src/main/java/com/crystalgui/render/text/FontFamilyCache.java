@@ -72,7 +72,7 @@ import java.util.function.LongSupplier;
  *   <li>Cached by {@code (stack, targetPx)}; {@code UIText} relies on getting the same instance back.</li>
  *   <li>{@code -Dcrystalgui.font.systemFonts=false} turns off installed names, generic families and the implicit
  *       fallback, leaving declared families. The tests run that way, so no result depends on the machine.</li>
- *   <li>A stack where nothing loads draws in the platform's sans-serif, else the shipped IBM Plex Sans.</li>
+ *   <li>A stack where nothing loads draws in the platform's sans-serif, else the shipped Roboto.</li>
  *   <li><b>Threads:</b> any. The three caches are concurrent maps, and a family is built at most once in effect
  *       (a race builds it twice and one wins); the locale and system fonts are volatile, and a change of locale
  *       clears the caches. Every document's sequence reads it at once.</li>
@@ -322,7 +322,7 @@ public final class FontFamilyCache {
     /**
      * The same stack as a {@link CgFontFamilyGroup}, for styled text. Bold and italic use a real face
      * when the primary is an installed family that has one, loaded the first time a span is bold or
-     * italic. A resource path names one face: a variable one, as the shipped IBM Plex Sans is, draws
+     * italic. A resource path names one face: a variable one, as the shipped Roboto is, draws
      * every weight on its {@code wght} axis, and a static one has its bold and italic synthesised.
      *
      * <p>Cached under {@link #resolve}'s key — {@code UIText} memoises its shaped paragraph on reference
@@ -761,7 +761,7 @@ public final class FontFamilyCache {
         }
     }
 
-    private static final String STAND_IN = "crystalgui:ui/fonts/IBMPlexSans.ttf";
+    private static final String STAND_IN = "crystalgui:ui/fonts/Roboto.ttf";
 
     private static CgFont fromBytes(byte[] bytes, String path, int weight) {
         try {
