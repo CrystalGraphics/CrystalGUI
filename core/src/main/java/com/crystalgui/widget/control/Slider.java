@@ -163,7 +163,7 @@ public class Slider extends UIElement {
             if (!isOverThumb(mouseX)) {
                 setValue(valueAtX(mouseX)); // click on the track jumps first
             }
-            beginDrag(rawX);
+            beginDrag(rawX, rawY);
         });
 
         this.attachDefaultListener(this.onMouseScroll, (el, event) -> {
@@ -342,13 +342,13 @@ public class Slider extends UIElement {
         return mouseX >= t.x() && mouseX <= t.x() + t.width();
     }
 
-    /** Takes the RAW pointer x — {@code UIDragController} does the local-space conversion, and
-     * reports every subsequent coordinate already converted. */
-    private void beginDrag(float rawMouseX) {
+    /** Takes the RAW pointer — {@code UIDragController} does the local-space conversion, and reports every
+     * subsequent coordinate already converted. Both halves: on a rotated slider its x comes from the pointer's y. */
+    private void beginDrag(float rawMouseX, float rawMouseY) {
         this.dragStartValue = this.value;
         float range = max - min;
         float travel = travelLength();
-        Drag.start(this, rawMouseX, box() == null ? 0f : box().y(), new Drag.Listener() {
+        Drag.start(this, rawMouseX, rawMouseY, new Drag.Listener() {
             @Override
             public void onDragUpdate(float mx, float my, float sx, float sy, float dx, float dy) {
                 // Delta from the grab point, not absolute: grabbing the thumb anywhere along its

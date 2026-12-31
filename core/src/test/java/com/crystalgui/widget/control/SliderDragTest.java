@@ -3,6 +3,7 @@ package com.crystalgui.widget.control;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Test;
@@ -131,6 +132,28 @@ public class SliderDragTest extends UiDocumentTestBase {
 
         release(moveTo, physY);
         assertFalse(document.input().mode(Drag.class) != null);
+    }
+
+    /** Turned upright, its own x runs up the screen: a drag has to start from the whole pointer, not its x alone. */
+    @Test
+    public void aSliderStoodUprightIsDraggedUpAndDown() {
+        setUp(1f);
+        slider.setValue(0.5f);
+        frame();
+        // Turned about its middle, so the middle stays where it was
+        int[] middle = centreOf(slider);
+        float travel = slider.box().contentBoxWidth();
+        document.styleEngine().addStylesheet(StyleSheet.parse("slider { rotate: -90deg }"));
+        frame();
+
+        press(middle[0], middle[1]);
+        float grabbed = slider.getValue();
+        int up = middle[1] - Math.round(travel * 0.25f);
+        mouseTo(middle[0], up);
+        frame();
+
+        assertEquals(grabbed + 0.25f, slider.getValue(), 0.02f);
+        release(middle[0], up);
     }
 
     /**
