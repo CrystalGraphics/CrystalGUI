@@ -60,7 +60,7 @@ import javax.annotation.Nullable;
  *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
  *       the player at once, paused.</li>
  *   <li>Nothing of a YouTube video is fetched until play is pressed: not the look-up, not the video. A yt-dlp is
- *       started as the card comes on screen, to wait for the press. Without yt-dlp
+ *       started as the card is in a page, to wait for the press. Without yt-dlp
  *       play says how to install it and offers the browser. Never in a server's UI.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
@@ -388,7 +388,7 @@ public class UILinkCard extends UIElement {
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
         // A yt-dlp started now, so a press does not wait for one; it asks YouTube nothing
-        if (seen && youtube && !stoodBy) {
+        if (youtube && !stoodBy) {
             stoodBy = true;
             if (player == null) CgYouTube.standBy();
         }
