@@ -427,7 +427,9 @@ public final class CgUiImagePainter {
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Mark m -> {
+                canvas.save().pixelSnap(canvas.pixelSnap() && snapsVectors(ctx));
                 m.mark().paint(canvas, x, y, width, height, color);
+                canvas.restore();
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Painted p -> {
@@ -1236,8 +1238,10 @@ public final class CgUiImagePainter {
         CgTexture2D texture = look.texture;
         SvgPicture svg = look.svg;
         if (svg != null && !svg.isEmpty()) {
+            canvas.save().pixelSnap(canvas.pixelSnap() && snapsVectors(ctx));
             canvas.box(x + (w - side) / 2f, y + (h - side) / 2f, side, side).tint(CgColor.multiplyArgb(color | 0x00FFFFFF, pictureTint))
                     .fill(CgBrush.svg(svg)).draw();
+            canvas.restore();
             return;
         }
         if (texture == null) {
@@ -1281,8 +1285,14 @@ public final class CgUiImagePainter {
         }
         float shown = Math.max(svg.width(), svg.height()) * Math.min(w / svg.width(), h / svg.height());
         // Snapped where its box is or a hinted icon is, and a snapped icon's raster is cached
-        canvas.save().pixelSnap(canvas.pixelSnap() || snappable(ctx, shown));
+        canvas.save().pixelSnap(snapsVectors(ctx) && (canvas.pixelSnap() || snappable(ctx, shown)));
         canvas.image(brush, x, y, w, h).restore();
+    }
+
+    /** Whether the element being painted has its icons on whole pixels. @see com.crystalgui.style.property.layout.PixelSnap */
+    private static boolean snapsVectors(CgUiPaintContext ctx) {
+        UIElement drawn = ctx.paintingElement();
+        return drawn == null || drawn.getStyle().wholeVectors();
     }
 
     /**

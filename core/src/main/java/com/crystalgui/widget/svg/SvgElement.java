@@ -1047,6 +1047,8 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
                 canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
                 BoxPainter.clipCorners(box, computedStyle(), canvas);
             }
+            // The restore below puts the box's snapping back
+            if (!getStyle().wholeVectors()) canvas.pixelSnap(false);
             SvgPainter painter = new SvgPainter(canvas, document);
             if (!selection.isEmpty()) {
                 int color = SelectionPaint.background(this);

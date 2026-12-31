@@ -1,6 +1,11 @@
 /*
- * What isn't rounded to whole pixels: the desktop and the IDE.
+ * What isn't rounded to whole pixels: icons and drawings everywhere, and the boxes of the desktop and the IDE.
  */
+
+/* Icons, svg drawings and marks stay where layout puts them; `auto` snaps them again */
+:root {
+    pixel-snap: boxes;
+}
 
 /* Our own look keeps lines and box edges between pixels, which would otherwise snap */
 .app-inspector,

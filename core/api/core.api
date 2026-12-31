@@ -12477,6 +12477,7 @@ com/crystalgui/style/ElementStyle
   method public startsPage ()Z
   method public tickAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public wholePixels ()Z
+  method public wholeVectors ()Z
 com/crystalgui/style/FontUnits
   access public,final
   extends java/lang/Object
@@ -14661,6 +14662,7 @@ com/crystalgui/style/property/layout/PixelSnap
   extends java/lang/Enum
   field public,static,final AUTO Lcom/crystalgui/style/property/layout/PixelSnap;
   field public,static,final NONE Lcom/crystalgui/style/property/layout/PixelSnap;
+  field public,static,final BOXES Lcom/crystalgui/style/property/layout/PixelSnap;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/PixelSnap;
   method public,static values ()[Lcom/crystalgui/style/property/layout/PixelSnap;
 com/crystalgui/style/property/layout/TextOrientation
