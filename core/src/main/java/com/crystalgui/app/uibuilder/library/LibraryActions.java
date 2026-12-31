@@ -87,7 +87,7 @@ public final class LibraryActions {
                     if (panel == null) return;
                     LibraryCatalog.Entry card = context.data().get(LibraryPanel.ENTRY);
                     UserLibrary user = panel.userLibrary();
-                    InputDialog.ask(UIElement.sourceOf(context), "New Group", "Name", "", name -> {
+                    InputDialog.ask(UIElement.sourceOf(context), "New Group", "Name", "", "Create", name -> {
                         if (user.createGroup(name) && card != null && !card.isStarter()) {
                             user.addToGroup(UserLibrary.path(name), card.kind());
                         }
@@ -100,7 +100,7 @@ public final class LibraryActions {
                     LibraryPanel panel = context.data().get(LibraryPanel.LIBRARY);
                     if (group == null || panel == null) return;
                     InputDialog.ask(UIElement.sourceOf(context), "New Group in \u201C" + group.name() + "\u201D",
-                            "Name", "", name -> panel.userLibrary().createGroup(UserLibrary.pathIn(group.label(), name)));
+                            "Name", "", "Create", name -> panel.userLibrary().createGroup(UserLibrary.pathIn(group.label(), name)));
                 }));
         registry.register(Command.of(RENAME_GROUP, "Rename Group…")
                 .icon(ActionIcons.RENAME)
@@ -110,7 +110,7 @@ public final class LibraryActions {
                     LibraryPanel panel = context.data().get(LibraryPanel.LIBRARY);
                     if (group == null || panel == null) return;
                     // THE NAME, not the path: renaming stays inside the parent. A name with a slash in it nests deeper.
-                    InputDialog.ask(UIElement.sourceOf(context), "Rename Group", "Name", group.name(),
+                    InputDialog.ask(UIElement.sourceOf(context), "Rename Group", "Name", group.name(), "Rename",
                             name -> panel.userLibrary().renameGroup(group.label(),
                                     UserLibrary.pathIn(group.parent(), name)));
                 }));

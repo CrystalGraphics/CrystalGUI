@@ -228,7 +228,7 @@ public final class EditorCommands {
                 .binding("Mod+G")
                 .menu(MenuId.MAIN_VIEW, "1_appearance", 20)
                 .menu(MenuId.EDITOR_GO_TO.at("2_place", 10).titled("Line…"))
-                .run(on(editor -> InputDialog.ask(editor, "Go To Line", "[Line][:column]", "",
+                .run(on(editor -> InputDialog.ask(editor, "Go To Line", "[Line][:column]", "", "Go",
                         typed -> goTo(editor, typed)))));
 
         // ENABLED WHENEVER AN EDITOR IS FOCUSED, deliberately not "when the caret resolves to something".

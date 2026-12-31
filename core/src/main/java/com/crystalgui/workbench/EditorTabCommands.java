@@ -82,7 +82,7 @@ public final class EditorTabCommands {
                     Workbench workbench = context.data().get(Workbench.WORKBENCH);
                     if (path == null || workbench == null) return;
                     // THE TAB FOLLOWS: a renamed document moves its tab in place. @see DocumentTabs#followDocuments
-                    InputDialog.ask(UIElement.sourceOf(context), "Rename File", "Name", path.name(), name -> {
+                    InputDialog.ask(UIElement.sourceOf(context), "Rename File", "Name", path.name(), "Rename", name -> {
                         if (!name.equals(path.name()) && ProjectFileTree.isWellFormedName(name)) {
                             workbench.files().rename(Resource.of(path), Resource.of(path.parent().resolve(name)), false);
                         }

@@ -245,7 +245,7 @@ public final class ProjectWindows {
     }
 
     public void rename(FsMessages.ProjectEntry entry) {
-        InputDialog.ask(host, "Rename Project", "Name", entry.displayName(),
+        InputDialog.ask(host, "Rename Project", "Name", entry.displayName(), "Rename",
                 typed -> workspace.renameProject(entry.id(), typed.trim()));
     }
 

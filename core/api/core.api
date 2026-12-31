@@ -26482,6 +26482,7 @@ com/crystalgui/widget/overlay/Confirmation
   method public cancel (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public delete (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public detail (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public field (Lcom/crystalgui/widget/control/TextField;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public header (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public icon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public location (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
@@ -26621,7 +26622,7 @@ com/crystalgui/widget/overlay/InputDialog
   field public,static,final CAPTION_CLASS Ljava/lang/String;
   field public,static,final PLACING_STATE Ljava/lang/String;
   field public,static,final PROMPT_CLASS Ljava/lang/String;
-  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)V
+  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public,static askYesNo (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
   method public,static centre (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/widget/overlay/Popover;)V
   method public,static confirm (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)V

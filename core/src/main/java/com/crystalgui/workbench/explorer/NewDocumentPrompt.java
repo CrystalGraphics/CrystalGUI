@@ -102,6 +102,7 @@ public final class NewDocumentPrompt {
         model.setAll(KINDS);
         ListView<NewDocumentKind.Variant> kinds = new ListView<>(model);
         kinds.addClass(KINDS_CLASS);
+        kinds.setVariable("--new-file-rows", String.valueOf(KINDS.size()));
         kinds.setRenderer(new KindRow());
         kinds.select(0);
         popup.append(kinds);

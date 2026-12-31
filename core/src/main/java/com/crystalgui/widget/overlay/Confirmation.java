@@ -1,6 +1,9 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.ui.event.KeyboardEvent;
+import com.crystalgui.widget.control.TextField;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
@@ -76,6 +79,12 @@ public final class Confirmation {
     private Checkbox option;
     @Nullable
     private Button focused;
+    @Nullable
+    private TextField field;
+    /** The primary answer, which Enter in the {@link #field} gives. */
+    @Nullable
+    private Button expected;
+    private Runnable expectedRun = () -> { };
 
     /** @param title what is asked, and the dialog's name. */
     public Confirmation(String title) {
@@ -157,6 +166,21 @@ public final class Confirmation {
         return this;
     }
 
+    /**
+     * A line to type, under the question. It opens focused with its text selected, Enter in it gives the
+     * {@link #primary} answer and Escape cancels; that answer is disabled while the line is blank.
+     *
+     * <pre>{@code
+     * TextField name = new TextField();
+     * name.setText("notes.txt");
+     * new Confirmation("Rename File").field(name).primary("Rename", () -> rename(name.getText().trim())).open(row);
+     * }</pre>
+     */
+    public Confirmation field(TextField field) {
+        this.field = field;
+        return this;
+    }
+
     /** A plain answer. */
     public Confirmation answer(String label, Runnable run) {
         add(label, run);
@@ -168,6 +192,8 @@ public final class Confirmation {
         Button button = add(label, run);
         button.setState(PRIMARY_STATE, true);
         focused = button;
+        expected = button;
+        expectedRun = run;
         return this;
     }
 
@@ -223,6 +249,7 @@ public final class Confirmation {
             actions.insertAt(0, option);
             dialog.setState(HAS_OPTION_STATE, true);
         }
+        if (field != null) content.append(field);
         content.append(actions);
 
         // The document hosts it, not the row it was raised over, which would hear its presses
@@ -231,7 +258,37 @@ public final class Confirmation {
         dialog.removeWhenClosed();
         dialog.showModal();
         // After showModal, whose focusing steps run inside it
-        if (focused != null) window.focus().requestFocus(focused);
+        if (field != null) {
+            typeInto(field, window);
+        } else if (focused != null) {
+            window.focus().requestFocus(focused);
+        }
+    }
+
+    private void typeInto(TextField field, UIDocument window) {
+        Button answer = expected;
+        if (answer != null) {
+            answer.setEnabled(!field.getText().isBlank());
+            field.onTextChanged.connect(typed -> answer.setEnabled(!typed.isBlank()));
+        }
+        // Ahead of the field, which keeps Escape to undo what was typed
+        dialog.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
+            if (window.focus().focused() != field) return;
+            if (event.getKeyCode() == CgKeyCodes.KEY_ESCAPE) {
+                dialog.close();
+            } else if (event.getKeyCode() == CgKeyCodes.KEY_RETURN && answer != null) {
+                if (!field.getText().isBlank()) {
+                    answered = true;
+                    dialog.close();
+                    expectedRun.run();
+                }
+            } else {
+                return;
+            }
+            event.stopPropagation();
+        }, true, false);
+        window.focus().requestFocus(field);
+        field.selectAll();
     }
 
     private static UIText text(String words, String cssClass) {

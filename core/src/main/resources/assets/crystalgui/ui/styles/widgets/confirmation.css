@@ -6,6 +6,7 @@
  *     .confirmation-location     where it is, on one line
  *     .confirmation-detail       what the answer costs
  *     .confirmation-message      the question in full, under a header
+ *     textfield                  a line to type
  *     .confirmation-actions      checkbox ("Don't ask again", :state(has-option) on the dialog), .confirmation-cancel,
  *                                then the answers: button, button:state(primary), button.confirmation-delete
  *   .confirmation-subject        a header: the thing asked about, its picture and .confirmation-subject-words
@@ -66,6 +67,17 @@ dialog.confirmation {
             color: var(--confirmation-fg);
         }
     }
+}
+
+dialog.confirmation textfield {
+    width: 100%;
+    height: 32px;
+    margin-top: 4px;
+    padding-left: 6px;
+    border-width: 0;
+    border-radius: var(--radius-control);
+    background: var(--confirmation-button-bg);
+    color: var(--confirmation-fg);
 }
 
 /* A question's words can be copied */

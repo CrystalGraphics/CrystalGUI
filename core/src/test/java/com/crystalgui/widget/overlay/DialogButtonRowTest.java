@@ -8,9 +8,14 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.TextField;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -127,6 +132,31 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         float onCancel = document.focus().focused().box().worldX();
         assertTrue("part way at " + between + " from " + onDelete + " to " + onCancel,
                 between < onDelete - 1f && between > onCancel + 1f);
+    }
+
+    /** A typed line: Enter answers once, a blank one does not, and one Escape closes it. */
+    @Test
+    public void aFieldAnswersOnEnterAndCancelsOnEscape() {
+        List<String> answers = new ArrayList<>();
+        InputDialog.ask(from, "Rename File", "Name", "", "Rename", answers::add);
+        frame();
+        assertTrue("the field takes the keyboard", document.focus().focused() instanceof TextField);
+        press(CgKeyCodes.KEY_RETURN);
+        assertNotNull("blank: it stays open", document.querySelector("." + Confirmation.CLASS));
+        TextField field = (TextField) document.focus().focused();
+        field.setText("  a.java  ");
+        press(CgKeyCodes.KEY_RETURN);
+        frame();
+        assertEquals(List.of("a.java"), answers);
+
+        InputDialog.ask(from, "Rename File", "Name", "b.java", "Rename", answers::add);
+        frame();
+        ((TextField) document.focus().focused()).insertChar('x');
+        press(CgKeyCodes.KEY_ESCAPE);
+        passTime(1f);
+        frame();
+        assertNull(document.querySelector("." + Confirmation.CLASS));
+        assertEquals(1, answers.size());
     }
 
     private float ringLeft() {

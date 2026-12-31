@@ -690,8 +690,6 @@ theme {
     --palette-label-fg: var(--fg);
     --palette-match-fg: var(--accent);
     --palette-selected-bg: var(--glass-selected-bg);
-    --prompt-bg: var(--surface-panel);
-    --prompt-border: var(--border-base);
     --prompt-caption-fg: var(--fg);
     --prompt-field-bg: var(--surface-recessed);
     --prompt-field-fg: var(--fg);

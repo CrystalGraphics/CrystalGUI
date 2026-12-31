@@ -42,61 +42,39 @@ public final class InputDialog {
     }
 
     /**
-     * Asks for a line of text.
+     * Asks for a line of text, on a {@link Confirmation} with a field.
      *
-     * <p>{@code onAccept} runs only for a non-blank value the user confirmed with Enter — a cancelled or
-     * emptied prompt reports nothing rather than an empty string, because every caller would otherwise
-     * have to re-check it and one of them would forget.</p>
+     * <pre>{@code
+     * InputDialog.ask(row, "Rename File", "Name", "notes.txt", "Rename", name -> rename(name));
+     * }</pre>
+     *
+     * <p>{@code onAccept} gets the text trimmed and never blank: a cancelled prompt reports nothing.</p>
+     *
+     * @param label the empty field's hint
+     * @param verb  what the answering button says: the action, never "OK"
      */
-    public static void ask(@Nullable UIElement from, String title, String label, String initial,
+    public static void ask(@Nullable UIElement from, String title, String label, String initial, String verb,
                            Consumer<String> onAccept) {
-        UIDocument window = from == null ? null : from.document();
-        if (window == null) return;
-
-        Popover popup = prompt(window, from, title);
         TextField field = new TextField();
         field.setPlaceholder(label);
         field.setText(initial);
-        popup.append(field);
-
-        field.onSubmit.connect(value -> {
-            String name = value.trim();
-            popup.hide();
-            if (!name.isEmpty()) onAccept.accept(name);
-        });
-
-        centre(window, popup);
-        // FOCUSED and SELECTED, so typing replaces the old name. A rename prompt that opens with the caret
-        // at one end makes the commonest case -- replace the whole name -- start with a select-all the
-        // user has to think about.
-        window.focus().requestFocus(field);
-        field.selectAll();
+        new Confirmation(title).field(field).primary(verb, () -> onAccept.accept(field.getText().trim())).open(from);
     }
 
     /**
-     * Asks a yes/no question.
+     * Asks a yes/no question on a {@link Confirmation}, its answer called "Confirm".
      *
-     * <p>Enter confirms and Escape cancels, same as the name prompt — so the destructive answer sits
-     * behind a deliberate key rather than a button that happens to be under the pointer.</p>
+     * <pre>{@code
+     * InputDialog.confirm(row, "Reload", "Reload from disk?", this::reload);
+     * }</pre>
      */
-    public static void confirm(@Nullable UIElement from, String title, String message,
-                               Runnable onConfirm) {
+    public static void confirm(@Nullable UIElement from, String title, String message, Runnable onConfirm) {
         confirm(from, title, message, "Confirm", onConfirm);
     }
 
     /**
-     * Asks a yes/no question, with both answers as buttons.
-     *
-     * <p><b>The exception to the no-buttons rule above, because there is nothing to type.</b> A name
-     * prompt is a field and Enter commits what you wrote; a confirmation has no field, so one was added
-     * purely to catch the keystroke and the instruction rode in its PLACEHOLDER. That put a destructive
-     * action behind a key nothing the user would read had told them about, on a popup that light-dismisses
-     * on the first click outside — so pressing Delete on a file put up a box that went away again and
-     * deleted nothing.</p>
-     *
-     * <p>It is a {@link Confirmation}: focus lands on the confirming button, as IntelliJ's does: the dialog is already the deliberate
-     * step, and Enter answers what was asked. Escape and a click outside both cancel, and Left/Right move
-     * between the two answers (see {@code Dialog}).</p>
+     * {@link #confirm(UIElement, String, String, Runnable)} with its answer named. It opens focused, so Enter gives it;
+     * Escape cancels.
      *
      * @param confirmLabel what the confirming button says. Name the ACTION — "Delete", "Discard" — never
      *                     "OK": it is the last thing read before something is destroyed
