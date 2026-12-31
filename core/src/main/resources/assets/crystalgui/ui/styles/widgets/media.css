@@ -93,6 +93,7 @@ video {
         --cue-bg: transparent;
         inset: 0;
         box-sizing: border-box;
+        --cue-em: 1;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -145,6 +146,7 @@ video {
                     font-size: 0.5em;
                     line-height: 1;
                 }
+                    --cue-em: 2;
             }
         }
 
@@ -205,24 +207,29 @@ video {
                     var(--cue-soft, 0 0 transparent);
         }
 
-        .media-cue-edge-glow {
-            --cue-glow: 0 0 0.0625em var(--cue-edge, #222222),
-                    0 0 0.0625em var(--cue-edge, #222222),
-                    0 0 0.0625em var(--cue-edge, #222222),
-                    0 0 0.0625em var(--cue-edge, #222222),
-                    0 0 0.0625em var(--cue-edge, #222222);
+        /* A reading takes the shadow of the word it is on, not one its own size: redeclared on it, scaled back up */
+        .media-cue-edge-glow,
+        .media-cue-edge-glow .media-rt {
+            --cue-glow: 0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222),
+                    0 0 calc(0.0625em * var(--cue-em, 1)) var(--cue-edge, #222222);
         }
 
-        .media-cue-edge-shadow {
-            --cue-hard: 0.03125em 0.03125em 0 var(--cue-edge, #222222), 0.05em 0.05em 0 var(--cue-edge, #222222);
+        .media-cue-edge-shadow,
+        .media-cue-edge-shadow .media-rt {
+            --cue-hard: calc(0.03125em * var(--cue-em, 1)) calc(0.03125em * var(--cue-em, 1)) 0 var(--cue-edge, #222222), calc(0.05em * var(--cue-em, 1)) calc(0.05em * var(--cue-em, 1)) 0 var(--cue-edge, #222222);
         }
 
-        .media-cue-edge-bevel {
-            --cue-hard: -0.03125em -0.03125em 0 black, 0.03125em 0.03125em 0 white;
+        .media-cue-edge-bevel,
+        .media-cue-edge-bevel .media-rt {
+            --cue-hard: calc(-0.03125em * var(--cue-em, 1)) calc(-0.03125em * var(--cue-em, 1)) 0 black, calc(0.03125em * var(--cue-em, 1)) calc(0.03125em * var(--cue-em, 1)) 0 white;
         }
 
-        .media-cue-edge-soft {
-            --cue-soft: 0.0625em 0.0625em 0.09375em var(--cue-edge, #222222), 0.0625em 0.0625em 0.125em var(--cue-edge, #222222), 0.0625em 0.0625em 0.15625em var(--cue-edge, #222222);
+        .media-cue-edge-soft,
+        .media-cue-edge-soft .media-rt {
+            --cue-soft: calc(0.0625em * var(--cue-em, 1)) calc(0.0625em * var(--cue-em, 1)) calc(0.09375em * var(--cue-em, 1)) var(--cue-edge, #222222), calc(0.0625em * var(--cue-em, 1)) calc(0.0625em * var(--cue-em, 1)) calc(0.125em * var(--cue-em, 1)) var(--cue-edge, #222222), calc(0.0625em * var(--cue-em, 1)) calc(0.0625em * var(--cue-em, 1)) calc(0.15625em * var(--cue-em, 1)) var(--cue-edge, #222222);
         }
 
         .media-run.media-cue-sized {
