@@ -9,7 +9,8 @@ the classpath, into a folder of its own; Gradle's output is never written. What 
 build/quicktest/m, so a build running beside a test cannot take classes from under it. A test file that does not
 compile is left out unless it was asked for. The last line is always qt: PASSED or qt: FAILED.
 
-Use Gradle instead for trackedTest, for apiDump and the other checks, and after deleting or renaming a class.
+Use Gradle instead for trackedTest, and for apiDump and the other checks. After changing this file, run
+bench.py (edits and builds running beside it) and compare.py (the same classes through Gradle).
 """
 import contextlib
 import difflib
@@ -22,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -112,23 +114,98 @@ def copy_whole(source, target):
         return False
 
 
-def has_source(folder, path):
-    """Whether what a missing file was built from is still there: then a build is remaking it, and the copy stays."""
+def read_class(path):
+    """(the file a class says it was compiled from, what it extends and implements), or None for one not whole."""
+    with open(path, "rb") as f:
+        data = f.read()
+
+    def number(at, size=2):
+        return int.from_bytes(data[at:at + size], "big")
+
+    if data[:4] != b"\xca\xfe\xba\xbe":
+        return None
+    count, at, index, text, classes = number(8), 10, 1, {}, {}
+    while index < count and at < len(data):
+        tag, at = data[at], at + 1
+        if tag == 1:
+            length = number(at)
+            text[index] = data[at + 2:at + 2 + length]
+            at += 2 + length
+        elif tag in (7, 8, 16, 19, 20):
+            if tag == 7:
+                classes[index] = number(at)
+            at += 2
+        elif tag == 15:
+            at += 3
+        elif tag in (5, 6):
+            at, index = at + 8, index + 1
+        elif tag in (3, 4, 9, 10, 11, 12, 17, 18):
+            at += 4
+        else:
+            return None
+        index += 1
+    interfaces = number(at + 6)
+    supers = [number(at + 4)] + [number(at + 8 + 2 * i) for i in range(interfaces)]
+    at += 8 + 2 * interfaces
+    for _ in range(2):  # fields, then methods
+        members, at = number(at), at + 2
+        for _ in range(members):
+            attributes, at = number(at + 6), at + 8
+            for _ in range(attributes):
+                at += 6 + number(at + 2, 4)
+    source, attributes, at = "", number(at), at + 2
+    for _ in range(attributes):
+        if text.get(number(at)) == b"SourceFile":
+            source = text.get(number(at + 6), b"").decode("utf-8", "replace")
+        at += 6 + number(at + 2, 4)
+    if at != len(data):
+        return None
+    return source, [text.get(classes.get(i), b"").decode("utf-8", "replace") for i in supers if i]
+
+
+def source_roots(folder):
+    """The source folders a class folder is built from, or none for any other folder."""
     built = re.match(r"(.*)[\\/]build[\\/]classes[\\/]java[\\/](\w+)$", folder)
-    if not built or not path.endswith(".class"):
-        return True
-    outer = path[:-6].split("$")[0] + ".java"
-    return os.path.exists(os.path.join(built.group(1), "src", built.group(2), "java", outer))
+    if not built:
+        return []
+    module, source_set = built.groups()
+    return [os.path.join(module, "src", source_set, "java")] + glob.glob(
+        os.path.join(glob.escape(module), "build", "generated", "sources", "*", "java", source_set))
+
+
+def is_orphan(roots, path, copy, known=None):
+    """Whether the source a compiled class came from is gone. `known` is a set of the sources there are."""
+    there = known.__contains__ if known is not None else os.path.isfile
+    package = os.path.dirname(path)
+    name = os.path.basename(path)[:-6].split("$")[0] + ".java"
+    if any(there(os.path.join(root, package, name)) for root in roots):
+        return False
+    with contextlib.suppress(OSError):
+        read = read_class(os.path.join(copy, path))  # a second class in a file is named after neither
+        if read and read[0]:
+            return not any(there(os.path.join(root, package, read[0])) for root in roots)
+    return True
+
+
+def whole(path):
+    """Whether a build has finished writing a file."""
+    if path.endswith(".class"):
+        return read_class(path) is not None
+    return not path.endswith(".jar") or zipfile.is_zipfile(path)
 
 
 def mirror(folder, copy):
     now, had = listing(folder), listing(copy)
     for path, stamp in now.items():
-        # An empty class file is one half made
-        if had.get(path) != stamp and (stamp[1] or not path.endswith(".class")):
-            copy_whole(os.path.join(folder, path), os.path.join(copy, path))
+        if had.get(path) != stamp:
+            source = os.path.join(folder, path)
+            with contextlib.suppress(OSError):
+                if whole(source):
+                    copy_whole(source, os.path.join(copy, path))
+    roots = source_roots(folder)
     for path in had.keys() - now.keys():
-        if not has_source(folder, path):
+        # A build remaking a class takes it away first: the copy stays while its source does
+        if roots and path.endswith(".class") and is_orphan(roots, path, copy):
             with contextlib.suppress(OSError):
                 os.remove(os.path.join(copy, path))
     return copy
@@ -139,7 +216,7 @@ def jar_copy(jar, key):
     with contextlib.suppress(OSError):
         stat = os.stat(jar)
         copy = os.path.join(MIRROR, "%s-%d-%d.jar" % (key, stat.st_mtime_ns, stat.st_size))
-        if os.path.exists(copy) or stat.st_size and copy_whole(jar, copy):
+        if os.path.exists(copy) or whole(jar) and copy_whole(jar, copy):
             for old in glob.glob(os.path.join(glob.escape(MIRROR), key + "-*.jar")):
                 if old != copy and time.time() - os.path.getmtime(old) > 86400:
                     with contextlib.suppress(OSError):
@@ -147,6 +224,11 @@ def jar_copy(jar, key):
             return copy
     earlier = sorted(glob.glob(os.path.join(glob.escape(MIRROR), key + "-*.jar")), key=os.path.getmtime)
     return earlier[-1] if earlier else jar
+
+
+def copy_of(path):
+    """Where the copy of a folder or a jar a build writes is kept."""
+    return os.path.join(MIRROR, hashlib.sha1(os.path.normpath(path).encode()).hexdigest()[:10])
 
 
 class Snapshot:
@@ -160,39 +242,142 @@ class Snapshot:
         if not (path.startswith(ROOT + os.sep) and os.sep + "build" + os.sep in path):
             return entry
         if path not in self.known:
-            key = hashlib.sha1(path.encode()).hexdigest()[:10]
-            self.known[path] = (jar_copy(path, key) if path.endswith(".jar")
-                                else mirror(path, os.path.join(MIRROR, key)))
+            self.known[path] = (jar_copy(path, os.path.basename(copy_of(path))) if path.endswith(".jar")
+                                else mirror(path, copy_of(path)))
         return self.known[path]
 
 
+def link_without(folder, view, dropped):
+    """A folder of links to all of `folder` but `dropped`, for one run."""
+    for path in listing(folder):
+        if path not in dropped:
+            target = os.path.join(view, path)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            try:
+                os.link(os.path.join(folder, path), target)
+            except OSError:
+                with contextlib.suppress(OSError):
+                    shutil.copy2(os.path.join(folder, path), target)
+
+
 class Sources:
-    def __init__(self, modules, test_module, test_set, snapshot):
+    def __init__(self, modules, test_module, test_set, snapshot, work):
         self.roots = []  # (source folder, the copy of Gradle's class folder for it, module)
+        self.work = work
+        self.views = {}  # a copy -> this run's view of it, without what is gone
+        self.gone = set()  # internal names of classes whose source is
+        self.read = {}  # a class folder -> {class path: its bytes}, filled when first asked
+        wanted = []
         for module in modules:
             for source_set in ["main"] + ([test_set] if module == test_module else []):
-                self.roots.append((os.path.join(module, "src", source_set, "java"),
-                                   snapshot.of(os.path.join(module, "build", "classes", "java", source_set)), module))
-        self.files = {}  # source file -> (class name, its class folder)
-        for root, classes, _ in self.roots:
+                folder = os.path.join(module, "build", "classes", "java", source_set)
+                wanted.append((os.path.join(module, "src", source_set, "java"), snapshot.of(folder), module, folder))
+        self.files = {}  # source file -> (class name, its index in roots)
+        for index, (root, _, _, _) in enumerate(wanted):
             for folder, _, names in os.walk(root):
                 for name in names:
                     if name.endswith(".java") and name not in ("package-info.java", "module-info.java"):
                         path = os.path.join(folder, name)
-                        self.files[path] = (os.path.relpath(path, root)[:-5].replace(os.sep, "."), classes)
+                        self.files[path] = (os.path.relpath(path, root)[:-5].replace(os.sep, "."), index)
+        for root, classes, module, folder in wanted:
+            self.roots.append((root, classes, module))
+            roots = source_roots(folder)
+            known = set(self.files)
+            for generated in roots[1:]:
+                known.update(os.path.join(at, n) for at, _, names in os.walk(generated) for n in names)
+            orphans = {path for path in listing(classes)
+                       if path.endswith(".class") and is_orphan(roots, path, classes, known)}
+            if orphans:
+                self.drop(len(self.roots) - 1, orphans)
+
+    def classes(self, index):
+        return self.roots[index][1]
+
+    def drop(self, index, paths):
+        """Takes classes out of what this run sees."""
+        root, classes, module = self.roots[index]
+        self.gone.update(path[:-6].replace(os.sep, "/") for path in paths)
+        if classes in self.views.values():
+            for path in paths:
+                with contextlib.suppress(OSError):
+                    os.remove(os.path.join(classes, path))  # a link: the copy keeps its file
+        else:
+            view = os.path.join(self.work, "view-%d" % index)
+            link_without(classes, view, paths)
+            self.views[classes] = view
+            self.roots[index] = (root, view, module)
+        self.read.pop(classes, None)
+
+    def seen(self, entry):
+        """A classpath entry as this run sees it."""
+        return self.views.get(entry, entry)
+
+    def compiled_from(self, path, out):
+        """The class files a source had that compiling it no longer makes."""
+        name, index = self.files[path]
+        package = os.path.dirname(name.replace(".", os.sep))
+        folder = os.path.join(self.classes(index), package)
+        simple, file = name.rsplit(".", 1)[-1], os.path.basename(path)
+        dropped = set()
+        for entry in os.listdir(folder) if os.path.isdir(folder) else []:
+            if not entry.endswith(".class") or os.path.exists(os.path.join(out, package, entry)):
+                continue
+            outer = entry[:-6].split("$")[0]
+            if outer != simple:
+                if os.path.join(os.path.dirname(path), outer + ".java") in self.files:
+                    continue
+                read = read_class(os.path.join(folder, entry))
+                if not read or read[0] != file:
+                    continue
+            dropped.add(os.path.join(package, entry))
+        return dropped
 
     def stale(self):
-        for path, (name, classes) in self.files.items():
-            built = os.path.join(classes, name.replace(".", os.sep) + ".class")
+        for path, (name, index) in self.files.items():
+            built = os.path.join(self.classes(index), name.replace(".", os.sep) + ".class")
             if not os.path.exists(built) or os.path.getmtime(path) > os.path.getmtime(built):
                 yield path
 
-    def mentioning(self, simple_names):
-        word = re.compile(r"\b(%s)\b" % "|".join(map(re.escape, simple_names)))
+    def class_files(self):
+        for index in range(len(self.roots)):
+            classes = self.classes(index)
+            if classes not in self.read:
+                found = self.read[classes] = {}
+                for path in listing(classes):
+                    if path.endswith(".class"):
+                        with contextlib.suppress(OSError), open(os.path.join(classes, path), "rb") as f:
+                            found[path] = f.read()
+            for path, data in self.read[classes].items():
+                yield index, path, data
+
+    def using(self, names):
+        """The sources that use any of the classes, given as internal names: by what their classes refer to, which finds
+        `a.b().c()` where the type of `a.b()` is never written, and by the word, which finds a constant that left no
+        reference behind. A subtype of one of them counts as it."""
+        names = set(names)
+        word = re.compile(r"\b(%s)\b" % "|".join({re.escape(n.rsplit("/", 1)[-1].rsplit("$", 1)[-1]) for n in names}))
+        found = set()
         for path in self.files:
             with open(path, encoding="utf-8", errors="replace") as f:
                 if word.search(f.read()):
-                    yield path
+                    found.add(path)
+        by_class = {(index, name.replace(".", os.sep)): path for path, (name, index) in self.files.items()}
+        todo = names
+        while todo:
+            needles = [n.encode() for n in todo]
+            subtypes = set()
+            for index, path, data in self.class_files():
+                if not any(n in data for n in needles):
+                    continue
+                source = by_class.get((index, path[:-6].split("$")[0]))
+                if source:
+                    found.add(source)
+                read = read_class(os.path.join(self.classes(index), path))
+                if read and not todo.isdisjoint(read[1]):
+                    subtypes.add(path[:-6].replace(os.sep, "/"))
+            todo = subtypes - names
+            names |= todo
+        return found
 
 
 def argfile(folder, name, args):
@@ -219,14 +404,17 @@ def signatures(java, folder, names):
 
 
 def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
-    """Compiles the edited files, then the files that use any class whose signatures changed."""
+    """Compiles the edited files, then the files that use any class that changed or is gone."""
     javac = os.path.join(os.path.dirname(cfg["JAVA"]), "javac")
-    todo = set(sources.stale())
     left_out = []  # modules that will not compile, run from Gradle's last build of them
+    todo = set(sources.stale())
+    if sources.gone:
+        todo |= sources.using(sources.gone)
     while todo:
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
-        classpath = [out] + [c for _, c, _ in sources.roots] + front + cfg["COMPILECP"]
+        classpath = ([out] + [c for _, c, _ in sources.roots] + front
+                     + [sources.seen(e) for e in cfg["COMPILECP"]])
         done = subprocess.run([javac, argfile(work, "javac.args", cfg["ARG"] + [
             "-d", out, "-cp", os.pathsep.join(classpath), "-processorpath", cfg["APT"], "-implicit:none",
             "-encoding", "UTF-8", "-nowarn", *sorted(todo)])], capture_output=True, text=True)
@@ -250,26 +438,34 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
                 print("%s does not compile: running its last build" % os.path.relpath(module, ROOT), flush=True)
             continue
         sys.stderr.write(done.stderr)
-        changed = set()
+        changed, removed = set(), False
         for path in todo:
-            name, classes = sources.files[path]
-            old = signatures(cfg["JAVA"], classes, [name])
+            name, index = sources.files[path]
+            old = signatures(cfg["JAVA"], sources.classes(index), [name])
             if old and old != signatures(cfg["JAVA"], out, [name]):
-                changed.add(name.rsplit(".", 1)[-1])
-        more = set(sources.mentioning(changed)) - todo if changed else set()
+                changed.add(name.replace(".", "/"))
+            dropped = sources.compiled_from(path, out)
+            if dropped:
+                sources.drop(index, dropped)
+                changed.update(p[:-6].replace(os.sep, "/") for p in dropped)
+                removed = True
+        more = sources.using(changed) - todo if changed else set()
         more = {p for p in more if not any(p.startswith(m + os.sep) for m in left_out)}
-        if not more:
+        # What was compiled beside a class since removed saw it, so it is compiled again
+        if not more and not removed:
             break
-        print("signatures changed in %s: compiling %d files that use them"
-              % (", ".join(sorted(changed)), len(more)), flush=True)
+        if more:
+            print("changed: %s. Compiling %d files that use it" % (", ".join(sorted(
+                n.rsplit("/", 1)[-1] for n in changed)), len(more)), flush=True)
         todo |= more
     return len(todo)
 
 
 def run(module, source_set, classes):
     cfg = read_config(module, source_set)
-    if any(not os.path.exists(os.path.join(ROOT, m, "build", "classes", "java", "main"))
-           for m in modules_of(cfg)):
+    # Only where there is neither Gradle's nor a copy: one missing because a build is remaking it is in the copy
+    if any(not os.path.exists(folder) and not listing(copy_of(folder))
+           for folder in (os.path.join(m, "build", "classes", "java", "main") for m in modules_of(cfg))):
         print("building once with Gradle ...", flush=True)
         gradle(":%s:%sClasses" % (module, source_set))
     modules = modules_of(cfg)
@@ -277,7 +473,6 @@ def run(module, source_set, classes):
     start = time.time()
     os.makedirs(MIRROR, exist_ok=True)
     snapshot = Snapshot()
-    sources = Sources(modules, test_module, source_set, snapshot)
     for key in ("CP", "COMPILECP"):
         cfg[key] = [snapshot.of(entry) for entry in cfg[key]]
     # Everything is compiled against, but only what Gradle's test runs with is run with: another module's services
@@ -289,6 +484,7 @@ def run(module, source_set, classes):
 
     work = tempfile.mkdtemp(prefix="run-", dir=CACHE)
     try:
+        sources = Sources(modules, test_module, source_set, snapshot, work)
         out = os.path.join(work, "classes")
         os.makedirs(out)
         tests = os.path.join(test_module, "src", source_set, "java")
@@ -298,7 +494,7 @@ def run(module, source_set, classes):
         print("compiled %d files in %.1fs" % (count, compiled - start), flush=True)
 
         built = [c for _, c, m in sources.roots if m in running]
-        classpath = [out] + front + built + cfg["CP"]
+        classpath = [out] + front + built + [sources.seen(e) for e in cfg["CP"]]
         process = subprocess.Popen(
             [cfg["JAVA"], argfile(work, "java.args", cfg["JVM"] + [
                 "-cp", os.pathsep.join(classpath), "org.junit.runner.JUnitCore", *classes])],
