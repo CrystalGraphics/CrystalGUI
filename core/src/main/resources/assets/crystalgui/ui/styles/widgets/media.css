@@ -103,6 +103,8 @@ video {
         padding: 0 16px 92px;
 
         > .media-cue {
+        /* Slides with the bar, as YouTube's captions do */
+        transition: padding-bottom var(--motion-move);
             max-width: 100%;
             padding: 1px 8px;
             background: var(--media-caption-bg);
