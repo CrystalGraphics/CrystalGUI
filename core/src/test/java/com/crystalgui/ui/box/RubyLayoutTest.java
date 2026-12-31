@@ -27,6 +27,20 @@ public class RubyLayoutTest {
     }
 
     @Test
+    public void aWideAnnotationHangingOverItsNeighbourDoesNotWrapAFittingLine() {
+        UIElement p = new UIElement().addClass("fit"), ruby = new UIElement().addClass("r");
+        UIText base = new UIText("No"), note = new UIText("a much longer reading"), after = new UIText(" more words");
+        note.addClass("rt");
+        ruby.append(base).append(note);
+        p.append(ruby).append(after);
+        UIElement column = new UIElement().addClass("col");
+        column.append(p);
+        lay(".col { display: flex; flex-direction: column; align-items: center; width: 800px; } .fit { display: block; }", column);
+        assertEquals("one line, after its ruby", after.box().x() > 0f && after.box().x() >= ruby.box().width() / 2f, true);
+        assertTrue("was " + p.box().height(), p.box().height() < ruby.box().height() * 1.5f);
+    }
+
+    @Test
     public void theAnnotationIsOverItsBaseAndCentredOnIt() {
         UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
         UIText before = new UIText("a "), base = new UIText("a long base"), note = new UIText("x");

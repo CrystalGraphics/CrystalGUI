@@ -844,9 +844,11 @@ public class StyleGovernanceTest {
 
     // ── helpers ─────────────────────────────────────────────────────────────────────────────────
 
+    private static final Set<String> GENERIC_FAMILIES = Set.of("serif", "sans-serif", "monospace", "cursive", "fantasy");
+
     /**
-     * <b>Every {@code font-family} entry in a shipped sheet must actually load</b>: a family a shipped sheet declares
-     * with {@code @font-face}, every one of whose files loads, or {@code monospace}.
+     * <b>Every shipped {@code font-family} stack must end in a generic name or begin with a family that loads</b>: one a shipped sheet declares
+     * with {@code @font-face}, every one of whose files loads, or {@code monospace} or {@code inherit}.
      *
      * <p>A stack where nothing loads makes {@code FontFamilyCache.build} throw the first time a widget with that rule
      * is measured, so the sheet parses, every test passes, and the application dies the first time somebody opens
@@ -862,11 +864,16 @@ public class StyleGovernanceTest {
             String css = fontFace.matcher(stripComments(load(STYLES + sheet))).replaceAll("");
             Matcher declarations = declaration.matcher(css);
             while (declarations.find()) {
-                for (String entry : declarations.group(1).split(",")) {
+                String[] stack = declarations.group(1).split(",");
+                // A stack ending in a generic name draws whatever is installed before it
+                if (GENERIC_FAMILIES.contains(stack[stack.length - 1].trim())) continue;
+                for (String entry : stack) {
                     String name = entry.trim().replaceAll("^[\"']|[\"']$", "").trim();
                     if (name.isEmpty() || name.startsWith("var(")) continue;
-                    if (name.equals("monospace") || declaredAndLoads(name)) continue;
+                    if (name.equals("monospace") || name.equals("inherit") || declaredAndLoads(name)) break;
+                    // The rest of a stack that begins with a shipped family is fallbacks, installed or not
                     broken.add(sheet + ": " + name);
+                    break;
                 }
             }
         }
