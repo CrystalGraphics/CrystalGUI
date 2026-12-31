@@ -62,9 +62,19 @@ linkcard {
         filter: var(--link-card-glow);
     }
 
-    &:state(site-youtube)::part(site) {
-        padding-left: 24px;
-        background: url("crystalgui:ui/media/youtube-mark.svg") left center / 18px 13px no-repeat;
+    &::part(provider) {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        column-gap: 6px;
+    }
+
+    /* The site's own, as a browser's tab shows it */
+    &::part(icon) {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+        border-radius: 3px;
     }
 
     &::part(site) {

@@ -26239,10 +26239,11 @@ com/crystalgui/widget/link/LinkPreview
   access public,final,record
   extends java/lang/Record
   field public,static,final EMPTY Lcom/crystalgui/widget/link/LinkPreview;
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;Z)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
   method public author ()Ljava/lang/String;
   method public description ()Ljava/lang/String;
   method public film ()Ljava/lang/String;
+  method public icon ()Ljava/lang/String;
   method public loops ()Z
   method public oembed ()Ljava/lang/String;
   method public picture ()Ljava/lang/String;
@@ -26277,6 +26278,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final DESCRIPTION_PART Ljava/lang/String;
   field public,static,final GLOW_PART Ljava/lang/String;
   field public,static,final HREF Lcom/crystalgui/ui/contract/State;
+  field public,static,final ICON_PART Ljava/lang/String;
   field public,static,final IMAGE_STATE Ljava/lang/String;
   field public,static,final LOADING_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -26286,6 +26288,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final PICTURE_PART Ljava/lang/String;
   field public,static,final PLAYER_PART Ljava/lang/String;
   field public,static,final PLAY_PART Ljava/lang/String;
+  field public,static,final PROVIDER_PART Ljava/lang/String;
   field public,static,final READY_STATE Ljava/lang/String;
   field public,static,final SITE_PART Ljava/lang/String;
   field public,static,final TALL_STATE Ljava/lang/String;

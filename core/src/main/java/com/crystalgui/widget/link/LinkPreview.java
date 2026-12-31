@@ -27,13 +27,17 @@ import javax.annotation.Nullable;
  *
  * <ul>
  *   <li>Parsing a large page takes milliseconds: not on the frame thread.</li>
- *   <li>{@link #picture}, {@link #oembed} and {@link #film} are absolute addresses, or empty.</li>
+ *   <li>{@link #picture}, {@link #oembed}, {@link #film} and {@link #icon} are absolute addresses, or empty.
+ *       {@link #icon} is the site's own, as a browser tab shows it.</li>
  * </ul>
  */
 public record LinkPreview(String title, String site, String author, String description, String picture, boolean video,
-                          boolean small, boolean tall, String oembed, String film, boolean loops) {
+                          boolean small, boolean tall, String oembed, String film, boolean loops, String icon) {
 
-    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "", "", false);
+    public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "", "", false, "");
+
+    /* A post is read from FxEmbed's answer, which names no icon */
+    private static final String X_ICON = "https://x.com/favicon.ico";
 
     private static final Pattern POST = Pattern.compile(
             "https?://(?:www\\.|mobile\\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx)\\.com/(\\w+)/status/(\\d+)(?:[/?#].*)?");
@@ -54,7 +58,7 @@ public record LinkPreview(String title, String site, String author, String descr
 
     /** The preview of a picture file, as {@link #file} is a video's: its name, and itself to show. */
     public static LinkPreview image(String address) {
-        return new LinkPreview(name(address), "", "", "", address, false, false, false, "", "", false);
+        return new LinkPreview(name(address), "", "", "", address, false, false, false, "", "", false, "");
     }
 
     private static String name(String address) {
@@ -75,7 +79,7 @@ public record LinkPreview(String title, String site, String author, String descr
      * }</pre>
      */
     public static LinkPreview file(String address) {
-        return new LinkPreview(name(address), "", "", "", "", true, false, false, "", address, false);
+        return new LinkPreview(name(address), "", "", "", "", true, false, false, "", address, false, "");
     }
 
     public static LinkPreview page(String html, String address) {
@@ -86,7 +90,8 @@ public record LinkPreview(String title, String site, String author, String descr
         boolean video = found.video || !film.isEmpty();
         return new LinkPreview(first(found.title, found.plainTitle), found.site, "", video ? "" : found.description,
                 resolve(address, found.picture), video, found.small && !video, found.height > found.width,
-                resolve(address, found.oembed), film, false);
+                resolve(address, found.oembed), film, false,
+                resolve(address, found.icon.isEmpty() ? "/favicon.ico" : found.icon));
     }
 
     /**
@@ -113,13 +118,13 @@ public record LinkPreview(String title, String site, String author, String descr
             JsonObject media = post.has("media") ? post.getAsJsonObject("media") : null;
             if (media == null || !media.has("all")) {
                 String avatar = string(by, "avatar_url");
-                return new LinkPreview(name, "X", "", string(post, "text"), avatar, false, true, false, "", "", false);
+                return new LinkPreview(name, "X", "", string(post, "text"), avatar, false, true, false, "", "", false, X_ICON);
             }
             JsonObject first = media.getAsJsonArray("all").get(0).getAsJsonObject();
             boolean moving = !string(first, "type").equals("photo");
             boolean tall = first.has("width") && first.get("height").getAsInt() > first.get("width").getAsInt();
             return new LinkPreview(name, "X", "", string(post, "text"), string(first, moving ? "thumbnail_url" : "url"),
-                    moving, false, tall, "", moving ? film(first) : "", string(first, "type").equals("gif"));
+                    moving, false, tall, "", moving ? film(first) : "", string(first, "type").equals("gif"), X_ICON);
         } catch (RuntimeException notAPost) {
             return EMPTY;
         }
@@ -199,14 +204,16 @@ public record LinkPreview(String title, String site, String author, String descr
         return new LinkPreview(first(string(in, "title"), title), first(string(in, "provider_name"), site),
                 first(string(in, "author_name"), author), description, first(picture, string(in, "thumbnail_url")),
                 video || string(in, "type").equals("video"), small && !string(in, "type").equals("video"), tall, oembed,
-                film, loops);
+                film, loops, icon);
     }
 
     private static final class Found {
         String title = "", plainTitle = "", site = "", description = "", picture = "", oembed = "";
         boolean video, small;
         int width, height;
-        String film = "";
+        String film = "", icon = "";
+        /* How good the icon is to draw small at any scale: a touch icon is a large PNG */
+        private int iconRank;
         /* The og:video last named, which the og:video:type after it may say is a file */
         private String player = "";
         private final String base;
@@ -227,6 +234,8 @@ public record LinkPreview(String title, String site, String author, String descr
                 plainTitle = node.text().trim();
             } else if (node.is("link") && attribute(node, "type").equalsIgnoreCase("application/json+oembed")) {
                 oembed = first(oembed, attribute(node, "href"));
+            } else if (node.is("link") && attribute(node, "rel").toLowerCase(Locale.ROOT).contains("icon")) {
+                icon(node);
             } else if (node.is("script") && attribute(node, "type").equalsIgnoreCase("application/ld+json")) {
                 try {
                     linked(new JsonParser().parse(node.text()));
@@ -235,6 +244,16 @@ public record LinkPreview(String title, String site, String author, String descr
                 }
             }
             for (HtmlNode child : node.children()) read(child);
+        }
+
+        private void icon(HtmlNode node) {
+            String rel = attribute(node, "rel").toLowerCase(Locale.ROOT), href = attribute(node, "href");
+            // A mask icon is a one-colour shape, and an SVG one is not drawn by an image
+            if (href.isEmpty() || rel.contains("mask") || href.split("[?#]", 2)[0].endsWith(".svg")) return;
+            int rank = rel.contains("apple-touch") ? 3 : href.contains(".png") ? 2 : 1;
+            if (rank <= iconRank) return;
+            icon = href;
+            iconRank = rank;
         }
 
         /* A VideoObject's file, however deep the JSON-LD puts it */

@@ -10,6 +10,14 @@ import static org.junit.Assert.assertTrue;
 public class LinkPreviewTest {
 
     @Test
+    public void theIconIsTheSitesBestElseItsFavicon() {
+        String head = "<link rel=\"shortcut icon\" href=\"/a.ico\"><link rel=\"mask-icon\" href=\"/m.png\">"
+                + "<link rel=\"icon\" href=\"/v.svg\"><link rel=\"apple-touch-icon\" href=\"t.png\">";
+        assertEquals("https://example.com/a/t.png", LinkPreview.page(head, "https://example.com/a/b").icon());
+        assertEquals("https://example.com/favicon.ico", LinkPreview.page("", "https://example.com/a/b").icon());
+    }
+
+    @Test
     public void readsOpenGraphThenAddsWhatOnlyOembedSays() {
         LinkPreview page = LinkPreview.page("""
                 <head><title>Finally, wife. - YouTube</title>

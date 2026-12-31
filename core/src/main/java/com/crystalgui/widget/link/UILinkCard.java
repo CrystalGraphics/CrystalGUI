@@ -67,7 +67,7 @@ import javax.annotation.Nullable;
  *       it and offers the browser. Never in a server's UI.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
- *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
+ *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
  *       {@code browse}) where one cannot be. States: {@code :state(loading)} while a pressed video is looked up,
  *       {@code :state(ready)} once one waits behind the picture,
  *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, and the site's name, as {@code :state(site-youtube)}.</li>
@@ -79,6 +79,8 @@ public class UILinkCard extends UIElement {
 
     public static final String BACKDROP_PART = "backdrop";
     public static final String GLOW_PART = "glow";
+    public static final String PROVIDER_PART = "provider";
+    public static final String ICON_PART = "icon";
     public static final String SITE_PART = "site";
     public static final String AUTHOR_PART = "author";
     public static final String TITLE_PART = "title";
@@ -137,6 +139,8 @@ public class UILinkCard extends UIElement {
     private final UIText described = new UIText("");
     private final UIElement frame = new UIElement();
     private final Picture picture = new Picture();
+    private final UIElement provider = new UIElement();
+    private final Picture icon = new Picture();
     /* The picture again, for the sheet to blur behind the card; clipped by its parent, so nothing else is */
     private final UIElement backdrop = new UIElement();
     private final UIImage glow = new UIImage();
@@ -197,7 +201,12 @@ public class UILinkCard extends UIElement {
         play.set(Attribute.PART, PLAY_PART);
         frame.append(picture);
         frame.append(play);
-        shadow.append(site);
+        provider.set(Attribute.PART, PROVIDER_PART);
+        icon.set(Attribute.PART, ICON_PART);
+        icon.setDisplayed(false);
+        provider.append(icon);
+        provider.append(site);
+        shadow.append(provider);
         shadow.append(authorText);
         shadow.append(heading);
         shadow.append(described);
@@ -400,6 +409,8 @@ public class UILinkCard extends UIElement {
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
         prepare();
+        // A site with none answers its favicon's address with nothing to draw
+        if (icon.failed()) icon.setDisplayed(false);
         if (player != null && youtube) {
             // The keyboard's play key can start it too
             if (player.video.playing()) reveal();
@@ -566,7 +577,10 @@ public class UILinkCard extends UIElement {
         boolean lit = !art.isEmpty() && !bare;
         backdrop.setDisplayed(lit);
         glow.src().set(lit ? art : "");
-        site.setDisplayed(!bare && !name.isEmpty());
+        provider.setDisplayed(!bare && !name.isEmpty());
+        String mark = found.icon().isEmpty() || !CgWeb.isOfServer(href) ? found.icon() : CgWeb.ofServer(found.icon());
+        icon.src().set(mark);
+        icon.setDisplayed(!mark.isEmpty());
         if (bare) authorText.setDisplayed(false);
         heading.setDisplayed(!bare);
         setState(COMPACT_STATE, !art.isEmpty() && found.small());

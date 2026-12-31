@@ -50,7 +50,9 @@ final class RememberedPreviews {
             return new LinkPreview(in.get("title").getAsString(), in.get("site").getAsString(),
                     in.get("author").getAsString(), in.get("description").getAsString(), in.get("picture").getAsString(),
                     in.get("video").getAsBoolean(), in.get("small").getAsBoolean(), in.get("tall").getAsBoolean(),
-                    in.get("oembed").getAsString(), in.get("film").getAsString(), in.get("loops").getAsBoolean());
+                    in.get("oembed").getAsString(), in.get("film").getAsString(), in.get("loops").getAsBoolean(),
+                    // One kept without it is read again: a null here, caught below
+                    in.get("icon").getAsString());
         } catch (RuntimeException unreadable) {
             return null;
         }
@@ -74,6 +76,7 @@ final class RememberedPreviews {
             out.addProperty("oembed", preview.oembed());
             out.addProperty("film", preview.film());
             out.addProperty("loops", preview.loops());
+            out.addProperty("icon", preview.icon());
             CgConfigStorage storage = storage();
             if (storage.isWritable()) storage.write(file(address), out.toString());
         });
