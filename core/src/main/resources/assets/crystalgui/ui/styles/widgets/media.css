@@ -109,6 +109,90 @@ video {
                 position: absolute;
             }
         }
+
+        /* Runs in one line box; font-size does not inherit by itself */
+        > .media-cue-styled {
+            display: block;
+
+            > text {
+                display: inline;
+                font-size: inherit;
+                white-space: pre-line;
+            }
+
+            > .media-ruby {
+                display: ruby;
+                font-size: inherit;
+
+                > text {
+                    font-size: inherit;
+                }
+
+                > .media-rt {
+                    display: ruby-text;
+                    font-size: 0.5em;
+                }
+            }
+        }
+
+        > .media-cue-nobg {
+            background: none;
+        }
+
+        > .media-cue-edge-soft {
+            text-shadow: 1px 1px 4px black;
+        }
+
+        > .media-cue-edge-shadow,
+        > .media-cue-edge-bevel {
+            text-shadow: 2px 2px 0 black;
+        }
+
+        > .media-cue-edge-glow {
+            text-shadow: 0 0 2px black, 0 0 2px black, 0 0 4px black;
+        }
+
+        > .media-cue-edge-glow.media-cue-edge-shadow {
+            text-shadow: 0 0 2px black, 0 0 2px black, 2px 2px 3px black;
+        }
+
+        /* The box's middle or bottom at its line, and its middle or right edge at its position */
+        > .media-cue-line-center {
+            transform: translate(0, -50%);
+        }
+
+        > .media-cue-line-end {
+            transform: translate(0, -100%);
+        }
+
+        > .media-cue-at-center {
+            transform: translate(-50%, 0);
+        }
+
+        > .media-cue-at-right,
+        > .media-cue-at-end {
+            transform: translate(-100%, 0);
+        }
+
+        > .media-cue-line-center.media-cue-at-center {
+            transform: translate(-50%, -50%);
+        }
+
+        > .media-cue-line-center.media-cue-at-end {
+            transform: translate(-100%, -50%);
+        }
+
+        > .media-cue-line-end.media-cue-at-center {
+            transform: translate(-50%, -100%);
+        }
+
+        > .media-cue-line-end.media-cue-at-end {
+            transform: translate(-100%, -100%);
+        }
+
+        > .media-cue-line-center.media-cue-at-start {
+            transform: translate(0, -50%);
+        }
     }
 
     &:has(> .media-bar:state(resting)) > .media-captions {

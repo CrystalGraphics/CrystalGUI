@@ -3,6 +3,7 @@ package com.crystalgui.widget.media;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.subtitle.CgCueSpan;
 import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.render.graph.CgRecording;
@@ -33,6 +34,8 @@ import com.crystalgui.widget.text.UIText;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontWeight;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -176,16 +179,49 @@ public class UIVideo extends UIMedia {
     @Override
     void cues(List<CgTextCue> cues) {
         captions.removeAll();
-        for (CgTextCue cue : cues) {
-            UIText line = new UIText(cue.plain());
-            line.addClass("media-cue");
-            // A cue that says where it goes is put there; the rest stack at the bottom
-            float at = cue.line();
-            boolean placed = !Float.isNaN(at) && (cue.percent() || at >= 0);
-            line.setState("placed", placed);
-            if (placed) line.layout(l -> l.topPercent(cue.percent() ? at : at * 6f));
-            captions.append(line);
+        for (CgTextCue cue : cues) captions.append(line(cue));
+    }
+
+    /* A cue with no tags is one text; a styled one is a block of runs, a ruby box each word with a reading */
+    private static UIElement line(CgTextCue cue) {
+        UIElement line;
+        if (cue.markup().indexOf('<') < 0) {
+            line = new UIText(cue.plain());
+        } else {
+            line = new UIElement().addClass("media-cue-styled");
+            for (String each : cue.classes()) line.addClass("media-cue-" + each);
+            for (CgCueSpan span : cue.spans()) {
+                UIElement run = run(span.text(), span.color(), span);
+                if (span.ruby() == null) {
+                    line.append(run);
+                    continue;
+                }
+                UIElement ruby = new UIElement().addClass("media-ruby");
+                ruby.append(run).append(run(span.ruby(), span.rubyColor(), span).addClass("media-rt"));
+                line.append(ruby);
+            }
         }
+        line.addClass("media-cue");
+        // A cue that says where it goes is put there; the rest stack at the bottom
+        float at = cue.line();
+        boolean placed = !Float.isNaN(at) && (cue.percent() || at >= 0);
+        line.setState("placed", placed);
+        if (!placed) return line;
+        line.layout(l -> l.topPercent(cue.percent() ? at : at * 6f));
+        line.addClass("media-cue-line-" + cue.lineAlign().name().toLowerCase(Locale.ROOT));
+        if (!Float.isNaN(cue.position())) {
+            line.layout(l -> l.leftPercent(cue.position()));
+            line.addClass("media-cue-at-" + cue.align().name().toLowerCase(Locale.ROOT));
+        }
+        return line;
+    }
+
+    private static UIText run(String words, int color, CgCueSpan look) {
+        UIText run = new UIText(words);
+        if (color != 0) run.generalStyle(g -> g.color(color));
+        if (look.italic()) run.generalStyle(g -> g.fontStyle(FontStyle.ITALIC));
+        if (look.bold()) run.generalStyle(g -> g.fontWeight(FontWeight.BOLD));
+        return run;
     }
 
     @Override
