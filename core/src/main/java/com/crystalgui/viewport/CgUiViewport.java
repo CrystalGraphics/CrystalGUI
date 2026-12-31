@@ -84,6 +84,8 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
 
     /** Whether an element holds the pointer captured: a drag or a press in progress. */
     public static final Readout<Boolean> POINTER_CAPTURED = Readout.named("pointer-captured");
+    /** {@code Fullscreen.blackout()}: painted over the whole stage, over the frame on screen. */
+    private static final Readout<Float> BLACKOUT = Readout.named("blackout");
 
     /** Where a document runs. */
     public enum Threading {
@@ -380,7 +382,15 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         int held = Input.platformHeld();
         boolean shown = thread.frame(stage, deltaSeconds, width, height, content, held, ownership.readExtracts());
         if (shown) presented++;
+        // Here and not in show: a sequenced document presents, and presents again, without it
+        if (stage != null) blackOut(stage);
         return shown;
+    }
+
+    private void blackOut(CgStageFrame stage) {
+        Float black = readout(BLACKOUT);
+        if (black == null || black <= 0f) return;
+        stage.canvas().fill(0, 0, stage.width(), stage.height(), Math.round(Math.min(1f, black) * 255f) << 24);
     }
 
     /** What shows this document's frames: the last presented, which a host may move and draw again. Render thread. */
@@ -548,6 +558,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
             }
             out.put(TEXT_INPUT_AREA, document.input().textInputArea());
             out.put(POINTER_CAPTURED, document.input().pointerCaptureTarget() != null);
+            out.put(BLACKOUT, document.fullscreen().blackout());
             content.readouts(out);
         } catch (RuntimeException | LinkageError failed) {
             CrystalGuiCore.LOGGER.error("[cgui] a frame of '{}' failed", name, failed);

@@ -371,8 +371,6 @@ theme {
     --media-progress-mid: #8F2BFF;
     --media-progress-end: #FF2A6D;
     --media-start-bg: rgb(0 0 0 / 60%);
-    /* Over everything while full screen changes: black in every theme, as a browser's is */
-    --fullscreen-veil: #000000;
     /* Subtitles sit on the film, so the same in every theme */
     --media-caption-fg: #FFFFFF;
     --media-caption-bg: rgb(0 0 0 / 75%);

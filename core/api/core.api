@@ -23058,6 +23058,7 @@ com/crystalgui/ui/service/Fullscreen
   extends java/lang/Object
   field public,static,final STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public blackout ()F
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
   method public exit ()V
   method public exit (Lcom/crystalgui/ui/dom/UIElement;)V

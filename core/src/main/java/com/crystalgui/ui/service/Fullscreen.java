@@ -4,6 +4,7 @@ import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.service.CgHostWindow;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.signal.Connection;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -60,6 +61,14 @@ public final class Fullscreen {
 
     public boolean is(UIElement candidate) {
         return element == candidate;
+    }
+
+    /**
+     * How black the screen is while it changes, 0 to 1. <b>The host paints it</b>, over all of its window: the window is
+     * at its new size a few frames before the UI's picture is, and what sits over the whole UI must be covered too.
+     */
+    public float blackout() {
+        return veil == null || veil.parent() == null ? 0f : veil.getStyle().getComputed(StylePropertyRegistry.OPACITY);
     }
 
     /** Gives {@code wanted}, an element of this document, the screen. */

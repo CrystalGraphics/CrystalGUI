@@ -2,6 +2,8 @@ package com.crystalgui.ui.service;
 
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgHostWindow;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -60,6 +62,23 @@ public class FullscreenTest extends UiDocumentTestBase {
         assertNull(document.fullscreen().element());
         assertEquals(2, filled);
         assertEquals(2, putBack);
+    }
+
+    @Test
+    public void theBlackFadesBothWays() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.fullscreen().request(film);
+        boolean in = false, out = false;
+        for (int i = 0; i < 80; i++) {
+            frame(0.02f);
+            UIElement veil = (UIElement) document.querySelector(".fullscreen-veil");
+            if (veil == null) break;
+            float opacity = veil.getStyle().getComputed(StylePropertyRegistry.OPACITY);
+            boolean partly = opacity > 0.05f && opacity < 0.95f;
+            if (partly && !document.isPromoted(film)) in = true;
+            if (partly && document.isPromoted(film)) out = true;
+        }
+        assertTrue("to black " + in + ", back " + out, in && out);
     }
 
     @Test
