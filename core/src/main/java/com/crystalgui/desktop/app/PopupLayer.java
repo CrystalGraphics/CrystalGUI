@@ -11,6 +11,7 @@ import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgui.render.Surface;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -45,7 +46,7 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     /** One {x0, y0, x1, y1} per popup, in the same pixels as {@link #occupied}; empty when none. */
     private volatile float[][] shapes = NONE;
     private volatile List<Glass> glass = List.of();
-    /** The popups whose glass the shell draws. */
+    /** The elements in popups whose glass the shell draws. */
     private final List<UIElement> glazed = new ArrayList<>();
     private long seenRevision = -1L;
     @Nullable
@@ -54,8 +55,9 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     private static final float[][] NONE = new float[0][];
 
     /**
-     * A popup's {@code backdrop-filter}, for the shell to draw under it: this picture holds nothing of the window behind a
-     * popup. In the document's logical pixels, with the popup's opacity as it fades. One radius does for all its corners.
+     * A {@code backdrop-filter} of a popup or of something in one, for the shell to draw under the picture, which holds
+     * nothing of the window behind the popup. In the document's logical pixels, with the popup's opacity as it fades. One
+     * radius does for all its corners.
      */
     record Glass(float x0, float y0, float x1, float y1, CgBackdropFilter filter, float radius, float opacity) {
     }
@@ -86,7 +88,7 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
         return shapes;
     }
 
-    /** The glass under each popup that has some, in the order they are drawn. */
+    /** The glass under each popup, then under what it holds, in the order it is drawn: each reads the one before. */
     List<Glass> glass() {
         return glass;
     }
@@ -139,27 +141,57 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     }
 
     private List<Glass> glassOf(@Nullable Box layer, float[][] drawn) {
-        List<Glass> out = List.of();
-        List<UIElement> now = List.of();
+        List<Glass> out = new ArrayList<>();
+        List<UIElement> now = new ArrayList<>();
         for (int i = 0; i < drawn.length; i++) {
             Box each = layer.children().get(i);
-            ComputedStyle style = each.node().computedStyle();
-            CgBackdropFilter filter = style.get(StylePropertyRegistry.BACKDROP_FILTER);
-            if (filter == CgBackdropFilter.NONE) continue;
-            if (now.isEmpty()) {
-                out = new ArrayList<>();
-                now = new ArrayList<>();
+            CgBackdropFilter filter = each.node().computedStyle().get(StylePropertyRegistry.BACKDROP_FILTER);
+            float opacity = each.opacity();
+            if (filter != CgBackdropFilter.NONE) {
+                out.add(glass(layer, each, drawn[i], filter, opacity));
+                now.add(each.node());
+                each.node().setBackdropBehind(true, under(layer, drawn, i, each.zoom() / layer.zoom()));
             }
-            float[] r = drawn[i];
-            float radius = style.get(BorderRadiusProperties.TOP_LEFT_X).resolve(each.width()) * each.zoom() / layer.zoom();
-            out.add(new Glass(r[0], r[1], r[2], r[3], filter, radius, each.opacity()));
-            now.add(each.node());
-            each.node().setBackdropBehind(true, under(layer, drawn, i, each.zoom() / layer.zoom()));
+            glassWithin(layer, each, drawn[i], opacity, out, now);
         }
         for (UIElement was : glazed) if (!now.contains(was)) was.setBackdropBehind(false);
         glazed.clear();
         glazed.addAll(now);
         return out;
+    }
+
+    /** The glass inside {@code box}, cut to {@code clip}: left in the picture, it would have nothing to filter. */
+    private static void glassWithin(Box layer, Box box, float[] clip, float opacity, List<Glass> out,
+                                    List<UIElement> now) {
+        float scale = layer.zoom();
+        for (Box child : box.children()) {
+            ComputedStyle style = child.node().computedStyle();
+            float x = child.worldX() / scale, y = child.worldY() / scale, own = child.zoom() / scale;
+            float[] r = {x, y, x + child.width() * own, y + child.height() * own};
+            float fade = opacity * child.opacity();
+            CgBackdropFilter filter = style.get(StylePropertyRegistry.BACKDROP_FILTER);
+            if (filter != CgBackdropFilter.NONE && style.get(StylePropertyRegistry.VISIBILITY) == Visibility.VISIBLE) {
+                float[] shown = intersection(r, clip);
+                if (shown != null) out.add(glass(layer, child, shown, filter, fade));
+                now.add(child.node());
+                child.node().setBackdropBehind(true);
+            }
+            float[] inner = child.clips() ? intersection(r, clip) : clip;
+            if (inner != null) glassWithin(layer, child, inner, fade, out, now);
+        }
+    }
+
+    private static Glass glass(Box layer, Box box, float[] r, CgBackdropFilter filter, float opacity) {
+        float radius = box.node().computedStyle().get(BorderRadiusProperties.TOP_LEFT_X).resolve(box.width())
+                * box.zoom() / layer.zoom();
+        return new Glass(r[0], r[1], r[2], r[3], filter, radius, opacity);
+    }
+
+    @Nullable
+    private static float[] intersection(float[] a, float[] b) {
+        float x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]);
+        float x1 = Math.min(a[2], b[2]), y1 = Math.min(a[3], b[3]);
+        return x1 > x0 && y1 > y0 ? new float[] {x0, y0, x1, y1} : null;
     }
 
     /**
