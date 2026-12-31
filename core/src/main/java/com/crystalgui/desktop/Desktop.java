@@ -172,6 +172,7 @@ public class Desktop extends UIElement implements DataProvider {
         overlayLayer.append(new NotificationBalloons());
         previewStage.addClass(PREVIEW_STAGE_CLASS);
         previewStage.setInert(true);
+        previewStage.set(Attribute.HIT_TRANSPARENT, true);
         overlayLayer.append(previewStage);
         // STATIC ROUTES ONLY: the service outlives a desktop's screen, so nothing it holds may name the desktop.
         NotificationService.install(runtime.notifications(), Desktop::notificationsOfRunningDocument,
