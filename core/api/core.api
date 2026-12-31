@@ -26435,12 +26435,6 @@ com/crystalgui/widget/media/UIVideo
   method public fullScreen (Z)Lcom/crystalgui/widget/media/UIVideo;
   method public isFullScreen ()Z
   method public poster (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIVideo;
-com/crystalgui/widget/overlay/ContextMenu
-  access public,final
-  extends java/lang/Object
-  method public build (Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
-  method public contributions (Lcom/crystalgui/core/command/MenuId;)Lcom/crystalgui/widget/overlay/ContextMenu;
-  method public item (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
 com/crystalgui/widget/overlay/Confirmation
   access public,final
   extends java/lang/Object
@@ -26461,7 +26455,12 @@ com/crystalgui/widget/overlay/Confirmation
   method public open (Lcom/crystalgui/ui/dom/UIElement;)V
   method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public primary (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
-  method public addSubtitles (Ljava/util/List;)Lcom/crystalgui/widget/media/UIVideo;
+com/crystalgui/widget/overlay/ContextMenu
+  access public,final
+  extends java/lang/Object
+  method public build (Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
+  method public contributions (Lcom/crystalgui/core/command/MenuId;)Lcom/crystalgui/widget/overlay/ContextMenu;
+  method public item (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public item (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public rows (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public separator ()Lcom/crystalgui/widget/overlay/ContextMenu;
