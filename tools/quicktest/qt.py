@@ -5,11 +5,16 @@
 
 Covers core/src/test, core/src/headlessTest and language/src/test. Gradle is asked for the classpath the first
 time and after a build file changes. Each run compiles the sources newer than Gradle's classes, in every module on
-the classpath, into a folder of its own; Gradle's output is never written.
+the classpath, into a folder of its own; Gradle's output is never written. What Gradle builds is read from a copy in
+build/quicktest/m, so a build running beside a test cannot take classes from under it. A test file that does not
+compile is left out unless it was asked for. The last line is always qt: PASSED or qt: FAILED.
 
 Use Gradle instead for trackedTest, for apiDump and the other checks, and after deleting or renaming a class.
 """
+import contextlib
+import difflib
 import glob
+import hashlib
 import os
 import re
 import shutil
@@ -21,6 +26,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CACHE = os.path.join(ROOT, "build", "quicktest")
+MIRROR = os.path.join(CACHE, "m")
 SETS = [("core", "test"), ("core", "headlessTest"), ("language", "test")]
 BUILD_FILES = ["*.kts", "gradle.properties", "gradle/*", "core/*.kts", "language/*.kts", "taffy/*.kts",
                "CrystalGraphics/*.kts", "CrystalGraphics/gradle/*", "CrystalGraphics/*/*.kts",
@@ -69,15 +75,106 @@ def modules_of(cfg):
     return found
 
 
+def listing(folder):
+    """{path under folder: (when written, size)} of every file in it."""
+    found, todo = {}, [""]
+    while todo:
+        under = todo.pop()
+        try:
+            with os.scandir(os.path.join(folder, under)) as entries:
+                for entry in entries:
+                    path = os.path.join(under, entry.name)
+                    if entry.is_dir():
+                        todo.append(path)
+                    elif not entry.name.endswith(".part"):
+                        stat = entry.stat()
+                        found[path] = (stat.st_mtime_ns, stat.st_size)
+        except OSError:
+            pass  # deleted as it was read
+    return found
+
+
+def copy_whole(source, target):
+    """Copies a file nothing is writing, in one step; False where it could not."""
+    part = "%s.%d.part" % (target, os.getpid())
+    try:
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        before = os.stat(source)
+        shutil.copy2(source, part)
+        after = os.stat(source)
+        if (before.st_mtime_ns, before.st_size) != (after.st_mtime_ns, after.st_size):
+            raise OSError("still being written")
+        os.replace(part, target)
+        return True
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.remove(part)
+        return False
+
+
+def has_source(folder, path):
+    """Whether what a missing file was built from is still there: then a build is remaking it, and the copy stays."""
+    built = re.match(r"(.*)[\\/]build[\\/]classes[\\/]java[\\/](\w+)$", folder)
+    if not built or not path.endswith(".class"):
+        return True
+    outer = path[:-6].split("$")[0] + ".java"
+    return os.path.exists(os.path.join(built.group(1), "src", built.group(2), "java", outer))
+
+
+def mirror(folder, copy):
+    now, had = listing(folder), listing(copy)
+    for path, stamp in now.items():
+        # An empty class file is one half made
+        if had.get(path) != stamp and (stamp[1] or not path.endswith(".class")):
+            copy_whole(os.path.join(folder, path), os.path.join(copy, path))
+    for path in had.keys() - now.keys():
+        if not has_source(folder, path):
+            with contextlib.suppress(OSError):
+                os.remove(os.path.join(copy, path))
+    return copy
+
+
+def jar_copy(jar, key):
+    """A copy named for what it holds, so one a running test has open is never written over."""
+    with contextlib.suppress(OSError):
+        stat = os.stat(jar)
+        copy = os.path.join(MIRROR, "%s-%d-%d.jar" % (key, stat.st_mtime_ns, stat.st_size))
+        if os.path.exists(copy) or stat.st_size and copy_whole(jar, copy):
+            for old in glob.glob(os.path.join(glob.escape(MIRROR), key + "-*.jar")):
+                if old != copy and time.time() - os.path.getmtime(old) > 86400:
+                    with contextlib.suppress(OSError):
+                        os.remove(old)
+            return copy
+    earlier = sorted(glob.glob(os.path.join(glob.escape(MIRROR), key + "-*.jar")), key=os.path.getmtime)
+    return earlier[-1] if earlier else jar
+
+
+class Snapshot:
+    """Where each thing a build writes is read from: a copy of it."""
+
+    def __init__(self):
+        self.known = {}
+
+    def of(self, entry):
+        path = os.path.normpath(entry)
+        if not (path.startswith(ROOT + os.sep) and os.sep + "build" + os.sep in path):
+            return entry
+        if path not in self.known:
+            key = hashlib.sha1(path.encode()).hexdigest()[:10]
+            self.known[path] = (jar_copy(path, key) if path.endswith(".jar")
+                                else mirror(path, os.path.join(MIRROR, key)))
+        return self.known[path]
+
+
 class Sources:
-    def __init__(self, modules, test_module, test_set):
-        self.roots = []  # (source folder, Gradle's class folder for it)
+    def __init__(self, modules, test_module, test_set, snapshot):
+        self.roots = []  # (source folder, the copy of Gradle's class folder for it, module)
         for module in modules:
             for source_set in ["main"] + ([test_set] if module == test_module else []):
                 self.roots.append((os.path.join(module, "src", source_set, "java"),
-                                   os.path.join(module, "build", "classes", "java", source_set)))
-        self.files = {}  # source file -> (class name, Gradle's class folder)
-        for root, classes in self.roots:
+                                   snapshot.of(os.path.join(module, "build", "classes", "java", source_set)), module))
+        self.files = {}  # source file -> (class name, its class folder)
+        for root, classes, _ in self.roots:
             for folder, _, names in os.walk(root):
                 for name in names:
                     if name.endswith(".java") and name not in ("package-info.java", "module-info.java"):
@@ -121,7 +218,7 @@ def signatures(java, folder, names):
     return result
 
 
-def compile_stale(cfg, sources, front, out, work, test_module):
+def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
     """Compiles the edited files, then the files that use any class whose signatures changed."""
     javac = os.path.join(os.path.dirname(cfg["JAVA"]), "javac")
     todo = set(sources.stale())
@@ -129,16 +226,23 @@ def compile_stale(cfg, sources, front, out, work, test_module):
     while todo:
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
-        classpath = [out] + [c for _, c in sources.roots] + front + cfg["COMPILECP"]
+        classpath = [out] + [c for _, c, _ in sources.roots] + front + cfg["COMPILECP"]
         done = subprocess.run([javac, argfile(work, "javac.args", cfg["ARG"] + [
             "-d", out, "-cp", os.pathsep.join(classpath), "-processorpath", cfg["APT"], "-implicit:none",
             "-encoding", "UTF-8", "-nowarn", *sorted(todo)])], capture_output=True, text=True)
         if done.returncode:
+            broken = {os.path.normpath(p) for p in re.findall(r"^(.+?\.java):\d+: error", done.stderr, re.M)}
+            # Nor should somebody's half-written test stop another
+            unasked = {p for p in broken if p.startswith(tests + os.sep) and p not in wanted} & todo
+            if unasked:
+                todo -= unasked
+                print("left out, does not compile: %s" % ", ".join(sorted(map(os.path.basename, unasked))), flush=True)
+                continue
             # Another session's half-written module should not stop a test that does not live in it
-            failed = {path.split(os.sep + "src" + os.sep)[0] for path in
-                      (os.path.normpath(p) for p in re.findall(r"^(.+?\.java):\d+: error", done.stderr, re.M))}
+            failed = {path.split(os.sep + "src" + os.sep)[0] for path in broken}
             if not failed or test_module in failed:
                 sys.stderr.write(done.stderr)
+                print("qt: FAILED, it does not compile", flush=True)
                 sys.exit(done.returncode)
             left_out += failed
             todo = {p for p in todo if not any(p.startswith(m + os.sep) for m in left_out)}
@@ -170,25 +274,30 @@ def run(module, source_set, classes):
         gradle(":%s:%sClasses" % (module, source_set))
     modules = modules_of(cfg)
     test_module = os.path.join(ROOT, module)
-    sources = Sources(modules, test_module, source_set)
+    start = time.time()
+    os.makedirs(MIRROR, exist_ok=True)
+    snapshot = Snapshot()
+    sources = Sources(modules, test_module, source_set, snapshot)
+    for key in ("CP", "COMPILECP"):
+        cfg[key] = [snapshot.of(entry) for entry in cfg[key]]
     # Everything is compiled against, but only what Gradle's test runs with is run with: another module's services
     # would load into it
-    running = modules_of({"CP": cfg["CP"], "COMPILECP": []})
+    running = modules_of({"CP": read_config(module, source_set)["CP"], "COMPILECP": []})
     # Source resources ahead of the built ones, so an edited stylesheet is read as it is on disk
     front = [os.path.join(test_module, "src", source_set, "resources")]
     front += [os.path.join(m, "src", "main", "resources") for m in running]
 
-    start = time.time()
-    os.makedirs(CACHE, exist_ok=True)
     work = tempfile.mkdtemp(prefix="run-", dir=CACHE)
     try:
         out = os.path.join(work, "classes")
         os.makedirs(out)
-        count = compile_stale(cfg, sources, front, out, work, test_module)
+        tests = os.path.join(test_module, "src", source_set, "java")
+        wanted = {os.path.join(tests, name.replace(".", os.sep) + ".java") for name in classes}
+        count = compile_stale(cfg, sources, front, out, work, test_module, tests, wanted)
         compiled = time.time()
         print("compiled %d files in %.1fs" % (count, compiled - start), flush=True)
 
-        built = [c for _, c in sources.roots if c.split(os.sep + "build" + os.sep)[0] in running]
+        built = [c for _, c, m in sources.roots if m in running]
         classpath = [out] + front + built + cfg["CP"]
         process = subprocess.Popen(
             [cfg["JAVA"], argfile(work, "java.args", cfg["JVM"] + [
@@ -208,16 +317,18 @@ def run(module, source_set, classes):
 def find(test):
     """(module, source set, full class name) of a test given by its simple or full name."""
     tail = test.replace(".", os.sep) + ".java"
-    matches = []
+    matches, every = [], []
     for module, source_set in SETS:
         root = os.path.join(ROOT, module, "src", source_set, "java")
         for folder, _, names in os.walk(root):
             for name in names:
                 path = os.path.join(folder, name)
+                every.append(name[:-5])
                 if path == os.path.join(root, tail) or path.endswith(os.sep + tail):
                     matches.append((module, source_set, os.path.relpath(path, root)[:-5].replace(os.sep, ".")))
     if len(matches) != 1:
-        sys.exit("%s: %s" % (test, "no such test class" if not matches
+        close = difflib.get_close_matches(test.rsplit(".", 1)[-1], [n for n in every if n.endswith("Test")], 3)
+        sys.exit("%s: %s" % (test, "no such test class" + (", close: " + ", ".join(close) if close else "") if not matches
                              else "give the full name: " + ", ".join(m[2] for m in matches)))
     return matches[0]
 
@@ -230,6 +341,7 @@ def main():
         module, source_set, name = find(test)
         groups.setdefault((module, source_set), []).append(name)
     codes = [run(module, source_set, names) for (module, source_set), names in groups.items()]
+    print("qt: %s" % ("FAILED" if any(codes) else "PASSED"))
     sys.exit(max(codes))
 
 
