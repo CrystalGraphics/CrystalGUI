@@ -108,6 +108,7 @@ public class UILinkCard extends UIElement {
             "Looks a YouTube video up and loads its start as its card comes on screen, so play starts it at once.");
     /* A waiting player holds a decoder and some seconds of video, and a look-up runs a program */
     private static final int MOST_WAITING = 3;
+    private static final String YOUTUBE = "https://www.youtube.com/";
     private static final Set<UILinkCard> waiting = ConcurrentHashMap.newKeySet();
     private static final Set<UILinkCard> lookingAhead = ConcurrentHashMap.newKeySet();
 
@@ -487,8 +488,13 @@ public class UILinkCard extends UIElement {
             read(video.oembed(), mine, json -> {
                 LinkPreview answer = video.withOembed(json);
                 // Refused, as a private one is: its page may still say something
-                if (answer.title().isEmpty()) readPage(from, mine);
-                else answered(answer);
+                if (answer.title().isEmpty()) {
+                    readPage(from, mine);
+                    return;
+                }
+                String known = RememberedPreviews.icon(YOUTUBE);
+                answered(answer.withIcon(known != null ? known : found.icon()));
+                if (known == null) siteIcon(YOUTUBE, mine);
             }, () -> readPage(from, mine));
             return;
         }
@@ -500,6 +506,30 @@ public class UILinkCard extends UIElement {
             return;
         }
         readPage(from, mine);
+    }
+
+    /*
+     * The icon of a site whose links are not read as pages: what its home page names, asked once and remembered. Every
+     * card asks the one address, so the downloads are one.
+     */
+    private void siteIcon(String site, int mine) {
+        CgJob.run(() -> RememberedPreviews.storedIcon(site)).then(stored -> {
+            if (mine != load) return;
+            if (stored != null) {
+                named(stored);
+                return;
+            }
+            read(site, mine, html -> CgJob.run(() -> LinkPreview.page(html, site).icon()).then(icon -> {
+                RememberedPreviews.rememberIcon(site, icon);
+                if (mine == load) named(icon);
+            }));
+        });
+    }
+
+    private void named(String icon) {
+        LinkPreview with = found.withIcon(icon);
+        RememberedPreviews.remember(href, with);
+        take(with);
     }
 
     private void readPage(String from, int mine) {

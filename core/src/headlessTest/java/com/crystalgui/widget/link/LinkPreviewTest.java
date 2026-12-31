@@ -10,6 +10,17 @@ import static org.junit.Assert.assertTrue;
 public class LinkPreviewTest {
 
     @Test
+    public void theIconIsTheSmallestOfSixtyFourAndOverElseTheLargest() {
+        String head = "";
+        for (int size : new int[] {32, 144, 96, 48}) {
+            head += "<link rel=\"icon\" href=\"/" + size + ".png\" sizes=\"" + size + "x" + size + "\">";
+        }
+        assertEquals("https://example.com/96.png", LinkPreview.page(head, "https://example.com/").icon());
+        assertEquals("https://example.com/48.png",
+                LinkPreview.page(head.replace("144x144", "16x16").replace("96x96", "16x16"), "https://example.com/").icon());
+    }
+
+    @Test
     public void aYouTubeVideoIsKnownFromItsAddress() {
         for (String address : new String[] {"https://youtu.be/pLBX9vdrtn4?si=x", "https://www.youtube.com/watch?list=a&v=pLBX9vdrtn4&t=3"}) {
             LinkPreview quick = LinkPreview.youtube(address);

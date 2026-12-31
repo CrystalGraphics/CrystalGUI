@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 
 /**
@@ -28,6 +29,9 @@ final class RememberedPreviews {
             return size() > IN_MEMORY;
         }
     };
+
+    /* A site's icon by its home page, for one whose links are not read as pages */
+    private static final Map<String, String> ICONS = new ConcurrentHashMap<>();
 
     private RememberedPreviews() {
     }
@@ -80,6 +84,26 @@ final class RememberedPreviews {
             CgConfigStorage storage = storage();
             if (storage.isWritable()) storage.write(file(address), out.toString());
         });
+    }
+
+    /** The icon {@code site} named, from this run; null where none was heard. */
+    @Nullable
+    static String icon(String site) {
+        return ICONS.get(site);
+    }
+
+    /** As {@link #icon}, from an earlier run too. Reads a file: on a worker. */
+    @Nullable
+    static String storedIcon(String site) {
+        LinkPreview kept = stored(site);
+        if (kept == null || kept.icon().isEmpty()) return icon(site);
+        ICONS.put(site, kept.icon());
+        return kept.icon();
+    }
+
+    static void rememberIcon(String site, String icon) {
+        if (icon.equals(ICONS.put(site, icon))) return;
+        remember(site, LinkPreview.EMPTY.withIcon(icon));
     }
 
     private static CgConfigStorage storage() {

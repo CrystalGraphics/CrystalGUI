@@ -93,7 +93,12 @@ public record LinkPreview(String title, String site, String author, String descr
         String id = video.group(1);
         return new LinkPreview("", "YouTube", "", "", "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg", true, false,
                 false, "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D" + id,
-                "", false, "https://www.gstatic.com/youtube/img/branding/favicon/favicon_96x96.png");
+                "", false, "");
+    }
+
+    /** This, with {@code icon} as its site's. */
+    LinkPreview withIcon(String icon) {
+        return new LinkPreview(title, site, author, description, picture, video, small, tall, oembed, film, loops, icon);
     }
 
     /**
@@ -237,7 +242,7 @@ public record LinkPreview(String title, String site, String author, String descr
         boolean video, small;
         int width, height;
         String film = "", icon = "";
-        /* How good the icon is to draw small at any scale: a touch icon is a large PNG */
+        /* How well the icon suits being drawn small at any scale */
         private int iconRank;
         /* The og:video last named, which the og:video:type after it may say is a file */
         private String player = "";
@@ -275,9 +280,11 @@ public record LinkPreview(String title, String site, String author, String descr
             String rel = attribute(node, "rel").toLowerCase(Locale.ROOT), href = attribute(node, "href");
             // A mask icon is a one-colour shape
             if (href.isEmpty() || rel.contains("mask")) return;
-            // A vector is sharp at any scale, as a browser's tab prefers it
-            int rank = href.split("[?#]", 2)[0].endsWith(".svg") ? 4 : rel.contains("apple-touch") ? 3
-                    : href.contains(".png") ? 2 : 1;
+            // A vector is sharp at any scale, as a browser's tab prefers it. Else the smallest of 64 px and over,
+            // which covers a large scale and shrinks cleanly, else the largest there is
+            int size = number(attribute(node, "sizes").split("x", 2)[0]);
+            if (size <= 0) size = rel.contains("apple-touch") ? 180 : href.contains(".png") ? 32 : 16;
+            int rank = href.split("[?#]", 2)[0].endsWith(".svg") ? 10_000 : size >= 64 ? 5_000 - Math.min(size, 4_000) : size;
             if (rank <= iconRank) return;
             icon = href;
             iconRank = rank;
