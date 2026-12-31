@@ -36,8 +36,9 @@ public record LinkPreview(String title, String site, String author, String descr
 
     public static final LinkPreview EMPTY = new LinkPreview("", "", "", "", "", false, false, false, "", "", false, "");
 
-    /* A post is read from FxEmbed's answer, which names no icon */
-    private static final String X_ICON = "https://x.com/favicon.ico";
+    /* A post is read from FxEmbed's answer, which names no icon: X's own, from its static host, which answers where
+     * x.com may not connect */
+    private static final String X_ICON = "https://abs.twimg.com/favicons/twitter.3.ico";
 
     private static final Pattern POST = Pattern.compile(
             "https?://(?:www\\.|mobile\\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx)\\.com/(\\w+)/status/(\\d+)(?:[/?#].*)?");
