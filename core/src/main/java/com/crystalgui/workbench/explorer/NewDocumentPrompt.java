@@ -53,6 +53,8 @@ public final class NewDocumentPrompt {
     public static final String KINDS_CLASS = "new-file-kinds";
     public static final String ROW_CLASS = "new-file-kind";
     public static final String LABEL_CLASS = "new-file-kind-label";
+    /** The highlight behind the chosen kind, which the sheet slides from row to row. */
+    public static final String SELECTION_CLASS = "new-file-selection";
 
     private NewDocumentPrompt() {
     }
@@ -100,7 +102,7 @@ public final class NewDocumentPrompt {
 
         ObservableList<NewDocumentKind.Variant> model = new ObservableList<>();
         model.setAll(KINDS);
-        ListView<NewDocumentKind.Variant> kinds = new ListView<>(model);
+        KindList kinds = new KindList(model);
         kinds.addClass(KINDS_CLASS);
         kinds.setVariable("--new-file-rows", String.valueOf(KINDS.size()));
         kinds.setRenderer(new KindRow());
@@ -110,6 +112,7 @@ public final class NewDocumentPrompt {
         // THE FIELD'S GLYPH IS THE CHOSEN KIND, which is what makes the two halves read as one prompt
         // rather than a name and an unrelated list -- IntelliJ shows the same mark in the same place.
         kinds.onSelectionChanged.connect(indices -> {
+            if (!indices.isEmpty()) kinds.highlight(indices.iterator().next());
             showGlyph(nameIcon, selected(KINDS, kinds));
             // AND THE CARET GOES STRAIGHT BACK TO THE NAME. ListView drives selection FROM FOCUS -- its
             // rows are CLICK_NOT_TABBABLE precisely so a click can select one -- so picking a kind with
@@ -190,6 +193,22 @@ public final class NewDocumentPrompt {
         kinds.select(next);
     }
 
+
+    /** Appended before any row, so it paints behind them, and scrolls with them. */
+    private static final class KindList extends ListView<NewDocumentKind.Variant> {
+        private final UIElement selection = new UIElement();
+
+        KindList(ObservableList<NewDocumentKind.Variant> model) {
+            super(model);
+            selection.addClass(SELECTION_CLASS);
+            selection.setHitTest(false);
+            appendStructural(selection);
+        }
+
+        void highlight(int index) {
+            selection.setVariable("--new-file-at", String.valueOf(index));
+        }
+    }
 
     private static final class KindRow implements ListRenderer<NewDocumentKind.Variant> {
 

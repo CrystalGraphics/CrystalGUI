@@ -9,6 +9,7 @@
  *     .new-file-name               the kind's icon and a textfield
  *     .new-file-divider
  *     .new-file-kinds
+ *       .new-file-selection        behind the chosen row, slides between rows
  *       .new-file-kind             :state(selected)
  *         .new-file-kind-label
  *
@@ -130,10 +131,21 @@ dialog:state(placing) {
     padding-left: 8px;
     padding-right: 8px;
     overflow: hidden;
+}
 
-    &:state(selected) {
-        background: var(--list-selected-bg);
-    }
+/* One highlight for the list, so it can travel: a row's own background would jump */
+.new-file-selection {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--list-row-height);
+    /* The list says which row. Java writes it */
+    --new-file-at: 0;
+    transform: translateY(calc(var(--new-file-at) * var(--list-row-height)));
+    border-radius: var(--menu-radius);
+    background: var(--list-selected-bg);
+    transition: transform var(--motion-glide);
 }
 
 .new-file-kind-label {
