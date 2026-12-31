@@ -26399,6 +26399,7 @@ com/crystalgui/widget/media/UIMedia
   method public addTrack (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/crystalgui/widget/media/UIMedia;
   method public addTrack (Ljava/util/concurrent/Callable;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/media/UIMedia;
   method public audioTrack (I)V
+  method public author ()Ljava/lang/String;
   method public autoplay (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public controls (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
@@ -26422,6 +26423,7 @@ com/crystalgui/widget/media/UIMedia
   method public src ()Ljava/lang/String;
   method public src (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIMedia;
   method public title ()Ljava/lang/String;
+  method public titled (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/media/UIMedia;
   method public toggle ()V
   method public toggleSubtitles ()V
   method public volume ()F

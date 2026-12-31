@@ -58,6 +58,8 @@ public final class HtmlMedia extends HtmlElement {
         media.controls(hasAttribute("controls"));
         media.loop(hasAttribute("loop"));
         tracks();
+        String title = attribute("title");
+        media.titled(title == null ? "" : title, "");
         boolean autoplays = hasAttribute("autoplay") && host.autoplay();
         media.autoplay(autoplays);
         start.setDisplayed(!autoplays);

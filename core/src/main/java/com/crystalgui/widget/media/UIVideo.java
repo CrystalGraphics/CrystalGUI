@@ -347,6 +347,11 @@ public class UIVideo extends UIMedia {
     }
 
     /** A picture shown until it first plays. */
+    @Override
+    String artwork() {
+        return posterAddress;
+    }
+
     public UIVideo poster(String address) {
         posterAddress = Objects.requireNonNull(address, "address");
         poster.src().set(address);

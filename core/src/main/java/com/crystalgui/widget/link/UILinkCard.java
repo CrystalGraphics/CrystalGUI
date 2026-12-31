@@ -359,6 +359,7 @@ public class UILinkCard extends UIElement {
         player = new Player();
         shaped = false;
         player.set(Attribute.PART, PLAYER_PART);
+        nameThePlayer();
         player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(now)
                 .src(source);
         // A YouTube video not yet asked for waits behind the picture and its button, showing the same picture
@@ -513,6 +514,13 @@ public class UILinkCard extends UIElement {
         show();
     }
 
+    /* The player is called what the card is, not what its stream is */
+    private void nameThePlayer() {
+        if (player == null) return;
+        String known = !title.isEmpty() ? title : found.title();
+        player.video.titled(known, author.isEmpty() ? found.author() : author);
+    }
+
     private void show() {
         URI page = WebLink.of(CgWeb.address(href));
         String host = page == null ? "" : page.getHost().startsWith("www.") ? page.getHost().substring(4) : page.getHost();
@@ -521,6 +529,7 @@ public class UILinkCard extends UIElement {
         line(authorText, author.isEmpty() ? found.author() : author);
         String shown = !title.isEmpty() ? title : !found.title().isEmpty() ? found.title() : CgWeb.address(href);
         headingText.setText(shown);
+        nameThePlayer();
 
         String about = found.description();
         line(described, about.length() <= DESCRIBED ? about : about.substring(0, DESCRIBED).trim() + "…");

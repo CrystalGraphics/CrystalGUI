@@ -78,6 +78,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     @Nullable
     private CgMediaPlayer player;
     private String src = "", title = "";
+    /** What it was told it is called, and by whom; empty where the file is left to say. */
+    private String named = "", by = "";
     /** The source's file on this computer; null for any other kind. */
     @Nullable
     private Path file;
@@ -396,7 +398,32 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return this;
     }
 
+    /**
+     * Says what this is called and who made it, over what the file says: for a page that knows better than a stream's
+     * {@code index.m3u8}. The system's media controls show both. Either may be empty, and both outlast a new source.
+     *
+     * <pre>{@code
+     * video.titled("Big Buck Bunny", "Blender Foundation").src(stream);
+     * }</pre>
+     */
+    public UIMedia titled(String title, String author) {
+        named = Objects.requireNonNull(title, "title");
+        by = Objects.requireNonNull(author, "author");
+        return this;
+    }
+
+    /** Who made it, as {@link #titled} said; empty if nobody did. */
+    public String author() {
+        return by;
+    }
+
+    /** The address of a picture standing for it, for the system's media controls; empty for one of its own frames. */
+    String artwork() {
+        return "";
+    }
+
     public String title() {
+        if (!named.isEmpty()) return named;
         String own = player == null ? "" : player.title();
         return own == null || own.isEmpty() ? title : own;
     }
