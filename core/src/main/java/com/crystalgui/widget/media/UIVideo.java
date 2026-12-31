@@ -189,7 +189,12 @@ public class UIVideo extends UIMedia {
             line = new UIText(cue.plain());
         } else {
             line = new UIElement().addClass("media-cue-styled");
-            for (String each : cue.classes()) line.addClass("media-cue-" + each);
+            for (String each : cue.classes()) {
+                // A value from the file is the stylesheet's to use
+                if (each.startsWith("edgecolor-")) line.setVariable("--cue-edge", "#" + each.substring(10));
+                else if (each.startsWith("size-")) line.setVariable("--cue-scale", percent(each.substring(5)));
+                else line.addClass("media-cue-" + each);
+            }
             for (CgCueSpan span : cue.spans()) {
                 UIElement run = run(span.text(), span.color(), span);
                 if (span.ruby() == null) {
@@ -214,6 +219,15 @@ public class UIVideo extends UIMedia {
             line.addClass("media-cue-at-" + cue.align().name().toLowerCase(Locale.ROOT));
         }
         return line;
+    }
+
+    /* "125" as the factor 1.25; a file that names no number keeps the player's size */
+    private static String percent(String given) {
+        try {
+            return Float.toString(Math.max(25, Math.min(400, Integer.parseInt(given))) / 100f);
+        } catch (NumberFormatException e) {
+            return "1";
+        }
     }
 
     private static UIText run(String words, int color, CgCueSpan look) {

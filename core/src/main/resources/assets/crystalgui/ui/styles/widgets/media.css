@@ -113,10 +113,13 @@ video {
         /* Runs in one line box; font-size does not inherit by itself */
         > .media-cue-styled {
             display: block;
+            font-weight: 500;
 
             > text {
                 display: inline;
+                font-family: inherit;
                 font-size: inherit;
+                font-weight: inherit;
                 white-space: pre-line;
             }
 
@@ -125,12 +128,15 @@ video {
                 font-size: inherit;
 
                 > text {
+                    font-family: inherit;
                     font-size: inherit;
+                    font-weight: inherit;
                 }
 
                 > .media-rt {
                     display: ruby-text;
                     font-size: 0.5em;
+                    line-height: 1;
                 }
             }
         }
@@ -139,21 +145,58 @@ video {
             background: none;
         }
 
-        > .media-cue-edge-soft {
-            text-shadow: 1px 1px 4px black;
+        /* YouTube's own face, then the nearest installed; an author picks another from its fixed set */
+        > .media-cue-yt {
+            font-family: Roboto, Arial, sans-serif;
+            font-size: max(12px, calc(2.6cqi * var(--cue-scale, 1)));
+        }
+
+        > .media-cue-font-1 {
+            font-family: "Courier New", monospace;
+        }
+
+        > .media-cue-font-2 {
+            font-family: "Times New Roman", serif;
+        }
+
+        > .media-cue-font-3 {
+            font-family: "Lucida Console", monospace;
+        }
+
+        > .media-cue-font-4 {
+            font-family: Roboto, Arial, sans-serif;
+        }
+
+        > .media-cue-font-5 {
+            font-family: "Comic Sans MS", cursive;
+        }
+
+        > .media-cue-font-6 {
+            font-family: "Monotype Corsiva", cursive;
+        }
+
+        > .media-cue-font-7 {
+            font-variant: small-caps;
+        }
+
+        /* YouTube draws a line once per effect, one over another: a slot each, so any mix of them adds up */
+        > .media-cue-yt {
+            text-shadow: var(--cue-glow, 0 0 transparent), var(--cue-halo, 0 0 transparent),
+                    var(--cue-hard, 0 0 transparent), var(--cue-soft, 0 0 transparent);
+        }
+
+        > .media-cue-edge-glow {
+            --cue-glow: 0 0 0.05em var(--cue-edge, black);
+            --cue-halo: 0 0 0.12em var(--cue-edge, black);
         }
 
         > .media-cue-edge-shadow,
         > .media-cue-edge-bevel {
-            text-shadow: 2px 2px 0 black;
+            --cue-hard: 0.05em 0.05em 0 var(--cue-edge, black);
         }
 
-        > .media-cue-edge-glow {
-            text-shadow: 0 0 2px black, 0 0 2px black, 0 0 4px black;
-        }
-
-        > .media-cue-edge-glow.media-cue-edge-shadow {
-            text-shadow: 0 0 2px black, 0 0 2px black, 2px 2px 3px black;
+        > .media-cue-edge-soft {
+            --cue-soft: 0.07em 0.07em 0.12em var(--cue-edge, black);
         }
 
         /* The box's middle or bottom at its line, and its middle or right edge at its position */
