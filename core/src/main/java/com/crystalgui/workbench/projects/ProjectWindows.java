@@ -255,7 +255,7 @@ public final class ProjectWindows {
                 .onError(failure -> Notifications.show(Notification.error("Delete failed")
                         .withDetail(entry.displayName() + " \u2014 " + failure.detail())));
         Confirmation asked = new Confirmation(entry.opened() ? "Remove Folder" : "Delete Project")
-                .header(subject(entry));
+                .header(subject(entry, entry.opened()));
         if (entry.opened()) {
             asked.message("Remove it from your projects? The folder stays on disk.").primary("Remove", delete);
         } else {
@@ -264,8 +264,8 @@ public final class ProjectWindows {
         asked.open(host);
     }
 
-    // The project asked about: its tile, its name, and its folder when that is on this computer
-    private UIElement subject(FsMessages.ProjectEntry entry) {
+    // The project asked about: its tile and name. Its folder too where the answer is about that folder
+    private UIElement subject(FsMessages.ProjectEntry entry, boolean withFolder) {
         UIElement subject = new UIElement();
         subject.addClass("confirmation-subject");
         subject.append(ProjectIcon.of(workspace, entry));
@@ -274,7 +274,7 @@ public final class ProjectWindows {
         UIText title = new UIText(entry.displayName());
         title.addClass("confirmation-subject-name");
         words.append(title);
-        if (!entry.folder().isEmpty()) {
+        if (withFolder && !entry.folder().isEmpty()) {
             UIText where = new UIText(entry.folder());
             where.addClass("confirmation-subject-where");
             words.append(where);
@@ -303,7 +303,7 @@ public final class ProjectWindows {
         String id = entry.id();
         Checkbox keep = new Checkbox("Don't ask again");
         new Confirmation("Open Project")
-                .header(subject(entry))
+                .header(subject(entry, false))
                 .message("Where would you like to open this project?")
                 .option(keep)
                 .answer("New Window", () -> {

@@ -220,8 +220,8 @@ workbench {
         }
 
         &:checked::part(mark) {
-            overlay: shape("checkmark");
-            color: var(--checkbox-checked-fg);
+            /* On the clear box, the tick is the fill's colour */
+            color: var(--checkbox-checked-bg);
         }
 
         &:hover::part(mark) {

@@ -110,11 +110,13 @@ theme {
     --button-pressed-bg: var(--pressed-bg);
 
     /* Checkboxes, switches and sliders */
-    --checkbox-checked-bg: var(--success);
-    --checkbox-checked-fg: var(--success-icon);
+    --checkbox-checked-bg: var(--success-icon);
+    --checkbox-checked-fg: var(--fg-on-accent);
     --checkbox-disabled-bg: var(--surface-raised);
     --checkbox-mark-bg: var(--surface-raised);
     --checkbox-mark-hover-bg: var(--hover-bg);
+    /* The tick drawing on and off: eased at both ends, and slow enough to watch the stroke travel */
+    --checkbox-tick-motion: 380ms cubic-bezier(0.45, 0, 0.2, 1);
     --switch-bg: var(--surface-raised);
     --switch-checked-bg: var(--success);
     --switch-disabled-knob: var(--fg-disabled);
@@ -249,13 +251,16 @@ theme {
 
     /* Confirmations */
     --confirmation-bg: var(--menu-bg);
-    --confirmation-glass: var(--menu-glass);
+    /* Darker than a menu's: a card's small text has to read over a white picture */
+    --confirmation-glass: blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint)) fallback(var(--surface-base));
+    --confirmation-glass-tint: rgb(from var(--surface-base) r g b / 78%);
     --confirmation-shadow: var(--menu-shadow);
     --confirmation-fg: var(--fg);
     --confirmation-border: var(--menu-border);
-    --confirmation-detail-fg: rgb(from var(--fg) r g b / 92%);
+    --confirmation-detail-fg: rgb(from var(--fg) r g b / 82%);
     --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);
     --confirmation-button-hover-bg: rgb(from var(--fg) r g b / 15%);
+    --confirmation-check-hover-bg: rgb(from var(--fg) r g b / 26%);
     --confirmation-delete-bg: color-mix(in srgb, var(--error) 80%, #4A4A4A);
     --confirmation-delete-hover-bg: var(--error);
 

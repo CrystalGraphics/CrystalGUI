@@ -1,8 +1,10 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import org.junit.Before;
@@ -52,6 +54,22 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
         frame();
         assertEquals("crystalgui:crystal-light", document.querySelector("." + Confirmation.CLASS).themeId());
+    }
+
+    /** With no title bar, the card is the handle. */
+    @Test
+    public void aConfirmationIsDraggedByItsBody() {
+        new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+        frame();
+        frame();
+        Box card = document.querySelector("." + Confirmation.CLASS).box();
+        float left = card.worldX();
+        int x = Math.round(card.worldX()) + 4, y = Math.round(card.worldY()) + 4;
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.LEFT_BUTTON, true, 0f, 1L));
+        frame();
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x - 30, y, 0, 0, -1, false, 0f, 2L));
+        frame();
+        assertEquals(left - 30f, document.querySelector("." + Confirmation.CLASS).box().worldX(), 1f);
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.crystalgui.widget.overlay;
 
 import com.crystalgraphics.media.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
@@ -178,6 +179,7 @@ public class Dialog extends UIElement {
     /** Built lazily: a modeless dialog never needs one, and most dialogs are modeless. */
     private UIElement backdrop;
     private boolean dims;
+    private boolean dragsAnywhere;
 
     /** The window this dialog is modal INSIDE, or null when it is modal over the whole screen. */
     @Nullable
@@ -979,6 +981,32 @@ public class Dialog extends UIElement {
     }
 
 
+    /**
+     * Lets a press anywhere on it move it, not only one on its title bar: for a dialog that shows none. Its
+     * buttons and other controls still take their own presses.
+     *
+     * <pre>{@code
+     * dialog.dragFromAnywhere().showModal();
+     * }</pre>
+     */
+    public Dialog dragFromAnywhere() {
+        if (dragsAnywhere) return this;
+        dragsAnywhere = true;
+        onMouseDown.connect(event -> {
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || onControl((UIElement) event.getTarget())) return;
+            beginMove(event.getPosition().x(), event.getPosition().y());
+        });
+        return this;
+    }
+
+    // Whether the press landed on something of its own that takes presses
+    private boolean onControl(UIElement pressed) {
+        for (UIElement at = pressed; at != null && at != this; at = at.parentElement()) {
+            if (at.focusPolicy() != FocusPolicy.NONE) return true;
+        }
+        return false;
+    }
+
     private void beginMove(float pointerX, float pointerY) {
         UIDocument window = document();
         if (window == null) return;
@@ -1003,7 +1031,7 @@ public class Dialog extends UIElement {
 
         // Positional drag, zero threshold: a window must track the very first pixel, and there is no
         // competing click interpretation on a title bar to protect.
-        Drag.start(titleBar, pointerX, pointerY,
+        Drag.start(titleBar.box() == null ? this : titleBar, pointerX, pointerY,
                 (mx, my, sx, sy, dx, dy) -> applyPosition(dragStartLeft + dx, dragStartTop + dy)).follows(this);
     }
 
@@ -1038,7 +1066,8 @@ public class Dialog extends UIElement {
         Box self = box();
         Box containerBox = self == null ? null : self.host();
         Box bar = titleBar.box();
-        float caption = bar == null ? 0f : bar.height();
+        // With no title bar to keep reachable, the whole height: it stays inside, top and bottom
+        float caption = bar != null ? bar.height() : dragsAnywhere && self != null ? self.height() : 0f;
         float clampedLeft = left;
         float clampedTop = top;
         // UNCLAMPED until everything has been laid out, rather than clamped to zero: a dialog positioned

@@ -16,6 +16,11 @@ checkbox {
         background: asset("crystalgui:ore", "checkbox-box") border-box;
     }
 
+    /* Ore's tick is its sprite */
+    &::part(tick) {
+        display: none;
+    }
+
     &:hover::part(mark) {
         background: asset("crystalgui:ore", "checkbox-box-hover") border-box;
     }

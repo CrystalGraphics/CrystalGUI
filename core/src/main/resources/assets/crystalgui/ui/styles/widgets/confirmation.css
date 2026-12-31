@@ -38,6 +38,8 @@ dialog.confirmation {
     checkbox {
         /* A theme's box is the card's own colour */
         --checkbox-mark-bg: var(--confirmation-button-hover-bg);
+        --checkbox-mark-hover-bg: var(--confirmation-check-hover-bg);
+        transition: color var(--motion-fade-fast);
         gap: 8px;
         padding-top: 4px;
         color: var(--confirmation-detail-fg);
@@ -46,6 +48,11 @@ dialog.confirmation {
         &::part(mark) {
             width: 18px;
             height: 18px;
+        }
+
+        &:hover,
+        &:checked {
+            color: var(--confirmation-fg);
         }
     }
 }
@@ -94,9 +101,8 @@ dialog.confirmation {
 .confirmation-subject-where {
     color: var(--confirmation-detail-fg);
     font-size: var(--font-size-caption);
-    white-space: pre;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* Whole, over as many lines as it takes: cut off, it loses the folder's own name */
+    overflow-wrap: anywhere;
 }
 
 .confirmation-actions {

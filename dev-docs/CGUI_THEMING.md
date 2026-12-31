@@ -279,11 +279,12 @@ Islands Dark's own colours.
 | `--button-fg` | `var(--fg)` | base.css |
 | `--button-hover-bg` | `var(--pressed-bg)` | base.css |
 | `--button-pressed-bg` | `var(--pressed-bg)` | base.css |
-| `--checkbox-checked-bg` | `var(--success)` | base.css |
-| `--checkbox-checked-fg` | `var(--success-icon)` | base.css |
+| `--checkbox-checked-bg` | `var(--success-icon)` | base.css |
+| `--checkbox-checked-fg` | `var(--fg-on-accent)` | base.css |
 | `--checkbox-disabled-bg` | `var(--surface-raised)` | base.css |
 | `--checkbox-mark-bg` | `var(--surface-raised)` | base.css |
 | `--checkbox-mark-hover-bg` | `var(--hover-bg)` | base.css |
+| `--checkbox-tick-motion` | `380ms cubic-bezier(0.45, 0, 0.2, 1)` | base.css |
 | `--color-picker-bg` | `rgb(from var(--surface-panel) r g b / 90%)` | base.css |
 | `--color-picker-channel-fg` | `var(--fg-secondary)` | base.css |
 | `--color-picker-field` | `rgb(from var(--fg) r g b / 8%)` | base.css |
@@ -322,11 +323,13 @@ Islands Dark's own colours.
 | `--confirmation-border` | `var(--menu-border)` | base.css |
 | `--confirmation-button-bg` | `rgb(from var(--fg) r g b / 9%)` | base.css |
 | `--confirmation-button-hover-bg` | `rgb(from var(--fg) r g b / 15%)` | base.css |
+| `--confirmation-check-hover-bg` | `rgb(from var(--fg) r g b / 26%)` | base.css |
 | `--confirmation-delete-bg` | `color-mix(in srgb, var(--error) 80%, #4A4A4A)` | base.css |
 | `--confirmation-delete-hover-bg` | `var(--error)` | base.css |
-| `--confirmation-detail-fg` | `rgb(from var(--fg) r g b / 75%)` | base.css |
+| `--confirmation-detail-fg` | `rgb(from var(--fg) r g b / 82%)` | base.css |
 | `--confirmation-fg` | `var(--fg)` | base.css |
-| `--confirmation-glass` | `var(--menu-glass)` | base.css |
+| `--confirmation-glass` | `blur(15px) saturate(1.8) tint(var(--confirmation-glass-tint)) fallback(var(--surface-base))` | base.css |
+| `--confirmation-glass-tint` | `rgb(from var(--surface-base) r g b / 78%)` | base.css |
 | `--confirmation-shadow` | `var(--menu-shadow)` | base.css |
 | `--decoration-added` | `#81B88B` | base.css |
 | `--decoration-conflict` | `#E4676B` | base.css |

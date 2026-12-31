@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
  * }</pre>
  *
  * <ul>
+ *   <li>It can be dragged from anywhere but its buttons and checkbox.</li>
  *   <li>Cancel is always there, before the answers. Escape cancels too.</li>
  *   <li>The last {@link #primary} or {@link #delete} answer has focus, so Enter takes it. Left and Right move
  *       between the answers.</li>
@@ -71,6 +72,7 @@ public final class Confirmation {
         this.title = title;
         this.dialog = new Dialog(title);
         dialog.addClass(CLASS);
+        dialog.dragFromAnywhere();
         actions.addClass(ACTIONS_CLASS);
         Button cancel = new Button("Cancel");
         cancel.addClass(CANCEL_CLASS);

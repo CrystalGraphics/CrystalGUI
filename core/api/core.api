@@ -24888,6 +24888,7 @@ com/crystalgui/widget/control/Checkbox
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/control/Checkbox;
+  field public,static,final TICK_PART Ljava/lang/String;
   method public getGroup ()Lcom/crystalgui/widget/control/CheckboxGroup;
   method public getLabel ()Ljava/lang/String;
   method public isChecked ()Z
@@ -26503,6 +26504,8 @@ com/crystalgui/widget/overlay/Dialog
   method public getTitle ()Ljava/lang/String;
   method public getTitleBar ()Lcom/crystalgui/ui/dom/UIElement;
   method public getTitleLabel ()Lcom/crystalgui/widget/text/UIText;
+  method public dimBackdrop ()Lcom/crystalgui/widget/overlay/Dialog;
+  method public dragFromAnywhere ()Lcom/crystalgui/widget/overlay/Dialog;
   method public dimBackdrop ()Lcom/crystalgui/widget/overlay/Dialog;
   method public isModal ()Z
   method public isOpen ()Z

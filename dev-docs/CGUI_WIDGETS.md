@@ -384,10 +384,10 @@ c.setGroup(group);                      // normal usage — not group.register(c
 Checkbox current = group.getCurrent();
 ```
 
-`CheckboxGroup` is a plain object, not a node. `allowEmpty(false)` gives radio semantics. The mark is drawn by CSS
-(`checkbox:checked::part(mark)`).
+`CheckboxGroup` is a plain object, not a node. `allowEmpty(false)` gives radio semantics. The box is `::part(mark)` and the tick
+`::part(tick)`, an `svg` path the sheet draws in and out by its stroke.
 
-- Tag `checkbox` · part `mark` · pseudo `:checked :hover :active :focus :focus-visible :disabled`
+- Tag `checkbox` · parts `mark`, `tick`, `label` · pseudo `:checked :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (Checkbox page)
 
 ## 3. `Switch`
