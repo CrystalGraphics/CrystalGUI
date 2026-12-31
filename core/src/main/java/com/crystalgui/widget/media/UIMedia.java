@@ -442,6 +442,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (player == null && source != null) {
             player = source.get();
             player.loop(loop).volume(volume()).muted(isMuted());
+            player.startingQuality(wantedQuality);   // or it opens at another and reopens at this
+            player.loop(loop).volume(volume()).muted(isMuted());
             wantedQuality = MediaChoice.quality();
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
