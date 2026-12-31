@@ -107,6 +107,8 @@ public class UIVideo extends UIMedia {
     private boolean statsUp;
     private String posterAddress = "";
     private boolean started, barUp;
+    /** Whether a picture of the film has been drawn: the poster stays until one has, or a press shows black first. */
+    private boolean drawn;
     /** The style the picture was last fitted by. */
     @Nullable
     private ComputedStyle fittedBy;
@@ -364,7 +366,7 @@ public class UIVideo extends UIMedia {
     public UIVideo poster(String address) {
         posterAddress = Objects.requireNonNull(address, "address");
         poster.src().set(address);
-        poster.setDisplayed(!started && !address.isEmpty());
+        poster.setDisplayed(!drawn && !address.isEmpty());
         return this;
     }
 
@@ -458,6 +460,7 @@ public class UIVideo extends UIMedia {
     void sourceChanged() {
         cues(List.of());
         started = false;
+        drawn = false;
         setState(STARTED_STATE, false);
         poster.setDisplayed(!posterAddress.isEmpty());
     }
@@ -500,8 +503,8 @@ public class UIVideo extends UIMedia {
         if (!started && (!player.paused() || player.currentTime() > 0)) {
             started = true;
             setState(STARTED_STATE, true);
-            poster.setDisplayed(false);
         }
+        if (started && drawn) poster.setDisplayed(false);
         setState(LOADING_STATE, player.error() == null && !player.deferred() && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
         boolean up = !bar().isResting();
@@ -556,6 +559,7 @@ public class UIVideo extends UIMedia {
             picture = null;
             ctx.passes(convert);
             if (picture == null) return;
+            drawn = true;
             // The element clips what cover and none spill
             ctx.canvas().image(picture, (box.width() - width) * at.xFactor() + at.xOffset(), top, width, height);
         }

@@ -1,14 +1,12 @@
 package com.crystalgui.widget.link;
 
+import com.crystalgraphics.media.CgVideoStills;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.youtube.CgYouTube;
 import com.crystalgraphics.media.youtube.CgYouTubeVideo;
-import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
-import com.crystalgui.render.CgUiPaintContext;
-import com.crystalgui.ui.box.Box;
 import com.crystalgui.html.view.WebLink;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -57,8 +55,8 @@ import javax.annotation.Nullable;
  *   <li>A link to a picture or video file, such as a {@code .gif} or an {@code .mp4}, is that picture or video alone,
  *       in its own shape, with no card round it. It keeps the card where you set a title or author, or where the file
  *       can't be shown.</li>
- *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
- *       the player at once, paused.</li>
+ *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, is shown
+ *       by a frame taken from it, and like the rest has no player until play is pressed.</li>
  *   <li>Nothing of a YouTube video is fetched until play is pressed: not the look-up, not the video. A yt-dlp is
  *       started as the card is in a page, to wait for the press. Without yt-dlp
  *       play says how to install it and offers the browser. Never in a server's UI.</li>
@@ -71,10 +69,6 @@ import javax.annotation.Nullable;
  * </ul>
  */
 public class UILinkCard extends UIElement {
-
-    /** Seconds after it comes, then frames between one card and the next, that a player is built out of view. */
-    private static final float AHEAD_AFTER = 0.5f;
-    private static final int AHEAD_EVERY = 4;
 
     public static final Name NAME = Name.of("linkcard");
 
@@ -165,15 +159,11 @@ public class UILinkCard extends UIElement {
     /** Whether play has been pressed, and whether this has already been looked up unasked. */
     /** Whether the answer has already been asked for again, in full. */
     private boolean askedAgain;
-    /** Set as the picture is first painted: what is scrolled out of view is not. */
-    boolean seen;
     private boolean stoodBy;
-    /** The card is only its video, so it needs a player to show anything. */
-    private boolean filmAlone;
-    /** How long it has waited for one. */
-    private float unbuilt;
-    /** The frame a card last built its player at. */
-    private static long builtAt;
+    /** The video a frame is taken from, and where that frame was put; empty until asked and until it answers. */
+    private String stillOf = "", still = "";
+    /** Whether a bare video's picture has given it its shape. */
+    private boolean stillShaped;
     private boolean connected;
     /** Whether {@link #found} is what the link says now, and not what it said the last time. */
     private boolean fresh;
@@ -294,13 +284,6 @@ public class UILinkCard extends UIElement {
         return this;
     }
 
-    /* Painted is on screen: nothing outside the clip is */
-    @Override
-    public void paintContent(CgUiPaintContext context, Box box) {
-        seen = true;
-        super.paintContent(context, box);
-    }
-
     /** Opens the link in the player's browser; nothing where it is not a web page. */
     public void open() {
         URI page = WebLink.of(CgWeb.address(href));
@@ -377,18 +360,6 @@ public class UILinkCard extends UIElement {
         play.setDisplayed(true);
     }
 
-    /*
-     * On screen, at once. Otherwise after the page has shown, one card every few frames: all at once they were the
-     * page's wait, and only as they scroll into view a hitch at each
-     */
-    private void buildPlayer(float seconds) {
-        unbuilt += seconds;
-        long frame = CgFrameClock.frameIndex();
-        if (!seen && (unbuilt < AHEAD_AFTER || frame - builtAt < AHEAD_EVERY)) return;
-        builtAt = frame;
-        watch(found.film(), false);
-    }
-
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
         // A yt-dlp started now, so a press does not wait for one; it asks YouTube nothing
@@ -396,7 +367,6 @@ public class UILinkCard extends UIElement {
             stoodBy = true;
             if (player == null) CgYouTube.standBy();
         }
-        if (filmAlone && player == null) buildPlayer(seconds);
         if (!lowPicture && found.picture().endsWith("/maxresdefault.jpg") && picture.failed()) {
             lowPicture = true;
             show();
@@ -412,7 +382,11 @@ public class UILinkCard extends UIElement {
             if (picture.failed()) show();
             return;
         }
-        if (player == null || shaped && !failed) return;
+        if (player == null) {
+            shapeAsStill();
+            return;
+        }
+        if (shaped && !failed) return;
         CgMediaPlayer media = player.video.player();
         if (media == null) return;
         if (media.error() != null) {
@@ -422,6 +396,31 @@ public class UILinkCard extends UIElement {
             player.setVariable("--video-ratio", String.valueOf((float) media.videoWidth() / media.videoHeight()));
             shaped = true;
         }
+    }
+
+    private void shapeAsStill() {
+        float ratio = stillShaped || still.isEmpty() ? 0f : picture.ratio();
+        if (ratio <= 0f) return;
+        setVariable("--video-ratio", String.valueOf(ratio));
+        stillShaped = true;
+    }
+
+    /* A video with no picture of its own is shown by a frame of it, so that its player can wait for the press */
+    private void takeStill(String film) {
+        if (!connected || film.equals(stillOf)) return;
+        stillOf = film;
+        still = "";
+        stillShaped = false;
+        CgVideoStills.of(film).then(made -> {
+            if (!film.equals(stillOf) || made == null) return;
+            still = made.toString();
+            show();
+        }).onError(error -> {
+            if (!film.equals(stillOf)) return;
+            // As a video that will not play: the card goes back to being a link
+            failed = true;
+            show();
+        });
     }
 
     /* The stream, then the one file, then both asked for afresh; after that the link is all there is */
@@ -609,6 +608,10 @@ public class UILinkCard extends UIElement {
         if (lowPicture) art = art.replace("/maxresdefault.jpg", "/hqdefault.jpg");
         // A page not yet read holds the places its picture and icon will take
         boolean unread = reading && found == LinkPreview.EMPTY && art.isEmpty() && page != null;
+        if (art.isEmpty() && playable()) {
+            takeStill(found.film());
+            if (found.film().equals(stillOf)) art = still;
+        }
         picture.src().set(art);
         // A kept look-up answers before the page does, so the player was made with no picture to open on
         if (player != null && youtube) player.video.poster(art);
@@ -644,14 +647,17 @@ public class UILinkCard extends UIElement {
             if (!state.isEmpty()) setState(state, true);
             siteState = state;
         }
-
-        // Its first picture is the only one there is to show
-        filmAlone = art.isEmpty() && playable();
     }
 
     private final class Picture extends UIImage {
         boolean failed() {
             return hasFailed();
+        }
+
+        /** Width over height, or 0 until it has one. */
+        float ratio() {
+            Size size = naturalSize();
+            return size.height() > 0f ? size.width() / size.height() : 0f;
         }
     }
 

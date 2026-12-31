@@ -253,7 +253,8 @@ public final class TextSelection {
         }
         float x = event.getPosition().x(), y = event.getPosition().y();
         Box hit = document.box() == null ? null : document.box().hitTest(x, y);
-        if (hit == null || control(hit.node())) return;
+        // A listener may have removed what was pressed, and no layout has run since to take its box away
+        if (hit == null || hit.node().document() == null || control(hit.node())) return;
         if (UserSelects.used(hit.node()) == UserSelect.NONE) {
             // An app's empty space drops the selection. A `none` of an element's own keeps it, and so does a menu
             if (UserSelects.editable(hit.node()) != UserSelect.NONE && !inTopLayer(hit.node())) clear();

@@ -224,7 +224,13 @@ linkcard {
         margin-top: 0;
     }
 
+    /* As narrow as the video, so that the play button is over its middle */
+    &:state(bare):state(video)::part(thumbnail) {
+        max-width: calc(360px * var(--video-ratio));
+    }
+
     /* The video's own shape, which Java gives once it is known, and no taller than a picture */
+    &:state(bare):state(video)::part(picture),
     &:state(bare)::part(player) {
         aspect-ratio: var(--video-ratio);
         max-width: calc(360px * var(--video-ratio));
