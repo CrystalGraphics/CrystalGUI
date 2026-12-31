@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
  * }</pre>
  *
  * <ul>
+ *   <li>An {@link #option} stands at the left of the answers' row.</li>
  *   <li>It can be dragged from anywhere but its buttons and checkbox.</li>
  *   <li>Cancel is always there, before the answers. Escape cancels too.</li>
  *   <li>The last {@link #primary} or {@link #delete} answer has focus, so Enter takes it. Left and Right move
@@ -55,6 +56,8 @@ public final class Confirmation {
     public static final String CANCEL_CLASS = "confirmation-cancel";
     /** On the {@link #delete} answer, which the sheet marks with the delete icon. */
     public static final String DELETE_CLASS = "confirmation-delete";
+    /** {@code :state(has-option)} on a dialog with an {@link #option}, which the sheet makes wider. */
+    public static final String HAS_OPTION_STATE = "has-option";
     /** {@code :state(primary)} on the answer the sheet fills with the accent. */
     public static final String PRIMARY_STATE = "primary";
 
@@ -196,7 +199,10 @@ public final class Confirmation {
         }
         if (detail != null) words.append(text(detail, DETAIL_CLASS));
         if (message != null) content.append(text(message, MESSAGE_CLASS));
-        if (option != null) content.append(option);
+        if (option != null) {
+            actions.insertAt(0, option);
+            dialog.setState(HAS_OPTION_STATE, true);
+        }
         content.append(actions);
 
         // The document hosts it, not the row it was raised over, which would hear its presses

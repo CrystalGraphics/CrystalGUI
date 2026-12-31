@@ -26457,6 +26457,7 @@ com/crystalgui/widget/overlay/Confirmation
   method public open (Lcom/crystalgui/ui/dom/UIElement;)V
   method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public primary (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
+  field public,static,final HAS_OPTION_STATE Ljava/lang/String;
 com/crystalgui/widget/overlay/ContextMenu
   access public,final
   extends java/lang/Object

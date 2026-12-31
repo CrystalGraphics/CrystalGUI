@@ -6,9 +6,8 @@
  *     .confirmation-location     where it is, on one line
  *     .confirmation-detail       what the answer costs
  *     .confirmation-message      the question in full, under a header
- *     checkbox                   "Don't ask again"
- *     .confirmation-actions      .confirmation-cancel, then the answers: button, button:state(primary),
- *                                button.confirmation-delete
+ *     .confirmation-actions      checkbox ("Don't ask again", :state(has-option) on the dialog), .confirmation-cancel,
+ *                                then the answers: button, button:state(primary), button.confirmation-delete
  *   .confirmation-subject        a header: the thing asked about, its picture and .confirmation-subject-words
  *     .confirmation-subject-name, .confirmation-subject-where
  *
@@ -37,14 +36,21 @@ dialog.confirmation {
         outline: none;
     }
 
+    /* Room for the choice on the answers' row */
+    &:state(has-option) {
+        width: 540px;
+    }
+
     checkbox {
         /* A theme's box is the card's own colour */
         --checkbox-mark-bg: var(--confirmation-button-hover-bg);
         --checkbox-mark-hover-bg: var(--confirmation-check-hover-bg);
         transition: color var(--motion-fade-fast);
         gap: 8px;
-        /* Its box lines up with what is above it */
-        padding: 4px 2px 2px 0;
+        /* Its box lines up with what is above it, and it pushes the buttons to the far side */
+        padding: 2px 2px 2px 0;
+        margin-right: auto;
+        align-self: center;
         color: var(--confirmation-detail-fg);
         font-size: var(--font-size-caption);
 
