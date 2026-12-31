@@ -413,6 +413,8 @@ public class Menu extends Popover {
         item.setSubmenu(submenu);
         item.setState(MenuItem.HAS_SUBMENU_STATE, true);
         submenu.setPreferredSide(AnchoredPlacement.Side.RIGHT);
+        // Dressed as this one: it isn't inside this menu, so no selector could reach it from here
+        classes().forEach(submenu::addClass);
 
         // The affordance every native menu has: a row that leads somewhere says so. A vector chevron
         // (overlay: shape("chevron-right") in the built-in stylesheet) rather than a sprite so it works with no

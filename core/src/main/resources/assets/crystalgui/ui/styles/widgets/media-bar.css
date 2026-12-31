@@ -35,8 +35,7 @@
 /* The settings, the menus and the tooltips over a player: one glass */
 tooltip.media-bar-tooltip,
 popover.media-settings,
-menu.media-bar-menu,
-menu.media-bar-menu menu {
+menu.media-bar-menu {
     outline: none;
     background: rgb(from var(--surface-panel) r g b / 40%);
     backdrop-filter: blur(8px) saturate(1.5);
