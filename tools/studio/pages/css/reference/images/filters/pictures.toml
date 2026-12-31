@@ -27,6 +27,26 @@ window = [120, 80, 480, 360]
 crop = ".scene"
 
 [setups]
+window = """
+.card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    backdrop-filter: blur(10px) tint(#1f1f23cc);
+}
+
+.hole {
+    width: 104px;
+    height: 62px;
+    border: 1px solid #ffffff;
+    border-radius: 8px;
+}
+"""
 glass = """
 .card {
     display: flex;
@@ -94,6 +114,25 @@ half = """
     background: #2b211899;
 }
 """
+
+[[picture]]
+name = "backdrop-filter-through"
+# A window cut in a card: the card's glass is the same in every panel, the hole's filter changes. The first has no
+# through(), so it shows the card
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "hole" }] }] }] }
+setup = "window"
+on = ".hole"
+panel = [
+    { css = "backdrop-filter:\n  blur(2px);" },
+    { css = "backdrop-filter:\n  blur(0)\n  through();" },
+    { css = "backdrop-filter:\n  blur(3px)\n  through();" },
+    { css = "backdrop-filter:\n  tint(#ffd25780)\n  through();" },
+    { css = "backdrop-filter:\n  grayscale(1)\n  through();" },
+    { css = "backdrop-filter:\n  invert(1)\n  through();" },
+    { css = "backdrop-filter:\n  saturate(3)\n  through();" },
+    { css = "backdrop-filter:\n  bezel(24px)\n  ior(3)\n  chromatic(1)\n  specular(1)\n  through();" },
+]
+columns = 4
 
 [[picture]]
 name = "overview"

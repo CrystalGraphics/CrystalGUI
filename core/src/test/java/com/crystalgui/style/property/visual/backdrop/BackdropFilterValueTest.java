@@ -33,6 +33,16 @@ public class BackdropFilterValueTest {
     }
 
     @Test
+    public void throughIsKeptAndWrittenBack() {
+        CgBackdropFilter window = BackdropFilterValue.parse("blur(3px) through()");
+        assertTrue(window.through());
+        assertNotEquals(BackdropFilterValue.parse("blur(3px)"), window);
+        assertEquals(window, BackdropFilterValue.parse(BackdropFilterValue.write(window)));
+        assertTrue(window.blur(6f).through());
+        assertNull(BackdropFilterValue.parse("through(2px)"));
+    }
+
+    @Test
     public void noFilterWithAFallbackIsItsColour() {
         CgBackdropFilter solid = BackdropFilterValue.parse("none fallback(#191A1C)");
         assertTrue(BackdropFilterValue.solid(solid));
