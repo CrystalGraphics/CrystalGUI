@@ -61,6 +61,18 @@ public class MediaViewStateTest {
     }
 
     @Test
+    public void aVideoTakenOutOpensNoOtherPlayer() throws InterruptedException {
+        UIVideo video = new UIVideo();
+        video.source("silence.wav", wav());
+        assertNull("a source alone opens nothing", video.playerIfOpen());
+        document.append(video);
+        video.play();
+        until("playing", () -> video.playerIfOpen() != null && video.playerIfOpen().currentTime() > 0);
+        document.remove(video);
+        assertNull("let go, and none in its place", video.playerIfOpen());
+    }
+
+    @Test
     public void theNextOpeningWaitsPausedWhereThisOneWas() throws IOException, InterruptedException {
         File subtitles = folder.newFile("english.srt");
         Files.write(subtitles.toPath(), "1\n00:00:00,000 --> 00:00:09,000\nHello\n".getBytes(StandardCharsets.UTF_8));

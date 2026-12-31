@@ -219,7 +219,8 @@ public class UIVideo extends UIMedia {
     @Override
     void cues(List<CgTextCue> cues) {
         captions.removeAll();
-        CgMediaPlayer playing = player();
+        // Never player(): this is heard as one is let go, and would open another that nothing releases
+        CgMediaPlayer playing = playerIfOpen();
         int shown = playing == null ? -1 : playing.textTrack();
         String language = shown < 0 ? "" : playing.textTracks().get(shown).language();
         for (CgTextCue cue : cues) {
