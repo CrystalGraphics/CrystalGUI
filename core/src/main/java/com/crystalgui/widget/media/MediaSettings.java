@@ -8,6 +8,7 @@ import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.overlay.Popover;
@@ -283,7 +284,7 @@ final class MediaSettings extends Popover {
         CgMediaPlayer player = media.playerIfOpen();
         List<Row> rows = new ArrayList<>();
         if (player != null && !player.textTracks().isEmpty()) {
-            UIElement list = group("media-settings-list");
+            UIElement list = scrolled("media-settings-list");
             List<CgMediaTrack> text = player.textTracks();
             rows.add(choice("Off", () -> media.showSubtitles(-1)).in(list));
             for (int i = 0; i < text.size(); i++) {
@@ -309,7 +310,7 @@ final class MediaSettings extends Popover {
         header("Audio Track");
         CgMediaPlayer player = media.playerIfOpen();
         if (player == null) return;
-        UIElement list = group("media-settings-list");
+        UIElement list = scrolled("media-settings-list");
         List<CgMediaTrack> audio = player.audioTracks();
         List<Row> rows = new ArrayList<>();
         for (int i = 0; i < audio.size(); i++) {
@@ -398,6 +399,13 @@ final class MediaSettings extends Popover {
         group.addClass(cssClass);
         page.append(group);
         return group;
+    }
+
+    /* A scroll view, not a box with overflow: only one takes the wheel */
+    private UIElement scrolled(String cssClass) {
+        UIElement list = new ScrollerView().addClass(cssClass);
+        page.append(list);
+        return list;
     }
 
     /** A round button. Its words are a child, not its text: a workbench pads and frames a button that has text. */
