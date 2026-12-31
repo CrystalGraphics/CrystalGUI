@@ -26131,6 +26131,7 @@ com/crystalgui/widget/layout/SplitView
   method public second (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/layout/SplitView;
   method public setLimits (FF)Lcom/crystalgui/widget/layout/SplitView;
   method public setOrientation (Lcom/crystalgui/widget/layout/SplitView$Orientation;)Lcom/crystalgui/widget/layout/SplitView;
+  method public setPaneShown (IZ)Lcom/crystalgui/widget/layout/SplitView;
   method public setPaneSizeLimits (IFF)Lcom/crystalgui/widget/layout/SplitView;
   method public setPaneSnap (IZ)Lcom/crystalgui/widget/layout/SplitView;
   method public setPercentage (F)Lcom/crystalgui/widget/layout/SplitView;

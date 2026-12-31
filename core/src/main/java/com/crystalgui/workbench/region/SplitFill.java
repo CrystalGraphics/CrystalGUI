@@ -19,8 +19,8 @@ import java.util.List;
  * <p>So one part means <b>no split at all</b>: the part is mounted directly and the split holds nothing that
  * could keep measuring. Which is also the honest shape — a split of one thing is not a split.</p>
  *
- * <p>{@link WorkbenchRegions} worked this out for the frame and {@link RegionHost} needs exactly the same
- * thing for a region's two halves, one axis down. Second consumer, so it lives once.</p>
+ * <p>{@link RegionHost} mounts a region's two halves this way. {@link WorkbenchRegions} only {@link #share shares}:
+ * moving its editor in and out of a split restarts and restyles everything in it.</p>
  */
 final class SplitFill {
 
@@ -29,6 +29,23 @@ final class SplitFill {
 
     /** The smallest share a pane may be given, so a collapsed one is still findable by its divider. */
     private static final float MIN_WEIGHT = 0.02f;
+
+    /**
+     * Shares {@code split} out among the panes {@code shown} marks, by their {@code weights}, and hides the others.
+     * For a split whose panes are filled once and never moved.
+     */
+    static void share(SplitView split, boolean[] shown, float... weights) {
+        float total = 0f;
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] = shown[i] ? Math.max(MIN_WEIGHT, weights[i]) : 0f;
+            total += weights[i];
+        }
+        if (total > 0f) {
+            for (int i = 0; i < weights.length; i++) weights[i] /= total;
+        }
+        split.setWeights(weights);
+        for (int i = 0; i < shown.length; i++) split.setPaneShown(i, shown[i]);
+    }
 
     /**
      * @return the element the caller should mount — {@code split} when there are several parts, the part
