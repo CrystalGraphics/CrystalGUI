@@ -17,7 +17,7 @@
  *       ::part(notice-text)
  *       ::part(copy)         a button: the command that installs what is missing
  *       ::part(browse)       a button
- *                            :state(loading) while a pressed video is looked up, :state(ready) while one waits
+ *                            :state(loading) while a pressed video is looked up
  *   .link-card-video         that video, inside the player
  *
  * A theme sets the --link-card-* variables.
@@ -162,18 +162,6 @@ linkcard {
     &:state(reading)::part(picture) {
         background: rgb(from var(--fg) r g b / 10%);
         animation: link-card-waiting var(--link-card-spin) ease-in-out infinite alternate;
-    }
-
-    /* Loaded behind the thumbnail, which covers it. Not hidden: a video nothing draws gives its decoder back */
-    &:state(ready)::part(player) {
-        position: absolute;
-        inset: 0;
-        height: 100%;
-    }
-
-    /* Positioned, so that it paints over the player before it */
-    &:state(ready)::part(picture) {
-        position: relative;
     }
 
     &:state(video)::part(play) {

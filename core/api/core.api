@@ -26299,7 +26299,6 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final PLAY_PART Ljava/lang/String;
   field public,static,final PROVIDER_PART Ljava/lang/String;
   field public,static,final READING_STATE Ljava/lang/String;
-  field public,static,final READY_STATE Ljava/lang/String;
   field public,static,final SITE_PART Ljava/lang/String;
   field public,static,final TALL_STATE Ljava/lang/String;
   field public,static,final THUMBNAIL Lcom/crystalgui/ui/contract/State;
@@ -26314,6 +26313,7 @@ com/crystalgui/widget/link/UILinkCard
   method public href ()Ljava/lang/String;
   method public href (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
   method public open ()V
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public play ()V
   method public thumbnail (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;
   method public title (Ljava/lang/String;)Lcom/crystalgui/widget/link/UILinkCard;

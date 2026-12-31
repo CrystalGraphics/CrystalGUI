@@ -7,7 +7,6 @@ import com.crystalgraphics.media.youtube.CgYouTubeVideo;
 import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
-import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.html.view.WebLink;
@@ -31,8 +30,6 @@ import com.crystalgui.widget.text.UIText;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
@@ -62,9 +59,8 @@ import javax.annotation.Nullable;
  *       can't be shown.</li>
  *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
  *       the player at once, paused.</li>
- *   <li>A YouTube video is looked up and its start loaded as the card comes on screen, so play starts it at once
- *       ({@code -Dcrystalgui.linkcard.prepare=false} waits for the press). Without yt-dlp play says how to install
- *       it and offers the browser. Never in a server's UI.</li>
+ *   <li>Nothing of a YouTube video is fetched until play is pressed: not the look-up, not the video. Without yt-dlp
+ *       play says how to install it and offers the browser. Never in a server's UI.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
  *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
@@ -106,16 +102,9 @@ public class UILinkCard extends UIElement {
     public static final String IMAGE_STATE = "image";
     public static final String BARE_STATE = "bare";
     public static final String LOADING_STATE = "loading";
-    public static final String READY_STATE = "ready";
     public static final String READING_STATE = "reading";
 
-    private static final CgVar.Bool PREPARE = CgVar.bool("crystalgui.linkcard.prepare", true,
-            "Looks a YouTube video up and loads its start as its card comes on screen, so play starts it at once.");
-    /* A waiting player holds a decoder and some seconds of video, and a look-up runs a program */
-    private static final int MOST_WAITING = 3;
     private static final String YOUTUBE = "https://www.youtube.com/";
-    private static final Set<UILinkCard> waiting = ConcurrentHashMap.newKeySet();
-    private static final Set<UILinkCard> lookingAhead = ConcurrentHashMap.newKeySet();
 
     /** The most of a page's description the card shows, in characters. */
     private static final int DESCRIBED = 300;
@@ -173,7 +162,6 @@ public class UILinkCard extends UIElement {
     /** What the video is played from should {@link #player} fail; empty for none. */
     private String fallback = "";
     /** Whether play has been pressed, and whether this has already been looked up unasked. */
-    private boolean wanted, triedAhead;
     /** Whether the answer has already been asked for again, in full. */
     private boolean askedAgain;
     /** Set as the picture is first painted: what is scrolled out of view is not. */
@@ -250,11 +238,6 @@ public class UILinkCard extends UIElement {
             return () -> {
                 connected = false;
                 stop();
-                // One nobody asked for gives its player back with the page
-                if (hasState(READY_STATE)) {
-                    stopVideo();
-                    triedAhead = false;
-                }
             };
         });
         show();
@@ -278,8 +261,6 @@ public class UILinkCard extends UIElement {
         reading = false;
         lowPicture = false;
         fresh = false;
-        wanted = false;
-        triedAhead = false;
         askedAgain = false;
         stopLooking();
         stopVideo();
@@ -323,10 +304,8 @@ public class UILinkCard extends UIElement {
     /** What the picture and its button do: plays the card's video where it has one, else {@link #open}s the link. */
     public void play() {
         if (player != null) {
-            reveal();
             player.video.play();
         } else if (youtube) {
-            wanted = true;
             lookUp();
         } else if (!playable()) open();
         else watch(found.film(), true);
@@ -335,24 +314,21 @@ public class UILinkCard extends UIElement {
     private void lookUp() {
         notice.setDisplayed(false);
         if (!CgYouTube.installed()) {
-            if (wanted) say("Playing YouTube here needs yt-dlp. Install it, then press play again: " + CgYouTube.INSTALL, true);
+            say("Playing YouTube here needs yt-dlp. Install it, then press play again: " + CgYouTube.INSTALL, true);
             return;
         }
-        setState(LOADING_STATE, wanted);
+        setState(LOADING_STATE, true);
         if (looking != null) return;
         looking = askedAgain ? CgYouTube.lookAgain(CgWeb.address(href)) : CgYouTube.look(CgWeb.address(href));
         looking.then(video -> {
             stopLooking();
-            // Looked up unasked, it only waits where there is room; the answer is kept either way
-            if (!wanted && waiting.size() >= MOST_WAITING) return;
             fallback = video.stream().isEmpty() ? "" : video.file();
-            watch(video.best(), wanted);
+            watch(video.best(), true);
             for (CgYouTubeVideo.Caption caption : video.captions()) {
                 player.video.addTrack(() -> CgYouTube.captions(caption), caption.language(), caption.label());
             }
         }).onError(error -> {
             stopLooking();
-            if (!wanted) return;
             say("YouTube did not give this video: " + (error.cause() == null ? error.detail() : error.cause().getMessage()),
                     false);
         });
@@ -361,28 +337,7 @@ public class UILinkCard extends UIElement {
     private void stopLooking() {
         if (looking != null) looking.cancel();
         looking = null;
-        lookingAhead.remove(this);
         setState(LOADING_STATE, false);
-    }
-
-    /* One at a time, so a page of videos does not start a program for each at once */
-    private void prepare() {
-        if (!seen || triedAhead || player != null || looking != null || !PREPARE.get()) return;
-        if (!youtube || !lookingAhead.isEmpty() || waiting.size() >= MOST_WAITING) return;
-        triedAhead = true;
-        lookingAhead.add(this);
-        lookUp();
-        if (looking == null) lookingAhead.remove(this);
-    }
-
-    /* The waiting player takes the picture's place */
-    private void reveal() {
-        if (!hasState(READY_STATE)) return;
-        setState(READY_STATE, false);
-        waiting.remove(this);
-        player.video.controls(true);
-        picture.setDisplayed(false);
-        play.setDisplayed(false);
     }
 
     private void say(String text, boolean install) {
@@ -403,16 +358,8 @@ public class UILinkCard extends UIElement {
         nameThePlayer();
         player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(now)
                 .src(source);
-        // A YouTube video not yet asked for waits behind the picture and its button, showing the same picture
-        if (!now && youtube) {
-            player.video.controls(false);
-            waiting.add(this);
-            setState(READY_STATE, true);
-        } else {
-            picture.setDisplayed(false);
-            play.setDisplayed(false);
-        }
-        // Before the picture, which then covers one that is waiting
+        picture.setDisplayed(false);
+        play.setDisplayed(false);
         frame.insertAt(0, player);
     }
 
@@ -420,8 +367,6 @@ public class UILinkCard extends UIElement {
         if (player == null) return;
         player.removeSelf();
         player = null;
-        waiting.remove(this);
-        setState(READY_STATE, false);
         picture.setDisplayed(true);
         play.setDisplayed(true);
     }
@@ -440,7 +385,6 @@ public class UILinkCard extends UIElement {
 
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
-        prepare();
         if (filmAlone && player == null) buildPlayer(seconds);
         if (!lowPicture && found.picture().endsWith("/maxresdefault.jpg") && picture.failed()) {
             lowPicture = true;
@@ -449,8 +393,6 @@ public class UILinkCard extends UIElement {
         // A site with none answers its favicon's address with nothing to draw
         if (icon.failed()) icon.setDisplayed(false);
         if (player != null && youtube) {
-            // The keyboard's play key can start it too
-            if (player.video.playing()) reveal();
             recover();
             if (player == null) return;
         }
@@ -484,7 +426,7 @@ public class UILinkCard extends UIElement {
         if (!askedAgain) {
             askedAgain = true;
             lookUp();
-        } else if (wanted) {
+        } else {
             say("This video could not be played here.", false);
         }
     }
