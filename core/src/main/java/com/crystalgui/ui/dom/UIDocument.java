@@ -965,6 +965,28 @@ public final class UIDocument extends UIElement {
     }
 
     /**
+     * A number that holds while {@link #paint} would draw what it drew at the last call, or -1 while it has to be
+     * painted to know: something paints its own content unannounced, a view transition runs, or art follows the
+     * pointer. Call after {@link #frame}.
+     *
+     * <pre>{@code
+     * long version = document.pictureVersion();
+     * if (version < 0 || version != drawn) { record(document); drawn = version; }   // else the last picture stands
+     * }</pre>
+     *
+     * <p>What is drawn with a material, or is still loading, changes without this moving: the canvas counts both
+     * ({@code CgCanvas#liveDraws}, {@code #degradedDraws}), and whoever keeps a picture asks it too.</p>
+     */
+    public long pictureVersion() {
+        try (Running ignored = makeCurrent()) {
+            if (viewTransition != null || !scopedTransitions.isEmpty() || input().pointerArt() != null) return -1L;
+            BoxTree boxes = boxes();
+            boxes.composeIfDirty();
+            return boxes.paintsDynamically() ? -1L : boxes.pictureVersion();
+        }
+    }
+
+    /**
      * Paints the laid-out document into {@code ctx}, a frame its owner opened: the document owns no paint context, and
      * a viewport opens one for its content.
      */

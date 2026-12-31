@@ -21275,7 +21275,9 @@ com/crystalgui/ui/box/BoxTree
   method public layoutPasses ()I
   method public mirror (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/box/Box;)Lcom/crystalgui/ui/box/Box;
   method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
+  method public paintsDynamically ()Z
   method public pick (FFLjava/util/function/Predicate;)Lcom/crystalgui/ui/box/Box;
+  method public pictureVersion ()J
   method public root ()Lcom/crystalgui/ui/box/Box;
   method public showNearby (Z)Z
   method public standFor (Lcom/crystalgui/ui/box/Box;)V
@@ -21959,6 +21961,7 @@ com/crystalgui/ui/dom/UIDocument
   method public overlayHost (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public own (Lcom/crystalgui/ui/dom/UIDocument$Owner;)Lcom/crystalgui/ui/dom/UIDocument$Ownership;
   method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
+  method public pictureVersion ()J
   method public popupBounds ()Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;
   method public post (Ljava/lang/Runnable;)V
   method public promote (Lcom/crystalgui/ui/dom/UIElement;)V
@@ -23412,6 +23415,7 @@ com/crystalgui/viewport/CgUiViewport$Content
   extends java/lang/Object
   method public failed (Ljava/lang/Throwable;)V
   method public holds (Lcom/crystalgui/render/CgUiPaintContext;)Z
+  method public pictureVersion ()J
   method public readouts (Lcom/crystalgui/viewport/Readouts;)V
   method public,abstract frame (FII)Z
   method public,abstract paint (Lcom/crystalgui/render/CgUiPaintContext;)V
@@ -25008,6 +25012,7 @@ com/crystalgui/widget/control/TextField
   method public isReadWrite ()Z
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintDecoration (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintsDynamically ()Z
   method public presentFocused ()Lcom/crystalgui/widget/control/TextField;
   method public selectAll ()Lcom/crystalgui/widget/control/TextField;
   method public setCaretBlinkSeconds (F)Lcom/crystalgui/widget/control/TextField;

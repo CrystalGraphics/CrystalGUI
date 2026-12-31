@@ -10,6 +10,8 @@ import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.CgUiRenderer;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
+import com.crystalgui.core.trace.UiTrace;
+import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.api.canvas.CgCanvasPresenter;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.ExternalDrag;
@@ -124,6 +126,14 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
          * The document's frame at a surface of {@code width} by {@code height} pixels. False when nothing paints this
          * frame: no paint context is asked for, and nothing holds a GPU resource for it.
          */
+        /**
+         * A number that holds while {@link #paint} would draw what it drew last, asked after {@link #frame}: the
+         * viewport then commits the recorded frame again and paints nothing. -1, the default, paints every frame.
+         */
+        default long pictureVersion() {
+            return -1L;
+        }
+
         boolean frame(float deltaSeconds, int width, int height);
 
         /** Paints into the frame the viewport opened on {@code ctx}. */
@@ -165,6 +175,12 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                 public boolean frame(float deltaSeconds, int width, int height) {
                     document.frame(deltaSeconds, width, height);
                     return true;
+                @Override
+                public long pictureVersion() {
+                    // What a host adds around the document can change unannounced
+                    return beforePaint == null && overlay == null ? document.pictureVersion() : -1L;
+                }
+
                 }
 
                 @Override
@@ -197,6 +213,19 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     private volatile long commits;
     /** Host frames that showed the document. Render thread. */
     private long presented;
+    /** The last frame recorded, where it may be shown again, and what it was recorded from. The document's thread. */
+    @Nullable
+    private CgCanvasFrame kept;
+    @Nullable
+    private Content keptFrom;
+    @Nullable
+    private CgUiPaintContext keptOn;
+    private long keptVersion, keptEpoch;
+
+    /** {@code -Dcrystalgui.paint.idleSkip=false} paints every frame. */
+    private static final boolean IDLE_SKIP = !"false".equals(System.getProperty("crystalgui.paint.idleSkip"));
+    private static final int REUSED = CgTrace.name("ui-frames-unpainted");
+
     private boolean closed;
 
     private CgUiViewport(UIDocument document, Threading threading, String name) {
@@ -541,20 +570,13 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         try {
             if (content.frame(deltaSeconds, width, height)) {
                 CgUiPaintContext ctx = view.paintContext();
-                ctx.recordFrame(width, height);
-                boolean held;
-                try {
-                    content.paint(ctx);
-                    held = content.holds(ctx);
-                } catch (RuntimeException | LinkageError failed) {
-                    try {
-                        ctx.abortFrame();
-                    } catch (RuntimeException | LinkageError aborting) {
-                        failed.addSuppressed(aborting);   // the paint's own failure is the one to report
-                    }
-                    throw failed;
+                long version = IDLE_SKIP ? content.pictureVersion() : -1L;
+                frame = unchanged(content, ctx, version, width, height) ? kept : null;
+                if (frame != null) {
+                    CgTrace.add(UiTrace.FRAME, REUSED, 1);
+                } else {
+                    frame = record(content, ctx, version, width, height);
                 }
-                frame = ctx.seal(held);
             }
             out.put(TEXT_INPUT_AREA, document.input().textInputArea());
             out.put(POINTER_CAPTURED, document.input().pointerCaptureTarget() != null);
@@ -567,8 +589,57 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         }
         view.frameLog().committed(started, System.nanoTime() - started);
         boolean moves = thread.compositesMotion();
-        return new UiCommit(frame, out, ++commits, moves ? CompositorMotion.follow(document, frame) : null,
-                moves ? CompositorMotion.motions(document, frame) : List.of(), document.timeline().mapping());
+        UiCommit.Follow follow = moves ? CompositorMotion.follow(document, frame) : null;
+        List<UiCommit.Motion> motions = moves ? CompositorMotion.motions(document, frame) : List.of();
+        // The compositor moves what this frame recorded: where it ends up has to be painted
+        if (follow != null || !motions.isEmpty()) kept = null;
+        return new UiCommit(frame, out, ++commits, follow, motions, document.timeline().mapping());
+    }
+
+    private boolean unchanged(Content content, CgUiPaintContext ctx, long version, int width, int height) {
+        CgCanvasFrame last = kept;
+        if (last == null || version < 0 || version != keptVersion || content != keptFrom || ctx != keptOn
+                || ctx.replayEpoch() != keptEpoch || last.width() != width || last.height() != height) return false;
+        // An animation that started with nothing repainted yet names nodes this frame never recorded
+        return !thread.compositesMotion() || CompositorMotion.follow(document, last) == null
+                && CompositorMotion.motions(document, last).isEmpty();
+    }
+
+    private CgCanvasFrame record(Content content, CgUiPaintContext ctx, long version, int width, int height) {
+        kept = null;
+        ctx.recordFrame(width, height);
+        long live = ctx.canvas().liveDraws(), degraded = ctx.canvas().degradedDraws();
+        boolean held;
+        try {
+            content.paint(ctx);
+            held = content.holds(ctx);
+        } catch (RuntimeException | LinkageError failed) {
+            try {
+                ctx.abortFrame();
+            } catch (RuntimeException | LinkageError aborting) {
+                failed.addSuppressed(aborting);   // the paint's own failure is the one to report
+            }
+            throw failed;
+        }
+        // A material may draw otherwise next frame, and a stand-in or a hole is still being made
+        boolean whole = !held && ctx.canvas().liveDraws() == live && ctx.canvas().degradedDraws() == degraded
+                && ctx.canvas().picturesPending() == 0;
+        CgCanvasFrame frame = ctx.seal(held);
+        if (whole && version >= 0) {
+            kept = frame;
+            keptFrom = content;
+            keptOn = ctx;
+            keptVersion = version;
+            keptEpoch = ctx.replayEpoch();
+        }
+        return frame;
+    }
+
+    /** Shows {@code frame}: composited again where it is the one already presented, executed where it is new. */
+    static void present(CgCanvasPresenter presenter, CgStageFrame stage, CgCanvasFrame frame) {
+        if (presenter.presented() != frame) presenter.present(stage, frame);
+        else if (frame.picture() != null) presenter.presentAgain(stage);
+        else presenter.redraw(stage);
     }
 
     /**
@@ -578,7 +649,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     boolean show(@Nullable CgStageFrame stage, UiCommit commit) {
         CgCanvasFrame frame = commit.frame();
         if (frame == null) return false;
-        if (stage != null) view.presenter().present(stage, frame);
+        if (stage != null) present(view.presenter(), stage, frame);
         return frame.shows();
     }
 }

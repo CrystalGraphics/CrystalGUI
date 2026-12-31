@@ -383,6 +383,8 @@ public final class Box {
 
     /** {@link #retainable} for this box alone, ignoring what it hosts. Style-derived, so cached. */
     boolean selfRetainable;
+    /** Whether this box, or anything it hosts, must be painted to know what it shows. Folded as {@link #retainable} is. */
+    boolean selfDynamic, dynamic;
 
     /** Whether this box or anything it hosts filters what is behind it. @see #hasBackdrop */
     boolean hasBackdrop, selfBackdrop;

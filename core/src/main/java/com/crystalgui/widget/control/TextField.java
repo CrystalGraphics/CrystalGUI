@@ -573,6 +573,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         String next = placeholder == null ? "" : placeholder;
         if (next.equals(this.placeholder)) return this;
         this.placeholder = next;
+        repaint();
         invalidateStateMatch(PseudoClasses.PLACEHOLDER_SHOWN);
         onStyleChanged();
         // Contracted state. Without this a server setting a placeholder after the window opened wrote
@@ -941,6 +942,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Drops any selection, leaving the caret where it is. */
     public TextField clearSelection() {
         selectionAnchor = caret;
+        repaint();
         onStyleChanged();
         return this;
     }
@@ -1068,6 +1070,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Restarts the blink solid. Called from every caret movement and every text write, as browsers
      * do — a caret that blinks out from under you while you type is maddening. */
     private void resetBlink() {
+        // Every write and caret move ends here: see paintsDynamically
+        repaint();
         caretVisible = true;
         // One timer, replaced: a refocus within one frame, as a search tree's rows do, must not blink twice as fast
         blinkTimer.disconnect();
@@ -1106,6 +1110,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     public TextField setEmojiShortcodes(boolean on) {
         if (!on && shortcodes != null) shortcodes.hide();
         shortcodes = on ? (shortcodes != null ? shortcodes : new EmojiShortcodeTyping(shortcodeHost())) : null;
+        repaint();
         return this;
     }
 
@@ -1126,6 +1131,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      */
     public TextField setEmojiButton(boolean on) {
         emojiButton = on;
+        repaint();
         setState(EMOJI_BUTTON_STATE, on);
         return this;
     }
@@ -1754,6 +1760,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     public InkOverflow inkOverflow() {
         var styleGen = getStyle().getGeneralGroup();
         return CssEffects.inkOverflow(styleGen.textShadow(), CssEffects.outwardPx(styleGen));
+    }
+
+    /** What it draws changes only where it calls {@code repaint()}, so a window around an idle field keeps its picture. */
+    @Override
+    public boolean paintsDynamically() {
+        return false;
     }
 
     @Override

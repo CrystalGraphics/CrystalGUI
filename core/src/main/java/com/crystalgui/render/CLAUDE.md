@@ -87,6 +87,13 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > otherwise named in the log. `-Dcrystalgui.paint.replay=false` paints every box; `-Dcrystalgui.paint.segments=false`
 > turns the edges off.
 
+> **A document that would paint the same frame is not painted at all** (`CgUiViewport.unchanged`): the recorded frame
+> is committed again and only its picture composited. It needs `UIDocument.pictureVersion()` to hold (no box differs,
+> nothing answers `paintsDynamically()`, no view transition or pointer art) and the last frame to have drawn no
+> material, nothing still loading and no compositor motion. So one widget left dynamic repaints its whole document
+> every frame: answer `false` and call `repaint()`. A `Content` of your own opts in with `pictureVersion()`.
+> `-Dcrystalgui.paint.idleSkip=false` paints every frame.
+
 > **A box the compositor moves draws into a surface: a canvas `CgKeptLayer`.** A `will-change: transform` box (every
 > window), one following the pointer and one the compositor animates paints its subtree once into a kept picture,
 > composited under its node with its opacity and fade, so a move or a fade leaves the picture as it is. **A surface

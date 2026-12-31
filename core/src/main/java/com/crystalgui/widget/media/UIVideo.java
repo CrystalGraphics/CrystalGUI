@@ -104,6 +104,9 @@ public class UIVideo extends UIMedia {
     private boolean statsUp;
     private String posterAddress = "";
     private boolean started, barUp;
+    /** The style the picture was last fitted by. */
+    @Nullable
+    private ComputedStyle fittedBy;
     /** A single click's play or pause, held until it cannot be the first of a double click. */
     @Nullable
     private Connection click;
@@ -494,9 +497,11 @@ public class UIVideo extends UIMedia {
         }
         if (statsUp) tell(player);
         boolean up = !bar().isResting();
-        // Paused too: the subtitles move out from under the bar, or back
-        if (player.hasVideo() && (!player.paused() || up != barUp)) screen.repaint();
+        // Paused too: the subtitles move out from under the bar, or back. And object-fit is this element's style
+        ComputedStyle style = computedStyle();
+        if (player.hasVideo() && (!player.paused() || up != barUp || style != fittedBy)) screen.repaint();
         barUp = up;
+        fittedBy = style;
     }
 
     /** Where the film is drawn. */
@@ -508,6 +513,12 @@ public class UIVideo extends UIMedia {
         private CgTexture picture;
         /** The picture's size in device pixels this paint. */
         private int shownWidth, shownHeight;
+        /** Told of each new picture: by the player's events, and every frame it plays. */
+        @Override
+        public boolean paintsDynamically() {
+            return false;
+        }
+
         /** Kept, so a paint makes no lambda. A paint only records, so the picture is converted in its recording. */
         private final Consumer<CgRecording> convert =
                 recording -> picture = playing.frame(recording, shownWidth, shownHeight);

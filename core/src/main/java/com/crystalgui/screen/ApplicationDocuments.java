@@ -185,6 +185,11 @@ final class ApplicationDocuments implements AppDocuments {
             }
 
             @Override
+            public long pictureVersion() {
+                return whole.pictureVersion();
+            }
+
+            @Override
             public void paint(CgUiPaintContext ctx) {
                 long began = inline ? System.nanoTime() : 0L;
                 whole.paint(ctx);
