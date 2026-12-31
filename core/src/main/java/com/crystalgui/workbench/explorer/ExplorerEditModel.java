@@ -222,15 +222,35 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         for (CgPath file : tree.source().knownFiles()) {
             if (file.toString().startsWith(under)) files++;
         }
-        String goes = "All files and subdirectories in \"" + paths.get(0).name() + "\" will be deleted.\n";
+        String goes = "All files and subdirectories will be deleted.\n";
         return goes + (files == 0 ? undo : files + (files == 1 ? " file" : " files") + " \u00b7 " + undo);
     }
 
     // One file or folder is asked about with its picture
     private Confirmation asking(List<CgPath> paths) {
         Confirmation asked = new Confirmation(confirmation(paths));
-        if (paths.size() == 1) asked.icon(pictureOf(paths.get(0)));
+        if (paths.size() == 1) {
+            CgPath path = paths.get(0);
+            asked.icon(pictureOf(path));
+            List<String> where = foldersTo(path);
+            if (!where.isEmpty()) asked.location(middleElided(where), String.join("/", where));
+        }
         return asked;
+    }
+
+    // Each folder from the project's top down to the one {@code path} is in; none for something at the top
+    private List<String> foldersTo(CgPath path) {
+        List<String> folders = new ArrayList<>();
+        if (path.isProjectRoot()) return folders;
+        for (CgPath at = path.parent(); !at.isProjectRoot(); at = at.parent()) folders.add(0, at.name());
+        return folders;
+    }
+
+    // Both ends of a deep path say the most: which module, and what it is in
+    private static String middleElided(List<String> folders) {
+        int size = folders.size();
+        if (size <= 4) return String.join("/", folders);
+        return folders.get(0) + "/" + folders.get(1) + "/\u2026/" + folders.get(size - 2) + "/" + folders.get(size - 1);
     }
 
     // A picture file on this computer is its own thumbnail; anything else wears its icon from the tree

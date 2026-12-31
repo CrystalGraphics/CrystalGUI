@@ -3,6 +3,7 @@
  *   dialog.confirmation
  *     .confirmation-icon         beside the title, a file's icon or picture, in a .confirmation-subject
  *     .confirmation-title        what is asked, unless a header stands there
+ *     .confirmation-location     where it is, on one line
  *     .confirmation-detail       what the answer costs
  *     .confirmation-message      the question in full, under a header
  *     checkbox                   "Don't ask again"
@@ -66,6 +67,18 @@ dialog.confirmation {
     /* A file's name can be one long word */
     overflow-wrap: anywhere;
     text-wrap-style: balance;
+    line-clamp: 2;
+}
+
+.confirmation-location {
+    width: 100%;
+    /* A group of its own, or it reads as the detail's first line */
+    margin: 4px 0;
+    color: var(--confirmation-location-fg);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .confirmation-detail {

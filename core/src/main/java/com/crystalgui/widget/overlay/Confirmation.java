@@ -50,6 +50,7 @@ public final class Confirmation {
     public static final String ICON_CLASS = "confirmation-icon";
     public static final String DETAIL_CLASS = "confirmation-detail";
     public static final String MESSAGE_CLASS = "confirmation-message";
+    public static final String LOCATION_CLASS = "confirmation-location";
     public static final String ACTIONS_CLASS = "confirmation-actions";
     public static final String CANCEL_CLASS = "confirmation-cancel";
     /** On the {@link #delete} answer, which the sheet marks with the delete icon. */
@@ -65,7 +66,7 @@ public final class Confirmation {
     @Nullable
     private UIElement icon;
     @Nullable
-    private String detail, message;
+    private String detail, message, location, wholeLocation;
     @Nullable
     private Checkbox option;
     @Nullable
@@ -99,6 +100,20 @@ public final class Confirmation {
      */
     public Confirmation icon(UIElement icon) {
         this.icon = icon;
+        return this;
+    }
+
+    /**
+     * Where the thing asked about is, on one line under the title. {@code shown} may leave folders out; {@code whole}
+     * is then its tooltip.
+     *
+     * <pre>{@code
+     * new Confirmation("Delete directory \"ui\"?").location("app/src/\u2026/gui", "app/src/main/java/com/x/gui");
+     * }</pre>
+     */
+    public Confirmation location(String shown, String whole) {
+        this.location = shown;
+        this.wholeLocation = whole;
         return this;
     }
 
@@ -174,6 +189,11 @@ public final class Confirmation {
         }
         if (header != null) words.append(header);
         else words.append(text(title, TITLE_CLASS));
+        if (location != null) {
+            UIText where = text(location, LOCATION_CLASS);
+            if (!location.equals(wholeLocation)) Tooltip.attach(where, wholeLocation);
+            words.append(where);
+        }
         if (detail != null) words.append(text(detail, DETAIL_CLASS));
         if (message != null) content.append(text(message, MESSAGE_CLASS));
         if (option != null) content.append(option);

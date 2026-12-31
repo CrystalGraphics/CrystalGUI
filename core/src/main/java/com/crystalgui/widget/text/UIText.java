@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.widget.overlay.OverflowTips;
 import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.ui.box.InlineText;
@@ -1774,7 +1775,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      * lines, so they come out about even. The box keeps its size.
      */
     private float balanced(float width) {
-        if (width <= 0f || computedStyle().get(StylePropertyRegistry.TEXT_WRAP_STYLE) != TextWrapStyle.BALANCE) {
+        // Not under a line limit, as Chromium: every width then takes no more lines, and the text is squeezed to nothing
+        if (width <= 0f || maxLines() > 0
+                || computedStyle().get(StylePropertyRegistry.TEXT_WRAP_STYLE) != TextWrapStyle.BALANCE) {
             return unrounded(width);
         }
         CgShapedParagraph shaped = ensureShaped();
@@ -1849,6 +1852,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgTextLayout layout = wraps
                 ? ensureShaped().layout(wrapAt, 0f)
                 : truncatedIfNeeded(family, contentWidth);
+        if (wraps && maxLines() > 0) OverflowTips.watch(this);
         if (wraps) {
             // The lines are aligned inside the narrower width, which then sits in the box as the text aligns
             contentX += balancedShift(contentWidth, wrapAt);
@@ -2092,6 +2096,21 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return getStyle().getGeneralGroup().textOverflow() != TextOverflow.CLIP;
     }
 
+    /**
+     * Whether some of it is cut off, by {@code text-overflow} or a line limit: what {@link OverflowTips} asks before
+     * showing it whole.
+     */
+    public boolean isTruncated() {
+        Box box = box();
+        if (box == null) return false;
+        if (!wraps()) return !truncatedStringFor(resolveFamily(), lineRoom(box)).equals(content());
+        int limit = maxLines();
+        if (limit <= 0) return false;
+        // Shaped again without the limit, to see whether it would have gone on
+        CgShapedParagraph whole = styled(CgTextLayout.of(content(), resolveFamily())).maxLines(0).shape();
+        return whole.layout(balanced(lineRoom(box)), 0f).lines().size() > limit;
+    }
+
     private CgTextLayout truncatedIfNeeded(CgFontFamily family, float contentWidth) {
         String display = truncatedStringFor(family, contentWidth);
         if (display.equals(content())) return ensureShaped().layout(0f, 0f);
@@ -2121,6 +2140,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         }
         if (truncated != null && source.equals(truncatedForText) && family == truncatedForFamily
                 && contentWidth == truncatedForWidth) {
+            OverflowTips.watch(this);
             return truncated;
         }
 
@@ -2143,6 +2163,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         truncatedForText = source;
         truncatedForFamily = family;
         truncatedForWidth = contentWidth;
+        OverflowTips.watch(this);
         return best;
     }
 

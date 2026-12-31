@@ -388,6 +388,15 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     }
 
     /**
+     * What the last frame's enter and leave events went to, or null. For a hook that runs before layout, which must
+     * not ask {@link #hoverTarget}: that would answer from the frame before and keep the answer for this one.
+     */
+    @Nullable
+    public UIElement dispatchedHover() {
+        return lastFrameHover;
+    }
+
+    /**
      * The hover diff, the boundary events, the move and the wheel — once, from this frame's layout.
      *
      * @return whether the hovered element changed, which leaves {@code :hover} and anything an enter or leave

@@ -101,3 +101,8 @@ tooltip.dock-tab-tip::part(label) {
 tooltip.delayed {
     tooltip-delay: 0.5s;
 }
+
+/* The whole of a cut-off text */
+tooltip.overflow-tip {
+    tooltip-delay: 0.25s;
+}

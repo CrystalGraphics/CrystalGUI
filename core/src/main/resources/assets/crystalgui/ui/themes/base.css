@@ -258,6 +258,7 @@ theme {
     --confirmation-fg: var(--fg);
     --confirmation-border: var(--menu-border);
     --confirmation-detail-fg: rgb(from var(--fg) r g b / 82%);
+    --confirmation-location-fg: rgb(from var(--fg) r g b / 60%);
     --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);
     --confirmation-button-hover-bg: rgb(from var(--fg) r g b / 15%);
     --confirmation-check-hover-bg: rgb(from var(--fg) r g b / 26%);

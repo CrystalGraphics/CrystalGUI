@@ -23089,6 +23089,7 @@ com/crystalgui/ui/service/Input
   method public currentCursor ()Lcom/crystalgui/core/cursor/Cursor;
   method public currentCursorImage ()Lcom/crystalgraphics/platform/service/CgCursorService$Image;
   method public cursorDecoration ()Lcom/crystalgui/ui/service/CursorDecoration;
+  method public dispatchedHover ()Lcom/crystalgui/ui/dom/UIElement;
   method public dragPreview ()Lcom/crystalgui/ui/service/DragPreview;
   method public endFrame ()Z
   method public followPointer (Lcom/crystalgui/ui/dom/UIElement;)V
@@ -26441,6 +26442,7 @@ com/crystalgui/widget/overlay/Confirmation
   field public,static,final DELETE_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
+  field public,static,final LOCATION_CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final PRIMARY_STATE Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
@@ -26450,6 +26452,7 @@ com/crystalgui/widget/overlay/Confirmation
   method public detail (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public header (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public icon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public location (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public message (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public open (Lcom/crystalgui/ui/dom/UIElement;)V
   method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;
@@ -26669,6 +26672,11 @@ com/crystalgui/widget/overlay/MenuItem
   method public setCheckable (Z)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setIcon (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setSelected (Z)Lcom/crystalgui/widget/overlay/MenuItem;
+com/crystalgui/widget/overlay/OverflowTips
+  access public,final
+  extends java/lang/Object
+  field public,static,final TIP_CLASS Ljava/lang/String;
+  method public,static watch (Lcom/crystalgui/widget/text/UIText;)V
 com/crystalgui/widget/overlay/PasteAttributesDialog
   access public,final
   extends java/lang/Object
@@ -28092,6 +28100,7 @@ com/crystalgui/widget/text/UIText
   method public inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public inlineSpans (ILjava/lang/String;)Ljava/util/List;
   method public isListSymbol ()Z
+  method public isTruncated ()Z
   method public lastBaseline (F)F
   method public maxStrokeWidthEm ()F
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;

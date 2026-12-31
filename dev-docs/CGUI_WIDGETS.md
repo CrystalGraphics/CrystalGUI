@@ -978,6 +978,10 @@ Tooltip tip = Tooltip.attach(anchor, "explain this");   // shown on hover, hidde
 tip.detach();                                            // remove it again
 ```
 
+**A cut-off text needs no tooltip of its own.** A `UIText` cut short by `text-overflow` or `line-clamp` is shown whole
+while the pointer rests on it (`OverflowTips`), unless a tooltip on it or around it has something to say. Browsers
+don't do this; desktop toolkits do. `tooltip.overflow-tip` sets its delay.
+
 - **A static factory on the widget**, not `UINode.setTooltip`: the core node names no widget, and one call creates the
   tooltip and its listeners together.
 - **It is promoted to the top layer** while shown, so no ancestor's clip cuts it (`UIDocument.promote`). It stays a
@@ -1034,7 +1038,7 @@ panel.getContent().append(...);
 
 A `Dialog` with no title bar, classed `confirmation`: a title or a header of your own, a line of what it costs, an
 optional checkbox, then Cancel and the answers. `.icon(element)` puts a picture of what is asked about beside the
-title. It drags from anywhere but its controls.
+title, and `.location(shown, whole)` says where it is, on one line under it. It drags from anywhere but its controls.
 
 ```java
 new Confirmation("Delete 'a.java'?")

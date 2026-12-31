@@ -456,6 +456,25 @@ public class Tooltip extends UIElement {
         return this;
     }
 
+    /** What {@link #anchorTo} attached this to, shown or not; null where nothing did. */
+    @Nullable
+    private UIElement attachedTo;
+
+    @Nullable
+    UIElement attachedTo() {
+        return attachedTo;
+    }
+
+    /** Whether this would say something with the pointer at {@code (x, y)}. */
+    boolean saysAt(float x, float y) {
+        if (!baseText.isEmpty()) return true;
+        if (regions == null) return false;
+        for (Region region : regions) {
+            if (region.element.document() == document() && region.element.containsSurfacePoint(x, y)) return true;
+        }
+        return false;
+    }
+
     /** Set by a press on the anchor and cleared when the pointer leaves it; no tip shows in between. */
     private boolean pressedSinceEnter;
 
@@ -474,6 +493,7 @@ public class Tooltip extends UIElement {
     protected final <T extends Tooltip> T anchorTo(UIElement anchor) {
         Objects.requireNonNull(anchor, "anchor");
         Tooltip tooltip = this;
+        attachedTo = anchor;
         // NOT A CHILD OF THE ANCHOR, which is what the old engine did and what this engine cannot.
         //
         // A tooltip was an internal child of the thing it describes, so the cascade gave it colour and
