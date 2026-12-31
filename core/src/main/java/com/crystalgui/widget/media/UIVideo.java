@@ -22,6 +22,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Fullscreen;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiFileDialog;
@@ -95,7 +96,10 @@ public class UIVideo extends UIMedia {
         });
         ActionButton full = ActionButton.command(MediaCommands.FULL_SCREEN).context(this)
                 .icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen");
-        bar().append(bar().named(full));
+        // Drawn in pieces in place of its icon, so the arrows can turn round
+        full.addClass("media-bar-full");
+        full.append(new SvgElement("crystalgui:ui/media/expand.svg").addClass("media-bar-expand").setHitTest(false));
+        bar().ends(bar().named(full));
         poster.addClass("media-poster");
         poster.setHitTest(false);
         poster.setDisplayed(false);

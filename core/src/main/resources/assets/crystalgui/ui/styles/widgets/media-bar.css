@@ -515,8 +515,9 @@ popover.media-settings:state(paging):open {
 
     /* The whole sweep, however little is played, since this is only the played part */
     &::part(fill) {
-        background: linear-gradient(to right, var(--media-progress-start), var(--accent) 38%, var(--media-progress-mid) 75%,
-                var(--media-progress-end));
+        /* In OKLCH, which keeps the colours between two stops as strong as the stops */
+        background: linear-gradient(in oklch to right, var(--media-progress-start), var(--media-progress-blue) 36%,
+                var(--media-progress-mid) 70%, var(--media-progress-end));
     }
 
     &::part(spacer) {
@@ -631,4 +632,219 @@ popover.media-settings:state(paging):open {
     aspect-ratio: var(--frame-ratio);
     overflow: hidden;
     background: var(--media-letterbox);
+}
+
+/* The speaker and the full screen arrows, drawn in pieces in place of the buttons' icons, so each can move */
+.media-bar button.media-bar-mute:state(action),
+.media-bar button.media-bar-full:state(action) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overlay: none;
+}
+
+.media-bar-speaker,
+.media-bar-expand,
+.media-bar-cog {
+    width: calc(var(--media-control, 40px) * 0.6);
+    height: calc(var(--media-control, 40px) * 0.6);
+    /* Their pieces move by parts of a pixel, which snapping would turn into jumps */
+    pixel-snap: none;
+}
+
+/* The waves grow out of the cone, the far one trailing; muted, they shrink back and the cross draws itself */
+.media-bar-speaker {
+    .near,
+    .far {
+        transform-origin: 8px 8px;
+        transition: opacity var(--motion-fade-fast), transform var(--motion-morph);
+    }
+
+    .far {
+        transition: opacity var(--motion-fade), transform var(--motion-move-slow);
+    }
+
+    .cross {
+        opacity: 0;
+        stroke-dasharray: 7px;
+        stroke-dashoffset: 7px;
+        transition: opacity var(--motion-fade-fast), stroke-dashoffset var(--motion-morph);
+    }
+
+    .cross.up {
+        transition: opacity var(--motion-fade), stroke-dashoffset var(--motion-move-slow);
+    }
+}
+
+button.media-bar-mute:state(silent) > .media-bar-speaker {
+    .near,
+    .far {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+
+    .cross {
+        opacity: 1;
+        stroke-dashoffset: 0px;
+    }
+}
+
+button.media-bar-mute:state(quiet) > .media-bar-speaker .far {
+    opacity: 0;
+    transform: scale(0.6);
+}
+
+/* Two arrows, apart when pointed at. Filling the screen turns each round where it is, so it points in */
+.media-bar-expand {
+    .up,
+    .down {
+        transition: transform var(--motion-morph);
+    }
+
+    /* Each arrow's own middle */
+    .up {
+        transform-origin: 4.625px 4.625px;
+    }
+
+    .down {
+        transform-origin: 11.375px 11.375px;
+    }
+}
+
+button.media-bar-full:hover > .media-bar-expand .up {
+    transform: translate(-0.75px, -0.75px);
+}
+
+button.media-bar-full:hover > .media-bar-expand .down {
+    transform: translate(0.75px, 0.75px);
+}
+
+video:state(fullscreen) .media-bar-expand .up,
+video:state(fullscreen) .media-bar-expand .down {
+    transform: rotate(180deg);
+}
+
+/* Pointing in, they come together instead */
+video:state(fullscreen) button.media-bar-full:hover > .media-bar-expand .up {
+    transform: translate(0.5px, 0.5px) rotate(180deg);
+}
+
+video:state(fullscreen) button.media-bar-full:hover > .media-bar-expand .down {
+    transform: translate(-0.5px, -0.5px) rotate(180deg);
+}
+
+/* The cog turns as its panel opens */
+.media-bar-cog {
+    overlay: icon("crystalgui:actions/settings");
+    overlay-size: contain;
+    transition: rotate var(--motion-move);
+
+    button:state(open) > & {
+        rotate: 45deg;
+    }
+}
+
+/* TRIAL: each control on a dark see-through pill, as YouTube's are, and pointing lights a smaller pill inside it */
+.media-bar {
+    /* The menus' glass */
+    --media-pill: rgb(from var(--surface-panel) r g b / 40%);
+    --media-lit: rgb(from var(--fg) r g b / 18%);
+    /* How tall every pill is */
+    --media-control: 40px;
+}
+
+.media-bar-sound,
+.media-bar-time,
+.media-bar-ends,
+.media-bar-buttons > button:state(action) {
+    background: var(--media-pill);
+    backdrop-filter: blur(8px) saturate(1.5);
+    /* The rim: an inset shadow would sit inside the ring below, not at the edge */
+    outline: 1px solid rgb(from var(--fg) r g b / 25%);
+    outline-offset: -1px;
+}
+
+/* The ring round the lit pill */
+.media-bar-sound,
+.media-bar-time,
+.media-bar-buttons > button:state(action),
+.media-bar-ends > button:state(action) {
+    border: 4px solid transparent;
+}
+
+.media-bar-ends {
+    position-scheme: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+}
+
+.media-bar-ends > button:state(action),
+.media-bar-buttons > button:state(action),
+.media-bar-sound > button:state(action) {
+    width: var(--media-control);
+    height: var(--media-control);
+    padding: 4px;
+    filter: none;
+}
+
+/* Wider than tall in the shared pill, so the one pointed at lights as a short oval */
+.media-bar .media-bar-ends > button:state(action) {
+    width: calc(var(--media-control) + 8px);
+}
+
+.media-bar-buttons > button.media-bar-play:state(action) {
+    width: var(--media-control);
+    height: var(--media-control);
+    padding: 0;
+}
+
+/* The pill is its ring */
+.media-bar-sound > button:state(action) {
+    width: calc(var(--media-control) - 8px);
+    height: calc(var(--media-control) - 8px);
+}
+
+.media-bar-time {
+    height: var(--media-control);
+    box-sizing: border-box;
+    padding: 0 10px;
+}
+
+.media-bar-sound {
+    height: var(--media-control);
+    box-sizing: border-box;
+
+    /* Its own height would stretch a small player's pill, folded away or not */
+    > .media-bar-volume {
+        height: calc(var(--media-control) - 8px);
+    }
+}
+
+.media-bar .media-bar-sound:hover,
+.media-bar .media-bar-sound:has(> .media-bar-volume:active),
+.media-bar .media-bar-time:hover,
+.media-bar .media-bar-buttons > button:state(action):hover {
+    border-color: var(--media-pill);
+    background: var(--media-lit);
+    background-clip: padding-box;
+}
+
+.media-bar .media-bar-ends > button:state(action):hover {
+    background: var(--media-lit);
+    background-clip: padding-box;
+}
+
+/* The pill round it is what lights */
+.media-bar .media-bar-sound > button:state(action):hover {
+    background: transparent;
+}
+
+.media-bar-mark {
+    scale: 1.5;
 }

@@ -89,7 +89,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
             still = 0f;
             picture.repaint();
         });
-        ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(PictureCommands.MENU));
+        ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(PictureCommands.MENU).styled("media-bar-menu"));
         onConnected(() -> document().scheduler().afterLayoutIfAbsent(this, settle));
     }
 

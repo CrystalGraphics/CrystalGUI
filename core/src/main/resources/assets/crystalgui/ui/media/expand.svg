@@ -1,0 +1,6 @@
+<!-- Drawn for CrystalGUI: full screen as two diagonal arrows, which a player's bar turns round.
+     No width or height: what a file states, the built-in sheet cannot change. -->
+<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path class="up" d="M2.75 6.75L2.75 2.75L6.75 2.75M2.75 2.75L6.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="down" d="M13.25 9.25L13.25 13.25L9.25 13.25M13.25 13.25L9.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

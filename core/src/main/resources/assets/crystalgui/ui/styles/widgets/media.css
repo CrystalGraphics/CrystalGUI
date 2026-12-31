@@ -167,7 +167,7 @@ video.html-player {
     }
 }
 
-/* An embedded film's controls are sized by it: 7% of its shorter side, from 28px to the player's own 40px */
+/* An embedded film's controls are sized by its shorter side, from 28px up to the player's own 40px */
 video.html-player:not(:state(fullscreen)),
 video.link-card-video:not(:state(fullscreen)) {
     container-type: size;
@@ -177,19 +177,56 @@ video.link-card-video:not(:state(fullscreen)) {
     }
 
     .media-bar button:state(action) {
-        width: clamp(28px, 7cqmin, 40px);
-        height: clamp(28px, 7cqmin, 40px);
-        padding: clamp(4px, 1.05cqmin, 6px);
+        padding: 4px;
+    }
+}
+
+/* In steps rather than by cqmin, which a variable cannot carry to the sheet check */
+@container (max-width: 560px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 34px;
     }
 
-    .media-bar-buttons > button.media-bar-play:state(action) {
-        width: clamp(34px, 8.4cqmin, 48px);
-        height: clamp(34px, 8.4cqmin, 48px);
-        padding: 0;
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 3px;
+    }
+}
+
+@container (max-height: 560px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 34px;
     }
 
-    .media-bar-time {
-        padding: 4px 8px;
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 3px;
+    }
+}
+
+@container (max-width: 440px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 28px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 2px;
+    }
+}
+
+@container (max-height: 440px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        --media-control: 28px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
+        padding: 2px;
     }
 }
 
@@ -197,7 +234,7 @@ video.link-card-video:not(:state(fullscreen)) {
 @container (max-height: 480px) {
     video.html-player:not(:state(fullscreen)) .media-bar-mark,
     video.link-card-video:not(:state(fullscreen)) .media-bar-mark {
-        scale: 1.4;
+        scale: 1.05;
     }
 }
 
@@ -357,10 +394,42 @@ audio.html-player {
     }
 }
 
-/* Too narrow for the slider beside the buttons, as a tall film in a card is */
+/* Too narrow for the slider beside the buttons, as a tall film in a card is: it stands up over the speaker */
 @container (max-width: 260px) {
-    .media-bar-volume {
-        display: none;
+    .media-bar .media-bar-sound {
+        position: relative;
+        /* Its slider stands over the timeline, whose handle is at 1 */
+        z-index: 2;
+    }
+
+    /* Turned on its middle, so the placing is of the slider lying down: 80px long, above the speaker's pill */
+    .media-bar .media-bar-sound > .media-bar-volume {
+        /* Read by the bar, which puts the speaker's tooltip away: this is where it would be */
+        --volume-upright: 1;
+        position: absolute;
+        left: calc(var(--media-control, 40px) / 2 - 44px);
+        top: calc(-44px - var(--media-control, 40px) / 2 + 4px);
+        width: 80px;
+        height: calc(var(--media-control, 40px) - 8px);
+        margin: 0;
+        padding: 0 10px;
+        border-radius: var(--radius-pill);
+        background: var(--media-pill, rgb(from var(--surface-panel) r g b / 60%));
+        backdrop-filter: blur(8px) saturate(1.5);
+        rotate: -90deg;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--motion-fade-fast);
+    }
+
+    /* The row's own widths for a pointed-at slider are said again, to be outranked */
+    .media-bar .media-bar-sound:hover > .media-bar-volume,
+    .media-bar .media-bar-sound:has(> .media-bar-volume:active) > .media-bar-volume {
+        width: 80px;
+        margin: 0;
+        padding: 0 10px;
+        opacity: 1;
+        pointer-events: auto;
     }
 }
 

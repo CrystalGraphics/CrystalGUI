@@ -89,7 +89,7 @@ final class PicturePlayer extends MediaBar {
         frames.addClass("media-bar-of");
 
         ActionButton gear = button(PictureCommands.SETTINGS, ActionIcons.SETTINGS);
-        append(track(), buttons, time, space(), group("picture-player-frames", frame, frames), gear);
+        append(track(), buttons, time, space(), group("picture-player-frames", frame, frames), ends(gear));
         settings(gear, new Playback() {
             @Override
             public boolean loops() {

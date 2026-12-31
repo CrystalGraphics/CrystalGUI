@@ -11,9 +11,10 @@ import com.crystalgui.ui.box.BoxPainter;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.svg.SvgElement;
 import javax.annotation.Nullable;
 
-/** A {@link UIMedia}'s bar: the timeline with what has come of the file, then play, the skips, the volume and the time. */
+/** A {@link UIMedia}'s bar: the timeline with what has come of the file, then play, the volume and the time. */
 final class PlayerBar extends MediaBar {
 
     private final UIMedia media;
@@ -24,12 +25,14 @@ final class PlayerBar extends MediaBar {
     /** While this moves a handle itself. */
     private boolean following;
     private boolean dragging, resume;
-    private String shownSpeaker = ActionIcons.VOLUME;
 
     PlayerBar(UIMedia media) {
         this.media = media;
         ActionButton play = button(MediaCommands.PLAY).icon(ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause");
         mute = button(MediaCommands.MUTE).icon(ActionIcons.VOLUME).whenToggled(ActionIcons.MUTED, "Unmute");
+        // Drawn in pieces in place of its icon, so the waves and the cross can move
+        mute.addClass("media-bar-mute");
+        mute.append(new SvgElement("crystalgui:ui/media/speaker.svg").addClass("media-bar-speaker").setHitTest(false));
         ActionButton gear = button(MediaCommands.SETTINGS).icon(ActionIcons.SETTINGS);
 
         buffered.addClass("media-bar-buffered");
@@ -62,12 +65,10 @@ final class PlayerBar extends MediaBar {
         frame.setDisplayed(false);
         peekBox().insertAt(0, frame);
 
-        ActionButton back = button(MediaCommands.BACK).icon(ActionIcons.SKIP_BACK);
-        ActionButton forward = button(MediaCommands.FORWARD).icon(ActionIcons.SKIP_FORWARD);
         UIElement sound = group("media-bar-sound", mute, volume);
         // One pill, so the speaker names itself over the middle of it
         mute.tooltip().setCentredOn(sound);
-        append(track(), buttons(playButton(play), back, forward), sound, time(), space(), gear);
+        append(track(), buttons(playButton(play)), sound, time(), space(), ends(gear));
         settings(gear, new Playback() {
             @Override
             public boolean loops() {
@@ -110,8 +111,8 @@ final class PlayerBar extends MediaBar {
         float level = media.isMuted() ? 0f : media.volume();
         if (volume.getValue() != level) volume.setValue(level);
         following = false;
-        String speaker = speaker(level);
-        if (!speaker.equals(shownSpeaker)) mute.icon(shownSpeaker = speaker);
+        mute.setState("silent", level <= 0f);
+        mute.setState("quiet", level > 0f && level <= 0.5f);
         time((long) (now * 1000), known ? (long) (length * 1000) : length < 0 ? LIVE : -1);
         playing(media.playing() || dragging && resume);
         float part = known ? (float) Math.max(0, Math.min(1, player.buffered() / length)) : 0f;
@@ -123,14 +124,8 @@ final class PlayerBar extends MediaBar {
         }
         // Held up while there is nothing else to look at, or it is being used
         if (!media.playing() || dragging || volume.isHovered()) stir();
+        if ("1".equals(volume.variable("--volume-upright")) && mute.isHovered() && mute.tooltip().isShown()) mute.tooltip().hide();
         fade(seconds, false);
-    }
-
-    /** More waves the louder, in thirds; crossed out with no sound at all. */
-    private static String speaker(float level) {
-        if (level <= 0f) return ActionIcons.MUTED;
-        if (level <= 1f / 3f) return ActionIcons.VOLUME_LOW;
-        return level <= 2f / 3f ? ActionIcons.VOLUME_MEDIUM : ActionIcons.VOLUME;
     }
 
     /** The picture at the time pointed at, once the player has made it. */

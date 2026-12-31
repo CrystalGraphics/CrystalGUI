@@ -26301,6 +26301,7 @@ com/crystalgui/widget/media/MediaBar
   field public,static,final SKIPPING_STATE Ljava/lang/String;
   method protected <init> ()V
   method protected,final closeSettings ()V
+  method protected final varargs ends ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method protected,final fade (FZ)V
   method protected,final glide (FF)F
   method protected,final hush ()V

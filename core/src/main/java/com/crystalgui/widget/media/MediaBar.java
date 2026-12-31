@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
  *             .whenToggled(ActionIcons.PAUSE, "Pause");
  *
  *     TapeBar() {
- *         append(track(), buttons(playButton(play)), time(), space(), gear);
+ *         append(track(), buttons(playButton(play)), time(), space(), ends(gear));
  *         settings(gear, tape);                        // Loop and Playback Speed, behind the gear
  *         timeline().setRange(0f, tape.length());
  *     }
@@ -134,6 +134,8 @@ public class MediaBar extends UIElement {
     protected final void settings(ActionButton gear, Playback playback) {
         this.gear = gear;
         gear.addClass("media-bar-settings");
+        // The cog is its own element, so it turns without the lit pill round it
+        gear.append(new UIElement().addClass("media-bar-cog").setHitTest(false));
         corner.addClass("media-bar-menu-anchor");
         corner.setHitTest(false);
         append(corner);
@@ -279,6 +281,22 @@ public class MediaBar extends UIElement {
         }
     }
 
+    private final UIElement ends = group("media-bar-ends");
+
+    /**
+     * The row's far end, drawn as one piece: {@code children} join what is already in it, in order. Append it once, after
+     * {@link #space}.
+     *
+     * <pre>{@code
+     * append(track(), buttons(play), time(), space(), ends(gear));
+     * ends(named(fullScreen));      // later, from outside: after the gear
+     * }</pre>
+     */
+    protected final UIElement ends(UIElement... children) {
+        ends.append(children);
+        return ends;
+    }
+
     protected static UIElement buttons(UIElement... children) {
         return group("media-bar-buttons", children);
     }
@@ -350,6 +368,7 @@ public class MediaBar extends UIElement {
      */
     protected final void fade(float seconds, boolean busy) {
         boolean open = isSettingsOpen();
+        if (gear != null) gear.setState("open", open);
         if (open) {
             settings.tick();
             hush();
