@@ -214,7 +214,7 @@ menu.jump-list {
 
 taskbar > .window-preview,
 .window-preview-row {
-    transition: opacity var(--preview-open, 220ms ease-out), transform var(--preview-open, 220ms ease-out),
+    transition: opacity var(--preview-open), transform var(--preview-open),
                 display 83ms linear;
 
     /* WinUI's flyout close, after which TaskbarPreviews hides it */
@@ -246,7 +246,7 @@ menu.jump-list {
 /* ── Peek ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 .desktop-windows > window {
-    transition: opacity var(--peek-fade, 150ms ease-out);
+    transition: opacity var(--peek-fade);
 
     &:state(peeked-away) {
         opacity: 0;
@@ -261,7 +261,7 @@ menu.jump-list {
     height: 100%;
     overflow: visible;
     opacity: 0;
-    transition: opacity var(--peek-fade, 150ms ease-out);
+    transition: opacity var(--peek-fade);
 
     &:state(on) {
         opacity: 1;
@@ -271,18 +271,18 @@ menu.jump-list {
         position: absolute;
         box-sizing: border-box;
         border-radius: var(--window-radius);
-        outline: 2px solid var(--peek-accent, var(--accent));
+        outline: 2px solid var(--peek-accent);
         outline-offset: 0;
         /* A glow round the window, and a shadow wide enough to dim the whole desktop outside it */
-        box-shadow: 0 0 28px 6px var(--peek-accent, var(--accent)), 0 0 0 4000px var(--peek-dim, #00000073);
+        box-shadow: 0 0 28px 6px var(--peek-accent), 0 0 0 4000px var(--peek-dim);
     }
 
     > .peek-outline {
         position: absolute;
         box-sizing: border-box;
-        border: 1px solid var(--peek-outline, #FFFFFF59);
+        border: 1px solid var(--peek-outline);
         border-radius: var(--window-radius);
-        background-color: var(--peek-outline-bg, #FFFFFF0D);
+        background-color: var(--peek-outline-bg);
     }
 
     > .window-thumbnail {

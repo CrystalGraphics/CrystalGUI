@@ -1,5 +1,9 @@
 package com.crystalgui.workbench.explorer;
 
+import com.crystalgui.ui.input.keymap.KeyStroke;
+import com.crystalgui.core.undo.UndoCommands;
+import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.overlay.Confirmation;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.workbench.LinkedFiles;
 import com.crystalgui.ui.service.LinkedPicture;
@@ -22,7 +26,6 @@ import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.widget.collection.tree.TreeEditModel;
-import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.workbench.WorkbenchContext;
 import com.crystalgui.workbench.WorkbenchSettings;
 
@@ -169,15 +172,28 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
                 // that fails must not keep the file they asked to delete.
                 CgReply.all(reverts).always(deleteFiles);
             };
-            InputDialog.confirm(tree, "Delete", unsavedConfirmation(paths, unsaved),
-                    "Your changes will be lost if you don't save them.", "Delete", revertThenDelete);
+            new Confirmation(confirmation(paths))
+                    .detail("Your unsaved changes will be lost.")
+                    .delete("Delete", revertThenDelete)
+                    .open(tree);
             return;
         }
         if (!Boolean.TRUE.equals(workbench.resolve(WorkbenchSettings.CONFIRM_DELETE))) {
             deleteFiles.run();
             return;
         }
-        InputDialog.confirm(tree, "Delete", confirmation(paths), "Delete", deleteFiles);
+        Checkbox keep = new Checkbox("Don't ask again");
+        new Confirmation(confirmation(paths))
+                .detail("You can undo this with " + KeyStroke.parse(UndoCommands.UNDO_CHORD) + ".")
+                .option(keep)
+                .delete("Delete", () -> {
+                    if (keep.isChecked()) {
+                        WorkbenchSettings.host(tree, workbench)
+                                .set(WorkbenchSettings.EDITED_AT, WorkbenchSettings.CONFIRM_DELETE, false);
+                    }
+                    deleteFiles.run();
+                })
+                .open(tree);
     }
 
     /** Open documents with unsaved work at or under {@code paths}. */
@@ -194,17 +210,6 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             }
         }
         return unsaved;
-    }
-
-    /** VS Code's wording, which names what is lost rather than only what is deleted. */
-    private String unsavedConfirmation(List<CgPath> paths, List<Document> unsaved) {
-        if (paths.size() > 1) return "You are deleting files with unsaved changes. Do you want to continue?";
-        CgPath path = paths.get(0);
-        if (!tree.isDirectory(path)) {
-            return "You are deleting '" + path.name() + "' with unsaved changes. Do you want to continue?";
-        }
-        return "You are deleting '" + path.name() + "' with unsaved changes in " + unsaved.size()
-                + (unsaved.size() == 1 ? " file" : " files") + ". Do you want to continue?";
     }
 
     private String confirmation(List<CgPath> paths) {

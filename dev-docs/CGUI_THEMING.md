@@ -318,6 +318,16 @@ Islands Dark's own colours.
 | `--config-slider-fill` | `var(--success)` | base.css |
 | `--config-swatch-border` | `var(--border-base)` | base.css |
 | `--config-value-fg` | `var(--fg)` | base.css |
+| `--confirmation-bg` | `var(--menu-bg)` | base.css |
+| `--confirmation-border` | `var(--menu-border)` | base.css |
+| `--confirmation-button-bg` | `rgb(from var(--fg) r g b / 9%)` | base.css |
+| `--confirmation-button-hover-bg` | `rgb(from var(--fg) r g b / 15%)` | base.css |
+| `--confirmation-delete-bg` | `color-mix(in srgb, var(--error) 80%, #4A4A4A)` | base.css |
+| `--confirmation-delete-hover-bg` | `var(--error)` | base.css |
+| `--confirmation-detail-fg` | `rgb(from var(--fg) r g b / 75%)` | base.css |
+| `--confirmation-fg` | `var(--fg)` | base.css |
+| `--confirmation-glass` | `var(--menu-glass)` | base.css |
+| `--confirmation-shadow` | `var(--menu-shadow)` | base.css |
 | `--decoration-added` | `#81B88B` | base.css |
 | `--decoration-conflict` | `#E4676B` | base.css |
 | `--decoration-deleted` | `#C74E39` | base.css |
@@ -796,12 +806,18 @@ Islands Dark's own colours.
 | `--panel-header-icon-selected-bg` | `var(--pressed-bg)` | base.css |
 | `--panel-header-sep` | `var(--surface-base)` | base.css |
 | `--panel-min-height` | `120px` | base.css |
+| `--peek-accent` | `var(--accent)` | base.css |
+| `--peek-dim` | `#00000073` | base.css |
+| `--peek-fade` | `150ms ease-out` | base.css |
+| `--peek-outline` | `#FFFFFF59` | base.css |
+| `--peek-outline-bg` | `#FFFFFF0D` | base.css |
 | `--picture-square-a` | `light-dark(#E6E6E6, #2B2D30)` | base.css |
 | `--picture-square-b` | `light-dark(#FFFFFF, #393B40)` | base.css |
 | `--pressed-bg` | `#35373B` | crystal-dark.css |
 | `--preview-close-hover-bg` | `var(--error)` | base.css |
 | `--preview-close-hover-fg` | `var(--fg-on-accent)` | base.css |
 | `--preview-fg` | `var(--fg)` | base.css |
+| `--preview-open` | `220ms ease-out` | base.css |
 | `--preview-surface-bg` | `var(--surface-editor)` | base.css |
 | `--preview-thumbnail-bg` | `var(--surface-base)` | base.css |
 | `--problems-bg` | `transparent` | base.css |

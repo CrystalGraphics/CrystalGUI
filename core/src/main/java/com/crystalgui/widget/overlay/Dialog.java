@@ -116,6 +116,8 @@ public class Dialog extends UIElement {
     public static final String CLOSE_CLASS = "dialog-close";
     /** The modal scrim, {@code ::backdrop} to a sheet — see {@link #showModal()}. */
     public static final String BACKDROP_CLASS = "dialog-backdrop";
+    /** {@code :state(dimmed)} on the backdrop of a dialog that {@link #dimBackdrop dims the page}. */
+    public static final String DIMMED_STATE = "dimmed";
 
     /**
      * On the dialog while it is open.
@@ -175,6 +177,7 @@ public class Dialog extends UIElement {
     private boolean modal;
     /** Built lazily: a modeless dialog never needs one, and most dialogs are modeless. */
     private UIElement backdrop;
+    private boolean dims;
 
     /** The window this dialog is modal INSIDE, or null when it is modal over the whole screen. */
     @Nullable
@@ -467,6 +470,22 @@ public class Dialog extends UIElement {
     }
 
     /**
+     * Darkens what is behind this dialog while it is modal. Without it a modal blocks the page and leaves its
+     * look alone.
+     *
+     * <pre>{@code
+     * dialog.dimBackdrop().showModal();
+     * }</pre>
+     *
+     * <p>A sheet can colour the backdrop itself through {@code dialog::backdrop}, with or without this call.</p>
+     */
+    public Dialog dimBackdrop() {
+        dims = true;
+        if (backdrop != null) backdrop.setState(DIMMED_STATE, true);
+        return this;
+    }
+
+    /**
      * The spec's <b>dialog focusing steps</b>: the focus delegate (first focusable descendant), else the
      * dialog itself. There is no {@code autofocus} attribute here, so that tier is skipped — a caller who
      * wants a specific control focused should request it after showing.
@@ -515,6 +534,7 @@ public class Dialog extends UIElement {
         if (backdrop == null) {
             backdrop = new UIElement();
             backdrop.addClass(BACKDROP_CLASS);
+            backdrop.setState(DIMMED_STATE, dims);
             backdrop.setHitTest(false);
             backdrop.setInert(true);
             setBackdrop(backdrop);

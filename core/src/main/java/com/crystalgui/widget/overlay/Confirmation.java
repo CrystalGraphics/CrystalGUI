@@ -1,0 +1,164 @@
+package com.crystalgui.widget.overlay;
+
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.text.UIText;
+
+import javax.annotation.Nullable;
+
+/**
+ * A question before an action: a card with no title bar, saying what is about to happen, then Cancel and the answers.
+ *
+ * <pre>{@code
+ * new Confirmation("Delete 'a.java'?")
+ *         .detail("You can undo this with Ctrl+Z.")
+ *         .delete("Delete", this::deleteFile)
+ *         .open(row);
+ * }</pre>
+ *
+ * <p>With something of your own above the question, a checkbox and two answers:</p>
+ *
+ * <pre>{@code
+ * Checkbox keep = new Checkbox("Don't ask again");
+ * new Confirmation("Open Project")
+ *         .header(projectHeader)                       // drawn in place of the title
+ *         .message("Where would you like to open this project?")
+ *         .option(keep)                                // read keep.isChecked() in an answer
+ *         .answer("New Window", this::openBeside)
+ *         .primary("This Window", this::openHere)
+ *         .open(host);
+ * }</pre>
+ *
+ * <ul>
+ *   <li>Cancel is always there, before the answers. Escape cancels too.</li>
+ *   <li>The last {@link #primary} or {@link #delete} answer has focus, so Enter takes it. Left and Right move
+ *       between the answers.</li>
+ *   <li>An answer runs after the card has closed. {@link #open} does nothing from an element out of any
+ *       document.</li>
+ * </ul>
+ */
+public final class Confirmation {
+
+    /** On the dialog, for a sheet. */
+    public static final String CLASS = "confirmation";
+
+    public static final String TITLE_CLASS = "confirmation-title";
+    public static final String DETAIL_CLASS = "confirmation-detail";
+    public static final String MESSAGE_CLASS = "confirmation-message";
+    public static final String ACTIONS_CLASS = "confirmation-actions";
+    public static final String CANCEL_CLASS = "confirmation-cancel";
+    /** On the {@link #delete} answer, which the sheet marks with the delete icon. */
+    public static final String DELETE_CLASS = "confirmation-delete";
+    /** {@code :state(primary)} on the answer the sheet fills with the accent. */
+    public static final String PRIMARY_STATE = "primary";
+
+    private final Dialog dialog;
+    private final UIElement actions = new UIElement();
+    private final String title;
+    @Nullable
+    private UIElement header;
+    @Nullable
+    private String detail, message;
+    @Nullable
+    private Checkbox option;
+    @Nullable
+    private Button focused;
+
+    /** @param title what is asked, and the dialog's name. */
+    public Confirmation(String title) {
+        this.title = title;
+        this.dialog = new Dialog(title);
+        dialog.addClass(CLASS);
+        actions.addClass(ACTIONS_CLASS);
+        Button cancel = new Button("Cancel");
+        cancel.addClass(CANCEL_CLASS);
+        cancel.onPressed.connect(dialog::close);
+        actions.append(cancel);
+    }
+
+    /** Draws {@code header} at the top in place of the title, such as the thing asked about with its picture. */
+    public Confirmation header(UIElement header) {
+        this.header = header;
+        return this;
+    }
+
+    /** A smaller line under the title: what the answer costs, or how to take it back. */
+    public Confirmation detail(String detail) {
+        this.detail = detail;
+        return this;
+    }
+
+    /** The question in full, for a card whose title is its {@link #header}. */
+    public Confirmation message(String message) {
+        this.message = message;
+        return this;
+    }
+
+    /** A choice beside the answer, such as "Don't ask again". Read it inside the answer. */
+    public Confirmation option(Checkbox option) {
+        this.option = option;
+        return this;
+    }
+
+    /** A plain answer. */
+    public Confirmation answer(String label, Runnable run) {
+        add(label, run);
+        return this;
+    }
+
+    /** The answer expected, filled with the accent. */
+    public Confirmation primary(String label, Runnable run) {
+        Button button = add(label, run);
+        button.setState(PRIMARY_STATE, true);
+        focused = button;
+        return this;
+    }
+
+    /** An answer that deletes something: red, with the delete icon. */
+    public Confirmation delete(String label, Runnable run) {
+        Button button = add(label, run);
+        button.addClass(DELETE_CLASS);
+        button.setPreIcon(new UIElement());
+        focused = button;
+        return this;
+    }
+
+    private Button add(String label, Runnable run) {
+        Button button = new Button(label);
+        button.onPressed.connect(() -> {
+            dialog.close();
+            run.run();
+        });
+        actions.append(button);
+        return button;
+    }
+
+    /** Shows it, modal, over the window {@code from} is in. Once only. */
+    public void open(@Nullable UIElement from) {
+        UIDocument window = from == null ? null : from.document();
+        if (window == null) return;
+        UIElement content = dialog.getContent();
+        if (header != null) content.append(header);
+        else content.append(text(title, TITLE_CLASS));
+        if (detail != null) content.append(text(detail, DETAIL_CLASS));
+        if (message != null) content.append(text(message, MESSAGE_CLASS));
+        if (option != null) content.append(option);
+        content.append(actions);
+
+        // The document hosts it, not the row it was raised over, which would hear its presses
+        dialog.setTheme(Tooltip.themeAround(from));
+        window.addOverlay(dialog, null);
+        dialog.removeWhenClosed();
+        dialog.showModal();
+        // After showModal, whose focusing steps run inside it
+        if (focused != null) window.focus().requestFocus(focused);
+    }
+
+    private static UIText text(String words, String cssClass) {
+        UIText text = new UIText(words);
+        text.addClass(cssClass);
+        return text;
+    }
+}

@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.widget.overlay.Dialog;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -153,7 +154,7 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
             float radius = style.get(BorderRadiusProperties.TOP_LEFT_X).resolve(each.width()) * each.zoom() / layer.zoom();
             out.add(new Glass(r[0], r[1], r[2], r[3], filter, radius, each.opacity()));
             now.add(each.node());
-            each.node().setBackdropBehind(true, under(drawn, i, each.zoom() / layer.zoom()));
+            each.node().setBackdropBehind(true, under(layer, drawn, i, each.zoom() / layer.zoom()));
         }
         for (UIElement was : glazed) if (!now.contains(was)) was.setBackdropBehind(false);
         glazed.clear();
@@ -163,13 +164,15 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
 
     /**
      * Where popup {@code i} is over popups shown before it, in its own pixels: there it filters them itself, as the
-     * shell's glass is under the whole picture. Null where it is over none.
+     * shell's glass is under the whole picture. Null where it is over none. A modal's backdrop is none: a popup
+     * filtering that sheet would see nothing of the window through it, and show its fallback colour.
      */
     @Nullable
-    private static float[][] under(float[][] drawn, int i, float zoom) {
+    private static float[][] under(Box layer, float[][] drawn, int i, float zoom) {
         float[] r = drawn[i];
         List<float[]> out = new ArrayList<>();
         for (int j = 0; j < i; j++) {
+            if (layer.children().get(j).node() instanceof UIElement below && below.hasClass(Dialog.BACKDROP_CLASS)) continue;
             float x0 = Math.max(r[0], drawn[j][0]), y0 = Math.max(r[1], drawn[j][1]);
             float x1 = Math.min(r[2], drawn[j][2]), y1 = Math.min(r[3], drawn[j][3]);
             if (x1 > x0 && y1 > y0) {

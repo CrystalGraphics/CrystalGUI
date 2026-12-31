@@ -1,0 +1,162 @@
+/* A question before an action: a card with no title bar, over the dimmed page.
+ *
+ *   dialog.confirmation
+ *     .confirmation-title        what is asked, unless a header stands there
+ *     .confirmation-detail       what the answer costs
+ *     .confirmation-message      the question in full, under a header
+ *     checkbox                   "Don't ask again"
+ *     .confirmation-actions      .confirmation-cancel, then the answers: button, button:state(primary),
+ *                                button.confirmation-delete
+ *   .confirmation-subject        a header: the thing asked about, its picture and .confirmation-subject-words
+ *     .confirmation-subject-name, .confirmation-subject-where
+ *
+ * A theme sets --confirmation-*.
+ */
+
+dialog.confirmation {
+    width: 440px;
+    max-width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--radius-card);
+    /* A menu's surface */
+    background: var(--confirmation-bg);
+    backdrop-filter: var(--confirmation-glass);
+    box-shadow: var(--confirmation-shadow);
+    /* The pulse draws over this outline, so it keeps its width */
+    outline-color: var(--confirmation-border);
+
+    > .dialog-title-bar {
+        display: none;
+    }
+
+    > .dialog-content {
+        gap: 8px;
+        padding: 20px 20px 16px;
+        outline: none;
+    }
+
+    checkbox {
+        /* A theme's box is the card's own colour */
+        --checkbox-mark-bg: var(--confirmation-button-hover-bg);
+        gap: 8px;
+        padding-top: 4px;
+        color: var(--confirmation-detail-fg);
+        font-size: var(--font-size-caption);
+
+        &::part(mark) {
+            width: 18px;
+            height: 18px;
+        }
+    }
+}
+
+.confirmation-title {
+    width: 100%;
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    /* A file's name can be one long word */
+    overflow-wrap: anywhere;
+}
+
+.confirmation-detail {
+    width: 100%;
+    color: var(--confirmation-detail-fg);
+    font-size: var(--font-size-caption);
+}
+
+.confirmation-message {
+    width: 100%;
+    font-size: var(--font-size-small);
+}
+
+.confirmation-subject {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.confirmation-subject-words {
+    width: 0;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.confirmation-subject-name {
+    font-size: var(--font-size-label);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-subject-where {
+    color: var(--confirmation-detail-fg);
+    font-size: var(--font-size-caption);
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.confirmation-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+
+    > button {
+        padding: 6px 16px;
+        gap: 6px;
+        background: var(--confirmation-button-bg);
+        font-size: var(--font-size-small);
+        transition: background-color var(--motion-fade-fast);
+
+        &:hover {
+            background: var(--confirmation-button-hover-bg);
+        }
+    }
+
+    > button.confirmation-cancel {
+        background: transparent;
+        color: var(--confirmation-detail-fg);
+
+        &:hover {
+            background: var(--confirmation-button-bg);
+            color: var(--confirmation-fg);
+        }
+    }
+
+    > button:state(primary),
+    > button.confirmation-delete {
+        color: var(--fg-on-accent);
+        font-weight: 600;
+    }
+
+    > button:state(primary) {
+        background: var(--accent);
+
+        &:hover {
+            background: var(--accent-hover);
+        }
+    }
+
+    > button.confirmation-delete {
+        background: var(--confirmation-delete-bg);
+
+        &:hover {
+            background: var(--confirmation-delete-hover-bg);
+        }
+
+        &::part(pre-icon) {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            overlay: icon("crystalgui:actions/delete");
+            overlay-size: contain;
+        }
+    }
+}

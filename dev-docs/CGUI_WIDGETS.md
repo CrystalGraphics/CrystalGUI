@@ -1030,6 +1030,21 @@ panel.getContent().append(...);
   (Dialog page, modal page)
 - Combines with `resize` (§12).
 
+### `Confirmation` — a question before an action (`widget.overlay`)
+
+A `Dialog` with no title bar, classed `confirmation`: a title or a header of your own, a line of what it costs, an
+optional checkbox, then Cancel and the answers.
+
+```java
+new Confirmation("Delete 'a.java'?")
+        .detail("You can undo this with Ctrl+Z.")
+        .delete("Delete", this::deleteFile)        // red, with the delete icon; .primary(...) for the accent
+        .open(row);
+```
+
+Styled by `widgets/confirmation.css`; a theme sets `--confirmation-*`. Delete, Delete Project, Remove Folder and
+Open Project use it. The other yes/no questions still use `InputDialog`, until they're moved over.
+
 ## 11b. `Popover`, `Menu`, `MenuItem`, `Dropdown`
 
 The Popover API, and the two widgets on it. **A dropdown and a context menu are the same class**, `Menu`, anchored to

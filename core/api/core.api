@@ -26440,6 +26440,26 @@ com/crystalgui/widget/overlay/ContextMenu
   method public build (Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
   method public contributions (Lcom/crystalgui/core/command/MenuId;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public item (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
+com/crystalgui/widget/overlay/Confirmation
+  access public,final
+  extends java/lang/Object
+  field public,static,final ACTIONS_CLASS Ljava/lang/String;
+  field public,static,final CANCEL_CLASS Ljava/lang/String;
+  field public,static,final CLASS Ljava/lang/String;
+  field public,static,final DELETE_CLASS Ljava/lang/String;
+  field public,static,final DETAIL_CLASS Ljava/lang/String;
+  field public,static,final MESSAGE_CLASS Ljava/lang/String;
+  field public,static,final PRIMARY_STATE Ljava/lang/String;
+  field public,static,final TITLE_CLASS Ljava/lang/String;
+  method public <init> (Ljava/lang/String;)V
+  method public answer (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public delete (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public detail (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public header (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public message (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public open (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public primary (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public addSubtitles (Ljava/util/List;)Lcom/crystalgui/widget/media/UIVideo;
   method public item (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public rows (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/overlay/ContextMenu;
@@ -26465,6 +26485,7 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_STATE Ljava/lang/String;
   field public,static,final PULSE_STATE Ljava/lang/String;
+  field public,static,final DIMMED_STATE Ljava/lang/String;
   field public,static,final TITLE Lcom/crystalgui/ui/contract/State;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
   method protected connected ()V
@@ -26482,6 +26503,7 @@ com/crystalgui/widget/overlay/Dialog
   method public getTitle ()Ljava/lang/String;
   method public getTitleBar ()Lcom/crystalgui/ui/dom/UIElement;
   method public getTitleLabel ()Lcom/crystalgui/widget/text/UIText;
+  method public dimBackdrop ()Lcom/crystalgui/widget/overlay/Dialog;
   method public isModal ()Z
   method public isOpen ()Z
   method public isPresented ()Z
@@ -30909,7 +30931,6 @@ com/crystalgui/workbench/projects/ProjectIcon
 com/crystalgui/workbench/projects/ProjectWindows
   access public,final
   extends java/lang/Object
-  field public,static,final DIALOG_CLASS Ljava/lang/String;
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
   field public,static,final SHOWN_STATE Ljava/lang/String;
   method public canOpenFolder ()Z

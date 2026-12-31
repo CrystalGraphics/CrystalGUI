@@ -7,7 +7,7 @@
  *       .dialog-close
  *     .dialog-content
  *       .dialog-actions          the row of buttons at the end
- *   .dialog-backdrop             covers the page behind a modal dialog
+ *   .dialog-backdrop             covers the page behind a modal dialog; :state(dimmed) if the dialog asked
  *   dialog.dialog-floating       a glass dialog: a rounded close button, red when pointed at
  *
  * A theme sets --dialog-*, and how they come and go with --motion-fade.
@@ -118,12 +118,15 @@ dialog {
         top: 0;
         width: 100%;
         height: 100%;
-        background: var(--dialog-backdrop);
     }
 
     .dialog-close {
         display: flex;
     }
+}
+
+.dialog-backdrop:state(dimmed) {
+    background: var(--dialog-backdrop);
 }
 
 dialog.dialog-floating .dialog-title-bar button.dialog-close {

@@ -21,9 +21,8 @@ import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Input;
-import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
-import com.crystalgui.widget.overlay.Dialog;
+import com.crystalgui.widget.overlay.Confirmation;
 import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.workbench.app.WorkbenchApplication;
@@ -60,8 +59,6 @@ public final class ProjectWindows {
     public enum OpenIn {
         ASK, THIS_WINDOW, NEW_WINDOW
     }
-
-    public static final String DIALOG_CLASS = "open-project";
 
     private final AppContext context;
     private final Application window;
@@ -185,7 +182,7 @@ public final class ProjectWindows {
         else if (CgModifiers.hasCtrl(held) || CgModifiers.hasShift(held) || isOpen(id)) openInNewWindow(id);
         else if (preferred.get() == OpenIn.THIS_WINDOW) replace(id);
         else if (preferred.get() == OpenIn.NEW_WINDOW) openInNewWindow(id);
-        else ask(id, name);
+        else ask(id);
     }
 
     /** In a window of its own, or the one already showing it. */
@@ -254,13 +251,36 @@ public final class ProjectWindows {
 
     /** Asks first. Every window showing it becomes the welcome screen. */
     public void delete(FsMessages.ProjectEntry entry) {
-        String name = "\u201c" + entry.displayName() + "\u201d";
-        InputDialog.confirm(host, entry.opened() ? "Remove Folder" : "Delete Project",
-                entry.opened() ? "Remove " + name + " from your projects? The folder stays where it is."
-                        : "Delete " + name + "?",
-                entry.opened() ? "Remove" : "Delete", () -> workspace.deleteProject(entry.id())
-                        .onError(failure -> Notifications.show(Notification.error("Delete failed")
-                                .withDetail(entry.displayName() + " \u2014 " + failure.detail()))));
+        Runnable delete = () -> workspace.deleteProject(entry.id())
+                .onError(failure -> Notifications.show(Notification.error("Delete failed")
+                        .withDetail(entry.displayName() + " \u2014 " + failure.detail())));
+        Confirmation asked = new Confirmation(entry.opened() ? "Remove Folder" : "Delete Project")
+                .header(subject(entry));
+        if (entry.opened()) {
+            asked.message("Remove it from your projects? The folder stays on disk.").primary("Remove", delete);
+        } else {
+            asked.message("Delete this project and everything in it?").delete("Delete", delete);
+        }
+        asked.open(host);
+    }
+
+    // The project asked about: its tile, its name, and its folder when that is on this computer
+    private UIElement subject(FsMessages.ProjectEntry entry) {
+        UIElement subject = new UIElement();
+        subject.addClass("confirmation-subject");
+        subject.append(ProjectIcon.of(workspace, entry));
+        UIElement words = new UIElement();
+        words.addClass("confirmation-subject-words");
+        UIText title = new UIText(entry.displayName());
+        title.addClass("confirmation-subject-name");
+        words.append(title);
+        if (!entry.folder().isEmpty()) {
+            UIText where = new UIText(entry.folder());
+            where.addClass("confirmation-subject-where");
+            words.append(where);
+        }
+        subject.append(words);
+        return subject;
     }
 
     /** This window becomes the welcome screen. */
@@ -274,39 +294,26 @@ public final class ProjectWindows {
         });
     }
 
-    private void ask(String id, String name) {
-        UIDocument document = host.document();
-        if (document == null) return;
-        Dialog dialog = new Dialog("Open Project");
-        dialog.addClass(DIALOG_CLASS);
-        UIElement content = dialog.getContent();
-        content.append(new UIText("Where would you like to open \u201c" + name + "\u201d?"));
+    // Listed first: the card shows the project's picture, colour and folder
+    private void ask(String id) {
+        list(entries -> entries.stream().filter(entry -> entry.id().equals(id)).findFirst().ifPresent(this::ask));
+    }
+
+    private void ask(FsMessages.ProjectEntry entry) {
+        String id = entry.id();
         Checkbox keep = new Checkbox("Don't ask again");
-        content.append(keep);
-        UIElement actions = new UIElement();
-        actions.addClass("open-project-actions");
-        Button cancel = new Button("Cancel");
-        cancel.onPressed.connect(dialog::close);
-        Button another = new Button("New Window");
-        another.onPressed.connect(() -> {
-            dialog.close();
-            if (keep.isChecked()) remember.accept(OpenIn.NEW_WINDOW);
-            openInNewWindow(id);
-        });
-        Button here = new Button("This Window");
-        here.addClass("open-project-here");
-        here.onPressed.connect(() -> {
-            dialog.close();
-            if (keep.isChecked()) remember.accept(OpenIn.THIS_WINDOW);
-            replace(id);
-        });
-        actions.append(cancel);
-        actions.append(another);
-        actions.append(here);
-        content.append(actions);
-        document.addOverlay(dialog, null);
-        dialog.removeWhenClosed();
-        dialog.showModal();
-        document.focus().requestFocus(here);
+        new Confirmation("Open Project")
+                .header(subject(entry))
+                .message("Where would you like to open this project?")
+                .option(keep)
+                .answer("New Window", () -> {
+                    if (keep.isChecked()) remember.accept(OpenIn.NEW_WINDOW);
+                    openInNewWindow(id);
+                })
+                .primary("This Window", () -> {
+                    if (keep.isChecked()) remember.accept(OpenIn.THIS_WINDOW);
+                    replace(id);
+                })
+                .open(host);
     }
 }

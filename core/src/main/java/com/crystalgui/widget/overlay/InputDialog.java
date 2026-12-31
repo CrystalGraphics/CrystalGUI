@@ -148,6 +148,7 @@ public final class InputDialog {
         cancel.onPressed.connect(dialog::close);
 
         // Window-level for the same reason the prompt above is. @see #prompt
+        dialog.setTheme(Tooltip.themeAround(from));
         window.addOverlay(dialog, null);
         dialog.removeWhenClosed();
         dialog.showModal();
@@ -219,6 +220,7 @@ public final class InputDialog {
         });
 
         // Window-level for the same reason the prompt above is. @see #prompt
+        dialog.setTheme(Tooltip.themeAround(from));
         window.addOverlay(dialog, null);
         dialog.removeWhenClosed();
         dialog.showModal();
@@ -258,6 +260,7 @@ public final class InputDialog {
         // much, noting that a command palette passes null. A prompt is the palette case: it is CENTRED
         // ON THE WINDOW two lines below, so hosting it inside a panel was already at odds with where it
         // is put, and its surface is stated outright rather than inherited.
+        if (from != null) popup.setTheme(Tooltip.themeAround(from));
         window.addOverlay(popup, null);
 
         popup.showAt(0f, 0f, null);

@@ -270,7 +270,7 @@ public class ProjectsTest {
     }
 
     private void answer(String label) {
-        button(".open-project button", label).onPressed.emit();
+        button(".confirmation button", label).onPressed.emit();
         frames(20);
     }
 
@@ -320,7 +320,7 @@ public class ProjectsTest {
 
         windows(alpha).open("beta", "beta");
         frames(5);
-        assertNull("nothing to ask: it has a window", surface.querySelector(".open-project"));
+        assertNull("nothing to ask: it has a window", surface.querySelector(".confirmation"));
         assertEquals(List.of("alpha", "beta"), shown());
     }
 

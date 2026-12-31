@@ -239,6 +239,26 @@ theme {
     --dialog-shadow: var(--shadow-popup);
     --dialog-glass: none;
 
+    /* The taskbar's window previews opening */
+    --preview-open: 220ms ease-out;
+    --peek-fade: 150ms ease-out;
+    --peek-accent: var(--accent);
+    --peek-dim: #00000073;
+    --peek-outline: #FFFFFF59;
+    --peek-outline-bg: #FFFFFF0D;
+
+    /* Confirmations */
+    --confirmation-bg: var(--menu-bg);
+    --confirmation-glass: var(--menu-glass);
+    --confirmation-shadow: var(--menu-shadow);
+    --confirmation-fg: var(--fg);
+    --confirmation-border: var(--menu-border);
+    --confirmation-detail-fg: rgb(from var(--fg) r g b / 92%);
+    --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);
+    --confirmation-button-hover-bg: rgb(from var(--fg) r g b / 15%);
+    --confirmation-delete-bg: color-mix(in srgb, var(--error) 80%, #4A4A4A);
+    --confirmation-delete-hover-bg: var(--error);
+
     /* Tabs */
     --tab-active-bg: var(--surface-raised);
     --tab-active-fg: var(--fg);

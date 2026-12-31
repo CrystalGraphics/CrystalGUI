@@ -32,6 +32,7 @@
 @import "widgets/fullscreen.css" layer(widgets);
 @import "widgets/link-card.css" layer(widgets);
 @import "widgets/dialog.css" layer(widgets);
+@import "widgets/confirmation.css" layer(widgets);
 @import "widgets/popover.css" layer(widgets);
 @import "widgets/menu.css" layer(widgets);
 @import "widgets/dropdown.css" layer(widgets);

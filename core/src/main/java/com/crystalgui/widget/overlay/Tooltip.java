@@ -889,6 +889,20 @@ public class Tooltip extends UIElement {
         takeThemeOf(anchor);
     }
 
+    /**
+     * The theme set on {@code anchor} or around it, below its document; null for none. For an overlay the
+     * document hosts, which would otherwise be in the document's theme: a tooltip, a dialog.
+     */
+    @Nullable
+    static String themeAround(UIElement anchor) {
+        UIDocument host = anchor.document();
+        String found = null;
+        for (Styleable at = anchor; at != null && at != host && found == null; at = at.inheritsFrom()) {
+            found = at.themeId();
+        }
+        return found;
+    }
+
     /** The theme taken from an anchor; empty for none. Another one here was set on the tooltip itself, and stays. */
     private String takenTheme = "";
 
@@ -900,11 +914,7 @@ public class Tooltip extends UIElement {
      */
     private void takeThemeOf(UIElement anchor) {
         if (!get(Attribute.THEME).equals(takenTheme)) return;
-        UIDocument host = anchor.document();
-        String found = null;
-        for (Styleable at = anchor; at != null && at != host && found == null; at = at.inheritsFrom()) {
-            found = at.themeId();
-        }
+        String found = themeAround(anchor);
         takenTheme = found == null ? "" : found;
         setTheme(found);
     }

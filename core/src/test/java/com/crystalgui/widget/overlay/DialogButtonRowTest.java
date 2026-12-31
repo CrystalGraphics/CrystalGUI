@@ -45,6 +45,15 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         assertEquals("Delete", focusedLabel());
     }
 
+    /** The document hosts a dialog, so it has to take the theme of what raised it. */
+    @Test
+    public void aConfirmationIsInTheThemeOfWhatRaisedIt() {
+        from.setTheme("crystalgui:crystal-light");
+        new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+        frame();
+        assertEquals("crystalgui:crystal-light", document.querySelector("." + Confirmation.CLASS).themeId());
+    }
+
     @Test
     public void theArrowsMoveBetweenTheAnswersAndWrap() {
         InputDialog.confirm(from, "Delete", "Delete 'a.java'?", "Delete", () -> { });
