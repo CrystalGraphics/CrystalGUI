@@ -187,6 +187,8 @@ final class MediaSettings extends Popover {
             for (UIElement part : row.children()) {
                 if (part != name) fade(part, 0, 1, 0.5, 1, stays);
             }
+            // The row's name is it, from here
+            heading.animate(List.of(Keyframe.at(0).set("opacity", "0"), Keyframe.at(1).set("opacity", "0")), goes);
             fly(name, list, heading, whole, stays);
         }
     }
