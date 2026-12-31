@@ -83,6 +83,8 @@ public class MediaViewStateTest {
 
         second.seek(9.8);
         until("at the end", () -> second.player().currentTime() > 9.7);
-        assertFalse("watched to the end, it starts over", saved(second).has("media.time"));
+        CgStateMap<Object> end = saved(second);
+        assertFalse("watched to the end, it starts over: " + end.getDouble("media.time", 0) + " at " + second.player().currentTime() + " of "
+                + second.player().duration() + " box " + (second.box() != null), end.has("media.time"));
     }
 }
