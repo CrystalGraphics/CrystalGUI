@@ -38,6 +38,7 @@ import java.util.Locale;
 import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
@@ -198,12 +199,7 @@ public class UIVideo extends UIMedia {
             line = new UIText(cue.plain());
         } else {
             line = new UIElement().addClass("media-cue-styled");
-            for (String each : cue.classes()) {
-                // A value from the file is the stylesheet's to use
-                if (each.startsWith("edgecolor-")) line.setVariable("--cue-edge", "#" + each.substring(10));
-                else if (each.startsWith("size-")) line.setVariable("--cue-scale", percent(each.substring(5)));
-                else line.addClass("media-cue-" + each);
-            }
+            look(line, cue.classes());
             for (CgCueSpan span : cue.spans()) {
                 UIElement run = run(span.text(), span.color(), span);
                 if (span.ruby() == null) {
@@ -211,6 +207,7 @@ public class UIVideo extends UIMedia {
                     continue;
                 }
                 UIElement ruby = new UIElement().addClass("media-ruby");
+                if (span.classes().contains("under")) ruby.addClass("media-ruby-under");
                 ruby.append(run).append(run(span.ruby(), span.rubyColor(), span).addClass("media-rt"));
                 line.append(ruby);
             }
@@ -230,6 +227,23 @@ public class UIVideo extends UIMedia {
         return line;
     }
 
+    /* A class that carries a value hands it to the stylesheet; the rest are the stylesheet's own */
+    private static void look(UIElement element, Set<String> classes) {
+        for (String each : classes) {
+            if (each.startsWith("edgecolor-")) {
+                element.setVariable("--cue-edge", "#" + each.substring(10));
+            } else if (each.startsWith("size-")) {
+                element.setVariable("--cue-scale", percent(each.substring(5)));
+                element.addClass("media-cue-sized");
+            } else if (each.startsWith("bg-")) {
+                element.setVariable("--cue-bg", "#" + each.substring(3));
+                element.addClass("media-cue-boxed");
+            } else {
+                element.addClass("media-cue-" + each);
+            }
+        }
+    }
+
     /* "125" as the factor 1.25; a file that names no number keeps the player's size */
     private static String percent(String given) {
         try {
@@ -239,11 +253,13 @@ public class UIVideo extends UIMedia {
         }
     }
 
-    private static UIText run(String words, int color, CgCueSpan look) {
+    private static UIElement run(String words, int color, CgCueSpan span) {
         UIText run = new UIText(words);
+        run.addClass("media-run");
+        look(run, span.classes());
         if (color != 0) run.generalStyle(g -> g.color(color));
-        if (look.italic()) run.generalStyle(g -> g.fontStyle(FontStyle.ITALIC));
-        if (look.bold()) run.generalStyle(g -> g.fontWeight(FontWeight.BOLD));
+        if (span.italic()) run.generalStyle(g -> g.fontStyle(FontStyle.ITALIC));
+        if (span.bold()) run.generalStyle(g -> g.fontWeight(FontWeight.BOLD));
         return run;
     }
 

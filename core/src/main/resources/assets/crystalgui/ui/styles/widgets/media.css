@@ -158,59 +158,131 @@ video {
             font-family: Roboto, Arial, "Noto Sans JP", sans-serif;
         }
 
-        > .media-cue-font-1 {
+        .media-cue-font-1 {
             font-family: "Courier New", monospace;
         }
 
-        > .media-cue-font-2 {
+        .media-cue-font-2 {
             font-family: "Times New Roman", serif;
         }
 
-        > .media-cue-font-3 {
+        .media-cue-font-3 {
             font-family: "Lucida Console", monospace;
         }
 
-        > .media-cue-font-4 {
+        .media-cue-font-4 {
             font-family: Roboto, Arial, sans-serif;
         }
 
-        > .media-cue-font-5 {
+        .media-cue-font-5 {
             font-family: "Comic Sans MS", cursive;
         }
 
-        > .media-cue-font-6 {
+        .media-cue-font-6 {
             font-family: "Monotype Corsiva", cursive;
         }
 
-        > .media-cue-font-7 {
+        .media-cue-font-7 {
             font-variant: small-caps;
         }
 
         /* YouTube's own shadows, read off its player and put in em: a line is drawn once per effect, the glow's on
            top, so each has a slot and any mix adds up */
-        > .media-cue-yt {
+        > .media-cue-yt,
+        .media-run {
             text-shadow: var(--cue-glow, 0 0 transparent), var(--cue-hard, 0 0 transparent),
                     var(--cue-soft, 0 0 transparent);
         }
 
-        > .media-cue-edge-glow {
-            --cue-glow: 0 0 0.0625em var(--cue-edge, black),
-                    0 0 0.0625em var(--cue-edge, black),
-                    0 0 0.0625em var(--cue-edge, black),
-                    0 0 0.0625em var(--cue-edge, black),
-                    0 0 0.0625em var(--cue-edge, black);
+        .media-cue-edge-glow {
+            --cue-glow: 0 0 0.0625em var(--cue-edge, #222222),
+                    0 0 0.0625em var(--cue-edge, #222222),
+                    0 0 0.0625em var(--cue-edge, #222222),
+                    0 0 0.0625em var(--cue-edge, #222222),
+                    0 0 0.0625em var(--cue-edge, #222222);
         }
 
-        > .media-cue-edge-shadow {
-            --cue-hard: 0.03125em 0.03125em 0 var(--cue-edge, black), 0.05em 0.05em 0 var(--cue-edge, black);
+        .media-cue-edge-shadow {
+            --cue-hard: 0.03125em 0.03125em 0 var(--cue-edge, #222222), 0.05em 0.05em 0 var(--cue-edge, #222222);
         }
 
-        > .media-cue-edge-bevel {
+        .media-cue-edge-bevel {
             --cue-hard: -0.03125em -0.03125em 0 black, 0.03125em 0.03125em 0 white;
         }
 
-        > .media-cue-edge-soft {
-            --cue-soft: 0.0625em 0.0625em 0.09375em var(--cue-edge, black), 0.0625em 0.0625em 0.125em var(--cue-edge, black), 0.0625em 0.0625em 0.15625em var(--cue-edge, black);
+        .media-cue-edge-soft {
+            --cue-soft: 0.0625em 0.0625em 0.09375em var(--cue-edge, #222222), 0.0625em 0.0625em 0.125em var(--cue-edge, #222222), 0.0625em 0.0625em 0.15625em var(--cue-edge, #222222);
+        }
+
+        .media-run.media-cue-sized {
+            font-size: calc(1em * var(--cue-scale, 1));
+        }
+
+        .media-run.media-cue-boxed {
+            background-color: var(--cue-bg, transparent);
+        }
+
+        .media-run.media-cue-hidden,
+        .media-ruby > .media-run.media-cue-hidden {
+            visibility: hidden;
+        }
+
+        .media-run.media-cue-sup {
+            vertical-align: super;
+            font-size: 0.7em;
+        }
+
+        .media-run.media-cue-sub {
+            vertical-align: sub;
+            font-size: 0.7em;
+        }
+
+        .media-run.media-cue-upright {
+            text-combine-upright: all;
+        }
+
+        .media-ruby.media-ruby-under {
+            ruby-position: under;
+        }
+
+        /* A line put somewhere is as its author broke it: only those stacked at the bottom wrap */
+        > .media-cue-styled:state(placed) {
+            /* Not wrapped by what is left of the picture to its right: it is moved onto its anchor after */
+            max-width: none;
+            white-space: pre;
+
+            > text,
+            > .media-ruby > text {
+                white-space: pre;
+            }
+        }
+
+        > .media-cue-justify-start {
+            text-align: left;
+        }
+
+        > .media-cue-justify-end {
+            text-align: right;
+        }
+
+        > .media-cue-rtl {
+            direction: rtl;
+        }
+
+        > .media-cue-vertical-rl {
+            writing-mode: vertical-rl;
+        }
+
+        > .media-cue-vertical-lr {
+            writing-mode: vertical-lr;
+        }
+
+        > .media-cue-sideways-rl {
+            writing-mode: sideways-rl;
+        }
+
+        > .media-cue-sideways-lr {
+            writing-mode: sideways-lr;
         }
 
         /* The box's middle or bottom at its line, and its middle or right edge at its position */
