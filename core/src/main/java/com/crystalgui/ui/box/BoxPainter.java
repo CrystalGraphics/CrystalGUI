@@ -108,6 +108,11 @@ public final class BoxPainter {
 
     private static final int WHITE = 0xFFFFFFFF;
 
+    private static final CgVar.Bool KEEP_FILTERED = CgVar.bool("crystalgui.paint.keepFiltered", true, CgVar.DEV,
+            "A filtered element that did not change shows its kept picture. Off: it is filtered every frame.");
+    /* A picture is 8 bytes a pixel: past this it is filtered each frame rather than held */
+    private static final int MOST_KEPT_PIXELS = 1 << 22, MOST_KEPT_SIDE = 4096;
+
     private static final CgVar.Bool CULL = CgVar.bool("crystalgui.paint.cull", true, CgVar.DEV,
             "Skips a subtree whose ink lies wholly outside the clip (Blink's cull rect). Off: everything paints.");
     /** Read once: a moved box's node is recorded with it, and a frame half with nodes would place it twice. */
@@ -741,6 +746,8 @@ public final class BoxPainter {
             // ITS OWN GLASS IS UNDER ITS FILTER, and its opacity fades both: Blink's Filter node is a child of the
             // Effect node that holds the other two.
             boolean glass = filtered && backdrop(node, style) != CgBackdropFilter.NONE;
+            if (filtered && !glass && !blended && keptFiltered(box, style, filter, ctx, base, radii, shaped, square,
+                    asContext, group ? opacity : 1f)) return;
             if (!group) {
                 paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
                 return;
@@ -750,6 +757,7 @@ public final class BoxPainter {
             // Drawn at once where nothing comes between the filter and the opacity: the layer adds the filter's reach
             float x0 = glass ? box.inkX0 : box.sourceX0, y0 = glass ? box.inkY0 : box.sourceY0;
             float x1 = glass ? box.inkX1 : box.sourceX1, y1 = glass ? box.inkY1 : box.sourceY1;
+            long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
             try (CgCanvasLayer layer = projecting > 0 ? canvas.layer() : canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
                 if (!fades) layer.opacity(opacity);
                 // Added with its coverage, as the web's plus-lighter composites an element
@@ -762,12 +770,56 @@ public final class BoxPainter {
                     paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
                 }
             }
+            if (filtered && box.replay != null) {
+                box.replay.filterDrawn(canvas.degradedDraws() == unfinished && canvas.liveDraws() == live);
+            }
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
             if (box.isTransformed()) transforms--;
             ctx.paintingElement(outer);
             canvas.restore();
         }
+    }
+
+    /**
+     * The box through its filter as a picture kept from frame to frame, so a blur that comes out as it did is drawn
+     * again for the price of one quad, as Chromium keeps a filtered render surface. Answers false where it painted
+     * nothing: the box changed since last frame, or its picture cannot be kept, and it is drawn as ever. What
+     * {@link #inkThrough} last answered is its ink.
+     */
+    private boolean keptFiltered(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
+                                 Radii radii, boolean shaped, boolean square, boolean asContext, float opacity) {
+        if (!KEEP_FILTERED.get() || projecting > 0 || !box.retainable() || box.fadesOnCompositor()
+                || box.animatesOnCompositor() || clippedToText(box) != null) {
+            return false;
+        }
+        float x0 = (float) Math.floor(ink[0] + REGION_SLACK), y0 = (float) Math.floor(ink[1] + REGION_SLACK);
+        float w = (float) Math.ceil(ink[2] - REGION_SLACK) - x0, h = (float) Math.ceil(ink[3] - REGION_SLACK) - y0;
+        if (!(w > 0f && h > 0f) || w * h > MOST_KEPT_PIXELS || w > MOST_KEPT_SIDE || h > MOST_KEPT_SIDE) return false;
+        if (box.replay == null) box.replay = new BoxReplay();
+        BoxReplay.Picture kept = box.replay.picture();
+        Matrix4f m = poseScratch.set(base).mul(box.localToWorld());
+        // Where the box sits within its picture's pixels, and not where the picture is: a whole-pixel scroll holds it
+        if (!kept.holds(style, box.innerRevision(), ctx.replayEpoch(), box.tree().stackingEpoch(), w, h, m.m00(),
+                m.m01(), m.m10(), m.m11(), m.m30() - x0, m.m31() - y0)) {
+            return false;
+        }
+        CgCanvas canvas = ctx.canvas();
+        canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+        CgKeptLayer.Walk outer = walking;
+        // Placed in no surface of its own: a blur spreads, so the whole picture is drawn or none of it
+        walking = null;
+        try (CgKeptLayer.Walk walk = canvas.kept(kept.layer, x0, y0, w, h, kept.revision)) {
+            walk.opacity(opacity);
+            CgTrace.add(UiTrace.FRAME, walk.draws() ? "filters-painted" : "filters-kept", 1);
+            if (walk.draws()) {
+                paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, false);
+            }
+        } finally {
+            walking = outer;
+            canvas.restore();
+        }
+        return true;
     }
 
     /**
@@ -1012,12 +1064,17 @@ public final class BoxPainter {
                                Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
         CgCanvas canvas = ctx.canvas();
         pose(canvas, base);
+        long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
         // In a projected plane the source bounds, which are the world's, would cut the picture off
         try (CgCanvasLayer layer = projecting > 0 ? canvas.layer() : canvas.layer(box.sourceX0, box.sourceY0,
                 box.sourceX1 - box.sourceX0, box.sourceY1 - box.sourceY0)) {
             pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
             layer.filter(filter);
             paintContents(box, style, ctx, base, radii, shaped, square, asContext, glass);
+        }
+        // After the layer closed, which is where a material filter runs. What its picture may be kept from
+        if (box.replay != null) {
+            box.replay.filterDrawn(canvas.degradedDraws() == unfinished && canvas.liveDraws() == live);
         }
     }
 

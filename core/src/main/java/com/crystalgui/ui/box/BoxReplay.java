@@ -46,6 +46,56 @@ final class BoxReplay {
     /** Per segment and for the glass, where it last drew in a surface. @see #place */
     private final CgKeptLayer.Placement[] placements = new CgKeptLayer.Placement[3];
 
+    private Picture picture;
+
+    /** Where the box's filtered picture is kept, made on first use. */
+    Picture picture() {
+        if (picture == null) picture = new Picture();
+        return picture;
+    }
+
+    /** As {@link Picture#drawn}, for a box that has a picture. */
+    void filterDrawn(boolean whole) {
+        if (picture != null) picture.drawn(whole);
+    }
+
+    /**
+     * A filtered box's picture and what it was drawn under. The canvas frees the texture of one nobody walks.
+     */
+    static final class Picture {
+        final CgKeptLayer layer = new CgKeptLayer();
+        long revision;
+        private Object style;
+        private long inner, epoch, stacking;
+        private final float[] shape = new float[8];
+        /* Whether the last drawing of it under this key was final: nothing loading, standing in or moving by itself */
+        private boolean whole;
+
+        /**
+         * Whether this is how the box was last frame; it is remembered either way. A box that is changing is never
+         * walked into the picture, so an animating filter costs no second texture.
+         */
+        boolean holds(Object style, long inner, long epoch, long stacking, float... shape) {
+            boolean same = this.style == style && this.inner == inner && this.epoch == epoch
+                    && this.stacking == stacking;
+            for (int i = 0; same && i < shape.length; i++) same = Math.abs(this.shape[i] - shape[i]) < HAIR;
+            if (same) return whole;
+            whole = false;
+            this.style = style;
+            this.inner = inner;
+            this.epoch = epoch;
+            this.stacking = stacking;
+            System.arraycopy(shape, 0, this.shape, 0, shape.length);
+            revision++;
+            return false;
+        }
+
+        /** Says the box was just drawn through its filter, finally or not. */
+        void drawn(boolean whole) {
+            this.whole = whole;
+        }
+    }
+
     /**
      * Whether {@code segment} is recorded under this same key; the key is stored either way, and a segment whose key
      * moved keeps nothing until it is painted again.
