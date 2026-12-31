@@ -21,6 +21,7 @@ import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Fullscreen;
 import com.crystalgui.widget.svg.SvgElement;
@@ -179,7 +180,15 @@ public class UIVideo extends UIMedia {
     @Override
     void cues(List<CgTextCue> cues) {
         captions.removeAll();
-        for (CgTextCue cue : cues) captions.append(line(cue));
+        CgMediaPlayer playing = player();
+        int shown = playing == null ? -1 : playing.textTrack();
+        String language = shown < 0 ? "" : playing.textTracks().get(shown).language();
+        for (CgTextCue cue : cues) {
+            UIElement line = line(cue);
+            // Which face a system falls back to, for kana and ideographs alike, is the language's
+            if (!language.isEmpty()) line.set(Attribute.LANG, language);
+            captions.append(line);
+        }
     }
 
     /* A cue with no tags is one text; a styled one is a block of runs, a ruby box each word with a reading */

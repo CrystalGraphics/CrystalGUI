@@ -131,6 +131,8 @@ video {
                     font-family: inherit;
                     font-size: inherit;
                     font-weight: inherit;
+                    /* A reading sits on this box: a Japanese face's own line height would hold it off the word */
+                    line-height: 1.15;
                 }
 
                 > .media-rt {
@@ -149,6 +151,11 @@ video {
         > .media-cue-yt {
             font-family: Roboto, Arial, sans-serif;
             font-size: max(12px, calc(2.6cqi * var(--cue-scale, 1)));
+        }
+
+        /* YouTube's list has no kana: a browser falls back to this for Japanese */
+        > .media-cue-yt:where(:lang(ja)) {
+            font-family: Roboto, Arial, "Noto Sans JP", sans-serif;
         }
 
         > .media-cue-font-1 {
