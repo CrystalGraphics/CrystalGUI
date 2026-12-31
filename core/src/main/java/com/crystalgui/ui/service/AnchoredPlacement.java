@@ -205,8 +205,17 @@ public final class AnchoredPlacement {
         // On whole screen pixels, as Floating UI's roundByDPR: layout is unrounded, and a clip edge between pixels
         // lets what it clips show through whatever is painted over that edge
         float zoom = root.zoom();
-        final float left = Math.round((resolved.x() + x0) * zoom) / zoom / scale;
-        final float top = Math.round((resolved.y() + y0) * zoom) / zoom / scale;
+        // The side as resolve chose it: which of the anchor's edges the popup lies past
+        Side side = preferred.isVertical()
+                ? (resolved.y() + selfH / 2f >= within.y() + within.height() / 2f ? Side.BOTTOM : Side.TOP)
+                : (resolved.x() + selfW / 2f >= within.x() + within.width() / 2f ? Side.RIGHT : Side.LEFT);
+        // THE EDGE HELD TO THE ANCHOR IS THE ONE ROUNDED: a size easing through fractions would else move it to
+        // and fro by the rounding of the other, and what hangs from it with it
+        boolean fromRight = preferred.isVertical() ? cross == CrossAlign.END : side == Side.LEFT;
+        boolean fromBottom = preferred.isVertical() ? side == Side.TOP : cross == CrossAlign.END;
+        float wide = fromRight ? selfW : 0f, tall = fromBottom ? selfH : 0f;
+        final float left = (Math.round((resolved.x() + x0 + wide) * zoom) / zoom - wide) / scale;
+        final float top = (Math.round((resolved.y() + y0 + tall) * zoom) / zoom - tall) / scale;
         if (room >= 0f) {
             final float max = room / scale;
             if (preferred.isVertical()) StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxHeight(max));
@@ -219,10 +228,6 @@ public final class AnchoredPlacement {
         // model. replaceOrPutCandidate no-ops on an unchanged value, so a stationary popup stops
         // re-dirtying the tree after the first frame rather than forever.
         StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.left(left).top(top));
-        // The side as resolve chose it: which of the anchor's edges the popup lies past
-        Side side = preferred.isVertical()
-                ? (resolved.y() + selfH / 2f >= within.y() + within.height() / 2f ? Side.BOTTOM : Side.TOP)
-                : (resolved.x() + selfW / 2f >= within.x() + within.width() / 2f ? Side.RIGHT : Side.LEFT);
         return new Placed(side, new Rect((within.x() - resolved.x()) / scale, (within.y() - resolved.y()) / scale,
                 within.width() / scale, within.height() / scale));
     }
