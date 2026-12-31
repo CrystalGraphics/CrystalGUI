@@ -8,6 +8,7 @@ import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
+import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.core.undo.UndoCommands;
@@ -181,7 +182,7 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
                 CgReply.all(reverts).always(deleteFiles);
             };
             asking(paths)
-                    .detail("Your unsaved changes will be lost.")
+                    .detail(undoable(paths) + "\nYour unsaved changes will be lost.")
                     .delete("Delete", revertThenDelete)
                     .open(tree);
             return;
@@ -241,15 +242,21 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         }
         SymbolIcon icon = new SymbolIcon();
         if (directory) {
-            CgUiImage folder = FileIconTheme.getDefault().imageFor(path.name(), true, false);
+            // As its row in the tree: the name's folder glyph, which a module or source root's class replaces
+            FileIconTheme theme = FileIconTheme.getDefault();
+            CgUiImage folder = theme.imageFor(path.name(), true, false);
             CgUiImage painted = folder == null ? CgUiImage.NONE : folder;
             icon.showNothing();
-            // Its background, as a file's icon is: an overlay sits off centre
-            StyleGroup.defaultPipeline(icon.getStyle().getGeneralGroup(), g -> g.background(painted));
+            StyleGroup.defaultPipeline(icon.getStyle().getGeneralGroup(), g -> g.overlay(painted));
+            icon.swapPrefixedClass(ProjectFileTree.FILETYPE_PREFIX, theme.classFor(path.name(), true));
+            icon.swapPrefixedClass(ProjectFileTree.NODEROLE_PREFIX, SymbolIcon.classFor(tree.source().roleOf(path)));
         } else {
-            icon.showFile(path.name(), null, disk);
+            SymbolInfo declared = workbench.workspace().symbolOf(Resource.of(path));
+            icon.showFile(path.name(), declared, disk);
             // The system's icons carry their own margin, so the sheet draws them larger
-            if (SystemIcons.is(FileIconTheme.getDefault().iconFor(path.name(), () -> disk))) icon.addClass("system-icon");
+            if (declared == null && SystemIcons.is(FileIconTheme.getDefault().iconFor(path.name(), () -> disk))) {
+                icon.addClass("system-icon");
+            }
         }
         return icon;
     }

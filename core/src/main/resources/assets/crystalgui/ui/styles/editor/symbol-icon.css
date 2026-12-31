@@ -25,6 +25,8 @@ symbolicon,
     width: 36px;
     height: 36px;
     margin-right: 0;
+    /* A folder's glyph is an overlay */
+    overlay-size: contain;
 
     /* A system icon is a full-colour picture, and reads smaller than our line icons at one size */
     &.system-icon {

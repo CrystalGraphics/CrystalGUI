@@ -1,4 +1,4 @@
-/* A question before an action: a card with no title bar, over the dimmed page.
+/* A question before an action: a card with no title bar, over the page.
  *
  *   dialog.confirmation
  *     .confirmation-icon         beside the title, a file's icon or picture, in a .confirmation-subject
@@ -65,12 +65,15 @@ dialog.confirmation {
     font-weight: 600;
     /* A file's name can be one long word */
     overflow-wrap: anywhere;
+    text-wrap-style: balance;
 }
 
 .confirmation-detail {
     width: 100%;
-    /* A detail may be two lines */
+    /* A detail may be several lines */
     white-space: pre-line;
+    /* Not `text-wrap`, which would undo the line above */
+    text-wrap-style: balance;
     color: var(--confirmation-detail-fg);
     font-size: var(--font-size-caption);
 }
@@ -78,6 +81,7 @@ dialog.confirmation {
 .confirmation-message {
     width: 100%;
     font-size: var(--font-size-small);
+    text-wrap-style: balance;
 }
 
 /* A file's icon on a tile the size of a project's, or the picture itself filling it */
