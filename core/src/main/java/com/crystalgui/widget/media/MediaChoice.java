@@ -17,6 +17,7 @@ final class MediaChoice {
     private static final long SETTLE_NANOS = 500_000_000L;
 
     private static float volume = 1f;
+    private static float before = 0.5f;
     private static boolean muted;
     private static boolean remaining;
     private static boolean loaded;
@@ -34,6 +35,15 @@ final class MediaChoice {
     static synchronized boolean muted() {
         load();
         return muted;
+    }
+
+    /** What unmuting goes back to from no volume at all: the level before the slider was last dragged. */
+    static synchronized float before() {
+        return before;
+    }
+
+    static synchronized void keep(float level) {
+        if (level > 0f) before = level;
     }
 
     static synchronized void choose(float level, boolean off) {

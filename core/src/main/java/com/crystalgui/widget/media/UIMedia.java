@@ -428,11 +428,18 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public void mute(boolean on) {
-        MediaChoice.choose(volume(), on);
+        // Unmuting at no volume would change nothing anybody hears
+        float level = on || volume() > 0f ? volume() : MediaChoice.before();
+        MediaChoice.choose(level, on);
         silenced &= on;
         setState(MUTED_STATE, isMuted());
-        if (player != null) player.muted(on);
+        if (player != null) player.volume(level).muted(on);
         bar.stir();
+    }
+
+    /** Muted, or turned all the way down: what the speaker button shows as muted. */
+    boolean silent() {
+        return isMuted() || volume() <= 0f;
     }
 
     /** Playing with a sound somebody could want to stop: not a muted backdrop, nor a picture with none. */

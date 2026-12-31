@@ -116,8 +116,8 @@ public final class MediaCommands {
         registry.register(on(SETTINGS, "Settings", UIMedia::toggleSettings).icon(ActionIcons.SETTINGS));
         registry.register(on(LOOP, "Loop", media -> media.loop(!media.loops())).icon(ActionIcons.LOOP)
                 .toggledWhen(when(UIMedia::loops)).menu(MENU, "1_play", 40));
-        registry.register(on(MUTE, "Mute", media -> media.mute(!media.isMuted())).icon(ActionIcons.VOLUME)
-                .whenToggled(ActionIcons.MUTED, "Unmute").toggledWhen(when(UIMedia::isMuted)).menu(MENU, "2_sound", 0));
+        registry.register(on(MUTE, "Mute", media -> media.mute(!media.silent())).icon(ActionIcons.VOLUME)
+                .whenToggled(ActionIcons.MUTED, "Unmute").toggledWhen(when(UIMedia::silent)).menu(MENU, "2_sound", 0));
         registry.register(on(LOUDER, "Volume Up", media -> media.volume(media.volume() + 0.05f)).repeats());
         registry.register(on(QUIETER, "Volume Down", media -> media.volume(media.volume() - 0.05f)).repeats());
         registry.register(on(FULL_SCREEN, "Full Screen", media -> {

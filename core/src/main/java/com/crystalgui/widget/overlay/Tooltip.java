@@ -217,6 +217,24 @@ public class Tooltip extends UIElement {
         return this;
     }
 
+    @Nullable
+    private UIElement centredOn;
+
+    /**
+     * Places the tooltip by {@code group} rather than its anchor, which still shows it: for a button that is one piece of
+     * a larger control.
+     *
+     * <pre>{@code
+     * mute.tooltip().setSide(AnchoredPlacement.Side.TOP).setCentredOn(speakerAndSlider);
+     * }</pre>
+     *
+     * <p>Null puts it back by the anchor.</p>
+     */
+    public Tooltip setCentredOn(@Nullable UIElement group) {
+        this.centredOn = group;
+        return this;
+    }
+
     /** How far the pointer's own picture reaches below its tip, which {@link #setAtPointer} keeps clear of. */
     private static final float POINTER_REACH = 18f;
 
@@ -1000,7 +1018,7 @@ public class Tooltip extends UIElement {
         // Re-read every frame rather than latched at show time, for the same reason the placement is:
         // the pointer moves from label to icon without ever leaving the anchor, and the ticker calls
         // resolveRegion() immediately before this.
-        UIElement against = activeRegion == null ? anchor : activeRegion.placedAgainst;
+        UIElement against = activeRegion != null ? activeRegion.placedAgainst : centredOn != null ? centredOn : anchor;
         // CENTRED WHEN IT SITS BESIDE ITS ANCHOR, and left-aligned when it sits under one.
         //
         // The default hangs a popup from the anchor's leading edge, which is right for a dropdown and

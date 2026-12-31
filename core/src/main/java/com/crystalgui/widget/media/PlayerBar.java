@@ -54,6 +54,9 @@ final class PlayerBar extends MediaBar {
         volume.onValueChanged.connect(level -> {
             if (!following) media.volume(level);
         });
+        volume.onDragging.connect(on -> {
+            if (on) MediaChoice.keep(media.volume());
+        });
 
         frame.addClass("media-bar-frame");
         frame.setDisplayed(false);
@@ -61,8 +64,10 @@ final class PlayerBar extends MediaBar {
 
         ActionButton back = button(MediaCommands.BACK).icon(ActionIcons.SKIP_BACK);
         ActionButton forward = button(MediaCommands.FORWARD).icon(ActionIcons.SKIP_FORWARD);
-        append(track(), buttons(playButton(play), back, forward), group("media-bar-sound", mute, volume), time(), space(),
-                gear);
+        UIElement sound = group("media-bar-sound", mute, volume);
+        // One pill, so the speaker names itself over the middle of it
+        mute.tooltip().setCentredOn(sound);
+        append(track(), buttons(playButton(play), back, forward), sound, time(), space(), gear);
         settings(gear, new Playback() {
             @Override
             public boolean loops() {
