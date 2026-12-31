@@ -61,6 +61,22 @@ public class MediaViewStateTest {
     }
 
     @Test
+    public void aVideoHiddenLongLetsGoOnce() throws InterruptedException {
+        UIVideo video = new UIVideo();
+        video.source("silence.wav", wav());
+        document.append(video);
+        video.play();
+        until("playing", () -> video.playerIfOpen() != null && video.playerIfOpen().currentTime() > 0);
+        video.setDisplayed(false);
+        // Past the time a video out of sight keeps its player, and on: it was one new player a frame
+        for (int i = 0; i < 40; i++) {
+            CgJobLoop.current().drain();
+            document.frame(1f, 400, 300);
+        }
+        assertNull("let go, and left so", video.playerIfOpen());
+    }
+
+    @Test
     public void aVideoTakenOutOpensNoOtherPlayer() throws InterruptedException {
         UIVideo video = new UIVideo();
         video.source("silence.wav", wav());
