@@ -157,6 +157,9 @@ public class WorkbenchControlHoverTest extends UiDocumentTestBase {
 
         box.setHovered(true);
         document.update(W, H);
+        // The box's colour fades with the tick
+        passTime(1f);
+        document.update(W, H);
 
         assertTrue("the hover fill still reaches a ticked box",
                 alpha(backgroundOf(markOf(box))) > 0x40);
