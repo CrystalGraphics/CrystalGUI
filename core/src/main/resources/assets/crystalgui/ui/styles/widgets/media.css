@@ -311,7 +311,7 @@ audio.html-player {
             width: 72px;
             /* Never into the speaker: at no volume the handle is at this edge */
             margin: 0 7px 0 0;
-            padding: 0 6px;
+            padding: 0 8px;
             opacity: 1;
         }
     }
@@ -344,7 +344,7 @@ audio.html-player {
     &::part(thumb) {
         width: 12px;
         height: 12px;
-        /* Half the handle at each end is the slider's padding while it's out */
+        /* The padding while it's out is half the handle and room for it to grow: the slider clips */
         margin: 0 -6px;
         border: none;
         background: var(--media-controls-fg);
