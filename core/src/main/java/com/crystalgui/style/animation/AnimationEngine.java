@@ -425,6 +425,9 @@ public final class AnimationEngine {
     private final IdentityHashMap<Styleable, Boolean> promotedFading = new IdentityHashMap<>();
     private Set<Styleable> promotedSet = Collections.newSetFromMap(new IdentityHashMap<>()),
             spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** What {@link #sliding} answers for, and what is being gathered for the next tick. */
+    private Set<Styleable> slidingBefore = Collections.newSetFromMap(new IdentityHashMap<>()),
+            slidingNow = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The animations started this tick, which wait with a promoted one started beside them. */
     private final List<Running> startedNow = new ArrayList<>();
     /** What was on the compositor last tick and still waited for its first present. Reused. */
@@ -2091,11 +2094,13 @@ public final class AnimationEngine {
         withdrawn.clear();
         for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
         promoted.clear();
+        slidingNow.clear();
         startedNow.clear();
         groupStart = null;
         if (!groups.isEmpty()) tickGroups(now);
         if (active.isEmpty()) {
             announcePromotion();
+            announceSliding();
             settlePromises();
             if (!holdingEvents) deliverEvents();
             return;
@@ -2127,6 +2132,7 @@ public final class AnimationEngine {
         // Taken back before its frame was presented: nothing will start it, so it starts here for whatever waits on it
         for (int i = 0; i < withdrawn.size(); i++) if (!promoted.contains(withdrawn.get(i))) withdrawn.get(i).startAt(now);
         announcePromotion();
+        announceSliding();
         // Chromium's synchronized start: what started beside a promoted animation waits for the compositor's start too
         if (groupStart != null) {
             for (int i = 0; i < startedNow.size(); i++) {
@@ -3250,6 +3256,37 @@ public final class AnimationEngine {
         countMoving(animated.running);
         promoteAll(element, animated.transitions, now);
         promoteAll(element, animated.running, now);
+        if (slides(animated.transitions, now) || slides(animated.running, now)) slidingNow.add(element);
+    }
+
+    /**
+     * Whether {@code element} is being moved by an animation the document plays itself, so it is painted afresh at a
+     * new place each frame. Its text is drawn off the pixel grid meanwhile, as one snapped there would step.
+     */
+    public boolean sliding(Styleable element) {
+        return slidingBefore.contains(element);
+    }
+
+    private boolean slides(List<Running> list, long now) {
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            if (one.cancelled || one.promoted != null || one.pausedAt >= 0 || one.rate == 0) continue;
+            if (!moves(one, StylePropertyRegistry.TRANSLATE) && !moves(one, StylePropertyRegistry.TRANSFORM)
+                    && !moves(one, StylePropertyRegistry.SCALE)
+                    && !moves(one, StylePropertyRegistry.OFFSET_DISTANCE)) continue;
+            long end = endNanos(one.spec);
+            if (end == Long.MAX_VALUE || cur(one, now) < end) return true;
+        }
+        return false;
+    }
+
+    /** Has each element that started or stopped sliding painted again: the last, to land its text on the grid. */
+    private void announceSliding() {
+        for (Styleable each : slidingNow) if (!slidingBefore.contains(each)) each.compositorChanged();
+        for (Styleable each : slidingBefore) if (!slidingNow.contains(each)) each.compositorChanged();
+        Set<Styleable> spare = slidingBefore;
+        slidingBefore = slidingNow;
+        slidingNow = spare;
     }
 
     /** How many of an element's animations move each compositable property, this tick. Reused. */

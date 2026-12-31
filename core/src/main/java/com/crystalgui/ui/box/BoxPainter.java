@@ -665,6 +665,8 @@ public final class BoxPainter {
         ctx.paintingElement(node);
         if (box.isTransformed()) transforms++;
         canvas.pixelSnap(onWholePixels(box));
+        // Its children too: the saved state carries it down
+        if (node.document().styles().animations().sliding(node)) canvas.glyphSnap(false);
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());

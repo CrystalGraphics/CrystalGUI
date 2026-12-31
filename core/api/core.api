@@ -13372,6 +13372,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;
   method public promotedFades (Lcom/crystalgui/style/Styleable;)Z
   method public remeasured ()V
+  method public sliding (Lcom/crystalgui/style/Styleable;)Z
   method public sync (Lcom/crystalgui/style/Styleable;)V
   method public tick ()V
   method public transition (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
