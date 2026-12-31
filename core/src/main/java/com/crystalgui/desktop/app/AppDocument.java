@@ -283,6 +283,24 @@ public final class AppDocument implements ApplicationDocument {
         popupPortals.remove(gone);
     }
 
+    /** How long after nothing shows it an application keeps painting: past a hitch, short of being noticed. */
+    private static final long UNSEEN_NANOS = 250_000_000L;
+    /** When something last showed it; ahead at first, so a new application paints before anything has asked. */
+    private volatile long seenNanos = System.nanoTime() + 2_000_000_000L;
+
+    /** Something on screen shows this application this frame. Any thread. */
+    void seen() {
+        seenNanos = System.nanoTime();
+    }
+
+    /**
+     * Whether this application needs painting: something showed it lately, or it has a popup or a tooltip open, which
+     * shows wherever its window is. Its document still runs while unseen. The application's thread.
+     */
+    public boolean isSeen() {
+        return System.nanoTime() - seenNanos < UNSEEN_NANOS || document.hasTopLayerContent();
+    }
+
     public UIDocument document() {
         return document;
     }

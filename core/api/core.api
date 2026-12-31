@@ -6332,6 +6332,7 @@ com/crystalgui/desktop/app/AppDocument
   method public fault (Ljava/lang/Throwable;)V
   method public hasClient ()Z
   method public hidePopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public isSeen ()Z
   method public keepThemed (Lcom/crystalgui/ui/dom/UIElement;)V
   method public name (Ljava/lang/String;)V
   method public openClient (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/ClientRoot;
@@ -7364,6 +7365,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public isMinimizing ()Z
   method public isPinned ()Z
   method public isPlaced ()Z
+  method public isSeen ()Z
   method public isSized ()Z
   method public isToolWindow ()Z
   method public keepsSurface ()Z

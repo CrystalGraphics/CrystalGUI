@@ -171,6 +171,8 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         if (shown.changed(client.picture())) repaint();
         // The page is a document of its own, which no rule on the window reaches
         WindowFrame frame = frame();
+        // Unheard from, the application stops painting: covered, minimised, or a desktop no longer framed
+        if (box() != null && (frame == null || frame.isSeen())) appDocument.seen();
         boolean behind = !CgInput.windowFocused() || frame != null && !frame.isActive();
         if (behind != sentBehind) {
             sentBehind = behind;

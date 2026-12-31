@@ -178,7 +178,8 @@ final class ApplicationDocuments implements AppDocuments {
                     if (app == null || app.windowDeviceWidth() <= 0f) return whole.frame(deltaSeconds, width, height);
                     app.applyPopupArea();
                     document.frame(deltaSeconds, app.windowDeviceWidth(), app.windowDeviceHeight());
-                    return true;
+                    // Unseen, it runs and paints nothing: its picture holds until something shows it again
+                    return app.isSeen();
                 } finally {
                     if (inline) spent[0] = System.nanoTime() - began;
                 }

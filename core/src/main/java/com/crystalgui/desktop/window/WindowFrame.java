@@ -17,6 +17,9 @@ import com.crystalgui.ui.service.FullscreenHost;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.motion.WindowGeometryTransition;
+import org.joml.Matrix4f;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
@@ -382,6 +385,45 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     @Override
     public boolean wantsPicture() {
         return minimizing || !pictureWanters.isEmpty();
+    }
+
+    /**
+     * Whether any of its content can be seen: someone wants its picture, or it has a box no other window covers. A
+     * window covers another only where its content area, which is opaque, holds all of the other's; its title bar
+     * is glass and hides nothing.
+     *
+     * <pre>{@code
+     * if (frame.isSeen()) animate(frame);
+     * }</pre>
+     *
+     * <p>Asks about windows, not the whole desktop: a closed desktop or one behind the game stops asking at all.</p>
+     */
+    public boolean isSeen() {
+        if (wantsPicture()) return true;
+        Box mine = content().box();
+        UIElement layer = parentElement();
+        if (mine == null) return false;
+        if (layer == null) return true;
+        for (UIElement sibling : layer.children()) {
+            if (sibling != this && sibling instanceof WindowFrame above && above.stackOrder() > stackOrder()
+                    && above.covers(mine)) return false;
+        }
+        return true;
+    }
+
+    /** Whether this window's opaque content area holds all of {@code under}. */
+    private boolean covers(Box under) {
+        Box whole = box(), mine = content().box();
+        if (whole == null || mine == null || isMinimizing()) return false;
+        ComputedStyle frame = computedStyle(), body = content().computedStyle();
+        if (frame.get(StylePropertyRegistry.OPACITY) < 1f || body.get(StylePropertyRegistry.OPACITY) < 1f
+                || body.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 != 0xFF) return false;
+        Matrix4f m = mine.localToWorld(), u = under.localToWorld();
+        // Turned or skewed, a rectangle test says nothing
+        if (m.m01() != 0f || m.m10() != 0f || u.m01() != 0f || u.m10() != 0f) return false;
+        return m.m30() <= u.m30() && m.m31() <= u.m31()
+                && m.m30() + mine.width() * m.m00() >= u.m30() + under.width() * u.m00()
+                && m.m31() + mine.height() * m.m11() >= u.m31() + under.height() * u.m11();
     }
 
     /** Its picture as it last painted, at rest; null before it first paints, or once nothing keeps it. */
