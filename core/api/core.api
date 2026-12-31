@@ -23987,6 +23987,7 @@ com/crystalgui/widget/composite/ActionButton
   method public context (Ljava/util/function/Supplier;)Lcom/crystalgui/widget/composite/ActionButton;
   method public description (Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
   method public hint (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
+  method public holdToRepeat ()Lcom/crystalgui/widget/composite/ActionButton;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
   method public isMenuOpen ()Z
   method public opensMenu ()Z

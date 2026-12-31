@@ -63,8 +63,9 @@ final class PicturePlayer extends MediaBar {
         addClass("picture-player");
         play = button(PictureCommands.PLAY, ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause");
         // In a video's order: play, then the steps back and on
-        UIElement buttons = buttons(playButton(play), button(PictureCommands.PREVIOUS_FRAME, ActionIcons.PREVIOUS_FRAME),
-                button(PictureCommands.NEXT_FRAME, ActionIcons.NEXT_FRAME));
+        UIElement buttons = buttons(playButton(play),
+                button(PictureCommands.PREVIOUS_FRAME, ActionIcons.PREVIOUS_FRAME).holdToRepeat(),
+                button(PictureCommands.NEXT_FRAME, ActionIcons.NEXT_FRAME).holdToRepeat());
         UIElement time = time();
 
         // The picture has the keys: a frame back and a frame on, where a slider's arrows go a hundredth
