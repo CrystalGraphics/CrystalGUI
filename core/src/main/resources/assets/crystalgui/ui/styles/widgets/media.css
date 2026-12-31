@@ -357,7 +357,8 @@ audio.html-player {
     }
 }
 
-@container (max-width: 480px) {
+/* Too narrow for the slider beside the buttons, as a tall film in a card is */
+@container (max-width: 260px) {
     .media-bar-volume {
         display: none;
     }
