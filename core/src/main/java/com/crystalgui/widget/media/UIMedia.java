@@ -441,10 +441,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public CgMediaPlayer player() {
         if (player == null && source != null) {
             player = source.get();
-            player.loop(loop).volume(volume()).muted(isMuted());
+            wantedQuality = MediaChoice.quality();
             player.startingQuality(wantedQuality);   // or it opens at another and reopens at this
             player.loop(loop).volume(volume()).muted(isMuted());
-            wantedQuality = MediaChoice.quality();
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
             if (resume || autoplay && resumeAt == 0) player.play();
