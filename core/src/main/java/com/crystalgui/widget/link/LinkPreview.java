@@ -72,6 +72,30 @@ public record LinkPreview(String title, String site, String author, String descr
         return FILE.matcher(address).matches();
     }
 
+    /* A video's own page; a short is taller than its thumbnail says, so its page is read */
+    private static final Pattern VIDEO = Pattern.compile(
+            "https?://(?:(?:www\\.|m\\.|music\\.)?youtube\\.com/watch\\?(?:[^#]*&)?v=|youtu\\.be/)([A-Za-z0-9_-]{11})(?:[?&#].*)?");
+
+    /**
+     * What a YouTube video's address alone says: its picture and where its oEmbed is, so nothing waits on its page,
+     * which is large. {@link #EMPTY} for any other address.
+     *
+     * <pre>{@code
+     * LinkPreview quick = LinkPreview.youtube("https://youtu.be/pLBX9vdrtn4");   // the picture, at once
+     * LinkPreview full = quick.withOembed(json);      // json from quick.oembed(): the title and the author
+     * }</pre>
+     *
+     * <p>Not every video has the large picture: where {@link #picture} will not load, its {@code hqdefault.jpg} will.</p>
+     */
+    public static LinkPreview youtube(String address) {
+        Matcher video = VIDEO.matcher(address);
+        if (!video.matches()) return EMPTY;
+        String id = video.group(1);
+        return new LinkPreview("", "YouTube", "", "", "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg", true, false,
+                false, "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D" + id,
+                "", false, "https://www.youtube.com/favicon.ico");
+    }
+
     /**
      * The preview of a video file, which has nothing to read: its name, and itself to play.
      *

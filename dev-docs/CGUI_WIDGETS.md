@@ -806,9 +806,11 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - **No site's web player is embedded** (Twitch, Vimeo): it needs a browser engine, so its button opens the browser.
 - **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked
   page names is refused by the route, so such a card needs a `thumbnail`.
-- Parts: `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`, `player`, `notice`, `notice-text`,
+- **While a page is read** the card holds the places its picture and icon will take (`:state(reading)`). A YouTube
+  video's picture comes from its address and its title from oEmbed, so its page is not read.
+- Parts: `backdrop`, `glow`, `provider`, `icon`, `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`, `player`, `notice`, `notice-text`,
   `copy`, `browse`. States: `pictured`, `loading`,
-  `video`, `compact`, `tall`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
+  `video`, `compact`, `tall`, `reading`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
 
 **In an HTML or Markdown view** the same card comes three ways:
 

@@ -10,6 +10,17 @@ import static org.junit.Assert.assertTrue;
 public class LinkPreviewTest {
 
     @Test
+    public void aYouTubeVideoIsKnownFromItsAddress() {
+        for (String address : new String[] {"https://youtu.be/pLBX9vdrtn4?si=x", "https://www.youtube.com/watch?list=a&v=pLBX9vdrtn4&t=3"}) {
+            LinkPreview quick = LinkPreview.youtube(address);
+            assertEquals("https://i.ytimg.com/vi/pLBX9vdrtn4/maxresdefault.jpg", quick.picture());
+            assertEquals("Name", quick.withOembed("{\"title\":\"Name\",\"thumbnail_url\":\"small\"}").title());
+        }
+        assertEquals(LinkPreview.EMPTY, LinkPreview.youtube("https://www.youtube.com/shorts/pLBX9vdrtn4"));
+        assertEquals(LinkPreview.EMPTY, LinkPreview.youtube("https://example.com/watch?v=pLBX9vdrtn4"));
+    }
+
+    @Test
     public void theIconIsTheSitesBestElseItsFavicon() {
         String head = "<link rel=\"shortcut icon\" href=\"/a.ico\"><link rel=\"mask-icon\" href=\"/m.png\">"
                 + "<link rel=\"icon\" href=\"/v.svg\"><link rel=\"apple-touch-icon\" href=\"t.png\">";

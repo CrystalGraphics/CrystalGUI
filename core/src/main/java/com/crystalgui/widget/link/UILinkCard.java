@@ -25,7 +25,6 @@ import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.media.UIVideo;
-import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 import java.net.URI;
@@ -69,7 +68,7 @@ import javax.annotation.Nullable;
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
  *   <li>Parts: {@code backdrop} and {@code glow}, the picture blurred behind the whole card, {@code provider} holding the site's {@code icon} and name, {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
  *       {@code browse}) where one cannot be. States: {@code :state(loading)} while a pressed video is looked up,
- *       {@code :state(ready)} once one waits behind the picture,
+ *       {@code :state(ready)} once one waits behind the picture, {@code :state(reading)} until a link's page answers,
  *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
@@ -103,6 +102,7 @@ public class UILinkCard extends UIElement {
     public static final String BARE_STATE = "bare";
     public static final String LOADING_STATE = "loading";
     public static final String READY_STATE = "ready";
+    public static final String READING_STATE = "reading";
 
     private static final CgVar.Bool PREPARE = CgVar.bool("crystalgui.linkcard.prepare", true,
             "Looks a YouTube video up and loads its start as its card comes on screen, so play starts it at once.");
@@ -150,7 +150,6 @@ public class UILinkCard extends UIElement {
     private final UIText noticeText = new UIText("");
     private final Button copy = new Button("Copy command");
     private final Button browse = new Button("Open in browser");
-    private final Tooltip address;
 
     private String href = "", title = "", author = "", thumbnail = "";
     /* Whether the link is a YouTube video this may play, asked each frame */
@@ -178,6 +177,8 @@ public class UILinkCard extends UIElement {
     private boolean fresh;
     /** Whether a bare video has been given its shape, and whether it can't be played. */
     private boolean shaped, failed;
+    /** Whether the page is being read, and whether YouTube had no large picture of this one. */
+    private boolean reading, lowPicture;
     private String siteState = "";
 
     public UILinkCard() {
@@ -227,7 +228,6 @@ public class UILinkCard extends UIElement {
         picture.onMouseDown.connect(event -> {
             if (event.getButtonId() == 0) play();
         });
-        address = Tooltip.attach(heading, "");
         onConnected(() -> {
             UIDocument document = document();
             if (document != null) document.scheduler().every(this, this::follow);
@@ -263,6 +263,8 @@ public class UILinkCard extends UIElement {
         youtube = !CgWeb.isOfServer(href) && CgYouTube.plays(CgWeb.address(href));
         found = LinkPreview.EMPTY;
         failed = false;
+        reading = false;
+        lowPicture = false;
         fresh = false;
         wanted = false;
         triedAhead = false;
@@ -270,7 +272,6 @@ public class UILinkCard extends UIElement {
         stopLooking();
         stopVideo();
         notice.setDisplayed(false);
-        address.setText(CgWeb.address(href));
         show();
         if (connected) fetch();
         return this;
@@ -409,6 +410,10 @@ public class UILinkCard extends UIElement {
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
         prepare();
+        if (!lowPicture && found.picture().endsWith("/maxresdefault.jpg") && picture.failed()) {
+            lowPicture = true;
+            show();
+        }
         // A site with none answers its favicon's address with nothing to draw
         if (icon.failed()) icon.setDisplayed(false);
         if (player != null && youtube) {
@@ -472,13 +477,32 @@ public class UILinkCard extends UIElement {
             take(LinkPreview.image(from));
             return;
         }
+        // Its shape while it is read; a remembered answer takes its place below
+        reading = true;
+        show();
         recall(mine);
+        LinkPreview video = CgWeb.isOfServer(href) ? LinkPreview.EMPTY : LinkPreview.youtube(from);
+        if (video != LinkPreview.EMPTY) {
+            if (found == LinkPreview.EMPTY) take(video);
+            read(video.oembed(), mine, json -> {
+                LinkPreview answer = video.withOembed(json);
+                // Refused, as a private one is: its page may still say something
+                if (answer.title().isEmpty()) readPage(from, mine);
+                else answered(answer);
+            }, () -> readPage(from, mine));
+            return;
+        }
         String post = LinkPreview.postSource(from);
         if (!post.isEmpty()) {
             // A server's page asks its server for this too, which refuses it: the reader's address goes nowhere
-            read(CgWeb.isOfServer(href) ? CgWeb.ofServer(post) : post, mine, json -> answered(LinkPreview.post(json)));
+            read(CgWeb.isOfServer(href) ? CgWeb.ofServer(post) : post, mine, json -> answered(LinkPreview.post(json)),
+                    this::gaveUp);
             return;
         }
+        readPage(from, mine);
+    }
+
+    private void readPage(String from, int mine) {
         read(href, mine, html -> CgJob.run(() -> LinkPreview.page(html, from)).then(page -> {
             if (mine != load) return;
             if (page.oembed().isEmpty()) {
@@ -491,7 +515,13 @@ public class UILinkCard extends UIElement {
             String more = CgWeb.isOfServer(href) ? CgWeb.ofServer(page.oembed()) : page.oembed();
             // A site whose oEmbed fails has still answered with its page
             read(more, mine, json -> answered(page.withOembed(json)), () -> answered(page));
-        }));
+        }), this::gaveUp);
+    }
+
+    /* Nothing is coming: the placeholders go, and the address stays */
+    private void gaveUp() {
+        reading = false;
+        show();
     }
 
     private void read(String url, int mine, Consumer<String> then) {
@@ -526,7 +556,10 @@ public class UILinkCard extends UIElement {
 
     private void answered(LinkPreview page) {
         // An answer that could not be read leaves what was there
-        if (page == LinkPreview.EMPTY) return;
+        if (page == LinkPreview.EMPTY) {
+            gaveUp();
+            return;
+        }
         fresh = true;
         if (!CgWeb.isOfServer(href)) RememberedPreviews.remember(href, page);
         take(page);
@@ -534,6 +567,7 @@ public class UILinkCard extends UIElement {
 
     private void take(LinkPreview page) {
         found = page;
+        reading = false;
         show();
     }
 
@@ -561,10 +595,15 @@ public class UILinkCard extends UIElement {
         if (art.isEmpty() && !found.picture().isEmpty()) {
             art = CgWeb.isOfServer(href) ? CgWeb.ofServer(found.picture()) : found.picture();
         }
+        if (lowPicture) art = art.replace("/maxresdefault.jpg", "/hqdefault.jpg");
+        // A page not yet read holds the places its picture and icon will take
+        boolean unread = reading && found == LinkPreview.EMPTY && art.isEmpty() && page != null;
         picture.src().set(art);
         // A kept look-up answers before the page does, so the player was made with no picture to open on
         if (player != null && youtube) player.video.poster(art);
-        boolean framed = !art.isEmpty() || playable();
+        boolean framed = unread || !art.isEmpty() || playable();
+        setState(READING_STATE, unread);
+        if (player == null) play.setDisplayed(!unread);
         frame.setDisplayed(framed);
         setState(PICTURED_STATE, framed);
         setState(VIDEO_STATE, found.video());
@@ -578,7 +617,8 @@ public class UILinkCard extends UIElement {
         backdrop.setDisplayed(lit);
         glow.src().set(lit ? art : "");
         provider.setDisplayed(!bare && !name.isEmpty());
-        String mark = found.icon().isEmpty() || !CgWeb.isOfServer(href) ? found.icon() : CgWeb.ofServer(found.icon());
+        String mark = !unread ? found.icon() : page.getScheme() + "://" + page.getHost() + "/favicon.ico";
+        if (!mark.isEmpty() && CgWeb.isOfServer(href)) mark = CgWeb.ofServer(mark);
         icon.src().set(mark);
         icon.setDisplayed(!mark.isEmpty());
         if (bare) authorText.setDisplayed(false);

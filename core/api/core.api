@@ -26264,6 +26264,7 @@ com/crystalgui/widget/link/LinkPreview
   method public,static pageOf (Ljava/lang/String;)Ljava/lang/String;
   method public,static post (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
   method public,static postSource (Ljava/lang/String;)Ljava/lang/String;
+  method public,static youtube (Ljava/lang/String;)Lcom/crystalgui/widget/link/LinkPreview;
 com/crystalgui/widget/link/UILinkCard
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -26289,6 +26290,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final PLAYER_PART Ljava/lang/String;
   field public,static,final PLAY_PART Ljava/lang/String;
   field public,static,final PROVIDER_PART Ljava/lang/String;
+  field public,static,final READING_STATE Ljava/lang/String;
   field public,static,final READY_STATE Ljava/lang/String;
   field public,static,final SITE_PART Ljava/lang/String;
   field public,static,final TALL_STATE Ljava/lang/String;
