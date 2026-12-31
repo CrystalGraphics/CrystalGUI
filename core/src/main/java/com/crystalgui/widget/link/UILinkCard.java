@@ -160,6 +160,8 @@ public class UILinkCard extends UIElement {
     private String fallback = "";
     /** Whether play has been pressed, and whether this has already been looked up unasked. */
     private boolean wanted, triedAhead;
+    /** Whether the answer has already been asked for again, in full. */
+    private boolean askedAgain;
     /** Set as the picture is first painted: what is scrolled out of view is not. */
     boolean seen;
     private boolean connected;
@@ -243,6 +245,7 @@ public class UILinkCard extends UIElement {
         fresh = false;
         wanted = false;
         triedAhead = false;
+        askedAgain = false;
         stopLooking();
         stopVideo();
         notice.setDisplayed(false);
@@ -296,7 +299,7 @@ public class UILinkCard extends UIElement {
         }
         setState(LOADING_STATE, wanted);
         if (looking != null) return;
-        looking = CgYouTube.look(CgWeb.address(href));
+        looking = askedAgain ? CgYouTube.lookAgain(CgWeb.address(href)) : CgYouTube.look(CgWeb.address(href));
         looking.then(video -> {
             stopLooking();
             // Looked up unasked, it only waits where there is room; the answer is kept either way
@@ -403,7 +406,7 @@ public class UILinkCard extends UIElement {
         }
     }
 
-    /* The stream first, then the one file; after that the link is all there is */
+    /* The stream, then the one file, then both asked for afresh; after that the link is all there is */
     private void recover() {
         CgMediaPlayer media = player.video.player();
         if (media == null || media.error() == null) return;
@@ -412,9 +415,13 @@ public class UILinkCard extends UIElement {
             fallback = "";
             return;
         }
-        CgYouTube.forget(CgWeb.address(href));
         stopVideo();
-        if (wanted) say("This video could not be played here.", false);
+        if (!askedAgain) {
+            askedAgain = true;
+            lookUp();
+        } else if (wanted) {
+            say("This video could not be played here.", false);
+        }
     }
 
     private void stop() {
