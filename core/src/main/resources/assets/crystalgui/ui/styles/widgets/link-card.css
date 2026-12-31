@@ -34,21 +34,37 @@ linkcard {
     max-width: 432px;
     box-sizing: border-box;
     padding: 12px 16px 16px;
-    border-left: 4px solid var(--link-card-accent);
+    border: 1px solid rgb(from var(--fg) r g b / 14%);
     border-radius: var(--radius-panel);
     background: var(--link-card-bg);
     box-shadow: var(--link-card-shadow);
+    /* So the backdrop fills the card, under its words and over its own colour */
+    position: relative;
+    isolation: isolate;
 
-    &:state(site-youtube) {
-        border-left-color: var(--link-card-youtube);
+    /* Lit by its picture: the same one, far out of focus, clipped to the card */
+    &::part(backdrop) {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        border-radius: inherit;
     }
 
-    &:state(site-twitch) {
-        border-left-color: var(--link-card-twitch);
+    &::part(glow) {
+        position: absolute;
+        /* Past the edges, so the blur has something to draw from at them */
+        left: -60px;
+        top: -60px;
+        width: calc(100% + 120px);
+        height: calc(100% + 120px);
+        object-fit: cover;
+        filter: var(--link-card-glow);
     }
 
-    &:state(site-vimeo) {
-        border-left-color: var(--link-card-vimeo);
+    &:state(site-youtube)::part(site) {
+        padding-left: 24px;
+        background: url("crystalgui:ui/media/youtube-mark.svg") left center / 18px 13px no-repeat;
     }
 
     &::part(site) {
@@ -75,7 +91,7 @@ linkcard {
     &::part(title-text) {
         overflow: visible;
         white-space: normal;
-        color: var(--link);
+        color: var(--link-card-title);
         font-size: var(--font-size-label);
         font-weight: bold;
     }

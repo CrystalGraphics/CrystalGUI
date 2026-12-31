@@ -26268,12 +26268,14 @@ com/crystalgui/widget/link/UILinkCard
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final AUTHOR Lcom/crystalgui/ui/contract/State;
   field public,static,final AUTHOR_PART Ljava/lang/String;
+  field public,static,final BACKDROP_PART Ljava/lang/String;
   field public,static,final BARE_STATE Ljava/lang/String;
   field public,static,final BROWSE_PART Ljava/lang/String;
   field public,static,final COMPACT_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final COPY_PART Ljava/lang/String;
   field public,static,final DESCRIPTION_PART Ljava/lang/String;
+  field public,static,final GLOW_PART Ljava/lang/String;
   field public,static,final HREF Lcom/crystalgui/ui/contract/State;
   field public,static,final IMAGE_STATE Ljava/lang/String;
   field public,static,final LOADING_STATE Ljava/lang/String;

@@ -408,10 +408,9 @@ theme {
     /* See-through, so a card stands off whatever page it is on */
     --link-card-bg: rgb(from var(--fg) r g b / 6%);
     --link-card-shadow: 0 3px 12px #00000038;
-    --link-card-accent: var(--accent);
-    --link-card-youtube: #FF0000;
-    --link-card-twitch: #9146FF;
-    --link-card-vimeo: #1AB7EA;
+    --link-card-glow: blur(44px) brightness(0.48) saturate(1.5);
+    /* Paler than a link, to read over a picture's colours */
+    --link-card-title: #9cc9ff;
     --link-card-play-bg: rgb(0 0 0 / 60%);
     --link-card-play-hover: rgb(0 0 0 / 80%);
     --link-card-spin: 1s;
