@@ -26480,6 +26480,7 @@ com/crystalgui/widget/overlay/Confirmation
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> (Ljava/lang/String;)V
   method public answer (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public body (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public cancel (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public delete (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public detail (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
@@ -26488,9 +26489,12 @@ com/crystalgui/widget/overlay/Confirmation
   method public icon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public location (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public message (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
-  method public open (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public modeless ()Lcom/crystalgui/widget/overlay/Confirmation;
+  method public open (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Dialog;
   method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public primary (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public primaryButton ()Lcom/crystalgui/widget/control/Button;
+  method public styled (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
 com/crystalgui/widget/overlay/ContextMenu
   access public,final
   extends java/lang/Object
@@ -26714,20 +26718,13 @@ com/crystalgui/widget/overlay/OverflowTips
 com/crystalgui/widget/overlay/PasteAttributesDialog
   access public,final
   extends java/lang/Object
-  field public,static,final ACTIONS_CLASS Ljava/lang/String;
-  field public,static,final BUTTONS_CLASS Ljava/lang/String;
   field public,static,final DIALOG_CLASS Ljava/lang/String;
   field public,static,final GROUPS_CLASS Ljava/lang/String;
   field public,static,final GROUP_CLASS Ljava/lang/String;
-  field public,static,final HEADER_CLASS Ljava/lang/String;
   field public,static,final ITEM_CLASS Ljava/lang/String;
-  field public,static,final KEY_CLASS Ljava/lang/String;
-  field public,static,final LINE_CLASS Ljava/lang/String;
   field public,static,final NARROW_STATE Ljava/lang/String;
   field public,static,final REMEMBER_CLASS Ljava/lang/String;
-  field public,static,final RULE_CLASS Ljava/lang/String;
   field public,static,final SECTION_CLASS Ljava/lang/String;
-  field public,static,final VALUE_CLASS Ljava/lang/String;
   method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/attribute/AttributeSet;Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/widget/overlay/Dialog;
   method public,static open (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/attribute/AttributeSet;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)Lcom/crystalgui/widget/overlay/Dialog;
 com/crystalgui/widget/overlay/Popover
@@ -29088,6 +29085,7 @@ com/crystalgui/workbench/ProjectImport
 com/crystalgui/workbench/SaveActions
   access public,final
   extends java/lang/Object
+  field public,static,final MERGE_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/workbench/Workbench;)V
   method public isDirty (Lcom/crystalgui/fs/CgPath;)Z
   method public othersEditing (Lcom/crystalgui/fs/CgPath;)Ljava/lang/String;
@@ -29748,8 +29746,6 @@ com/crystalgui/workbench/diff/ConflictDialog
   access public,final
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
-  field public,static,final MESSAGE_CLASS Ljava/lang/String;
-  field public,static,final WHO_CLASS Ljava/lang/String;
   method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
   method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
 com/crystalgui/workbench/diff/DiffView
@@ -30500,6 +30496,7 @@ com/crystalgui/workbench/explorer/NewDocumentPrompt
   field public,static,final NAME_ROW_CLASS Ljava/lang/String;
   field public,static,final PROMPT_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
+  field public,static,final SELECTION_CLASS Ljava/lang/String;
   method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/document/NewDocumentKind;Ljava/util/function/BiConsumer;)V
 com/crystalgui/workbench/explorer/ProjectFileTree
   access public

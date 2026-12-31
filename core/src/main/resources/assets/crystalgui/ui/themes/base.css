@@ -277,7 +277,12 @@ theme {
     /* Brighter and thicker than a field's own: a thin edge is lost on glass */
     --confirmation-field-focus-border: color-mix(in srgb, var(--accent) 75%, #FFFFFF);
     --confirmation-field-focus-width: 2px;
+    /* A card that fills the window: more behind it, so blurred and tinted further */
+    --confirmation-wide-glass: blur(30px) saturate(1.6) tint(var(--confirmation-wide-glass-tint)) fallback(var(--surface-base));
+    --confirmation-wide-glass-tint: rgb(from var(--surface-base) r g b / 82%);
     --confirmation-button-bg: rgb(from var(--fg) r g b / 9%);
+    --confirmation-button-border: rgb(from var(--fg) r g b / 28%);
+    --confirmation-button-hover-border: rgb(from var(--fg) r g b / 55%);
     --confirmation-button-hover-bg: rgb(from var(--fg) r g b / 15%);
     --confirmation-check-hover-bg: rgb(from var(--fg) r g b / 26%);
     --confirmation-focus-ring: rgb(from var(--fg) r g b / 60%);

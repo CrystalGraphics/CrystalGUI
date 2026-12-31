@@ -1,110 +1,58 @@
-/* Paste Attributes: a dialog that asks which of the copied properties to paste.
+/* Paste Attributes: a card that asks which of the copied properties to paste.
  *
- *   dialog.paste-attributes       :state(narrow) when no group would fill three columns
- *     .paste-header
- *       .paste-line               a .paste-key and a .paste-value
- *     .paste-rule
+ *   dialog.confirmation.paste-attributes    :state(narrow) when no group would fill three columns
  *     .paste-groups               scrolls
  *       .paste-group              the checkbox that ticks a whole group
  *       .paste-section
  *         .paste-item             one property's checkbox
- *     .paste-actions
- *       .paste-remember
- *       .paste-buttons
+ *     .paste-remember             beside the answers
  *
- * A theme sets --dialog-*.
+ * A theme sets --confirmation-*.
  */
 
-dialog.paste-attributes {
-    width: 760px;
-    max-height: 800px;
+dialog.confirmation.paste-attributes {
+    width: 640px;
+    max-height: 86%;
     resize: both;
 
     &:state(narrow) {
-        width: 600px;
-    }
-
-    &,
-    & *,
-    checkbox::part(label),
-    button::part(label) {
-        font-size: var(--font-size-label);
+        width: 540px;
     }
 }
-
-/* ── What's being pasted ───────────────────────────────────────────────────────────────────────────────── */
-
-.paste-header {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.paste-line {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
-.paste-key {
-    width: 68px;
-    color: var(--tree-dimmed-fg);
-}
-
-.paste-value {
-    color: var(--dialog-fg);
-    font-weight: bold;
-}
-
-.paste-rule {
-    width: 100%;
-    height: 2px;
-    margin: 16px 0 8px;
-    background: var(--dialog-border);
-}
-
-/* ── The properties ────────────────────────────────────────────────────────────────────────────────────── */
 
 .paste-groups {
     width: 100%;
     min-height: 0;
-    flex-grow: 1;
     flex-shrink: 1;
-    box-sizing: border-box;
-    padding-inline: 12px;
 }
 
-.paste-group,
-.paste-item,
-.paste-remember {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+dialog.confirmation .paste-group,
+dialog.confirmation .paste-item {
+    gap: 8px;
+    font-size: var(--font-size-small);
 }
 
-.paste-group {
-    margin: 16px 0 8px 8px;
-    font-weight: bold;
+dialog.confirmation .paste-group {
+    margin: 8px 0 6px;
+    font-weight: 600;
 }
 
+/* Three across, on a tile that is its group */
 .paste-section {
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    min-width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
     box-sizing: border-box;
-    row-gap: 14px;
-    margin-bottom: 8px;
-    padding: 12px 12px 12px 36px;
-    border: var(--border-width) solid var(--dialog-border);
+    row-gap: 10px;
+    padding: 10px 12px;
     border-radius: var(--radius-control);
+    background: var(--confirmation-button-bg);
 }
 
-.paste-item {
-    width: auto;
+dialog.confirmation .paste-item {
     min-width: 33%;
-    padding-right: 16px;
+    padding-right: 12px;
 
     /* A long name widens its column. Without this it would be cut off */
     &::part(label) {
@@ -113,31 +61,5 @@ dialog.paste-attributes {
         white-space: pre;
         text-overflow: clip;
         overflow: visible;
-    }
-}
-
-/* ── The buttons ───────────────────────────────────────────────────────────────────────────────────────── */
-
-.paste-actions {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 12px;
-}
-
-.paste-remember {
-    align-self: center;
-}
-
-.paste-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    > button {
-        min-width: 152px;
-        justify-content: center;
     }
 }

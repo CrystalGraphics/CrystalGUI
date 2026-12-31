@@ -16,12 +16,9 @@ import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.text.diff.ThreeWayMerge;
-import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.overlay.Confirmation;
-import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.workbench.decoration.FileDecoration;
 import com.crystalgui.workbench.chrome.status.Breadcrumbs;
@@ -308,6 +305,9 @@ public final class SaveActions {
         return people.get(0) + " and " + (people.size() - 1) + " others";
     }
 
+    /** On the merge card, for a sheet. */
+    public static final String MERGE_CLASS = "merge-dialog";
+
     private void askWhichVersionSurvives(Resource target, byte[] written) {
         // CAPTURED BEFORE ANYTHING READS: finishRead overwrites cachedContent with whatever the server
         // now holds, so a base fetched after the read is the SERVER version wearing the name of the
@@ -344,46 +344,21 @@ public final class SaveActions {
     }
 
     private void showMerge(Resource target, byte[] base, byte[] mine, byte[] theirs) {
-        UIDocument window = workbench.document();
-        if (window == null) return;
+        if (workbench.document() == null) return;
 
         ThreeWayMerge merge = ThreeWayMerge.of(workbench.text(base), workbench.text(mine), workbench.text(theirs));
         MergeView view = new MergeView(merge);
 
-        Dialog dialog = new Dialog("Merge " + target.name());
-        dialog.getContent().append(view);
-
-        UIElement actions = new UIElement();
-        actions.addClass(InputDialog.ACTIONS_CLASS);
-        dialog.getContent().append(actions);
-
-        Button apply = new Button("Save merged");
-        Button cancel = new Button("Cancel");
-        actions.append(apply);
-        actions.append(cancel);
-
-        // GATED ON EVERY CONFLICT HAVING BEEN DECIDED, not on there being none. An undecided conflict
-        // still produces text -- it defaults to mine -- so an ungated button would write a merge nobody
-        // read and it would look like it worked.
-        Runnable syncEnabled = () -> {
-            boolean ready = view.isResolved();
-            apply.setEnabled(ready);
-            apply.setHitTest(ready);
-        };
-        view.onChanged.connect(syncEnabled);
-        syncEnabled.run();
-
-        apply.onPressed.connect(() -> {
-            String merged = view.mergedText();
-            dialog.close();
-            overwrite(target, merged.getBytes(StandardCharsets.UTF_8));
-        });
-        cancel.onPressed.connect(dialog::close);
-
-        window.addOverlay(dialog, workbench);
-        dialog.removeWhenClosed();
-        dialog.showModal();
-        window.focus().requestFocus(cancel);
+        Confirmation asked = new Confirmation("Merge " + target.name())
+                .styled(MERGE_CLASS)
+                .body(view)
+                .primary("Save merged", () -> overwrite(target, view.mergedText().getBytes(StandardCharsets.UTF_8)));
+        // Gated on every conflict having been decided: an undecided one still produces text, mine, so an open button
+        // would save a merge nobody read
+        Button save = asked.primaryButton();
+        view.onChanged.connect(() -> save.setEnabled(view.isResolved()));
+        save.setEnabled(view.isResolved());
+        asked.open(workbench);
     }
 
     /**

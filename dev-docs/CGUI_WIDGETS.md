@@ -1049,8 +1049,12 @@ new Confirmation("Delete 'a.java'?")
         .open(row);
 ```
 
-Styled by `widgets/confirmation.css`; a theme sets `--confirmation-*`. Delete, Delete Project, Remove Folder and
-Open Project use it. The other yes/no questions still use `InputDialog`, until they're moved over.
+For content of your own, `.body(element)` puts it above the answers and `.styled(class)` lets a sheet size the card.
+`.modeless()` leaves the page behind usable, and `.primaryButton()` is the answer to disable until it can be given.
+Merge and Paste Attributes are built this way.
+
+Styled by `widgets/confirmation.css`; a theme sets `--confirmation-*`. `InputDialog`'s questions and prompts are these
+cards too.
 
 ## 11b. `Popover`, `Menu`, `MenuItem`, `Dropdown`
 

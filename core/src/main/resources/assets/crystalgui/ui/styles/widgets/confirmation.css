@@ -7,6 +7,7 @@
  *     .confirmation-detail       what the answer costs
  *     .confirmation-message      the question in full, under a header
  *     textfield                  a line to type
+ *     (content of a caller's own, on a dialog with a class of its own)
  *     .confirmation-actions      checkbox ("Don't ask again", :state(has-option) on the dialog), .confirmation-cancel,
  *                                then the answers: button, button:state(primary), button.confirmation-delete
  *   .confirmation-subject        a header: the thing asked about, its picture and .confirmation-subject-words
@@ -41,13 +42,17 @@ dialog.confirmation {
 
     /* Room for the choice on the answers' row */
     &:state(has-option) {
-        width: 540px;
+        width: 560px;
     }
 
     checkbox {
         /* A theme's box is the card's own colour */
         --checkbox-mark-bg: var(--confirmation-button-hover-bg);
         --checkbox-mark-hover-bg: var(--confirmation-check-hover-bg);
+    }
+
+    /* The choice beside the answers */
+    .confirmation-actions > checkbox {
         transition: color var(--motion-fade-fast);
         gap: 8px;
         /* Its box lines up with what is above it, and it pushes the buttons to the far side */
@@ -56,6 +61,11 @@ dialog.confirmation {
         align-self: center;
         color: var(--confirmation-detail-fg);
         font-size: var(--font-size-caption);
+
+        /* One line beside the buttons */
+        &::part(label) {
+            white-space: nowrap;
+        }
 
         &::part(mark) {
             width: 18px;
@@ -222,12 +232,15 @@ dialog.confirmation {
     > button {
         padding: 6px 16px;
         gap: 6px;
-        background: var(--confirmation-button-bg);
+        /* Outlined: a grey fill on glass reads as disabled */
+        border: var(--border-width) solid var(--confirmation-button-border);
+        background: transparent;
         font-size: var(--font-size-small);
-        transition: background-color var(--motion-glide);
+        transition: background-color var(--motion-glide), border-color var(--motion-glide);
 
         &:hover {
-            background: var(--confirmation-button-hover-bg);
+            border-color: var(--confirmation-button-hover-border);
+            background: var(--confirmation-button-bg);
         }
     }
 
@@ -238,6 +251,7 @@ dialog.confirmation {
     }
 
     > button.confirmation-cancel {
+        border-color: transparent;
         background: transparent;
         color: var(--confirmation-detail-fg);
 
@@ -249,6 +263,8 @@ dialog.confirmation {
 
     > button:state(primary),
     > button.confirmation-delete {
+        /* The same height as an outlined one */
+        border-color: transparent;
         color: var(--fg-on-accent);
         font-weight: 600;
     }
@@ -259,6 +275,10 @@ dialog.confirmation {
         &:hover {
             background: var(--accent-hover);
         }
+    }
+
+    > button:disabled {
+        opacity: 0.4;
     }
 
     > button.confirmation-delete {

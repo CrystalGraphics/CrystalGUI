@@ -11,17 +11,11 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.attribute.AttributeSet;
-import com.crystalgui.style.StyleGroup;
-import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.scroll.ScrollerView;
-import com.crystalgui.widget.text.UIText;
 
-import dev.vfyjxf.taffy.style.FlexDirection;
-import dev.vfyjxf.taffy.style.FlexWrap;
-import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /**
  * <b>Paste Attributes</b> — choose which of the copied properties actually land.
@@ -49,18 +43,6 @@ public final class PasteAttributesDialog {
 
     public static final String DIALOG_CLASS = "paste-attributes";
 
-    /** The From/To block, one of its lines, and the two halves of a line. */
-    public static final String HEADER_CLASS = "paste-header";
-
-    public static final String LINE_CLASS = "paste-line";
-
-    public static final String KEY_CLASS = "paste-key";
-
-    public static final String VALUE_CLASS = "paste-value";
-
-    /** The rule under the header, separating what is being pasted from what of it to take. */
-    public static final String RULE_CLASS = "paste-rule";
-
     /** What scrolls: every group and its section, between the header and the buttons. */
     public static final String GROUPS_CLASS = "paste-groups";
 
@@ -84,11 +66,6 @@ public final class PasteAttributesDialog {
      */
     public static final String NARROW_STATE = "narrow";
 
-    public static final String ACTIONS_CLASS = "paste-actions";
-
-    /** The two buttons, so they can be sized together and kept off the left of the row. */
-    public static final String BUTTONS_CLASS = "paste-buttons";
-
     private PasteAttributesDialog() {
     }
 
@@ -108,34 +85,11 @@ public final class PasteAttributesDialog {
     @Nullable
     public static Dialog open(@Nullable UIElement from, AttributeSet copied, String target,
                               Consumer<AttributeSet> onApply, Consumer<AttributeSet> onRemember) {
-        UIDocument window = from == null ? null : from.document();
-        if (window == null || copied.isEmpty()) return null;
+        if (from == null || from.document() == null || copied.isEmpty()) return null;
 
-        Dialog dialog = new Dialog("Paste Attributes");
-        dialog.addClass(DIALOG_CLASS);
-
-        // FROM AND TO, both named. Resolve's header, and the reason for the second line is that a paste
-        // acts on something the window is sitting over: saying only where it came from leaves the more
-        // consequential half -- what is about to change -- to be inferred from what was selected.
-        UIElement header = new UIElement();
-        header.addClass(HEADER_CLASS);
-        StyleGroup.defaultPipeline(header.getStyle().getLayoutGroup(),
-                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.COLUMN));
-        header.append(line("From", copied.source()), line("To", target));
-        dialog.getContent().append(header);
-
-        UIElement rule = new UIElement();
-        rule.addClass(RULE_CLASS);
-        dialog.getContent().append(rule);
-
-        // THE GROUPS SCROLL, the header and the buttons do not. A composite property offers a section
-        // per function now, so the number of sections is a property of what was copied rather than
-        // something this window can size itself around -- an element with a transform, a gradient and a
-        // border can fill a screen. Header and actions stay put because they are the two things you
-        // navigate BY: what this is about, and the way out.
+        // The groups scroll; the header and the answers stay, being what the choice is about and the way out
         ScrollerView groups = new ScrollerView();
         groups.addClass(GROUPS_CLASS);
-        dialog.getContent().append(groups);
 
         // PAIRED, not two parallel lists. The boxes are built group by group while the entries arrive in
         // the order the carrier listed them, so an index into one is not an index into the other -- Apply
@@ -155,8 +109,6 @@ public final class PasteAttributesDialog {
             // makes a window as tall as the source element has properties.
             UIElement section = new UIElement();
             section.addClass(SECTION_CLASS);
-            StyleGroup.defaultPipeline(section.getStyle().getLayoutGroup(),
-                    l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW).flexWrap(FlexWrap.WRAP));
             groups.append(section);
 
             List<Checkbox> members = new ArrayList<>();
@@ -176,66 +128,43 @@ public final class PasteAttributesDialog {
         }
 
         wireGroups(owned);
-        chooseWidth(dialog, owned);
 
         Checkbox remember = new Checkbox("Don't show until next copy");
         remember.addClass(REMEMBER_CLASS);
 
-        // ONE ROW: the standing choice on the left, the two ways out on the right. Resolve's, and it is
-        // also the only arrangement in which "Don't show until next copy" reads as belonging to Apply
-        // rather than to the last group of checkboxes above it.
-        UIElement actions = new UIElement();
-        actions.addClass(ACTIONS_CLASS);
-        StyleGroup.defaultPipeline(actions.getStyle().getLayoutGroup(),
-                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
-        dialog.getContent().append(actions);
-        actions.append(remember);
-
-        UIElement buttons = new UIElement();
-        buttons.addClass(BUTTONS_CLASS);
-        StyleGroup.defaultPipeline(buttons.getStyle().getLayoutGroup(),
-                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
-        actions.append(buttons);
-        Button apply = new Button("Apply");
-        Button cancel = new Button("Cancel");
-        buttons.append(apply, cancel);
-
-        // APPLY FOLLOWS THE TICKS, which nothing had to do while they all started on: a paste with
-        // nothing chosen closes the window and changes nothing, and a button that silently does nothing
-        // is worse than one that says it cannot. Attached per item rather than per group, because a
-        // group's tick reaches its members through `setChecked` and every member announces.
-        Runnable followTheTicks = () -> {
-            boolean any = false;
-            for (Checkbox item : chosenBy.keySet()) any |= item.isChecked();
-            apply.setEnabled(any);
-        };
-        for (Checkbox item : chosenBy.keySet()) item.attachListener(ignored -> followTheTicks.run());
-        followTheTicks.run();
-
-        apply.onPressed.connect(() -> {
+        Runnable apply = () -> {
             Set<String> wanted = new HashSet<>();
             for (Map.Entry<Checkbox, AttributeSet.Entry> pair : chosenBy.entrySet()) {
                 if (pair.getKey().isChecked()) wanted.add(pair.getValue().slot().id());
             }
             AttributeSet chosen = copied.keeping(slot -> wanted.contains(slot.id()));
             if (remember.isChecked()) onRemember.accept(chosen);
-            dialog.close();
             if (!chosen.isEmpty()) onApply.accept(chosen);
-        });
-        cancel.onPressed.connect(dialog::close);
+        };
+        // Both ends named: a paste changes something the card is sitting over
+        Confirmation asked = new Confirmation("Paste Attributes")
+                .styled(DIALOG_CLASS)
+                .location("From " + copied.source() + " to " + target, "From " + copied.source() + " to " + target)
+                .body(groups)
+                .option(remember)
+                .primary("Apply", apply)
+                .modeless();
 
-        window.addOverlay(dialog, from);
-        dialog.removeWhenClosed();
-        dialog.show();
-        // AND THE FIRST TICK KEEPS THE FOCUS, which is Dialog's own behaviour -- its focusing steps take
-        // the first focusable descendant. This used to be overridden onto Apply, because with every box
-        // already ticked a stray Space cleared a whole group. Now Space ADDS one, which is what the
-        // person came to do, so the override is not merely unnecessary: it would put the focus ring on a
-        // button that starts disabled.
+        // Apply follows the ticks. Heard per item: a group's tick reaches its members through setChecked
+        Button answer = asked.primaryButton();
+        Runnable followTheTicks = () -> {
+            boolean any = false;
+            for (Checkbox item : chosenBy.keySet()) any |= item.isChecked();
+            answer.setEnabled(any);
+        };
+        for (Checkbox item : chosenBy.keySet()) item.attachListener(ignored -> followTheTicks.run());
+        followTheTicks.run();
+
+        Dialog dialog = asked.open(from);
+        if (dialog != null) chooseWidth(dialog, owned);
         return dialog;
     }
 
-    /** One header line: a dimmed key and the name it is about. */
     /** The grid is three across at most. @see #NARROW_STATE */
     private static final int COLUMNS = 3;
 
@@ -251,19 +180,6 @@ public final class PasteAttributesDialog {
         int widest = 0;
         for (List<Checkbox> members : owned.values()) widest = Math.max(widest, members.size());
         if (widest < COLUMNS) dialog.setState(NARROW_STATE, true);
-    }
-
-    private static UIElement line(String key, String value) {
-        UIElement row = new UIElement();
-        row.addClass(LINE_CLASS);
-        StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
-                l -> l.display(TaffyDisplay.FLEX).flexDirection(FlexDirection.ROW));
-        UIText label = new UIText(key);
-        label.addClass(KEY_CLASS);
-        UIText name = new UIText(value);
-        name.addClass(VALUE_CLASS);
-        row.append(label, name);
-        return row;
     }
 
     /**

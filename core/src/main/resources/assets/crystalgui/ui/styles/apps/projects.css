@@ -305,7 +305,6 @@ dialog.new-project {
     border-radius: var(--launcher-radius);
     background: transparent;
     backdrop-filter: var(--new-project-glass) fallback(var(--launcher-bg));
-    box-shadow: var(--launcher-shadow);
     color: var(--launcher-fg);
 
     &:state(covered) > .dialog-title-bar,

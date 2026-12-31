@@ -1103,8 +1103,12 @@ public class Dialog extends UIElement {
 
         // Positional drag, zero threshold: a window must track the very first pixel, and there is no
         // competing click interpretation on a title bar to protect.
-        Drag.start(titleBar.box() == null ? this : titleBar, pointerX, pointerY,
-                (mx, my, sx, sy, dx, dy) -> applyPosition(dragStartLeft + dx, dragStartTop + dy)).follows(this);
+        Drag drag = Drag.start(titleBar.box() == null ? this : titleBar, pointerX, pointerY,
+                (mx, my, sx, sy, dx, dy) -> applyPosition(dragStartLeft + dx, dragStartTop + dy));
+        // A popup drawn as a picture has its glass drawn under it by whoever shows the picture, so a compositor
+        // moving it ahead of the document would leave the glass behind
+        Box own = box();
+        if (own == null || !own.hasBackdrop() || !own.insideKeptSurface()) drag.follows(this);
     }
 
     /**

@@ -34,12 +34,20 @@ import javax.annotation.Nullable;
  *         .open(host);
  * }</pre>
  *
+ * <p>With content of your own, such as a list to tick, in a card sized by its class:</p>
+ *
+ * <pre>{@code
+ * Confirmation asked = new Confirmation("Export").styled("export-card").body(list).primary("Export", this::export);
+ * asked.primaryButton().setEnabled(false);   // until something is ticked
+ * asked.open(from);
+ * }</pre>
+ *
  * <ul>
  *   <li>An {@link #option} stands at the left of the answers' row.</li>
  *   <li>It can be dragged from anywhere but its buttons and checkbox.</li>
  *   <li>Cancel is always there, before the answers. Escape cancels too.</li>
- *   <li>The last {@link #primary} or {@link #delete} answer has focus, so Enter takes it. Left and Right move
- *       between the answers.</li>
+ *   <li>The last {@link #primary} or {@link #delete} answer has focus, so Enter takes it; Cancel has it where
+ *       there is none or that answer is disabled. Left and Right move between the answers.</li>
  *   <li>An answer runs after the card has closed. {@link #open} does nothing from an element out of any
  *       document.</li>
  * </ul>
@@ -81,6 +89,9 @@ public final class Confirmation {
     private Button focused;
     @Nullable
     private TextField field;
+    @Nullable
+    private UIElement body;
+    private boolean modeless;
     /** The primary answer, which Enter in the {@link #field} gives. */
     @Nullable
     private Button expected;
@@ -181,6 +192,37 @@ public final class Confirmation {
         return this;
     }
 
+    /** Content of your own, between the words and the answers. The card is not dragged from inside its controls. */
+    public Confirmation body(UIElement body) {
+        this.body = body;
+        return this;
+    }
+
+    /** A class on the dialog, for a sheet to size or lay out this card. */
+    public Confirmation styled(String cssClass) {
+        dialog.addClass(cssClass);
+        return this;
+    }
+
+    /**
+     * Leaves the page behind it usable, for a question about something still being looked at. It takes focus as any
+     * dialog does, on its first control.
+     */
+    public Confirmation modeless() {
+        this.modeless = true;
+        return this;
+    }
+
+    /**
+     * The last {@link #primary} answer's button, to disable while it cannot be given.
+     *
+     * @throws IllegalStateException before {@link #primary}
+     */
+    public Button primaryButton() {
+        if (expected == null) throw new IllegalStateException("no primary answer yet");
+        return expected;
+    }
+
     /** A plain answer. */
     public Confirmation answer(String label, Runnable run) {
         add(label, run);
@@ -217,10 +259,15 @@ public final class Confirmation {
         return button;
     }
 
-    /** Shows it, modal, over the window {@code from} is in. Once only. */
-    public void open(@Nullable UIElement from) {
+    /**
+     * Shows it over the window {@code from} is in, modal unless {@link #modeless}. Once only.
+     *
+     * @return the dialog shown, or null where {@code from} is in no document
+     */
+    @Nullable
+    public Dialog open(@Nullable UIElement from) {
         UIDocument window = from == null ? null : from.document();
-        if (window == null) return;
+        if (window == null) return null;
         UIElement content = dialog.getContent();
         UIElement words = content;
         if (icon != null) {
@@ -249,6 +296,7 @@ public final class Confirmation {
             actions.insertAt(0, option);
             dialog.setState(HAS_OPTION_STATE, true);
         }
+        if (body != null) content.append(body);
         if (field != null) content.append(field);
         content.append(actions);
 
@@ -256,13 +304,18 @@ public final class Confirmation {
         dialog.setTheme(Tooltip.themeAround(from));
         window.addOverlay(dialog, null);
         dialog.removeWhenClosed();
+        if (modeless) {
+            dialog.show();
+            return dialog;
+        }
         dialog.showModal();
         // After showModal, whose focusing steps run inside it
         if (field != null) {
             typeInto(field, window);
-        } else if (focused != null) {
-            window.focus().requestFocus(focused);
+        } else {
+            window.focus().requestFocus(focused != null && focused.isEnabled() ? focused : cancel);
         }
+        return dialog;
     }
 
     private void typeInto(TextField field, UIDocument window) {

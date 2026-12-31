@@ -322,7 +322,9 @@ Islands Dark's own colours.
 | `--confirmation-bg` | `var(--menu-bg)` | base.css |
 | `--confirmation-border` | `rgb(from var(--fg) r g b / 25%)` | base.css |
 | `--confirmation-button-bg` | `rgb(from var(--fg) r g b / 9%)` | base.css |
+| `--confirmation-button-border` | `rgb(from var(--fg) r g b / 28%)` | base.css |
 | `--confirmation-button-hover-bg` | `rgb(from var(--fg) r g b / 15%)` | base.css |
+| `--confirmation-button-hover-border` | `rgb(from var(--fg) r g b / 55%)` | base.css |
 | `--confirmation-check-hover-bg` | `rgb(from var(--fg) r g b / 26%)` | base.css |
 | `--confirmation-delete-bg` | `color-mix(in srgb, var(--error) 80%, #4A4A4A)` | base.css |
 | `--confirmation-delete-hover-bg` | `var(--error)` | base.css |
@@ -340,6 +342,8 @@ Islands Dark's own colours.
 | `--confirmation-glass-tint` | `rgb(from var(--surface-base) r g b / 78%)` | base.css |
 | `--confirmation-location-fg` | `rgb(from var(--fg) r g b / 60%)` | base.css |
 | `--confirmation-shadow` | `var(--menu-shadow)` | base.css |
+| `--confirmation-wide-glass` | `blur(30px) saturate(1.6) tint(var(--confirmation-wide-glass-tint)) fallback(var(--surface-base))` | base.css |
+| `--confirmation-wide-glass-tint` | `rgb(from var(--surface-base) r g b / 82%)` | base.css |
 | `--decoration-added` | `#81B88B` | base.css |
 | `--decoration-conflict` | `#E4676B` | base.css |
 | `--decoration-deleted` | `#C74E39` | base.css |

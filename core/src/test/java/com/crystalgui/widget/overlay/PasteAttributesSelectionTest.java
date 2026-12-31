@@ -69,12 +69,7 @@ public class PasteAttributesSelectionTest extends UiDocumentTestBase {
 
     private static Button applyOf(Dialog dialog) {
         for (UINode node : dialog.composedSubtree()) {
-            if (node instanceof UIElement element
-                    && element.hasClass(PasteAttributesDialog.BUTTONS_CLASS)) {
-                for (UINode child : element.children()) {
-                    if (child instanceof Button button) return button;   // Apply, then Cancel
-                }
-            }
+            if (node instanceof Button button && button.hasState(Confirmation.PRIMARY_STATE)) return button;
         }
         return null;
     }
