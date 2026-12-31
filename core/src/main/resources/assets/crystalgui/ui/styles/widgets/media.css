@@ -394,6 +394,11 @@ audio.html-player {
     padding: 0;
 }
 
+/* A card's poster is its own picture, cut as the card cuts it: YouTube's small one has black bars baked in */
+video.link-card-video > .media-poster {
+    object-fit: cover;
+}
+
 /* An embedded film's corners are a card's; full screen's are the window's */
 video.html-player {
     border-radius: var(--radius-panel);
