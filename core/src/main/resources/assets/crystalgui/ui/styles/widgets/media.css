@@ -113,7 +113,7 @@ video {
         /* Runs in one line box; font-size does not inherit by itself */
         > .media-cue-styled {
             display: block;
-            font-weight: 500;
+            font-weight: normal;
 
             > text {
                 display: inline;
@@ -186,24 +186,31 @@ video {
             font-variant: small-caps;
         }
 
-        /* YouTube draws a line once per effect, one over another: a slot each, so any mix of them adds up */
+        /* YouTube's own shadows, read off its player and put in em: a line is drawn once per effect, the glow's on
+           top, so each has a slot and any mix adds up */
         > .media-cue-yt {
-            text-shadow: var(--cue-glow, 0 0 transparent), var(--cue-halo, 0 0 transparent),
-                    var(--cue-hard, 0 0 transparent), var(--cue-soft, 0 0 transparent);
+            text-shadow: var(--cue-glow, 0 0 transparent), var(--cue-hard, 0 0 transparent),
+                    var(--cue-soft, 0 0 transparent);
         }
 
         > .media-cue-edge-glow {
-            --cue-glow: 0 0 0.05em var(--cue-edge, black);
-            --cue-halo: 0 0 0.12em var(--cue-edge, black);
+            --cue-glow: 0 0 0.0625em var(--cue-edge, black),
+                    0 0 0.0625em var(--cue-edge, black),
+                    0 0 0.0625em var(--cue-edge, black),
+                    0 0 0.0625em var(--cue-edge, black),
+                    0 0 0.0625em var(--cue-edge, black);
         }
 
-        > .media-cue-edge-shadow,
+        > .media-cue-edge-shadow {
+            --cue-hard: 0.03125em 0.03125em 0 var(--cue-edge, black), 0.05em 0.05em 0 var(--cue-edge, black);
+        }
+
         > .media-cue-edge-bevel {
-            --cue-hard: 0.05em 0.05em 0 var(--cue-edge, black);
+            --cue-hard: -0.03125em -0.03125em 0 black, 0.03125em 0.03125em 0 white;
         }
 
         > .media-cue-edge-soft {
-            --cue-soft: 0.07em 0.07em 0.12em var(--cue-edge, black);
+            --cue-soft: 0.0625em 0.0625em 0.09375em var(--cue-edge, black), 0.0625em 0.0625em 0.125em var(--cue-edge, black), 0.0625em 0.0625em 0.15625em var(--cue-edge, black);
         }
 
         /* The box's middle or bottom at its line, and its middle or right edge at its position */
