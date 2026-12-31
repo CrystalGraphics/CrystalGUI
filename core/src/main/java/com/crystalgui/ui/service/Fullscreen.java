@@ -31,9 +31,9 @@ public final class Fullscreen {
     /** The element's state while it fills the screen. */
     public static final String STATE = "fullscreen";
 
-    private static final int SETTLED_FRAMES = 3;
-    // The screen shows a resize a frame or more after the UI has its new size; the cover costs nothing to keep
-    private static final float COVERED_SECONDS = 0.15f, SETTLE_SECONDS = 0.4f;
+    private static final int SETTLED_FRAMES = 2;
+    // The screen shows a resize a frame or more after the UI has its new size
+    private static final float SETTLE_SECONDS = 0.4f;
 
     // The host's window is one for every document. Client thread only.
     private static int holds;
@@ -118,7 +118,7 @@ public final class Fullscreen {
                 held[0]++;
             }
             // A window that filled the monitor already never changes
-            boolean settled = held[0] >= SETTLED_FRAMES && seconds[0] >= COVERED_SECONDS;
+            boolean settled = held[0] >= SETTLED_FRAMES;
             if (!settled && seconds[0] < SETTLE_SECONDS) return;
             self.disconnect();
             CgHostThread.CLIENT.run(() -> {
