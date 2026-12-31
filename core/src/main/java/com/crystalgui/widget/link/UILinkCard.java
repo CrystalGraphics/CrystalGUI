@@ -382,7 +382,6 @@ public class UILinkCard extends UIElement {
      * page's wait, and only as they scroll into view a hitch at each
      */
     private void buildPlayer(float seconds) {
-        if (!seen && Boolean.getBoolean("opentmp.noahead")) return; // OPENTMP
         unbuilt += seconds;
         long frame = CgFrameClock.frameIndex();
         if (!seen && (unbuilt < AHEAD_AFTER || frame - builtAt < AHEAD_EVERY)) return;
