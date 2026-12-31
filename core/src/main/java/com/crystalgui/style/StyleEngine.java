@@ -93,6 +93,7 @@ import java.util.Set;
 import java.util.Collection;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -379,15 +380,14 @@ public final class StyleEngine {
         adoptIfNew();
         sheet.attach(this);
         ofThisPage(sheet);
+        Object before = declaredEverywhere();
         sheets.add(new Installed(sheet, sheet.revision(), root));
-        sheetListChanged();
+        sheetListChanged(declaredEverywhere().equals(before) ? reach(sheet, root) : null);
     }
 
     /** Removes EVERY installation of {@code sheet}, whatever it was scoped to. @see #removeStylesheet(StyleSheet, StyleScope) */
     public void removeStylesheet(StyleSheet sheet) {
-        if (sheets.removeIf(installed -> installed.sheet() == sheet)) {
-            sheetListChanged();
-        }
+        remove(installed -> installed.sheet() == sheet);
     }
 
     private int sheetsRevision;
@@ -398,15 +398,68 @@ public final class StyleEngine {
      */
     private boolean builtInStyles;
 
+    private void remove(Predicate<Installed> which) {
+        List<StyleScope> reached = new ArrayList<>();
+        int first = -1;
+        for (int i = 0; i < sheets.size() && first < 0; i++) {
+            if (which.test(sheets.get(i))) first = i;
+        }
+        if (first < 0) return;
+        // The sheets after it move down a place, so what they style is re-matched too: a slot names its sheet by place
+        for (int i = first; i < sheets.size() && reached != null; i++) {
+            List<StyleScope> each = reach(sheets.get(i).sheet(), sheets.get(i).root());
+            if (each == null) reached = null;
+            else reached.addAll(each);
+        }
+        Object before = declaredEverywhere();
+        sheets.removeIf(which);
+        sheetListChanged(declaredEverywhere().equals(before) ? reached : null);
+    }
+
+    /** The scopes {@code sheet}'s rules can change anything under, or null for the whole document. */
+    @Nullable
+    private static List<StyleScope> reach(StyleSheet sheet, @Nullable StyleScope root) {
+        boolean everywhere = root == null || sheet == ThemeSet.THEME || sheet == ThemeSet.SCHEME;
+        return everywhere ? null : List.of(root);
+    }
+
+    /** What holds for the whole document however a sheet is scoped: the layers' order and the registered properties. */
+    private Object declaredEverywhere() {
+        Map<String, PropertyRule> registered = new HashMap<>();
+        for (int i = 0; i < reachingSheets(); i++) registered.putAll(reachingSheet(i).properties());
+        return List.of(layerRanks(), registered);
+    }
+
+    /** Whether a rule scoped to one of {@code scopes} can choose {@code element}, its {@code :host} and slotted ones too. */
+    private static boolean reachedBy(Styleable element, List<StyleScope> scopes) {
+        // Out through each shadow host too: ::part() reaches into the trees below its scope
+        for (Styleable from = element; from != null; from = from.shadowHost()) {
+            for (StyleScope at = from; at != null; at = at.styleScopeParent()) {
+                StyleScope own = at instanceof Styleable styleable ? styleable.ownShadow() : null;
+                for (StyleScope scope : scopes) {
+                    if (scope.scopes(at) || own != null && scope.scopes(own)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** What every change to which sheets are installed goes through. */
-    private void sheetListChanged() {
+    private void sheetListChanged(@Nullable List<StyleScope> reached) {
         sheetsRevision++;
         asked = null;
         builtInStyles = false;
         for (Installed installed : sheets) {
             if (installed.sheet() == StyleSheet.DEFAULT && installed.root() == null) builtInStyles = true;
         }
-        markAllDirty();
+        if (reached == null) {
+            markAllDirty();
+            return;
+        }
+        for (Styleable element : elements.get()) {
+            if (reachedBy(element, reached)) dirtyMatch.add(element);
+        }
+        animationEngine.keyframesChanged();
     }
 
     /**
@@ -428,7 +481,7 @@ public final class StyleEngine {
             found = true;
         }
         if (found) {
-            sheetListChanged();
+            sheetListChanged(null);
         }
         return found;
     }
@@ -460,9 +513,7 @@ public final class StyleEngine {
      * open.</p>
      */
     public void removeStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
-        if (sheets.removeIf(installed -> installed.sheet() == sheet && installed.root() == root)) {
-            sheetListChanged();
-        }
+        remove(installed -> installed.sheet() == sheet && installed.root() == root);
     }
 
     /**
