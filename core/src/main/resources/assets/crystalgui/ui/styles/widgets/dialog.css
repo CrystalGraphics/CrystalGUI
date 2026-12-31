@@ -10,6 +10,8 @@
  *   .dialog-backdrop             covers the page behind a modal dialog; :state(dimmed) if the dialog asked
  *   dialog.dialog-floating       a glass dialog: a rounded close button, red when pointed at
  *
+ *   .dialog-focus-ring    the keyboard's ring, :state(shown), :state(parked) once it slides
+ *
  * A theme sets --dialog-*, and how they come and go with --motion-fade.
  */
 
@@ -161,6 +163,39 @@ dialog.dialog-floating .dialog-title-bar button.dialog-close {
     align-items: center;
     gap: 12px;
     margin-top: 8px;
+}
+
+/* The keyboard's ring along a row of buttons: one, which slides to the focused one, in the colour of what it
+   lands on. Java places it; --dialog-ring-color is each sheet's to set */
+.dialog-focus-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border-radius: var(--radius-control);
+    outline: 2px solid var(--dialog-ring-color, var(--focus-ring));
+    outline-offset: 2px;
+    box-shadow: 0 0 14px 2px rgb(from var(--dialog-ring-color, var(--focus-ring)) r g b / 45%);
+    opacity: 0;
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    &:state(parked) {
+        transition: transform var(--motion-glide), width var(--motion-glide), height var(--motion-glide),
+                outline-color var(--motion-glide), box-shadow var(--motion-glide);
+    }
+}
+
+/* The buttons stay put: a label moved a pixel or two shimmers */
+dialog > .dialog-content button {
+    transition: background-color var(--motion-glide);
+}
+
+/* Its ring is the one above */
+dialog > .dialog-content button:focus-visible:state(ring-carried) {
+    outline-width: 0;
 }
 
 @keyframes dialog-pulse {

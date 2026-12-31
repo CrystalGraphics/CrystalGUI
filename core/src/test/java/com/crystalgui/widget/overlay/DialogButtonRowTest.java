@@ -3,6 +3,7 @@ package com.crystalgui.widget.overlay;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
@@ -82,5 +83,53 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         assertEquals("wraps past the last answer", "Delete", focusedLabel());
         press(CgKeyCodes.KEY_LEFT);
         assertEquals("wraps past the first", "Cancel", focusedLabel());
+    }
+
+    /** One ring, which travels from the button left to the one reached. */
+    @Test
+    public void theFocusRingSlidesFromTheButtonLeft() {
+        UiThemeManager.getInstance().installInto(document.styles());
+        new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+        frame();
+        frame();
+        passTime(1f);
+        frame();
+        float onDelete = ringLeft();
+        press(CgKeyCodes.KEY_LEFT);
+        passTime(0.05f);
+        frame();
+        float between = ringLeft();
+        passTime(1f);
+        frame();
+        float onCancel = ringLeft();
+        Box cancel = document.focus().focused().box();
+        assertEquals("on the button reached", cancel.worldX(), onCancel, 1f);
+        assertTrue("part way at " + between, between < onDelete - 1f && between > onCancel + 1f);
+    }
+
+    /** Opened by the mouse, nothing shows a ring: the first key still slides it from where the focus is. */
+    @Test
+    public void theFirstKeyAfterAClickSlidesToo() {
+        UiThemeManager.getInstance().installInto(document.styles());
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(1, 1, 0, 0, CgMouseCodes.LEFT_BUTTON, true, 0f, 1L));
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(1, 1, 0, 0, CgMouseCodes.LEFT_BUTTON, false, 0f, 2L));
+        frame();
+        new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+        frame();
+        frame();
+        passTime(1f);
+        frame();
+        float onDelete = document.focus().focused().box().worldX();
+        press(CgKeyCodes.KEY_LEFT);
+        passTime(0.05f);
+        frame();
+        float between = ringLeft();
+        float onCancel = document.focus().focused().box().worldX();
+        assertTrue("part way at " + between + " from " + onDelete + " to " + onCancel,
+                between < onDelete - 1f && between > onCancel + 1f);
+    }
+
+    private float ringLeft() {
+        return document.querySelector("." + Dialog.FOCUS_RING_CLASS).box().worldX();
     }
 }

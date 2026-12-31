@@ -76,6 +76,8 @@ theme {
 
     /* A panel changing size as its pages change, in a player's settings */
     --motion-morph: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* A highlight travelling from one choice to the next: it sets off and arrives softly */
+    --motion-glide: 320ms cubic-bezier(0.45, 0, 0.15, 1);
 
     /* Windows opening */
     --motion-move-slow: 350ms cubic-bezier(0, 0, 0, 1);

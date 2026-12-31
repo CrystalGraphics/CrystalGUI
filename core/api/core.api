@@ -26501,6 +26501,7 @@ com/crystalgui/widget/overlay/Dialog
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FLOATING_CLASS Ljava/lang/String;
+  field public,static,final FOCUS_RING_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_STATE Ljava/lang/String;

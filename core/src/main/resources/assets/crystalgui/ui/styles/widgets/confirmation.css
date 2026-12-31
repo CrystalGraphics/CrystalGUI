@@ -159,6 +159,28 @@ dialog.confirmation .confirmation-subject .project-icon {
     overflow-wrap: anywhere;
 }
 
+/* The ring takes the colour of the answer it is on */
+dialog.confirmation {
+    --dialog-ring-color: var(--confirmation-focus-ring);
+
+    &:has(button:state(primary):focus-visible) {
+        --dialog-ring-color: var(--accent);
+    }
+
+    &:has(button.confirmation-delete:focus-visible) {
+        --dialog-ring-color: var(--error);
+    }
+}
+
+/* The can grows a little under the keyboard */
+.confirmation-actions > button.confirmation-delete::part(pre-icon) {
+    transition: scale var(--motion-glide);
+}
+
+.confirmation-actions > button.confirmation-delete:focus-visible::part(pre-icon) {
+    scale: 1.2;
+}
+
 .confirmation-actions {
     width: 100%;
     display: flex;
@@ -173,7 +195,7 @@ dialog.confirmation .confirmation-subject .project-icon {
         gap: 6px;
         background: var(--confirmation-button-bg);
         font-size: var(--font-size-small);
-        transition: background-color var(--motion-fade-fast);
+        transition: background-color var(--motion-glide);
 
         &:hover {
             background: var(--confirmation-button-hover-bg);

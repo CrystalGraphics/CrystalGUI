@@ -7,6 +7,7 @@ import com.crystalgui.style.animation.Animation;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.event.EventListenerGroup;
+import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -197,6 +198,18 @@ public class Dialog extends UIElement {
     @Nullable
     private UIElement focusBeforeOpen;
 
+    /** The keyboard's ring, and the button it is on. */
+    private final UIElement focusRing = new UIElement();
+    @Nullable
+    private Button ringed;
+
+    /** The ring a sheet slides between a row's buttons: {@code :state(shown)}, and {@code parked} once it
+     * has been placed, from when it slides. */
+    public static final String FOCUS_RING_CLASS = "dialog-focus-ring";
+    private static final String RING_SHOWN = "shown", RING_PARKED = "parked";
+    /** {@code :state(ring-carried)} on a button whose ring the dialog's draws. */
+    private static final String RING_CARRIED = "ring-carried";
+
     /** The no-argument constructor the registry's factory needs. @see Button#Button() */
     public Dialog() {
         this("");
@@ -240,6 +253,7 @@ public class Dialog extends UIElement {
         applyOpenState();
         installEscapeToClose();
         installArrowsBetweenButtons();
+        installSlidingRing();
     }
 
     /**
@@ -283,6 +297,54 @@ public class Dialog extends UIElement {
             next.document().focus().requestFocus(next);
             event.stopPropagation();
         });
+    }
+
+    /**
+     * The keyboard's ring is one element, which the sheet slides from button to button along a row. Placed by what
+     * this measures; how it looks and how long it takes are the sheet's.
+     */
+    private void installSlidingRing() {
+        focusRing.addClass(FOCUS_RING_CLASS);
+        focusRing.setHitTest(false);
+        appendStructural(focusRing);
+        onFocus.connect(event -> placeRing());
+        // Put back by the focus event where the focus stays on a button, before a frame has seen it gone
+        onBlur.connect(event -> focusRing.setState(RING_SHOWN, false));
+    }
+
+    /**
+     * Puts the ring under the focused button, seen or not: where a click or an opening dialog left the focus without
+     * a ring, the first key then slides from there.
+     */
+    private void placeRing() {
+        UIDocument document = document();
+        if (document == null) return;
+        ringed = document.focus().focused() instanceof Button button && button != closeButton ? button : null;
+        boolean shown = ringed != null && ringed.isFocusVisible();
+        Box at = ringed == null ? null : ringed.box(), own = focusRing.box(), dialog = box();
+        if (at == null || own == null || dialog == null) {
+            focusRing.setState(RING_SHOWN, false);
+            // Focused as the dialog opens, ahead of its first layout
+            if (ringed != null) {
+                ringed = null;
+                document.scheduler().nextFrame(this, this::placeRing);
+            }
+            return;
+        }
+        ringed.setState(RING_CARRIED, true);
+        focusRing.setState(RING_SHOWN, shown);
+        Vector2f to = Box.originIn(at, dialog);
+        // Where the button is laid out, not where a transform of its own has it this moment
+        Vector2f moved = at.movedByTransform(new Vector2f());
+        float x = to.x - moved.x / at.zoom() - own.x(), y = to.y - moved.y / at.zoom() - own.y();
+        float width = at.width(), height = at.height();
+        StyleGroup.inlinePipeline(focusRing.getStyle().getGeneralGroup(), g -> g.transform(Transform.translate(x, y)));
+        StyleGroup.inlinePipeline(focusRing.getStyle().getLayoutGroup(), l -> l.width(width).height(height));
+        // It slides only once parked, two frames on: a transition switched on with the move it should run does not
+        if (!focusRing.hasState(RING_PARKED)) {
+            document.scheduler().nextFrame(this, () -> document.scheduler().nextFrame(this,
+                    () -> focusRing.setState(RING_PARKED, true)));
+        }
     }
 
     /** The button an arrow moves focus to among the focused button's siblings, or null when it moves nothing. */
