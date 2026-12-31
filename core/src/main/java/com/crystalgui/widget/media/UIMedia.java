@@ -2,6 +2,7 @@ package com.crystalgui.widget.media;
 
 import com.crystalgraphics.media.CgMedia;
 import com.crystalgraphics.storage.web.CgWeb;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
@@ -77,7 +78,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** The height to start a stream at, until it has been picked; 0 for Auto. */
     private int wantedQuality;
     @Nullable
-    private CgMediaPlayer player;
+    private volatile CgMediaPlayer player;   // read by silence() from whichever thread ends the document
     private String src = "", title = "";
     /** What it was told it is called, and by whom; empty where the file is left to say. */
     private String named = "", by = "";
@@ -114,7 +115,14 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             UIDocument document = document();
             if (document != null) document.scheduler().every(this, this::tick);
         });
-        whileConnected(() -> this::letGo);
+        whileConnected(() -> {
+            UIDocument document = document();
+            Connection ending = document == null ? Connection.DISCONNECTED : document.onEnd(this::silence);
+            return () -> {
+                ending.disconnect();
+                letGo();
+            };
+        });
     }
 
     /**
@@ -576,6 +584,17 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (wrong != null && !wrong.equals(error.getText())) error.setText(wrong);
         bar.tick(now, seconds);
         frame(now, seconds);
+    }
+
+    /*
+     * The document has ended with this still in it, and no tick will come: its player goes on a thread of its own until
+     * it is told. Released, not let go, so that nothing opens another.
+     */
+    private void silence() {
+        CgMediaPlayer playing = player;
+        if (playing == null) return;
+        playing.pause();
+        playing.release();
     }
 
     private void letGo() {

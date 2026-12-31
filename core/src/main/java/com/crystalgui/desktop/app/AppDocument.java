@@ -700,6 +700,8 @@ public final class AppDocument implements ApplicationDocument {
     void stoppedWorking() {
         stoppedWorking = true;
         showHealth();
+        // Its page stays up to be looked at, but nothing of it goes on
+        document.end();
     }
 
     boolean isStoppedWorking() {

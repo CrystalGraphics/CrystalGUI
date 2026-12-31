@@ -28,6 +28,7 @@ import com.crystalgui.ui.service.Fullscreen;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.service.Lifecycle;
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.core.CrystalGuiCore;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -41,6 +42,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Queue;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -218,6 +220,7 @@ public final class UIDocument extends UIElement {
             owner = null;
             frameThread = null;
             released = true;
+            end();
         }
     }
 
@@ -252,6 +255,36 @@ public final class UIDocument extends UIElement {
      */
     public boolean isReleased() {
         return released;
+    }
+
+    private final List<Runnable> ends = new CopyOnWriteArrayList<>();
+
+    /**
+     * Runs {@code work} each time this document {@link #end}s: its application stopped working, or its owner gave it
+     * back. The tree is left standing, so what an element holds outside it, such as a playing player, is let go here.
+     *
+     * <pre>{@code
+     * whileConnected(() -> document().onEnd(this::silence));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It may run on another thread than the document's, which may be gone: do only thread-safe work.</li>
+     * </ul>
+     */
+    public Connection onEnd(Runnable work) {
+        ends.add(work);
+        return () -> ends.remove(work);
+    }
+
+    /** The document is not going to be used again. Any thread. */
+    public void end() {
+        for (Runnable work : ends) {
+            try {
+                work.run();
+            } catch (RuntimeException failed) {
+                CrystalGuiCore.LOGGER.error("[cgui] ending a document", failed);
+            }
+        }
     }
 
     /** Whether the calling code is on this document's thread: its owner's, else the one that framed it. */

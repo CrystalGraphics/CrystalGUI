@@ -61,6 +61,22 @@ public class MediaViewStateTest {
     }
 
     @Test
+    public void anEndedDocumentStopsItsPlayers() throws InterruptedException {
+        UIVideo video = new UIVideo();
+        video.source("silence.wav", wav());
+        document.append(video);
+        video.play();
+        until("playing", () -> video.playerIfOpen() != null && video.playerIfOpen().currentTime() > 0);
+        // As a crashed application's: the tree stays, and may even be framed again
+        document.end();
+        for (int i = 0; i < 5; i++) {
+            CgJobLoop.current().drain();
+            document.frame(0.02f, 400, 300);
+        }
+        assertFalse("still playing", video.playing());
+    }
+
+    @Test
     public void aVideoHiddenLongLetsGoOnce() throws InterruptedException {
         UIVideo video = new UIVideo();
         video.source("silence.wav", wav());

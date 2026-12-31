@@ -21939,6 +21939,7 @@ com/crystalgui/ui/dom/UIDocument
   method public calculateStyle (F)V
   method public demote (Lcom/crystalgui/ui/dom/UIElement;)V
   method public dismiss ()Lcom/crystalgui/ui/service/Dismiss;
+  method public end ()V
   method public execute (Ljava/lang/Runnable;)V
   method public focus ()Lcom/crystalgui/ui/service/Focus;
   method public frame (FFF)V
@@ -21960,6 +21961,7 @@ com/crystalgui/ui/dom/UIDocument
   method public local (Lcom/crystalgui/ui/dom/UIDocument$Local;)Ljava/lang/Object;
   method public makeCurrent ()Lcom/crystalgui/ui/dom/UIDocument$Running;
   method public markFrameThread ()Lcom/crystalgui/ui/dom/UIDocument;
+  method public onEnd (Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public overlayHost (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public own (Lcom/crystalgui/ui/dom/UIDocument$Owner;)Lcom/crystalgui/ui/dom/UIDocument$Ownership;
   method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
