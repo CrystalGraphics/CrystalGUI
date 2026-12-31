@@ -230,6 +230,37 @@ video.link-card-video:not(:state(fullscreen)) {
     }
 }
 
+/* One row on a narrow video, such as an upright one: the far end keeps settings and full screen alone */
+@container (max-width: 320px) {
+    video.html-player:not(:state(fullscreen)) .media-bar,
+    video.link-card-video:not(:state(fullscreen)) .media-bar {
+        column-gap: 4px;
+        padding-inline: 6px;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-ends > button.media-bar-captions,
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-ends > button.media-bar-captions {
+        display: none;
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-ends > button:state(action),
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-ends > button:state(action) {
+        width: var(--media-control);
+    }
+
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-time,
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-time {
+        padding-inline: 4px;
+    }
+}
+
+@container (max-width: 220px) {
+    video.html-player:not(:state(fullscreen)) .media-bar .media-bar-time,
+    video.link-card-video:not(:state(fullscreen)) .media-bar .media-bar-time {
+        display: none;
+    }
+}
+
 /* The play button's mark is drawn at one size, so it shrinks in a step */
 @container (max-height: 480px) {
     video.html-player:not(:state(fullscreen)) .media-bar-mark,

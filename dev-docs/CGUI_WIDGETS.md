@@ -745,11 +745,15 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   `take.waveform(false)` leaves only the bar.
 - In a page or in Markdown, `<video>` and `<audio>` are these (`src` or `<source>`, `poster`, `controls`, `loop`,
   `muted`, `autoplay`). The tag is the box a page's CSS sizes; its sheets don't reach the controls.
-- Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC menu
-  chooses them, and the audio track where a file has several. Captions draw over the film, above the bar, and so
+- Subtitles are the file's own and those added (`<track>` in a page, `default` showing it). The bar's CC
+  button turns them on and off (not on a narrow player), and the gear chooses which. Captions draw over the film, above the bar, and so
   do an ASS track's bottom lines while the bar is up (signs a script places stay where they are).
 - A subtitle file (ASS, SSA, SubRip, WebVTT) dropped on a video is added and shown, as is one picked with *Add
   Subtitles…*; in Java, `video.addSubtitles(List.of(path))`.
+- **A file or stream with several audio tracks** has *Audio Track* behind the gear and in the right-click menu; a
+  stream's starts on its default, or the original where none is marked. With subtitles, the bar has a CC button.
+- **Many captions from a site** go in with `video.addTrack(() -> download(address), "en", "English")`: listed at once,
+  read only when shown.
 - **A stream offered in several qualities** (HLS) has *Quality* behind the gear and in the right-click menu: each
   height, the tallest first, and Auto, which follows the connection. Choosing one fetches again from where it is.
 - The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.
@@ -795,7 +799,8 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - **A YouTube video plays in the card where the player has [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed**
   (`CgYouTube`): as the card comes on screen it is looked up and its start loaded behind the thumbnail
   (`:state(ready)`, at most three at once), so play starts it at once. Pressed sooner, it shows `:state(loading)`.
-  It streams every quality up to 1080p, or one 360p file should that fail. `-Dcrystalgui.linkcard.prepare=false`
+  It streams every quality up to 1080p, or one 360p file should that fail, with YouTube's dubbed audio and its
+  captions (the uploader's and the automatic ones; not machine translations). `-Dcrystalgui.linkcard.prepare=false`
   waits for the press. Without yt-dlp the card says how to install it (`notice`). Nothing is shipped
   or downloaded by CrystalGUI, and never in a server's UI.
 - **No site's web player is embedded** (Twitch, Vimeo): it needs a browser engine, so its button opens the browser.

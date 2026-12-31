@@ -257,9 +257,9 @@ linkcard {
             column-gap: 4px;
         }
 
-        /* The right-click menu has all it holds */
-        .media-bar-settings {
-            display: none;
+        /* The settings panel stands over a small video: its long lists are shorter here */
+        .media-settings-list {
+            max-height: 140px;
         }
     }
 }

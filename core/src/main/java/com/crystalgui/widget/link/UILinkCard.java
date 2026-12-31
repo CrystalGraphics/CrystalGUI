@@ -306,6 +306,9 @@ public class UILinkCard extends UIElement {
             if (!wanted && waiting.size() >= MOST_WAITING) return;
             fallback = video.stream().isEmpty() ? "" : video.file();
             watch(video.best(), wanted);
+            for (CgYouTubeVideo.Caption caption : video.captions()) {
+                player.video.addTrack(() -> CgYouTube.captions(caption), caption.language(), caption.label());
+            }
         }).onError(error -> {
             stopLooking();
             if (!wanted) return;

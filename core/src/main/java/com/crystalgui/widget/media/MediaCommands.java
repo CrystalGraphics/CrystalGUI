@@ -66,6 +66,8 @@ public final class MediaCommands {
     static final MenuId SKIP_MENU = MenuId.of("widget/media/skip");
     static final MenuId SPEED_MENU = MenuId.of("widget/media/speed");
     static final MenuId QUALITY_MENU = MenuId.of("widget/media/quality");
+    static final MenuId AUDIO_MENU = MenuId.of("widget/media/audio");
+    static final MenuId LANGUAGE_MENU = MenuId.of("widget/media/subtitleLanguage");
     private static final double[] SPEEDS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4};
 
     private MediaCommands() {
@@ -147,6 +149,41 @@ public final class MediaCommands {
         registry.contributeMenu(MENU, (menu, context) -> offered(context.data().get(UIMedia.MEDIA)).isEmpty() ? List.of()
                 : List.of(new MenuEntry.Submenu(QUALITY_MENU, "Quality", "1_play", 52)));
         registry.contributeMenu(QUALITY_MENU, (menu, context) -> qualityItems(context.data().get(UIMedia.MEDIA)));
+        registry.contributeMenu(MENU, (menu, context) -> {
+            UIMedia media = context.data().get(UIMedia.MEDIA);
+            CgMediaPlayer player = media == null ? null : media.playerIfOpen();
+            List<MenuEntry> entries = new ArrayList<>();
+            if (player == null) return entries;
+            if (player.audioTracks().size() > 1) entries.add(new MenuEntry.Submenu(AUDIO_MENU, "Audio Track", "2_sound", 3));
+            if (!player.textTracks().isEmpty()) {
+                entries.add(new MenuEntry.Submenu(LANGUAGE_MENU, "Subtitle Language", "2_sound", 6));
+            }
+            return entries;
+        });
+        registry.contributeMenu(AUDIO_MENU, (menu, context) -> {
+            UIMedia media = context.data().get(UIMedia.MEDIA);
+            CgMediaPlayer player = media == null ? null : media.playerIfOpen();
+            List<MenuEntry> items = new ArrayList<>();
+            for (int i = 0; player != null && i < player.audioTracks().size(); i++) {
+                int at = i;
+                items.add(choice("media.audio." + i, name(player.audioTracks().get(i), "Audio", i),
+                        () -> media.audioTrack(at), player.audioTrack() == i, i));
+            }
+            return items;
+        });
+        registry.contributeMenu(LANGUAGE_MENU, (menu, context) -> {
+            UIMedia media = context.data().get(UIMedia.MEDIA);
+            CgMediaPlayer player = media == null ? null : media.playerIfOpen();
+            List<MenuEntry> items = new ArrayList<>();
+            if (player == null) return items;
+            items.add(choice("media.subtitle.off", "Off", () -> media.showSubtitles(-1), player.textTrack() < 0, 0));
+            for (int i = 0; i < player.textTracks().size(); i++) {
+                int at = i;
+                items.add(choice("media.subtitle." + i, name(player.textTracks().get(i), "Subtitles", i),
+                        () -> media.showSubtitles(at), player.textTrack() == i, i + 1));
+            }
+            return items;
+        });
         registry.register(on(COPY_TIME, "Copy Time", media -> {
             if (media.player() == null) return;
             long ms = (long) (media.player().currentTime() * 1000);
@@ -202,9 +239,13 @@ public final class MediaCommands {
     }
 
     private static MenuEntry qualityItem(CgMediaPlayer player, int index, String name, boolean on, int at) {
-        Command command = Command.of("media.quality." + name, name).enabledWhen(context -> true)
-                .run(context -> player.quality(index));
-        return new MenuEntry.Item(command, "1_quality", at * 10, true, true, on);
+        return choice("media.quality." + name, name, () -> player.quality(index), on, at);
+    }
+
+    /* A row that lives as long as its menu, so its command is in no registry */
+    private static MenuEntry choice(String id, String name, Runnable take, boolean on, int at) {
+        Command command = Command.of(id, name).enabledWhen(context -> true).run(context -> take.run());
+        return new MenuEntry.Item(command, "1_choice", at * 10, true, true, on);
     }
 
     private static void snapshot(UIMedia media, Consumer<CgMediaPicture> then) {

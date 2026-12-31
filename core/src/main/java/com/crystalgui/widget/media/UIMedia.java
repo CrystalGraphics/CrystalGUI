@@ -18,6 +18,7 @@ import com.crystalgui.widget.text.UIText;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.concurrent.Callable;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -56,7 +57,12 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private final UIText error = new UIText("");
     @Nullable
     private Supplier<CgMediaPlayer> source;
-    private record Added(String address, String language, String label) {
+    /* A file at an address, or, with no address, one read when first shown */
+    private record Added(String address, String language, String label, @Nullable Callable<byte[]> read) {
+        void giveTo(CgMediaPlayer player) {
+            if (read == null) player.addTextTrack(address, language, label);
+            else player.addTextTrackOnDemand(read, language, label);
+        }
     }
 
     private final List<Added> added = new ArrayList<>();
@@ -117,10 +123,30 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         for (Added each : added) {
             if (each.address.equals(address)) return this;
         }
-        Added track = new Added(address, language == null ? "" : language, label == null ? "" : label);
+        Added track = new Added(address, language == null ? "" : language, label == null ? "" : label, null);
         added.add(track);
         if (shown) subtitle = track.language + "\n" + track.label;
-        if (player != null) player.addTextTrack(track.address, track.language, track.label);
+        if (player != null) track.giveTo(player);
+        return this;
+    }
+
+    /**
+     * A WebVTT or SubRip track listed at once and read only if shown, for many to choose from, such as a site's
+     * captions in every language. Not kept by {@link #writeViewState}. Asked twice for one language and label, the
+     * first stands.
+     *
+     * <pre>{@code
+     * video.addTrack(() -> download(address), "en", "English (auto-generated)");
+     * }</pre>
+     */
+    public UIMedia addTrack(Callable<byte[]> file, String language, String label) {
+        Objects.requireNonNull(file, "file");
+        for (Added each : added) {
+            if (each.read != null && each.language.equals(language) && each.label.equals(label)) return this;
+        }
+        Added track = new Added("", language, label, file);
+        added.add(track);
+        if (player != null) track.giveTo(player);
         return this;
     }
 
@@ -205,7 +231,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (subtitle != null) out.putString("media.subtitle", subtitle);
         if (lastSubtitle != null) out.putString("media.lastSubtitle", lastSubtitle);
         if (audio != null) out.putString("media.audio", audio).putInt("media.audioAt", audioAt);
-        if (!added.isEmpty()) out.putList("media.tracks", added, (each, track) -> each
+        List<Added> files = added.stream().filter(track -> track.read == null).toList();
+        if (!files.isEmpty()) out.putList("media.tracks", files, (each, track) -> each
                 .putString("address", track.address).putString("language", track.language).putString("label", track.label));
     }
 
@@ -219,7 +246,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         audio = in.getString("media.audio", null);
         audioAt = Math.max(0, in.getInt("media.audioAt", 0));
         for (Added track : in.getList("media.tracks", each -> new Added(each.getString("address", ""),
-                each.getString("language", ""), each.getString("label", "")))) {
+                each.getString("language", ""), each.getString("label", ""), null))) {
             // A subtitle file since moved or deleted is forgotten
             File local = new File(track.address);
             if (!track.address.isEmpty() && (!local.isAbsolute() || local.exists())) {
@@ -237,6 +264,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void cuesChanged() {
+        if (player != null) bar.subtitles(player);
         if (player == null) return;
         if (subtitle != null && player.textTrack() < 0) {
             List<CgMediaTrack> tracks = player.textTracks();
@@ -366,7 +394,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             resume = false;
             player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
             player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
-            for (Added each : added) player.addTextTrack(each.address, each.language, each.label);
+            for (Added each : added) each.giveTo(player);
             opened(player);
         }
         return player;

@@ -22,6 +22,7 @@ final class PlayerBar extends MediaBar {
     private final Slider volume = new Slider();
     private final Frame frame = new Frame();
     private final ActionButton mute;
+    private final ActionButton captions;
     /** While this moves a handle itself. */
     private boolean following;
     private boolean dragging, resume;
@@ -34,6 +35,10 @@ final class PlayerBar extends MediaBar {
         mute.addClass("media-bar-mute");
         mute.append(new SvgElement("crystalgui:ui/media/speaker.svg").addClass("media-bar-speaker").setHitTest(false));
         ActionButton gear = button(MediaCommands.SETTINGS).icon(ActionIcons.SETTINGS);
+        captions = button(MediaCommands.SUBTITLES).icon(ActionIcons.CAPTIONS);
+        captions.addClass("media-bar-captions");
+        captions.append(new UIElement().addClass("media-bar-captions-on").setHitTest(false));
+        captions.setDisplayed(false);
 
         buffered.addClass("media-bar-buffered");
         buffered.setHitTest(false);
@@ -68,7 +73,7 @@ final class PlayerBar extends MediaBar {
         UIElement sound = group("media-bar-sound", mute, volume);
         // One pill, so the speaker names itself over the middle of it
         mute.tooltip().setCentredOn(sound);
-        append(track(), buttons(playButton(play)), sound, time(), space(), ends(gear));
+        append(track(), buttons(playButton(play)), sound, time(), space(), ends(captions, gear));
         settings(gear, new Playback() {
             @Override
             public boolean loops() {
@@ -95,6 +100,12 @@ final class PlayerBar extends MediaBar {
                 return media;
             }
         });
+    }
+
+    /** The subtitles' button is there once there are some to show, and marked while they are. */
+    void subtitles(CgMediaPlayer player) {
+        captions.setDisplayed(!player.textTracks().isEmpty());
+        captions.setState("on", player.textTrack() >= 0);
     }
 
     private ActionButton button(String command) {

@@ -213,11 +213,14 @@ final class MediaSettings extends Popover {
         Row loop = row("media-settings-loop", "Loop", () -> playback.loop(!playback.loops()));
         CgMediaPlayer player = media == null ? null : media.playerIfOpen();
         boolean files = media instanceof UIVideo && CgFileDialog.isAvailable();
-        Row subtitles = null;
-        if (files || player != null && (!player.textTracks().isEmpty() || player.audioTracks().size() > 1)) {
-            boolean audio = player != null && player.audioTracks().size() > 1;
-            subtitles = row("media-settings-subtitles", audio ? "Subtitles and Audio" : "Subtitles",
-                    () -> go("media-settings-subtitles", this::tracksPage));
+        Row subtitles = null, audio = null;
+        if (player != null && player.audioTracks().size() > 1) {
+            audio = row("media-settings-audio", "Audio Track", () -> go("media-settings-audio", this::audioPage));
+            audio.leads();
+        }
+        if (files || player != null && !player.textTracks().isEmpty()) {
+            subtitles = row("media-settings-subtitles", "Subtitles",
+                    () -> go("media-settings-subtitles", this::subtitlesPage));
             subtitles.leads();
         }
         Row speed = row("media-settings-speed-row", "Playback Speed", () -> go("media-settings-speed-row", this::speedPage));
@@ -228,11 +231,12 @@ final class MediaSettings extends Popover {
                     () -> go("media-settings-quality-row", this::qualityPage));
             quality.leads();
         }
-        Row tracks = subtitles, picture = quality;
+        Row tracks = subtitles, sound = audio, picture = quality;
         refresh = () -> {
             loop.chosen(playback.loops());
             speed.value(playback.speed() == 1 ? "Normal" : MediaBar.speedName(playback.speed()));
             if (tracks != null) tracks.value(subtitleName());
+            if (sound != null) sound.value(audioName());
             if (picture != null) picture.value(chosenQuality());
         };
     }
@@ -272,25 +276,17 @@ final class MediaSettings extends Popover {
         };
     }
 
-    private void tracksPage() {
+    private void subtitlesPage() {
         header("Subtitles");
         CgMediaPlayer player = media.playerIfOpen();
-        List<Row> rows = new ArrayList<>(), sounds = new ArrayList<>();
-        if (player != null) {
-            List<CgMediaTrack> text = player.textTracks(), audio = player.audioTracks();
-            if (!text.isEmpty()) {
-                rows.add(choice("Off", () -> media.showSubtitles(-1)));
-                for (int i = 0; i < text.size(); i++) {
-                    int at = i;
-                    rows.add(choice(MediaCommands.name(text.get(i), "Subtitles", i), () -> media.showSubtitles(at)));
-                }
-            }
-            if (audio.size() > 1) {
-                heading("Audio");
-                for (int i = 0; i < audio.size(); i++) {
-                    int at = i;
-                    sounds.add(choice(MediaCommands.name(audio.get(i), "Audio", i), () -> media.audioTrack(at)));
-                }
+        List<Row> rows = new ArrayList<>();
+        if (player != null && !player.textTracks().isEmpty()) {
+            UIElement list = group("media-settings-list");
+            List<CgMediaTrack> text = player.textTracks();
+            rows.add(choice("Off", () -> media.showSubtitles(-1)).in(list));
+            for (int i = 0; i < text.size(); i++) {
+                int at = i;
+                rows.add(choice(MediaCommands.name(text.get(i), "Subtitles", i), () -> media.showSubtitles(at)).in(list));
             }
         }
         if (media instanceof UIVideo video && CgFileDialog.isAvailable()) {
@@ -304,7 +300,24 @@ final class MediaSettings extends Popover {
             if (now == null) return;
             // The first is Off, track -1
             for (int i = 0; i < rows.size(); i++) rows.get(i).chosen(now.textTrack() == i - 1);
-            for (int i = 0; i < sounds.size(); i++) sounds.get(i).chosen(now.audioTrack() == i);
+        };
+    }
+
+    private void audioPage() {
+        header("Audio Track");
+        CgMediaPlayer player = media.playerIfOpen();
+        if (player == null) return;
+        UIElement list = group("media-settings-list");
+        List<CgMediaTrack> audio = player.audioTracks();
+        List<Row> rows = new ArrayList<>();
+        for (int i = 0; i < audio.size(); i++) {
+            int at = i;
+            rows.add(choice(MediaCommands.name(audio.get(i), "Audio", i), () -> media.audioTrack(at)).in(list));
+        }
+        refresh = () -> {
+            CgMediaPlayer now = media.playerIfOpen();
+            if (now == null) return;
+            for (int i = 0; i < rows.size(); i++) rows.get(i).chosen(now.audioTrack() == i);
         };
     }
 
@@ -351,6 +364,12 @@ final class MediaSettings extends Popover {
         return Math.round((playback.speed() + by) / SPEED_STEP) / (double) Math.round(1 / SPEED_STEP);
     }
 
+    private String audioName() {
+        CgMediaPlayer player = media.playerIfOpen();
+        if (player == null || player.audioTrack() < 0) return "";
+        return MediaCommands.name(player.audioTracks().get(player.audioTrack()), "Audio", player.audioTrack());
+    }
+
     private String subtitleName() {
         CgMediaPlayer player = media.playerIfOpen();
         if (player == null || player.textTrack() < 0) return "Off";
@@ -370,12 +389,6 @@ final class MediaSettings extends Popover {
         text.addClass("media-settings-title");
         header.append(arrow, text);
         this.title = text;
-    }
-
-    private void heading(String title) {
-        UIText text = new UIText(title);
-        text.addClass("media-settings-heading");
-        page.append(text);
     }
 
     private UIElement group(String cssClass) {
@@ -433,6 +446,12 @@ final class MediaSettings extends Popover {
                 part.setHitTest(false);
                 button.append(part);
             }
+        }
+
+        /** Moves the row into {@code list}, a part of its page. */
+        Row in(UIElement list) {
+            list.append(button);
+            return this;
         }
 
         /** Says it opens a page. */

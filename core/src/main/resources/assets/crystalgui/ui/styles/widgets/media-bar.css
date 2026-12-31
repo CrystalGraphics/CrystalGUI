@@ -18,6 +18,8 @@
  *     .media-settings-page     .media-settings-arriving before its morph, -closing as it goes back into its row
  *       button.media-settings-row  :state(selected); -icon, -name, -value, -end (.media-settings-leads an arrow)
  *       .media-settings-header   -back-button, -title; then on the speed page -readout, -adjust, -presets
+ *       .media-settings-list     the rows of a long page, scrolled: languages
+ *   .media-bar-captions        the CC button, :state(on) while subtitles show, with its -on mark
  *   menu.media-bar-menu        the right-click menu
  *   tooltip.media-bar-tooltip  what a button is called, over the timeline
  */
@@ -187,6 +189,36 @@ popover.media-settings:state(paging):open {
     overlay: icon("crystalgui:actions/speed");
 }
 
+.media-settings-audio > .media-settings-icon {
+    overlay: icon("crystalgui:actions/volume");
+}
+
+/* Every language a video has: scrolled, under a title that stays */
+.media-settings-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+/* Under the CC while subtitles show */
+.media-bar-captions-on {
+    position: absolute;
+    bottom: 1px;
+    left: 0;
+    right: 0;
+    width: 14px;
+    height: 2px;
+    margin: 0 auto;
+    background: var(--fg);
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+}
+
+.media-bar-captions:state(on) > .media-bar-captions-on {
+    opacity: 1;
+}
+
 .media-settings-quality-row > .media-settings-icon {
     overlay: icon("crystalgui:actions/pixel-grid");
 }
@@ -279,12 +311,6 @@ popover.media-settings:state(paging):open {
 
 .media-settings button.media-settings-step {
     width: 28px;
-}
-
-.media-settings-heading {
-    padding: 8px 14px 4px;
-    color: rgb(from var(--fg) r g b / 60%);
-    font-size: var(--font-size-caption);
 }
 
 .media-settings text.media-settings-readout {
