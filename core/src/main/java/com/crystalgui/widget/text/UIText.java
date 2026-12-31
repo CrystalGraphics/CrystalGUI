@@ -770,6 +770,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         }
         String mode = computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
         if (keepEnds && mode.equals("collapse")) return raw.replaceAll("[ \\t\\r\\n\\f]+", " ");
+        // Its ends are the line's to settle here too; only the spaces round its own breaks go
+        if (keepEnds && mode.equals("preserve-breaks")) {
+            return raw.replaceAll("[ \\t\\f]+", " ").replaceAll(" ?(\\r\\n|\\r|\\n) ?", "\n");
+        }
         return collapsed(raw, mode);
     }
 
