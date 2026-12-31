@@ -15,6 +15,7 @@ import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.core.window.WindowClamp;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -234,6 +235,8 @@ public class Dialog extends UIElement {
         titleBar.addClass(TITLE_BAR_CLASS);
         titleBar.append(titleLabel);
         appendStructural(titleBar);
+        // Grabbing it keeps the caret where it is typing
+        titleBar.set(Attribute.RETAINS_FOCUS, true);
 
         content = new UIElement();
         content.addClass(CONTENT_CLASS);
@@ -1054,6 +1057,7 @@ public class Dialog extends UIElement {
     public Dialog dragFromAnywhere() {
         if (dragsAnywhere) return this;
         dragsAnywhere = true;
+        set(Attribute.RETAINS_FOCUS, true);
         onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || onControl((UIElement) event.getTarget())) return;
             beginMove(event.getPosition().x(), event.getPosition().y());
@@ -1067,6 +1071,12 @@ public class Dialog extends UIElement {
             if (at.focusPolicy() != FocusPolicy.NONE) return true;
         }
         return false;
+    }
+
+    private boolean holds(@Nullable UIElement focused) {
+        UIElement at = focused;
+        while (at != null && at != this) at = at.composedParent();
+        return at == this;
     }
 
     private void beginMove(float pointerX, float pointerY) {
@@ -1086,7 +1096,7 @@ public class Dialog extends UIElement {
         // focus that lands off-screen, and wrong for a press, which by definition landed on something
         // already visible. Through the programmatic entry, grabbing a dialog's title bar scrolled the
         // whole page under it.
-        window.focus().requestPointerFocus(this);
+        if (!holds(window.focus().focused())) window.focus().requestPointerFocus(this);
 
         dragStartLeft = posLeft;
         dragStartTop = posTop;

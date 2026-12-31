@@ -79,6 +79,22 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void draggingAPromptKeepsTheCaretInItsField() {
+        InputDialog.ask(from, "Go To Line", "[Line]", "", "Go", line -> { });
+        frame();
+        frame();
+        UIElement typing = document.focus().focused();
+        assertTrue(typing instanceof TextField);
+        Box card = document.querySelector("." + Confirmation.CLASS).box();
+        int x = Math.round(card.worldX()) + 4, y = Math.round(card.worldY()) + 4;
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.LEFT_BUTTON, true, 0f, 1L));
+        frame();
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x - 30, y, 0, 0, -1, false, 0f, 2L));
+        frame();
+        assertEquals(typing, document.focus().focused());
+    }
+
+    @Test
     public void theArrowsMoveBetweenTheAnswersAndWrap() {
         InputDialog.confirm(from, "Delete", "Delete 'a.java'?", "Delete", () -> { });
         frame();
