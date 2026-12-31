@@ -1,7 +1,7 @@
 /*
  * The round play button over a video a page has not started (HtmlMedia). It only shows: a click goes to the video.
  *
- *   .html-player                 the video, :state(playing)
+ *   .html-player                 the video, :state(started) from its first play
  *   .html-player-start           over its middle, fading as the video starts
  *     .media-bar-mark            the player bar's triangle, which turns into pause on the way out
  *
@@ -25,7 +25,8 @@
     transition: opacity var(--motion-move) var(--motion-move), scale var(--motion-move) var(--motion-move);
 }
 
-.html-player:state(playing) + .html-player-start {
+/* Gone once it has started: a pause flashes its own mark, and leaves none */
+.html-player:state(started) + .html-player-start {
     opacity: 0;
     scale: 1.3;
 

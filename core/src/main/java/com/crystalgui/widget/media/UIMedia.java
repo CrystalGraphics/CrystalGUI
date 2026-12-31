@@ -102,7 +102,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         error.setDisplayed(false);
         bar = new PlayerBar(this);
         MediaCommands.register();
-        ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(MediaCommands.MENU).styled("media-bar-menu"));
+        // The stats have the selection's menu: none here lets the press reach it
+        ContextMenu.attach(this, Commands.process(),
+                on -> reads(on) ? null : ContextMenu.of(MediaCommands.MENU).styled("media-bar-menu"));
         onMouseMove.attachListener((element, event) -> bar.pointerAt(event.getPosition().x(), event.getPosition().y()), true, false);
         onMouseLeave.connect(event -> bar.rest());
         onConnected(() -> {
@@ -498,6 +500,11 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         boolean now = audible();
         SystemControls.tick(this, player, now && !heard);
         heard = now;
+    }
+
+    /** Whether a press on {@code pressed} is on words of its own to select, which the video's menu stands aside for. */
+    boolean reads(UIElement pressed) {
+        return false;
     }
 
     private void tick(float seconds) {

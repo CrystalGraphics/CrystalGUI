@@ -3,9 +3,12 @@ package com.crystalgui.widget.media;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.CgMediaQuality;
+import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.media.subtitle.CgCueSpan;
 import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.platform.CgFileDialog;
+import com.crystalgraphics.platform.rhi.CgRHI;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.signal.Connection;
@@ -33,6 +36,8 @@ import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
 
 import java.nio.file.Path;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.List;
 import java.util.Locale;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -63,6 +68,7 @@ import javax.annotation.Nullable;
  *   <li>The picture keeps its shape, centred, whatever size the element is given.</li>
  *   <li>It needs a size from the sheet or the caller: it does not take the film's.</li>
  *   <li>Keys as {@link UIMedia}, and F fills the screen, Esc leaves it.</li>
+ *   <li>{@link #stats} lays what is playing over the film, as its menu's Stats for Nerds does.</li>
  * </ul>
  */
 public class UIVideo extends UIMedia {
@@ -77,7 +83,12 @@ public class UIVideo extends UIMedia {
     public static final WidgetContract<UIVideo> CONTRACT = WidgetContracts.register(
             WidgetContract.of(UIVideo.class, "video").state(SRC).build());
 
-    private static final float CLICK_HOLD = 0.25f, NOTICE_SECONDS = 3f;
+    /** From its first play until its source changes. */
+    public static final String STARTED_STATE = "started";
+
+    private static final float CLICK_HOLD = 0.25f, NOTICE_SECONDS = 3f, BEZEL_SECONDS = 1f;
+    private static final String[] STATS = {"Video", "Viewport / Frames", "Current / Best", "Connection Speed", "Volume",
+            "Codecs", "Color", "Buffer", "Decoder"};
 
     private final Screen screen = new Screen();
     private final UIImage poster = new UIImage();
@@ -85,6 +96,12 @@ public class UIVideo extends UIMedia {
     /** What turning the subtitles on or off says, over the top of the film. */
     private final UIElement notice = new UIElement();
     private @Nullable Connection noticeUp;
+    /** The mark flashed over the middle as it plays or pauses: one for each flash, so each animates from its start. */
+    private @Nullable UIElement bezel;
+    /** Stats for nerds, and the value of each of its rows. */
+    private final UIElement stats = new UIElement();
+    private final UIText[] said = new UIText[STATS.length];
+    private boolean statsUp;
     private String posterAddress = "";
     private boolean started, barUp;
     /** A single click's play or pause, held until it cannot be the first of a double click. */
@@ -115,7 +132,7 @@ public class UIVideo extends UIMedia {
         captions.setHitTest(false);
         notice.addClass("media-notice");
         notice.setHitTest(false);
-        append(screen, captions, poster, notice, errorLine(), bar());
+        append(screen, captions, poster, stats(STATS), notice, errorLine(), bar());
         TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
                 .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
                 .on(this);
@@ -163,6 +180,32 @@ public class UIVideo extends UIMedia {
     }
 
     @Override
+    public void toggle() {
+        super.toggle();
+        flash(playing() ? "crystalgui:ui/media/bezel-play.svg" : "crystalgui:ui/media/bezel-pause.svg");
+    }
+
+    private void flash(String icon) {
+        UIDocument document = document();
+        if (document == null) return;
+        if (bezel != null) remove(bezel);
+        UIElement mark = new UIElement().addClass("media-bezel");
+        mark.setHitTest(false);
+        UIElement circle = new UIElement().addClass("media-bezel-circle");
+        circle.setHitTest(false);
+        circle.append(new SvgElement(icon).addClass("media-bezel-icon").setHitTest(false));
+        mark.append(circle);
+        bezel = mark;
+        append(mark);
+        document.scheduler().after(mark, BEZEL_SECONDS, () -> {
+            if (bezel == mark) {
+                remove(mark);
+                bezel = null;
+            }
+        });
+    }
+
+    @Override
     public void toggleSubtitles() {
         CgMediaPlayer playing = player();
         if (playing != null && playing.textTracks().isEmpty()) announce(new UIText("No subtitles"));
@@ -182,6 +225,101 @@ public class UIVideo extends UIMedia {
         UIElement settings = new UIElement();
         settings.append(new UIText("Click"), new UIElement().addClass("media-notice-cog"), new UIText("for settings"));
         announce(new UIText(MediaCommands.name(playing.textTracks().get(index), "Subtitles", index)), settings);
+    }
+
+    /**
+     * Shows what is playing over the top of the film: its size and frame rate, the size it is drawn at and the frames
+     * dropped, the stream and the best offered, the volume, codecs, colours, how much has come ahead and the decoder.
+     *
+     * <pre>{@code
+     * video.stats(true);
+     * }</pre>
+     */
+    public UIVideo stats(boolean shown) {
+        statsUp = shown;
+        stats.setDisplayed(shown);
+        CgMediaPlayer playing = player();
+        if (shown && playing != null) tell(playing);
+        return this;
+    }
+
+    public boolean showsStats() {
+        return statsUp;
+    }
+
+    @Override
+    boolean reads(UIElement pressed) {
+        for (UIElement at = pressed; at != null && at != this; at = at.parentElement()) {
+            if (at == stats) return true;
+        }
+        return false;
+    }
+
+    private UIElement stats(String[] names) {
+        stats.addClass("media-stats");
+        stats.setDisplayed(false);
+        for (int i = 0; i < names.length; i++) {
+            UIElement row = new UIElement().addClass("media-stats-row");
+            said[i] = new UIText("");
+            row.append(new UIText(names[i]).addClass("media-stats-name"), said[i]);
+            stats.append(row);
+        }
+        ActionButton close = ActionButton.command(MediaCommands.STATS).context(this).icon("crystalgui:actions/close");
+        close.addClass("media-stats-close");
+        stats.append(close);
+        return stats;
+    }
+
+    private void tell(CgMediaPlayer playing) {
+        double rate = playing.hasVideo() ? playing.frameRate() : 0;
+        String picture = playing.videoWidth() > 0 ? playing.videoWidth() + " × " + playing.videoHeight() : "";
+        if (rate > 0) picture += " @ " + number(rate) + " fps";
+        Box box = box();
+        String viewport = box == null ? "" : Math.round(box.width()) + " × " + Math.round(box.height());
+        List<CgMediaTrack> heard = playing.audioTracks();
+        String codecs = playing.videoTracks().isEmpty() ? "" : codec(playing.videoTracks().get(0).codec());
+        if (!heard.isEmpty()) {
+            codecs += (codecs.isEmpty() ? "" : " / ") + codec(heard.get(Math.max(0, playing.audioTrack())).codec());
+        }
+        List<CgMediaQuality> offered = playing.qualities();
+        int current = playing.playingQuality(), best = -1;
+        for (int i = 0; i < offered.size(); i++) {
+            if (best < 0 || MediaCommands.lines(offered.get(i)) > MediaCommands.lines(offered.get(best))) best = i;
+        }
+        String streams = best < 0 || current < 0 || current >= offered.size() ? ""
+                : MediaCommands.lines(offered.get(current)) + "p / " + MediaCommands.lines(offered.get(best)) + "p";
+        String frames = viewport + "   " + playing.droppedFrames() + " dropped";
+        String sound = Math.round(volume() * 100) + "%" + (isMuted() ? " (muted)" : "");
+        String decoder = "";
+        if (!playing.videoTracks().isEmpty()) {
+            CgRHI.Globals gpu = CgRHI.get().globals();
+            decoder = playing.hardwareDecoding() ? gpu.name() + ", driver " + gpu.driver() : "CPU";
+        }
+        double ahead = playing.buffered() - playing.currentTime();
+        long arriving = playing.connectionSpeed();
+        String speed = arriving > 0 ? number(arriving / 1_000_000.0) + " Mbps" : "";
+        String[] now = {picture, frames, streams, speed, sound, codecs, playing.colourSpace(),
+                ahead > 0 ? number(ahead) + " s" : "", decoder};
+        for (int i = 0; i < now.length; i++) {
+            said[i].parentElement().setDisplayed(!now[i].isEmpty());
+            // Held still while selected, so a value that moves does not move the selection
+            UIDocument document = document();
+            if (document != null && document.selection().isIn(said[i])) continue;
+            if (!now[i].equals(said[i].getText())) said[i].setText(now[i]);
+        }
+    }
+
+    private static String number(double value) {
+        return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
+    }
+
+    /* A codec's name as people write it */
+    private static String codec(String name) {
+        return switch (name) {
+            case "h264" -> "H.264";
+            case "hevc" -> "H.265";
+            default -> name.toUpperCase(Locale.ROOT);
+        };
     }
 
     /* The lines to say for a while; none takes down what is up */
@@ -306,6 +444,7 @@ public class UIVideo extends UIMedia {
     void sourceChanged() {
         cues(List.of());
         started = false;
+        setState(STARTED_STATE, false);
         poster.setDisplayed(!posterAddress.isEmpty());
     }
 
@@ -345,8 +484,10 @@ public class UIVideo extends UIMedia {
     void frame(CgMediaPlayer player, float seconds) {
         if (!started && (!player.paused() || player.currentTime() > 0)) {
             started = true;
+            setState(STARTED_STATE, true);
             poster.setDisplayed(false);
         }
+        if (statsUp) tell(player);
         boolean up = !bar().isResting();
         // Paused too: the subtitles move out from under the bar, or back
         if (player.hasVideo() && (!player.paused() || up != barUp)) screen.repaint();

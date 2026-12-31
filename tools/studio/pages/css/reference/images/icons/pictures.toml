@@ -414,6 +414,10 @@ name = "actions-captions"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/captions\")" } }] }] }
 
 [[picture]]
+name = "actions-info"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/info\")" } }] }] }
+
+[[picture]]
 name = "actions-muted"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/muted\")" } }] }] }
 

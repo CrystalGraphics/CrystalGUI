@@ -62,6 +62,7 @@ public final class MediaCommands {
     public static final String ADD_SUBTITLES = "media.addSubtitles";
     /** Opens or closes the player's settings panel. */
     public static final String SETTINGS = "media.settings";
+    public static final String STATS = "media.stats";
 
     static final MenuId SKIP_MENU = MenuId.of("widget/media/skip");
     static final MenuId SPEED_MENU = MenuId.of("widget/media/speed");
@@ -185,6 +186,10 @@ public final class MediaCommands {
             }
             return items;
         });
+        registry.register(on(STATS, "Stats for Nerds", media -> ((UIVideo) media).stats(!((UIVideo) media).showsStats()))
+                .enabledWhen(when(media -> media instanceof UIVideo))
+                .icon("crystalgui:actions/info")
+                .menu(MENU, "4_info", 0));
         registry.register(on(COPY_TIME, "Copy Time", media -> {
             if (media.player() == null) return;
             long ms = (long) (media.player().currentTime() * 1000);
@@ -212,13 +217,13 @@ public final class MediaCommands {
         return heights.size() < 2 ? List.of() : new ArrayList<>(heights.values());
     }
 
-    /** The number a quality goes by, its shorter side: an upright 1080 by 1920 is 1080 too. */
     /** Keeps {@code index}, -1 for Auto, and remembers its height for the players opened from now on. */
     static void choose(CgMediaPlayer player, int index) {
         player.quality(index);
         MediaChoice.quality(index < 0 || index >= player.qualities().size() ? 0 : lines(player.qualities().get(index)));
     }
 
+    /** The number a quality goes by, its shorter side: an upright 1080 by 1920 is 1080 too. */
     static int lines(CgMediaQuality quality) {
         return quality.width() > 0 ? Math.min(quality.width(), quality.height()) : quality.height();
     }

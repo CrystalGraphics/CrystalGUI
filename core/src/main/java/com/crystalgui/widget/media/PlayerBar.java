@@ -135,8 +135,8 @@ final class PlayerBar extends MediaBar {
             frame.show(player, pointed);
             peekSays(pointed, clock((long) (pointed * 1000), (long) (length * 1000)));
         }
-        // Held up while there is nothing else to look at, or it is being used
-        if (!media.playing() || dragging || volume.isHovered()) stir();
+        // Held up for the replay button, and while it is being used
+        if (player.ended() || dragging || volume.isHovered()) stir();
         if ("1".equals(volume.variable("--volume-upright")) && mute.isHovered() && mute.tooltip().isShown()) mute.tooltip().hide();
         fade(seconds, false);
     }

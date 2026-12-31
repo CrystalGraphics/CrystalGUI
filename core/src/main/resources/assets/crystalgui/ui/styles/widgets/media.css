@@ -12,6 +12,8 @@
  *     .media-screen              where the film is drawn
  *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
  *     .media-notice              :state(shown) while it says what CC did; .media-notice-line each
+ *     .media-bezel               the play or pause mark flashed over the middle, with its -icon
+ *     .media-stats               Stats for Nerds; .media-stats-row of a -name and its value, then -close
  *     .media-error
  *     .media-bar                 over the film
  *       .media-bar-buffered      how much of the file has come
@@ -91,9 +93,9 @@ video {
         --cue-scale: 1;
         --cue-edge: #222222;
         --cue-bg: transparent;
+        --cue-em: 1;
         inset: 0;
         box-sizing: border-box;
-        --cue-em: 1;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -101,10 +103,10 @@ video {
         row-gap: 2px;
         /* Above the bar while it is up */
         padding: 0 16px 92px;
-
-        > .media-cue {
         /* Slides with the bar, as YouTube's captions do */
         transition: padding-bottom var(--motion-move);
+
+        > .media-cue {
             max-width: 100%;
             padding: 1px 8px;
             background: var(--media-caption-bg);
@@ -146,9 +148,9 @@ video {
                 > .media-rt {
                     display: ruby-text;
                     font-size: 0.5em;
+                    --cue-em: 2;
                     line-height: 1;
                 }
-                    --cue-em: 2;
             }
         }
 
@@ -753,5 +755,136 @@ video:state(fullscreen) > .media-notice {
     .media-notice-cog {
         width: 34px;
         height: 34px;
+    }
+}
+
+/* Stats for nerds, over the film's top corner */
+video > .media-stats {
+    position: absolute;
+    /* Read and copied from: a selection begun in it stays in it */
+    user-select: contain;
+    left: 8px;
+    top: 8px;
+    max-width: calc(100% - 16px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    row-gap: 2px;
+    padding: 8px 30px 8px 10px;
+    border-radius: var(--radius-control);
+    background: var(--media-caption-bg);
+    font-family: var(--font-ui);
+
+    > .media-stats-row {
+        display: flex;
+        flex-direction: row;
+        column-gap: 8px;
+        min-width: 0;
+    }
+
+    text {
+        user-select: text;
+        cursor: text;
+        color: var(--media-caption-fg);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        /* A long value wraps beside its name */
+        min-width: 0;
+        flex-shrink: 1;
+    }
+
+    .media-stats-name {
+        width: 100px;
+        flex-shrink: 0;
+        text-align: right;
+        white-space: nowrap;
+        font-weight: bold;
+    }
+
+    > .media-stats-close {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 20px;
+        height: 20px;
+        color: var(--media-caption-fg);
+    }
+}
+
+/* A narrow card: smaller, and closer together */
+@container (max-width: 320px) {
+    video > .media-stats {
+        padding: 6px 22px 6px 6px;
+
+        > .media-stats-row {
+            column-gap: 5px;
+        }
+
+        text {
+            font-size: 9px;
+        }
+
+        .media-stats-name {
+            width: 80px;
+        }
+    }
+}
+
+/* Playing or pausing flashes its mark: grows as it fades in, holds, shrinks as it goes. YouTube's timing and size:
+ * 78px of an 832px player, and no bigger on a larger one */
+video > .media-bezel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    > .media-bezel-circle {
+        width: 9.4%;
+        /* Still seen on a card */
+        min-width: 44px;
+        /* YouTube's 78px as a browser at 110% shows it */
+        max-width: 86px;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 60%);
+        backdrop-filter: blur(16px);
+        animation: media-bezel var(--motion-flash) both;
+
+        > .media-bezel-icon {
+            width: 69%;
+            aspect-ratio: 1;
+            color: white;
+        }
+    }
+}
+
+@keyframes media-bezel {
+    0% {
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    25% {
+        opacity: 1;
+        transform: scale(1.33);
+    }
+
+    75% {
+        opacity: 1;
+        transform: scale(1.33);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1);
     }
 }

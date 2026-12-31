@@ -26307,12 +26307,14 @@ com/crystalgui/widget/media/MediaBar
   extends com/crystalgui/ui/dom/UIElement
   field protected,static,final LIVE J
   field public,static,final CLASS Ljava/lang/String;
+  field public,static,final ENDED_STATE Ljava/lang/String;
   field public,static,final PLAYING_STATE Ljava/lang/String;
   field public,static,final RESTING_STATE Ljava/lang/String;
   field public,static,final SKIPPING_STATE Ljava/lang/String;
   method protected <init> ()V
   method protected,final closeSettings ()V
-  method protected final varargs ends ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method protected,final ended (Z)V
+  method protected,final ends ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method protected,final fade (FZ)V
   method protected,final glide (FF)F
   method protected,final hush ()V
@@ -26371,6 +26373,7 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final RESTART Ljava/lang/String;
   field public,static,final SAVE_FRAME Ljava/lang/String;
   field public,static,final SETTINGS Ljava/lang/String;
+  field public,static,final STATS Ljava/lang/String;
   field public,static,final SUBTITLES Ljava/lang/String;
 com/crystalgui/widget/media/UIAudio
   access public
@@ -26431,12 +26434,18 @@ com/crystalgui/widget/media/UIVideo
   field public,static,final FULLSCREEN_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SRC Lcom/crystalgui/ui/contract/State;
+  field public,static,final STARTED_STATE Ljava/lang/String;
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public addSubtitles (Ljava/util/List;)Lcom/crystalgui/widget/media/UIVideo;
   method public fullScreen (Z)Lcom/crystalgui/widget/media/UIVideo;
   method public isFullScreen ()Z
   method public poster (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIVideo;
+  method public showSubtitles (I)V
+  method public showsStats ()Z
+  method public stats (Z)Lcom/crystalgui/widget/media/UIVideo;
+  method public toggle ()V
+  method public toggleSubtitles ()V
 com/crystalgui/widget/overlay/Confirmation
   access public,final
   extends java/lang/Object
