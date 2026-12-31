@@ -73,6 +73,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     @Nullable
     private String audio;
     private int audioAt;
+    /** The height to start a stream at, until it has been picked; 0 for Auto. */
+    private int wantedQuality;
     @Nullable
     private CgMediaPlayer player;
     private String src = "", title = "";
@@ -197,9 +199,23 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     /** The tracks are known: the ones wanted are picked. */
+    /* The tallest stream no taller than the height last chosen, else the shortest. Once, so a choice made
+     * elsewhere later leaves this player as it is. */
+    private void pickQuality() {
+        if (wantedQuality == 0 || player.qualities().isEmpty()) return;
+        int best = -1;
+        for (int index : MediaCommands.offered(this)) {
+            best = index;
+            if (MediaCommands.lines(player.qualities().get(index)) <= wantedQuality) break;
+        }
+        wantedQuality = 0;
+        if (best >= 0) player.quality(best);
+    }
+
     private void tracksRead() {
         if (player == null) return;
         List<CgMediaTrack> heardTracks = player.audioTracks();
+        pickQuality();
         if (audio != null) {
             // Two tracks can share a language and label: its old place decides between them
             int at = audioAt < heardTracks.size() && key(heardTracks.get(audioAt)).equals(audio) ? audioAt : -1;
@@ -388,6 +404,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (player == null && source != null) {
             player = source.get();
             player.loop(loop).volume(volume()).muted(isMuted());
+            wantedQuality = MediaChoice.quality();
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
             if (resume || autoplay && resumeAt == 0) player.play();

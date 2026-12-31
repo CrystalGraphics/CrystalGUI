@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * The volume, mute and way of telling the time somebody last chose, every player's, kept in the client's config as {@code media-player.json}.
+ * The volume, mute, stream quality and way of telling the time somebody last chose, every player's, kept in the client's config as {@code media-player.json}.
  * Read at the first ask that has somewhere to read from; written once a change has stood a moment, so a dragged slider
  * writes once.
  */
@@ -20,6 +20,7 @@ final class MediaChoice {
     private static float before = 0.5f;
     private static boolean muted;
     private static boolean remaining;
+    private static int quality;
     private static boolean loaded;
     /** When it last changed and is not yet written; 0 for nothing to write. */
     private static long changed;
@@ -68,6 +69,20 @@ final class MediaChoice {
         settle(true);
     }
 
+    /** The height somebody last chose for a stream, such as 1080; 0 for Auto. */
+    static synchronized int quality() {
+        load();
+        return quality;
+    }
+
+    static synchronized void quality(int lines) {
+        load();
+        if (lines == quality) return;
+        quality = lines;
+        changed = System.nanoTime() | 1;
+        settle(true);
+    }
+
     /** Writes a change that has stood a moment, or at once where {@code now}. */
     static synchronized void settle(boolean now) {
         if (changed == 0 || !now && System.nanoTime() - changed < SETTLE_NANOS) return;
@@ -78,6 +93,7 @@ final class MediaChoice {
         out.addProperty("volume", volume);
         out.addProperty("muted", muted);
         out.addProperty("remaining", remaining);
+        out.addProperty("quality", quality);
         config.write(FILE, out.toString());
     }
 
@@ -93,6 +109,7 @@ final class MediaChoice {
             volume = Math.max(0f, Math.min(1f, in.get("volume").getAsFloat()));
             muted = in.get("muted").getAsBoolean();
             remaining = in.has("remaining") && in.get("remaining").getAsBoolean();
+            quality = in.has("quality") ? Math.max(0, in.get("quality").getAsInt()) : 0;
         } catch (RuntimeException unreadable) {
             CrystalGuiCore.LOGGER.warn("[cgui] {} could not be read: {}", FILE, unreadable.getMessage());
         }

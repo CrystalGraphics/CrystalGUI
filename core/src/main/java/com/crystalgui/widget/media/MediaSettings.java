@@ -259,12 +259,12 @@ final class MediaSettings extends Popover {
         List<Integer> heights = new ArrayList<>();
         for (int index : offered) {
             int lines = MediaCommands.lines(player.qualities().get(index));
-            Row row = choice(lines + "p", () -> player.quality(index));
+            Row row = choice(lines + "p", () -> MediaCommands.choose(player, index));
             if (lines >= 1080) row.badge("HD");
             rows.add(row);
             heights.add(lines);
         }
-        Row auto = choice("Auto", () -> player.quality(-1));
+        Row auto = choice("Auto", () -> MediaCommands.choose(player, -1));
         refresh = () -> {
             CgMediaPlayer now = media.playerIfOpen();
             if (now == null) return;

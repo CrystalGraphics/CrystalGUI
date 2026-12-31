@@ -212,6 +212,12 @@ public final class MediaCommands {
     }
 
     /** The number a quality goes by, its shorter side: an upright 1080 by 1920 is 1080 too. */
+    /** Keeps {@code index}, -1 for Auto, and remembers its height for the players opened from now on. */
+    static void choose(CgMediaPlayer player, int index) {
+        player.quality(index);
+        MediaChoice.quality(index < 0 || index >= player.qualities().size() ? 0 : lines(player.qualities().get(index)));
+    }
+
     static int lines(CgMediaQuality quality) {
         return quality.width() > 0 ? Math.min(quality.width(), quality.height()) : quality.height();
     }
@@ -239,7 +245,7 @@ public final class MediaCommands {
     }
 
     private static MenuEntry qualityItem(CgMediaPlayer player, int index, String name, boolean on, int at) {
-        return choice("media.quality." + name, name, () -> player.quality(index), on, at);
+        return choice("media.quality." + name, name, () -> choose(player, index), on, at);
     }
 
     /* A row that lives as long as its menu, so its command is in no registry */
