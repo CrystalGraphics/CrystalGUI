@@ -187,6 +187,19 @@ popover.media-settings:state(paging):open {
     overlay: icon("crystalgui:actions/speed");
 }
 
+.media-settings-quality-row > .media-settings-icon {
+    overlay: icon("crystalgui:actions/pixel-grid");
+}
+
+/* Raised beside the name, as a mark on it */
+.media-settings-badge {
+    align-self: flex-start;
+    margin-left: 4px;
+    color: rgb(from var(--fg) r g b / 60%);
+    font-size: var(--font-size-caption);
+    font-weight: bold;
+}
+
 .media-settings-add > .media-settings-icon {
     overlay: icon("crystalgui:actions/add");
 }

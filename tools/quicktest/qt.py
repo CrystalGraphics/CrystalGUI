@@ -546,7 +546,7 @@ def run(module, source_set, classes):
         print("building once with Gradle ...", flush=True)
         gradle("%s:%sClasses" % (project(module), source_set))
     modules = modules_of(cfg)
-    test_module = os.path.join(ROOT, module)
+    test_module = os.path.normpath(os.path.join(ROOT, module))
     start = time.time()
     os.makedirs(MIRROR, exist_ok=True)
     snapshot = Snapshot()

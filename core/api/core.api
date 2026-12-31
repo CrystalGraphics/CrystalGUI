@@ -23064,7 +23064,6 @@ com/crystalgui/ui/service/Fullscreen
   method public forget (Lcom/crystalgui/ui/dom/UIElement;)V
   method public is (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public request (Lcom/crystalgui/ui/dom/UIElement;)V
-
 com/crystalgui/ui/service/FullscreenHost
   access public,abstract,interface
   extends java/lang/Object
@@ -26263,12 +26262,17 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final AUTHOR Lcom/crystalgui/ui/contract/State;
   field public,static,final AUTHOR_PART Ljava/lang/String;
   field public,static,final BARE_STATE Ljava/lang/String;
+  field public,static,final BROWSE_PART Ljava/lang/String;
   field public,static,final COMPACT_STATE Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final COPY_PART Ljava/lang/String;
   field public,static,final DESCRIPTION_PART Ljava/lang/String;
   field public,static,final HREF Lcom/crystalgui/ui/contract/State;
   field public,static,final IMAGE_STATE Ljava/lang/String;
+  field public,static,final LOADING_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final NOTICE_PART Ljava/lang/String;
+  field public,static,final NOTICE_TEXT_PART Ljava/lang/String;
   field public,static,final PICTURED_STATE Ljava/lang/String;
   field public,static,final PICTURE_PART Ljava/lang/String;
   field public,static,final PLAYER_PART Ljava/lang/String;

@@ -387,6 +387,7 @@ theme {
     --link-card-vimeo: #1AB7EA;
     --link-card-play-bg: rgb(0 0 0 / 60%);
     --link-card-play-hover: rgb(0 0 0 / 80%);
+    --link-card-spin: 1s;
 
     /* ── editor/ ───────────────────────────────────────────────────────────────────────────────────────────── */
 

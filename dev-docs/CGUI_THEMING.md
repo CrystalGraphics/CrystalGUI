@@ -635,6 +635,7 @@ Islands Dark's own colours.
 | `--link-card-play-bg` | `rgb(0 0 0 / 60%)` | base.css |
 | `--link-card-play-hover` | `rgb(0 0 0 / 80%)` | base.css |
 | `--link-card-shadow` | `0 3px 12px #00000038` | base.css |
+| `--link-card-spin` | `1s` | base.css |
 | `--link-card-twitch` | `#9146FF` | base.css |
 | `--link-card-vimeo` | `#1AB7EA` | base.css |
 | `--link-card-youtube` | `#FF0000` | base.css |

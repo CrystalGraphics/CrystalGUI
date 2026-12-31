@@ -4,6 +4,7 @@ import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMediaPicture;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.CgMediaQuality;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgui.core.async.JobScheduler;
@@ -24,7 +25,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -60,6 +65,7 @@ public final class MediaCommands {
 
     static final MenuId SKIP_MENU = MenuId.of("widget/media/skip");
     static final MenuId SPEED_MENU = MenuId.of("widget/media/speed");
+    static final MenuId QUALITY_MENU = MenuId.of("widget/media/quality");
     private static final double[] SPEEDS = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4};
 
     private MediaCommands() {
@@ -137,6 +143,10 @@ public final class MediaCommands {
         registry.contributeMenu(MENU, (menu, context) -> context.data().get(UIMedia.MEDIA) == null ? List.of()
                 : List.of(new MenuEntry.Submenu(SKIP_MENU, "Skip", "1_play", 20),
                         new MenuEntry.Submenu(SPEED_MENU, "Speed", "1_play", 50)));
+        // Made as the menu opens: what a stream offers is its own
+        registry.contributeMenu(MENU, (menu, context) -> offered(context.data().get(UIMedia.MEDIA)).isEmpty() ? List.of()
+                : List.of(new MenuEntry.Submenu(QUALITY_MENU, "Quality", "1_play", 52)));
+        registry.contributeMenu(QUALITY_MENU, (menu, context) -> qualityItems(context.data().get(UIMedia.MEDIA)));
         registry.register(on(COPY_TIME, "Copy Time", media -> {
             if (media.player() == null) return;
             long ms = (long) (media.player().currentTime() * 1000);
@@ -146,6 +156,55 @@ public final class MediaCommands {
                 .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "3_copy", 10));
         registry.register(on(SAVE_FRAME, "Save Frame", media -> snapshot(media, picture -> save(media, picture)))
                 .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "3_copy", 20));
+    }
+
+    /**
+     * The qualities a menu offers, as indexes into {@code player.qualities()}: the best stream of each height, the
+     * tallest first. Empty where there is nothing to choose.
+     */
+    static List<Integer> offered(@Nullable UIMedia media) {
+        CgMediaPlayer player = media == null ? null : media.playerIfOpen();
+        if (player == null) return List.of();
+        List<CgMediaQuality> all = player.qualities();
+        Map<Integer, Integer> heights = new TreeMap<>(Comparator.reverseOrder());
+        // Listed the lowest bandwidth first, so the last of a height is the best of it
+        for (int i = 0; i < all.size(); i++) {
+            if (lines(all.get(i)) > 0) heights.put(lines(all.get(i)), i);
+        }
+        return heights.size() < 2 ? List.of() : new ArrayList<>(heights.values());
+    }
+
+    /** The number a quality goes by, its shorter side: an upright 1080 by 1920 is 1080 too. */
+    static int lines(CgMediaQuality quality) {
+        return quality.width() > 0 ? Math.min(quality.width(), quality.height()) : quality.height();
+    }
+
+    /** {@code 720p} for {@code index} of {@code player}'s qualities, empty where there is none such. */
+    static String qualityName(CgMediaPlayer player, int index) {
+        List<CgMediaQuality> all = player.qualities();
+        return index < 0 || index >= all.size() ? "" : lines(all.get(index)) + "p";
+    }
+
+    private static List<MenuEntry> qualityItems(@Nullable UIMedia media) {
+        List<Integer> offered = offered(media);
+        if (offered.isEmpty()) return List.of();
+        CgMediaPlayer player = media.playerIfOpen();
+        int chosen = player.quality();
+        int height = chosen < 0 ? -1 : lines(player.qualities().get(chosen));
+        List<MenuEntry> items = new ArrayList<>();
+        for (int i = 0; i < offered.size(); i++) {
+            int index = offered.get(i);
+            items.add(qualityItem(player, index, qualityName(player, index),
+                    lines(player.qualities().get(index)) == height, i));
+        }
+        items.add(qualityItem(player, -1, "Auto", chosen < 0, offered.size()));
+        return items;
+    }
+
+    private static MenuEntry qualityItem(CgMediaPlayer player, int index, String name, boolean on, int at) {
+        Command command = Command.of("media.quality." + name, name).enabledWhen(context -> true)
+                .run(context -> player.quality(index));
+        return new MenuEntry.Item(command, "1_quality", at * 10, true, true, on);
     }
 
     private static void snapshot(UIMedia media, Consumer<CgMediaPicture> then) {

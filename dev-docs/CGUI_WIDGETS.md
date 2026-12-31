@@ -750,6 +750,8 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   do an ASS track's bottom lines while the bar is up (signs a script places stay where they are).
 - A subtitle file (ASS, SSA, SubRip, WebVTT) dropped on a video is added and shown, as is one picked with *Add
   Subtitles…*; in Java, `video.addSubtitles(List.of(path))`.
+- **A stream offered in several qualities** (HLS) has *Quality* behind the gear and in the right-click menu: each
+  height, the tallest first, and Auto, which follows the connection. Choosing one fetches again from where it is.
 - The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.
 - Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
   and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.
@@ -790,10 +792,15 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 - **A video plays in the card** where the link gives its file: a link to an `.mp4`, `.webm` or `.m3u8`, a page naming one
   in `og:video`, `twitter:player:stream` or JSON-LD, or an X post (about 720p; a GIF loops silently). `play()` starts it.
   One with no picture shows the player at once, paused. Never in a server's UI.
-- **No site's web player is embedded** (YouTube, Twitch, Vimeo): it needs a browser engine, so its button opens the browser.
+- **A YouTube video plays in the card where the player has [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed**
+  (`CgYouTube`): play looks it up (`:state(loading)`, a few seconds), then streams it with every quality up to 1080p,
+  or as one 360p file should that fail. Without yt-dlp the card says how to install it (`notice`). Nothing is shipped
+  or downloaded by CrystalGUI, and never in a server's UI.
+- **No site's web player is embedded** (Twitch, Vimeo): it needs a browser engine, so its button opens the browser.
 - **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked
   page names is refused by the route, so such a card needs a `thumbnail`.
-- Parts: `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`, `player`. States: `pictured`,
+- Parts: `site`, `author`, `description`, `title` (a button), `title-text`, `thumbnail`, `picture`, `play`, `player`, `notice`, `notice-text`,
+  `copy`, `browse`. States: `pictured`, `loading`,
   `video`, `compact`, `tall`, `site-<name>`. Sheet: `ui/styles/widgets/link-card.css`; variables `--link-card-*`.
 
 **In an HTML or Markdown view** the same card comes three ways:

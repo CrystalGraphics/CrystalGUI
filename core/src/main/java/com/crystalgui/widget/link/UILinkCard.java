@@ -2,6 +2,8 @@ package com.crystalgui.widget.link;
 
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.youtube.CgYouTube;
+import com.crystalgraphics.media.youtube.CgYouTubeVideo;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgui.html.view.WebLink;
@@ -16,6 +18,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.media.UIVideo;
@@ -31,7 +34,8 @@ import javax.annotation.Nullable;
 /**
  * A link to a web page shown as a card, as Discord embeds one: the site, the author, the title, the description
  * and a picture, read from the page itself. The title, the picture and the button on it open the page in the player's
- * browser, except that a video plays in the card where the link gives its file ({@link LinkPreview#film}).
+ * browser, except that a video plays in the card where the link gives its file ({@link LinkPreview#film}), or where it
+ * is on YouTube and the player has yt-dlp installed ({@link CgYouTube}).
  *
  * <pre>{@code
  * page.append(new UILinkCard("https://www.youtube.com/watch?v=aqz-KE-bpKQ"));
@@ -53,9 +57,12 @@ import javax.annotation.Nullable;
  *       can't be shown.</li>
  *   <li>A video is streamed from wherever its file is. One with no picture, such as a link to an {@code .mp4}, shows
  *       the player at once, paused.</li>
+ *   <li>Pressing play on a YouTube video looks it up, which takes some seconds. Without yt-dlp the card says how to
+ *       install it and offers the browser. Never in a server's UI.</li>
  *   <li>In a server's UI the link, and a thumbnail the server names, are fetched through the server. A picture only
  *       the linked page names is not: give the card a {@link #thumbnail} there. No video plays in one.</li>
- *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, and {@code player} once a video has been started. States:
+ *   <li>Parts: {@code site}, {@code author}, {@code description}, {@code title}, {@code title-text}, {@code thumbnail}, {@code picture}, {@code play}, {@code player} once a video has been started, and {@code notice} ({@code notice-text}, {@code copy},
+ *       {@code browse}) where one cannot be. States: {@code :state(loading)} while a video is looked up,
  *       {@code :state(pictured)}, {@code :state(video)}, {@code :state(compact)} for a small picture beside the words, {@code :state(tall)} for a tall one, {@code :state(image)} for a link to a picture file, {@code :state(bare)} where a file is shown alone, and the site's name, as {@code :state(site-youtube)}.</li>
  * </ul>
  */
@@ -72,6 +79,10 @@ public class UILinkCard extends UIElement {
     public static final String PLAY_PART = "play";
     public static final String DESCRIPTION_PART = "description";
     public static final String PLAYER_PART = "player";
+    public static final String NOTICE_PART = "notice";
+    public static final String NOTICE_TEXT_PART = "notice-text";
+    public static final String COPY_PART = "copy";
+    public static final String BROWSE_PART = "browse";
 
     public static final String PICTURED_STATE = "pictured";
     public static final String VIDEO_STATE = "video";
@@ -79,6 +90,7 @@ public class UILinkCard extends UIElement {
     public static final String TALL_STATE = "tall";
     public static final String IMAGE_STATE = "image";
     public static final String BARE_STATE = "bare";
+    public static final String LOADING_STATE = "loading";
 
     /** The most of a page's description the card shows, in characters. */
     private static final int DESCRIBED = 300;
@@ -109,6 +121,11 @@ public class UILinkCard extends UIElement {
     private final UIElement frame = new UIElement();
     private final Picture picture = new Picture();
     private final Button play = new Button("");
+    /* Why a video did not start here, and what to do about it */
+    private final UIElement notice = new UIElement();
+    private final UIText noticeText = new UIText("");
+    private final Button copy = new Button("Copy command");
+    private final Button browse = new Button("Open in browser");
     private final Tooltip address;
 
     private String href = "", title = "", author = "", thumbnail = "";
@@ -120,6 +137,10 @@ public class UILinkCard extends UIElement {
     /** The video playing in the picture's place; null until one is started. */
     @Nullable
     private Player player;
+    @Nullable
+    private CgJob<CgYouTubeVideo> looking;
+    /** What the video is played from should {@link #player} fail; empty for none. */
+    private String fallback = "";
     private boolean connected;
     /** Whether {@link #found} is what the link says now, and not what it said the last time. */
     private boolean fresh;
@@ -146,6 +167,17 @@ public class UILinkCard extends UIElement {
         shadow.append(heading);
         shadow.append(described);
         shadow.append(frame);
+        notice.set(Attribute.PART, NOTICE_PART);
+        noticeText.set(Attribute.PART, NOTICE_TEXT_PART);
+        copy.set(Attribute.PART, COPY_PART);
+        browse.set(Attribute.PART, BROWSE_PART);
+        notice.append(noticeText);
+        notice.append(copy);
+        notice.append(browse);
+        notice.setDisplayed(false);
+        shadow.append(notice);
+        copy.onPressed.connect(() -> UiClipboard.process().setText(CgYouTube.INSTALL));
+        browse.onPressed.connect(this::open);
         heading.onPressed.connect(this::open);
         play.onPressed.connect(this::play);
         picture.onMouseDown.connect(event -> {
@@ -182,7 +214,9 @@ public class UILinkCard extends UIElement {
         found = LinkPreview.EMPTY;
         failed = false;
         fresh = false;
+        stopLooking();
         stopVideo();
+        notice.setDisplayed(false);
         address.setText(CgWeb.address(href));
         show();
         if (connected) fetch();
@@ -215,9 +249,46 @@ public class UILinkCard extends UIElement {
 
     /** What the picture and its button do: plays the card's video where it has one, else {@link #open}s the link. */
     public void play() {
-        if (!playable()) open();
-        else if (player != null) player.video.play();
-        else watch(true);
+        if (player != null) player.video.play();
+        else if (youtube()) lookUp();
+        else if (!playable()) open();
+        else watch(found.film(), true);
+    }
+
+    private boolean youtube() {
+        return !CgWeb.isOfServer(href) && CgYouTube.plays(CgWeb.address(href));
+    }
+
+    private void lookUp() {
+        if (looking != null) return;
+        notice.setDisplayed(false);
+        if (!CgYouTube.installed()) {
+            say("Playing YouTube here needs yt-dlp. Install it, then press play again: " + CgYouTube.INSTALL, true);
+            return;
+        }
+        setState(LOADING_STATE, true);
+        looking = CgYouTube.look(CgWeb.address(href));
+        looking.then(video -> {
+            stopLooking();
+            fallback = video.stream().isEmpty() ? "" : video.file();
+            watch(video.best(), true);
+        }).onError(error -> {
+            stopLooking();
+            say("YouTube did not give this video: " + (error.cause() == null ? error.detail() : error.cause().getMessage()),
+                    false);
+        });
+    }
+
+    private void stopLooking() {
+        if (looking != null) looking.cancel();
+        looking = null;
+        setState(LOADING_STATE, false);
+    }
+
+    private void say(String text, boolean install) {
+        noticeText.setText(text);
+        copy.setDisplayed(install);
+        notice.setDisplayed(true);
     }
 
     /* The address is the page's to choose and the player opens files too; a server's UI fetches only through it */
@@ -225,12 +296,12 @@ public class UILinkCard extends UIElement {
         return !CgWeb.isOfServer(href) && WebLink.of(found.film()) != null;
     }
 
-    private void watch(boolean now) {
+    private void watch(String source, boolean now) {
         player = new Player();
         shaped = false;
         player.set(Attribute.PART, PLAYER_PART);
         player.video.poster(picture.src().get()).loop(found.loops()).silenced(found.loops()).autoplay(now)
-                .src(found.film());
+                .src(source);
         picture.setDisplayed(false);
         play.setDisplayed(false);
         frame.append(player);
@@ -246,6 +317,7 @@ public class UILinkCard extends UIElement {
 
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
+        if (player != null && youtube()) recover();
         if (!hasState(BARE_STATE)) return;
         if (hasState(IMAGE_STATE)) {
             if (picture.failed()) show();
@@ -263,7 +335,22 @@ public class UILinkCard extends UIElement {
         }
     }
 
+    /* The stream first, then the one file; after that the link is all there is */
+    private void recover() {
+        CgMediaPlayer media = player.video.player();
+        if (media == null || media.error() == null) return;
+        if (!fallback.isEmpty()) {
+            player.video.src(fallback);
+            fallback = "";
+            return;
+        }
+        CgYouTube.forget(CgWeb.address(href));
+        stopVideo();
+        say("This video could not be played here.", false);
+    }
+
     private void stop() {
+        stopLooking();
         load++;
         if (loading != null) loading.release();
         loading = null;
@@ -389,7 +476,7 @@ public class UILinkCard extends UIElement {
         }
 
         // Its first picture is the only one there is to show
-        if (art.isEmpty() && playable() && player == null) watch(false);
+        if (art.isEmpty() && playable() && player == null) watch(found.film(), false);
     }
 
     private static final class Picture extends UIImage {

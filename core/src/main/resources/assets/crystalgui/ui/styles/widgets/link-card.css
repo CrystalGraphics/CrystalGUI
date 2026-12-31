@@ -13,6 +13,11 @@
  *       ::part(picture)
  *       ::part(play)         a button over the picture
  *       ::part(player)       the video, in the picture's place once started
+ *     ::part(notice)         why a video did not start here
+ *       ::part(notice-text)
+ *       ::part(copy)         a button: the command that installs what is missing
+ *       ::part(browse)       a button
+ *                            :state(loading) while a video is looked up
  *   .link-card-video         that video, inside the player
  *
  * A theme sets the --link-card-* variables.
@@ -131,6 +136,26 @@ linkcard {
         overlay: icon("crystalgui:actions/play");
     }
 
+    &:state(loading)::part(play) {
+        overlay: icon("crystalgui:actions/refresh");
+        animation: link-card-looking var(--link-card-spin) linear infinite;
+    }
+
+    &::part(notice) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    &::part(notice-text) {
+        width: 100%;
+        white-space: normal;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-small);
+    }
+
     &:state(tall)::part(thumbnail) {
         width: 220px;
         max-width: 100%;
@@ -194,6 +219,13 @@ linkcard {
 
     &:state(compact)::part(play) {
         display: none;
+    }
+}
+
+/* The round button turns with its icon, which shows no difference */
+@keyframes link-card-looking {
+    to {
+        rotate: 360deg;
     }
 }
 

@@ -222,11 +222,53 @@ final class MediaSettings extends Popover {
         }
         Row speed = row("media-settings-speed-row", "Playback Speed", () -> go("media-settings-speed-row", this::speedPage));
         speed.leads();
-        Row tracks = subtitles;
+        Row quality = null;
+        if (!MediaCommands.offered(media).isEmpty()) {
+            quality = row("media-settings-quality-row", "Quality",
+                    () -> go("media-settings-quality-row", this::qualityPage));
+            quality.leads();
+        }
+        Row tracks = subtitles, picture = quality;
         refresh = () -> {
             loop.chosen(playback.loops());
             speed.value(playback.speed() == 1 ? "Normal" : MediaBar.speedName(playback.speed()));
             if (tracks != null) tracks.value(subtitleName());
+            if (picture != null) picture.value(chosenQuality());
+        };
+    }
+
+    /* "1080p", or "Auto (720p)" for what the connection has it at */
+    private String chosenQuality() {
+        CgMediaPlayer player = media.playerIfOpen();
+        if (player == null) return "";
+        if (player.quality() >= 0) return MediaCommands.qualityName(player, player.quality());
+        String playing = MediaCommands.qualityName(player, player.playingQuality());
+        return playing.isEmpty() ? "Auto" : "Auto (" + playing + ")";
+    }
+
+    private void qualityPage() {
+        header("Quality");
+        List<Integer> offered = MediaCommands.offered(media);
+        if (offered.isEmpty()) return;
+        CgMediaPlayer player = media.playerIfOpen();
+        List<Row> rows = new ArrayList<>();
+        List<Integer> heights = new ArrayList<>();
+        for (int index : offered) {
+            int lines = MediaCommands.lines(player.qualities().get(index));
+            Row row = choice(lines + "p", () -> player.quality(index));
+            if (lines >= 1080) row.badge("HD");
+            rows.add(row);
+            heights.add(lines);
+        }
+        Row auto = choice("Auto", () -> player.quality(-1));
+        refresh = () -> {
+            CgMediaPlayer now = media.playerIfOpen();
+            if (now == null) return;
+            int chosen = now.quality() < 0 || now.quality() >= now.qualities().size() ? -1
+                    : MediaCommands.lines(now.qualities().get(now.quality()));
+            for (int i = 0; i < rows.size(); i++) rows.get(i).chosen(heights.get(i) == chosen);
+            auto.chosen(now.quality() < 0);
+            auto.value(now.quality() < 0 ? MediaCommands.qualityName(now, now.playingQuality()) : "");
         };
     }
 
@@ -396,6 +438,14 @@ final class MediaSettings extends Popover {
         /** Says it opens a page. */
         void leads() {
             end.addClass("media-settings-leads");
+        }
+
+        /** A small mark after the name, such as HD. */
+        void badge(String text) {
+            UIText badge = new UIText(text);
+            badge.addClass("media-settings-badge");
+            badge.setHitTest(false);
+            button.insertAt(2, badge);
         }
 
         void value(String text) {
