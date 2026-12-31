@@ -130,6 +130,11 @@ public final class DocumentTimeline implements Timeline {
         if (clock != null) clock.source(nanos);
     }
 
+    /** Whether it is timed by the host, not by a {@linkplain #virtualClock source of the caller's}. */
+    public boolean followsHost() {
+        return clock == null || clock.source == HOST_TIME;
+    }
+
     @Nullable
     @Override
     public Double duration() {

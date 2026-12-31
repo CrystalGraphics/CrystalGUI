@@ -13361,6 +13361,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public compositor (Ljava/util/function/BooleanSupplier;Ljava/util/function/DoubleSupplier;)V
   method public everyAnimationOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
   method public holdEvents (Z)V
+  method public holdSlowStarts (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/style/animation/AnimationEngine;
   method public isAnimating ()Z
   method public keyframesChanged ()V
   method public now ()J
@@ -13579,6 +13580,7 @@ com/crystalgui/style/animation/DocumentTimeline
   method public adopt (Lcom/crystalgui/style/animation/Animation;)Lcom/crystalgui/style/animation/Animation;
   method public currentTime ()Ljava/lang/Double;
   method public duration ()Ljava/lang/Double;
+  method public followsHost ()Z
   method public mapping ()Lcom/crystalgui/style/animation/DocumentTimeline$Mapping;
   method public nanos ()J
   method public pause ()V
@@ -30888,6 +30890,7 @@ com/crystalgui/workbench/projects/ProjectWindows
   extends java/lang/Object
   field public,static,final DIALOG_CLASS Ljava/lang/String;
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
+  field public,static,final SHOWN_STATE Ljava/lang/String;
   method public canOpenFolder ()Z
   method public closeProject ()V
   method public create ()V

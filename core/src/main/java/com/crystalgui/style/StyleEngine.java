@@ -264,7 +264,8 @@ public final class StyleEngine {
         animationEngine.keyframesChanged();
     }
 
-    private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
+    private final AnimationEngine animationEngine =
+            new AnimationEngine(this::keyframes, timeline::nanos).holdSlowStarts(timeline::followsHost);
     /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
     @Nullable
     private Styleable restyling;

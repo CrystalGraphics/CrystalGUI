@@ -144,6 +144,8 @@ public final class AnimationEngine {
         /** Every property the frames name, once each. */
         StyleProperty<?>[] named;
         long start;
+        /** How long a fade in has waited to be seen; {@code REVEALED} once it has begun. @see #holdSlowStarts */
+        long revealHeld;
         /** Its document timeline's time zero, which its start time is told against. */
         long origin;
         /** When it was paused, or -1 while it runs. */
@@ -286,6 +288,8 @@ public final class AnimationEngine {
 
     /** The document's time, in nanoseconds. */
     private final LongSupplier time;
+    private BooleanSupplier holds = () -> false;
+    private long ticked = Long.MIN_VALUE;
     /** Transition events a tick reached, sent once it is over: a listener may remove the element it is told of. */
     /** An animation's phase at a sample: not running, in its delay, active, over. */
     private static final byte IDLE = 0, BEFORE = 1, ACTIVE = 2, AFTER = 3;
@@ -2017,9 +2021,70 @@ public final class AnimationEngine {
         }
     }
 
+    /**
+     * Holds back what has just started when frames are slow, while {@code live} answers true. The frame that builds a
+     * menu can take far longer than its fade, which would otherwise be shown nearly over, or in two jumps.
+     *
+     * <ul>
+     *   <li>A fade in from nothing waits at its start, painted and barely there, until a frame that painted it was
+     *       quick, or for half a second: Chrome's paint holding, for what plays on the document. A compositor's own
+     *       animations wait there instead.</li>
+     *   <li>Anything else moves at most a thirtieth of a second a frame in its first tenth of a second.</li>
+     * </ul>
+     *
+     * <pre>{@code
+     * engine.holdSlowStarts(timeline::followsHost);   // not where a test or a tool sets the time itself
+     * }</pre>
+     */
+    public AnimationEngine holdSlowStarts(BooleanSupplier live) {
+        holds = live;
+        return this;
+    }
+
+    private void holdSlowStarts(long now) {
+        long last = ticked;
+        ticked = now;
+        if (last == Long.MIN_VALUE || !holds.getAsBoolean()) return;
+        for (Map.Entry<Styleable, Animated> entry : active.entrySet()) {
+            hold(entry.getKey(), entry.getValue().transitions, last, now);
+            hold(entry.getKey(), entry.getValue().running, last, now);
+        }
+        hold(null, groups, last, now);
+    }
+
+    private void hold(@Nullable Styleable element, List<Running> list, long last, long now) {
+        long frame = now - last, over = frame - SLOW_STEP;
+        for (int i = 0; i < list.size(); i++) {
+            Running one = list.get(i);
+            if (one.playPending || one.pausedAt >= 0 || one.promoted != null
+                    || one.spec.timeline().kind() != AnimationTimeline.Kind.AUTO) continue;
+            if (element != null && awaitsReveal(element, one, last, now)) {
+                // Its first tick always waits: the frame before this one may not have painted it yet
+                if (one.revealHeld == 0 || frame > SLOW_STEP && one.revealHeld < REVEAL_LIMIT) {
+                    one.revealHeld += frame;
+                    one.start = now - REVEAL_SEEN;
+                } else {
+                    one.revealHeld = REVEALED;
+                    one.start = now - REVEAL_SEEN - Math.min(frame, SLOW_STEP);
+                }
+            } else if (over > 0 && last - one.start < STARTING) {
+                one.start += over;
+            }
+        }
+    }
+
+    /** Whether {@code one} is a fade in from nothing, just started or still waiting, that no compositor will play. */
+    private boolean awaitsReveal(Styleable element, Running one, long last, long now) {
+        if (one.revealHeld == REVEALED || one.revealHeld == 0 && last - one.start >= STARTING) return false;
+        if (!twoValued(one) || one.transitioned != StylePropertyRegistry.OPACITY || one.spec.delay() > 0) return false;
+        if (!(one.from instanceof Float from) || from != 0f) return false;
+        return !(promotable(element, one, now) && element.canPlayOnCompositor());
+    }
+
     public void tick() {
         generation++;
         long now = time.getAsLong();
+        holdSlowStarts(now);
         noticeHidden();
         readChanged(now);
         cancelHiddenTransitions();
@@ -2502,6 +2567,9 @@ public final class AnimationEngine {
 
     /** How long a stylesheet that brings a missing {@code @keyframes} has before it is called missing. */
     private static final long LATE = 1_000_000_000L;
+    private static final long STARTING = 100_000_000L, SLOW_STEP = 33_333_334L;
+    /** How long a fade in waits for a quick frame at most, and how far into itself it waits: painted, not yet seen. */
+    private static final long REVEAL_LIMIT = 500_000_000L, REVEAL_SEEN = 1_000_000L, REVEALED = -1L;
 
     /** The handles to poll once this tick's loop is done, so what their promises run cannot change what it walks. */
     private final List<Animation> polling = new ArrayList<>();
