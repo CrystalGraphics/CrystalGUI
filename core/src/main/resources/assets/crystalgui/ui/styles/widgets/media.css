@@ -416,6 +416,12 @@ video.link-card-video:not(:state(fullscreen)) {
     }
 }
 
+/* Its bar is shorter, so captions are lifted less: to just above the progress bar */
+video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+    padding-bottom: 72px;
+}
+
 /* In steps rather than by cqmin, which a variable cannot carry to the sheet check */
 @container (max-width: 560px) {
     video.html-player:not(:state(fullscreen)) .media-bar,
@@ -426,6 +432,11 @@ video.link-card-video:not(:state(fullscreen)) {
     video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
     video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
         padding: 3px;
+    }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 64px;
     }
 }
 
@@ -439,6 +450,11 @@ video.link-card-video:not(:state(fullscreen)) {
     video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
         padding: 3px;
     }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 64px;
+    }
 }
 
 @container (max-width: 440px) {
@@ -451,6 +467,11 @@ video.link-card-video:not(:state(fullscreen)) {
     video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
         padding: 2px;
     }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 56px;
+    }
 }
 
 @container (max-height: 440px) {
@@ -462,6 +483,11 @@ video.link-card-video:not(:state(fullscreen)) {
     video.html-player:not(:state(fullscreen)) .media-bar button:state(action),
     video.link-card-video:not(:state(fullscreen)) .media-bar button:state(action) {
         padding: 2px;
+    }
+
+    video.html-player:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions,
+    video.link-card-video:not(:state(fullscreen)):not(:has(> .media-bar:state(resting))) > .media-captions {
+        padding-bottom: 56px;
     }
 }
 
