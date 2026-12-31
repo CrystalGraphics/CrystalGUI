@@ -793,8 +793,10 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
   in `og:video`, `twitter:player:stream` or JSON-LD, or an X post (about 720p; a GIF loops silently). `play()` starts it.
   One with no picture shows the player at once, paused. Never in a server's UI.
 - **A YouTube video plays in the card where the player has [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed**
-  (`CgYouTube`): play looks it up (`:state(loading)`, a few seconds), then streams it with every quality up to 1080p,
-  or as one 360p file should that fail. Without yt-dlp the card says how to install it (`notice`). Nothing is shipped
+  (`CgYouTube`): as the card comes on screen it is looked up and its start loaded behind the thumbnail
+  (`:state(ready)`, at most three at once), so play starts it at once. Pressed sooner, it shows `:state(loading)`.
+  It streams every quality up to 1080p, or one 360p file should that fail. `-Dcrystalgui.linkcard.prepare=false`
+  waits for the press. Without yt-dlp the card says how to install it (`notice`). Nothing is shipped
   or downloaded by CrystalGUI, and never in a server's UI.
 - **No site's web player is embedded** (Twitch, Vimeo): it needs a browser engine, so its button opens the browser.
 - **In a server's UI** the link and a named thumbnail go through the server (`CgWebRoute`). A picture only the linked

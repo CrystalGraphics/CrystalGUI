@@ -26277,6 +26277,7 @@ com/crystalgui/widget/link/UILinkCard
   field public,static,final PICTURE_PART Ljava/lang/String;
   field public,static,final PLAYER_PART Ljava/lang/String;
   field public,static,final PLAY_PART Ljava/lang/String;
+  field public,static,final READY_STATE Ljava/lang/String;
   field public,static,final SITE_PART Ljava/lang/String;
   field public,static,final TALL_STATE Ljava/lang/String;
   field public,static,final THUMBNAIL Lcom/crystalgui/ui/contract/State;
