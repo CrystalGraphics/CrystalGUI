@@ -26,6 +26,9 @@ final class PlayerBar extends MediaBar {
     /** While this moves a handle itself. */
     private boolean following;
     private boolean dragging, resume;
+    /* Where the handle is in a drag that has not been sought to yet; NaN for nowhere. The press's own seek is made */
+    private double wanted = Double.NaN;
+    private boolean pressed;
 
     PlayerBar(UIMedia media) {
         this.media = media;
@@ -46,6 +49,11 @@ final class PlayerBar extends MediaBar {
         timeline().onDragging.connect(on -> {
             dragging = on;
             stir();
+            pressed = on;
+            if (!on && !Double.isNaN(wanted)) {
+                media.seek(wanted);
+                wanted = Double.NaN;
+            }
             if (on) {
                 resume = media.playing();
                 if (resume) media.pause();
@@ -54,7 +62,15 @@ final class PlayerBar extends MediaBar {
             }
         });
         timeline().onValueChanged.connect(seconds -> {
-            if (!following) media.seek(seconds);
+            if (following) return;
+            // A drag seeks as it can (tick): each seek cancels the last, so one a move would show nothing
+            if (dragging && !pressed) {
+                wanted = seconds;
+                return;
+            }
+            pressed = false;
+            wanted = Double.NaN;
+            media.seek(seconds);
         });
 
         volume.addClass("media-bar-volume");
@@ -116,6 +132,11 @@ final class PlayerBar extends MediaBar {
     void tick(CgMediaPlayer player, float seconds) {
         double length = player.duration(), now = player.currentTime();
         boolean known = !Double.isNaN(length) && length > 0;
+        // The last seek's picture first, and nothing fetched until the handle is let go: the preview shows the rest
+        if (dragging && !Double.isNaN(wanted) && !player.seeking() && player.seeksAtOnce(wanted)) {
+            media.seek(wanted);
+            wanted = Double.NaN;
+        }
         following = true;
         float max = known ? (float) length : 1f;
         if (timeline().getMax() != max) timeline().setRange(0f, max);
