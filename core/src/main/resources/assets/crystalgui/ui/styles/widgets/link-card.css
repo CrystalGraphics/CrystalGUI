@@ -75,6 +75,9 @@ linkcard {
         height: 16px;
         object-fit: contain;
         border-radius: 3px;
+        /* On the middle of the name's capitals, which sits above the middle of its line */
+        position: relative;
+        top: -1px;
     }
 
     &::part(site) {
