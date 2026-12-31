@@ -372,8 +372,8 @@ video {
         outline: var(--border-width) solid var(--accent);
     }
 
-    /* The pointer goes with the bar */
-    &:state(fullscreen):has(> .media-bar:state(resting)) > .media-screen {
+    /* The pointer goes with the bar, over the film */
+    &:has(> .media-bar:state(resting)) > .media-screen {
         cursor: none;
     }
 }

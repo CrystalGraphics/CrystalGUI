@@ -213,7 +213,10 @@ final class MediaSettings extends Popover {
     // ── Pages ──
 
     private void rootPage() {
-        Row loop = row("media-settings-loop", "Loop", () -> playback.loop(!playback.loops()));
+        Row loop = row("media-settings-loop", "Loop", () -> {
+            playback.loop(!playback.loops());
+            hide();
+        });
         CgMediaPlayer player = media == null ? null : media.playerIfOpen();
         boolean files = media instanceof UIVideo && CgFileDialog.isAvailable();
         Row subtitles = null, audio = null;
