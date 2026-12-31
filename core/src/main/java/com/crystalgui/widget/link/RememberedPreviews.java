@@ -11,6 +11,7 @@ import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
@@ -32,6 +33,7 @@ final class RememberedPreviews {
 
     /* A site's icon by its home page, for one whose links are not read as pages */
     private static final Map<String, String> ICONS = new ConcurrentHashMap<>();
+    private static final Set<String> CHECKED = ConcurrentHashMap.newKeySet();
 
     private RememberedPreviews() {
     }
@@ -101,8 +103,14 @@ final class RememberedPreviews {
         return kept.icon();
     }
 
+    /** Whether {@code site} has been asked this run: what it named before may have moved since. */
+    static boolean iconChecked(String site) {
+        return CHECKED.contains(site);
+    }
+
     static void rememberIcon(String site, String icon) {
-        if (icon.equals(ICONS.put(site, icon))) return;
+        CHECKED.add(site);
+        if (icon.isEmpty() || icon.equals(ICONS.put(site, icon))) return;
         remember(site, LinkPreview.EMPTY.withIcon(icon));
     }
 

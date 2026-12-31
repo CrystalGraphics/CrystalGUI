@@ -494,7 +494,7 @@ public class UILinkCard extends UIElement {
                 }
                 String known = RememberedPreviews.icon(YOUTUBE);
                 answered(answer.withIcon(known != null ? known : found.icon()));
-                if (known == null) siteIcon(YOUTUBE, mine);
+                if (!RememberedPreviews.iconChecked(YOUTUBE)) siteIcon(YOUTUBE, mine);
             }, () -> readPage(from, mine));
             return;
         }
@@ -509,19 +509,16 @@ public class UILinkCard extends UIElement {
     }
 
     /*
-     * The icon of a site whose links are not read as pages: what its home page names, asked once and remembered. Every
-     * card asks the one address, so the downloads are one.
+     * The icon of a site whose links are not read as pages: what its home page names. The remembered one shows at once
+     * and the page is asked once a run. Every card asks the one address, so the downloads are one.
      */
     private void siteIcon(String site, int mine) {
         CgJob.run(() -> RememberedPreviews.storedIcon(site)).then(stored -> {
             if (mine != load) return;
-            if (stored != null) {
-                named(stored);
-                return;
-            }
+            if (stored != null) named(stored);
             read(site, mine, html -> CgJob.run(() -> LinkPreview.page(html, site).icon()).then(icon -> {
                 RememberedPreviews.rememberIcon(site, icon);
-                if (mine == load) named(icon);
+                if (mine == load && !icon.isEmpty()) named(icon);
             }));
         });
     }
