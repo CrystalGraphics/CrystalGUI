@@ -93,7 +93,7 @@ public record LinkPreview(String title, String site, String author, String descr
         String id = video.group(1);
         return new LinkPreview("", "YouTube", "", "", "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg", true, false,
                 false, "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D" + id,
-                "", false, "https://www.youtube.com/favicon.ico");
+                "", false, "https://www.gstatic.com/youtube/img/branding/favicon/favicon_96x96.png");
     }
 
     /**
