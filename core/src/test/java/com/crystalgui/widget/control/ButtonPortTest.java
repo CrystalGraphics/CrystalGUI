@@ -84,6 +84,35 @@ public class ButtonPortTest extends UiDocumentTestBase {
                 label.computedStyle().get(StylePropertyRegistry.OVERFLOW_X));
     }
 
+    private void drag(float fromX, float fromY, float toX, float toY) {
+        press(fromX, fromY);
+        frame();
+        release(toX, toY);
+        frame();
+    }
+
+    /* The content slot fills a button's middle and its rim is the button: a hand moves between the two */
+    @Test
+    public void aClickMayDriftBetweenItsMiddleAndItsRim() {
+        withDefaultStyles();
+        Button b = new Button("");
+        b.append(sized("mark", 12f, 12f).setHitTest(false));
+        layout(b, l -> l.width(40f).height(40f));
+        document.append(b);
+        frame();
+        int[] pressed = {0};
+        b.onPressed.connect(() -> pressed[0]++);
+
+        int[] middle = centreOf(b);
+        float scale = uiScale(), x = middle[0] - 20f * scale, y = middle[1] - 20f * scale;
+        drag(middle[0], middle[1], x + 3f * scale, middle[1]);
+        assertEquals("middle to rim", 1, pressed[0]);
+        drag(x + 3f * scale, middle[1], middle[0], middle[1]);
+        assertEquals("rim to middle", 2, pressed[0]);
+        drag(middle[0], middle[1], x + 80f * scale, middle[1]);
+        assertEquals("let go outside it", 2, pressed[0]);
+    }
+
     /**
      * Activation is the LEFT button and nothing else.
      *

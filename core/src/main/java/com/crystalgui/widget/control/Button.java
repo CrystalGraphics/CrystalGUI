@@ -203,7 +203,10 @@ public class Button extends UIElement {
             // Keyboard activation is unaffected: Space and Enter synthesize this pair with button 0,
             // so they are left presses by construction -- which is the whole reason the input service
             // fakes a click rather than calling into Button.
-            if (event.isWasPressTarget()) press(event);
+            UIDocument document = document();
+            // Pressed on the slot, which fills the middle, and released on the rim: still one click
+            if (event.isWasPressTarget() || document != null && document.input().pressBeganIn(content)
+                    && !document.input().releaseEndedDrag()) press(event);
         });
         // Between what a caller put inside, or on what lets the pointer through, the slot is what's hit
         content.onMouseUp.connect(event -> {
