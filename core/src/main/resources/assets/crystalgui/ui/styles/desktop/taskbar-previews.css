@@ -8,6 +8,9 @@
  *   .window-preview-row             :state(placing | closing), for an app with several windows
  *     .window-preview
  *   menu.jump-list                  :state(rising)
+ *   .desktop-peek                   :state(on), over the work area while a preview is peeked
+ *     .peek-highlight               frames the peeked window and dims the rest
+ *     .peek-outline                 where a faded window is (window:state(peeked-away))
  *
  * A theme sets --flyout-*, which the launcher and the window switcher share, and --preview-*.
  */
@@ -18,6 +21,8 @@ taskbar {
     --preview-switch-delay: 250ms;
     /* 0: the panel rests on the top row of the bar's lit edge */
     --preview-gap: 0px;
+    /* How long the pointer rests on a preview before its window is peeked at */
+    --peek-delay: 400ms;
 }
 
 /* The panel all three share */
@@ -235,5 +240,52 @@ menu.jump-list {
         @starting-style {
             opacity: 0;
         }
+    }
+}
+
+/* ── Peek ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.desktop-windows > window {
+    transition: opacity var(--peek-fade, 150ms ease-out);
+
+    &:state(peeked-away) {
+        opacity: 0;
+    }
+}
+
+.desktop-peek {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+    transition: opacity var(--peek-fade, 150ms ease-out);
+
+    &:state(on) {
+        opacity: 1;
+    }
+
+    > .peek-highlight {
+        position: absolute;
+        box-sizing: border-box;
+        border-radius: var(--window-radius);
+        outline: 2px solid var(--peek-accent, var(--accent));
+        outline-offset: 0;
+        /* A glow round the window, and a shadow wide enough to dim the whole desktop outside it */
+        box-shadow: 0 0 28px 6px var(--peek-accent, var(--accent)), 0 0 0 4000px var(--peek-dim, #00000073);
+    }
+
+    > .peek-outline {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1px solid var(--peek-outline, #FFFFFF59);
+        border-radius: var(--window-radius);
+        background-color: var(--peek-outline-bg, #FFFFFF0D);
+    }
+
+    > .window-thumbnail {
+        position: absolute;
     }
 }

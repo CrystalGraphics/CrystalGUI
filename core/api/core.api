@@ -7433,6 +7433,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public setTitleShown (Z)Lcom/crystalgui/desktop/window/WindowFrame;
   method public setToolWindow (Z)Lcom/crystalgui/desktop/window/WindowFrame;
   method public show (Z)V
+  method public showInPlace ()V
   method public shownAsPicture ()Z
   method public snapTo (Lcom/crystalgui/desktop/window/SnapZones$Zone;FFFF)Lcom/crystalgui/desktop/window/WindowFrame;
   method public snappedZone ()Lcom/crystalgui/desktop/window/SnapZones$Zone;

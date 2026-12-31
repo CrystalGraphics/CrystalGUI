@@ -1928,6 +1928,24 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         syncStage();
     }
 
+    private boolean appearingInPlace;
+
+    /**
+     * Restores a minimised window where it belongs, with no flight from the taskbar: for one the user is already
+     * looking at, as a peeked one. Nothing for a window on screen.
+     *
+     * <pre>{@code
+     * frame.showInPlace();
+     * desktop.windowManager().activateByUser(frame);
+     * }</pre>
+     */
+    public void showInPlace() {
+        if (record.state() != WindowState.HIDDEN) return;
+        appearingInPlace = true;
+        show(true);
+        appearingInPlace = false;
+    }
+
     /**
      * Puts the window back on its desktop.
      *
@@ -1946,7 +1964,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         owner.reattach(this);
         // AFTER the reattach, because an animation writes styles and invalidateStyleMatch early-returns
         // on a detached element -- the classes would be set and never matched.
-        if (persisted) animator.playRestore();
+        if (appearingInPlace) appearingInPlace = false;
+        else if (persisted) animator.playRestore();
         else animator.playOpen();
         // AFTER this window is back, so they stack above it rather than being raised against a window
         // that is not on the layer yet. @see #hiddenWithOwner

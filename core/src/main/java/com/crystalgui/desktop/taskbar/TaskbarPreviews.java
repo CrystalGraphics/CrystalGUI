@@ -48,6 +48,8 @@ import java.util.function.Supplier;
  * <p><b>A switch waits too</b> ({@code --preview-switch-delay}), as Windows' does. Once a panel is up, it stays on its window
  * while the pointer rests on a neighbour, then travels there; it never goes down in between.</p>
  *
+ * <p><b>Resting on a preview peeks</b> ({@code --peek-delay}): its window is shown alone ({@link WindowPeek}).</p>
+ *
  * <h3>Leaving is a question about two elements, not one</h3>
  *
  * <p>The pointer has to leave the entry <em>and</em> the panel, because the natural way to reach a
@@ -72,6 +74,8 @@ public final class TaskbarPreviews {
      * leaves the same grace, and for the same reason.</p>
      */
     private static final double LEAVE_GRACE_SECONDS = 0.22;
+
+    private static final double PEEK_GRACE_SECONDS = 0.1;
 
     private final Taskbar taskbar;
     private final WindowPreview preview = new WindowPreview();
@@ -105,6 +109,14 @@ public final class TaskbarPreviews {
     private WindowFrame showing;
 
     private boolean pointerInPanel;
+
+    /** Built at the first peek: a taskbar is constructed before it has a desktop. */
+    @Nullable
+    private WindowPeek peek;
+    /** The window whose preview the pointer is on, since when, and how long before it is peeked at. */
+    @Nullable
+    private WindowFrame peekOver;
+    private double peekSince, peekDelay;
 
     /** When the pointer left both the entry and the panel, or 0 while it is on one of them. */
     private double leftAt;
@@ -161,11 +173,8 @@ public final class TaskbarPreviews {
             wake();
         }, false, false);
         preview.onActivated.connect(() -> {
-            WindowFrame frame = showing;
-            Desktop desktop = taskbar.desktop();
-            dismiss();
-            // POINTER activation, so focus lands without a ring: the user pointed at this.
-            if (frame != null && desktop != null) desktop.windowManager().activateByUser(frame);
+            if (showing != null) pick(showing);
+            else dismiss();
         });
         preview.onClosed.connect(this::dismiss);
 
@@ -179,11 +188,18 @@ public final class TaskbarPreviews {
             pointerInPanel = false;
             wake();
         }, false, false);
-        row.onPicked.connect(frame -> {
-            Desktop desktop = taskbar.desktop();
-            dismiss();
-            if (desktop != null) desktop.windowManager().activateByUser(frame);
-        });
+        row.onPicked.connect(this::pick);
+    }
+
+    /** A preview was clicked: its window comes forward. One being peeked at is already on show, so stays put. */
+    private void pick(WindowFrame frame) {
+        boolean peeked = peek != null && peek.peeked() == frame;
+        Desktop desktop = taskbar.desktop();
+        dismiss();
+        if (desktop == null) return;
+        if (peeked) frame.showInPlace();
+        // POINTER activation, so focus lands without a ring: the user pointed at this.
+        desktop.windowManager().activateByUser(frame);
     }
 
     /** Whether a preview is up, one window's or a row of them. */
@@ -269,6 +285,8 @@ public final class TaskbarPreviews {
         pendingPlacement = false;
         showing = null;
         cancelMotion();
+        peekOver = null;
+        if (peek != null) peek.end();
         if (visible) previewFade.start(this::previewGone);
         else previewGone();
     }
@@ -348,6 +366,7 @@ public final class TaskbarPreviews {
     private boolean update() {
         // NOTHING NEW WHILE HELD, whatever hover was already counting down
         if (isSuppressed()) return false;
+        trackPeek();
         if (pendingPlacement) {
             pendingPlacement = false;
             placeAndPlay(pendingEntering);
@@ -431,6 +450,39 @@ public final class TaskbarPreviews {
         }
         leftAt = 0;
         return false;
+    }
+
+    /** The window of the preview under the pointer, or null. */
+    @Nullable
+    private WindowFrame previewUnderPointer() {
+        if (rowEntry != null) {
+            for (UIElement child : row.children()) {
+                if (child instanceof WindowPreview card && card.isHovered()) return card.frame();
+            }
+            return null;
+        }
+        return showing != null && preview.isHovered() ? showing : null;
+    }
+
+    private void trackPeek() {
+        Desktop desktop = taskbar.desktop();
+        if (desktop == null) return;
+        WindowFrame over = previewUnderPointer();
+        double now = UIDocument.timeOf(taskbar);
+        boolean peeking = peek != null && peek.peeked() != null;
+        if (over != peekOver) {
+            peekOver = over;
+            peekSince = now;
+            peekDelay = seconds("--peek-delay");
+        }
+        if (over != null && (peeking || now - peekSince >= peekDelay)) {
+            if (peek == null) peek = new WindowPeek(desktop);
+            peek.show(over);
+        } else if (over == null && peeking && now - peekSince >= PEEK_GRACE_SECONDS) {
+            // The grace crosses the gap between two cards of a row
+            peek.end();
+        }
+        if (peek != null) peek.sync();
     }
 
     /** Shows a combined entry's row now, without the hover's wait: what clicking it does. */
