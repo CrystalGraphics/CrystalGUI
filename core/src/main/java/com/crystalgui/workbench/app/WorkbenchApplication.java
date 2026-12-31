@@ -16,6 +16,7 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.media.CgMedia;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.command.Commands;
@@ -247,6 +248,7 @@ public class WorkbenchApplication extends UIElement
                     + " with a project's root");
         }
         this.workbench = new Workbench(workspace.project(project), builder.extensions);
+        CgMedia.warm(); // so a project's first video does not wait for the decoders
         // BOTH CHANNELS INTO ONE LINE. A notification is an event and wins the line when it arrives; the
         // ambient text is what is left showing between them.
         lifetime.add(context.notifications().onDidChange.subscribe(event -> {

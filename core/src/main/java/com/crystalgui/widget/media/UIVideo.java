@@ -83,6 +83,9 @@ public class UIVideo extends UIMedia {
     public static final WidgetContract<UIVideo> CONTRACT = WidgetContracts.register(
             WidgetContract.of(UIVideo.class, "video").state(SRC).build());
 
+    /** While there is no picture to show yet. */
+    private static final String LOADING_STATE = "loading";
+
     /** From its first play until its source changes. */
     public static final String STARTED_STATE = "started";
 
@@ -135,7 +138,9 @@ public class UIVideo extends UIMedia {
         captions.setHitTest(false);
         notice.addClass("media-notice");
         notice.setHitTest(false);
-        append(screen, captions, poster, stats(STATS), notice, errorLine(), bar());
+        UIElement loading = new UIElement().addClass("media-loading");
+        loading.setHitTest(false);
+        append(screen, captions, poster, loading, stats(STATS), notice, errorLine(), bar());
         TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
                 .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
                 .on(this);
@@ -484,6 +489,7 @@ public class UIVideo extends UIMedia {
 
     @Override
     void released() {
+        setState(LOADING_STATE, false);
         cues(List.of());
         screen.repaint();
     }
@@ -495,6 +501,7 @@ public class UIVideo extends UIMedia {
             setState(STARTED_STATE, true);
             poster.setDisplayed(false);
         }
+        setState(LOADING_STATE, player.error() == null && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
         boolean up = !bar().isResting();
         // Paused too: the subtitles move out from under the bar, or back. And object-fit is this element's style

@@ -7,12 +7,13 @@
  *       .media-seeker            a slider over it: the playhead
  *     .media-error
  *     .media-bar
- *   video                        those, and :state(fullscreen), :state(drop-target)
+ *   video                        those, and :state(fullscreen), :state(drop-target), :state(loading)
  *   htmlframe                    :state(fullscreen)
  *     .media-screen              where the film is drawn
  *     .media-captions            subtitles; .media-cue each, :state(placed) where the file says where
  *     .media-notice              :state(shown) while it says what CC did; .media-notice-line each
  *     .media-bezel               the play or pause mark flashed over the middle, with its -icon
+ *     .media-loading             a turning mark in the middle, while there is no picture yet
  *     .media-stats               Stats for Nerds; .media-stats-row of a -name and its value, then -close
  *     .media-error
  *     .media-bar                 over the film
@@ -890,6 +891,43 @@ video > .media-bezel {
             aspect-ratio: 1;
             color: white;
         }
+    }
+}
+
+/* Only a slow load shows it: most are over before it has faded in */
+video > .media-loading {
+    --media-loading-spin: 0.9s;
+    --media-loading-wait: 0.25s;
+
+    position: absolute;
+    left: calc(50% - 20px);
+    top: calc(50% - 20px);
+    width: 40px;
+    height: 40px;
+    display: none;
+    overlay: icon("crystalgui:actions/refresh");
+    color: white;
+}
+
+video:state(loading) > .media-loading {
+    display: flex;
+    animation: media-loading-in var(--motion-fade) var(--media-loading-wait) both,
+        media-loading-turn var(--media-loading-spin) linear infinite;
+}
+
+@keyframes media-loading-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes media-loading-turn {
+    to {
+        transform: rotate(360deg);
     }
 }
 
