@@ -1530,8 +1530,11 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         }
 
         switch (key) {
-            case CgKeyCodes.KEY_LEFT -> moveCaret(step(caret, -1), shift);
-            case CgKeyCodes.KEY_RIGHT -> moveCaret(step(caret, 1), shift);
+            // Unshifted, an arrow drops a selection to its end on that side
+            case CgKeyCodes.KEY_LEFT ->
+                    moveCaret(!shift && hasSelection() ? getSelectionStart() : step(caret, -1), shift);
+            case CgKeyCodes.KEY_RIGHT ->
+                    moveCaret(!shift && hasSelection() ? getSelectionEnd() : step(caret, 1), shift);
             case CgKeyCodes.KEY_HOME -> moveCaret(0, shift);
             case CgKeyCodes.KEY_END -> moveCaret(text.length(), shift);
             case CgKeyCodes.KEY_BACK -> deleteSelectionOr(-1);

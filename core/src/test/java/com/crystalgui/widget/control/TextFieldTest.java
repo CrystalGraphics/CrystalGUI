@@ -142,6 +142,20 @@ public class TextFieldTest extends UiDocumentTestBase {
      * so buttons get keyboard activation for free — a text field has to opt out, or every space
      * typed would fire its press handlers at the physical cursor position.
      */
+    /** Rename selects a file's stem: Right then puts the caret before the dot, not past it. */
+    @Test
+    public void anArrowDropsASelectionToItsEnd() {
+        field.setText("image.png");
+        field.setSelection(0, 5);
+        key(CgKeyCodes.KEY_RIGHT);
+        assertEquals(5, field.getSelectionStart());
+        assertEquals(5, field.getSelectionEnd());
+        field.setSelection(5, 2);
+        key(CgKeyCodes.KEY_LEFT);
+        assertEquals(2, field.getSelectionStart());
+        assertEquals(2, field.getSelectionEnd());
+    }
+
     @Test
     public void spaceDoesNotSynthesiseAClickOnATextField() {
         int[] presses = {0};
