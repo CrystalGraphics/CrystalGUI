@@ -327,7 +327,8 @@ public final class ProjectSourcesIndex {
     @Nullable
     private String openBufferText(CgPath path) {
         Document document = workbench.documents.get(Resource.of(path));
-        if (document == null) return null;
+        // Only text is anybody's source; a video's bytes decoded here froze the frame that opened it
+        if (document == null || !(document.model() instanceof TextDocumentModel)) return null;
         byte[] bytes = document.model().encode();
         return bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
     }
