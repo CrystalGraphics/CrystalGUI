@@ -115,12 +115,6 @@ public final class WindowGeometryTransition {
         return play(window, layer, settle, drawn);
     }
 
-    /** The same move played over the whole document: for a window going above the taskbar or coming back under it. */
-    @Nullable
-    public static Handle playOverDocument(UIElement window, Runnable settle, BooleanSupplier drawn) {
-        return play(window, window.document(), settle, drawn);
-    }
-
     @Nullable
     private static Handle play(UIElement window, @Nullable UIElement layer, Runnable settle, BooleanSupplier drawn) {
         UIDocument document = window.document();

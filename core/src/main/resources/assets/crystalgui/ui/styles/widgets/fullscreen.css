@@ -1,0 +1,30 @@
+/* Black over everything while full screen changes, so the host's window is resized where nobody sees it.
+ *
+ *   .fullscreen-veil                 :state(closing | opening)
+ */
+.fullscreen-veil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--fullscreen-veil);
+
+    &:state(closing) {
+        animation: fullscreen-veil var(--motion-fade-fast) both;
+    }
+
+    &:state(opening) {
+        animation: fullscreen-veil var(--motion-fade) reverse both;
+    }
+}
+
+@keyframes fullscreen-veil {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

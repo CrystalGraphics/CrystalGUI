@@ -6902,7 +6902,6 @@ com/crystalgui/desktop/motion/WindowAnimator
   method public playLeave (Ljava/lang/Runnable;)V
   method public playMinimize (Ljava/lang/Runnable;)V
   method public playOpen ()V
-  method public playOverDesktop (Ljava/lang/Runnable;)Z
   method public playResize (Ljava/lang/Runnable;)Z
   method public playRestore ()V
   method public playShrink (FFFFLjava/lang/Runnable;)Z
@@ -6915,7 +6914,6 @@ com/crystalgui/desktop/motion/WindowGeometryTransition
   field public,static,final CLASS Ljava/lang/String;
   method public,static play (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)Lcom/crystalgui/desktop/motion/WindowGeometryTransition$Handle;
   method public,static play (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/desktop/motion/WindowGeometryTransition$Handle;
-  method public,static playOverDocument (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/desktop/motion/WindowGeometryTransition$Handle;
 com/crystalgui/desktop/motion/WindowGeometryTransition$Handle
   access public,final
   extends java/lang/Object
@@ -23063,6 +23061,7 @@ com/crystalgui/ui/service/Fullscreen
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
   method public exit ()V
   method public exit (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public forget (Lcom/crystalgui/ui/dom/UIElement;)V
   method public is (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public request (Lcom/crystalgui/ui/dom/UIElement;)V
 

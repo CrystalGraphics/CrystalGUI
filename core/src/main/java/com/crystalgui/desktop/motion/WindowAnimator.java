@@ -271,14 +271,6 @@ public final class WindowAnimator {
         return reshaping != null;
     }
 
-    /** As {@link #playResize}, over the desktop: the window going above the taskbar, or back under it. */
-    public boolean playOverDesktop(Runnable settle) {
-        if (!enabled) return false;
-        cancelCurrent();
-        reshaping = WindowGeometryTransition.playOverDocument(frame, settle, frame::isContentDrawn);
-        return reshaping != null;
-    }
-
     // ── Driving ─────────────────────────────────────────────────────────────────────────────────
 
     /** Plays {@code motion}, stopping what was playing; {@code then} runs at its end, at once when nothing can play. */

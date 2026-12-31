@@ -38,14 +38,23 @@ public class FullscreenTest extends UiDocumentTestBase {
         CgPlatform.provide(CgHostWindow.HOST, CgHostWindow.Host.NONE);
     }
 
+    /** The fade, the switch and the wait for the new size. */
+    private static void settle(UIDocument on) {
+        for (int i = 0; i < 40; i++) on.frame(0.05f, 800, 600);
+    }
+
     @Test
     public void escapeAndRemovalEachPutItBack() {
         document.fullscreen().request(film);
-        assertTrue(document.fullscreen().is(film) && document.isPromoted(film));
+        assertTrue(document.fullscreen().is(film));
+        settle(document);
+        assertTrue(document.isPromoted(film));
         assertTrue(document.dismiss().escape(null));
+        settle(document);
         assertFalse(document.isPromoted(film));
 
         document.fullscreen().request(film);
+        settle(document);
         document.remove(film);
         frame();
         assertNull(document.fullscreen().element());
@@ -61,9 +70,13 @@ public class FullscreenTest extends UiDocumentTestBase {
 
         document.fullscreen().request(film);
         inner.fullscreen().request(video);
+        settle(document);
+        settle(inner);
         document.fullscreen().exit(film);
+        settle(document);
         assertEquals(0, putBack);
         inner.fullscreen().exit(video);
+        settle(inner);
         assertEquals(1, filled);
         assertEquals(1, putBack);
     }

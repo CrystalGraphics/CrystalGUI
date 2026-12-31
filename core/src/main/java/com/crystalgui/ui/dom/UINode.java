@@ -1242,7 +1242,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
                 doc.focus().forget(self);
                 doc.scheduler().forget(self);
                 doc.dismiss().forget(self);
-                doc.fullscreen().exit(self);
+                doc.fullscreen().forget(self);
                 doc.demote(self);
                 // THE CASCADE LAST, and the order is load-bearing rather than arbitrary. Every one of
                 // the five above can write STATE -- `Focus.forget` clears `:focus` on the way out --

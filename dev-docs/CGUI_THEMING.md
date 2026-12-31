@@ -488,6 +488,7 @@ Islands Dark's own colours.
 | `--frame-stats-good` | `#7FD08C` | base.css |
 | `--frame-stats-head-fg` | `#F0F4F8` | base.css |
 | `--frame-stats-warn` | `#E8C061` | base.css |
+| `--fullscreen-veil` | `#000000` | base.css |
 | `--gallery-brand-end` | `#1C6FBF` | base.css |
 | `--gallery-brand-start` | `#2FB36F` | base.css |
 | `--gallery-cell-pair-bg` | `light-dark(rgb(from var(--accent) r g b / 8%), rgb(from var(--accent) r g b / 10%))` | base.css |

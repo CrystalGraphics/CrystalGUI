@@ -1492,7 +1492,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
             minimizing = false;
             setLeaving(false);
         }
-        if (!active) leaveScreen(false);
+        if (!active) leaveScreen();
         if (active) setState(ACTIVE_STATE, true);
         else setState(ACTIVE_STATE, false);
     }
@@ -1884,7 +1884,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void hide() {
         if (record.state() != WindowState.VISIBLE) return;
-        leaveScreen(false);
+        leaveScreen();
         // BEFORE THE DETACH: a detached frame has no box, and its listeners ask for the bounds as it leaves.
         measureBounds();
         // FIRST, while this window is still the thing they are owned by and still has a box. Win32's
@@ -2248,37 +2248,21 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
             record.restoreWidth(current == null ? 0f : current.width());
             record.restoreHeight(current == null ? 0f : current.height());
         }
-        overDesktop(() -> {
-            UIDocument document = document();
-            if (!immersive || document == null) return;
-            setState(IMMERSIVE_STATE, true);
-            document.promoteBeneath(this);
-            applyMaximizedRect();
-        });
-        return () -> leaveScreen(true);
+        // At once: Fullscreen has the screen black while it happens
+        setState(IMMERSIVE_STATE, true);
+        document().promoteBeneath(this);
+        applyMaximizedRect();
+        return this::leaveScreen;
     }
 
-    private void leaveScreen(boolean animated) {
+    private void leaveScreen() {
         if (!immersive) return;
         immersive = false;
-        Runnable land = () -> {
-            UIDocument document = document();
-            if (document != null) document.demote(this);
-            setState(IMMERSIVE_STATE, false);
-            if (record.maximized()) applyMaximizedRect();
-            else applyRestoredRect();
-        };
-        if (animated) overDesktop(land);
-        else land.run();
-    }
-
-    private void overDesktop(Runnable change) {
-        setGeometryAnimating(true);
-        Runnable land = () -> {
-            setGeometryAnimating(false);
-            change.run();
-        };
-        if (!animator.playOverDesktop(land)) land.run();
+        UIDocument document = document();
+        if (document != null) document.demote(this);
+        setState(IMMERSIVE_STATE, false);
+        if (record.maximized()) applyMaximizedRect();
+        else applyRestoredRect();
     }
 
     /** Whether an element of it fills the screen, from the moment it asks. */
@@ -2674,7 +2658,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public void minimize() {
         if (record.state() != WindowState.VISIBLE) return;
-        leaveScreen(false);
+        leaveScreen();
         // DEACTIVATED ON THE PRESS, not when the animation lands. Every window manager treats a minimise
         // as having happened the moment it is asked for and animates a window that has logically already
         // gone; deferring the state with the detach made the whole of it 400ms late, so the caption
