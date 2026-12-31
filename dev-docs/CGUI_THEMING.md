@@ -361,6 +361,7 @@ Islands Dark's own colours.
 | `--desktop-glass` | `none` | base.css |
 | `--dialog-backdrop` | `light-dark(#00000040, #00000080)` | base.css |
 | `--dialog-bg` | `var(--surface-panel)` | base.css |
+| `--dialog-blocked-sound` | `system-alert` | base.css |
 | `--dialog-border` | `var(--border-base)` | base.css |
 | `--dialog-close-fg` | `var(--fg-secondary)` | base.css |
 | `--dialog-close-hover-bg` | `var(--error)` | base.css |

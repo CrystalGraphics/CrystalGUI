@@ -1,6 +1,7 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgraphics.media.audio.CgSounds;
+import com.crystalgraphics.platform.CgSystemSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.style.animation.Animation;
@@ -136,19 +137,38 @@ public class Dialog extends UIElement {
     /** {@code :state(pulse)}, on a modal once a click was swallowed by it: the sheet's pulse plays under it. */
     public static final String PULSE_STATE = "pulse";
 
+    private static final String BLOCKED_SOUND = "--dialog-blocked-sound";
+
+    private void playBlockedSound() {
+        String named = variable(BLOCKED_SOUND);
+        if (named == null) return;
+        named = named.trim();
+        if (named.length() > 1 && (named.charAt(0) == '"' || named.charAt(0) == '\'')) {
+            named = named.substring(1, named.length() - 1);
+        }
+        if (named.equals("system-alert")) CgSystemSounds.alert();
+        else if (!named.equals("none") && !named.isEmpty()) CgSounds.play2D(named);
+    }
+
     /**
      * Says "this dialog is why that click did nothing" — Windows' exact behaviour.
      *
      * <p>Without it, window-scoped modality's failure mode reads as <em>this window ignores my
      * clicks</em>, which is indistinguishable from a bug. The visible half is the sheet's animation under
-     * {@link #PULSE_STATE}; the audible half a UI sound, {@code CgSounds.play2D}.</p>
+     * {@link #PULSE_STATE}; the audible half is what {@code --dialog-blocked-sound} names:</p>
+     *
+     * <pre>{@code
+     * dialog { --dialog-blocked-sound: system-alert; }                   // the system's own, the default
+     * .quest-dialog { --dialog-blocked-sound: "mymod:sounds/nope.ogg"; }  // a sound of yours
+     * .quiet-dialog { --dialog-blocked-sound: none; }
+     * }</pre>
      *
      * <p>Each click plays it again from its start: a second click at a stuck window that did nothing would be the
      * exact complaint this exists to answer.</p>
      */
     public void pulse() {
         if (document() == null) return;
-        CgSounds.play2D("dialog_blocked");
+        playBlockedSound();
         if (!hasState(PULSE_STATE)) {
             setState(PULSE_STATE, true);
             return;

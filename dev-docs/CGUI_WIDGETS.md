@@ -1022,6 +1022,8 @@ panel.getContent().append(...);
   a `backdrop` scrim behind it, and closes on Escape through a cancelable `onCancel`. Nesting unwinds in order.
 - **Escape does nothing on a modeless dialog**, as in browsers; its close button is the affordance. A live drag takes
   Escape first.
+- **A click a modal refuses** pulses it and plays `--dialog-blocked-sound`: `system-alert` (the default), `none`, or a
+  sound of yours in quotes.
 - **Focus**: the first focusable descendant, else the dialog, on show; restored on `close()`. Clicking the title bar
   focuses the dialog.
 - **Moving** drags the title bar and writes `left`/`top` at **`INLINE`** origin, as `resize` writes size, so an author's

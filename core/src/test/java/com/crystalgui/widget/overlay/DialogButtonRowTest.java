@@ -1,5 +1,7 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.platform.CgSystemSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -173,6 +175,27 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         frame();
         assertNull(document.querySelector("." + Confirmation.CLASS));
         assertEquals(1, answers.size());
+    }
+
+    /** A refused click sounds the system's alert unless the sheet says otherwise. */
+    @Test
+    public void aBlockedDialogSoundsWhatItsSheetNames() {
+        int[] alerts = {0};
+        CgPlatform.provide(CgSystemSounds.HOST, () -> alerts[0]++);
+        try {
+            UiThemeManager.getInstance().installInto(document.styles());
+            new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+            frame();
+            Dialog dialog = (Dialog) document.querySelector("." + Confirmation.CLASS);
+            dialog.pulse();
+            assertEquals(1, alerts[0]);
+            dialog.setVariable("--dialog-blocked-sound", "none");
+            frame();
+            dialog.pulse();
+            assertEquals(1, alerts[0]);
+        } finally {
+            CgPlatform.provide(CgSystemSounds.HOST, CgSystemSounds.Host.NONE);
+        }
     }
 
     private float ringLeft() {
