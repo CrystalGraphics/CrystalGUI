@@ -37,7 +37,7 @@ final class PlayerBar extends MediaBar {
         ActionButton gear = button(MediaCommands.SETTINGS).icon(ActionIcons.SETTINGS);
         captions = button(MediaCommands.SUBTITLES).icon(ActionIcons.CAPTIONS);
         captions.addClass("media-bar-captions");
-        captions.append(new UIElement().addClass("media-bar-captions-on").setHitTest(false));
+        captions.append(new SvgElement("crystalgui:ui/media/captions.svg").addClass("media-bar-cc").setHitTest(false));
         captions.setDisplayed(false);
 
         buffered.addClass("media-bar-buffered");
@@ -73,6 +73,7 @@ final class PlayerBar extends MediaBar {
         UIElement sound = group("media-bar-sound", mute, volume);
         // One pill, so the speaker names itself over the middle of it
         mute.tooltip().setCentredOn(sound);
+        play.append(new SvgElement("crystalgui:ui/media/replay.svg").addClass("media-bar-replay").setHitTest(false));
         append(track(), buttons(playButton(play)), sound, time(), space(), ends(captions, gear));
         settings(gear, new Playback() {
             @Override
@@ -102,9 +103,9 @@ final class PlayerBar extends MediaBar {
         });
     }
 
-    /** The subtitles' button is there once there are some to show, and marked while they are. */
+    /** The subtitles' button is there on a video, or once there are some to show, and marked while they are. */
     void subtitles(CgMediaPlayer player) {
-        captions.setDisplayed(!player.textTracks().isEmpty());
+        captions.setDisplayed(!player.textTracks().isEmpty() || media instanceof UIVideo);
         captions.setState("on", player.textTrack() >= 0);
     }
 
@@ -126,6 +127,7 @@ final class PlayerBar extends MediaBar {
         mute.setState("quiet", level > 0f && level <= 0.5f);
         time((long) (now * 1000), known ? (long) (length * 1000) : length < 0 ? LIVE : -1);
         playing(media.playing() || dragging && resume);
+        ended(player.ended() && !(dragging && resume));
         float part = known ? (float) Math.max(0, Math.min(1, player.buffered() / length)) : 0f;
         buffered.layout(l -> l.widthPercent(part * 100f));
         float pointed = peek(dragging, known && !isSettingsOpen());

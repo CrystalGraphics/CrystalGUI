@@ -8,8 +8,9 @@
  *         .media-bar-frame     a film's picture there
  *       .media-bar-jump        how far a skip went, on the handle, while the bar is :state(skipping)
  *     .media-bar-buttons       the second line from here
- *       .media-bar-play        :state(playing)
+ *       .media-bar-play        :state(playing), :state(ended)
  *         .media-bar-mark
+ *         .media-bar-replay    the ring round the mark once it has ended
  *     .media-bar-time          .media-bar-of the total; a press switches to the time left
  *     .media-bar-space         pushes what follows to the far end
  *     .media-bar-settings      the gear: loop, speed and a film's subtitles
@@ -19,7 +20,7 @@
  *       button.media-settings-row  :state(selected); -icon, -name, -value, -end (.media-settings-leads an arrow)
  *       .media-settings-header   -back-button, -title; then on the speed page -readout, -adjust, -presets
  *       .media-settings-list     the rows of a long page, scrolled: languages
- *   .media-bar-captions        the CC button, :state(on) while subtitles show, with its -on mark
+ *   .media-bar-captions        the CC button, :state(on) while subtitles show, its box then filled
  *   menu.media-bar-menu        the right-click menu
  *   tooltip.media-bar-tooltip  what a button is called, over the timeline
  */
@@ -199,24 +200,6 @@ popover.media-settings:state(paging):open {
     flex-direction: column;
     max-height: 220px;
     overflow-y: auto;
-}
-
-/* Under the CC while subtitles show */
-.media-bar-captions-on {
-    position: absolute;
-    bottom: 1px;
-    left: 0;
-    right: 0;
-    width: 14px;
-    height: 2px;
-    margin: 0 auto;
-    background: var(--fg);
-    opacity: 0;
-    transition: opacity var(--motion-fade-fast);
-}
-
-.media-bar-captions:state(on) > .media-bar-captions-on {
-    opacity: 1;
 }
 
 .media-settings-quality-row > .media-settings-icon {
@@ -673,9 +656,11 @@ popover.media-settings:state(paging):open {
     background: var(--media-letterbox);
 }
 
-/* The speaker and the full screen arrows, drawn in pieces in place of the buttons' icons, so each can move */
+/* The speaker, the full screen arrows, the cog and the CC, drawn in place of the buttons' icons, so each can move */
 .media-bar button.media-bar-mute:state(action),
-.media-bar button.media-bar-full:state(action) {
+.media-bar button.media-bar-full:state(action),
+.media-bar button.media-bar-settings:state(action),
+.media-bar button.media-bar-captions:state(action) {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -685,7 +670,8 @@ popover.media-settings:state(paging):open {
 
 .media-bar-speaker,
 .media-bar-expand,
-.media-bar-cog {
+.media-bar-cog,
+.media-bar-cc {
     width: calc(var(--media-control, 40px) * 0.6);
     height: calc(var(--media-control, 40px) * 0.6);
     /* Their pieces move by parts of a pixel, which snapping would turn into jumps */
@@ -732,6 +718,25 @@ button.media-bar-mute:state(silent) > .media-bar-speaker {
 button.media-bar-mute:state(quiet) > .media-bar-speaker .far {
     opacity: 0;
     transform: scale(0.6);
+}
+
+/* A box of letters; while subtitles show, a filled one grows out of its middle over it */
+.media-bar-cc {
+    .lit {
+        transform-origin: 8px 8px;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: opacity var(--motion-fade-fast), transform var(--motion-morph);
+    }
+
+    .ink {
+        stroke: rgb(0 0 0 / 85%);
+    }
+}
+
+button.media-bar-captions:state(on) > .media-bar-cc .lit {
+    opacity: 1;
+    transform: scale(1);
 }
 
 /* Two arrows, apart when pointed at. Filling the screen turns each round where it is, so it points in */
@@ -886,4 +891,48 @@ video:state(fullscreen) button.media-bar-full:hover > .media-bar-expand .down {
 
 .media-bar-mark {
     scale: 1.5;
+}
+
+/* Ended: the triangle draws into the middle, and a ring with an arrowhead is drawn round it */
+.media-bar-mark {
+    transition: clip-path var(--motion-move), scale var(--motion-morph);
+}
+
+.media-bar button.media-bar-play:state(ended) > .media-bar-mark {
+    scale: 0.6;
+}
+
+.media-bar-replay {
+    position: absolute;
+    left: 15%;
+    top: 15%;
+    width: 70%;
+    height: 70%;
+    pixel-snap: none;
+
+    .ring,
+    .head {
+        transform-origin: 8px 8px;
+        opacity: 0;
+        transform: rotate(-150deg);
+        transition: opacity var(--motion-fade-fast), transform var(--motion-move-slow),
+                stroke-dashoffset var(--motion-move-slow);
+    }
+
+    .ring {
+        stroke-dasharray: 35px;
+        stroke-dashoffset: 35px;
+    }
+}
+
+button.media-bar-play:state(ended) > .media-bar-replay {
+    .ring,
+    .head {
+        opacity: 1;
+        transform: rotate(0deg);
+    }
+
+    .ring {
+        stroke-dashoffset: 0px;
+    }
 }

@@ -49,6 +49,8 @@ public class MediaBar extends UIElement {
     public static final String RESTING_STATE = "resting";
     /** The play button's, while a press pauses. */
     public static final String PLAYING_STATE = "playing";
+    /** On the play button once what it plays has ended. */
+    public static final String ENDED_STATE = "ended";
 
     /** While the handle says how far a skip went. */
     public static final String SKIPPING_STATE = "skipping";
@@ -338,6 +340,11 @@ public class MediaBar extends UIElement {
 
     protected final void playing(boolean on) {
         if (play != null) play.setState(PLAYING_STATE, on);
+    }
+
+    /** Whether what it plays has reached its end, so that playing starts it over: the button says replay. */
+    protected final void ended(boolean on) {
+        if (play != null) play.setState(ENDED_STATE, on);
     }
 
     /** The pointer is here, over what the bar controls: said every frame, moved or not. */

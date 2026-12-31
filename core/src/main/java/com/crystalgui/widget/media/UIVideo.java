@@ -77,11 +77,14 @@ public class UIVideo extends UIMedia {
     public static final WidgetContract<UIVideo> CONTRACT = WidgetContracts.register(
             WidgetContract.of(UIVideo.class, "video").state(SRC).build());
 
-    private static final float CLICK_HOLD = 0.25f;
+    private static final float CLICK_HOLD = 0.25f, NOTICE_SECONDS = 3f;
 
     private final Screen screen = new Screen();
     private final UIImage poster = new UIImage();
     private final UIElement captions = new UIElement();
+    /** What turning the subtitles on or off says, over the top of the film. */
+    private final UIElement notice = new UIElement();
+    private @Nullable Connection noticeUp;
     private String posterAddress = "";
     private boolean started, barUp;
     /** A single click's play or pause, held until it cannot be the first of a double click. */
@@ -110,7 +113,9 @@ public class UIVideo extends UIMedia {
         poster.setDisplayed(false);
         captions.addClass("media-captions");
         captions.setHitTest(false);
-        append(screen, captions, poster, errorLine(), bar());
+        notice.addClass("media-notice");
+        notice.setHitTest(false);
+        append(screen, captions, poster, notice, errorLine(), bar());
         TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
                 .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
                 .on(this);
@@ -155,6 +160,39 @@ public class UIVideo extends UIMedia {
             first = false;
         }
         return this;
+    }
+
+    @Override
+    public void toggleSubtitles() {
+        CgMediaPlayer playing = player();
+        if (playing != null && playing.textTracks().isEmpty()) announce(new UIText("No subtitles"));
+        else super.toggleSubtitles();
+    }
+
+    // Every way of choosing comes through here: the button, its key and both menus
+    @Override
+    public void showSubtitles(int index) {
+        super.showSubtitles(index);
+        CgMediaPlayer playing = player();
+        if (playing == null) return;
+        if (index < 0 || index >= playing.textTracks().size()) {
+            announce();
+            return;
+        }
+        UIElement settings = new UIElement();
+        settings.append(new UIText("Click"), new UIElement().addClass("media-notice-cog"), new UIText("for settings"));
+        announce(new UIText(MediaCommands.name(playing.textTracks().get(index), "Subtitles", index)), settings);
+    }
+
+    /* The lines to say for a while; none takes down what is up */
+    private void announce(UIElement... lines) {
+        if (noticeUp != null) noticeUp.disconnect();
+        notice.setState("shown", lines.length > 0);
+        UIDocument document = document();
+        if (lines.length == 0 || document == null) return;
+        notice.removeAll();
+        for (UIElement line : lines) notice.append(line.addClass("media-notice-line"));
+        noticeUp = document.scheduler().after(this, NOTICE_SECONDS, () -> notice.setState("shown", false));
     }
 
     /** Asks for subtitle files with the system's dialog, starting beside the film. */

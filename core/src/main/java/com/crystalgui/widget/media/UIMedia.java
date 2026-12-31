@@ -160,6 +160,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         subtitle = index < 0 || index >= tracks.size() ? null : key(tracks.get(index));
         if (subtitle != null) lastSubtitle = subtitle;
         now.textTrack(subtitle == null ? -1 : index);
+        cuesChanged();   // the button and the lines: switching off may bring no cue change to hear of
         bar.stir();
     }
 

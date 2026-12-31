@@ -1,0 +1,6 @@
+<!-- Drawn for CrystalGUI: the ring and arrowhead a player's bar draws round its play triangle once a film has ended.
+     No width or height: either would win over the sheet's size. -->
+<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path class="ring" d="M3.1 4.75A6 6 0 1 1 2 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+<path class="head" d="M2.9 1.9V4.9H5.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
