@@ -769,6 +769,8 @@ new UILinkCard("https://example.com/notes").title("Patch 2.1").thumbnail("mymod:
 
 - Reads the page's Open Graph tags and the oEmbed it advertises (`LinkPreview`), once the card is on screen. What
   `title`, `author` and `thumbnail` say wins over the page.
+- **What a link last showed is remembered** (memory, and `crystalgui/cache/linkcards`), so a card shows it at once
+  and then asks the page again. Not for a server's links.
 - A page that marks itself `twitter:card: summary` gets a small picture in the corner (`:state(compact)`), and any
   page but a video shows its description.
 - **An X post** (`x.com`, `twitter.com`) is read from `api.fxtwitter.com`, a third-party service, as X gives a plain

@@ -43,7 +43,9 @@ import javax.annotation.Nullable;
  * }</pre>
  *
  * <ul>
- *   <li>Nothing is fetched until the card is on a page. Until the page answers, it shows the address.</li>
+ *   <li>Nothing is fetched until the card is on a page. A link a card has shown before shows that again at once,
+ *       across runs too, and changes if its page now says otherwise. A new one shows the address until the page
+ *       answers.</li>
  *   <li>Only {@code http} and {@code https} links open.</li>
  *   <li>An X post is read from a third-party service ({@link LinkPreview#postSource}).</li>
  *   <li>A link to a picture or video file, such as a {@code .gif} or an {@code .mp4}, is that picture or video alone,
@@ -119,6 +121,8 @@ public class UILinkCard extends UIElement {
     @Nullable
     private Player player;
     private boolean connected;
+    /** Whether {@link #found} is what the link says now, and not what it said the last time. */
+    private boolean fresh;
     /** Whether a bare video has been given its shape, and whether it can't be played. */
     private boolean shaped, failed;
     private String siteState = "";
@@ -177,6 +181,7 @@ public class UILinkCard extends UIElement {
         href = value;
         found = LinkPreview.EMPTY;
         failed = false;
+        fresh = false;
         stopVideo();
         address.setText(CgWeb.address(href));
         show();
@@ -266,7 +271,7 @@ public class UILinkCard extends UIElement {
 
     private void fetch() {
         stop();
-        if (found != LinkPreview.EMPTY || WebLink.of(CgWeb.address(href)) == null) return;
+        if (fresh || WebLink.of(CgWeb.address(href)) == null) return;
         int mine = load;
         String from = CgWeb.address(href);
         if (LinkPreview.isFile(from)) {
@@ -277,29 +282,64 @@ public class UILinkCard extends UIElement {
             take(LinkPreview.image(from));
             return;
         }
+        recall(mine);
         String post = LinkPreview.postSource(from);
         if (!post.isEmpty()) {
             // A server's page asks its server for this too, which refuses it: the reader's address goes nowhere
-            read(CgWeb.isOfServer(href) ? CgWeb.ofServer(post) : post, mine, json -> take(LinkPreview.post(json)));
+            read(CgWeb.isOfServer(href) ? CgWeb.ofServer(post) : post, mine, json -> answered(LinkPreview.post(json)));
             return;
         }
         read(href, mine, html -> CgJob.run(() -> LinkPreview.page(html, from)).then(page -> {
             if (mine != load) return;
-            take(page);
-            if (page.oembed().isEmpty()) return;
+            if (page.oembed().isEmpty()) {
+                answered(page);
+                return;
+            }
+            // Half of the answer: over a remembered one it would take the author away until the rest came
+            if (found == LinkPreview.EMPTY) take(page);
             // A server's page asks its server for what it links to, too
             String more = CgWeb.isOfServer(href) ? CgWeb.ofServer(page.oembed()) : page.oembed();
-            read(more, mine, json -> take(page.withOembed(json)));
+            // A site whose oEmbed fails has still answered with its page
+            read(more, mine, json -> answered(page.withOembed(json)), () -> answered(page));
         }));
     }
 
     private void read(String url, int mine, Consumer<String> then) {
+        read(url, mine, then, () -> { });
+    }
+
+    private void read(String url, int mine, Consumer<String> then, Runnable failed) {
         CgWebResource resource = CgWeb.fetch(url).kind(CgWeb.Kind.DATA).start();
         loading = resource;
         resource.whenReady(bytes -> {
             resource.release();
             if (mine == load) then.accept(new String(bytes, StandardCharsets.UTF_8));
-        }).onFailure(why -> resource.release());
+        }).onFailure(why -> {
+            resource.release();
+            if (mine == load) failed.run();
+        });
+    }
+
+    /* What the link showed before, until its page answers. A server's page asks its server every time */
+    private void recall(int mine) {
+        if (found != LinkPreview.EMPTY || CgWeb.isOfServer(href)) return;
+        String address = href;
+        LinkPreview recent = RememberedPreviews.recent(address);
+        if (recent != null) {
+            take(recent);
+            return;
+        }
+        CgJob.run(() -> RememberedPreviews.stored(address)).then(stored -> {
+            if (mine == load && stored != null && found == LinkPreview.EMPTY) take(stored);
+        });
+    }
+
+    private void answered(LinkPreview page) {
+        // An answer that could not be read leaves what was there
+        if (page == LinkPreview.EMPTY) return;
+        fresh = true;
+        if (!CgWeb.isOfServer(href)) RememberedPreviews.remember(href, page);
+        take(page);
     }
 
     private void take(LinkPreview page) {
