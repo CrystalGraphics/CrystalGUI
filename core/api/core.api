@@ -23059,7 +23059,6 @@ com/crystalgui/ui/service/Fullscreen
   extends java/lang/Object
   field public,static,final STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;)V
-  method public blackout ()F
   method public element ()Lcom/crystalgui/ui/dom/UIElement;
   method public exit ()V
   method public exit (Lcom/crystalgui/ui/dom/UIElement;)V
@@ -23370,8 +23369,6 @@ com/crystalgui/viewport/CgUiViewport
   method public abort ()V
   method public advance ()F
   method public ask (Ljava/util/function/Supplier;)Ljava/lang/Object;
-  method public blackOut (Lcom/crystalgraphics/render/stage/CgStageFrame;F)V
-  method public blackout ()F
   method public close ()V
   method public committedFrames ()J
   method public compositesMotion ()Z
@@ -23381,7 +23378,6 @@ com/crystalgui/viewport/CgUiViewport
   method public document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public drain ()V
   method public drop (Lcom/crystalgraphics/platform/input/CgDragDrop$Incoming;)I
-  method public embedded ()Lcom/crystalgui/viewport/CgUiViewport;
   method public execute (Ljava/lang/Runnable;)V
   method public frame (Lcom/crystalgraphics/render/stage/CgStageFrame;FLcom/crystalgui/viewport/CgUiViewport$Content;)Z
   method public frame (Lcom/crystalgraphics/render/stage/CgStageFrame;Lcom/crystalgui/viewport/CgUiViewport$Content;)Z

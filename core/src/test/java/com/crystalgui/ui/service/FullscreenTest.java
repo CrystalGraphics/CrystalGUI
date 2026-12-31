@@ -2,8 +2,6 @@ package com.crystalgui.ui.service;
 
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgHostWindow;
-import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -65,20 +63,26 @@ public class FullscreenTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void theBlackFadesBothWays() {
-        document.styles().addStylesheet(StyleSheet.DEFAULT);
+    public void theCoverIsUpOnlyWhileTheScreenChanges() {
+        int[] up = new int[1];
+        CgPlatform.provide(CgHostWindow.HOST, new CgHostWindow.Host() {
+            @Override public void hide() { }
+            @Override public void show() { }
+            @Override public boolean visible() { return true; }
+            @Override public Runnable fillMonitor() { return () -> { }; }
+            @Override public Runnable cover() {
+                up[0]++;
+                return () -> up[0]--;
+            }
+        });
         document.fullscreen().request(film);
-        boolean in = false, out = false;
-        for (int i = 0; i < 80; i++) {
-            frame(0.02f);
-            UIElement veil = (UIElement) document.querySelector(".fullscreen-veil");
-            if (veil == null) break;
-            float opacity = veil.getStyle().getComputed(StylePropertyRegistry.OPACITY);
-            boolean partly = opacity > 0.05f && opacity < 0.95f;
-            if (partly && !document.isPromoted(film)) in = true;
-            if (partly && document.isPromoted(film)) out = true;
-        }
-        assertTrue("to black " + in + ", back " + out, in && out);
+        assertEquals(1, up[0]);
+        settle(document);
+        assertEquals(0, up[0]);
+        document.fullscreen().exit(film);
+        assertEquals(1, up[0]);
+        settle(document);
+        assertEquals(0, up[0]);
     }
 
     @Test

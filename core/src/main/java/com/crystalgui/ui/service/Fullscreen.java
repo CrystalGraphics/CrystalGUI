@@ -4,7 +4,6 @@ import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.service.CgHostWindow;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -24,8 +23,7 @@ import javax.annotation.Nullable;
  * <ul>
  *   <li>One element per document: a request takes the screen from the one that had it.</li>
  *   <li>The element is stretched by its own rules, under {@code :state(fullscreen)}.</li>
- *   <li>{@link #element} answers at once; the screen changes behind a fade through black
- *       ({@code widgets/fullscreen.css}), a few frames later.</li>
+ *   <li>{@link #element} answers at once; the screen changes a moment later, under the host's cover.</li>
  * </ul>
  */
 public final class Fullscreen {
@@ -34,21 +32,22 @@ public final class Fullscreen {
     public static final String STATE = "fullscreen";
 
     private static final int SETTLED_FRAMES = 3;
-    private static final float SETTLE_SECONDS = 0.4f;
+    // The screen shows a resize a frame or more after the UI has its new size; the cover costs nothing to keep
+    private static final float COVERED_SECONDS = 0.15f, SETTLE_SECONDS = 0.4f;
 
     // The host's window is one for every document. Client thread only.
     private static int holds;
     private static Runnable monitorBack;
 
     private final UIDocument document;
-    /** What was asked for, and what is on the screen: the second follows once the veil is black. */
+    /** What was asked for, and what is on the screen: the second follows once the screen is covered. */
     private @Nullable UIElement element, shown;
     private @Nullable Runnable windowBack;
 
-    private @Nullable UIElement veil;
-    private Connection covering = Connection.DISCONNECTED, settling = Connection.DISCONNECTED,
-            uncovering = Connection.DISCONNECTED;
-    private boolean closing;
+    private Connection settling = Connection.DISCONNECTED;
+    private boolean switching;
+    /** Lifts the host's black cover, while one is up. Client thread only. */
+    private @Nullable Runnable lift;
 
     public Fullscreen(UIDocument document) {
         this.document = document;
@@ -63,26 +62,18 @@ public final class Fullscreen {
         return element == candidate;
     }
 
-    /**
-     * How black the screen is while it changes, 0 to 1. <b>The host paints it</b>, over all of its window: the window is
-     * at its new size a few frames before the UI's picture is, and what sits over the whole UI must be covered too.
-     */
-    public float blackout() {
-        return veil == null || veil.parent() == null ? 0f : veil.getStyle().getComputed(StylePropertyRegistry.OPACITY);
-    }
-
     /** Gives {@code wanted}, an element of this document, the screen. */
     public void request(UIElement wanted) {
         if (wanted == element || wanted.document() != document) return;
         element = wanted;
-        fade();
+        change();
     }
 
     /** Puts back whatever fills the screen. */
     public void exit() {
         if (element == null) return;
         element = null;
-        fade();
+        change();
     }
 
     /** {@link #exit()}, only if {@code candidate} is what fills the screen. */
@@ -96,42 +87,45 @@ public final class Fullscreen {
         if (shown == node) show(null);
     }
 
-    // Black, switch, black until the new size has been drawn, then clear: as Firefox hides its window resizing
-    private void fade() {
-        if (closing) return;   // the switch reads what is wanted when it comes
-        if (veil == null) {
-            veil = new UIElement().addClass("fullscreen-veil").setHitTest(false);
-        }
+    // Cover at once, switch, and lift as soon as the picture at the new size is up
+    private void change() {
+        if (switching) return;   // the switch reads what is wanted when it comes
         settling.disconnect();
-        uncovering.disconnect();
-        covering.disconnect();
-        if (veil.parent() == null) document.append(veil);
-        document.promote(veil);
-        closing = true;
-        covering = veil.playState("closing", this::switchNow);
-    }
-
-    private void switchNow() {
-        closing = false;
-        float width = width(), height = height();
-        show(element);
-        document.promote(veil);   // over what it has just promoted
-        float[] waited = new float[2];
-        settling = document.scheduler().every(veil, (delta, self) -> {
-            waited[0] += delta;
-            // A few frames at the new size; a window that filled the monitor already never changes
-            if (width() != width || height() != height) waited[1]++;
-            if (waited[1] < SETTLED_FRAMES && waited[0] < SETTLE_SECONDS) return;
+        switching = true;
+        CgHostThread.CLIENT.run(() -> {
+            if (lift == null) lift = CgHostWindow.cover();
+        });
+        settling = document.scheduler().every(document, (delta, self) -> {
             self.disconnect();
-            uncovering = veil.playState("opening", this::clear);
-            covering.disconnect();
+            switchNow();
         });
     }
 
-    private void clear() {
-        uncovering.disconnect();
-        document.demote(veil);
-        document.remove(veil);
+    private void switchNow() {
+        switching = false;
+        float[] size = {width(), height()};
+        show(element);
+        float[] seconds = new float[1];
+        int[] held = {-1};   // frames since the size last changed, once it has
+        settling = document.scheduler().every(document, (delta, self) -> {
+            seconds[0] += delta;
+            // It can change twice: the app's window filling the old host window, then the host window filling the screen
+            if (width() != size[0] || height() != size[1]) {
+                size[0] = width();
+                size[1] = height();
+                held[0] = 0;
+            } else if (held[0] >= 0) {
+                held[0]++;
+            }
+            // A window that filled the monitor already never changes
+            boolean settled = held[0] >= SETTLED_FRAMES && seconds[0] >= COVERED_SECONDS;
+            if (!settled && seconds[0] < SETTLE_SECONDS) return;
+            self.disconnect();
+            CgHostThread.CLIENT.run(() -> {
+                if (lift != null) lift.run();
+                lift = null;
+            });
+        });
     }
 
     private float width() {
