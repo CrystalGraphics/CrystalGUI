@@ -155,7 +155,7 @@ public class SearchField extends UIElement {
 
         clear.set(Attribute.PART, CLEAR_PART);
         clear.onMouseDown.connect(event -> {
-            setText("");
+            field.erase();
             // AND PUT THE CARET BACK. `emitMouseDown` blurs the focus owner BEFORE it dispatches, and this
             // element is not focusable, so the press cleared the query and left the box dead -- you had to
             // click into it again to type the next one, which is the opposite of what a clear button is

@@ -1111,4 +1111,35 @@ public class TextFieldTest extends UiDocumentTestBase {
         key(keyCode);
         modifiers = 0;
     }
+
+    /** {@code Mod+Z} takes back what was typed, a word at a time; a value set from outside is not typing. */
+    @Test
+    public void typingIsUndoneAWordAtATime() {
+        field.setText("a");
+        type("bc de");
+        assertEquals("abc de", field.getText());
+        ctrl(CgKeyCodes.KEY_Z);
+        assertEquals("abc", field.getText());
+        ctrl(CgKeyCodes.KEY_Z);
+        assertEquals("a", field.getText());
+        assertFalse("nothing typed is left", field.claimsKey(CgKeyCodes.KEY_Z, (char) 0, CgModifiers.CTRL));
+        ctrl(CgKeyCodes.KEY_Y);
+        assertEquals("abc", field.getText());
+        field.setText("z");
+        assertFalse("set from outside", field.claimsKey(CgKeyCodes.KEY_Z, (char) 0, CgModifiers.CTRL));
+    }
+
+    /** A selection typed over comes back selected. */
+    @Test
+    public void undoRestoresWhatWasTypedOver() {
+        field.setText("Orrery.java");
+        field.setSelection(0, 6);
+        type("Sun");
+        assertEquals("Sun.java", field.getText());
+        ctrl(CgKeyCodes.KEY_Z);
+        ctrl(CgKeyCodes.KEY_Z);
+        assertEquals("Orrery.java", field.getText());
+        assertEquals(0, field.getSelectionStart());
+        assertEquals(6, field.getSelectionEnd());
+    }
 }

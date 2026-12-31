@@ -24984,6 +24984,7 @@ com/crystalgui/widget/control/TextField
   method public commit ()Z
   method public consumesTextInput ()Z
   method public emojiPicker ()Lcom/crystalgui/widget/composite/emoji/EmojiPicker;
+  method public erase ()Lcom/crystalgui/widget/control/TextField;
   method public getCaret ()I
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public getMaxLength ()I

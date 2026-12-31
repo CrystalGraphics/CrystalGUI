@@ -66,6 +66,8 @@ import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
+import com.crystalgui.core.undo.Edit;
+import com.crystalgui.core.undo.UndoStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.CompositionEvent;
 import com.crystalgui.ui.event.FocusEvent;
@@ -263,6 +265,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     /** Where an input method's run in progress starts in {@link #text}, or -1; and its length. */
     private int compositionStart = -1;
+    /** What the user typed here, for {@code Mod+Z}. A value set or committed from outside forgets it. */
+    private final UndoStack history = new UndoStack();
     private int compositionLength;
 
     /** The caret's line box as last painted, in this field's space: x, y, height. Null until then. */
@@ -534,6 +538,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // Caret to the END, as assigning to a browser input's .value does. Clamping the old
             // caret instead leaves it at 0 for the common set-then-type case, so the next keystroke
             // lands in front of the text you just installed.
+            history.clear();
             writeRaw(next, next.length(), true);
         }
         publishIfValid();
@@ -626,6 +631,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             candidate = formatNumber(Math.max(min, Math.min(max, parsed)));
         }
         boolean published = publish(candidate);
+        // Committed, the change is the document's to undo
+        if (published) history.clear();
         if (!candidate.equals(text)) writeRaw(candidate, candidate.length(), false);
         else revalidate();
         return published;
@@ -649,6 +656,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     private void revertToValue() {
         String published = value.get();
+        history.clear();
         if (!published.equals(text)) writeRaw(published, published.length(), false);
         else revalidate();
     }
@@ -1327,7 +1335,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         int start = compositionStart;
         int end = Math.min(text.length(), start + compositionLength);
         compositionStart = -1;
-        editText(text.substring(0, start) + text.substring(end), start);
+        writeRaw(text.substring(0, start) + text.substring(end), start, false);
     }
 
     /** The caret's line box in surface pixels, where an input method opens its candidate list. */
@@ -1345,6 +1353,18 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /**
+     * Empties the field as the user would, so Ctrl+Z brings the text back. {@code setText("")} forgets it.
+     *
+     * <pre>{@code
+     * clearButton.onMouseDown.connect(event -> field.erase());
+     * }</pre>
+     */
+    public TextField erase() {
+        editText("", 0);
+        return this;
+    }
+
+    /**
      * The path every USER edit takes — and the reason {@link UpdateMode#ON_COMMIT} works at all.
      *
      * <p>Editing must not go through {@link #setText}: that is the programmatic path and publishes
@@ -1356,7 +1376,60 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             moveCaret(newCaret, false);
             return;
         }
+        // An input method's run is not the user's text until it lands. Ahead of the write, so a listener that
+        // replaces the text forgets this step with the rest
+        if (compositionStart < 0) {
+            history.push(new Typed(text, selectionAnchor, caret, next, Math.max(0, Math.min(next.length(), newCaret))));
+        }
         writeRaw(next, newCaret, updateMode == UpdateMode.IMMEDIATE);
+    }
+
+    /** One change the user made. */
+    private final class Typed implements Edit {
+
+        private final String before, after;
+        private final int anchorBefore, caretBefore, caretAfter;
+
+        Typed(String before, int anchorBefore, int caretBefore, String after, int caretAfter) {
+            this.before = before;
+            this.anchorBefore = anchorBefore;
+            this.caretBefore = caretBefore;
+            this.after = after;
+            this.caretAfter = caretAfter;
+        }
+
+        @Override
+        public void apply() {
+            writeRaw(after, caretAfter, updateMode == UpdateMode.IMMEDIATE);
+        }
+
+        @Override
+        public void undo() {
+            writeRaw(before, caretBefore, updateMode == UpdateMode.IMMEDIATE);
+            setSelection(anchorBefore, caretBefore);
+        }
+
+        @Override
+        public String label() {
+            return "typing";
+        }
+
+        /** Characters typed one after another are one step, up to the space that ends a word. */
+        @Override
+        @Nullable
+        public Edit mergeWith(Edit next) {
+            if (!(next instanceof Typed typed) || !typedOne() || !typed.typedOne() || typed.caretBefore != caretAfter
+                    || !typed.before.equals(after)) return null;
+            if (Character.isWhitespace(typed.after.charAt(typed.caretBefore))
+                    && !Character.isWhitespace(after.charAt(caretAfter - 1))) return null;
+            return new Typed(before, anchorBefore, caretBefore, typed.after, typed.caretAfter);
+        }
+
+        /** Whether it only added text at a bare caret: typing, and not a deletion or a replacement. */
+        private boolean typedOne() {
+            int added = after.length() - before.length();
+            return anchorBefore == caretBefore && added > 0 && caretAfter == caretBefore + added;
+        }
     }
 
     /**
@@ -1388,6 +1461,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     public boolean claimsKey(int key, char typed, int modifiers) {
         if (shortcodes != null && shortcodes.claims(key)) return true;
         if (CgModifiers.hasCtrl(modifiers)) {
+            if (key == CgKeyCodes.KEY_Z) return CgModifiers.hasShift(modifiers) ? history.canRedo() : history.canUndo();
+            if (key == CgKeyCodes.KEY_Y) return history.canRedo();
             switch (key) {
                 case CgKeyCodes.KEY_A, CgKeyCodes.KEY_C, CgKeyCodes.KEY_X, CgKeyCodes.KEY_V, CgKeyCodes.KEY_BACK,
                      CgKeyCodes.KEY_DELETE, CgKeyCodes.KEY_LEFT, CgKeyCodes.KEY_RIGHT -> {
@@ -1421,6 +1496,13 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                 case CgKeyCodes.KEY_X -> {
                     clipboardActions.cut();
                     return true;
+                }
+                // Unused when there is nothing to undo, so it reaches whatever else takes it
+                case CgKeyCodes.KEY_Z -> {
+                    return shift ? history.redo() : history.undo();
+                }
+                case CgKeyCodes.KEY_Y -> {
+                    return history.redo();
                 }
                 case CgKeyCodes.KEY_V -> {
                     clipboardActions.paste();
