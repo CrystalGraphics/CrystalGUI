@@ -502,7 +502,7 @@ public class UIVideo extends UIMedia {
             setState(STARTED_STATE, true);
             poster.setDisplayed(false);
         }
-        setState(LOADING_STATE, player.error() == null && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
+        setState(LOADING_STATE, player.error() == null && !player.deferred() && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
         boolean up = !bar().isResting();
         // Paused too: the subtitles move out from under the bar, or back. And object-fit is this element's style

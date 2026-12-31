@@ -120,7 +120,12 @@ public class UIAudio extends UIMedia {
 
     @Override
     void opened(CgMediaPlayer player) {
-        if (reading != null || peaks == null || !drawn) return;
+        readPeaks(player);
+    }
+
+    /* The waveform is the whole file read through, so not before the player has been asked to play */
+    private void readPeaks(CgMediaPlayer player) {
+        if (reading != null || peaks == null || !drawn || player.deferred()) return;
         reading = peaks.apply(BUCKETS);
         reading.onChange(wave::repaint);
         wave.show(reading);
@@ -135,6 +140,7 @@ public class UIAudio extends UIMedia {
 
     @Override
     void frame(CgMediaPlayer player, float seconds) {
+        readPeaks(player);
         String named = title();
         if (!named.equals(title.getText())) title.setText(named);
         double length = player.duration();

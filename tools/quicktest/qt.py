@@ -9,7 +9,8 @@ checkout, for CrystalGraphics' tests too. Gradle is asked for the classpath the 
 time and after a build file changes. Each run compiles the sources newer than Gradle's classes, in every module on
 the classpath, into a folder of its own; Gradle's output is never written. What Gradle builds is read from a copy in
 build/quicktest/m, so a build running beside a test cannot take classes from under it. A test file that does not
-compile is left out unless it was asked for. The last line is always qt: PASSED or qt: FAILED.
+compile is left out unless it was asked for. The last line starts qt: PASSED or qt: FAILED. Where another module does
+not compile, the tests still run, on its last build, and the run fails saying so: they did not test what is on disk.
 
 Use Gradle instead for trackedTest, and for apiDump and the other checks. After changing this file, run
 bench.py (edits and builds running beside it) and compare.py (the same classes through Gradle).
@@ -463,6 +464,7 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
     """Compiles the edited files, then the files that use any class that changed or is gone."""
     javac = os.path.join(os.path.dirname(cfg["JAVA"]), "javac")
     left_out = []  # modules that will not compile, run from Gradle's last build of them
+    errors, skipped = [], set()
     todo = set(sources.stale())
     if sources.gone:
         todo |= sources.using(sources.gone)
@@ -490,9 +492,12 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
                 print("qt: FAILED, it does not compile", flush=True)
                 sys.exit(done.returncode)
             left_out += failed
+            errors += [line for line in done.stderr.splitlines() if re.search(r"\.java:\d+: error", line)]
+            skipped |= {p for p in todo if any(p.startswith(m + os.sep) for m in left_out)}
             todo = {p for p in todo if not any(p.startswith(m + os.sep) for m in left_out)}
             for module in sorted(failed):
-                print("%s does not compile: running its last build" % os.path.relpath(module, ROOT), flush=True)
+                print("%s does not compile: running its last build, so this run fails" % os.path.relpath(module, ROOT),
+                      flush=True)
             continue
         sys.stderr.write(done.stderr)
         changed, removed = set(), False
@@ -527,7 +532,13 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
         print("\n".join(unseen))
         print("qt: FAILED, it does not compile", flush=True)
         sys.exit(1)
-    return len(todo)
+    stale = None
+    if left_out:
+        print("\n".join(dict.fromkeys(errors)), flush=True)
+        stale = "%s does not compile, so %d edited file%s there ran as last built" % (
+            ", ".join(sorted({os.path.relpath(m, ROOT).replace(os.sep, "/") for m in left_out})), len(skipped),
+            "" if len(skipped) == 1 else "s")
+    return len(todo), stale
 
 
 def unseen_imports(sources, out, compiled, visible):
@@ -605,7 +616,7 @@ def run(module, source_set, classes):
         os.makedirs(out)
         tests = os.path.join(test_module, "src", source_set, "java")
         wanted = {os.path.join(tests, name.replace(".", os.sep) + ".java") for name in classes}
-        count = compile_stale(cfg, sources, front, out, work, test_module, tests, wanted)
+        count, stale = compile_stale(cfg, sources, front, out, work, test_module, tests, wanted)
         compiled = time.time()
         print("compiled %d files in %.1fs" % (count, compiled - start), flush=True)
 
@@ -621,7 +632,7 @@ def run(module, source_set, classes):
         sys.stdout.flush()
         code = process.wait()
         print("%s %s: tests %.1fs, total %.1fs" % (module, source_set, time.time() - compiled, time.time() - start))
-        return code
+        return code, stale
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -672,9 +683,11 @@ def main():
     for test in sys.argv[1:]:
         for module, source_set, name in matching(test) if "*" in test else [find(test)]:
             groups.setdefault((module, source_set), []).append(name)
-    codes = [run(module, source_set, names) for (module, source_set), names in groups.items()]
-    print("qt: %s" % ("FAILED" if any(codes) else "PASSED"))
-    sys.exit(max(codes))
+    results = [run(module, source_set, names) for (module, source_set), names in groups.items()]
+    codes = [code for code, _ in results]
+    stale = sorted({why for _, why in results if why})
+    print("qt: %s" % ("FAILED" + "".join(", " + why for why in stale) if any(codes) or stale else "PASSED"))
+    sys.exit(max(codes) or bool(stale))
 
 
 if __name__ == "__main__":

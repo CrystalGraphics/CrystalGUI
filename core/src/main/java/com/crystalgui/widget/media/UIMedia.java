@@ -1,6 +1,7 @@
 package com.crystalgui.widget.media;
 
 import com.crystalgraphics.media.CgMedia;
+import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaTrack;
@@ -305,8 +306,15 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (address.equals(src)) return this;
         src = address;
         String name = address.startsWith("data:") ? "" : address.substring(Math.max(address.lastIndexOf('/'), address.lastIndexOf(':')) + 1);
-        source(name, address.isEmpty() ? null : () -> CgMedia.open(address));
+        // Over a network nothing is fetched until it is played: autoplay plays it, and so does a press
+        source(name, address.isEmpty() ? null : overNetwork(address) ? () -> CgMedia.openOnPlay(address)
+                : () -> CgMedia.open(address));
         return this;
+    }
+
+    private static boolean overNetwork(String address) {
+        String at = address.trim();
+        return CgWeb.isOfServer(at) || at.regionMatches(true, 0, "http://", 0, 7) || at.regionMatches(true, 0, "https://", 0, 8);
     }
 
     public String src() {
