@@ -63,6 +63,8 @@ public final class Confirmation {
 
     private final Dialog dialog;
     private final UIElement actions = new UIElement();
+    private final Button cancel = new Button("Cancel");
+    private boolean answered;
     private final String title;
     @Nullable
     private UIElement header;
@@ -82,7 +84,6 @@ public final class Confirmation {
         dialog.addClass(CLASS);
         dialog.dragFromAnywhere();
         actions.addClass(ACTIONS_CLASS);
-        Button cancel = new Button("Cancel");
         cancel.addClass(CANCEL_CLASS);
         cancel.onPressed.connect(dialog::close);
         actions.append(cancel);
@@ -138,6 +139,24 @@ public final class Confirmation {
         return this;
     }
 
+    /**
+     * What the quiet answer says, and what runs when it is the answer: its button, Escape or the close button.
+     *
+     * <pre>{@code
+     * new Confirmation("Rename File").message("Rename to \"a (2).md\"?")
+     *         .cancel("No", this::leaveIt).primary("Yes", this::rename).open(row);
+     * }</pre>
+     */
+    public Confirmation cancel(String label, Runnable run) {
+        cancel.setText(label);
+        dialog.onClosed.connect(() -> {
+            if (answered) return;
+            answered = true;
+            run.run();
+        });
+        return this;
+    }
+
     /** A plain answer. */
     public Confirmation answer(String label, Runnable run) {
         add(label, run);
@@ -164,6 +183,7 @@ public final class Confirmation {
     private Button add(String label, Runnable run) {
         Button button = new Button(label);
         button.onPressed.connect(() -> {
+            answered = true;
             dialog.close();
             run.run();
         });

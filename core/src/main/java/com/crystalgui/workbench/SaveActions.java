@@ -20,6 +20,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.Dialog;
+import com.crystalgui.widget.overlay.Confirmation;
 import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.workbench.decoration.FileDecoration;
@@ -211,6 +212,11 @@ public final class SaveActions {
             Notifications.show(Notification.warning("No file tab active"));
             return false;
         }
+        return save(target, () -> { });
+    }
+
+    /** Writes {@code target}, then runs {@code then}. False where nothing was issued or asked. */
+    private boolean save(Resource target, Runnable then) {
         Document document = workbench.documents.get(target);
         if (document == null) return false;
         // Saving is where a conflict is decided
@@ -225,14 +231,17 @@ public final class SaveActions {
         }
         byte[] written = document.model().encode();
         workbench.documents.save(document)
-                .then(ok -> saved(target))
+                .then(ok -> {
+                    saved(target);
+                    then.run();
+                })
                 .onError(failure -> {
                     if (failure.is(FsError.CONFLICT)) {
                         askWhichVersionSurvives(target, written);
                         return;
                     }
                     Notifications.show(saveFailed(target, failure)
-                            .withAction("Retry", this::saveActiveFile));
+                            .withAction("Retry", () -> save(target, then)));
                 });
         return true;
     }
@@ -511,12 +520,18 @@ public final class SaveActions {
         }
         if (shown > 1) return true;
 
-        InputDialog.confirm(workbench, "Unsaved changes",
-                resource.name() + " has unsaved changes — Enter to discard, Escape to keep editing",
-                () -> {
+        SymbolIcon icon = new SymbolIcon();
+        icon.showFile(resource.name(), workbench.workspace.symbolOf(resource), workbench.workspace.diskPath(resource));
+        new Confirmation("Save changes to " + resource.name() + "?")
+                .icon(icon)
+                .detail("Your changes will be lost if you don't save them.")
+                .answer("Don't Save", () -> {
                     workbench.documents.discardOnClose(resource);
                     workbench.dock.closePanelDiscarding(panel);
-                });
+                })
+                // Closed only once it is written: a save that fails leaves the tab and its changes
+                .primary("Save", () -> save(resource, () -> workbench.dock.closePanelDiscarding(panel)))
+                .open(workbench);
         return false;
     }
 

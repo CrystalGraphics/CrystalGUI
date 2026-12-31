@@ -26471,6 +26471,7 @@ com/crystalgui/widget/overlay/Confirmation
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final DELETE_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
+  field public,static,final HAS_OPTION_STATE Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final LOCATION_CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
@@ -26478,6 +26479,7 @@ com/crystalgui/widget/overlay/Confirmation
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> (Ljava/lang/String;)V
   method public answer (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public cancel (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public delete (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public detail (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public header (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
@@ -26487,7 +26489,6 @@ com/crystalgui/widget/overlay/Confirmation
   method public open (Lcom/crystalgui/ui/dom/UIElement;)V
   method public option (Lcom/crystalgui/widget/control/Checkbox;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public primary (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
-  field public,static,final HAS_OPTION_STATE Ljava/lang/String;
 com/crystalgui/widget/overlay/ContextMenu
   access public,final
   extends java/lang/Object
@@ -26618,7 +26619,6 @@ com/crystalgui/widget/overlay/InputDialog
   extends java/lang/Object
   field public,static,final ACTIONS_CLASS Ljava/lang/String;
   field public,static,final CAPTION_CLASS Ljava/lang/String;
-  field public,static,final DETAIL_CLASS Ljava/lang/String;
   field public,static,final PLACING_STATE Ljava/lang/String;
   field public,static,final PROMPT_CLASS Ljava/lang/String;
   method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)V

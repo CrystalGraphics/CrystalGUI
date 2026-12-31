@@ -17,6 +17,7 @@ import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.collection.tree.TreeViewCommands;
 import com.crystalgui.widget.composite.ActionButton;
+import com.crystalgui.widget.overlay.Confirmation;
 import com.crystalgui.widget.overlay.InputDialog;
 
 /**
@@ -124,9 +125,10 @@ public final class LibraryActions {
                     String detail = inside == 0 ? "Its kinds stay in the Library."
                             : "Its " + inside + (inside == 1 ? " group goes" : " groups go")
                                     + " with it. Their kinds stay in the Library.";
-                    InputDialog.askYesNo(UIElement.sourceOf(context), "Delete Group",
-                            "Delete the group \u201C" + group.name() + "\u201D?", detail,
-                            () -> panel.userLibrary().deleteGroup(group.label()), () -> { });
+                    new Confirmation("Delete the group \u201C" + group.name() + "\u201D?")
+                            .detail(detail)
+                            .delete("Delete", () -> panel.userLibrary().deleteGroup(group.label()))
+                            .open(UIElement.sourceOf(context));
                 }));
         registry.register(Command.of(REMOVE_FROM_GROUP, "Remove from Group")
                 .icon(ActionIcons.DELETE)

@@ -131,7 +131,6 @@ dialog:state(placing) {
 }
 
 /* A question's words can be copied */
-.prompt-caption,
-.prompt-detail {
+.prompt-caption {
     user-select: text;
 }

@@ -68,6 +68,14 @@ dialog.confirmation {
     }
 }
 
+/* A question's words can be copied */
+.confirmation-title,
+.confirmation-location,
+.confirmation-detail,
+.confirmation-message {
+    user-select: text;
+}
+
 .confirmation-title {
     width: 100%;
     font-size: var(--font-size-label);
