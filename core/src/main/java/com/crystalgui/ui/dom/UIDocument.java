@@ -24,6 +24,7 @@ import com.crystalgui.ui.box.BoxTree;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Dismiss;
 import com.crystalgui.ui.service.Focus;
+import com.crystalgui.ui.service.Fullscreen;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.service.Lifecycle;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -120,6 +121,7 @@ public final class UIDocument extends UIElement {
     private Lifecycle lifecycle;
     @Nullable
     private Dismiss dismiss;
+    private Fullscreen fullscreen;
 
     public UIDocument() {
         super(NAME);
@@ -758,6 +760,12 @@ public final class UIDocument extends UIElement {
     public Dismiss dismiss() {
         if (dismiss == null) dismiss = new Dismiss(this);
         return dismiss;
+    }
+
+    /** The element filling the screen. Created on first use. */
+    public Fullscreen fullscreen() {
+        if (fullscreen == null) fullscreen = new Fullscreen(this);
+        return fullscreen;
     }
 
     /** Freeze, thaw, destroy. */

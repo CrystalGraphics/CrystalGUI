@@ -128,6 +128,12 @@ public final class Dismiss {
      */
     public boolean escape(@Nullable UIElement activeScope) {
         UIElement watcher = topCloseWatcher(activeScope);
+        // Full screen is left first, as a browser's is; only what closes inside it goes before it
+        UIElement filling = document.fullscreen().element();
+        if (filling != null && (watcher == null || !filling.contains(watcher))) {
+            document.fullscreen().exit();
+            return true;
+        }
         return watcher != null && watcher.requestClose();
     }
 

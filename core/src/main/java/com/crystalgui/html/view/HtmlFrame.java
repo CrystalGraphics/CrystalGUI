@@ -9,7 +9,6 @@ import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.dom.UIDocument;
@@ -113,17 +112,8 @@ public final class HtmlFrame extends UIElement implements CursorSource {
     private Runnable fillScreen() {
         UIDocument around = document();
         if (around == null) return () -> { };
-        FullscreenHost host = CommandContext.of(this).data().get(FullscreenHost.KEY);
-        Runnable monitor = FullscreenHost.fillMonitor();
-        Runnable window = host == null ? null : host.fillScreen();
-        setState("fullscreen", true);
-        around.promote(this);
-        return () -> {
-            around.demote(this);
-            setState("fullscreen", false);
-            if (window != null) window.run();
-            monitor.run();
-        };
+        around.fullscreen().request(this);
+        return () -> around.fullscreen().exit(this);
     }
 
     /** The page's own document. */

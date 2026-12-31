@@ -7,7 +7,6 @@ import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.platform.CgFileDialog;
 import com.crystalgraphics.render.graph.CgRecording;
 import com.crystalgui.core.command.ActionIcons;
-import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
@@ -22,7 +21,7 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.FullscreenHost;
+import com.crystalgui.ui.service.Fullscreen;
 import com.crystalgui.ui.service.TransferFiles;
 import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiFileDialog;
@@ -63,7 +62,7 @@ import javax.annotation.Nullable;
 public class UIVideo extends UIMedia {
 
     public static final Name NAME = Name.of("video");
-    public static final String FULLSCREEN_STATE = "fullscreen";
+    public static final String FULLSCREEN_STATE = Fullscreen.STATE;
 
     public static final State<UIVideo, String> SRC = State.<UIVideo, String>of("src", StateTypes.STRING,
                     UIVideo::src, UIVideo::src, "").omittedWhen("")
@@ -78,13 +77,12 @@ public class UIVideo extends UIMedia {
     private final UIImage poster = new UIImage();
     private final UIElement captions = new UIElement();
     private String posterAddress = "";
-    private boolean fullScreen, started, barUp;
+    private boolean started, barUp;
     /** A single click's play or pause, held until it cannot be the first of a double click. */
     @Nullable
     private Connection click;
     /** Puts the window back as it was before full screen. */
     @Nullable
-    private Runnable restore;
 
     public UIVideo() {
         super(NAME);
@@ -107,12 +105,6 @@ public class UIVideo extends UIMedia {
         TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
                 .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
                 .on(this);
-        // Taken off the page while full screen, the window goes back with it
-        whileConnected(() -> () -> {
-            restoreWindow();
-            fullScreen = false;
-            setState(FULLSCREEN_STATE, false);
-        });
     }
 
     // Every second press makes a double click of the pair before it
@@ -127,7 +119,7 @@ public class UIVideo extends UIMedia {
         }
         // A second press slower than the hold finds the first already done, and undoes it
         if (!held) toggle();
-        fullScreen(!fullScreen);
+        fullScreen(!isFullScreen());
     }
 
     public UIVideo(String src) {
@@ -204,35 +196,16 @@ public class UIVideo extends UIMedia {
      */
     public UIVideo fullScreen(boolean on) {
         UIDocument document = document();
-        if (on == fullScreen || document == null) return this;
-        fullScreen = on;
-        setState(FULLSCREEN_STATE, on);
-        if (on) {
-            FullscreenHost host = CommandContext.of(this).data().get(FullscreenHost.KEY);
-            Runnable monitor = FullscreenHost.fillMonitor();
-            Runnable window = host == null ? () -> { } : host.fillScreen();
-            restore = () -> {
-                window.run();
-                monitor.run();
-            };
-            document.promote(this);
-            document.focus().requestPointerFocus(this);
-        } else {
-            document.demote(this);
-            restoreWindow();
-        }
+        if (on == isFullScreen() || document == null) return this;
+        if (on) document.fullscreen().request(this);
+        else document.fullscreen().exit(this);
         bar().stir();
         return this;
     }
 
-    private void restoreWindow() {
-        if (restore == null) return;
-        restore.run();
-        restore = null;
-    }
-
     public boolean isFullScreen() {
-        return fullScreen;
+        UIDocument document = document();
+        return document != null && document.fullscreen().is(this);
     }
 
     @Override

@@ -753,7 +753,13 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
 - The speaker shows the volume in thirds: no wave, one, two; a cross for muted or zero.
 - Keys while focused: Space or K, arrows (5 seconds, volume), J and L (10), M, C for subtitles, Home; on a video, `,`
   and `.` for one frame, F and Esc for full screen. A click on the picture plays or pauses, a double click fills the screen.
-- Full screen takes the window with it (`ui.service.FullscreenHost`): its title bar and the taskbar go, and come back.
+- Full screen takes the window with it: its title bar and the taskbar go, and come back.
+- **Any widget fills the screen the same way**, never by promoting itself or asking the host's window:
+
+  ```java
+  document.fullscreen().request(chart);   // chart:state(fullscreen) styles it
+  document.fullscreen().exit(chart);      // Escape, and removing the chart, do this too
+  ```
 - Over the timeline a video shows the picture at that time. Copy Frame puts the frame on the clipboard; Save Frame
   writes it as a PNG into the Pictures folder.
 - Pieces and states for a sheet are in `ui/styles/widgets/media.css`; the bar is `media-bar.css`, shared with the

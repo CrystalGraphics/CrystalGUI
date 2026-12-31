@@ -21935,6 +21935,7 @@ com/crystalgui/ui/dom/UIDocument
   method public execute (Ljava/lang/Runnable;)V
   method public focus ()Lcom/crystalgui/ui/service/Focus;
   method public frame (FFF)V
+  method public fullscreen ()Lcom/crystalgui/ui/service/Fullscreen;
   method public getAnimations ()Ljava/util/List;
   method public getAnimationsWithParts ()Ljava/util/List;
   method public getCommands ()Lcom/crystalgui/core/command/Commands;
@@ -23054,12 +23055,22 @@ com/crystalgui/ui/service/FrameScheduler$StoppingHook
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract frame (FLcom/crystalgui/core/signal/Connection;)V
+com/crystalgui/ui/service/Fullscreen
+  access public,final
+  extends java/lang/Object
+  field public,static,final STATE Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public exit ()V
+  method public exit (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public is (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public request (Lcom/crystalgui/ui/dom/UIElement;)V
+
 com/crystalgui/ui/service/FullscreenHost
   access public,abstract,interface
   extends java/lang/Object
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
   method public,abstract fillScreen ()Ljava/lang/Runnable;
-  method public,static fillMonitor ()Ljava/lang/Runnable;
 com/crystalgui/ui/service/Input
   access public,final
   extends java/lang/Object

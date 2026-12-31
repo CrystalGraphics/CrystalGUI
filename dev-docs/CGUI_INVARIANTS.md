@@ -286,6 +286,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | Invariant | Consequence if violated |
 |---|---|
 | **A window's modal is owned by it** (`WindowFrame.attachOwned`), never promoted; the slot is sized only while showing | a dialog floats over another window, or an empty slot eats clicks |
+| **Full screen is `document.fullscreen().request(element)`**, never `CgHostWindow.fillMonitor` or a promote of your own | the host window is left filled, Escape does nothing, or a driver takes it as exclusive and a screen snip shows a stale frame |
 | **A driven animation writes its start value in its constructor** | a one-frame flash of the end state |
 | **A reconnect repairs the protocol at once and the view when it is shown** | lost notifications, or invisible work for hidden windows |
 | **A first `openWindow` does not go through `show()`**: what happens when a window appears is written at both | the entry animation never plays on first open |
