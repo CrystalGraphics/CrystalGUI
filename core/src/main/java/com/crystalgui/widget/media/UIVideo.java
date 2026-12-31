@@ -140,7 +140,9 @@ public class UIVideo extends UIMedia {
         notice.setHitTest(false);
         UIElement loading = new UIElement().addClass("media-loading");
         loading.setHitTest(false);
-        append(screen, captions, poster, loading, stats(STATS), notice, errorLine(), bar());
+        stats.addClass("media-stats");
+        stats.setDisplayed(false);
+        append(screen, captions, poster, loading, stats, notice, errorLine(), bar());
         TransferProvider.of(TransferFiles.class, "Add Subtitles", dropped -> addSubtitles(dropped.files()))
                 .only(dropped -> dropped.files().stream().anyMatch(UIVideo::isSubtitles))
                 .on(this);
@@ -245,6 +247,8 @@ public class UIVideo extends UIMedia {
      */
     public UIVideo stats(boolean shown) {
         statsUp = shown;
+        // Built when first asked for: a third of a player's elements, and a page of players is built as it scrolls
+        if (shown && stats.children().isEmpty()) fillStats(STATS);
         stats.setDisplayed(shown);
         CgMediaPlayer playing = player();
         if (shown && playing != null) tell(playing);
@@ -263,9 +267,7 @@ public class UIVideo extends UIMedia {
         return false;
     }
 
-    private UIElement stats(String[] names) {
-        stats.addClass("media-stats");
-        stats.setDisplayed(false);
+    private void fillStats(String[] names) {
         for (int i = 0; i < names.length; i++) {
             UIElement row = new UIElement().addClass("media-stats-row");
             said[i] = new UIText("");
@@ -275,7 +277,6 @@ public class UIVideo extends UIMedia {
         ActionButton close = ActionButton.command(MediaCommands.STATS).context(this).icon("crystalgui:actions/close");
         close.addClass("media-stats-close");
         stats.append(close);
-        return stats;
     }
 
     private void tell(CgMediaPlayer playing) {

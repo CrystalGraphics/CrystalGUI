@@ -4,6 +4,7 @@ import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.youtube.CgYouTube;
 import com.crystalgraphics.media.youtube.CgYouTubeVideo;
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgraphics.variable.CgVar;
@@ -73,6 +74,10 @@ import javax.annotation.Nullable;
  * </ul>
  */
 public class UILinkCard extends UIElement {
+
+    /** Seconds after it comes, then frames between one card and the next, that a player is built out of view. */
+    private static final float AHEAD_AFTER = 0.5f;
+    private static final int AHEAD_EVERY = 4;
 
     public static final Name NAME = Name.of("linkcard");
 
@@ -173,6 +178,12 @@ public class UILinkCard extends UIElement {
     private boolean askedAgain;
     /** Set as the picture is first painted: what is scrolled out of view is not. */
     boolean seen;
+    /** The card is only its video, so it needs a player to show anything. */
+    private boolean filmAlone;
+    /** How long it has waited for one. */
+    private float unbuilt;
+    /** The frame a card last built its player at. */
+    private static long builtAt;
     private boolean connected;
     /** Whether {@link #found} is what the link says now, and not what it said the last time. */
     private boolean fresh;
@@ -296,6 +307,13 @@ public class UILinkCard extends UIElement {
         return this;
     }
 
+    /* Painted is on screen: nothing outside the clip is */
+    @Override
+    public void paintContent(CgUiPaintContext context, Box box) {
+        seen = true;
+        super.paintContent(context, box);
+    }
+
     /** Opens the link in the player's browser; nothing where it is not a web page. */
     public void open() {
         URI page = WebLink.of(CgWeb.address(href));
@@ -408,9 +426,22 @@ public class UILinkCard extends UIElement {
         play.setDisplayed(true);
     }
 
+    /*
+     * On screen, at once. Otherwise after the page has shown, one card every few frames: all at once they were the
+     * page's wait, and only as they scroll into view a hitch at each
+     */
+    private void buildPlayer(float seconds) {
+        unbuilt += seconds;
+        long frame = CgFrameClock.frameIndex();
+        if (!seen && (unbuilt < AHEAD_AFTER || frame - builtAt < AHEAD_EVERY)) return;
+        builtAt = frame;
+        watch(found.film(), false);
+    }
+
     /* A file alone takes its own shape, and gets the card back where it turns out not to show */
     private void follow(float seconds) {
         prepare();
+        if (filmAlone && player == null) buildPlayer(seconds);
         if (!lowPicture && found.picture().endsWith("/maxresdefault.jpg") && picture.failed()) {
             lowPicture = true;
             show();
@@ -662,16 +693,10 @@ public class UILinkCard extends UIElement {
         }
 
         // Its first picture is the only one there is to show
-        if (art.isEmpty() && playable() && player == null) watch(found.film(), false);
+        filmAlone = art.isEmpty() && playable();
     }
 
     private final class Picture extends UIImage {
-        @Override
-        public void paintContent(CgUiPaintContext context, Box box) {
-            seen = true;
-            super.paintContent(context, box);
-        }
-
         boolean failed() {
             return hasFailed();
         }
