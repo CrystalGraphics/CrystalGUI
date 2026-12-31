@@ -13,6 +13,7 @@ import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
+import com.crystalgui.core.data.CommandTarget;
 import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.dispose.Disposable;
@@ -149,7 +150,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         return () -> {
             if (late != null) late.disconnect();
             if (installed[0] == null) {
-                MappingCommands.unregister(registry);
+                MappingCommands.forget(workbench);
                 return;
             }
             try {
@@ -220,7 +221,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
 
         ScriptWorkbench installed =
                 new ScriptWorkbench(runtimes, console, sessions, panel, registry);
-        ScriptCommands.register(registry, runtimes,
+        ScriptCommands.Host host = new ScriptCommands.Host(runtimes,
                 new ScriptCommands.ScriptSource() {
                     @Override
                     public ScriptRuntime.Compiled compile(Resource script) {
@@ -254,13 +255,16 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
                 // nobody can see is the same as no output, and a first-time user pressing Run and getting
                 // no visible response concludes the button is broken rather than that a panel is shut.
                 () -> showConsole(workbench));
+        installed.host = host;
+        installed.workbench = workbench;
+        LIVE.put(workbench, installed);
+        registry.contribute(ScriptWorkbench.class, ScriptWorkbench::declare);
 
         panel.onClearRequested.connect(console::clear);
         // THE CONSOLE'S OWN VERBS, AND ITS RIGHT-CLICK MENU. Registered here rather than in RunPanels
         // because this is where the Commands is -- and the menu is the reason they are commands at
         // all: a row is built from one, by design, and MenuBuilder being the single path is an invariant
         // this codebase has already paid for.
-        ConsoleCommands.register(registry, panel);
         RunPanels.attachContextMenu(registry, panel);
         panel.onStopRequested.connect(runtimes::stop);
         // A SCRIPT THAT STOPS TO ASK A QUESTION MUST BE ABLE TO ASK IT. The input row IS the prompt --
@@ -272,9 +276,6 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
         // different way to start a script than the keybinding and the palette.
         panel.onRerunRequested.connect(script -> installed.rerun(workbench, script));
 
-        installed.menu = RunMenu.register(registry, workbench, runtimes, sessions,
-                path -> installed.isRunnable(workbench, path),
-                script -> installed.rerun(workbench, script));
         installed.saves = workbench.documents().onDidSave.connect(document -> installed.saved(workbench, document.resource()));
 
         installed.target(workbench);
@@ -313,7 +314,9 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
     }
 
     @Nullable private Disposable starts;
-    @Nullable private Disposable menu;
+    private ScriptCommands.Host host;
+    private WorkbenchContext workbench;
+    private RunBar bar;
     @Nullable private Connection saves;
 
     /** What Run runs with no script named. */
@@ -322,7 +325,7 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
     /** Follows its script through renames and deletions, keeps it with the session, and shows it in the title bar. */
     private void target(WorkbenchContext workbench) {
         lifetime.add(workbench.registerSessionSlice(target));
-        RunBar bar = new RunBar(workbench, runtimes, sessions, target);
+        bar = new RunBar(workbench, runtimes, sessions, target);
         lifetime.add(workbench.addToTitleBar(bar));
         Connection renames = sessions.onDidRetarget.connect(target::retarget);
         Connection opens = workbench.documents().onDidOpen.connect(document -> document.onDidChangeResource.connect(target::retarget));
@@ -334,22 +337,47 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
             opens.disconnect();
             deletions.disconnect();
         });
+    }
+
+    /** Every workbench with scripting, for the commands declared once for all of them. */
+    private static final PerWorkbench<ScriptWorkbench> LIVE = new PerWorkbench<>();
+
+    /** The verbs, each acting on the workbench it was invoked in. */
+    private static void declare(Commands registry) {
+        ScriptCommands.register(registry, context -> {
+            ScriptWorkbench at = LIVE.at(context);
+            return at == null ? null : at.host;
+        });
+        // THE CONSOLE'S OWN VERBS, AND ITS RIGHT-CLICK MENU: a row is built from a command, by design.
+        ConsoleCommands.register(registry, context -> {
+            ScriptWorkbench at = LIVE.at(context);
+            return at == null ? null : at.panel;
+        });
+        RunMenu.register(registry, context -> {
+            ScriptWorkbench at = LIVE.at(context);
+            return at == null ? null : new RunMenu.Here(at.workbench, at.runtimes, at.sessions,
+                    path -> at.isRunnable(at.workbench, path), script -> at.rerun(at.workbench, script));
+        });
         registry.register(Command.of(SHOW_TARGET, "Show in Editor")
                 .menu(ScriptCommands.TITLE_BAR, "2_show", 10)
-                .enabledWhen(context -> target.chosen() != null)
-                .run(() -> {
-                    Resource script = target.chosen();
-                    if (script != null) workbench.open(Resource.of(script.asPath()));
+                .enabledWhen(context -> LIVE.at(context) != null && LIVE.at(context).target.chosen() != null)
+                .run(context -> {
+                    ScriptWorkbench at = LIVE.at(context);
+                    Resource script = at == null ? null : at.target.chosen();
+                    if (script != null) at.workbench.open(Resource.of(script.asPath()));
                 }));
-        lifetime.add(() -> registry.unregister(SHOW_TARGET));
         registry.register(Command.of(CHOOSE_TARGET, "Choose a Script...")
                 .binding("Alt+Shift+F10")
                 .menu(MenuId.MAIN_RUN, "1_run", 40)
-                .menu(RunMenu.MORE.at("1_choose", 10)
-                        .shownWhen(context -> RunMenu.scriptOf(context, path -> isRunnable(workbench, path)) != null))
-                .enabledWhen(context -> bar.hasScripts())
-                .run(bar::chooseAny));
-        lifetime.add(() -> registry.unregister(CHOOSE_TARGET));
+                .menu(RunMenu.MORE.at("1_choose", 10).shownWhen(context -> {
+                    ScriptWorkbench at = LIVE.at(context);
+                    return at != null && RunMenu.scriptOf(context, path -> at.isRunnable(at.workbench, path)) != null;
+                }))
+                .enabledWhen(context -> LIVE.at(context) != null && LIVE.at(context).bar.hasScripts())
+                .run(context -> {
+                    ScriptWorkbench at = LIVE.at(context);
+                    if (at != null) at.bar.chooseAny();
+                }));
     }
 
     /** Picks what Run runs from every script in the projects, as IntelliJ's Alt+Shift+F10. */
@@ -514,16 +542,18 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
      * a moment ago, which is the exact bug this method exists to close.</p>
      */
     private void rerun(WorkbenchContext workbench, @Nullable Resource script) {
+        // SAID TO BE THIS WORKBENCH'S: one command serves them all, and a rerun may be asked by none of them
+        CommandTarget here = workbench instanceof CommandTarget target ? target : null;
         if (script == null) {
-            registry.run(ScriptCommands.RUN);
+            registry.run(ScriptCommands.RUN, CommandContext.of(here));
             return;
         }
         CgPath path = script.asPath();
         if (path == null || workbench.openPaths().contains(path)) {
-            registry.run(ScriptCommands.RUN, new CommandContext(null, script));
+            registry.run(ScriptCommands.RUN, new CommandContext(here, script));
             return;
         }
-        workbench.open(Resource.of(path), EditorOpenOptions.DEFAULT.then(() -> registry.run(ScriptCommands.RUN, new CommandContext(null, script))));
+        workbench.open(Resource.of(path), EditorOpenOptions.DEFAULT.then(() -> registry.run(ScriptCommands.RUN, new CommandContext(here, script))));
     }
 
     /**
@@ -881,12 +911,10 @@ public final class ScriptWorkbench implements WorkbenchExtension, Closeable {
     @Override
     public void close() throws IOException {
         if (starts != null) starts.dispose();
-        if (menu != null) menu.dispose();
+        if (workbench != null) LIVE.remove(workbench);
         if (saves != null) saves.disconnect();
         for (Disposable each : lifetime) each.dispose();
-        ScriptCommands.unregister(registry);
-        ConsoleCommands.unregister(registry);
-        MappingCommands.unregister(registry);
+        if (workbench != null) MappingCommands.forget(workbench);
         runtimes.close();
     }
 }

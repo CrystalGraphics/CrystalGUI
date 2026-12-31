@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -139,17 +140,46 @@ public final class ScriptCommands {
                                 Supplier<Map<String, Object>> bindings,
                                 @Nullable BiConsumer<ScriptRef, Throwable> onFailure,
                                 @Nullable Runnable onStarted) {
+        Host only = new Host(runtimes, source, bindings, onFailure, onStarted);
+        register(registry, context -> only);
+    }
+
+    /** What Run and Stop act on where they were invoked. */
+    public record Host(ScriptRuntimes runtimes, ScriptSource source, @Nullable Supplier<Map<String, Object>> bindings,
+                       @Nullable BiConsumer<ScriptRef, Throwable> onFailure, @Nullable Runnable onStarted) {
+    }
+
+    /**
+     * Registers both commands once for several hosts, each invocation asking {@code at} for its own.
+     *
+     * <pre>{@code
+     * ScriptCommands.register(Commands.process(), context -> hostOf(context));   // null: dimmed there
+     * }</pre>
+     *
+     * <p>A registry shared by several windows needs this form: the other captures one host, and a second
+     * registration takes over every window's Run.</p>
+     */
+    public static void register(Commands registry, Function<CommandContext, Host> at) {
         // IntelliJ's own accelerators, because a Run button people have to find in a palette is a Run
         // button nobody uses. Shift+F10 and Mod+F2 also avoid Mod+R, which the harness already takes for
         // a stylesheet reload — a binding that silently loses to an existing one is worse than none.
         registry.register(Command.of(RUN, "Run")
-                .labelFrom(context -> named("Run", source.canRunCurrent() ? source.current() : null))
+                .labelFrom(context -> {
+                    Host host = at.apply(context);
+                    return named("Run", host != null && host.source().canRunCurrent() ? host.source().current() : null);
+                })
                 .icon(ActionIcons.PLAY, RUN_CLASS)
                 .binding("Shift+F10")
                 .menu(MenuId.MAIN_RUN, "1_run", 10)
                 // A run of a named script is never dimmed by what happens to be in front
-                .enabledWhen(context -> subjectOf(context) != null || source.canRunCurrent())
-                .run(context -> source.compileAsync(subjectOf(context), compiled -> {
+                .enabledWhen(context -> {
+                    Host host = at.apply(context);
+                    return host != null && (subjectOf(context) != null || host.source().canRunCurrent());
+                })
+                .run(context -> {
+                    Host host = at.apply(context);
+                    if (host == null) return;
+                    host.source().compileAsync(subjectOf(context), compiled -> {
                     if (compiled == null || !compiled.successful()) return;
                     // AFTER the compile check, so a file that did not build does not summon an empty
                     // console -- its errors belong to Problems, which is where both references send them.
@@ -157,26 +187,36 @@ public final class ScriptCommands {
                     // a session change is emitted on the SCRIPT's thread, and opening a tool window from
                     // there would build widgets off the UI thread. Here we are still inside the command,
                     // on the thread that invoked it.
-                    if (onStarted != null) onStarted.run();
+                    if (host.onStarted() != null) host.onStarted().run();
                     try {
                         // ASYNC, ALWAYS. Running on the UI thread would mean a script with a slow loop
                         // freezes the frame that is meant to offer the Stop button -- so the one
                         // affordance that could rescue the situation is the one that cannot be reached.
                         // ON THE RUNTIME THAT COMPILED IT, not "the" runtime -- there is one per language.
-                        runtimes.start(compiled,
-                                bindings == null ? Map.of() : bindings.get(), onFailure);
+                        host.runtimes().start(compiled,
+                                host.bindings() == null ? Map.of() : host.bindings().get(), host.onFailure());
                     } catch (Throwable failed) {
-                        if (onFailure != null) onFailure.accept(compiled.ref(), failed);
+                        if (host.onFailure() != null) host.onFailure().accept(compiled.ref(), failed);
                     }
-                })));
+                });
+                }));
 
         registry.register(Command.of(STOP, "Stop")
-                .labelFrom(context -> named("Stop", source.stoppable()))
+                .labelFrom(context -> {
+                    Host host = at.apply(context);
+                    return named("Stop", host == null ? null : host.source().stoppable());
+                })
                 .icon(ActionIcons.STOP, STOP_CLASS)
                 .binding("Mod+F2")
                 .menu(MenuId.MAIN_RUN, "2_stop", 10)
-                .enabledWhen(context -> runtimes.isAnyRunning())
-                .run(() -> runtimes.stop(source.stoppable())));
+                .enabledWhen(context -> {
+                    Host host = at.apply(context);
+                    return host != null && host.runtimes().isAnyRunning();
+                })
+                .run(context -> {
+                    Host host = at.apply(context);
+                    if (host != null) host.runtimes().stop(host.source().stoppable());
+                }));
     }
 
     /** {@code Run 'Orrery.js'}, or null, the plain verb, with nothing to name. */
