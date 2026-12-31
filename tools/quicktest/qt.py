@@ -415,18 +415,47 @@ def argfile(folder, name, args):
     return "@" + path
 
 
-def signatures(java, folder, names):
-    """What other files can see of each class, or {} for a class with no file there."""
-    result = {}
+def seen_classes(folder, name):
+    """The class files of {@code name} that other files can see."""
+    base = os.path.join(folder, name.replace(".", os.sep))
+    files = [base + ".class"] + sorted(f for f in glob.glob(glob.escape(base) + "$*.class")
+                                       if not re.search(r"\$\d", f))
+    return [f for f in files if os.path.exists(f)]
+
+
+def same_bytes(one, other):
+    if [os.path.basename(f) for f in one] != [os.path.basename(f) for f in other]:
+        return False
+    for a, b in zip(one, other):
+        with open(a, "rb") as x, open(b, "rb") as y:
+            if x.read() != y.read():
+                return False
+    return True
+
+
+def signatures(java, files):
+    """What other files can see of each class file, in one javap per few hundred: a launch each takes minutes."""
     javap = os.path.join(os.path.dirname(java), "javap")
-    for name in names:
-        base = os.path.join(folder, name.replace(".", os.sep))
-        files = [base + ".class"] + sorted(f for f in glob.glob(glob.escape(base) + "$*.class")
-                                           if not re.search(r"\$\d", f))
-        files = [f for f in files if os.path.exists(f)]
-        if files:
-            result[name] = subprocess.run([javap, "-package", "-constants", *files], capture_output=True,
-                                          text=True).stdout
+
+    def shown(batch):
+        out = subprocess.run([javap, "-package", "-constants", *batch], capture_output=True, text=True).stdout
+        found = [part for part in re.split(r"(?m)^\}\n", out) if part.strip()]
+        if len(found) == len(batch):
+            return dict(zip(batch, found))
+        if len(batch) == 1:
+            return {batch[0]: out}
+        half = len(batch) // 2
+        return {**shown(batch[:half]), **shown(batch[half:])}
+
+    result, batch, length = {}, [], 0
+    for path in files:
+        if batch and length + len(path) > 24000:  # Windows' command line holds 32767
+            result.update(shown(batch))
+            batch, length = [], 0
+        batch.append(path)
+        length += len(path) + 3
+    if batch:
+        result.update(shown(batch))
     return result
 
 
@@ -467,11 +496,18 @@ def compile_stale(cfg, sources, front, out, work, test_module, tests, wanted):
             continue
         sys.stderr.write(done.stderr)
         changed, removed = set(), False
+        differs = []
         for path in todo:
             name, index = sources.files[path]
-            old = signatures(cfg["JAVA"], sources.classes(index), [name])
-            if old and old != signatures(cfg["JAVA"], out, [name]):
-                changed.add(name.replace(".", "/"))
+            old = seen_classes(sources.classes(index), name)
+            new = seen_classes(out, name)
+            if old and not same_bytes(old, new):
+                differs.append((name, old, new))
+        shown = signatures(cfg["JAVA"], [f for _, old, new in differs for f in old + new])
+        changed.update(name.replace(".", "/") for name, old, new in differs
+                       if [shown[f] for f in old] != [shown[f] for f in new])
+        for path in todo:
+            name, index = sources.files[path]
             dropped = sources.compiled_from(path, out)
             if dropped:
                 sources.drop(index, dropped)
