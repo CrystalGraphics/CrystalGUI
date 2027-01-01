@@ -100,6 +100,8 @@ linkcard {
         border-radius: 50%;
         overflow: hidden;
         object-fit: cover;
+        /* A disc holds the place until the picture arrives */
+        background: rgb(from var(--fg) r g b / 10%);
     }
 
     &::part(site):state(linked),

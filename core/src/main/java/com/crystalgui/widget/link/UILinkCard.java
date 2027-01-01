@@ -423,7 +423,6 @@ public class UILinkCard extends UIElement {
         }
         // A site with none answers its favicon's address with nothing to draw
         if (icon.failed()) icon.setDisplayed(false);
-        if (avatar.failed()) avatar.setDisplayed(false);
         if (player != null && youtube) {
             recover();
             if (player == null) return;
@@ -503,7 +502,7 @@ public class UILinkCard extends UIElement {
         stop();
         if (fresh) {
             // The channel's picture comes after the rest: a card taken down in between still lacks it
-            if (found.authorPicture().isEmpty()) authorPicture(found.authorPage(), load);
+            channelPicture(load);
             return;
         }
         if (WebLink.of(CgWeb.address(href)) == null) return;
@@ -535,7 +534,7 @@ public class UILinkCard extends UIElement {
                 // The channel's picture is not in the oEmbed: what was heard before holds until its page answers
                 if (answer.authorPage().equals(found.authorPage())) answer = answer.withAuthorPicture(found.authorPicture());
                 answered(answer.withIcon(known != null ? known : found.icon()));
-                if (found.authorPicture().isEmpty()) authorPicture(found.authorPage(), mine);
+                channelPicture(mine);
                 if (!RememberedPreviews.iconChecked(YOUTUBE)) siteIcon(YOUTUBE, mine);
             }, () -> readPage(from, mine));
             return;
@@ -566,8 +565,9 @@ public class UILinkCard extends UIElement {
     }
 
     /* A channel's page names its picture as the page's own */
-    private void authorPicture(String page, int mine) {
-        if (WebLink.of(page) == null) return;
+    private void channelPicture(int mine) {
+        String page = found.authorPage();
+        if (!found.authorPicture().isEmpty() || !page.startsWith("https://www.youtube.com/")) return;
         read(page, mine, html -> CgJob.run(() -> LinkPreview.page(html, page).picture()).then(face -> {
             if (mine != load || face.isEmpty()) return;
             LinkPreview with = found.withAuthorPicture(face);
@@ -594,7 +594,11 @@ public class UILinkCard extends UIElement {
             // A server's page asks its server for what it links to, too
             String more = CgWeb.isOfServer(href) ? CgWeb.ofServer(page.oembed()) : page.oembed();
             // A site whose oEmbed fails has still answered with its page
-            read(more, mine, json -> answered(page.withOembed(json)), () -> answered(page));
+            read(more, mine, json -> {
+                answered(page.withOembed(json));
+                // A YouTube address not in the usual form is read as a page, and wants its channel's picture too
+                channelPicture(mine);
+            }, () -> answered(page));
         }), this::gaveUp);
     }
 
@@ -671,7 +675,8 @@ public class UILinkCard extends UIElement {
         String face = theirs ? found.authorPicture() : "";
         if (!face.isEmpty() && CgWeb.isOfServer(href)) face = CgWeb.ofServer(face);
         avatar.src().set(face);
-        avatar.setDisplayed(!face.isEmpty());
+        // A channel's picture arrives after its name, so its place is held for it
+        avatar.setDisplayed(!face.isEmpty() || theirs && found.authorPage().startsWith("https://www.youtube.com/"));
         site.setState(LINKED_STATE, page != null);
         String shown = !title.isEmpty() ? title : !found.title().isEmpty() ? found.title() : CgWeb.address(href);
         headingText.setText(shown);
@@ -714,7 +719,8 @@ public class UILinkCard extends UIElement {
         String mark = !unread ? found.icon() : page.getScheme() + "://" + page.getHost() + "/favicon.ico";
         if (!mark.isEmpty() && CgWeb.isOfServer(href)) mark = CgWeb.ofServer(mark);
         icon.src().set(mark);
-        icon.setDisplayed(!mark.isEmpty());
+        // Held while the address of the icon is still unknown, so the site's name does not move when it arrives
+        icon.setDisplayed(true);
         if (bare) byline.setDisplayed(false);
         heading.setDisplayed(!bare);
         setState(COMPACT_STATE, !art.isEmpty() && found.small());
