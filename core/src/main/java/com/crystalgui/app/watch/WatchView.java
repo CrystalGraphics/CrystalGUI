@@ -1,5 +1,6 @@
 package com.crystalgui.app.watch;
 
+import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.media.CgMedia;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaRef;
@@ -91,6 +92,8 @@ final class WatchView extends UIElement {
     private String failure = "";
     /* The link last entered, which stays in the field */
     private String sent = "";
+    /* The kept link, still to be entered: on the first frame, which knows whether a party is near */
+    private boolean restoring;
     private final CgConfigStorage storage;
 
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
@@ -114,11 +117,10 @@ final class WatchView extends UIElement {
         hint(play, () -> submit(false));
         hint(later, () -> submit(true));
         search.append(link);
-        // Back in the field as it was left, and not played until asked
         String last = storage.read(LINK_FILE);
         if (last != null) {
-            sent = last;
             link.setText(last);
+            restoring = true;
         }
         problem.addClass("watch-problem");
         problem.setDisplayed(false);
@@ -206,6 +208,12 @@ final class WatchView extends UIElement {
             failure = "";
             if (near != null) drop();
         }
+        if (restoring) {
+            restoring = false;
+            // Never over what a screen already has on: that one is everybody's
+            if (party == null || party.ref().isNone()) submit(false);
+            else hints();
+        }
         if (party != null) {
             video.follow(party.media(), remote);
             glow.follow(party.media(), remote);
@@ -236,24 +244,29 @@ final class WatchView extends UIElement {
         return new UIMedia.Remote() {
             @Override
             public void play() {
-                view.play();
+                tell(view::play);
             }
 
             @Override
             public void pause() {
-                view.pause();
+                tell(view::pause);
             }
 
             @Override
             public void seek(double seconds) {
-                view.seek(seconds);
+                tell(() -> view.seek(seconds));
             }
 
             @Override
             public void speed(float times) {
-                view.speed(times);
+                tell(() -> view.speed(times));
             }
         };
+    }
+
+    /* A party is the game thread's; this is the app's own */
+    private static void tell(Runnable ask) {
+        CgHostThread.CLIENT.run(ask);
     }
 
     // ── A link ───────────────────────────────────────────────────────────────
@@ -273,8 +286,8 @@ final class WatchView extends UIElement {
             return;
         }
         if (party != null) {
-            if (later) party.queue(text);
-            else party.cue(text);
+            CgPartyView to = party;
+            tell(later ? () -> to.queue(text) : () -> to.cue(text));
         } else if (ref.kind() == CgMediaRef.Kind.HOSTED || ref.kind() == CgMediaRef.Kind.RELAYED) {
             complain("That plays only at a watch party's screen");
             return;
@@ -311,14 +324,14 @@ final class WatchView extends UIElement {
     }
 
     private void skip() {
-        if (party != null) party.skip();
+        if (party != null) tell(party::skip);
         else if (!mine.isEmpty()) open(mine.remove(0));
         else drop();
     }
 
     /* The card's play */
     private void begin() {
-        if (party != null) party.play();
+        if (party != null) tell(party::play);
         else if (current != null && own == null && looking == null) open(current);
     }
 
@@ -435,6 +448,13 @@ final class WatchView extends UIElement {
             body = "YouTube, or a video file on the web.";
         }
 
+        // Nothing up at all: no screen to draw, only the invitation
+        setState("empty", party == null ? own == null && current == null && looking == null && failure.isEmpty()
+                : status == CgPartyView.Status.IDLE);
+
+        // A message has the screen to itself
+        setState("message", !title.isEmpty());
+
         String shows = title + "\n" + body + "\n" + status;
         if (shows.equals(cardShows)) return;
         cardShows = shows;
@@ -454,7 +474,8 @@ final class WatchView extends UIElement {
     }
 
     private void answer(boolean allow, CgMediaTrust.Scope scope) {
-        if (party != null) party.answer(allow, scope);
+        CgPartyView to = party;
+        if (to != null) tell(() -> to.answer(allow, scope));
     }
 
     // ── Under it and beside it ───────────────────────────────────────────────

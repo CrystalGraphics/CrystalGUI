@@ -14,7 +14,7 @@ import com.crystalgraphics.media.party.CgMediaConfig;
 import com.crystalgraphics.media.party.CgPartyControl;
 import com.crystalgraphics.media.party.CgScreenSpec;
 import com.crystalgraphics.media.party.CgWatchParty;
-import com.crystalgraphics.net.object.CgNetTestRig;
+import com.crystalgraphics.net.object.CgAnchor;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.app.watch.WatchTogether;
@@ -24,7 +24,7 @@ import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.screen.CgUiScreen;
 
 /**
- * A watch party's screen standing in the world, with a server of its own in this process. Escape opens the desktop;
+ * A watch party's screen standing in the world, on the harness's own server. Escape opens the desktop;
  * Watch Together is in its launcher, and on F4. What is pasted there plays on the screen.
  *
  * <pre>{@code
@@ -38,7 +38,6 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
 
     private static final String SHOT = System.getProperty("crystalgui.harness.watch.shot");
 
-    private CgNetTestRig rig;
     private CgWatchParty party;
     private int frames, done, resolved;
 
@@ -50,23 +49,23 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
         ctx.getUi().bind(CgKeyCodes.KEY_F4, WatchTogether.KIND);
     }
 
-    /* Made once the loading screen is gone: a rig's start ends the session it loads in */
+    /*
+     * On the server the harness already runs, never a CgNetTestRig: a rig takes the network over, and the workspace
+     * Crystal and the other apps need goes with it. Anchored globally, since the harness names no players or levels.
+     */
     private void start() {
         CgMediaTrust.storage(new CgInMemoryConfigStorage());
         CgMediaConfig.use(CgMediaConfig.DEFAULTS);
         CgWatchParty.install();
-        rig = CgNetTestRig.of(1);
-        rig.client(0).moveTo(0, 2, 6);
-        party = CgWatchParty.create(rig.at(0, 2.2, 0))
+        party = CgWatchParty.create(CgAnchor.global())
                 .control(CgPartyControl.EVERYONE)
-                .screen(CgScreenSpec.wall(CgScreenSpec.Facing.SOUTH, 6.4f, 3.6f).at(0, 0, 0))
+                .screen(CgScreenSpec.wall(CgScreenSpec.Facing.SOUTH, 6.4f, 3.6f).at(0, 2.2f, 0))
                 .spawn();
     }
 
     @Override
     public void render(HarnessContext ctx, FrameInfo frame) {
-        if (rig == null) start();
-        rig.tick(1);
+        if (party == null) start();
         CgJob.drain();   // a client thread's, as Minecraft's tick does: a site's answer lands here
         HarnessWorld.fire(ctx, ctx.getCamera3D().getViewMatrix(), ctx.getProjection());
         if (SHOT != null) script(ctx);
@@ -150,7 +149,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
 
     @Override
     public void dispose() {
-        if (rig != null) rig.close();
+        if (party != null) party.despawn();
         CgMediaConfig.use(null);
     }
 }

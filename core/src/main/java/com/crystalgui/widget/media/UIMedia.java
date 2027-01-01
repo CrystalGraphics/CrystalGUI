@@ -627,13 +627,22 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         player.volume(volume()).muted(isMuted());
         if (heardFrom.get() != player) {
             heardFrom = new WeakReference<>(player);
-            player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
-            player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
+            player.on(CgMediaEvent.CUECHANGE, here(this::cuesChanged));
+            player.on(CgMediaEvent.LOADEDMETADATA, here(this::tracksRead));
             opened(player);
             wantedQuality = MediaChoice.quality();   // the viewer's own, picked once the qualities are read
         }
         tracksRead();
         joined();
+    }
+
+    /* A player's events come on the thread that opened it, which for a borrowed one is not this element's */
+    Runnable here(Runnable work) {
+        return () -> {
+            UIDocument document = document();
+            if (document == null || document.isCurrent()) work.run();
+            else document.execute(work);
+        };
     }
 
     /** A borrowed player is on show, whatever it had already done. */

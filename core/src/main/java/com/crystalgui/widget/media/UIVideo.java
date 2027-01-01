@@ -637,10 +637,10 @@ public class UIVideo extends UIMedia {
     @Override
     void opened(CgMediaPlayer player) {
         // Paused, there is one picture to draw: when it arrives, and after each seek
-        player.on(CgMediaEvent.LOADEDDATA, this::repaintPicture);
-        player.on(CgMediaEvent.CANPLAY, this::repaintPicture);
-        player.on(CgMediaEvent.SEEKED, this::repaintPicture);
-        player.on(CgMediaEvent.CUECHANGE, this::repaintPicture);
+        player.on(CgMediaEvent.LOADEDDATA, here(this::repaintPicture));
+        player.on(CgMediaEvent.CANPLAY, here(this::repaintPicture));
+        player.on(CgMediaEvent.SEEKED, here(this::repaintPicture));
+        player.on(CgMediaEvent.CUECHANGE, here(this::repaintPicture));
     }
 
     @Override

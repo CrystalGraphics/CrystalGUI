@@ -1,6 +1,7 @@
 /* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
  *
- *   .watch-together                      :state(alone) no screen near, :state(narrow-side) the side put away
+ *   .watch-together                      :state(alone) no screen near, :state(empty) nothing up,
+ *                                        :state(message) words where the picture goes, :state(narrow-side) the side put away
  *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window;
  *                       image.watch-glow      the waiting link's picture, until something plays
  *     .watch-body               the row
@@ -245,6 +246,42 @@ linkcard.watch-waiting {
     flex-direction: row;
     gap: 8px;
     margin-top: 12px;
+}
+
+/* With nothing up, the screen is in the middle of the window */
+.watch-together:state(empty) .watch-main {
+    justify-content: center;
+}
+
+/* A message instead of a picture: one pane of glass with the words straight on it */
+.watch-together:state(message) {
+    .watch-screen {
+        box-sizing: border-box;
+        border: var(--border-width) solid rgb(from var(--fg) r g b / 12%);
+        background: rgb(from var(--fg) r g b / 5%);
+        box-shadow: none;
+    }
+
+    .watch-video {
+        display: none;
+    }
+
+    .watch-card {
+        background: transparent;
+        backdrop-filter: none;
+        box-shadow: none;
+        color: var(--fg);
+    }
+
+    .watch-card-icon {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 12px;
+    }
+
+    .watch-card-body {
+        color: rgb(from var(--fg) r g b / 60%);
+    }
 }
 
 /* ── Under it ─────────────────────────────────────────────────────────────────────────────────────────────── */
