@@ -45,7 +45,10 @@ final class ChromeTree {
                     if (part[0].equals("T")) {
                         parent.append(HtmlNode.text(text(part[2])));
                     } else {
-                        last = HtmlNode.element(part[2].toLowerCase(Locale.ROOT));
+                        // A drawing keeps its namespace and the case of its names: the view reads it as SVG
+                        last = part[2].equals("svg") || parent.space() == HtmlNode.Space.SVG
+                                ? HtmlNode.element(HtmlNode.Space.SVG, part[2], new ArrayList<>())
+                                : HtmlNode.element(part[2].toLowerCase(Locale.ROOT));
                         parent.append(last);
                         open.add(last);
                     }
@@ -58,14 +61,14 @@ final class ChromeTree {
     }
 
     private static void attribute(HtmlNode element, String name, String value) {
-        // The sheet has it as a rule, its files found
-        if (name.equals("style")) return;
+        // The sheet has it as a rule, its files found; a drawing reads its own too, as rules reach no shape in it
+        if (name.equals("style") && element.space() != HtmlNode.Space.SVG) return;
         if (!name.equals(PICTURE)) {
             // Written before the picture's own address, which is the one there is
             if (!name.equals("src") && !name.equals("srcset") && !name.equals("data")) element.offer(new HtmlAttribute(name, value));
             return;
         }
-        if (!element.is("svg")) {
+        if (!element.name().equals("svg")) {
             element.offer(new HtmlAttribute(element.is("object") ? "data" : "src", value));
             return;
         }
