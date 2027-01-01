@@ -310,7 +310,7 @@ public final class ProjectWindows {
             return;
         }
         UIDocument shell = layer.document();
-        double pause = EffectTiming.of(frame, "--projects-swap-delay", "200ms").duration() / 1000d;
+        double pause = EffectTiming.of(frame, "--projects-swap-delay", "100ms").duration() / 1000d;
         // Timed on the layer, which outlives the window and its application
         frame.onDestroyed.connect(() -> shell.scheduler().after(layer, pause, next));
         // Played out: the host's own close ends a window at once
