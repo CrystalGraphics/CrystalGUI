@@ -860,6 +860,8 @@ public final class BoxPainter {
             walk.opacity(opacity);
             CgTrace.add(UiTrace.FRAME, walk.draws() ? "filters-painted" : "filters-kept", 1);
             if (walk.draws()) {
+                // With no filter or mask nothing further down places it, and the picture would be drawn off itself
+                pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
                 paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, false);
             }
         } finally {
