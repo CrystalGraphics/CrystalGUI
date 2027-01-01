@@ -1,29 +1,29 @@
-/* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
+/* Crystal Cinema: a link field, the video it plays with its own light around it, and what comes next beside it.
  *
- *   .watch-together                      :state(empty) nothing up,
+ *   .crystal-cinema                      :state(empty) nothing up,
  *                                        :state(message) words where the picture goes,
  *                                        :state(side-open) the side over a narrow window's video.
  *                                        A small window is the picture alone
- *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window;
- *                       image.watch-glow      the waiting link's picture, until something plays
- *     .watch-body               the row
- *     .watch-main
- *       .watch-search           searchfield.watch-link.search-pill, .watch-hint inside it
- *       .watch-problem          why a link was not taken
- *       .watch-stage
- *         .watch-screen         the card: video.watch-video
- *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
- *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-who of .watch-by,
- *                               .watch-side-toggle)
- *     .watch-side               one panel: .watch-heading (.watch-count), .watch-empty, .watch-panel-head
- *                               (-title, -about), .watch-list (:state(arriving)) of .watch-row (:state(shown))
- *                               and .watch-item (:state(shown) playing; -marker, .watch-thumb of .watch-picture and
- *                               .watch-length, -words of -name, -from), .watch-pick where a press plays it and a
- *                               drag moves it, .watch-queued in Up next; :state(held) in the hand
+ *     .cinema-backdrop > video.cinema-glow      what plays, far out of focus, behind the whole window;
+ *                       image.cinema-glow      the waiting link's picture, until something plays
+ *     .cinema-body               the row
+ *     .cinema-main
+ *       .cinema-search           searchfield.cinema-link.search-pill, .cinema-hint inside it
+ *       .cinema-problem          why a link was not taken
+ *       .cinema-stage
+ *         .cinema-screen         the card: video.cinema-video
+ *         .cinema-middle         .cinema-card (.cinema-card-title, -body, -buttons)
+ *       .cinema-now              .cinema-title over .cinema-byline (.cinema-site-icon, .cinema-who of .cinema-by,
+ *                               .cinema-side-toggle)
+ *     .cinema-side               one panel: .cinema-heading (.cinema-count), .cinema-empty, .cinema-panel-head
+ *                               (-title, -about), .cinema-list (:state(arriving)) of .cinema-row (:state(shown))
+ *                               and .cinema-item (:state(shown) playing; -marker, .cinema-thumb of .cinema-picture and
+ *                               .cinema-length, -words of -name, -from), .cinema-pick where a press plays it and a
+ *                               drag moves it, .cinema-queued in Up next; :state(held) in the hand
  */
 
 /* The launcher's glass. On the root, which is what the window looks for: it then shows the world behind its page */
-.watch-together {
+.crystal-cinema {
     width: 100%;
     height: 100%;
     backdrop-filter: var(--launcher-glass) fallback(var(--launcher-bg));
@@ -33,18 +33,18 @@
 }
 
 /* A window lays the root out as a column, whatever its own class says, so the row is in here */
-.watch-body {
+.cinema-body {
     display: flex;
     flex-direction: row;
     width: 100%;
     height: 100%;
     overflow: hidden;
     color: var(--launcher-fg);
-    container: watch-body / size;
+    container: cinema-body / size;
 }
 
 /* As wide as the video can be with the field and its title in view, and no wider: the side has the rest */
-.watch-main {
+.cinema-main {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -61,13 +61,13 @@
     }
 
     /* The column never scrolls: where its width would make the picture too tall, the picture is narrower */
-    > .watch-stage {
+    > .cinema-stage {
         align-self: center;
         width: min(100%, calc((100cqh - 244px - var(--window-title-height)) * 16 / 9));
     }
 
-    /* The window's title bar is over the page (desktop/watch-window.css) */
-    .watch-together.in-window & {
+    /* The window's title bar is over the page (desktop/cinema-window.css) */
+    .crystal-cinema.in-window & {
         padding-top: calc(var(--window-title-height) + 8px);
     }
 }
@@ -75,7 +75,7 @@
 
 /* ── The link ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
-.watch-search {
+.cinema-search {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -83,7 +83,7 @@
 }
 
 /* The launcher's own search pill, the width of the page */
-.watch-link {
+.cinema-link {
     width: 100%;
     /* Only a wash: the window is glass already, and its light is the link's own picture */
     background: rgb(from var(--fg) r g b / 7%);
@@ -96,7 +96,7 @@
 }
 
 /* What Enter does, said inside the field */
-.watch-hint {
+.cinema-hint {
     height: 28px;
     padding-inline: 10px;
     border-radius: var(--radius-pill);
@@ -110,7 +110,7 @@
     }
 }
 
-.watch-button {
+.cinema-button {
     height: 44px;
     padding-inline: 18px;
     border-radius: var(--radius-pill);
@@ -121,7 +121,7 @@
     }
 }
 
-.watch-go {
+.cinema-go {
     background: var(--accent);
     color: var(--fg-on-accent);
     font-weight: 600;
@@ -131,7 +131,7 @@
     }
 }
 
-.watch-problem {
+.cinema-problem {
     padding-inline: 14px;
     color: var(--error);
     font-size: var(--font-size-small);
@@ -139,7 +139,7 @@
 
 /* ── The screen ───────────────────────────────────────────────────────────────────────────────────────────── */
 
-.watch-backdrop {
+.cinema-backdrop {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -148,7 +148,7 @@
 }
 
 /* The running film itself, far out of focus, past the edges as a link card's picture is */
-.watch-glow {
+.cinema-glow {
     position: absolute;
     left: -60px;
     top: -60px;
@@ -159,32 +159,32 @@
     filter: var(--link-card-glow);
 }
 
-.watch-stage {
+.cinema-stage {
     display: flex;
     flex-direction: column;
     position: relative;
 }
 
-.watch-screen {
+.cinema-screen {
     display: flex;
     flex-direction: column;
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: var(--radius-card);
-    background: var(--watch-screen-bg);
+    background: var(--cinema-screen-bg);
     box-shadow: var(--link-card-shadow);
 }
 
 /* The link's card, cut down to its picture and button: the app already says the rest under it */
-linkcard.watch-waiting {
+linkcard.cinema-waiting {
     position: absolute;
     inset: 0;
     max-width: none;
     padding: 0;
     border: none;
     border-radius: inherit;
-    background: var(--watch-screen-bg);
+    background: var(--cinema-screen-bg);
     box-shadow: none;
 
     &::part(backdrop),
@@ -201,13 +201,13 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-video {
+.cinema-video {
     width: 100%;
     height: 100%;
 }
 
 /* Over the screen and out of its way: only the card itself takes a press */
-.watch-middle {
+.cinema-middle {
     display: flex;
     flex-direction: column;
     position: absolute;
@@ -221,7 +221,7 @@ linkcard.watch-waiting {
 }
 
 /* A dialog, over the picture */
-.watch-card {
+.cinema-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -236,26 +236,26 @@ linkcard.watch-waiting {
     pointer-events: auto;
 }
 
-.watch-card-icon {
+.cinema-card-icon {
     width: 40px;
     height: 40px;
     margin-bottom: 4px;
-    overlay: icon("crystalgui:apps/watch-together");
+    overlay: icon("crystalgui:apps/crystal-cinema");
 }
 
-.watch-card-title {
+.cinema-card-title {
     font-size: var(--font-size-title);
     font-weight: 600;
     text-align: center;
 }
 
-.watch-card-body {
+.cinema-card-body {
     color: rgb(from var(--dialog-fg) r g b / 70%);
     font-size: var(--font-size-small);
     text-align: center;
 }
 
-.watch-card-buttons {
+.cinema-card-buttons {
     display: flex;
     flex-direction: row;
     gap: 8px;
@@ -263,37 +263,37 @@ linkcard.watch-waiting {
 }
 
 /* With nothing up, the screen is in the middle of the window */
-.watch-together:state(empty) .watch-main {
+.crystal-cinema:state(empty) .cinema-main {
     justify-content: center;
 }
 
 /* A message instead of a picture: one pane of glass with the words straight on it */
-.watch-together:state(message) {
-    .watch-screen {
+.crystal-cinema:state(message) {
+    .cinema-screen {
         box-sizing: border-box;
         border: var(--border-width) solid rgb(from var(--fg) r g b / 12%);
         background: rgb(from var(--fg) r g b / 5%);
         box-shadow: none;
     }
 
-    .watch-video {
+    .cinema-video {
         display: none;
     }
 
-    .watch-card {
+    .cinema-card {
         background: transparent;
         backdrop-filter: none;
         box-shadow: none;
         color: var(--fg);
     }
 
-    .watch-card-icon {
+    .cinema-card-icon {
         width: 64px;
         height: 64px;
         margin-bottom: 12px;
     }
 
-    .watch-card-body {
+    .cinema-card-body {
         color: rgb(from var(--fg) r g b / 60%);
     }
 }
@@ -301,7 +301,7 @@ linkcard.watch-waiting {
 /* ── Under it ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /* The side's panel again, under the video, down to where the side ends */
-.watch-now {
+.cinema-now {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -313,20 +313,20 @@ linkcard.watch-waiting {
     background: rgb(0 0 0 / 30%);
 }
 
-.watch-main > .watch-now {
+.cinema-main > .cinema-now {
     flex-grow: 1;
 }
 
 /* Two lines of it at most */
-.watch-title {
+.cinema-title {
     width: 100%;
-    max-height: calc(var(--watch-title-size) * 2.8);
+    max-height: calc(var(--cinema-title-size) * 2.8);
     overflow: hidden;
-    font-size: var(--watch-title-size);
+    font-size: var(--cinema-title-size);
     font-weight: 700;
 }
 
-.watch-byline {
+.cinema-byline {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -334,7 +334,7 @@ linkcard.watch-waiting {
     height: 40px;
 }
 
-.watch-who {
+.cinema-who {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -343,7 +343,7 @@ linkcard.watch-waiting {
     gap: 4px;
 }
 
-.watch-site-icon {
+.cinema-site-icon {
     width: 16px;
     height: 16px;
     object-fit: contain;
@@ -358,7 +358,7 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-by:state(linked) {
+.cinema-by:state(linked) {
     cursor: pointer;
 
     &:hover {
@@ -366,7 +366,7 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-by {
+.cinema-by {
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -376,7 +376,7 @@ linkcard.watch-waiting {
     font-weight: 600;
 }
 
-.watch-quiet {
+.cinema-quiet {
     height: 36px;
     padding-inline: 18px;
     font-size: var(--font-size-caption);
@@ -384,7 +384,7 @@ linkcard.watch-waiting {
 
 /* ── The side: a playlist's panel, as a video site lays one out ───────────────────────────────────────────── */
 
-.watch-side {
+.cinema-side {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -402,62 +402,62 @@ linkcard.watch-waiting {
     scrollbar-width: thin;
     scrollbar-color: rgb(from var(--fg) r g b / 30%) transparent;
 
-    .watch-together.in-window & {
+    .crystal-cinema.in-window & {
         margin-top: calc(var(--window-title-height) + 8px);
     }
 }
 
-.watch-side-toggle {
+.cinema-side-toggle {
     display: none;
 }
 
 /* Too narrow for both: the video has the window, and the side comes on asking */
-@container watch-body (max-width: 760px) {
-    .watch-main {
+@container cinema-body (max-width: 760px) {
+    .cinema-main {
         width: 100%;
     }
 
-    .watch-side {
+    .cinema-side {
         display: none;
 
-        .watch-together:state(side-open) & {
+        .crystal-cinema:state(side-open) & {
             display: flex;
         }
     }
 
-    .watch-side-toggle {
+    .cinema-side-toggle {
         display: flex;
     }
 }
 
 /* Too small for the page: the picture is the window, as a picture-in-picture is. Not with nothing up, or there
  * would be nowhere to paste */
-@container watch-body (max-width: 480px) or (max-height: 480px) {
-    .watch-together:not(:state(empty)) {
-        .watch-search,
-        .watch-problem,
-        .watch-now,
-        .watch-side {
+@container cinema-body (max-width: 480px) or (max-height: 480px) {
+    .crystal-cinema:not(:state(empty)) {
+        .cinema-search,
+        .cinema-problem,
+        .cinema-now,
+        .cinema-side {
             display: none;
         }
 
-        .watch-main {
+        .cinema-main {
             width: 100%;
             padding: 0;
             gap: 0;
         }
 
-        &.in-window .watch-main {
+        &.in-window .cinema-main {
             padding-top: var(--window-title-height);
         }
 
-        .watch-main > .watch-stage {
+        .cinema-main > .cinema-stage {
             width: 100%;
             height: 0;
             flex-grow: 1;
         }
 
-        .watch-screen {
+        .cinema-screen {
             height: 100%;
             aspect-ratio: auto;
             border-radius: 0;
@@ -466,7 +466,7 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-heading {
+.cinema-heading {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -476,19 +476,19 @@ linkcard.watch-waiting {
     font-weight: 600;
 }
 
-.watch-count {
+.cinema-count {
     color: rgb(from var(--fg) r g b / 50%);
 }
 
 /* As many columns as the side has room for */
-.watch-list {
+.cinema-list {
     display: grid;
     flex-shrink: 0;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 4px 8px;
 }
 
-.watch-row {
+.cinema-row {
     width: 100%;
     height: 36px;
     overflow: hidden;
@@ -508,7 +508,7 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-panel-head {
+.cinema-panel-head {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -517,7 +517,7 @@ linkcard.watch-waiting {
     border-bottom: var(--border-width) solid rgb(from var(--fg) r g b / 10%);
 }
 
-.watch-panel-title {
+.cinema-panel-title {
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -526,14 +526,14 @@ linkcard.watch-waiting {
     font-weight: 700;
 }
 
-.watch-panel-about {
+.cinema-panel-about {
     width: 100%;
     color: rgb(from var(--fg) r g b / 55%);
     font-size: var(--font-size-caption);
 }
 
 /* A playlist's rows: flat, the playing one tinted and pointed at */
-.watch-item {
+.cinema-item {
     display: flex;
     flex-direction: row;
     flex-shrink: 0;
@@ -549,7 +549,7 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-pick {
+.cinema-pick {
     cursor: pointer;
     transition: scale var(--motion-fade-fast);
 
@@ -568,23 +568,23 @@ linkcard.watch-waiting {
     }
 }
 
-.watch-queued {
-    animation: watch-row-in var(--motion-fade-fast) both;
+.cinema-queued {
+    animation: cinema-row-in var(--motion-fade-fast) both;
 }
 
-.watch-item-marker {
+.cinema-item-marker {
     width: 12px;
     flex-shrink: 0;
     font-size: var(--font-size-caption);
     text-align: center;
     opacity: 0;
 
-    .watch-item:state(shown) & {
+    .cinema-item:state(shown) & {
         opacity: 0.7;
     }
 }
 
-.watch-thumb {
+.cinema-thumb {
     width: 112px;
     aspect-ratio: 16 / 9;
     flex-shrink: 0;
@@ -594,14 +594,14 @@ linkcard.watch-waiting {
     background: rgb(from var(--fg) r g b / 10%);
 }
 
-.watch-picture {
+.cinema-picture {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
 /* On the picture, so white on black in every theme */
-.watch-length {
+.cinema-length {
     position: absolute;
     right: 4px;
     bottom: 4px;
@@ -613,7 +613,7 @@ linkcard.watch-waiting {
     font-weight: 600;
 }
 
-.watch-item-words {
+.cinema-item-words {
     display: flex;
     flex-direction: column;
     width: 0;
@@ -622,14 +622,14 @@ linkcard.watch-waiting {
 }
 
 /* Two lines of it */
-.watch-item-name {
+.cinema-item-name {
     width: 100%;
     line-clamp: 2;
     font-size: var(--font-size-small);
     font-weight: 600;
 }
 
-.watch-item-from {
+.cinema-item-from {
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -638,7 +638,7 @@ linkcard.watch-waiting {
     font-size: var(--font-size-caption);
 }
 
-.watch-empty {
+.cinema-empty {
     width: 100%;
     box-sizing: border-box;
     padding: 8px 12px;
@@ -647,22 +647,22 @@ linkcard.watch-waiting {
 }
 
 /* Rows that had to be fetched slide in one after another */
-@keyframes watch-row-in {
+@keyframes cinema-row-in {
     from {
         opacity: 0;
         transform: translateY(10px);
     }
 }
 
-.watch-list:state(arriving) > .watch-pick {
-    animation: watch-row-in var(--motion-fade-fast) both;
+.cinema-list:state(arriving) > .cinema-pick {
+    animation: cinema-row-in var(--motion-fade-fast) both;
 
-    &:nth-child(2) { animation-delay: calc(var(--watch-row-stagger) * 1); }
-    &:nth-child(3) { animation-delay: calc(var(--watch-row-stagger) * 2); }
-    &:nth-child(4) { animation-delay: calc(var(--watch-row-stagger) * 3); }
-    &:nth-child(5) { animation-delay: calc(var(--watch-row-stagger) * 4); }
-    &:nth-child(6) { animation-delay: calc(var(--watch-row-stagger) * 5); }
-    &:nth-child(7) { animation-delay: calc(var(--watch-row-stagger) * 6); }
-    &:nth-child(8) { animation-delay: calc(var(--watch-row-stagger) * 7); }
-    &:nth-child(n+9) { animation-delay: calc(var(--watch-row-stagger) * 8); }
+    &:nth-child(2) { animation-delay: calc(var(--cinema-row-stagger) * 1); }
+    &:nth-child(3) { animation-delay: calc(var(--cinema-row-stagger) * 2); }
+    &:nth-child(4) { animation-delay: calc(var(--cinema-row-stagger) * 3); }
+    &:nth-child(5) { animation-delay: calc(var(--cinema-row-stagger) * 4); }
+    &:nth-child(6) { animation-delay: calc(var(--cinema-row-stagger) * 5); }
+    &:nth-child(7) { animation-delay: calc(var(--cinema-row-stagger) * 6); }
+    &:nth-child(8) { animation-delay: calc(var(--cinema-row-stagger) * 7); }
+    &:nth-child(n+9) { animation-delay: calc(var(--cinema-row-stagger) * 8); }
 }

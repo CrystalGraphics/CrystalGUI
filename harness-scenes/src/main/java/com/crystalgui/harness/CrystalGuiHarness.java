@@ -193,7 +193,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
         reg.register(
             SceneDescriptor.builder("cgui-watch-party").uiOnly()
-                .description("A watch party's screen in the world, driven by the Watch Together app (F4, or the launcher)")
+                .description("A watch party's screen in the world, driven by the Crystal Cinema app (F4, or the launcher)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)

@@ -102,7 +102,7 @@
 @import "apps/ui-builder/paste-attributes.css" layer(apps);
 @import "apps/application.css" layer(apps);
 @import "apps/samples.css" layer(apps);
-@import "apps/watch.css" layer(apps);
+@import "apps/cinema.css" layer(apps);
 @import "apps/ui-builder/canvas.css" layer(apps);
 @import "apps/ui-builder/hierarchy.css" layer(apps);
 @import "apps/ui-builder/inspector.css" layer(apps);
@@ -127,7 +127,7 @@
 @import "desktop/taskbar-designer.css" layer(desktop);
 @import "desktop/failure.css" layer(desktop);
 @import "desktop/projects-window.css" layer(desktop);
-@import "desktop/watch-window.css" layer(desktop);
+@import "desktop/cinema-window.css" layer(desktop);
 @import "desktop/game-screen.css" layer(desktop);
 @import "desktop/editor-window.css" layer(desktop);
 @import "desktop/zoom-indicator.css" layer(desktop);

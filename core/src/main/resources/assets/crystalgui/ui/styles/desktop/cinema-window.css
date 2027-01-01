@@ -1,10 +1,10 @@
-/* Watch Together's window: its title bar floats clear over the page, so the film's light fills the whole frame.
+/* Crystal Cinema's window: its title bar floats clear over the page, so the film's light fills the whole frame.
  *
- *   window.app-crystalgui-watch-together
+ *   window.app-crystalgui-crystal-cinema
  *     .window-title-bar          over the page, nothing of its own behind it
- *     .window-content            the whole frame; the app pads itself clear of the bar (apps/watch.css)
+ *     .window-content            the whole frame; the app pads itself clear of the bar (apps/cinema.css)
  */
-window.app-crystalgui-watch-together {
+window.app-crystalgui-crystal-cinema {
     > .window-title-bar {
         position: absolute;
         left: 0;

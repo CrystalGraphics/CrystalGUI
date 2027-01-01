@@ -17,7 +17,7 @@ import com.crystalgraphics.media.party.CgWatchParty;
 import com.crystalgraphics.net.object.CgAnchor;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
-import com.crystalgui.app.watch.WatchTogether;
+import com.crystalgui.app.cinema.CrystalCinema;
 import com.crystalgui.application.Application;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -25,7 +25,7 @@ import com.crystalgui.screen.CgUiScreen;
 
 /**
  * A watch party's screen standing in the world, on the harness's own server. Escape opens the desktop;
- * Watch Together is in its launcher, and on F4. What is pasted there plays on the screen.
+ * Crystal Cinema is in its launcher, and on F4. What is pasted there plays on the screen.
  *
  * <pre>{@code
  * ./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-watch-party"
@@ -46,7 +46,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
         ctx.getCamera3D().moveCamera(0f, 2f, 6f);
         ctx.getCamera3D().setYaw(0f);
         ctx.getCamera3D().setPitch(0f);
-        ctx.getUi().bind(CgKeyCodes.KEY_F4, WatchTogether.KIND);
+        ctx.getUi().bind(CgKeyCodes.KEY_F4, CrystalCinema.KIND);
     }
 
     /*
@@ -73,7 +73,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
 
     private void script(HarnessContext ctx) {
         frames++;
-        if (frames == 5) ctx.getUi().open(WatchTogether.KIND);
+        if (frames == 5) ctx.getUi().open(CrystalCinema.KIND);
         // The desktop brings a window back where it was last left, which may be half off the picture
         if (frames == 400) place(80);
         if (frames == 420) ctx.getArtifactService().requestCapture("idle");
@@ -120,7 +120,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
     private static void place(int left) {
         CgUiScreen.run(() -> {
             Desktop desktop = CgUiScreen.desktop();
-            for (Application app : desktop.applications().running(WatchTogether.KIND)) {
+            for (Application app : desktop.applications().running(CrystalCinema.KIND)) {
                 DesktopApplicationHost.mainOf(app).frame().moveTo(left, 8).resizeTo(1120, 660);
             }
         });

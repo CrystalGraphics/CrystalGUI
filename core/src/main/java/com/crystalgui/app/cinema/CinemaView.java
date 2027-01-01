@@ -1,4 +1,4 @@
-package com.crystalgui.app.watch;
+package com.crystalgui.app.cinema;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.job.CgJob;
@@ -59,7 +59,7 @@ import javax.annotation.Nullable;
  * With a watch party near, the video is the party's own player, so nothing is fetched twice, and play, pause, seek and
  * speed ask the server. With none, the app owns a player and a queue of its own.
  */
-final class WatchView extends UIElement {
+final class CinemaView extends UIElement {
 
     private static final String LINK_FILE = "link.txt";
     /* A video watched to a line: its link, a tab, its title. Newest first */
@@ -105,7 +105,7 @@ final class WatchView extends UIElement {
     private final UIText queueEmpty = new UIText("Drag a video here, or Shift+Enter on a link");
     private final UIText moreTitle = new UIText("");
     private final UIText moreAbout = new UIText("");
-    private final UIElement moreHead = part("watch-panel-head");
+    private final UIElement moreHead = part("cinema-panel-head");
     private final UIElement more = new UIElement();
 
     /* The party shown, and the controls that ask it */
@@ -175,14 +175,14 @@ final class WatchView extends UIElement {
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
     private String cardShows = "-", sideShows = "-";
 
-    WatchView(CgConfigStorage storage) {
+    CinemaView(CgConfigStorage storage) {
         this.storage = storage;
-        addClass("watch-together");
+        addClass("crystal-cinema");
         // The web's certificates are read on first use, which is otherwise the first link's wait
         CgJob.executor(CgJobLane.BACKGROUND).execute(CgWebTrust::socketFactory);
 
-        UIElement search = part("watch-search");
-        link.addClass("watch-link");
+        UIElement search = part("cinema-search");
+        link.addClass("cinema-link");
         link.addClass("search-pill");   // the launcher's
         link.setPlaceholder("Paste a YouTube or video link");
         link.field().setPlaceholderShownUnfocused(true);
@@ -200,72 +200,72 @@ final class WatchView extends UIElement {
             link.setText(last);
             restoring = true;
         }
-        problem.addClass("watch-problem");
+        problem.addClass("cinema-problem");
         problem.setDisplayed(false);
 
-        UIElement stage = part("watch-stage");
-        glow.addClass("watch-glow");
+        UIElement stage = part("cinema-stage");
+        glow.addClass("cinema-glow");
         glow.controls(false);
-        UIElement screen = part("watch-screen");
-        video.addClass("watch-video");
-        waiting.addClass("watch-waiting");
+        UIElement screen = part("cinema-screen");
+        video.addClass("cinema-video");
+        waiting.addClass("cinema-waiting");
         waiting.setDisplayed(false);
         waiting.onPlay(this::begin);
         screen.append(video, waiting);
-        card.addClass("watch-card");
-        cardTitle.addClass("watch-card-title");
-        cardBody.addClass("watch-card-body");
-        cardButtons.addClass("watch-card-buttons");
-        card.append(part("watch-card-icon"), cardTitle, cardBody, cardButtons);
-        UIElement middle = part("watch-middle");
+        card.addClass("cinema-card");
+        cardTitle.addClass("cinema-card-title");
+        cardBody.addClass("cinema-card-body");
+        cardButtons.addClass("cinema-card-buttons");
+        card.append(part("cinema-card-icon"), cardTitle, cardBody, cardButtons);
+        UIElement middle = part("cinema-middle");
         middle.append(card);
         stage.append(screen, middle);
 
-        now.addClass("watch-now");
-        title.addClass("watch-title");
-        siteIcon.addClass("watch-site-icon");
-        by.addClass("watch-by");
+        now.addClass("cinema-now");
+        title.addClass("cinema-title");
+        siteIcon.addClass("cinema-site-icon");
+        by.addClass("cinema-by");
         by.onMouseDown.connect(event -> {
             URI channel = WebLink.of(waiting.preview().authorPage());
             if (event.getButtonId() == 0 && channel != null) WebLink.open(channel);
         });
         // Only in a window too narrow to keep the side beside the video
         quiet(upNext, () -> setState("side-open", !hasState("side-open")));
-        upNext.addClass("watch-side-toggle");
-        UIElement byline = part("watch-byline");
-        UIElement who = part("watch-who");
+        upNext.addClass("cinema-side-toggle");
+        UIElement byline = part("cinema-byline");
+        UIElement who = part("cinema-who");
         who.append(by);
         byline.append(siteIcon, who, upNext);
         now.append(title, byline);
 
-        UIElement main = part("watch-main");
+        UIElement main = part("cinema-main");
         main.append(search, problem, stage, now);
 
-        side.addClass("watch-side");
-        screens.addClass("watch-list");
-        queue.addClass("watch-list");
-        more.addClass("watch-list");
-        queued.addClass("watch-count");
-        queueEmpty.addClass("watch-empty");
-        moreTitle.addClass("watch-panel-title");
-        moreAbout.addClass("watch-panel-about");
+        side.addClass("cinema-side");
+        screens.addClass("cinema-list");
+        queue.addClass("cinema-list");
+        more.addClass("cinema-list");
+        queued.addClass("cinema-count");
+        queueEmpty.addClass("cinema-empty");
+        moreTitle.addClass("cinema-panel-title");
+        moreAbout.addClass("cinema-panel-about");
         moreHead.append(moreTitle, moreAbout);
         side.append(screensHead, screens, queueHead, queue, queueEmpty, moreHead, more);
         reorder = new DragReorder(side);
-        WatchCommands.register();
+        CinemaCommands.register();
         // On the view, never a row: a menu is a child of what it is attached to, and a press on it would press the row
         ContextMenu.attach(this, Commands.process(),
-                on -> videoRow(on) == null ? null : ContextMenu.of(WatchCommands.QUEUE_ITEM));
+                on -> videoRow(on) == null ? null : ContextMenu.of(CinemaCommands.QUEUE_ITEM));
         readKept();
 
         // The row is not this element: a window lays its content's root out as a column
-        UIElement body = part("watch-body");
+        UIElement body = part("cinema-body");
         body.append(main, side);
         // The whole window lit by what is playing, as a link card is by its picture
-        UIElement backdrop = part("watch-backdrop");
+        UIElement backdrop = part("cinema-backdrop");
         backdrop.setHitTest(false);
         glow.setHitTest(false);
-        lit.addClass("watch-glow");
+        lit.addClass("cinema-glow");
         lit.setHitTest(false);
         lit.setDisplayed(false);
         backdrop.append(glow, lit);
@@ -578,8 +578,8 @@ final class WatchView extends UIElement {
         Video known = Stream.concat(mix.stream(), recent.stream()).filter(v -> v.ref().equals(ref)).findFirst().orElse(null);
         UIElement row = row(ref, titles.getOrDefault(ref, ""), known == null ? site(ref) : known.channel(),
                 known == null ? "" : known.length(), thumbs);
-        row.addClass("watch-pick");
-        row.addClass("watch-queued");
+        row.addClass("cinema-pick");
+        row.addClass("cinema-queued");
         row.onMouseDown.connect(event -> {
             if (event.getButtonId() != 0 || predicted != null) return;
             pressed = row;
@@ -762,7 +762,7 @@ final class WatchView extends UIElement {
     }
 
     private void hint(Button button, Runnable press) {
-        button.addClass("watch-hint");
+        button.addClass("cinema-hint");
         button.onPressed.connect(press::run);
         button.setDisplayed(false);
         link.addOption(button);
@@ -923,9 +923,9 @@ final class WatchView extends UIElement {
         if (status == CgPartyView.Status.ASKING) {
             cardButtons.append(button("Not now", "", () -> answer(false, CgMediaTrust.Scope.ONCE)),
                     button("Just this once", "", () -> answer(true, CgMediaTrust.Scope.ONCE)),
-                    button("Allow here", "watch-go", () -> answer(true, CgMediaTrust.Scope.SERVER)));
+                    button("Allow here", "cinema-go", () -> answer(true, CgMediaTrust.Scope.SERVER)));
         } else if (status == CgPartyView.Status.REFUSED) {
-            cardButtons.append(button("Load it", "watch-go", () -> answer(true, CgMediaTrust.Scope.SERVER)));
+            cardButtons.append(button("Load it", "cinema-go", () -> answer(true, CgMediaTrust.Scope.SERVER)));
         }
     }
 
@@ -992,7 +992,7 @@ final class WatchView extends UIElement {
         screens.removeAll();
         for (int i = 0; i < all.size(); i++) {
             CgPartyView view = all.get(i);
-            Button row = button("Screen " + (i + 1) + " · " + called(view), "watch-row", () -> {
+            Button row = button("Screen " + (i + 1) + " · " + called(view), "cinema-row", () -> {
                 party = view;
                 remote = controls(view);
             });
@@ -1042,7 +1042,7 @@ final class WatchView extends UIElement {
     /* A row that a press plays and a drag queues */
     private UIElement picked(Video video) {
         UIElement row = row(video.ref(), video.title(), video.channel(), video.length(), true);
-        row.addClass("watch-pick");
+        row.addClass("cinema-pick");
         row.onMouseDown.connect(event -> {
             if (event.getButtonId() != 0) return;
             pressed = row;
@@ -1073,27 +1073,27 @@ final class WatchView extends UIElement {
 
     /* A playlist's row: the thumbnail with its length, then the name over the channel */
     private static UIElement row(CgMediaRef ref, String title, String channel, String length, boolean thumbs) {
-        UIElement row = part("watch-item");
+        UIElement row = part("cinema-item");
         UIText marker = new UIText("▶");
-        marker.addClass("watch-item-marker");
-        UIElement thumb = part("watch-thumb");
+        marker.addClass("cinema-item-marker");
+        UIElement thumb = part("cinema-thumb");
         if (thumbs && ref.kind() == CgMediaRef.Kind.YOUTUBE) {
             UIImage picture = new UIImage("https://i.ytimg.com/vi/" + ref.value() + "/mqdefault.jpg");
-            picture.addClass("watch-picture");
+            picture.addClass("cinema-picture");
             picture.setHitTest(false);
             thumb.append(picture);
         }
         if (!length.isEmpty()) {
             UIText badge = new UIText(length);
-            badge.addClass("watch-length");
+            badge.addClass("cinema-length");
             badge.setHitTest(false);
             thumb.append(badge);
         }
         UIText name = new UIText(title.isEmpty() ? name(ref) : title);
-        name.addClass("watch-item-name");
+        name.addClass("cinema-item-name");
         UIText from = new UIText(channel);
-        from.addClass("watch-item-from");
-        UIElement words = part("watch-item-words");
+        from.addClass("cinema-item-from");
+        UIElement words = part("cinema-item-words");
         words.append(name, from);
         // The whole row is what is pressed
         marker.setHitTest(false);
@@ -1133,21 +1133,21 @@ final class WatchView extends UIElement {
     }
 
     private static UIElement heading(String words, @Nullable UIText count) {
-        UIElement heading = part("watch-heading");
+        UIElement heading = part("cinema-heading");
         heading.append(new UIText(words));
         if (count != null) heading.append(count);
         return heading;
     }
 
     private static void quiet(Button button, Runnable press) {
-        button.addClass("watch-button");
-        button.addClass("watch-quiet");
+        button.addClass("cinema-button");
+        button.addClass("cinema-quiet");
         button.onPressed.connect(press::run);
     }
 
     private static Button button(String words, String style, Runnable press) {
         Button button = new Button(words);
-        button.addClass("watch-button");
+        button.addClass("cinema-button");
         if (!style.isEmpty()) button.addClass(style);
         button.onPressed.connect(press::run);
         return button;

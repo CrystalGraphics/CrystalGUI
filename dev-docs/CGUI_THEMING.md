@@ -292,6 +292,9 @@ Islands Dark's own colours.
 | `--checkbox-mark-bg` | `var(--surface-raised)` | base.css |
 | `--checkbox-mark-hover-bg` | `var(--hover-bg)` | base.css |
 | `--checkbox-tick-motion` | `380ms cubic-bezier(0.45, 0, 0.2, 1)` | base.css |
+| `--cinema-row-stagger` | `40ms` | base.css |
+| `--cinema-screen-bg` | `#000000` | base.css |
+| `--cinema-title-size` | `24px` | base.css |
 | `--color-picker-bg` | `rgb(from var(--surface-panel) r g b / 90%)` | base.css |
 | `--color-picker-channel-fg` | `var(--fg-secondary)` | base.css |
 | `--color-picker-field` | `rgb(from var(--fg) r g b / 8%)` | base.css |
@@ -1196,9 +1199,6 @@ Islands Dark's own colours.
 | `--tree-twisty-hover-fg` | `var(--fg)` | base.css |
 | `--warning` | `#CCA700` | crystal-dark.css |
 | `--warning-icon` | `#FFAF0F` | base.css |
-| `--watch-row-stagger` | `40ms` | base.css |
-| `--watch-screen-bg` | `#000000` | base.css |
-| `--watch-title-size` | `24px` | base.css |
 | `--welcome-line` | `rgb(from var(--fg) r g b / 10%)` | base.css |
 | `--window-bg` | `var(--surface-panel)` | base.css |
 | `--window-close-hover-bg` | `#E81123` | base.css |
