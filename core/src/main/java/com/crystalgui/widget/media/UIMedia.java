@@ -212,7 +212,6 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         bar.stir();
     }
 
-    /** The tracks are known: the ones wanted are picked. */
     /* The tallest stream no taller than the height last chosen, else the shortest. Once, so a choice made
      * elsewhere later leaves this player as it is. */
     private void pickQuality() {
@@ -226,10 +225,11 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (best >= 0) player.quality(best);
     }
 
+    /** The tracks are known: the ones wanted are picked. */
     private void tracksRead() {
         if (player == null) return;
-        List<CgMediaTrack> heardTracks = player.audioTracks();
         pickQuality();
+        List<CgMediaTrack> heardTracks = player.audioTracks();
         if (audio != null) {
             // Two tracks can share a language and label: its old place decides between them
             int at = audioAt < heardTracks.size() && key(heardTracks.get(audioAt)).equals(audio) ? audioAt : -1;
