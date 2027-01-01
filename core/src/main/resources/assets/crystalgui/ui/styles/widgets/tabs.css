@@ -5,8 +5,8 @@
  *     .tab-strip                  :state(empty), :state(clipped-start), :state(clipped-end)
  *       .tab-strip-header         an app's own, before the tabs of a side strip
  *       .tab-rail                 holds the tabs
- *         tab                     :checked is the chosen one
- *           ::part(pre-icon), ::part(label), ::part(close)
+ *         tab                     :checked is the chosen one; :state(sound) plays, :state(muted) silenced
+ *           ::part(pre-icon), ::part(label), ::part(close), ::part(sound)
  *         .tab-heading            a name over a group of them
  *       .tab-strip-footer         an app's own, after them
  *       .tab-indicator            the scrollbar of the strip
@@ -273,14 +273,21 @@ tab,
     }
 }
 
-/* A tab that plays: the speaker stands before the close button, there without a hover */
+/* A tab that plays: the speaker lies over the end of its title, which fades out under it, so the tab keeps its width */
 tab::part(sound) {
+    /* Kept once it has played, so it can leave as it came */
+    display: none;
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity var(--motion-fade-fast), scale var(--motion-fade-fast), overlay var(--motion-fade-fast),
+                display var(--motion-fade-fast) allow-discrete;
     width: 18px;
     height: 18px;
     min-width: 0;
     min-height: 0;
     flex-shrink: 0;
-    margin-left: 6px;
+    /* As far back as it is wide, so it adds nothing to the row */
+    margin-left: -18px;
     padding: 0;
     align-items: normal;
     justify-content: normal;
@@ -289,6 +296,37 @@ tab::part(sound) {
     overlay: icon("crystalgui:actions/volume");
     color: var(--tab-close-fg);
     cursor: pointer;
+}
+
+tab:state(sound)::part(sound) {
+    display: flex;
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+        opacity: 0;
+        scale: 0.6;
+    }
+}
+
+/* The title under the speaker fades to this. A gradient only swaps, as on the web, so the colour in it is what moves */
+@property --tab-title-end {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: black;
+}
+
+/* Only on a tab that has played, so no other title pays for a mask. Gone a little before the speaker, so no letter runs
+   into it, as a browser's tab title fades */
+tab:state(played)::part(label) {
+    mask-image: linear-gradient(to right, black calc(100% - 46px), var(--tab-title-end) calc(100% - 22px));
+    /* Back once the speaker is nearly gone, or the letters show through it */
+    transition: --tab-title-end var(--motion-fade-fast) 90ms;
+}
+
+tab:state(sound)::part(label) {
+    --tab-title-end: transparent;
+    transition: --tab-title-end var(--motion-fade-fast);
 }
 
 tab:state(muted)::part(sound) {

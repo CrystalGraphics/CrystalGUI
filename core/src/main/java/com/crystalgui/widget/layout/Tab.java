@@ -88,7 +88,10 @@ public class Tab extends Button {
 
     /** The speaker. {@code tab::part(sound)} in a sheet, with {@code tab:state(muted)} for its other face. */
     public static final String SOUND_PART = "sound";
+    private static final String SOUND_STATE = "sound";
     private static final String MUTED_STATE = "muted";
+    /** Has played at some time: what the title's fade transitions from. */
+    private static final String PLAYED_STATE = "played";
 
     /** What a tab says of what it is playing. */
     public enum Sound { NONE, PLAYING, MUTED }
@@ -222,8 +225,8 @@ public class Tab extends Button {
     }
 
     /**
-     * Shows a speaker before the close button while something in the tab plays, struck through while muted, as a
-     * browser's tab does. Pressing it raises {@link #onSoundPressed} and selects nothing.
+     * Shows a speaker over the end of the title while something in the tab plays, struck through while muted; the
+     * tab keeps its width. Pressing it raises {@link #onSoundPressed} and selects nothing.
      *
      * <pre>{@code
      * tab.setSound(muted ? Tab.Sound.MUTED : Tab.Sound.PLAYING);
@@ -233,16 +236,17 @@ public class Tab extends Button {
     public Tab setSound(Sound to) {
         if (to == sound) return this;
         sound = to;
-        if (to == Sound.NONE) {
-            shadow().remove(speaker);
-            speaker = null;
-        } else if (speaker == null) {
+        setState(SOUND_STATE, to != Sound.NONE);
+        // The speaker stays once made, hidden by the sheet, so it can fade out
+        if (to == Sound.NONE) return this;
+        if (speaker == null) {
             Button button = new Button("");
             button.set(Attribute.PART, SOUND_PART);
             button.attachListener(onSoundPressed::emit);
             speaker = button;
             shadow().insertAt(close == null ? shadow().children().size() : shadow().children().indexOf(close), button);
         }
+        setState(PLAYED_STATE, true);
         setState(MUTED_STATE, to == Sound.MUTED);
         return this;
     }

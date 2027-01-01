@@ -1221,6 +1221,7 @@ public class Taskbar extends UIElement {
     private static final class Entry extends Button implements DataProvider {
 
         private static final String MUTED_STATE = "muted";
+        private static final String SOUND_STATE = "sound";
 
         @Nullable
         private WindowFrame frame;
@@ -1259,11 +1260,9 @@ public class Taskbar extends UIElement {
                 Tab.Sound sound = each.sound();
                 if (sound == Tab.Sound.PLAYING || now == Tab.Sound.NONE) now = sound;
             }
-            if (now == Tab.Sound.NONE) {
-                if (speaker != null) shadow().remove(speaker);
-                speaker = null;
-                return;
-            }
+            setState(SOUND_STATE, now != Tab.Sound.NONE);
+            // The speaker stays once made, hidden by the sheet, so it can fade out
+            if (now == Tab.Sound.NONE) return;
             if (speaker == null) {
                 speaker = new Button("");
                 speaker.set(Attribute.PART, Tab.SOUND_PART);

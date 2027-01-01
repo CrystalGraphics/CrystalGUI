@@ -736,7 +736,7 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
 - A sheet tells them by `:state(playing)`, `:state(paused)` and `:state(muted)`, and a video by `:state(fullscreen)`.
 - A video is drawn by `object-fit` and `object-position`, `contain` unless a sheet says otherwise.
 - `autoplay` with sound waits until somebody has pressed or typed in the document (`UIDocument.userActivated`; an application opened by its user has been). Muted autoplay does not.
-- A tab or task bar entry that plays wears a speaker, pressed to mute (`UIMedia.audibleIn`/`hush`, `WindowFrame.sound`). The system's media keys reach the last heard player even in a window that is not framed (`UIMedia.answerSystemControls`).
+- A tab or task bar entry that plays wears a speaker (on a tab it lies over the end of the title, so the tab keeps its width), pressed to mute (`UIMedia.audibleIn`/`hush`, `WindowFrame.sound`). The system's media keys reach the last heard player even in a window that is not framed (`UIMedia.answerSystemControls`).
 - A player opens when the element is first shown and is given back when it leaves the tree. Out of sight (a background tab, a hidden window) what can be heard plays on, and what is muted or silent pauses until seen. Paused 15 s, it gives its decoders back and keeps its place. A dock tab that is heard keeps its own `DockPane` (`UIMedia.audibleIn`).
 - The volume and mute somebody last chose are every player's, and are kept for next time.
 - `writeViewState`/`readViewState` keep one file's place, speed, loop, subtitles (added files included) and audio

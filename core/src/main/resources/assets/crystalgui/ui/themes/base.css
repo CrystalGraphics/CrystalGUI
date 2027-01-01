@@ -312,7 +312,7 @@ theme {
     --tab-active-bg: var(--surface-raised);
     --tab-active-fg: var(--fg);
     --tab-bg: transparent;
-    --tab-close-fg: var(--fg-disabled);
+    --tab-close-fg: var(--fg-secondary);
     --tab-close-hover-fg: var(--fg);
     --tab-disabled-bg: var(--surface-raised);
     --tab-disabled-fg: var(--fg-disabled);

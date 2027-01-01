@@ -1130,7 +1130,7 @@ Islands Dark's own colours.
 | `--tab-active-border` | `var(--border-base)` | base.css |
 | `--tab-active-fg` | `var(--fg)` | base.css |
 | `--tab-bg` | `transparent` | base.css |
-| `--tab-close-fg` | `var(--fg-disabled)` | base.css |
+| `--tab-close-fg` | `var(--fg-secondary)` | base.css |
 | `--tab-close-hover-fg` | `var(--fg)` | base.css |
 | `--tab-disabled-bg` | `var(--surface-raised)` | base.css |
 | `--tab-disabled-fg` | `var(--fg-disabled)` | base.css |

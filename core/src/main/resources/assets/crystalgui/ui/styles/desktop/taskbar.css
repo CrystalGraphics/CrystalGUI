@@ -8,6 +8,7 @@
  *       .taskbar-entry              :state(active | hidden | unopened | multiple | menu-open | attention | busy)
  *         ::part(pre-icon)          its icon: window-icon.css
  *         ::part(indicator)         the mark under it
+ *         ::part(sound)             a speaker on the icon's corner while it plays; the entry is :state(muted) when silenced
  *         .taskbar-entry-badge
  *         .taskbar-entry-progress
  *     .taskbar-show-desktop         the strip in the corner
@@ -392,21 +393,42 @@ taskbar :state(rising) {
     to { transform: translate(0px, 0px) scale(1, 1); }
 }
 
-/* An entry that plays: its speaker, pressed to mute without raising the window */
+/* An entry that plays: a speaker on its icon's corner, pressed to mute without raising the window. Over the icon, so
+   the entry keeps its width */
 taskbar button::part(sound) {
-    width: 16px;
-    height: 16px;
+    /* Kept once it has played, so it can leave as it came */
+    display: none;
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity var(--motion-fade-fast), scale var(--motion-fade-fast), overlay var(--motion-fade-fast),
+                display var(--motion-fade-fast) allow-discrete;
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
     min-width: 0;
     min-height: 0;
-    flex-shrink: 0;
-    margin-left: 4px;
     padding: 0;
     align-items: normal;
     justify-content: normal;
-    border-radius: 3px;
-    background: transparent;
+    border: 0;
+    background: none;
+    color: var(--taskbar-entry-fg);
     overlay: icon("crystalgui:actions/volume");
+    overlay-size: 16px 16px;
     cursor: pointer;
+}
+
+taskbar button:state(sound)::part(sound) {
+    display: flex;
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+        opacity: 0;
+        scale: 0.6;
+    }
 }
 
 taskbar button:state(muted)::part(sound) {
