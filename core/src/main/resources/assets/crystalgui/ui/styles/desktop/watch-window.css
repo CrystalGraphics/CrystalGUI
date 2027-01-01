@@ -5,6 +5,10 @@
  *     .window-content            the whole frame; the app pads itself clear of the bar (apps/watch.css)
  */
 window.app-crystalgui-watch-together {
+    /* No smaller than Chromium's picture-in-picture, 284x160 of picture under the title bar */
+    min-width: 284px;
+    min-height: calc(160px + var(--window-title-height));
+
     > .window-title-bar {
         position: absolute;
         left: 0;

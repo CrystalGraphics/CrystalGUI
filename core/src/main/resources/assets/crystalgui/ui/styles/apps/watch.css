@@ -2,7 +2,8 @@
  *
  *   .watch-together                      :state(empty) nothing up,
  *                                        :state(message) words where the picture goes,
- *                                        :state(side-open) the side over a narrow window's video
+ *                                        :state(side-open) the side over a narrow window's video.
+ *                                        A small window is the picture alone
  *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window;
  *                       image.watch-glow      the waiting link's picture, until something plays
  *     .watch-body               the row
@@ -426,6 +427,42 @@ linkcard.watch-waiting {
 
     .watch-side-toggle {
         display: flex;
+    }
+}
+
+/* Too small for the page: the picture is the window, as a picture-in-picture is. Not with nothing up, or there
+ * would be nowhere to paste */
+@container watch-body (max-width: 480px) or (max-height: 480px) {
+    .watch-together:not(:state(empty)) {
+        .watch-search,
+        .watch-problem,
+        .watch-now,
+        .watch-side {
+            display: none;
+        }
+
+        .watch-main {
+            width: 100%;
+            padding: 0;
+            gap: 0;
+        }
+
+        &.in-window .watch-main {
+            padding-top: var(--window-title-height);
+        }
+
+        .watch-main > .watch-stage {
+            width: 100%;
+            height: 0;
+            flex-grow: 1;
+        }
+
+        .watch-screen {
+            height: 100%;
+            aspect-ratio: auto;
+            border-radius: 0;
+            box-shadow: none;
+        }
     }
 }
 
