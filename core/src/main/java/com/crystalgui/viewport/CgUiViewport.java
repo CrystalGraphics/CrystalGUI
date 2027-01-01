@@ -86,8 +86,6 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
 
     /** Whether an element holds the pointer captured: a drag or a press in progress. */
     public static final Readout<Boolean> POINTER_CAPTURED = Readout.named("pointer-captured");
-    /** {@code Fullscreen.blackout()}: painted over the whole stage, over the frame on screen. */
-    private static final Readout<Float> BLACKOUT = Readout.named("blackout");
 
     /** Where a document runs. */
     public enum Threading {
@@ -126,6 +124,8 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
          * The document's frame at a surface of {@code width} by {@code height} pixels. False when nothing paints this
          * frame: no paint context is asked for, and nothing holds a GPU resource for it.
          */
+        boolean frame(float deltaSeconds, int width, int height);
+
         /**
          * A number that holds while {@link #paint} would draw what it drew last, asked after {@link #frame}: the
          * viewport then commits the recorded frame again and paints nothing. -1, the default, paints every frame.
@@ -133,8 +133,6 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         default long pictureVersion() {
             return -1L;
         }
-
-        boolean frame(float deltaSeconds, int width, int height);
 
         /** Paints into the frame the viewport opened on {@code ctx}. */
         void paint(CgUiPaintContext ctx);
@@ -175,12 +173,12 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                 public boolean frame(float deltaSeconds, int width, int height) {
                     document.frame(deltaSeconds, width, height);
                     return true;
+                }
+
                 @Override
                 public long pictureVersion() {
                     // What a host adds around the document can change unannounced
                     return beforePaint == null && overlay == null ? document.pictureVersion() : -1L;
-                }
-
                 }
 
                 @Override
@@ -213,6 +211,8 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     private volatile long commits;
     /** Host frames that showed the document. Render thread. */
     private long presented;
+    private boolean closed;
+
     /** The last frame recorded, where it may be shown again, and what it was recorded from. The document's thread. */
     @Nullable
     private CgCanvasFrame kept;
@@ -225,8 +225,6 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     /** {@code -Dcrystalgui.paint.idleSkip=false} paints every frame. */
     private static final boolean IDLE_SKIP = !"false".equals(System.getProperty("crystalgui.paint.idleSkip"));
     private static final int REUSED = CgTrace.name("ui-frames-unpainted");
-
-    private boolean closed;
 
     private CgUiViewport(UIDocument document, Threading threading, String name) {
         this.document = document;
@@ -411,15 +409,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         int held = Input.platformHeld();
         boolean shown = thread.frame(stage, deltaSeconds, width, height, content, held, ownership.readExtracts());
         if (shown) presented++;
-        // Here and not in show: a sequenced document presents, and presents again, without it
-        if (stage != null) blackOut(stage);
         return shown;
-    }
-
-    private void blackOut(CgStageFrame stage) {
-        Float black = readout(BLACKOUT);
-        if (black == null || black <= 0f) return;
-        stage.canvas().fill(0, 0, stage.width(), stage.height(), Math.round(Math.min(1f, black) * 255f) << 24);
     }
 
     /** What shows this document's frames: the last presented, which a host may move and draw again. Render thread. */
@@ -580,7 +570,6 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
             }
             out.put(TEXT_INPUT_AREA, document.input().textInputArea());
             out.put(POINTER_CAPTURED, document.input().pointerCaptureTarget() != null);
-            out.put(BLACKOUT, document.fullscreen().blackout());
             content.readouts(out);
         } catch (RuntimeException | LinkageError failed) {
             CrystalGuiCore.LOGGER.error("[cgui] a frame of '{}' failed", name, failed);
