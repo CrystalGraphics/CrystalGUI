@@ -991,7 +991,7 @@ public final class CgUiScreen {
 
     /** Rehearses the desktop behind the loading screen, a pass or a few a call; true once over. Render thread. */
     public static boolean rehearseStep() {
-        if (!installed || rehearsed || game == null) return true;
+        if (!installed || rehearsed || game == null || DesktopRehearsal.MAX_MILLIS <= 0) return true;
         if (rehearsal == null) rehearsal = new DesktopRehearsal();
         if (!rehearsal.step()) return false;
         rehearsal = null;

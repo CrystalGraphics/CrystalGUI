@@ -43,8 +43,8 @@ final class DesktopRehearsal {
      */
     private static final int MIN_PASSES = 5, MAX_PASSES = 120, QUIET_WINDOW = 4;
     private static final float DELTA = 1f / 60f;
-    /** A host's own limit, for one that would rather show the desktop than have it warm: none unless set. */
-    private static final long MAX_MILLIS = Long.getLong("crystalgui.rehearsal.maxMillis", Long.MAX_VALUE);
+    /** A host's own limit, for one that would rather show the desktop than have it warm: none unless set, 0 none at all. */
+    static final long MAX_MILLIS = Long.getLong("crystalgui.rehearsal.maxMillis", Long.MAX_VALUE);
 
     private final CgRehearsal rehearsal = CgRehearsal.of(DesktopRehearsal::fire)
             .minPasses(MIN_PASSES).maxPasses(MAX_PASSES).window(QUIET_WINDOW);
