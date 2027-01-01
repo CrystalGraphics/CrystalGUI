@@ -735,6 +735,13 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return content;
     }
 
+    /* What its application asked of its main window */
+    private float declaredMinimum(boolean vertical) {
+        ApplicationKind kind = application();
+        if (kind == null || !isApplicationMain()) return 0f;
+        return vertical ? kind.window().minHeight() : kind.window().minWidth();
+    }
+
     /**
      * The smallest this window may be resized to: Windows' {@code WM_GETMINMAXINFO}, answered by its content. Its
      * chrome (caption, borders) plus what its content needs with nothing overflowing ({@link LayoutMinimum}), and never
@@ -750,7 +757,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     @Override
     public float minimumSize(boolean vertical) {
-        float floor = LayoutMinimum.stated(this, vertical);
+        float floor = Math.max(LayoutMinimum.stated(this, vertical), declaredMinimum(vertical));
         Box self = box(), inner = content.box();
         // FROM THE FOLD ALONE, never from what is laid out now: a floor read off an overflow vanishes once the window
         // widens past it, and a drag then flickered between the two answers. Folded as the slot lays them out: a body

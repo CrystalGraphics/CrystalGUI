@@ -2,6 +2,7 @@ package com.crystalgui.desktop;
 
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgui.testsupport.ColumnBoxes;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.visual.Overflow;
@@ -61,6 +62,21 @@ public class WindowMinimumSizeTest extends UiDocumentTestBase {
         float[] size = shrunk(frame);
         assertEquals("the sheet's min-width", 240f, size[0], 0.5f);
         assertEquals("the sheet's min-height", 96f, size[1], 0.5f);
+    }
+
+    @Test
+    public void anApplicationsDeclaredMinimumHoldsItsMainWindowOnly() {
+        ApplicationKind kind = ApplicationKind.define("test:small").title("Small")
+                .window(w -> w.minSize(320, 220)).content(app -> new UIElement()).build();
+        WindowFrame other = open(new UIElement());
+        other.setApplication(kind);
+        assertEquals("a second window is not held", 240f, shrunk(other)[0], 0.5f);
+
+        WindowFrame main = open(new UIElement());
+        main.setApplication(kind).markApplicationMain();
+        float[] size = shrunk(main);
+        assertEquals(320f, size[0], 0.5f);
+        assertEquals(220f, size[1], 0.5f);
     }
 
     @Test

@@ -1446,7 +1446,10 @@ public final class ApplicationKind {
             return this;
         }
 
-        /** The smallest a user may resize it to. */
+        /**
+         * The smallest its main window can be made, in logical pixels, title bar included. A stylesheet's
+         * {@code min-width} or what its content needs may keep it larger.
+         */
         public Window minSize(float width, float height) {
             this.minWidth = width;
             this.minHeight = height;
