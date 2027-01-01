@@ -103,6 +103,8 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  * <ul>
  *   <li>Without a {@code width}, a {@code height} or a {@code viewBox} it is 300 by 150. A
  *       {@code viewBox} alone is only its shape, and it is as wide as the room it has, as in a browser.</li>
+ *   <li>Where CSS says {@code auto} over a {@code width} or {@code height} attribute, the attribute is still its
+ *       natural size.</li>
  *   <li>With one side set, the other follows the {@code viewBox}'s shape.</li>
  *   <li>{@code preserveAspectRatio} says where a {@code viewBox} of another shape sits ({@code xMidYMid meet}, the web's
  *       initial) and whether it is fitted inside or covers the box ({@code slice}).</li>
@@ -1003,8 +1005,15 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
     public Size measure(Constraints constraints) {
         float[] vb = document.viewBox();
         float w = vb == null ? DEFAULT_WIDTH : vb[2], h = vb == null ? DEFAULT_HEIGHT : vb[3];
+        boolean sized = constraints.hasKnownWidth() || constraints.hasKnownHeight();
+        // The attributes stay its natural size where CSS puts auto over them, as in a browser
+        float across = attributeLength("width"), down = attributeLength("height");
+        if (!sized && !Float.isNaN(across) && (vb != null || !Float.isNaN(down))) {
+            return new Size(across, Float.isNaN(down) ? across * h / w : down);
+        }
+        if (!sized && !Float.isNaN(down) && vb != null) return new Size(down * w / h, down);
         // A viewBox is a shape and not a size: the picture is as wide as the room it has
-        if (vb != null && !constraints.hasKnownWidth() && !constraints.hasKnownHeight()) {
+        if (vb != null && !sized) {
             float width = constraints.hasAvailableWidth() ? constraints.availableWidth()
                     : constraints.wantsMinContentWidth() ? 0f : DEFAULT_WIDTH;
             return new Size(width, width * h / w);
@@ -1016,6 +1025,21 @@ public final class SvgElement extends UIElement implements Measurable, Selectabl
             return new Size(constraints.knownHeight() * w / h, constraints.knownHeight());
         }
         return new Size(w, h);
+    }
+
+    /** The root's {@code width} or {@code height} attribute in pixels, or NaN where it isn't written as an absolute length. */
+    private float attributeLength(String property) {
+        for (SvgNode.Presentation each : document.presentations()) {
+            if (!each.property().equals(property)) continue;
+            String css = each.css().trim();
+            if (css.endsWith("px")) css = css.substring(0, css.length() - 2);
+            try {
+                return Float.parseFloat(css);
+            } catch (NumberFormatException relative) {
+                return Float.NaN;
+            }
+        }
+        return Float.NaN;
     }
 
     /** The shape under the point, or this {@code svg} where none is: what hover, press and click are aimed at. */
