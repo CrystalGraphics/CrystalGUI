@@ -578,7 +578,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     /** The address of a picture standing for it, for the system's media controls; empty for one of its own frames. */
     String artwork() {
-        return "";
+        CgMediaPlayer open = playerIfOpen();
+        // A site's own thumbnail, where its resolver gave the player one
+        return open == null ? "" : open.poster();
     }
 
     public String title() {

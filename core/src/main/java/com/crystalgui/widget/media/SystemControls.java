@@ -136,7 +136,7 @@ final class SystemControls {
         if (pictured == 1 && player.currentTime() < later) return;
         int asked = ++pictured;
         player.snapshot()
-                .then(frame -> CgJob.run(() -> frame.fitted(ARTWORK_SIDE).png()).then(png -> artwork(media, png)))
+                .then(frame -> CgJob.run(() -> frame.fitted(ARTWORK_SIDE).png()).then(png -> still(media, png)))
                 // None has shown yet: asked again the next time round
                 .onError(none -> retry(media, asked));
     }
@@ -172,6 +172,11 @@ final class SystemControls {
 
     private static synchronized void artwork(UIMedia media, byte[] png) {
         if (owner == media) CgMediaControls.artwork(png);
+    }
+
+    /* A frame of the film, which never takes the place of a thumbnail: one asked for before it was known lands late */
+    private static synchronized void still(UIMedia media, byte[] png) {
+        if (posted.isEmpty() || unposted) artwork(media, png);
     }
 
     private static synchronized void retry(UIMedia media, int asked) {

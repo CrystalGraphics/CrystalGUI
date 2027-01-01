@@ -416,7 +416,7 @@ public class UIVideo extends UIMedia {
     /** A picture shown until it first plays. */
     @Override
     String artwork() {
-        return posterAddress;
+        return posterAddress.isEmpty() ? super.artwork() : posterAddress;
     }
 
     public UIVideo poster(String address) {
