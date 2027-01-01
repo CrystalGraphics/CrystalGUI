@@ -654,7 +654,9 @@ public final class BoxPainter {
     }
 
     private final Matrix4f surfaceScratch = new Matrix4f();
-    private final Vector2f shiftScratch = new Vector2f();
+    /** What the sliding boxes being painted have done to the world since they rested, while {@link #travelling}. */
+    private final Matrix4f travel = new Matrix4f();
+    private boolean travelling;
 
     /**
      * {@link #paintBox} once it is known to paint, in the node it draws in. {@code surface}: drawn into its own
@@ -671,11 +673,30 @@ public final class BoxPainter {
         ctx.paintingElement(node);
         if (box.isTransformed()) transforms++;
         canvas.pixelSnap(onWholePixels(box));
-        // Its glyphs, and its children's, snap where it rests and travel from there
-        if (node.document().styles().animations().sliding(node)) {
-            Vector2f moved = box.movedByTransform(shiftScratch);
-            canvas.glyphShift(base.m00() * moved.x + base.m10() * moved.y, base.m01() * moved.x + base.m11() * moved.y);
+        // Its text, and its children's, is sized and snapped where it rests and travels from there. Not a will-change
+        // box: that is recorded at rest and moved as a picture
+        boolean wasTravelling = travelling;
+        Matrix4f travelBefore = null;
+        boolean tweened = !box.willChangeTransform() && box.transformMoving();
+        if (!box.willChangeTransform() && (tweened || node.document().styles().animations().sliding(node))) {
+            if (box.travelled == null) {
+                box.travelled = new Matrix4f();
+                box.travelBefore = new Matrix4f();
+            }
+            Matrix4f moved = box.travelled;
+            if (box.movedFromRest(moved)) {
+                if (travelling) {
+                    travelBefore = box.travelBefore.set(travel);
+                    moved.mul(travel);
+                }
+                travel.set(moved);
+                travelling = true;
+            }
         }
+        // Painted until it has settled, the last of those landing it on the grid
+        if (tweened) box.requestRepaint();
+        // Said afresh for each box: a surface or a layer may have moved the canvas's pixels under it
+        if (travelling) glyphTravel(canvas, base);
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());
@@ -723,19 +744,6 @@ public final class BoxPainter {
             }
 
             if (!group && !filtered && !masked) {
-                paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
-                return;
-            }
-
-            // A GROUP: the subtree composited as one picture at its opacity and through its filter, over its ink.
-            if (group) CgTrace.add(UiTrace.FRAME, "layers-opacity", 1);
-            if (filtered) CgTrace.add(UiTrace.FRAME, "layers-filter", 1);
-            inkThrough(box, base);
-            // Who pays the layer, on the blame channel: its kilopixels, by element.
-            if (CgTrace.isEnabled(UiTrace.BLAME)) {
-                CgTrace.add(UiTrace.FRAME, (filtered ? "~layer-kpx filter " : "~layer-kpx opacity ") + layerLabel(node),
-                        (long) ((ink[2] - ink[0]) * (ink[3] - ink[1]) / 1000f));
-            }
                 boolean keepable = box.replay != null && box.replay.layers && box.children().isEmpty() && !box.hasBackdrop
                         && !box.blendsWithin;
                 if (!keepable) {
@@ -751,6 +759,20 @@ public final class BoxPainter {
                 if (keptFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, 1f)) return;
                 long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
                 pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+                paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
+                box.replay.filterDrawn(canvas.degradedDraws() == unfinished && canvas.liveDraws() == live);
+                return;
+            }
+
+            // A GROUP: the subtree composited as one picture at its opacity and through its filter, over its ink.
+            if (group) CgTrace.add(UiTrace.FRAME, "layers-opacity", 1);
+            if (filtered) CgTrace.add(UiTrace.FRAME, "layers-filter", 1);
+            inkThrough(box, base);
+            // Who pays the layer, on the blame channel: its kilopixels, by element.
+            if (CgTrace.isEnabled(UiTrace.BLAME)) {
+                CgTrace.add(UiTrace.FRAME, (filtered ? "~layer-kpx filter " : "~layer-kpx opacity ") + layerLabel(node),
+                        (long) ((ink[2] - ink[0]) * (ink[3] - ink[1]) / 1000f));
+            }
             if (walking != null) {
                 // ITS COMPOSITE lands in the surface at its ink, every walk: neither its opacity nor its filter is in
                 // its segments' keys
@@ -791,10 +813,20 @@ public final class BoxPainter {
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
             if (box.isTransformed()) transforms--;
+            travelling = wasTravelling;
+            if (travelBefore != null) travel.set(travelBefore);
             ctx.paintingElement(outer);
             canvas.restore();
         }
     }
+
+    /** {@link #travel}, which is of the world, said in the canvas's pixels through {@code base}. */
+    private void glyphTravel(CgCanvas canvas, Matrix4f base) {
+        Matrix4f m = travelScratch.set(base).invertAffine().mulLocal(travel).mulLocal(base);
+        canvas.glyphTravel(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
+    }
+
+    private final Matrix4f travelScratch = new Matrix4f();
 
     /**
      * The box through its filter as a picture kept from frame to frame, so a blur that comes out as it did is drawn
@@ -1469,6 +1501,7 @@ public final class BoxPainter {
                     layerLabel(node), segment == BoxReplay.BEFORE ? "under" : "over", differs);
         } else {
             box.replay.kept(segment, ctx.endSegment(box.replay.chunk(segment)));
+            if (segment == BoxReplay.BEFORE) box.replay.layers = ctx.segmentOpenedPass();
         }
     }
 
@@ -1493,7 +1526,6 @@ public final class BoxPainter {
      * is behind the element, which is not this element's paint to scale.</p>
      */
     private static boolean foldsOpacity(Box box, ComputedStyle style, UIElement node) {
-            if (segment == BoxReplay.BEFORE) box.replay.layers = ctx.segmentOpenedPass();
         if (!box.children().isEmpty()) return false;
         if (node.paintsItsOwnContent()) return false;
         if (backdrop(node, style) != CgBackdropFilter.NONE) return false;

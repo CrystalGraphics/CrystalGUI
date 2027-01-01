@@ -87,6 +87,16 @@ within its pixels, so anything painting from state none of those see must paint 
 A childless box whose own drawing opens a layer, as a filtered SVG's does, is kept the same way
 (`BoxReplay.layers`, set when its segment is refused for `PASS`).
 
+### Text under a moving transform travels
+
+**Moving text is sized and snapped where it rests, then moved whole** (`CgCanvas.glyphTravel`). A box is moving while
+an animation plays on it or its transform changed in the last 150 ms (`Box.transformMoving`), whatever writes it.
+`will-change: transform` boxes are left out: they are recorded at rest and moved as a picture.
+
+So **round a place with `CgCanvas.snapX`/`snapY`, never from `canvas.transform`**: rounded where something is passing
+through, it lands a pixel off. The gate is the harness's `cgui-text-motion`; run it after touching any of this, text
+snapping or `text.glsl`'s bitmap sampling.
+
 ### A restyle lays out unless only `DRAWN_ONLY` moved
 
 `BoxTree.refreshStyles` marks a restyled box for layout, unless the two styles differ only in `DRAWN_ONLY` (opacity, the

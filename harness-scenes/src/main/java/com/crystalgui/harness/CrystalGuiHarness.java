@@ -17,6 +17,7 @@ import com.crystalgui.harness.scene.CgUiSvgCostScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
 import com.crystalgui.harness.scene.CgUiBlendScene;
+import com.crystalgui.harness.scene.CgUiTextMotionScene;
 import com.crystalgui.harness.scene.CgUiMaskScene;
 import com.crystalgui.harness.scene.CgUiMaterialArgsScene;
 import com.crystalgui.harness.scene.CgUiMaterialFiltersScene;
@@ -84,6 +85,16 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(false)
                 .build(),
             () -> new CgUiTextRasterScene()
+        );
+        reg.register(
+            SceneDescriptor.builder("cgui-text-motion")
+                .description("The gate for moving text: every letter follows its box's transform, and lands as it was")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .build(),
+            () -> new CgUiTextMotionScene()
         );
         reg.register(
             SceneDescriptor.builder("cgui-color-glyphs")

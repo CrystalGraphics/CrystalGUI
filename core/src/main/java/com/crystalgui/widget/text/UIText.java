@@ -691,17 +691,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         invalidateShaping();
     }
 
-    private final float[] affine = new float[6];
-
     /**
      * {@code y} moved so that it is on a whole device pixel, the nearest, where the style asks for whole ones: a
      * browser rounds a line's place, and a glyph's own goes down to the pixel it is on.
      */
     private float onPixel(CgUiPaintContext ctx, float y) {
-        if (!getStyle().wholePixels()) return y;
-        float[] t = ctx.canvas().transform(affine);
-        if (t[1] != 0f || t[2] != 0f || t[3] <= 0f) return y;
-        return (Math.round(y * t[3] + t[5]) - t[5]) / t[3];
+        return getStyle().wholePixels() ? ctx.canvas().snapY(y) : y;
     }
 
     /** Whether it is a bullet of a list: a shape, and no words of a line it is in. */

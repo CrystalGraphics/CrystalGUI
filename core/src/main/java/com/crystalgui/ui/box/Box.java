@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import dev.vfyjxf.taffy.style.TaffyFloat;
 import dev.vfyjxf.taffy.style.TaffyDirection;
@@ -932,6 +933,52 @@ public final class Box {
     public boolean fadesOnCompositor() {
         UIDocument document = node.document();
         return document != null && document.styles().animations().promotedFades(node);
+    }
+
+    /** {@code BoxPainter}'s, kept per box so painting a moving one allocates nothing; made at its first travel. */
+    Matrix4f travelled, travelBefore;
+    private Matrix4f paintedTransform, transformScratch;
+    private boolean painted;
+    private double changedAt = Double.NEGATIVE_INFINITY;
+
+    /** Longer than the gap between a tween's writes (a game tick is 50 ms), or text flips between the two ways. */
+    private static final double SETTLE_SECONDS = 0.15;
+
+    /**
+     * Whether its own transform is on the move, whatever moves it: an animation, a tween written from Java, a drag.
+     * True from a paint that finds it changed until it has held for {@link #SETTLE_SECONDS}. Asked once as it is painted.
+     */
+    boolean transformMoving() {
+        if (transformChanged()) changedAt = CgFrameClock.seconds();
+        return CgFrameClock.seconds() - changedAt < SETTLE_SECONDS;
+    }
+
+    private boolean transformChanged() {
+        boolean before = painted;
+        painted = true;
+        if (!transformed && paintedTransform == null) return false;
+        if (transformScratch == null) transformScratch = new Matrix4f();
+        if (transformed && restToWorld != null) restToWorld.invertAffine(transformScratch).mul(localToWorld);
+        else transformScratch.identity();
+        if (paintedTransform == null) {
+            paintedTransform = new Matrix4f(transformScratch);
+            return before;
+        }
+        // Looser than the float noise of a box moved by layout under a transform it holds
+        boolean changed = !paintedTransform.equals(transformScratch, 1e-3f);
+        paintedTransform.set(transformScratch);
+        return changed;
+    }
+
+    /**
+     * What its own transform does in world space, written into {@code out}: from where it would be drawn without one
+     * to where it is. False, and {@code out} left alone, with no transform.
+     */
+    public boolean movedFromRest(Matrix4f out) {
+        if (!transformed || restToWorld == null) return false;
+        restToWorld.invertAffine(out);
+        localToWorld.mul(out, out);
+        return true;
     }
 
     /**

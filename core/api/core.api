@@ -21205,6 +21205,7 @@ com/crystalgui/ui/box/Box
   method public movedByTransform (Lorg/joml/Vector2f;)Lorg/joml/Vector2f;
   method public movedCornerX ()F
   method public movedCornerY ()F
+  method public movedFromRest (Lorg/joml/Matrix4f;)Z
   method public movedNode (J)I
   method public movedWorld ()Lorg/joml/Matrix4f;
   method public node ()Lcom/crystalgui/ui/dom/UIElement;
