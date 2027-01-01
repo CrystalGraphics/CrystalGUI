@@ -14,7 +14,7 @@ IDE node, `-PcgRealNodes`, `-PcgStubs=false`); a node added or re-pinned needs t
 
 ```bash
 ./gradlew checkAllTargets                                        # every node, every source set
-./gradlew :runtime:mc:modern:forge:1.20.1:runClient              # a dev client (not every node has one)
+python -I CrystalGraphics/tools/devbuild/mc.py forge 1.20.1 --build   # a dev client, not Gradle's runClient (not every node has one)
 ./gradlew :runtime:mc:modern:neoforge:1.20.4:serverSmoke -PcgAcceptEula
 ./gradlew :runtime:mc:modern:<branch>:<version>:extractMcSources # that node's Minecraft, into versions/<version>/build/mc-src/
 ```
