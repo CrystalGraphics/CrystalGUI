@@ -7,6 +7,7 @@ import com.crystalgraphics.media.youtube.CgYouTube;
 import com.crystalgraphics.media.youtube.CgYouTubeVideo;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
+import com.crystalgui.core.signal.Signal;
 import com.crystalgui.html.view.WebLink;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -25,6 +26,7 @@ import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.function.Supplier;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -229,6 +231,9 @@ public class UILinkCard extends UIElement {
         copy.onPressed.connect(() -> UiClipboard.process().setText(CgYouTube.INSTALL));
         browse.onPressed.connect(this::open);
         heading.onPressed.connect(this::open);
+        hovers(heading, () -> CgWeb.address(href));
+        hovers(site, this::home);
+        hovers(authorText, () -> authorText.hasState(LINKED_STATE) ? found.authorPage() : "");
         site.onMouseDown.connect(event -> {
             if (event.getButtonId() == 0) visit(home());
         });
@@ -266,6 +271,16 @@ public class UILinkCard extends UIElement {
     public String href() {
         return href;
     }
+
+    /**
+     * The address of the link of the card the pointer is on (its title, the site's name or the author's), and null once
+     * it is on none: what a page's status bubble shows.
+     *
+     * <pre>{@code
+     * card.onLinkHovered.connect(bubble::show);
+     * }</pre>
+     */
+    public final Signal.Value<String> onLinkHovered = new Signal.Value<>();
 
     public UILinkCard href(String value) {
         if (value.equals(href)) return this;
@@ -306,6 +321,15 @@ public class UILinkCard extends UIElement {
     /** Opens the link in the player's browser; nothing where it is not a web page. */
     public void open() {
         visit(CgWeb.address(href));
+    }
+
+    /* Says where a link of the card goes while the pointer is on it */
+    private void hovers(UIElement part, Supplier<String> to) {
+        part.onMouseEnter.connect(event -> {
+            String address = to.get();
+            if (WebLink.of(address) != null) onLinkHovered.emit(address);
+        });
+        part.onMouseLeave.connect(event -> onLinkHovered.emit(null));
     }
 
     private static void visit(String address) {

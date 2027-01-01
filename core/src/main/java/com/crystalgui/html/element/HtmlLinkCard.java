@@ -29,6 +29,7 @@ public final class HtmlLinkCard extends HtmlElement {
         this.host = host;
         ShadowRoot shadow = attachShadow();
         shadow.append(card);
+        card.onLinkHovered.connect(host::over);
         whileConnected(() -> {
             UIDocument document = document();
             if (document == null) return () -> { };
