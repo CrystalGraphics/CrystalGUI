@@ -11453,6 +11453,7 @@ com/crystalgui/render/CgUiPaintContext
   method public seal ()Lcom/crystalgraphics/api/canvas/CgCanvasFrame;
   method public seal (Z)Lcom/crystalgraphics/api/canvas/CgCanvasFrame;
   method public segmentDrawn ([F)Z
+  method public segmentOpenedPass ()Z
   method public spanBehind (Lcom/crystalgraphics/text/render/CgTextDraw;)V
   method public surface (Ljava/lang/Object;FFFF)Lcom/crystalgui/render/Surface;
   method public textBehind ()Lcom/crystalgui/style/ComputedStyle;

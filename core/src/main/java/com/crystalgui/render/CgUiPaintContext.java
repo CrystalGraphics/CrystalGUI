@@ -283,6 +283,11 @@ public final class CgUiPaintContext {
         return segments.end(canvas(), keep);
     }
 
+    /** Whether the segment last kept was refused because its drawing opened a layer or a copy. */
+    public boolean segmentOpenedPass() {
+        return segments.openedPass();
+    }
+
     /**
      * Adds what {@code kept} holds in place of drawing it again, under the clip and nodes current now; false, having
      * added nothing, when it cannot. Only for a segment that would come out the same.

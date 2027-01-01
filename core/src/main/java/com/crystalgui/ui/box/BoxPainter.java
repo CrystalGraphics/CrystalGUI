@@ -736,6 +736,21 @@ public final class BoxPainter {
                 CgTrace.add(UiTrace.FRAME, (filtered ? "~layer-kpx filter " : "~layer-kpx opacity ") + layerLabel(node),
                         (long) ((ink[2] - ink[0]) * (ink[3] - ink[1]) / 1000f));
             }
+                boolean keepable = box.replay != null && box.replay.layers && box.children().isEmpty() && !box.hasBackdrop
+                        && !box.blendsWithin;
+                if (!keepable) {
+                    paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
+                    return;
+                }
+                inkThrough(box, base);
+                if (walking != null) {
+                    canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+                    box.layerPlacement().place(walking, ink[0], ink[1], ink[2] - ink[0], ink[3] - ink[1]);
+                    canvas.restore();
+                }
+                if (keptFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, 1f)) return;
+                long unfinished = canvas.degradedDraws(), live = canvas.liveDraws();
+                pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
             if (walking != null) {
                 // ITS COMPOSITE lands in the surface at its ink, every walk: neither its opacity nor its filter is in
                 // its segments' keys
@@ -1478,6 +1493,7 @@ public final class BoxPainter {
      * is behind the element, which is not this element's paint to scale.</p>
      */
     private static boolean foldsOpacity(Box box, ComputedStyle style, UIElement node) {
+            if (segment == BoxReplay.BEFORE) box.replay.layers = ctx.segmentOpenedPass();
         if (!box.children().isEmpty()) return false;
         if (node.paintsItsOwnContent()) return false;
         if (backdrop(node, style) != CgBackdropFilter.NONE) return false;

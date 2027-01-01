@@ -47,6 +47,8 @@ final class BoxReplay {
     private final CgKeptLayer.Placement[] placements = new CgKeptLayer.Placement[3];
 
     private Picture picture;
+    /** Its own drawing opens layers, as a filtered SVG does: a childless box's picture is then kept whole. */
+    boolean layers;
 
     /** Where the box's filtered picture is kept, made on first use. */
     Picture picture() {

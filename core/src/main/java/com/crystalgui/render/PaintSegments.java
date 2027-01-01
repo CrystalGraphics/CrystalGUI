@@ -32,6 +32,12 @@ final class PaintSegments {
     }
 
     private final CgPaintChunk scratch = new CgPaintChunk();
+    private boolean openedPass;
+
+    /** Whether the chunk last ended was refused for opening a pass: a layer, a copy. */
+    boolean openedPass() {
+        return openedPass;
+    }
 
     /** Per open segment: whether it took a chunk. Chunks do not nest: one opened inside another's takes none. */
     private boolean[] chunked = new boolean[8];
@@ -89,6 +95,7 @@ final class PaintSegments {
         }
         CgPaintChunk into = keep != null && replays() ? keep : scratch;
         CgPaintChunk.Refusal why = canvas.endChunk(into);
+        openedPass = why == CgPaintChunk.Refusal.PASS;
         if (into.kept()) drawn(into);
         if (into == scratch) {
             scratch.clear();
