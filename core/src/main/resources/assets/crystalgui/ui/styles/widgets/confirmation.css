@@ -24,7 +24,7 @@ dialog.confirmation {
     /* A menu's surface */
     background: var(--confirmation-bg);
     backdrop-filter: var(--confirmation-glass);
-    box-shadow: var(--confirmation-shadow);
+    --dialog-rest-shadow: var(--confirmation-shadow);
     /* The pulse draws over this outline, so it keeps its width */
     outline-color: var(--confirmation-border);
     /* On the very edge: further in, the dark card shows outside it */

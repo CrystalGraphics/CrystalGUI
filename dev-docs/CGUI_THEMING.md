@@ -370,6 +370,7 @@ Islands Dark's own colours.
 | `--dialog-fg` | `var(--fg)` | base.css |
 | `--dialog-glass` | `none` | base.css |
 | `--dialog-pulse-border` | `var(--accent)` | base.css |
+| `--dialog-pulse-glow` | `rgb(from var(--dialog-pulse-border) r g b / 65%)` | base.css |
 | `--dialog-radius` | `0` | base.css |
 | `--dialog-shadow` | `var(--shadow-popup)` | base.css |
 | `--dialog-title-bg` | `var(--surface-base)` | base.css |
@@ -744,6 +745,7 @@ Islands Dark's own colours.
 | `--menu-separator` | `var(--menu-border)` | base.css |
 | `--menu-shadow` | `var(--shadow-popup)` | base.css |
 | `--modified` | `#E2C08D` | crystal-dark.css |
+| `--motion-alert` | `1200ms cubic-bezier(0.22, 0.61, 0.36, 1)` | base.css |
 | `--motion-fade` | `250ms ease-out` | base.css |
 | `--motion-fade-fast` | `150ms ease-out` | base.css |
 | `--motion-fade-slow` | `450ms ease-out` | base.css |

@@ -24,7 +24,8 @@ dialog {
     border-radius: var(--dialog-radius);
     background: var(--dialog-bg);
     backdrop-filter: var(--dialog-glass);
-    box-shadow: var(--dialog-shadow);
+    --dialog-rest-shadow: var(--dialog-shadow);
+    box-shadow: var(--dialog-rest-shadow);
     color: var(--dialog-fg);
     cursor: auto;
     opacity: 0;
@@ -39,7 +40,7 @@ dialog {
     }
 
     &:state(pulse) {
-        animation: dialog-pulse var(--motion-move);
+        animation: dialog-pulse var(--motion-alert);
     }
 
     /* Someone's own size beats a sheet's limit */
@@ -198,10 +199,11 @@ dialog > .dialog-content button:focus-visible:state(ring-carried) {
     outline-width: 0;
 }
 
+/* The peak is where the alert is loudest; each end is whatever the dialog already has */
 @keyframes dialog-pulse {
-    50% {
+    18% {
         outline-width: 2px;
         outline-color: var(--dialog-pulse-border);
-        transform: scale(1.03);
+        box-shadow: var(--dialog-rest-shadow), 0 0 28px 4px var(--dialog-pulse-glow);
     }
 }

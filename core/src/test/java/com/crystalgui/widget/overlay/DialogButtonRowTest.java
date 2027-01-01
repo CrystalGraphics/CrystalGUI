@@ -3,6 +3,7 @@ package com.crystalgui.widget.overlay;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.CgSystemSounds;
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.style.theme.UiThemeManager;
@@ -19,6 +20,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -216,6 +218,37 @@ public class DialogButtonRowTest extends UiDocumentTestBase {
         } finally {
             CgPlatform.provide(CgSystemSounds.HOST, CgSystemSounds.Host.NONE);
         }
+    }
+
+    /** A refused click lights the ring and a glow, lets them fade, and does it again for the next one. */
+    @Test
+    public void aRefusedClickGlowsAndFades() {
+        UiThemeManager.getInstance().installInto(document.styles());
+        new Confirmation("Delete 'a.java'?").delete("Delete", () -> { }).open(from);
+        frame();
+        Dialog dialog = (Dialog) document.querySelector("." + Confirmation.CLASS);
+        frame();
+        Object resting = outline(dialog);
+        Object shadow = shadow(dialog);
+        for (int click = 0; click < 2; click++) {
+            dialog.pulse();
+            frame(); // starts its clock
+            frame(0.216f);
+            assertNotEquals(resting, outline(dialog));
+            assertNotEquals(shadow, shadow(dialog));
+            frame(1.5f);
+            frame();
+            assertEquals(resting, outline(dialog));
+            assertEquals(shadow, shadow(dialog));
+        }
+    }
+
+    private static Object outline(UIElement element) {
+        return element.getStyle().getComputed(StylePropertyRegistry.OUTLINE_COLOR);
+    }
+
+    private static Object shadow(UIElement element) {
+        return element.getStyle().getComputed(StylePropertyRegistry.BOX_SHADOW);
     }
 
     private float ringLeft() {
