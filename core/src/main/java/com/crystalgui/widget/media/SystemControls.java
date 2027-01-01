@@ -14,6 +14,8 @@ import com.crystalgui.html.view.WebLink;
 
 import javax.annotation.Nullable;
 import java.nio.ByteBuffer;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /**
  * Which player the system's media controls act on, as a browser's: the one last started with sound, until it is let go.
@@ -39,6 +41,10 @@ final class SystemControls {
     private static String posted = "";
     private static boolean unposted;
 
+    /* What each playing element needs of the machine, and the most of it, as last told */
+    private static final Map<UIMedia, CgMediaControls.Wake> AWAKE = new IdentityHashMap<>();
+    private static CgMediaControls.Wake awake = CgMediaControls.Wake.NOT;
+
     private SystemControls() {
     }
 
@@ -51,6 +57,29 @@ final class SystemControls {
             CgMediaControls.artwork(null);
         }
         if (owner == media) answer(media, player);
+    }
+
+    /*
+     * As a browser's wake lock: the screen stays on for a film that is seen and playing, the machine stays up for
+     * sound, and nothing is held for what is paused.
+     */
+    static synchronized void needs(UIMedia media, CgMediaControls.Wake wake) {
+        if (wake == CgMediaControls.Wake.NOT) {
+            if (AWAKE.remove(media) == null) return;
+        } else if (AWAKE.put(media, wake) == wake) {
+            return;
+        }
+        CgMediaControls.Wake most = CgMediaControls.Wake.NOT;
+        for (CgMediaControls.Wake each : AWAKE.values()) if (each.compareTo(most) > 0) most = each;
+        if (most == awake) return;
+        awake = most;
+        CgMediaControls.keepAwake(most);
+    }
+
+    /* For a test: what other tests' documents, never ended, still claim to need */
+    static synchronized void forgetNeeds() {
+        AWAKE.clear();
+        awake = CgMediaControls.Wake.NOT;
     }
 
     /* The owner's keys and card, whether or not its element is framed: a minimised app's is not */
@@ -140,6 +169,7 @@ final class SystemControls {
     }
 
     static synchronized void release(UIMedia media) {
+        needs(media, CgMediaControls.Wake.NOT);
         if (owner != media) return;
         owner = null;
         shown = null;

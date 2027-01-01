@@ -23,6 +23,8 @@ import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
@@ -34,12 +36,15 @@ import com.crystalgui.ui.service.TransferProvider;
 import com.crystalgui.ui.service.UiFileDialog;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.text.UIText;
 
 import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -95,9 +100,22 @@ public class UIVideo extends UIMedia {
     private static final String[] STATS = {"Video", "Viewport / Frames", "Current / Best", "Connection Speed", "Volume",
             "Codecs", "Color", "Buffer", "Decoder"};
 
-    private final Screen screen = new Screen();
+    public static final String POPPED_STATE = "pip";
+    private static final float PIP_WIDTH = 320;
+    /* Whose picture is out in a window: one at a time */
+    private static WeakReference<UIVideo> inWindow = new WeakReference<>(null);
+
+    private final Screen screen = new Screen(true);
     private final UIImage poster = new UIImage();
     private final UIElement captions = new UIElement();
+    /* Its window while the picture is out in one, and the screen in it */
+    @Nullable
+    private WindowFrame popped;
+    @Nullable
+    private Screen poppedScreen;
+    /* The subtitle preferences last taken, and the classes they put on the captions */
+    private int subtitleLook = -1;
+    private final List<String> looks = new ArrayList<>(3);
     /** What turning the subtitles on or off says, over the top of the film. */
     private final UIElement notice = new UIElement();
     private @Nullable Connection noticeUp;
@@ -123,6 +141,7 @@ public class UIVideo extends UIMedia {
     public UIVideo() {
         super(NAME);
         screen.addClass("media-screen");
+        whileConnected(() -> this::bringBack);
         screen.onMouseDown.connect(event -> {
             if (event.getButtonId() != 0) return;
             UIDocument document = document();
@@ -404,6 +423,26 @@ public class UIVideo extends UIMedia {
         return this;
     }
 
+    /* How subtitles look and when they come is chosen once, for every player */
+    private void followSubtitleLook(CgMediaPlayer playing) {
+        int look = MediaChoice.subtitleLook();
+        playing.subtitleDelay(MediaChoice.subtitleDelay());
+        if (look == subtitleLook) return;
+        subtitleLook = look;
+        for (String each : looks) captions.removeClass(each);
+        looks.clear();
+        wear("size-", MediaChoice.subtitleSize());
+        wear("colour-", MediaChoice.subtitleColour());
+        wear("background-", MediaChoice.subtitleBackground());
+    }
+
+    private void wear(String kind, String choice) {
+        if (choice.isEmpty()) return;
+        String each = "media-captions-" + kind + choice;
+        looks.add(each);
+        captions.addClass(each);
+    }
+
     @Override
     void cues(List<CgTextCue> cues) {
         captions.removeAll();
@@ -516,13 +555,92 @@ public class UIVideo extends UIMedia {
         return document != null && document.fullscreen().is(this);
     }
 
+    /**
+     * Moves the picture into a small window of its own that stays over the others, or brings it back, as a browser's
+     * picture-in-picture does: closing that window pauses the video, {@code false} does not. One video has it at a
+     * time. Nothing happens where there is no desktop to hold a window.
+     *
+     * <pre>{@code
+     * video.pictureInPicture(true);
+     * }</pre>
+     */
+    public UIVideo pictureInPicture(boolean on) {
+        if (on == isInPictureInPicture()) return this;
+        if (!on) {
+            bringBack();
+            return this;
+        }
+        Desktop desktop = Desktop.ifPresent(document());
+        if (desktop == null) return this;
+        UIVideo other = inWindow.get();
+        if (other != null) other.bringBack();
+        CgMediaPlayer playing = player();
+        int w = playing == null ? 0 : playing.videoWidth(), h = playing == null ? 0 : playing.videoHeight();
+        float tall = w > 0 && h > 0 ? PIP_WIDTH * h / w : PIP_WIDTH * 9 / 16;
+
+        WindowFrame window = new WindowFrame(title());
+        window.addClass("media-pip-window");
+        UIElement view = new UIElement().addClass("media-pip");
+        Screen picture = new Screen(false);
+        picture.addClass("media-screen");
+        Button play = button("media-pip-play", "Play or pause", this::toggle);
+        Button back = button("media-pip-back", "Back to the page", () -> pictureInPicture(false));
+        view.append(picture, play, back);
+        window.content().append(view);
+        desktop.addWindow(window);
+        window.resizeTo(PIP_WIDTH, tall).setPinned(true);
+        window.onDestroyed.connect(() -> {
+            if (popped != window) return;
+            forgetWindow();
+            pause();
+        });
+        popped = window;
+        poppedScreen = picture;
+        inWindow = new WeakReference<>(this);
+        setState(POPPED_STATE, true);
+        screen.repaint();
+        return this;
+    }
+
+    public boolean isInPictureInPicture() {
+        return popped != null;
+    }
+
+    private static Button button(String cssClass, String name, Runnable press) {
+        Button button = new Button();
+        button.addClass(cssClass);
+        Tooltip.attach(button, name);
+        button.onPressed.connect(press);
+        return button;
+    }
+
+    private void bringBack() {
+        WindowFrame window = popped;
+        if (window == null) return;
+        forgetWindow();
+        window.requestClose();
+        screen.repaint();
+    }
+
+    private void forgetWindow() {
+        popped = null;
+        poppedScreen = null;
+        if (inWindow.get() == this) inWindow.clear();
+        setState(POPPED_STATE, false);
+    }
+
+    @Override
+    boolean shownElsewhere() {
+        return popped != null;
+    }
+
     @Override
     void opened(CgMediaPlayer player) {
         // Paused, there is one picture to draw: when it arrives, and after each seek
-        player.on(CgMediaEvent.LOADEDDATA, screen::repaint);
-        player.on(CgMediaEvent.CANPLAY, screen::repaint);
-        player.on(CgMediaEvent.SEEKED, screen::repaint);
-        player.on(CgMediaEvent.CUECHANGE, screen::repaint);
+        player.on(CgMediaEvent.LOADEDDATA, this::repaintPicture);
+        player.on(CgMediaEvent.CANPLAY, this::repaintPicture);
+        player.on(CgMediaEvent.SEEKED, this::repaintPicture);
+        player.on(CgMediaEvent.CUECHANGE, this::repaintPicture);
     }
 
     @Override
@@ -541,16 +659,30 @@ public class UIVideo extends UIMedia {
         if (started && drawn) poster.setDisplayed(false);
         setState(LOADING_STATE, player.error() == null && !player.deferred() && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
+        followSubtitleLook(player);
         boolean up = !bar().isResting();
         // Paused too: the subtitles move out from under the bar, or back. And object-fit is this element's style
         ComputedStyle style = computedStyle();
-        if (player.hasVideo() && (!player.paused() || up != barUp || style != fittedBy)) screen.repaint();
+        if (player.hasVideo() && (!player.paused() || up != barUp || style != fittedBy)) repaintPicture();
         barUp = up;
         fittedBy = style;
     }
 
     /** Where the film is drawn. */
+    private void repaintPicture() {
+        if (poppedScreen != null) poppedScreen.repaint();
+        else screen.repaint();
+    }
+
     private final class Screen extends UIElement {
+
+        /* The one in the element itself, which draws nothing while the picture is out in a window */
+        private final boolean own;
+
+        private Screen(boolean own) {
+            this.own = own;
+        }
+
 
         @Nullable
         private CgMediaPlayer playing;
@@ -571,7 +703,7 @@ public class UIVideo extends UIMedia {
         @Override
         public void paintContent(CgUiPaintContext ctx, Box box) {
             playing = playerIfOpen();
-            if (playing == null) return;
+            if (playing == null || own && popped != null) return;
             int w = playing.videoWidth(), h = playing.videoHeight();
             if (w <= 0 || h <= 0) return;
             ComputedStyle style = UIVideo.this.computedStyle();
@@ -589,7 +721,7 @@ public class UIVideo extends UIMedia {
             shownWidth = Math.round(width * ctx.canvas().deviceScale());
             shownHeight = Math.round(height * ctx.canvas().deviceScale());
             float top = (box.height() - height) * at.yFactor() + at.yOffset();
-            playing.subtitleLift(covered(top, height));
+            playing.subtitleLift(own ? covered(top, height) : 0);
             picture = null;
             ctx.passes(convert);
             if (picture == null) return;

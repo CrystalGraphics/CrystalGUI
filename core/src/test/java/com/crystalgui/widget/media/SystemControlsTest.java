@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import java.util.function.BooleanSupplier;
 import static org.junit.Assert.*;
 
 public class SystemControlsTest {
@@ -21,19 +22,23 @@ public class SystemControlsTest {
     private final UIDocument document = new UIDocument().markFrameThread();
     private final Deque<CgMediaControls.Press> presses = new ArrayDeque<>();
     private CgMediaControls.Showing shown;
+    private CgMediaControls.Wake awake = CgMediaControls.Wake.NOT;
 
     @Before
     public void controls() {
+        SystemControls.forgetNeeds();
         CgPlatform.provide(CgMediaControls.HOST, new CgMediaControls.Host() {
             @Override public void show(CgMediaControls.Showing showing) { shown = showing; }
             @Override public void artwork(byte[] image) { }
             @Override public void clear() { shown = null; }
             @Override public CgMediaControls.Press poll() { return presses.poll(); }
+            @Override public void keepAwake(CgMediaControls.Wake wake) { awake = wake; }
         });
     }
 
     @After
     public void none() {
+        document.end();
         CgPlatform.provide(CgMediaControls.HOST, CgMediaControls.Host.NONE);
     }
 
@@ -55,7 +60,7 @@ public class SystemControlsTest {
         return audio;
     }
 
-    private void until(String what, java.util.function.BooleanSupplier done) throws InterruptedException {
+    private void until(String what, BooleanSupplier done) throws InterruptedException {
         for (int i = 0; i < 500; i++) {
             document.frame(0.02f, 400, 300);
             if (done.getAsBoolean()) return;
@@ -87,6 +92,20 @@ public class SystemControlsTest {
         until("handed to the one still playing", () -> shown != null && shown.title().equals("first.wav"));
         document.remove(first);
         assertNull(shown);
+    }
+
+    /** Sound keeps the machine up, not its screen; paused or gone, nothing is held. */
+    @Test
+    public void theMachineIsKeptUpWhileSomethingPlays() throws InterruptedException {
+        UIAudio audio = player("long.wav");
+        audio.play();
+        until("up for the sound", () -> awake == CgMediaControls.Wake.SYSTEM);
+        audio.pause();
+        until("let go when paused", () -> awake == CgMediaControls.Wake.NOT);
+        audio.play();
+        until("up again", () -> awake == CgMediaControls.Wake.SYSTEM);
+        document.remove(audio);
+        assertEquals(CgMediaControls.Wake.NOT, awake);
     }
 
     /** A minimised window's element is not framed: the keys still reach what it plays. */

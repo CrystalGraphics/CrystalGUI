@@ -8,7 +8,7 @@ import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.desktop.app.AppWindows;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
-import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationEffect;
@@ -182,7 +182,7 @@ public class AnimationsTab extends UIElement {
         listTargets(own);
         UIDocument target = chosen();
         if (target == null || readingFrom == target) return;
-        UIElement exclude = target == own ? ownWindow() : null;
+        UIElement exclude = target == own ? WindowChrome.windowOf(this) : null;
         readingFrom = target;
         target.execute(() -> {
             Snapshot snapshot = read(target, exclude);
@@ -341,14 +341,6 @@ public class AnimationsTab extends UIElement {
         if (target == null) return;
         target.execute(() -> target.timeline().playbackRate(speed));
         refresh();
-    }
-
-    @Nullable
-    private UIElement ownWindow() {
-        for (UINode at = parent(); at != null; at = at.parent()) {
-            if (at instanceof WindowFrame frame) return frame;
-        }
-        return null;
     }
 
     private static boolean inside(UIElement element, UIElement container) {

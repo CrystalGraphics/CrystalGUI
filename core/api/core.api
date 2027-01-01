@@ -7249,6 +7249,7 @@ com/crystalgui/desktop/window/WindowChrome
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public,abstract captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/window/WindowChrome;
+  method public,static windowOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/desktop/window/WindowCommands
   access public,final
   extends java/lang/Object
@@ -26457,8 +26458,11 @@ com/crystalgui/widget/media/MediaCommands
   field public,static,final LOUDER Ljava/lang/String;
   field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final MUTE Ljava/lang/String;
+  field public,static,final NEXT Ljava/lang/String;
   field public,static,final NEXT_FRAME Ljava/lang/String;
+  field public,static,final PICTURE_IN_PICTURE Ljava/lang/String;
   field public,static,final PLAY Ljava/lang/String;
+  field public,static,final PREVIOUS Ljava/lang/String;
   field public,static,final PREVIOUS_FRAME Ljava/lang/String;
   field public,static,final QUIETER Ljava/lang/String;
   field public,static,final RESTART Ljava/lang/String;
@@ -26502,7 +26506,10 @@ com/crystalgui/widget/media/UIMedia
   method public play ()Lcom/crystalgui/widget/media/UIMedia;
   method public player ()Lcom/crystalgraphics/media/CgMediaPlayer;
   method public playing ()Z
+  method public queue ()Lcom/crystalgraphics/media/CgMediaQueue;
+  method public queue (Lcom/crystalgraphics/media/CgMediaQueue;)Lcom/crystalgui/widget/media/UIMedia;
   method public readViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public rememberPosition (Z)Lcom/crystalgui/widget/media/UIMedia;
   method public seek (D)V
   method public showSubtitles (I)V
   method public silenced (Z)Lcom/crystalgui/widget/media/UIMedia;
@@ -26520,12 +26527,22 @@ com/crystalgui/widget/media/UIMedia
   method public volume ()F
   method public volume (F)V
   method public writeViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public,static answerSystemControls ()V
+  method public,static audibleIn (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public,static hush (Lcom/crystalgui/ui/dom/UIElement;Z)V
+com/crystalgui/widget/media/UISpectrum
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> (Lcom/crystalgui/widget/media/UIMedia;)V
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
 com/crystalgui/widget/media/UIVideo
   access public
   extends com/crystalgui/widget/media/UIMedia
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FULLSCREEN_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final POPPED_STATE Ljava/lang/String;
   field public,static,final SRC Lcom/crystalgui/ui/contract/State;
   field public,static,final STARTED_STATE Ljava/lang/String;
   method public <init> ()V
@@ -26533,12 +26550,15 @@ com/crystalgui/widget/media/UIVideo
   method public addSubtitles (Ljava/util/List;)Lcom/crystalgui/widget/media/UIVideo;
   method public fullScreen (Z)Lcom/crystalgui/widget/media/UIVideo;
   method public isFullScreen ()Z
+  method public isInPictureInPicture ()Z
+  method public pictureInPicture (Z)Lcom/crystalgui/widget/media/UIVideo;
   method public poster (Ljava/lang/String;)Lcom/crystalgui/widget/media/UIVideo;
   method public showSubtitles (I)V
   method public showsStats ()Z
   method public stats (Z)Lcom/crystalgui/widget/media/UIVideo;
   method public toggle ()V
   method public toggleSubtitles ()V
+  method public,static warmUp (Lcom/crystalgui/ui/dom/UIElement;)V
 com/crystalgui/widget/overlay/Confirmation
   access public,final
   extends java/lang/Object
