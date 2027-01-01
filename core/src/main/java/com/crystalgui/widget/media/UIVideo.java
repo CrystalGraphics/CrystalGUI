@@ -351,7 +351,7 @@ public class UIVideo extends UIMedia {
     /* What decodes the picture. NVIDIA's decoder is named; another vendor's card is just the GPU. */
     private static String decoder(String codec, boolean hardware) {
         // libdav1d is the software AV1 decoder; FFmpeg's own decode the rest
-        if (!hardware) return (codec.equals("av1") ? "dav1d " : "FFmpeg ") + codec(codec);
+        if (!hardware) return codec(codec) + (codec.equals("av1") ? " (dav1d)" : " (FFmpeg)");
         CgRHI.Globals gpu = CgRHI.get().globals();
         boolean nvidia = (gpu.vendor() + gpu.name()).toUpperCase(Locale.ROOT).contains("NVIDIA");
         String card = nvidia ? gpu.name().replaceFirst("^NVIDIA ", "") : gpu.name();
