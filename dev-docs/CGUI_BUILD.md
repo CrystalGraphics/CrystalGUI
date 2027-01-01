@@ -244,6 +244,20 @@ A loader module is the only thing that sees what crosses the loader seam — net
 over a wire, platform services, class loading on a server. `headlessTest` reaches no loader and the
 harness is a client by design.
 
+**Start a Minecraft dev client or server with `mc.py`, never `runClient`/`runServer`**. Gradle takes minutes to get
+there; this compiles what changed and starts the game:
+
+```bash
+python -I CrystalGraphics/tools/devbuild/mc.py forge 1.20.1 --build                                   # the client, after editing Java
+python -I CrystalGraphics/tools/devbuild/mc.py fabric 1.20.1 server -PcgLiveServer -PcgAcceptEula     # a server; -PcgJoin=localhost:25599 joins it
+```
+
+It takes the same `-P` and `-D` flags, so wherever a doc shows `runClient` or `runServer` for a modern node, run this.
+**Gradle still does** 1.7.10 and Forge 1.8–1.12.2, `serverSmoke`, `prodSmoke`, `checkAllTargets`, and any node `mc.py`
+fails on — say what it did. Flags and what is proven: `CrystalGraphics/tools/devbuild/CLAUDE.md`.
+
+The commands below are Gradle's, for what `mc.py` does not take and for the flags each takes:
+
 ```bash
 ./gradlew :runtime:mc:modern:<branch>:<version>:serverSmoke -PcgAcceptEula   # boot a server, assert, stop
 ./gradlew :runtime:mc:1710:serverSmoke

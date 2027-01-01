@@ -710,7 +710,7 @@ def running():
 
 # What a take spent, in order: (seconds since the first mark, what). `mark` is for this program, `pump` for the game's log.
 TIMELINE = []
-LOG_MARKS = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient|NativeLoader\] Library|"
+LOG_MARKS = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient|^mc: |NativeLoader\] Library|"
                        r"\[loading\] the view is ready|\[loading\] loaded after|\[loading\] hidden after|"
                        r"desktop rehearsal|\[studio\] (ready|begin|end|time)|job \S+ done|BUILD |Indexed \d+ font")
 
@@ -875,15 +875,21 @@ def start(page, backend="minecraft"):
                    f"--args=--mode=studio --width={SCREEN[0]} --height={SCREEN[1]}",
                    *(f"-D{name}={value}" for name, value in flags.items())]
     else:
-        command = [gradle(), f":runtime:mc:modern:{NODE}:runClient",
-                   f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}", "--console=plain",
-                   *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
+        options = [f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}",
                    *(f"-D{name}={value}" for name, value in flags.items())]
+        if copies:
+            # Renamed mods in a folder made afresh for this take, which only Gradle builds
+            command = [gradle(), f":runtime:mc:modern:{NODE}:runClient", f"-PcgStudioMods={WORK / 'mods'}",
+                       "--console=plain", *options]
+        else:
+            # No Gradle once these examples have been recorded: mc.py compiles what changed
+            command = [sys.executable, "-I", str(ROOT / "CrystalGraphics/tools/devbuild/mc.py"), *NODE.split(":"),
+                       "--build", *options]
     # STUDIO_FLAGS="name=value name=value": more system properties for the game, such as a trace's, to profile it
     command += [f"-D{each}" for each in os.environ.get("STUDIO_FLAGS", "").split()]
     log = WORK / "gradle.log"
     print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
-    mark("gradle started")
+    mark("build started")
     game = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
     threading.Thread(target=pump, args=(game.stdout, log), daemon=True).start()
     began = time.monotonic()

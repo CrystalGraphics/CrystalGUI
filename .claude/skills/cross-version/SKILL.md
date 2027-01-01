@@ -128,9 +128,9 @@ confirm run on just the failing labels. Prism is shared: check for `javaw` and a
 stop a cancelled run's Gradle client by PID, and use `-PcgBatch=3` with IntelliJ open.
 
 **Something crashes or misbehaves on a Prism client?** Do not iterate through `prodSmoke` (~10 min a
-cycle). Reproduce it in that node's dev run — `:runtime:mc:modern:<loader>:<version>:runClient
+cycle). Reproduce it in that node's dev run — `python -I CrystalGraphics/tools/devbuild/mc.py <loader> <version> --build
 -Dcrystalgraphics.gauntlet=crystalgraphics:boot,crystalgui:desktop ...` (every `-Dcrystalgui.*` is forwarded;
-copy a save into `runs/client/saves/`), or `runServer`/`serverSmoke` — fix it there, then confirm with
+copy a save into `runs/client/saves/`), or `mc.py … server` / Gradle's `serverSmoke` — fix it there, then confirm with
 one `prodSmoke`. `dev-docs/CGUI_BUILD.md` § *A failure on an installed client is fixed in a dev run*.
 
 Report what ran, what passed, what was skipped and why. Never claim a version works that nothing ran on.

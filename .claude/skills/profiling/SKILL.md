@@ -73,7 +73,7 @@ Show the path list and what you added (file, zone, channel) before running.
 python -I CrystalGraphics/tools/devbuild/harness.py --build --mode=<scene> \
     -Dcrystalgraphics.harness.profile=300 \
     -Dcrystalgraphics.trace.channels=crystalgui.frame,crystalgui.flow,crystalgraphics,gpu
-# game: :runtime:mc:modern:<loader>:<version>:runClient with the same -D flags
+# game: python -I CrystalGraphics/tools/devbuild/mc.py <loader> <version> --build, with the same -D flags (never runClient)
 ```
 
 ## 6. Run once; read coverage before numbers

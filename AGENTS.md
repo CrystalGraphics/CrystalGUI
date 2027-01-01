@@ -90,6 +90,18 @@ tasks only when `tests.py` itself fails to run them**, and say what it did. Grad
 Run it once, when that work is done. Never run it for engine, language, docs, harness or test changes, or before every
 commit: it compiles every Minecraft version, and it slows the whole computer down.
 
+**Start a Minecraft dev client or server with `mc.py`, never `runClient`/`runServer`**. Gradle takes minutes to get
+there; this compiles what changed and starts the game:
+
+```bash
+python -I CrystalGraphics/tools/devbuild/mc.py forge 1.20.1 --build                                   # the client, after editing Java
+python -I CrystalGraphics/tools/devbuild/mc.py fabric 1.20.1 server -PcgLiveServer -PcgAcceptEula     # a server; -PcgJoin=localhost:25599 joins it
+```
+
+It takes the same `-P` and `-D` flags, so wherever a doc shows `runClient` or `runServer` for a modern node, run this.
+**Gradle still does** 1.7.10 and Forge 1.8–1.12.2, `serverSmoke`, `prodSmoke`, `checkAllTargets`, and any node `mc.py`
+fails on — say what it did. Flags and what is proven: `CrystalGraphics/tools/devbuild/CLAUDE.md`.
+
 ## Supported versions
 
 Forge 1.7.10 · 1.8.8–1.12.2 · 1.13.2–1.21.11 · 26.1.1–26.3; NeoForge 1.20.2–26.3; Fabric 1.14.4–26.3 — with gaps. **Before code that differs by version**, read [`dev-docs/CGUI_BUILD.md`](dev-docs/CGUI_BUILD.md) § *Supported versions*: which versions are refused and why, which run Java 8, 26.x's Vulkan and unobfuscated names, 26.3's SDL3 input (`HostKeys.key`), and JOML below 1.19.3.
