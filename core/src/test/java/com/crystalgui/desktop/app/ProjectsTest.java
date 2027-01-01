@@ -690,6 +690,34 @@ public class ProjectsTest {
         assertEquals(List.of("welcome"), shown());
     }
 
+    private void pressRow(String name) {
+        for (UIElement row : surface.querySelectorAll(".project-row")) {
+            if (((UIText) row.querySelector(".project-name")).getText().equals(name)) {
+                ((Button) row).onPressed.emit();
+                return;
+            }
+        }
+        throw new AssertionError(name + " is not on the welcome screen");
+    }
+
+    // Animations on, as a player has them: a closing window is still there for a while
+    @Test
+    public void onlyTheProjectClosedByItsXComesBack() throws IOException {
+        WindowAnimator.setEnabled(true);
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        windows(alpha).closeProject();
+        frames(20);
+        assertEquals(List.of("welcome"), shown());
+        pressRow("beta");
+        frames(30);
+        assertEquals(List.of("beta"), shown());
+        DesktopApplicationHost.mainOf(desktop.applications().running().get(0)).frame().requestClose();
+        frames(30);
+        assertEquals(List.of(), shown());
+        assertEquals(List.of("beta"), resumed());
+    }
+
     @Test
     public void aWindowThatMovedReopensWhereItWentTo() throws IOException {
         Files.createDirectories(projects.resolve("beta"));

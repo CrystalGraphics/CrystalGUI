@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.projects;
 
 import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgui.core.CrystalGuiCore;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -50,20 +51,22 @@ public final class RecentProjects {
             List<String> open = read(OPEN);
             if (!open.contains(id)) {
                 open.add(id);
-                write(OPEN, open);
+                reopening("opened " + id, open);
             }
         }
     }
 
-    /** {@code id}'s window came to the front: {@link #toReopen} answers it last, so it ends up in front again. */
+    /**
+     * {@code id}'s window came to the front: {@link #toReopen} answers it last, so it ends up in front again. Only for
+     * one {@link #opened} and not since closed: this can arrive late, from a window on its way out.
+     */
     public void focused(String id) {
         synchronized (WRITING) {
             recent(id);
             List<String> open = read(OPEN);
-            if (!open.isEmpty() && open.get(open.size() - 1).equals(id)) return;
-            open.remove(id);
+            if (!open.isEmpty() && open.get(open.size() - 1).equals(id) || !open.remove(id)) return;
             open.add(id);
-            write(OPEN, open);
+            reopening("focused " + id, open);
         }
     }
 
@@ -74,7 +77,7 @@ public final class RecentProjects {
     public void showing(Collection<String> ids) {
         synchronized (WRITING) {
             List<String> open = read(OPEN);
-            if (open.retainAll(ids)) write(OPEN, open);
+            if (open.retainAll(ids)) reopening("windows are " + ids, open);
         }
     }
 
@@ -89,7 +92,7 @@ public final class RecentProjects {
     public void closed(String id) {
         synchronized (WRITING) {
             List<String> open = read(OPEN);
-            if (open.remove(id)) write(OPEN, open);
+            if (open.remove(id)) reopening("closed " + id, open);
         }
     }
 
@@ -111,6 +114,12 @@ public final class RecentProjects {
 
     public void view(String view) {
         write(VIEW, List.of(view));
+    }
+
+    // The one line that says why a project came back, or didn't
+    private void reopening(String why, List<String> open) {
+        CrystalGuiCore.LOGGER.info("[projects] {}: to reopen {}", why, open);
+        write(OPEN, open);
     }
 
     private List<String> read(String record) {
