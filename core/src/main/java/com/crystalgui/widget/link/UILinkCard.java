@@ -634,7 +634,8 @@ public class UILinkCard extends UIElement {
             return;
         }
         CgJob.run(() -> RememberedPreviews.stored(address)).then(stored -> {
-            if (mine == load && stored != null && found == LinkPreview.EMPTY) take(stored);
+            // Over the placeholder a video opens with, which has no title yet; never over an answer
+            if (mine == load && stored != null && !fresh && found.title().isEmpty()) take(stored);
         });
     }
 
