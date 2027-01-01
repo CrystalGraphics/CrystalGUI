@@ -438,6 +438,8 @@ theme {
     --media-progress: #FF2A6D;
     --media-progress-tip: #E02AC8;
     --media-start-bg: rgb(0 0 0 / 60%);
+    /* How long the mark takes to change shape: --motion-move's time */
+    --media-start-hold: 300ms;
     /* Subtitles sit on the film, so the same in every theme */
     --media-caption-fg: #FFFFFF;
     --media-caption-bg: rgb(0 0 0 / 75%);

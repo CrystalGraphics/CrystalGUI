@@ -40,6 +40,13 @@ public class ShippedSheetsParseTest {
             List<CssSyntax.Rule> rules = CssSyntax.rules(css);
             sheets.put(path, rules);
             for (CssSyntax.Rule rule : rules) {
+                // A registered property has a value before any rule declares one, as one Java sets does
+                if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@property")) {
+                    String name = css.substring(rule.start() + rule.atRule().length(), rule.bodyStart() - 1).trim();
+                    PropertyRule.parse(name, rule.declarations(), SourcePlace.INLINE)
+                            .filter(read -> read.initial() != null)
+                            .ifPresent(read -> definitions.putIfAbsent(read.name(), read.initial()));
+                }
                 for (CssSyntax.Declaration each : rule.declarations()) {
                     if (each.isCustom()) definitions.put(each.name(), VarText.parse(measured(each.value())));
                 }

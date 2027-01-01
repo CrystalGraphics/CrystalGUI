@@ -33,7 +33,7 @@
     color: var(--media-letterbox-fg);
     pointer-events: none;
     /* Waits for the mark to change shape before it goes */
-    transition: opacity var(--motion-move) var(--motion-move), scale var(--motion-move) var(--motion-move);
+    transition: opacity var(--motion-move) var(--media-start-hold), scale var(--motion-move) var(--media-start-hold);
 }
 
 /* Gone once it has started: a pause flashes its own mark, and leaves none */
