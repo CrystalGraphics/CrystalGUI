@@ -710,7 +710,7 @@ def running():
 
 # What a take spent, in order: (seconds since the first mark, what). `mark` is for this program, `pump` for the game's log.
 TIMELINE = []
-LOG_MARKS = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient|^mc: |NativeLoader\] Library|"
+LOG_MARKS = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient|^mc: |^harness: |NativeLoader\] Library|"
                        r"\[loading\] the view is ready|\[loading\] loaded after|\[loading\] hidden after|"
                        r"desktop rehearsal|\[studio\] (ready|begin|end|time)|job \S+ done|BUILD |Indexed \d+ font")
 
@@ -870,10 +870,20 @@ def start(page, backend="minecraft"):
                       "crystalgraphics.harness.keyAt": "1:F1",
                       # The engine's own Goku kit and the effects' rehearsal: nothing a picture of CSS shows
                       "crystalgraphics.assets.skip": "gokukit", "crystalgraphics.vfx.rehearse": "false"})
-        command = [gradle(), ":gl-debug-harness:runHarness", f"-PcgExample={','.join(examples) or 'none'}",
-                   "--console=plain", *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
-                   f"--args=--mode=studio --width={SCREEN[0]} --height={SCREEN[1]}",
-                   *(f"-D{name}={value}" for name, value in flags.items())]
+        scene_args = ["--mode=studio", f"--width={SCREEN[0]}", f"--height={SCREEN[1]}"]
+        jvm = [f"-D{name}={value}" for name, value in flags.items()]
+        recorded = ROOT / "build/devbuild/launch.json"
+        # A Gradle build given examples leaves them on the recorded run until the next one
+        left = recorded.is_file() and re.search(r"docs[\\/]+examples", recorded.read_text(encoding="utf-8"))
+        if examples or copies or left:
+            # harness.py compiles no example mod, so these are Gradle's: what -Pharness.gradle is for
+            command = [gradle(), ":gl-debug-harness:runHarness", "-Pharness.gradle",
+                       f"-PcgExample={','.join(examples) or 'none'}", "--console=plain",
+                       *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
+                       f"--args={' '.join(scene_args)}", *jvm]
+        else:
+            command = [sys.executable, "-I", str(ROOT / "CrystalGraphics/tools/devbuild/harness.py"), "--build",
+                       *scene_args, *jvm]
     else:
         options = [f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}",
                    *(f"-D{name}={value}" for name, value in flags.items())]
