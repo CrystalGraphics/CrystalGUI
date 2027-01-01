@@ -50,8 +50,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public static final String PAUSED_STATE = "paused";
     public static final String MUTED_STATE = "muted";
 
-    /** Out of sight this long, the decoders are given back. */
-    private static final float AWAY_SECONDS = 20f;
+    /** Paused this long, a player gives its decoders back. */
+    private static final float IDLE_SECONDS = 15f;
     /** A saved place this near the end starts over: this many seconds, or this share of a short file. */
     private static final double END_SECONDS = 5, END_SHARE = 0.05;
 
@@ -92,7 +92,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** How long it was when given back; 0 for not known. */
     private double length;
     private boolean resume;
-    private float away;
+    /** How long it has stood paused: one long enough gives its decoders back. */
+    private float idle;
     /** Heard as of the last frame. */
     private boolean heard;
 
@@ -539,6 +540,27 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return !silenced && playing() && player.hasAudio();
     }
 
+    /* Audible to somebody: not muted or turned all the way down */
+    private boolean heardAloud() {
+        return audible() && !silent();
+    }
+
+    /**
+     * Whether a video or sound under {@code root}, its shadow trees included, is playing aloud: what keeps a panel
+     * alive behind another tab, and marks it. A host's mute does not change the answer.
+     *
+     * <pre>{@code
+     * if (UIMedia.audibleIn(pane.view())) keep(pane);
+     * }</pre>
+     */
+    public static boolean audibleIn(UIElement root) {
+        if (root instanceof UIMedia media && media.heardAloud()) return true;
+        for (UIElement child : root.composedChildren()) {
+            if (audibleIn(child)) return true;
+        }
+        return false;
+    }
+
     private void controlled() {
         if (player == null) return;
         boolean now = audible();
@@ -554,16 +576,17 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private void tick(float seconds) {
         // Out of sight too: the play key still reaches it
         controlled();
+        idle = player == null || playing() || player.seeking() ? 0f : idle + seconds;
+        // Chromium's: a player paused for a while, seen or not, gives back what it can make again
+        if (idle > IDLE_SECONDS) player.suspend();
         if (box() == null) {
-            away += seconds;
-            if (playing()) {
+            // Out of sight, as a background tab: what can be heard plays on, the rest waits to be seen
+            if (playing() && !heardAloud()) {
                 player.pause();
                 resume = true;
             }
-            if (away > AWAY_SECONDS) letGo();
             return;
         }
-        away = 0f;
         // Another player's button mutes every one
         setState(MUTED_STATE, isMuted());
         CgMediaPlayer now = player();

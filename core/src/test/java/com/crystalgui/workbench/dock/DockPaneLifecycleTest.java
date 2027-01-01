@@ -1,6 +1,9 @@
 package com.crystalgui.workbench.dock;
 
+import com.crystalgraphics.job.CgJobLoop;
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.widget.media.UIAudio;
+import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
@@ -18,6 +21,9 @@ import dev.vfyjxf.taffy.style.FlexDirection;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -192,6 +198,44 @@ public class DockPaneLifecycleTest extends UiDocumentTestBase {
         assertNotNull(secondHost);
         assertFalse("the view did not move hosts", firstHost == secondHost);
         assertTrue("the old host should be empty", firstHost.children().isEmpty());
+    }
+
+    /** A tab that is heard when left keeps its view, and the next tab of its kind gets another. */
+    @Test
+    public void aTabThatIsHeardKeepsItsPane() throws InterruptedException {
+        Recording first = pane();
+        UIAudio audio = new UIAudio();
+        audio.source("silence.wav", silence());
+        first.view.append(audio);
+        audio.play();
+        for (int i = 0; i < 500 && !(audio.playing() && UIMedia.audibleIn(first.view)); i++) {
+            CgJobLoop.current().drain();
+            frame();
+            Thread.sleep(10);
+        }
+        assertTrue("the player started", UIMedia.audibleIn(first.view));
+
+        leaf.add(beta);
+        activate(beta);
+        assertEquals("a pane of its own for the other tab", 2, created.size());
+        assertTrue("the heard view stays attached", first.view.isConnected());
+        assertTrue("and plays on", audio.playing());
+
+        activate(alpha);
+        assertEquals("shown again, not built again", 2, created.size());
+        assertEquals("the silent one it displaced is gone", 1, created.get(1).disposals);
+        assertEquals(0, first.disposals);
+    }
+
+    /** Two seconds of silence, 8 kHz mono. */
+    private static byte[] silence() {
+        int samples = 16_000;
+        ByteBuffer out = ByteBuffer.allocate(44 + samples * 2).order(ByteOrder.LITTLE_ENDIAN);
+        out.put("RIFF".getBytes(StandardCharsets.US_ASCII)).putInt(36 + samples * 2);
+        out.put("WAVEfmt ".getBytes(StandardCharsets.US_ASCII)).putInt(16);
+        out.putShort((short) 1).putShort((short) 1).putInt(8000).putInt(16000).putShort((short) 2).putShort((short) 16);
+        out.put("data".getBytes(StandardCharsets.US_ASCII)).putInt(samples * 2);
+        return out.array();
     }
 
     // ── Ordering and view state ─────────────────────────────────────────────────────────────────

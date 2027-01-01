@@ -735,7 +735,7 @@ clip.addTrack("mymod:video/trailer.en.vtt", "en", "English", true);   // WebVTT,
   to `src` instead, it streams.
 - A sheet tells them by `:state(playing)`, `:state(paused)` and `:state(muted)`, and a video by `:state(fullscreen)`.
 - A video is drawn by `object-fit` and `object-position`, `contain` unless a sheet says otherwise.
-- A player opens when the element is first shown and is given back when it leaves the tree. Out of sight it pauses.
+- A player opens when the element is first shown and is given back when it leaves the tree. Out of sight (a background tab, a hidden window) what can be heard plays on, and what is muted or silent pauses until seen. Paused 15 s, it gives its decoders back and keeps its place. A dock tab that is heard keeps its own `DockPane` (`UIMedia.audibleIn`).
 - The volume and mute somebody last chose are every player's, and are kept for next time.
 - `writeViewState`/`readViewState` keep one file's place, speed, loop, subtitles (added files included) and audio
   track. Set the source first; it comes back paused. A film or sound open in the editor uses them.

@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.dock;
 
+import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.serialization.CgPlainOps;
@@ -647,6 +648,8 @@ public class DockGroup extends UIElement {
      * a pane and switching between them is a {@code setInput}, not a rebuild.</p>
      */
     private final Map<String, DockPane> panes = new LinkedHashMap<>();
+    /** Panes kept by a tab that was heard when left, until it is shown again or closed. */
+    private final Map<DockPanelRef, DockPane> parked = new LinkedHashMap<>();
 
     /** What each pane is currently pointed at, so a re-activation is not mistaken for a retarget. */
     private final Map<String, DockInput> paneInputs = new LinkedHashMap<>();
@@ -689,6 +692,13 @@ public class DockGroup extends UIElement {
         if (visibleInput != null && !visibleInput.matches(incoming)) {
             DockPane leaving = panes.get(visibleInput.typeId());
             if (leaving != null) {
+                // A tab still heard keeps its view, as a browser's tab does: the next of its kind gets another
+                if (incoming != null && incoming.typeId().equals(visibleInput.typeId())
+                        && UIMedia.audibleIn(leaving.view())) {
+                    parked.put(visibleInput.ref(), leaving);
+                    panes.remove(visibleInput.typeId());
+                    paneInputs.remove(visibleInput.typeId());
+                }
                 CgStateMap<?> outgoing = new CgStateMap<>(CgPlainOps.INSTANCE, new LinkedHashMap<>());
                 leaving.writeViewState(outgoing);
                 viewStates.put(visibleInput.ref(), outgoing);
@@ -701,6 +711,12 @@ public class DockGroup extends UIElement {
         DockPaneProvider provider = area.registry().paneProviderFor(incoming);
         if (provider == null) return;
         String typeId = incoming.typeId();
+        DockPane back = parked.remove(active);
+        if (back != null) {
+            DockPane silent = panes.put(typeId, back);
+            if (silent != null) release(silent);
+            paneInputs.put(typeId, incoming);
+        }
         DockPane pane = panes.computeIfAbsent(typeId, key -> provider.create());
 
         if (!incoming.matches(paneInputs.get(typeId))) {
@@ -736,15 +752,23 @@ public class DockGroup extends UIElement {
         prunePanes(List.of());
     }
 
+    private static void release(DockPane pane) {
+        pane.clearInput();
+        Disposer.dispose(pane);
+    }
+
     private void prunePanes(List<DockPanelRef> wanted) {
+        parked.entrySet().removeIf(entry -> {
+            if (wanted.contains(entry.getKey())) return false;
+            release(entry.getValue());
+            return true;
+        });
         if (panes.isEmpty()) return;
         Set<String> live = new LinkedHashSet<>();
         for (DockPanelRef panel : wanted) live.add(panel.typeId());
         panes.entrySet().removeIf(entry -> {
             if (live.contains(entry.getKey())) return false;
-            DockPane pane = entry.getValue();
-            pane.clearInput();
-            Disposer.dispose(pane);
+            release(entry.getValue());
             paneInputs.remove(entry.getKey());
             if (visibleInput != null && visibleInput.typeId().equals(entry.getKey())) visibleInput = null;
             return true;

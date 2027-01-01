@@ -1,5 +1,6 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.job.CgJobLoop;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -76,20 +77,47 @@ public class MediaViewStateTest {
         assertFalse("still playing", video.playing());
     }
 
-    @Test
-    public void aVideoHiddenLongLetsGoOnce() throws InterruptedException {
+    private UIVideo playing() throws InterruptedException {
         UIVideo video = new UIVideo();
         video.source("silence.wav", wav());
         document.append(video);
         video.play();
         until("playing", () -> video.playerIfOpen() != null && video.playerIfOpen().currentTime() > 0);
-        video.setDisplayed(false);
-        // Past the time a video out of sight keeps its player, and on: it was one new player a frame
-        for (int i = 0; i < 40; i++) {
+        return video;
+    }
+
+    /** Frames a second long, as if time passed with nobody looking. */
+    private void seconds(int count) throws InterruptedException {
+        for (int i = 0; i < count; i++) {
             CgJobLoop.current().drain();
             document.frame(1f, 400, 300);
+            Thread.sleep(5);
         }
-        assertNull("let go, and left so", video.playerIfOpen());
+    }
+
+    @Test
+    public void aVideoHeardOutOfSightPlaysOn() throws InterruptedException {
+        UIVideo video = playing();
+        video.setDisplayed(false);
+        seconds(40);
+        assertTrue("still heard", video.playing());
+        assertFalse(video.playerIfOpen().suspended());
+    }
+
+    @Test
+    public void aSilentOneOutOfSightWaitsAndKeepsItsPlayer() throws InterruptedException {
+        UIVideo video = playing();
+        CgMediaPlayer player = video.playerIfOpen();
+        video.silenced(true);
+        video.setDisplayed(false);
+        seconds(2);
+        assertTrue("paused", player.paused());
+        seconds(20);
+        assertTrue("its decoders given back", player.suspended());
+        assertSame("the same player", player, video.playerIfOpen());
+
+        video.setDisplayed(true);
+        until("playing again", () -> !player.paused() && !player.suspended() && !player.seeking());
     }
 
     @Test
