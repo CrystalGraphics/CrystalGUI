@@ -52,12 +52,14 @@
     padding: 16px;
     align-items: center;
     overflow: auto;
+    scroll-behavior: smooth;
+    scroll-duration: 0.2s;
     container-type: size;
 
     /* One column, as wide as the video can be with the field and its title in view, so all three share their edges */
     > * {
         flex-shrink: 0;
-        width: min(100cqi, max(320px, calc((100cqh - 180px) * 16 / 9)));
+        width: min(100cqi, max(320px, calc((100cqh - 200px) * 16 / 9)));
     }
 
     /* The window's title bar is over the page (desktop/watch-window.css) */
@@ -293,11 +295,22 @@ linkcard.watch-waiting {
 
 /* ── Under it ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
+/* The side's panel again, under the video, down to where the side ends */
 .watch-now {
     display: flex;
+    box-sizing: border-box;
     flex-direction: column;
-    gap: 8px;
-    padding-inline: 4px;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: var(--border-width) solid rgb(from var(--fg) r g b / 14%);
+    border-radius: var(--radius-panel);
+    background: rgb(0 0 0 / 30%);
+}
+
+.watch-main > .watch-now {
+    flex-grow: 1;
+    max-height: 160px;
 }
 
 /* Two lines of it at most */
@@ -323,7 +336,7 @@ linkcard.watch-waiting {
     justify-content: center;
     width: 0;
     flex-grow: 1;
-    gap: 2px;
+    gap: 4px;
 }
 
 .watch-site-icon {
@@ -354,8 +367,9 @@ linkcard.watch-waiting {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: rgb(from var(--fg) r g b / 75%);
+    color: var(--fg);
     font-size: var(--font-size-small);
+    font-weight: 600;
 }
 
 .watch-chip {
@@ -383,8 +397,8 @@ linkcard.watch-waiting {
 }
 
 .watch-quiet {
-    height: 28px;
-    padding-inline: 12px;
+    height: 36px;
+    padding-inline: 18px;
     font-size: var(--font-size-caption);
 }
 
@@ -403,6 +417,8 @@ linkcard.watch-waiting {
     border-radius: var(--radius-panel);
     background: rgb(0 0 0 / 30%);
     overflow: auto;
+    scroll-behavior: smooth;
+    scroll-duration: 0.2s;
     scrollbar-width: thin;
     scrollbar-color: rgb(from var(--fg) r g b / 30%) transparent;
 
