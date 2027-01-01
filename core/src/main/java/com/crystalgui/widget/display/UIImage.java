@@ -70,6 +70,9 @@ import java.util.regex.Pattern;
  *       picture has no single shape and takes none.</li>
  *   <li>{@code max-width} and {@code max-height} shrink it in proportion.</li>
  *   <li>A picture still loading measures zero and is laid out again when it lands.</li>
+ *   <li>A new {@code src} over a picture that is showing keeps the old one until the new one draws, as a browser's
+ *       image does: no blank frame between them. An empty {@code src} clears at once, and one that fails to
+ *       load replaces the old picture with nothing.</li>
  * </ul>
  */
 public class UIImage extends UIElement implements Measurable, GeneratedBox, DataProvider {
@@ -96,6 +99,8 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox, Data
 
     private final Property<String> src = Property.of("");
     private CgUiImage image = CgUiImage.NONE;
+    /** The last picture drawn whole, which stands in while {@link #image} is still on its way. */
+    private CgUiImage shown = CgUiImage.NONE;
     private final CgUiImagePainter images = new CgUiImagePainter();
     private final float[] laid = new float[4];
     /** The natural size layout last saw: when the picture's moves, it is laid out again. */
@@ -232,12 +237,18 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox, Data
      */
     protected Size naturalSize() {
         images.in(getStyle().environment().theme());
-        return new Size(Math.max(0f, images.intrinsicWidth(image)), Math.max(0f, images.intrinsicHeight(image)));
+        CgUiImage sized = holding() && images.intrinsicWidth(image) <= 0f ? shown : image;
+        return new Size(Math.max(0f, images.intrinsicWidth(sized)), Math.max(0f, images.intrinsicHeight(sized)));
     }
 
     /** Whether its file is missing or isn't a picture. */
     protected final boolean hasFailed() {
         return image != CgUiImage.NONE && images.failed(image);
+    }
+
+    /* The picture replaced is still on show: a broken or an absent new one holds nothing back */
+    private boolean holding() {
+        return image != shown && shown != CgUiImage.NONE && image != CgUiImage.NONE && !images.failed(image);
     }
 
     /** Reads the picture's natural size; whether it moved. */
@@ -261,6 +272,18 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox, Data
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
+        long before = ctx.canvas().incompleteDraws();
+        paintImage(ctx, box, image);
+        if (ctx.canvas().incompleteDraws() == before) {
+            // Drawn whole: what it replaced is let go
+            shown = image;
+            return;
+        }
+        // Over what little the new one drew
+        if (holding()) paintImage(ctx, box, shown);
+    }
+
+    private void paintImage(CgUiPaintContext ctx, Box box, CgUiImage image) {
         float width = box.contentBoxWidth(), height = box.contentBoxHeight();
         if (image == CgUiImage.NONE || width <= 0f || height <= 0f) return;
         FloatRect border = box.border(), padding = box.padding();
@@ -288,14 +311,14 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox, Data
         }
         CgPictureField field = images.pictureEffectsUnder(ctx, image, laid[0], laid[1], laid[2], laid[3], effect,
                 rendering);
-        images.image(ctx, image, laid[0], laid[1], laid[2], laid[3]).color(colour(style)).rendering(rendering).draw();
+        images.image(ctx, image, laid[0], laid[1], laid[2], laid[3]).color(colour(image, style)).rendering(rendering).draw();
         if (field != null) canvas.pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
         if (clipped) canvas.restore();
         if (canvas.incompleteDraws() != loading) repaint();
     }
 
     /** An icon and a mark take the element's {@code color}; a picture keeps its own. */
-    private int colour(ComputedStyle style) {
+    private static int colour(CgUiImage image, ComputedStyle style) {
         return image.followsColor() ? style.get(StylePropertyRegistry.COLOR) : WHITE;
     }
 
@@ -303,7 +326,7 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox, Data
     @Nullable
     private CgEffect effect() {
         if (effects == null) effects = new CssEffects();
-        return effects.pictureEffectOrNull(getStyle().getGeneralGroup(), computedStyle(), colour(computedStyle()));
+        return effects.pictureEffectOrNull(getStyle().getGeneralGroup(), computedStyle(), colour(image, computedStyle()));
     }
 
     @Override
