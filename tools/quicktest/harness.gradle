@@ -1,0 +1,25 @@
+// Adds :gl-debug-harness:writeHarnessLaunch for harness.py: builds what runHarness runs and records how it starts it.
+// An init script, so no build file changes.
+
+import groovy.json.JsonOutput
+
+gradle.projectsEvaluated {
+    def harness = gradle.rootProject.findProject(':gl-debug-harness')
+    if (harness == null) return
+    def run = harness.tasks.getByName('runHarness')
+    harness.tasks.register('writeHarnessLaunch') {
+        dependsOn run.classpath
+        dependsOn { run.taskDependencies.getDependencies(run) }
+        doLast {
+            def out = new File(gradle.rootProject.projectDir, 'build/harness-launch.json')
+            out.parentFile.mkdirs()
+            out.setText(JsonOutput.toJson([
+                    java: run.javaLauncher.get().executablePath.asFile.path,
+                    jvmArgs: run.allJvmArgs.collect { it.toString() },
+                    classpath: run.classpath.files.collect { it.path },
+                    main: run.mainClass.get(),
+                    dir: run.workingDir.path,
+            ]), 'UTF-8')
+        }
+    }
+}
