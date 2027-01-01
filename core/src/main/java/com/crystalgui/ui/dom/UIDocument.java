@@ -1,6 +1,6 @@
 package com.crystalgui.ui.dom;
 
-import com.crystalgraphics.media.audio.CgSoundOwner;
+import com.crystalgraphics.media.CgMediaHost;
 import com.crystalgui.ui.service.TextSelection;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.service.AnchoredPlacement;
@@ -240,9 +240,9 @@ public final class UIDocument extends UIElement {
         this.owner = owner;
         frameThread = null;
         released = false;
-        // Given back once and owned again: its sounds start over
+        // Given back once and owned again: what it plays starts over
         synchronized (this) {
-            sounds = null;
+            media = null;
         }
         return new Ownership(owner);
     }
@@ -283,7 +283,7 @@ public final class UIDocument extends UIElement {
 
     /** The document is not going to be used again. Any thread. */
     public void end() {
-        sounds().close();
+        media().close();
         for (Runnable work : ends) {
             try {
                 work.run();
@@ -478,31 +478,27 @@ public final class UIDocument extends UIElement {
     private static final ThreadLocal<UIDocument> RUNNING = new ThreadLocal<>();
 
     static {
-        // A sound played while a document's code runs is that document's
-        CgSoundOwner.resolveWith(() -> {
+        // What is played while a document's code runs is that document's
+        CgMediaHost.resolveWith(() -> {
             UIDocument running = RUNNING.get();
-            return running == null ? null : running.sounds();
+            return running == null ? null : running.media();
         });
     }
 
-    private CgSoundOwner sounds;
+    private CgMediaHost media;
 
     /**
-     * The sounds and mixes this document's code started, stopped when it {@link #end}s. {@code CgSounds} files them
-     * here itself while the document is {@link #current()}; work on another thread takes this to stay counted.
+     * What this document's code plays: its players and sounds, under one mute and volume, ended when it {@link #end}s.
+     * {@code CgMedia.open} and {@code CgSounds} file them here themselves while the document is {@link #current()}.
      *
      * <pre>{@code
-     * CgSoundOwner mine = document.sounds();
-     * CgJob.executor(CgJobLane.LATENCY).execute(() -> {
-     *     try (CgSoundOwner.Running ignored = mine.makeCurrent()) {
-     *         CgSounds.loop(HUM, CgSoundClass.AMBIENT, 0.6f);
-     *     }
-     * });
+     * if (document.media().audible()) tab.mark(Speaker.SHOWN);
+     * document.media().muted(true);
      * }</pre>
      */
-    public synchronized CgSoundOwner sounds() {
-        if (sounds == null) sounds = new CgSoundOwner();
-        return sounds;
+    public synchronized CgMediaHost media() {
+        if (media == null) media = new CgMediaHost();
+        return media;
     }
 
     /** The document whose frame, input event or task is running on this thread, or null. */

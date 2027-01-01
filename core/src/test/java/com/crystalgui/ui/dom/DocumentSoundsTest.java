@@ -1,6 +1,6 @@
 package com.crystalgui.ui.dom;
 
-import com.crystalgraphics.media.audio.CgSoundOwner;
+import com.crystalgraphics.media.CgMediaHost;
 
 import org.junit.Test;
 
@@ -14,10 +14,10 @@ public class DocumentSoundsTest {
     public void theRunningDocumentOwnsWhatPlays() {
         UIDocument app = new UIDocument(), shell = new UIDocument();
         try (UIDocument.Running ignored = shell.makeCurrent()) {
-            assertSame(shell.sounds(), CgSoundOwner.current());
-            app.execute(() -> assertSame(app.sounds(), CgSoundOwner.current()));
-            assertSame(shell.sounds(), CgSoundOwner.current());
+            assertSame(shell.media(), CgMediaHost.current());
+            app.execute(() -> assertSame(app.media(), CgMediaHost.current()));
+            assertSame(shell.media(), CgMediaHost.current());
         }
-        assertNotSame(app.sounds(), shell.sounds());
+        assertNotSame(app.media(), shell.media());
     }
 }
