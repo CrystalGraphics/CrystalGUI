@@ -43,6 +43,8 @@ final class DesktopRehearsal {
      */
     private static final int MIN_PASSES = 5, MAX_PASSES = 120, QUIET_WINDOW = 4;
     private static final float DELTA = 1f / 60f;
+    /** A host's own limit, for one that would rather show the desktop than have it warm: none unless set. */
+    private static final long MAX_MILLIS = Long.getLong("crystalgui.rehearsal.maxMillis", Long.MAX_VALUE);
 
     private final CgRehearsal rehearsal = CgRehearsal.of(DesktopRehearsal::fire)
             .minPasses(MIN_PASSES).maxPasses(MAX_PASSES).window(QUIET_WINDOW);
@@ -52,6 +54,7 @@ final class DesktopRehearsal {
     @Nullable
     private DesktopContent content;
     private final long begun = System.nanoTime();
+    private long firstPass;
     private int passes;
 
     /** Runs passes within this frame's warm budget; true once it has settled or failed. Render thread. */
@@ -78,8 +81,11 @@ final class DesktopRehearsal {
             viewport = CgUiViewport.open(document, CgUiViewport.Threading.INLINE, "rehearsal");
             content = new DesktopContent(desktop, document, CgUiScreen.Mode.DESKTOP);
         }
+        if (passes == 0) firstPass = System.nanoTime();
         viewport.frame(stage, DELTA, content);
         passes++;
+        // Out of time: this pass is the last
+        if ((System.nanoTime() - firstPass) / 1_000_000L >= MAX_MILLIS) rehearsal.maxPasses(passes).minPasses(passes);
     }
 
     /** SCREEN fired into the pass's own target at the window's size: its every renderer, this one painting the rehearsal. */

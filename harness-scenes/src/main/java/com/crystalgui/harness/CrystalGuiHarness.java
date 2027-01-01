@@ -66,6 +66,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
     @Override
     public void registerScenes(SceneRegistry reg) {
         studioGameFolder();
+        shortRehearsal();
         reg.register(
             SceneDescriptor.builder("cgui-picture-effects").uiOnly()
                 .description("A picture's outline, glows and shadows from its silhouette: CgCanvas.pictureEffects on a star")
@@ -606,5 +607,15 @@ public final class CrystalGuiHarness implements HarnessExtension {
             @Override public Path game() { return game; }
             @Override public Path world() { return null; }
         });
+    }
+
+    /** The desktop is on screen sooner for a shorter rehearsal. A run that times frames keeps the whole one. */
+    private static void shortRehearsal() {
+        for (String timing : new String[]{"bench", "frameTimes", "profile"}) {
+            if (System.getProperty("crystalgraphics.harness." + timing) != null) return;
+        }
+        if (System.getProperty("crystalgui.rehearsal.maxMillis") == null) {
+            System.setProperty("crystalgui.rehearsal.maxMillis", "200");
+        }
     }
 }
