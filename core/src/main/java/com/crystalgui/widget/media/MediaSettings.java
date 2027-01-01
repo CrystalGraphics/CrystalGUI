@@ -17,6 +17,8 @@ import org.joml.Vector2f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 /**
@@ -295,6 +297,10 @@ final class MediaSettings extends Popover {
                 rows.add(choice(MediaCommands.name(text.get(i), "Subtitles", i), () -> media.showSubtitles(at)).in(list));
             }
         }
+        if (player != null && !player.textTracks().isEmpty()) {
+            Row look = row("media-settings-look", "Options", () -> go("media-settings-look", this::captionLookPage));
+            look.leads();
+        }
         if (media instanceof UIVideo video && CgFileDialog.isAvailable()) {
             row("media-settings-add", "Add Subtitles…", () -> {
                 hide();
@@ -306,6 +312,55 @@ final class MediaSettings extends Popover {
             if (now == null) return;
             // The first is Off, track -1
             for (int i = 0; i < rows.size(); i++) rows.get(i).chosen(now.textTrack() == i - 1);
+        };
+    }
+
+    private static final double DELAY_STEP = 0.1;
+    /* Each a class the sheet has; the first is the player's own, no class */
+    private static final String[][] SIZES = {{"75", "75%"}, {"", "100%"}, {"150", "150%"}, {"200", "200%"}};
+    private static final String[][] COLOURS = {{"", "White"}, {"yellow", "Yellow"}, {"green", "Green"}, {"cyan", "Cyan"}};
+    private static final String[][] BACKGROUNDS = {{"none", "None"}, {"", "Shaded"}, {"solid", "Solid"}};
+
+    private void captionLookPage() {
+        header("Subtitle Options");
+        UIText readout = new UIText("");
+        readout.addClass("media-settings-readout");
+        page.append(readout);
+        UIElement delay = group("media-settings-presets");
+        delay.addClass("media-settings-delay");
+        delay.append(pill("media-settings-preset", "Sooner", () -> delayBy(-DELAY_STEP)),
+                pill("media-settings-preset", "Reset", () -> delayBy(-MediaChoice.subtitleDelay())),
+                pill("media-settings-preset", "Later", () -> delayBy(DELAY_STEP)));
+        Runnable sizes = choices(SIZES, MediaChoice::subtitleSize, size -> MediaChoice.subtitles(
+                MediaChoice.subtitleDelay(), size, MediaChoice.subtitleColour(), MediaChoice.subtitleBackground()));
+        Runnable colours = choices(COLOURS, MediaChoice::subtitleColour, colour -> MediaChoice.subtitles(
+                MediaChoice.subtitleDelay(), MediaChoice.subtitleSize(), colour, MediaChoice.subtitleBackground()));
+        Runnable backgrounds = choices(BACKGROUNDS, MediaChoice::subtitleBackground, background -> MediaChoice.subtitles(
+                MediaChoice.subtitleDelay(), MediaChoice.subtitleSize(), MediaChoice.subtitleColour(), background));
+        refresh = () -> {
+            MediaBar.say(readout, String.format(Locale.ROOT, "Delay %+.1f s", MediaChoice.subtitleDelay()));
+            sizes.run();
+            colours.run();
+            backgrounds.run();
+        };
+    }
+
+    private void delayBy(double seconds) {
+        double to = Math.round((MediaChoice.subtitleDelay() + seconds) / DELAY_STEP) * DELAY_STEP;
+        MediaChoice.subtitles(to, MediaChoice.subtitleSize(), MediaChoice.subtitleColour(), MediaChoice.subtitleBackground());
+    }
+
+    /* A line of pills, one chosen; answers what keeps it true */
+    private Runnable choices(String[][] offered, Supplier<String> chosen, Consumer<String> choose) {
+        UIElement line = group("media-settings-presets");
+        List<Button> pills = new ArrayList<>();
+        for (String[] each : offered) {
+            Button pill = pill("media-settings-preset", each[1], () -> choose.accept(each[0]));
+            pills.add(pill);
+            line.append(pill);
+        }
+        return () -> {
+            for (int i = 0; i < pills.size(); i++) pills.get(i).setState("selected", chosen.get().equals(offered[i][0]));
         };
     }
 

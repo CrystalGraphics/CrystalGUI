@@ -5,6 +5,7 @@ import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
+import com.crystalgraphics.media.CgMediaQueue;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -87,6 +88,13 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     @Nullable
     private Path file;
     private boolean autoplay, loop, silenced;
+    /* What is played one after another, where a queue was given */
+    @Nullable
+    private CgMediaQueue queue;
+    /* What this source's place is remembered under; empty for none */
+    private String key = "";
+    private boolean remembers;
+    private float remembered;
     private double speed = 1;
     /** Where one given back was, and whether it should be playing when it returns. */
     private double resumeAt;
@@ -361,8 +369,68 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         return file;
     }
 
+    /**
+     * Plays a queue: the next starts as the last ends, with next and previous in the menu and on Shift+N and Shift+P.
+     * The queue is this element's to release.
+     *
+     * <pre>{@code
+     * audio.queue(new CgMediaQueue(CgMedia::open).add("mymod:music/one.ogg").add("mymod:music/two.ogg"));
+     * audio.play();
+     * }</pre>
+     */
+    public UIMedia queue(CgMediaQueue next) {
+        source("", next::player);
+        queue = next;
+        next.onChange(this::changedTo);
+        return this;
+    }
+
+    @Nullable
+    public CgMediaQueue queue() {
+        return queue;
+    }
+
+    /**
+     * Picks up where somebody left this file the last time, on this computer. Nothing is kept for one watched to its
+     * end, or barely started.
+     */
+    public UIMedia rememberPosition(boolean on) {
+        remembers = on;
+        return this;
+    }
+
+    /* The queue has moved on, and let the last player go */
+    private void changedTo(CgMediaPlayer next) {
+        if (player == null || player == next) return;
+        resumeAt = 0;
+        added.clear();
+        length = 0;
+        error.setDisplayed(false);
+        bar.chapters(Collections.emptyList(), 0);
+        key = queued();
+        player = next;
+        sourceChanged();
+        setUp(next);
+    }
+
+    private String queued() {
+        int at = queue == null ? -1 : queue.index();
+        return at < 0 ? "" : queue.items().get(at);
+    }
+
+    /* Keeps the place, every so often and as the player goes */
+    private void keepPlace() {
+        if (!remembers || player == null || key.isEmpty()) return;
+        double at = player.currentTime(), of = player.duration();
+        MediaChoice.position(key, player.ended() || !(of > 0) || at < 10 || at > of - 10 ? 0 : at);
+    }
+
     private void source(String name, @Nullable Supplier<CgMediaPlayer> open) {
+        keepPlace();
         letGo();
+        if (queue != null) queue.release();
+        queue = null;
+        key = name;
         file = null;
         title = name;
         source = open;
@@ -382,7 +450,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     public UIMedia loop(boolean on) {
         loop = on;
-        if (player != null) player.loop(on);
+        // A queue repeats the one it is on
+        if (queue != null) queue.repeat(on ? CgMediaQueue.Repeat.ONE : CgMediaQueue.Repeat.NONE);
+        else if (player != null) player.loop(on);
         return this;
     }
 
@@ -455,22 +525,30 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     public CgMediaPlayer player() {
         if (player == null && source != null) {
             player = source.get();
-            wantedQuality = MediaChoice.quality();
-            player.startingQuality(wantedQuality);   // or it opens at another and reopens at this
-            player.loop(loop).volume(volume()).muted(isMuted());
-            player.playbackRate(speed);
-            if (resumeAt > 0) player.seek(resumeAt);
-            UIDocument document = document();
-            // Unasked, only what makes no noise plays before somebody has acted on the page
-            boolean unasked = autoplay && resumeAt == 0 && (silent() || document != null && document.userActivated());
-            if (resume || unasked) player.play();
-            resume = false;
-            player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
-            player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
-            for (Added each : added) each.giveTo(player);
-            opened(player);
+            if (player == null) return null;
+            if (queue != null) key = queued();
+            setUp(player);
         }
         return player;
+    }
+
+    private void setUp(CgMediaPlayer player) {
+        wantedQuality = MediaChoice.quality();
+        player.startingQuality(wantedQuality);   // or it opens at another and reopens at this
+        player.volume(volume()).muted(isMuted());
+        if (queue == null) player.loop(loop);
+        player.playbackRate(speed);
+        double from = resumeAt > 0 || !remembers ? resumeAt : MediaChoice.position(key);
+        if (from > 0) player.seek(from);
+        UIDocument document = document();
+        // Unasked, only what makes no noise plays before somebody has acted on the page
+        boolean unasked = autoplay && resumeAt == 0 && (silent() || document != null && document.userActivated());
+        if (resume || unasked) player.play();
+        resume = false;
+        player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
+        player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
+        for (Added each : added) each.giveTo(player);
+        opened(player);
     }
 
     public UIMedia play() {
@@ -632,6 +710,11 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         // Another player's controls may have moved them
         float level = volume();
         if (now.volume() != level) now.volume(level);
+        remembered += seconds;
+        if (remembered >= 5) {
+            remembered = 0;
+            keepPlace();
+        }
         MediaChoice.settle(false);
         if (now.muted() != (isMuted() || hushed)) now.muted(isMuted() || hushed);
         setState(PLAYING_STATE, playing());
@@ -651,8 +734,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         SystemControls.release(this);
         CgMediaPlayer playing = player;
         if (playing == null) return;
+        keepPlace();
         playing.pause();
-        playing.release();
+        if (queue != null) queue.unload();
+        else playing.release();
     }
 
     private void letGo() {
@@ -663,7 +748,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         resume |= playing();
         resumeAt = player.ended() ? 0 : player.currentTime();
         length = player.duration();
-        player.release();
+        keepPlace();
+        if (queue != null) queue.unload();
+        else player.release();
         player = null;
         released();
     }

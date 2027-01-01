@@ -40,6 +40,7 @@ import com.crystalgui.widget.text.UIText;
 import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -98,6 +99,9 @@ public class UIVideo extends UIMedia {
     private final Screen screen = new Screen();
     private final UIImage poster = new UIImage();
     private final UIElement captions = new UIElement();
+    /* The subtitle preferences last taken, and the classes they put on the captions */
+    private int subtitleLook = -1;
+    private final List<String> looks = new ArrayList<>(3);
     /** What turning the subtitles on or off says, over the top of the film. */
     private final UIElement notice = new UIElement();
     private @Nullable Connection noticeUp;
@@ -404,6 +408,26 @@ public class UIVideo extends UIMedia {
         return this;
     }
 
+    /* How subtitles look and when they come is chosen once, for every player */
+    private void followSubtitleLook(CgMediaPlayer playing) {
+        int look = MediaChoice.subtitleLook();
+        playing.subtitleDelay(MediaChoice.subtitleDelay());
+        if (look == subtitleLook) return;
+        subtitleLook = look;
+        for (String each : looks) captions.removeClass(each);
+        looks.clear();
+        wear("size-", MediaChoice.subtitleSize());
+        wear("colour-", MediaChoice.subtitleColour());
+        wear("background-", MediaChoice.subtitleBackground());
+    }
+
+    private void wear(String kind, String choice) {
+        if (choice.isEmpty()) return;
+        String each = "media-captions-" + kind + choice;
+        looks.add(each);
+        captions.addClass(each);
+    }
+
     @Override
     void cues(List<CgTextCue> cues) {
         captions.removeAll();
@@ -541,6 +565,7 @@ public class UIVideo extends UIMedia {
         if (started && drawn) poster.setDisplayed(false);
         setState(LOADING_STATE, player.error() == null && !player.deferred() && player.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0);
         if (statsUp) tell(player);
+        followSubtitleLook(player);
         boolean up = !bar().isResting();
         // Paused too: the subtitles move out from under the bar, or back. And object-fit is this element's style
         ComputedStyle style = computedStyle();

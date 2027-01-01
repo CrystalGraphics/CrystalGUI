@@ -95,6 +95,8 @@ video {
         --cue-edge: #222222;
         --cue-bg: transparent;
         --cue-em: 1;
+        /* The viewer's own size, over whatever a cue asks */
+        --cue-user-size: 1;
         inset: 0;
         box-sizing: border-box;
         display: flex;
@@ -112,13 +114,46 @@ video {
             padding: 1px 8px;
             background: var(--media-caption-bg);
             color: var(--media-caption-fg);
-            font-size: max(12px, 2.6cqi);
+            font-size: calc(max(12px, 2.6cqi) * var(--cue-user-size));
             text-align: center;
             white-space: pre-line;
 
             &:state(placed) {
                 position: absolute;
             }
+        }
+
+        /* The viewer's choices, from the settings */
+        &.media-captions-size-75 {
+            --cue-user-size: 0.75;
+        }
+
+        &.media-captions-size-150 {
+            --cue-user-size: 1.5;
+        }
+
+        &.media-captions-size-200 {
+            --cue-user-size: 2;
+        }
+
+        &.media-captions-colour-yellow {
+            --media-caption-fg: #ffe14d;
+        }
+
+        &.media-captions-colour-green {
+            --media-caption-fg: #7dff7d;
+        }
+
+        &.media-captions-colour-cyan {
+            --media-caption-fg: #6ee7ff;
+        }
+
+        &.media-captions-background-none {
+            --media-caption-bg: transparent;
+        }
+
+        &.media-captions-background-solid {
+            --media-caption-bg: #000000;
         }
 
         /* Runs in one line box; font-size does not inherit by itself */
@@ -163,7 +198,7 @@ video {
         > .media-cue-yt {
             padding: 0 0.25em;
             font-family: Roboto, Arial, sans-serif;
-            font-size: max(12px, calc(2.6cqi * var(--cue-scale, 1)));
+            font-size: calc(max(12px, calc(2.6cqi * var(--cue-scale, 1))) * var(--cue-user-size));
         }
 
         /* YouTube boxes each word with a reading alone, so a reading never hangs over the text beside it */

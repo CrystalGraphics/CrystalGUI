@@ -56,6 +56,9 @@ public final class MediaCommands {
     public static final String FULL_SCREEN = "media.fullScreen";
     public static final String EXIT_FULL_SCREEN = "media.exitFullScreen";
 
+    /** The one before in a queue, and the one after. */
+    public static final String PREVIOUS = "media.previous";
+    public static final String NEXT = "media.next";
     public static final String PREVIOUS_FRAME = "media.previousFrame";
     public static final String NEXT_FRAME = "media.nextFrame";
     public static final String SUBTITLES = "media.subtitles";
@@ -90,6 +93,8 @@ public final class MediaCommands {
         keymap.bind("UP", LOUDER);
         keymap.bind("DOWN", QUIETER);
         keymap.bind("F", FULL_SCREEN);
+        keymap.bind("Shift+P", PREVIOUS);
+        keymap.bind("Shift+N", NEXT);
         keymap.bind("COMMA", PREVIOUS_FRAME);
         keymap.bind("PERIOD", NEXT_FRAME);
         keymap.bind("C", SUBTITLES);
@@ -111,6 +116,10 @@ public final class MediaCommands {
                 .icon(ActionIcons.SKIP_BACK_TEN).menu(SKIP_MENU, "2_ten", 0));
         registry.register(on(FAR_FORWARD, "Forward 10 Seconds", media -> media.skip(10)).repeats()
                 .icon(ActionIcons.SKIP_FORWARD_TEN).menu(SKIP_MENU, "2_ten", 10));
+        registry.register(on(PREVIOUS, "Previous", media -> media.queue().previous())
+                .enabledWhen(when(media -> media.queue() != null)).menu(MENU, "1_play", 2));
+        registry.register(on(NEXT, "Next", media -> media.queue().next())
+                .enabledWhen(when(media -> media.queue() != null && media.queue().hasNext())).menu(MENU, "1_play", 4));
         registry.register(on(PREVIOUS_FRAME, "Previous Frame", media -> step(media, -1)).repeats()
                 .enabledWhen(when(media -> media instanceof UIVideo)).menu(MENU, "1_play", 32));
         registry.register(on(NEXT_FRAME, "Next Frame", media -> step(media, 1)).repeats()
