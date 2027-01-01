@@ -579,6 +579,18 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         for (UIElement child : root.composedChildren()) hush(child, on);
     }
 
+    /**
+     * Answers the system's media keys and keeps its card true for whatever was last heard, even where that element is
+     * not being framed, as in a minimised window. For a host, once a frame.
+     *
+     * <pre>{@code
+     * desktop.everyFrame(delta -> UIMedia.answerSystemControls());
+     * }</pre>
+     */
+    public static void answerSystemControls() {
+        SystemControls.frame();
+    }
+
     private void controlled() {
         if (player == null) return;
         boolean now = audible();

@@ -50,17 +50,28 @@ final class SystemControls {
             posted = "";
             CgMediaControls.artwork(null);
         }
-        if (owner != media) return;
+        if (owner == media) answer(media, player);
+    }
+
+    /* The owner's keys and card, whether or not its element is framed: a minimised app's is not */
+    static synchronized void frame() {
+        UIMedia media = owner;
+        CgMediaPlayer player = media == null ? null : media.playerIfOpen();
+        if (player != null) answer(media, player);
+    }
+
+    private static void answer(UIMedia media, CgMediaPlayer player) {
+        // To the player, which is safe from any thread: the element takes it up when next framed
         for (CgMediaControls.Press press; (press = CgMediaControls.poll()) != null; ) {
             switch (press.button()) {
-                case CgMediaControls.PLAY -> media.play();
-                case CgMediaControls.PAUSE, CgMediaControls.STOP -> media.pause();
-                case CgMediaControls.SEEK -> media.seek(press.position());
+                case CgMediaControls.PLAY -> player.play();
+                case CgMediaControls.PAUSE, CgMediaControls.STOP -> player.pause();
+                case CgMediaControls.SEEK -> player.seek(press.position());
                 default -> { }
             }
         }
         double duration = player.duration();
-        CgMediaControls.Showing now = new CgMediaControls.Showing(media.title(), media.author(), media.playing(),
+        CgMediaControls.Showing now = new CgMediaControls.Showing(media.title(), media.author(), !player.paused(),
                 player.currentTime(), duration > 0 ? duration : 0);
         long time = System.nanoTime();
         if (shown != null && time - shownAt < AGAIN_NANOS && shown.title().equals(now.title()) && shown.artist().equals(now.artist())

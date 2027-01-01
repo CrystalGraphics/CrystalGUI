@@ -89,6 +89,19 @@ public class SystemControlsTest {
         assertNull(shown);
     }
 
+    /** A minimised window's element is not framed: the keys still reach what it plays. */
+    @Test
+    public void theKeysReachAPlayerNothingFrames() throws InterruptedException {
+        UIAudio audio = player("away.wav");
+        audio.play();
+        until("shown", () -> shown != null && shown.playing());
+
+        presses.add(new CgMediaControls.Press(CgMediaControls.PAUSE, 0));
+        UIMedia.answerSystemControls();
+        assertFalse(audio.playing());
+        assertFalse("and the card says so", shown.playing());
+    }
+
     /** A crashed application's document is left standing, so nothing disconnects its players. */
     @Test
     public void anEndedDocumentLeavesTheControls() throws InterruptedException {

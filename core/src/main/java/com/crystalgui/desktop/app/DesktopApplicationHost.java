@@ -16,6 +16,7 @@ import java.lang.ref.WeakReference;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.ui.service.UiClipboard;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
@@ -705,6 +706,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
      * one being closed, and finishes a close that has ended.
      */
     public void check(long now) {
+        UIMedia.answerSystemControls();
         for (Map.Entry<AppDocument, Application> entry : new ArrayList<>(watched.entrySet())) {
             AppDocument document = entry.getKey();
             Application application = entry.getValue();
