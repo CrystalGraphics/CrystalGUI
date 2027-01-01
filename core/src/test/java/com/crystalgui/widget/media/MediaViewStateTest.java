@@ -186,7 +186,8 @@ public class MediaViewStateTest {
 
         UIAudio second = player();
         second.readViewState(state);
-        until("the same place and subtitles", () -> second.player().currentTime() > 3.9 && second.player().textTrack() == 0);
+        until("the same place and subtitles", () -> second.player().currentTime() > 3.9 && second.player().textTrack() == 0
+                && second.player().duration() > 0);
         assertFalse(second.playing());
         assertEquals(1.5, second.speed(), 0.0);
         assertTrue(second.loops());

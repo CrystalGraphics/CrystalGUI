@@ -6,6 +6,7 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.media.CgMediaEvent;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaQueue;
+import com.crystalgraphics.platform.CgMediaControls;
 import com.crystalgraphics.media.CgMediaTrack;
 import com.crystalgraphics.media.subtitle.CgTextCue;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -677,6 +678,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         boolean now = audible();
         SystemControls.tick(this, player, now && !heard);
         heard = now;
+        boolean seen = player.hasVideo() && (box() != null || shownElsewhere());
+        SystemControls.needs(this, !playing() ? CgMediaControls.Wake.NOT
+                : seen ? CgMediaControls.Wake.DISPLAY
+                : audible() ? CgMediaControls.Wake.SYSTEM : CgMediaControls.Wake.NOT);
     }
 
     /** Whether a press on {@code pressed} is on words of its own to select, which the video's menu stands aside for. */
