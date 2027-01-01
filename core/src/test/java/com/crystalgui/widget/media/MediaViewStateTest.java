@@ -109,6 +109,30 @@ public class MediaViewStateTest {
         assertFalse(video.playerIfOpen().muted());
     }
 
+    /** Sound is not started on a page nobody has touched; silent autoplay is. */
+    @Test
+    public void autoplayWithSoundWaitsForAPress() throws InterruptedException {
+        UIVideo loud = new UIVideo();
+        loud.source("silence.wav", wav());
+        loud.autoplay(true);
+        document.append(loud);
+        until("loaded", () -> loud.playerIfOpen() != null && loud.playerIfOpen().duration() > 0);
+        assertTrue(loud.playerIfOpen().paused());
+
+        UIVideo quiet = new UIVideo();
+        quiet.source("silence.wav", wav());
+        quiet.silenced(true).autoplay(true);
+        document.append(quiet);
+        until("muted autoplay", quiet::playing);
+
+        document.userActivate();
+        UIVideo next = new UIVideo();
+        next.source("silence.wav", wav());
+        next.autoplay(true);
+        document.append(next);
+        until("after a press", next::playing);
+    }
+
     @Test
     public void aVideoHeardOutOfSightPlaysOn() throws InterruptedException {
         UIVideo video = playing();

@@ -457,7 +457,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
             player.loop(loop).volume(volume()).muted(isMuted());
             player.playbackRate(speed);
             if (resumeAt > 0) player.seek(resumeAt);
-            if (resume || autoplay && resumeAt == 0) player.play();
+            UIDocument document = document();
+            // Unasked, only what makes no noise plays before somebody has acted on the page
+            boolean unasked = autoplay && resumeAt == 0 && (silent() || document != null && document.userActivated());
+            if (resume || unasked) player.play();
             resume = false;
             player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
             player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);

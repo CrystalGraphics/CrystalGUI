@@ -136,6 +136,8 @@ public final class AppDocument implements ApplicationDocument {
         this.health = new AppHealth(backend, () -> name);
         // What the pointer looks like over a window is what the shell shows there, asked of this document.
         document.input().presentsCursor(false);
+        // An application is opened by somebody asking for it: that is its user's first act in it
+        document.userActivate();
     }
 
     /** Where the focus owner's text caret was at the last commit, in the document's surface pixels, or null. */

@@ -975,6 +975,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
 
     private boolean mouseEvent(Mouse.Event event) {
         if (event.button() >= 0 && event.button() < BUTTONS) polledButtons[event.button()] = event.state();
+        if (event.button() >= 0 && event.state()) document.userActivate();
         releaseEndedDrag = false;
         if (event.button() >= 0 && event.button() == forgottenButton) {
             releaseEndedDrag = !event.state();
@@ -1169,6 +1170,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
 
     private boolean keyboardEvent(Keyboard.Event event) {
         if (event.key() >= 0 && event.key() < KEYS) heldKeys[event.key()] = event.pressed();
+        if (event.pressed()) document.userActivate();
         // A shortcut is not keyboard navigation: Ctrl+C after a click leaves the next scripted focus unringed.
         if (event.pressed() && !isChord(modifiers())) document.focus().keyPressed();
         if (!CLAIMS_CHECK || !event.pressed()) return decideKey(event);

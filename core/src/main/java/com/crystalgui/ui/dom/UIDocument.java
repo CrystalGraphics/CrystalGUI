@@ -486,6 +486,20 @@ public final class UIDocument extends UIElement {
     }
 
     private CgMediaHost media;
+    private volatile boolean activated;
+
+    /**
+     * Whether somebody has acted on this document: pressed or typed in it, or opened the application it belongs to. What
+     * may make noise unasked, as an autoplaying video, waits for it, as a browser's page does.
+     */
+    public boolean userActivated() {
+        return activated;
+    }
+
+    /** Says somebody acted on this document, for a host that opens it on their press. */
+    public void userActivate() {
+        activated = true;
+    }
 
     /**
      * What this document's code plays: its players and sounds, under one mute and volume, ended when it {@link #end}s.
