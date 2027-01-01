@@ -209,7 +209,7 @@ get shorter.** Say you've fixed something about `flex-wrap`:
 The same tests run with CrystalGUI's others, so a change that breaks one of these checks fails the build. To run one group that way:
 
 ```bash
-python -I tools/quicktest/qt.py LayoutConformanceTest
+python -I CrystalGraphics/tools/devbuild/tests.py LayoutConformanceTest
 ```
 
 ## What's in this folder

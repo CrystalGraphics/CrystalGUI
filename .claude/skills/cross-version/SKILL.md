@@ -17,7 +17,7 @@ examples) and `dev-docs/CGUI_BUILD.md` (build, nodes, smoke tests).
   **CrystalGUI**.
 - Logic goes in `core`, names no Minecraft/loader/LWJGL type (import guard), crosses as ids and value
   records, uses the Java 8 API (it runs on Java 8 for 1.7.10, legacy Forge, Forge ≤1.16). Test it:
-  `core/src/headlessTest` or `core/src/test`, run with `python -I tools/quicktest/qt.py <Class>`.
+  `core/src/headlessTest` or `core/src/test`, run with `python -I CrystalGraphics/tools/devbuild/tests.py <Class>`.
 
 ## 2. Look before writing — in this order
 

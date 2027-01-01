@@ -71,13 +71,13 @@ resolves the same property, so both builds pick the same node.
 ## Commands
 
 ```bash
-python -I tools/quicktest/qt.py <Class or "pattern">...     # TESTS, every module's; Gradle's test tasks only if this fails
+python -I CrystalGraphics/tools/devbuild/tests.py <Class or "pattern">...     # TESTS, every module's; Gradle's test tasks only if this fails
 ./gradlew :core:compileJava                                 # enforces the Minecraft/Forge/LWJGL import guard
 ./gradlew :runtime:mc:1710:compileJava                      # not in :core:check -- what a deletion from core/ breaks silently
 ./gradlew checkAllTargets                                   # every node compiles -- once Minecraft host work is done, never otherwise
 ./gradlew singleJar languageJar checkSingleJar checkLanguageJar
 ./gradlew deploySingleJars                                  # both, plus CrystalGraphics', into every Prism instance
-python -I tools/quicktest/qt.py DevicePipelinesTest         # every shader CrystalGraphics ships, on a real GL and Vulkan device
+python -I CrystalGraphics/tools/devbuild/tests.py DevicePipelinesTest         # every shader CrystalGraphics ships, on a real GL and Vulkan device
 ./gradlew :runtime:mc:modern:<branch>:<version>:serverSmoke -PcgAcceptEula   # nodes with a dev run
 ./gradlew :runtime:mc:1710:serverSmoke
 python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # legacy: no serverSmoke task; jars first (§ Legacy Forge servers)

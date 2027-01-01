@@ -75,15 +75,15 @@ questions too.
 All in [`dev-docs/CGUI_BUILD.md`](dev-docs/CGUI_BUILD.md): every command and flag, the two jars, what each check can see,
 running Minecraft (`serverSmoke`, `runClient`, `prodSmoke` and the sweep), and its caveats.
 
-**Tests run through `tools/quicktest/qt.py`, never Gradle** — CrystalGUI's, CrystalGraphics' and taffy's alike:
+**Tests run through `CrystalGraphics/tools/devbuild/tests.py`, never Gradle** — CrystalGUI's, CrystalGraphics' and taffy's alike:
 
 ```bash
-python -I tools/quicktest/qt.py FilePreviewTest CgAnimationTest   # by name, from this repository's root
-python -I tools/quicktest/qt.py "com.crystalgui.style.*"          # or a pattern
+python -I CrystalGraphics/tools/devbuild/tests.py FilePreviewTest CgAnimationTest   # by name, from this repository's root
+python -I CrystalGraphics/tools/devbuild/tests.py "com.crystalgui.style.*"          # or a pattern
 ```
 
-Always name what you run, never the whole suite. The last line is `qt: PASSED` or `qt: FAILED`. **Use Gradle's test
-tasks only when `qt.py` itself fails to run them**, and say what it did. Gradle stays for what isn't a JUnit test here:
+Always name what you run, never the whole suite. The last line is `tests: PASSED` or `tests: FAILED`. **Use Gradle's test
+tasks only when `tests.py` itself fails to run them**, and say what it did. Gradle stays for what isn't a JUnit test here:
 `checkAllTargets`, `apiDump`, the smoke runs, the harness and `:CrystalGraphics:core:unicode`.
 
 **`checkAllTargets` is only for finished work on a Minecraft host**: code under `runtime/mc/`, here or in CrystalGraphics.
@@ -102,10 +102,10 @@ For anything visual, **prefer the harness over Minecraft**: it boots in seconds,
 gives you a real GL surface. What it cannot see is anything that crosses the loader seam.
 
 ```bash
-python -I tools/quicktest/harness.py --build --mode=cgui-gallery            # start here: builds, then launches
-python -I tools/quicktest/harness.py --mode=cgui-gallery --rhi=vulkan       # no Java changed: what is built
-python -I tools/quicktest/harness.py --check                                # does it compile? use this, not Gradle
-python -I tools/quicktest/harness.py --list                                 # all scenes
+python -I CrystalGraphics/tools/devbuild/harness.py --build --mode=cgui-gallery            # start here: builds, then launches
+python -I CrystalGraphics/tools/devbuild/harness.py --mode=cgui-gallery --rhi=vulkan       # no Java changed: what is built
+python -I CrystalGraphics/tools/devbuild/harness.py --check                                # does it compile? use this, not Gradle
+python -I CrystalGraphics/tools/devbuild/harness.py --list                                 # all scenes
 ```
 
 **Launch with `harness.py`, not `runHarness`, and check a compile with `--check`, not `gradlew compileJava`.** A Gradle

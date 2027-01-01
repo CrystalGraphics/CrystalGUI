@@ -144,7 +144,7 @@ Anywhere else, a comment is one line with a reason the CSS can't show:
 
 ## Before you say it's done
 
-1. `python -I tools/quicktest/qt.py "com.crystalgui.style.*"` passes. If a check fails, change the CSS. An exception in the
+1. `python -I CrystalGraphics/tools/devbuild/tests.py "com.crystalgui.style.*"` passes. If a check fails, change the CSS. An exception in the
    test needs the user's yes.
 2. **For a rename, a move or a tidy-up**, compare two snapshots (the guide's §5). Only what you meant to change may differ.
 3. **For a new look**, check it in Crystal Dark, Crystal Light and Phosphor, the harness's theme of variables alone. Whatever
