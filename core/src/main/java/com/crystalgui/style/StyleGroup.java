@@ -33,12 +33,7 @@ public abstract class StyleGroup<TYPE extends StyleGroup<TYPE>> {
                     slot.sourceOrder() == 0);
             return;
         }
-        style.replaceOrPutCandidate(property, StyleSlot.of(
-                property,
-                origin,
-                0, 0,
-                value
-        ));
+        style.declare(property, origin, value);
     }
 
     @Nullable

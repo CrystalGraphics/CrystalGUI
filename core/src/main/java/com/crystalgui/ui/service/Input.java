@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.ui.box.Scrollbars;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.cursor.Cursor;
@@ -518,12 +519,14 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private UIElement wordsAsked;
     private float wordsX, wordsY, wordsWidth, wordsHeight;
     private boolean wordsUnder;
+    private final Vector2f wordsLocal = new Vector2f();
 
     /** {@link TextSelection#wordsAt} where the pointer is, kept until it or the box moves: this runs every frame. */
     private boolean overWords(UIElement hit) {
         Box box = hit.box();
         if (box == null) return false;
-        Vector2f at = hit.toLocal(position.x, position.y).add(box.scrollLeft(), box.scrollTop());
+        Vector2f at = Transform2D.apply(box.worldToLocal(), position.x, position.y, wordsLocal)
+                .add(box.scrollLeft(), box.scrollTop());
         if (hit == wordsAsked && at.x == wordsX && at.y == wordsY && box.width() == wordsWidth && box.height() == wordsHeight) {
             return wordsUnder;
         }

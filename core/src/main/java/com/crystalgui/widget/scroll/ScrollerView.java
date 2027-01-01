@@ -466,6 +466,10 @@ public class ScrollerView extends UIElement implements ViewState {
         }
     }
 
+    /** What the corner was last told; -1 until it has been. */
+    private boolean cornerShown;
+    private float cornerWidth = -1f, cornerHeight = -1f;
+
     /**
      * Stops each bar short of the other when both are showing, leaving the empty square browsers put
      * in the bottom-right corner.
@@ -487,6 +491,10 @@ public class ScrollerView extends UIElement implements ViewState {
         Box hBar = horizontalScroller.box();
         float vThickness = vBar == null ? 0f : vBar.width();
         float hThickness = hBar == null ? 0f : hBar.height();
+        if (both == cornerShown && vThickness == cornerWidth && hThickness == cornerHeight) return;
+        cornerShown = both;
+        cornerWidth = vThickness;
+        cornerHeight = hThickness;
 
         StyleGroup.inlinePipeline(verticalScroller.getStyle().getLayoutGroup(),
                 l -> l.bottom(both ? hThickness : 0f));

@@ -642,8 +642,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
      */
     public static boolean audibleIn(UIElement root) {
         if (root instanceof UIMedia media && media.heardAloud()) return true;
-        for (UIElement child : root.composedChildren()) {
-            if (audibleIn(child)) return true;
+        // Indexed: asked of every window every frame
+        List<UIElement> children = root.composedChildren();
+        for (int i = 0, count = children.size(); i < count; i++) {
+            if (audibleIn(children.get(i))) return true;
         }
         return false;
     }

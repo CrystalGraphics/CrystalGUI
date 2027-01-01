@@ -3282,8 +3282,12 @@ public final class AnimationEngine {
 
     /** Has each element that started or stopped sliding painted again: the last, to land its text on the grid. */
     private void announceSliding() {
-        for (Styleable each : slidingNow) if (!slidingBefore.contains(each)) each.compositorChanged();
-        for (Styleable each : slidingBefore) if (!slidingNow.contains(each)) each.compositorChanged();
+        if (!slidingNow.isEmpty()) {
+            for (Styleable each : slidingNow) if (!slidingBefore.contains(each)) each.compositorChanged();
+        }
+        if (!slidingBefore.isEmpty()) {
+            for (Styleable each : slidingBefore) if (!slidingNow.contains(each)) each.compositorChanged();
+        }
         Set<Styleable> spare = slidingBefore;
         slidingBefore = slidingNow;
         slidingNow = spare;

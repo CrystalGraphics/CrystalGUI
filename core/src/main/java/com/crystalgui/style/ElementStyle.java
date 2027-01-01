@@ -105,6 +105,25 @@ public final class ElementStyle {
         replaceOrPut(p, slot);
     }
 
+    /**
+     * {@link #replaceOrPutCandidate} for a plain declaration of {@code value}, making nothing when that is already what
+     * is held: a widget may write the same value every frame.
+     */
+    <T> void declare(StyleProperty<T> p, StyleOrigin origin, T value) {
+        if (origin == StyleOrigin.INLINE && deferred != null) deferred.remove(p);
+        var slots = candidates.get(p);
+        if (slots != null) {
+            for (int i = 0; i < slots.size(); i++) {
+                StyleSlot<?> held = slots.get(i);
+                if (held.origin() != origin || held.specificity() != 0 || held.sourceOrder() != 0) continue;
+                if (held.context() == 0 && held.proximity() == StyleSlot.UNSCOPED && !held.unset() && held.wide() == null
+                        && held.exact() == null && value.equals(held.value())) return;
+                break;
+            }
+        }
+        replaceOrPut(p, StyleSlot.of(p, origin, 0, 0, value));
+    }
+
     private <T> void replaceOrPut(StyleProperty<T> p, StyleSlot<T> slot) {
         var slots = candidates.get(p);
         if (slots != null) {

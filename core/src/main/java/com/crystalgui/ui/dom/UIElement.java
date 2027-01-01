@@ -2563,10 +2563,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * @throws IllegalArgumentException for a name that is not a CSS name
      */
     public final void setState(String name, boolean on) {
+        // Before the name is checked, which makes objects: a widget may say the same every frame
+        if (customStates.contains(name) == on) return;
         if (!CssSyntax.isName(name)) {
             throw new IllegalArgumentException("a state's name is a CSS name with no colon, such as 'locked': " + name);
         }
-        if (customStates.contains(name) == on) return;
         Mutation m = beginMutation("changing a state");
         try {
             Set<String> next = new HashSet<>(customStates);

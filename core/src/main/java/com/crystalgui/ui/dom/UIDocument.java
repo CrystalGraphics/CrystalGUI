@@ -1239,15 +1239,18 @@ public final class UIDocument extends UIElement {
                 styles.animations().holdEvents(false);
                 return;
             }
-            // What it generates is new elements, which are stale in turn
-            Set<UIElement> changed = new LinkedHashSet<>(stale);
-            stale.clear();
             if (!styles.counts()) {
-                // Nothing has been counted: once something counts, all of it is
-                stale.add(this);
+                // Nothing has been counted: once something counts, all of it is. Kept so, and nothing made, each pass
+                if (stale.size() != 1 || !stale.contains(this)) {
+                    stale.clear();
+                    stale.add(this);
+                }
                 styles.animations().holdEvents(false);
                 return;
             }
+            // What it generates is new elements, which are stale in turn
+            Set<UIElement> changed = new LinkedHashSet<>(stale);
+            stale.clear();
             CounterWalk.update(this, changed);
             // A box it made has yet to be matched
             if (styles.hasPendingMatches()) styles.calculateStyle(0f);

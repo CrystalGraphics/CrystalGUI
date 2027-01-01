@@ -35,10 +35,13 @@ public final class Settings {
     /** {@code (key, layer)} for every write that changed something. @see SettingsChange */
     public final Signal.Value<SettingsChange> onChanged = new Signal.Value<>();
 
+    /** Held, as {@code values()} copies and a setting is read every frame. */
+    private static final SettingsLayer[] LAYERS = SettingsLayer.values();
+
     private final Map<SettingsLayer, SettingsModel> layers = new EnumMap<>(SettingsLayer.class);
 
     public Settings() {
-        for (SettingsLayer layer : SettingsLayer.values()) {
+        for (SettingsLayer layer : LAYERS) {
             if (layer.isWritable()) layers.put(layer, new SettingsModel());
         }
     }
@@ -65,7 +68,7 @@ public final class Settings {
     public String raw(String key) {
         // A desktop-wide key has one value for every document: the user's, never a layer of this scope.
         if (UserSettings.isDesktopWide(key)) return UserSettings.current().raw(key);
-        SettingsLayer[] all = SettingsLayer.values();
+        SettingsLayer[] all = LAYERS;
         for (int i = all.length - 1; i >= 0; i--) {
             SettingsModel model = layers.get(all[i]);
             if (model == null) continue;
@@ -85,7 +88,7 @@ public final class Settings {
         if (UserSettings.isDesktopWide(setting.getId())) {
             return UserSettings.current().raw(setting.getId()) == null ? SettingsLayer.DEFAULT : SettingsLayer.USER;
         }
-        SettingsLayer[] all = SettingsLayer.values();
+        SettingsLayer[] all = LAYERS;
         for (int i = all.length - 1; i >= 0; i--) {
             SettingsModel model = layers.get(all[i]);
             if (model != null && model.has(setting.getId())) return all[i];

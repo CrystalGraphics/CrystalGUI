@@ -2915,8 +2915,19 @@ public final class StyleEngine {
     }
 
     private MediaQuery.Screen screen() {
-        return new MediaQuery.Screen(viewportWidth, viewportHeight, deviceScale * pageZoom, !top.theme().isLight());
+        float scale = deviceScale * pageZoom;
+        boolean dark = !top.theme().isLight();
+        MediaQuery.Screen last = screen;
+        // The same one while nothing of it changes: asked in every style pass
+        if (last == null || last.width() != viewportWidth || last.height() != viewportHeight || last.resolution() != scale
+                || last.dark() != dark) {
+            screen = last = new MediaQuery.Screen(viewportWidth, viewportHeight, scale, dark);
+        }
+        return last;
     }
+
+    @Nullable
+    private MediaQuery.Screen screen;
 
     /** Each container a rule has asked about, and the width and height it was last given. */
     private final Map<Styleable, float[]> containers = new IdentityHashMap<>();
@@ -3044,6 +3055,8 @@ public final class StyleEngine {
      * The document then restyles and lays out once more.
      */
     public boolean containersResized() {
+        // Asked every frame, and an iterator over nothing is still made
+        if (containers.isEmpty() && scrollContainers.isEmpty()) return false;
         boolean moved = false;
         for (Iterator<Map.Entry<Styleable, float[]>> each = containers.entrySet().iterator(); each.hasNext(); ) {
             Map.Entry<Styleable, float[]> entry = each.next();
