@@ -15,6 +15,7 @@
 @import "base/layout.css" layer(base);
 @import "base/pixel-snap.css" layer(base);
 
+@import "widgets/browse.css" layer(widgets);
 @import "widgets/button.css" layer(widgets);
 @import "widgets/checkbox.css" layer(widgets);
 @import "widgets/switch.css" layer(widgets);
@@ -124,6 +125,7 @@
 @import "desktop/window-switcher.css" layer(desktop);
 @import "desktop/taskbar-designer.css" layer(desktop);
 @import "desktop/failure.css" layer(desktop);
+@import "desktop/projects-window.css" layer(desktop);
 @import "desktop/game-screen.css" layer(desktop);
 @import "desktop/editor-window.css" layer(desktop);
 @import "desktop/zoom-indicator.css" layer(desktop);

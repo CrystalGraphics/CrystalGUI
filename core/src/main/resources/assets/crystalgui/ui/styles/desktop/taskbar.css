@@ -76,7 +76,7 @@ desktop:state(screen-over-game) > taskbar {
     background: linear-gradient(90deg, var(--taskbar-edge-end), var(--taskbar-edge-mid), var(--taskbar-edge-end));
 
     taskbar:state(receiving) & {
-        background: var(--launcher-running);
+        background: var(--browse-running);
     }
 }
 

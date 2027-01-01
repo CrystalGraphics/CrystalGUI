@@ -1,0 +1,179 @@
+/* Browsing: things to open as tiles or rows, and the choice between them. The launcher and the projects window.
+ *
+ *   .browse-item                :state(running | current)
+ *     .browse-face
+ *       (the picture)
+ *       .browse-mark            the line under an open one's, as the taskbar's
+ *     .browse-name              inside .browse-words with a .browse-detail, where there is a second line
+ *   .browse-tile, .browse-row   a picture over its name, or beside it. Each use sizes the picture
+ *   dropdown.view-choice        "View: Grid"
+ *
+ * A theme sets --browse-*.
+ */
+
+.browse-item {
+    min-width: 0;
+    box-sizing: border-box;
+    display: block;
+    border-radius: var(--browse-radius);
+    background: none;
+    color: inherit;
+    transition: background-color var(--motion-fade-fast);
+
+    &:hover {
+        background: var(--browse-hover-bg);
+    }
+
+    &:active {
+        background: var(--browse-pressed-bg);
+    }
+
+    &:state(current) {
+        background: var(--browse-current-bg);
+    }
+}
+
+.browse-tile {
+    height: auto;
+    padding: 8px 4px 10px;
+
+    &::part(button-content) {
+        align-items: center;
+        gap: 4px;
+    }
+}
+
+.browse-row {
+    height: 48px;
+    padding: 0 12px;
+
+    &::part(button-content) {
+        height: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+    }
+}
+
+.browse-face {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.browse-mark {
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 16px;
+    height: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--browse-running);
+    translate: -50% 0;
+    scale: 0 1;
+    transition: scale var(--motion-move-fast);
+
+    .browse-row & {
+        bottom: -5px;
+        width: 12px;
+    }
+
+    :state(running) & {
+        scale: 1;
+    }
+}
+
+.browse-name {
+    max-width: 100%;
+    color: inherit;
+
+    .browse-tile & {
+        white-space: normal;
+        line-clamp: 2;
+        text-align: center;
+        font-size: var(--font-size-small);
+    }
+
+    .browse-row & {
+        width: 0;
+        flex-grow: 1;
+        font-size: var(--font-size-label);
+    }
+}
+
+/* A name over a second line, taking the room the name had */
+.browse-words {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    .browse-row & {
+        width: 0;
+        flex-grow: 1;
+        gap: 2px;
+    }
+
+    .browse-row & > .browse-name,
+    .browse-row & > .browse-detail {
+        width: 100%;
+        flex-grow: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.browse-detail {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+dropdown.view-choice {
+    --dropdown-option-size: var(--font-size-small);
+    --dropdown-tick: flex;
+    height: 28px;
+    gap: 4px;
+    padding: 0 6px 0 10px;
+    border: none;
+    border-radius: var(--browse-radius);
+    background: none;
+    color: inherit;
+    font-size: var(--font-size-small);
+
+    &::part(label)::before {
+        content: "View: ";
+    }
+
+    /* While its list is open too, since the focus is on a row of it */
+    &:hover,
+    &:focus-within {
+        background: var(--browse-hover-bg);
+    }
+
+    &:active {
+        background: var(--browse-pressed-bg);
+    }
+
+    /* It has no border to colour */
+    &:focus-visible {
+        outline: var(--border-width) solid var(--accent);
+    }
+
+    /* As the launcher's menus */
+    &::part(menu) {
+        padding: 4px;
+        border-radius: var(--menu-radius);
+    }
+
+    &::part(option) {
+        min-height: 32px;
+        padding: 2px 20px 2px 6px;
+        border-radius: var(--radius-small);
+    }
+
+    &::part(option):focus {
+        background: var(--menu-item-focus-bg);
+    }
+}

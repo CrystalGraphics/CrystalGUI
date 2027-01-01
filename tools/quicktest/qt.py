@@ -585,6 +585,21 @@ def unseen_imports(sources, out, compiled, visible):
     return lines
 
 
+# Somebody is using the computer: the test JVM gets half of it, and all of qt's processes give way
+CORES = max(1, (os.cpu_count() or 2) // 2)
+
+
+def give_way():
+    """Lowers this process's priority, which what it starts inherits."""
+    if os.name == "nt":
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass(ctypes.c_void_p(kernel.GetCurrentProcess()), subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+    else:
+        os.nice(10)
+
+
 def run(module, source_set, classes):
     cfg = read_config(module, source_set)
     # Only where there is neither Gradle's nor a copy: one missing because a build is remaking it is in the copy
@@ -624,7 +639,7 @@ def run(module, source_set, classes):
         classpath = [out] + front + built + [sources.seen(e) for e in cfg["CP"]]
         process = subprocess.Popen(
             [cfg["JAVA"], argfile(work, "java.args", cfg["JVM"] + [
-                "-cp", os.pathsep.join(classpath), "org.junit.runner.JUnitCore", *classes])],
+                "-XX:ActiveProcessorCount=%d" % CORES, "-cp", os.pathsep.join(classpath), "org.junit.runner.JUnitCore", *classes])],
             cwd=cfg["DIR"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         for line in process.stdout:
             if b"[crystalgraphics] platform service" not in line:
@@ -679,9 +694,13 @@ def find(test):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    give_way()
     groups = {}
     for test in sys.argv[1:]:
-        for module, source_set, name in matching(test) if "*" in test else [find(test)]:
+        found = matching(test) if "*" in test else [find(test)]
+        if "*" in test:
+            print("%s matches %d test class%s" % (test, len(found), "" if len(found) == 1 else "es"), flush=True)
+        for module, source_set, name in found:
             groups.setdefault((module, source_set), []).append(name)
     results = [run(module, source_set, names) for (module, source_set), names in groups.items()]
     codes = [code for code, _ in results]

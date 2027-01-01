@@ -5,10 +5,8 @@ import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.input.FocusPolicy;
-import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.composite.BrowseTile;
 import com.crystalgui.widget.overlay.Tooltip;
-import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -23,7 +21,7 @@ import java.util.List;
  * tile.show(group, itsApplications);          // up to four of their icons
  * }</pre>
  */
-final class LauncherTile extends Button implements DataProvider {
+final class LauncherTile extends BrowseTile implements DataProvider {
 
     /** The group a tile shows. What a command in {@code MenuId.LAUNCHER_GROUP} acts on. */
     static final DataKey<LauncherPins.Group> GROUP = DataKey.create("launcherGroup", LauncherPins.Group.class);
@@ -38,9 +36,6 @@ final class LauncherTile extends Button implements DataProvider {
     static final String GROUP_ICONS_CLASS = "launcher-group-icons";
 
     static final String GROUP_STATE = "group";
-    static final String RUNNING_STATE = "running";
-    /** What Enter would open. */
-    static final String CURRENT_STATE = "current";
     /** Its place, while the tile itself is under the pointer. */
     static final String HELD_STATE = "held";
     /** A dragged application would join it. */
@@ -49,10 +44,8 @@ final class LauncherTile extends Button implements DataProvider {
     /** How many of a group's icons its tile shows. */
     private static final int GROUP_ICONS = 4;
 
-    private final UIElement face = new UIElement();
     private final WindowIcon icon = new WindowIcon();
     private final UIElement groupIcons = new UIElement();
-    private final UIText name = new UIText("");
 
     private String key = "";
     @Nullable
@@ -64,22 +57,14 @@ final class LauncherTile extends Button implements DataProvider {
     private final Tooltip tip;
 
     LauncherTile(String cssClass) {
-        super("");
+        super(cssClass.equals(TILE_CLASS) ? Shape.TILE : cssClass.equals(ROW_CLASS) ? Shape.ROW : Shape.ICON);
         addClass(cssClass);
-        // A press keeps the caret in the search box, and Tab still comes here
-        setFocusPolicy(FocusPolicy.FOCUSABLE);
-        face.addClass(FACE_CLASS);
-        face.setHitTest(false);
-        face.append(icon);
+        face().addClass(FACE_CLASS);
+        appendToFace(icon);
         groupIcons.addClass(GROUP_ICONS_CLASS);
-        face.append(groupIcons);
-        UIElement mark = new UIElement();
-        mark.addClass(MARK_CLASS);
-        face.append(mark);
-        append(face);
-        name.addClass(NAME_CLASS);
-        name.setHitTest(false);
-        append(name);
+        appendToFace(groupIcons);
+        mark().addClass(MARK_CLASS);
+        nameText().addClass(NAME_CLASS);
         tip = cssClass.equals(APP_CLASS) ? Tooltip.attach(this, "") : null;
     }
 
@@ -90,7 +75,7 @@ final class LauncherTile extends Button implements DataProvider {
         icon.show(shown.icon(), shown.displayName());
         name(shown.displayName());
         setState(GROUP_STATE, false);
-        setState(RUNNING_STATE, running);
+        setRunning(running);
         return this;
     }
 
@@ -107,7 +92,7 @@ final class LauncherTile extends Button implements DataProvider {
         }
         name(shown.name());
         setState(GROUP_STATE, true);
-        setState(RUNNING_STATE, false);
+        setRunning(false);
         return this;
     }
 
@@ -120,7 +105,7 @@ final class LauncherTile extends Button implements DataProvider {
     }
 
     private void name(String text) {
-        name.setText(text);
+        setName(text);
         if (tip != null) tip.setText(text);
     }
 
@@ -142,11 +127,6 @@ final class LauncherTile extends Button implements DataProvider {
     @Nullable
     LauncherPins.Group group() {
         return group;
-    }
-
-    /** The icon's square, which a dragged one lands on. */
-    UIElement face() {
-        return face;
     }
 
     @Override

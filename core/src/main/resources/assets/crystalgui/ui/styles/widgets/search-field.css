@@ -7,8 +7,9 @@
  *     ::part(options)
  *       .search-option        :state(on)
  *                             .search-option-match-case, -words, -regex or -preserve-case
+ *   searchfield.search-pill   the big one that keeps the keyboard: the launcher's, and the projects window's
  *
- * A theme sets --search-field-* and --radius-control.
+ * A theme sets --search-field-*, --search-pill-* and --radius-control.
  */
 
 searchfield {
@@ -118,3 +119,26 @@ searchfield {
 .search-option-words         { overlay: icon("crystalgui:actions/exact-words"); }
 .search-option-regex         { overlay: icon("crystalgui:actions/regex"); }
 .search-option-preserve-case { overlay: icon("crystalgui:actions/preserve-case"); }
+
+searchfield.search-pill {
+    height: 44px;
+    flex-shrink: 0;
+    gap: 12px;
+    padding-inline: 16px;
+    border-radius: var(--search-pill-radius);
+    /* It has the keyboard all the time, so a ring would say nothing */
+    outline-color: var(--search-pill-border);
+    /* As a dialog's field: the world shows through it, not the glass of what it is on again */
+    background: var(--confirmation-field-bg);
+    backdrop-filter: var(--confirmation-field-glass);
+
+    &::part(icon) {
+        margin: 0;
+        overlay: icon("crystalgui:apps/search");
+    }
+
+    &::part(clear),
+    &::part(field)::placeholder {
+        color: var(--search-pill-hint-fg);
+    }
+}

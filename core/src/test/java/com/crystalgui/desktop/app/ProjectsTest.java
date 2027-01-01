@@ -23,6 +23,7 @@ import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.core.image.ImageRules;
 import com.crystalgui.core.dispose.Disposer;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
@@ -433,8 +434,8 @@ public class ProjectsTest {
         press(".new-project-create");
         frames(20);
         BufferedImage icon = ImageIO.read(projects.resolve("alpha/.crystal/icon.png").toFile());
-        assertEquals(512, icon.getWidth());
-        assertEquals(512, icon.getHeight());
+        assertEquals(ImageRules.ICON.maxSide(), icon.getWidth());
+        assertEquals(ImageRules.ICON.maxSide(), icon.getHeight());
         assertEquals(List.of("alpha"), shown());
     }
 
@@ -644,6 +645,23 @@ public class ProjectsTest {
         windows(alpha).closeProject();
         frames(20);
         assertEquals(List.of("welcome"), startedAgain());
+    }
+
+    @Test
+    public void aClosedProjectAndItsClosedWelcomeScreenBringNothingBack() throws IOException {
+        Files.createDirectories(projects.resolve("beta"));
+        WorkbenchApplication alpha = open("alpha");
+        windows(alpha).open("beta", "beta");
+        frames(5);
+        answer("This Window");
+        windows(desktop.applications().running().get(0)).closeProject();
+        frames(20);
+        closeWindow(desktop.applications().running().get(0));
+        assertEquals(List.of(), shown());
+
+        launch();
+        frames(30);
+        assertEquals(List.of("welcome"), shown());
     }
 
     @Test
