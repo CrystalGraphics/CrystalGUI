@@ -7297,14 +7297,11 @@ com/crystalgui/desktop/window/WindowFrame
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PAGE_GLASS_STATE Ljava/lang/String;
   field public,static,final PINNED_STATE Ljava/lang/String;
-  field public,static,final PIN_CLASS Ljava/lang/String;
-  field public,static,final PIN_TOOLTIP Ljava/lang/String;
   field public,static,final RESIZING_STATE Ljava/lang/String;
   field public,static,final RESTORE_TOOLTIP Ljava/lang/String;
   field public,static,final SERVER_MARK_CLASS Ljava/lang/String;
   field public,static,final TITLE_BAR_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
-  field public,static,final UNPIN_TOOLTIP Ljava/lang/String;
   field public,static,final WINDOW_FRAME Lcom/crystalgui/core/data/DataKey;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/core/dispose/Disposable
@@ -26786,6 +26783,7 @@ com/crystalgui/widget/overlay/Menu
 com/crystalgui/widget/overlay/MenuBuilder
   access public,final
   extends java/lang/Object
+  field public,static,final TOGGLED_STATE Ljava/lang/String;
   method public,static appendSections (Lcom/crystalgui/widget/overlay/Menu;Lcom/crystalgui/core/command/MenuId;Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/ui/dom/UIElement;)Z
   method public,static build (Lcom/crystalgui/core/command/MenuId;Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
   method public,static discard (Ljava/util/List;)V

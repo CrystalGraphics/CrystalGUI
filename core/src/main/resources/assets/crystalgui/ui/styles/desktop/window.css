@@ -7,7 +7,7 @@
  *       .window-caption             the app's menu bar, when it gives one
  *       .window-controls
  *         .window-action            an app's own button, :state(on)
- *         .window-pin  .window-minimize  .window-maximize  .window-close
+ *         .window-minimize  .window-maximize  .window-close
  *     .window-content               the app's page
  *
  * What the app gave the title bar has :state(in-caption) while it's there. How windows move: window-motion.css.
@@ -38,9 +38,22 @@ window {
         box-shadow: var(--window-shadow);
     }
 
+    /* Pinned, it glows instead: it is what stays over the game */
+    &:state(pinned) {
+        box-shadow: var(--window-shadow-pinned-inactive);
+    }
+
+    &:state(pinned):state(active) {
+        box-shadow: var(--window-shadow-pinned);
+    }
+
     /* Filling the screen there is nothing to cast one on */
     &:is(:state(maximized), :state(fullscreen), :state(immersive)) {
         box-shadow: none;
+
+        &:state(pinned) {
+            box-shadow: none;
+        }
     }
 
     &:state(maximized) {
@@ -220,7 +233,6 @@ window:state(page-glass) {
 }
 
 .window-action,
-.window-pin,
 .window-minimize,
 .window-maximize,
 .window-close {
@@ -250,20 +262,13 @@ window:state(page-glass) {
     }
 }
 
-.window-pin {
-    overlay: icon("crystalgui:actions/pin");
-
-    &:hover {
-        overlay: icon("crystalgui:actions/pin-hover");
-    }
-
-    window:state(pinned) & {
-        overlay: icon("crystalgui:actions/pin-on");
-    }
-}
-
 .window-close {
     overlay: icon("crystalgui:actions/close");
+}
+
+/* Pin's row in the window menu: its mark fills in under the pointer, until it's pinned and wears the blue one */
+menuitem.window-pin-row:not(:state(toggled)):is(:hover, :focus)::part(pre-icon) {
+    overlay: icon("crystalgui:actions/pin-hover");
 }
 
 /* It is in the window's corner, so its hover fill follows it */
@@ -280,7 +285,6 @@ window:state(page-glass) {
     background-color: var(--hover-bg);
 }
 
-.window-pin:hover,
 .window-minimize:hover,
 .window-maximize:hover {
     background-color: var(--window-control-hover-bg);

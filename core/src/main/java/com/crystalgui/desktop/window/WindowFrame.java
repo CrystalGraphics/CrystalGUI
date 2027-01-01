@@ -173,8 +173,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /** The minimise affordance. Hides; never destroys, whatever the policy says. */
     public static final String MINIMIZE_CLASS = "window-minimize";
 
-    /** The pin button. A pinned frame has {@link #PINNED_STATE}. */
-    public static final String PIN_CLASS = "window-pin";
     /** @see #isPinned() */
     public static final String PINNED_STATE = "pinned";
 
@@ -187,9 +185,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * rule already forbids. Pinning, unpinning, moving and sizing all happen from the desktop.</p>
      */
     public static final String HUD_STATE = "hud";
-
-    public static final String PIN_TOOLTIP = "Pin";
-    public static final String UNPIN_TOOLTIP = "Unpin";
 
     /**
      * What the caption buttons say when the pointer rests on them.
@@ -447,11 +442,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     private UIElement lastFocused;
 
 
-    /** Package-private for {@code WindowPinTest}, which asserts the three-state overlay. */
-    final Button pinButton;
-    /** Retained: its text follows the state, and Tooltip.attach ADDS a pair rather than replacing one. */
-    private final Tooltip pinTooltip;
-
 
     /**
      * The desktop this window belongs to — a <b>field, not a tree walk</b>.
@@ -530,17 +520,15 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // no title still HAS one, and this constructor does not go through setTitle.
         record.title(initialTitle == null ? "" : initialTitle);
         WindowCaption caption = new WindowCaption(record.title(),
-                () -> setPinned(!isPinned()), this::minimize, this::toggleMaximized, this::requestClose);
+                this::minimize, this::toggleMaximized, this::requestClose);
         titleBar = caption;
         controls = caption.controls();
         titleLabel = caption.titleLabel();
         icon = caption.icon();
         captionChrome = caption.captionChrome();
-        pinButton = caption.pinButton();
         minimizeButton = caption.minimizeButton();
         maximizeButton = caption.maximizeButton();
         closeButton = caption.closeButton();
-        pinTooltip = caption.pinTooltip();
         maximizeTooltip = caption.maximizeTooltip();
         refreshIcon();
         append(titleBar);
@@ -1598,7 +1586,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * having no consumer.</p>
      */
     /**
-     * Adds a button of the application's own to the caption, left of the pin — a settings gear, help.
+     * Adds a button of the application's own to the caption, left of minimise — a settings gear, help.
      *
      * <pre>{@code
      * Button gear = frame.addCaptionAction(WindowFrame.SETTINGS_ACTION_CLASS, "Settings", page::toggle);
@@ -1607,7 +1595,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      *
      * <p>The glyph is the sheet's, keyed on {@code partClass}; {@link #WindowChrome.SETTINGS_ACTION_CLASS} is drawn by
      * the desktop sheet already. Added in call order, each to the left of the one before it would be —
-     * so the first added sits nearest the pin.</p>
+     * so the first added sits nearest minimise.</p>
      */
     public Button addCaptionAction(String partClass, String tooltip, Runnable action) {
         Button button = new Button("");
@@ -1615,7 +1603,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         button.addClass(partClass);
         button.attachListener(action);
         Tooltip.attach(button, tooltip).addClass(Tooltip.WAIT_CLASS);
-        controls.insertAt(controls.indexOf(pinButton), button);
+        controls.insertAt(controls.indexOf(minimizeButton), button);
         return button;
     }
 
@@ -1635,7 +1623,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         if (record.pinned() == nowPinned) return this;
         record.pinned(nowPinned);
         if (nowPinned) setState(PINNED_STATE, true); else setState(PINNED_STATE, false);
-        pinTooltip.setText(nowPinned ? UNPIN_TOOLTIP : PIN_TOOLTIP);
         Desktop desktop = desktop();
         if (desktop != null) desktop.windowManager().raise(this);
         return this;
@@ -2064,8 +2051,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         //
         // Auto-pinning is the honest reading rather than a patch: with no desktop on screen, "bring this
         // window to the front" and "put this window over the game" are the same request, and pinning is
-        // what that means here. It also keeps the state truthful -- the caption's pin shows pressed, the
-        // band puts it above, and it can be unpinned like anything else.
+        // what that means here. It also keeps the state truthful -- the window glows, the band
+        // puts it above, and it can be unpinned like anything else.
         //
         // exitHudMode clears hudMode BEFORE it restores what it hid, so a restore never lands here.
         Desktop attached = desktop();

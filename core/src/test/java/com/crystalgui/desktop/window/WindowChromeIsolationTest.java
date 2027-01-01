@@ -32,17 +32,15 @@ public class WindowChromeIsolationTest extends UiDocumentTestBase {
 
     @Test
     public void theCaptionWorksWithNoWindowAround() {
-        AtomicInteger pins = new AtomicInteger(), minimises = new AtomicInteger(),
+        AtomicInteger minimises = new AtomicInteger(),
                 maximises = new AtomicInteger(), closes = new AtomicInteger();
         WindowCaption caption = new WindowCaption("Planner",
-                pins::incrementAndGet, minimises::incrementAndGet, maximises::incrementAndGet, closes::incrementAndGet);
+                minimises::incrementAndGet, maximises::incrementAndGet, closes::incrementAndGet);
 
-        caption.pinButton().onPressed.emit();
         caption.minimizeButton().onPressed.emit();
         caption.maximizeButton().onPressed.emit();
         caption.closeButton().onPressed.emit();
 
-        assertEquals(1, pins.get());
         assertEquals(1, minimises.get());
         assertEquals(1, maximises.get());
         assertEquals(1, closes.get());

@@ -53,7 +53,7 @@ import javax.annotation.Nullable;
  *
  * <h3>What is deliberately absent</h3>
  *
- * <p>{@code window.pin} is W14's and {@code desktop.taskManager} is W15's. <b>A command lands with its
+ * <p>{@code desktop.taskManager} is W15's. <b>A command lands with its
  * feature, never ahead of it</b>: the registry carries {@code enabled} and both menu renderers dim rather
  * than hide, so registering one whose feature does not exist puts a permanently grey row in every menu
  * that shows it. Grey means "not right now"; a row that can never be anything else misdescribes the
@@ -72,6 +72,8 @@ public final class WindowCommands {
     public static final String SIZE = "window.size";
     public static final String PIN = "window.pin";
     public static final String SYSTEM_MENU = "window.systemMenu";
+    /** On the Pin row, for its hover mark. */
+    private static final String PIN_ICON_CLASS = "window-pin-row";
 
     /**
      * The two groups, and the numeric prefixes are load-bearing.
@@ -156,10 +158,11 @@ public final class WindowCommands {
         // express because it has no desktop to close: a pinned window keeps painting on the HUD over the
         // running game after the screen is put away. Discord's and Steam's overlays are the precedent.
         //
-        // NO CHORD, deliberately. Every unclaimed function key here is worth more to something a player
-        // reaches for mid-game, and pinning is a thing done once from the desktop and then lived with.
-        // The system menu is where it belongs, alongside the other state toggles.
+        // The caption has no button for it: the system menu and this key are the routes
         registry.register(Command.of(PIN, "Pin")
+                .icon("crystalgui:actions/pin", PIN_ICON_CLASS)
+                .whenToggled("crystalgui:actions/pin-on", "Unpin")
+                .binding("Alt+F1")
                 .menu(MenuId.WINDOW_SYSTEM, GROUP_STATE, 70)
                 .run(context -> withFrame(context, frame -> frame.setPinned(!frame.isPinned())))
                 .toggledWhen(context -> {

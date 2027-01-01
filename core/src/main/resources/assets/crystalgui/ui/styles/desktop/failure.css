@@ -27,8 +27,7 @@
         background: none;
     }
 
-    .window-title-icon,
-    .window-pin {
+    .window-title-icon {
         display: none;
     }
 }

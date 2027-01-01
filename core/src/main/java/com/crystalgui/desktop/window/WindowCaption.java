@@ -6,13 +6,13 @@ import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 /**
- * A window's title bar: the icon, the slot an application's menu bar is adopted into, the title and the pin,
+ * A window's title bar: the icon, the slot an application's menu bar is adopted into, the title and the
  * minimise, maximise and close controls. It is the shell's chrome, built apart from the frame and from whatever the
  * window shows, and it knows nothing about the window it sits in: each control calls back what it was given.
  *
  * <pre>{@code
  * WindowCaption caption = new WindowCaption("Planner",
- *         () -> togglePin(), () -> minimise(), () -> toggleMaximise(), () -> close());
+ *         () -> minimise(), () -> toggleMaximise(), () -> close());
  * frame.append(caption);
  * caption.maximizeTooltip().setText(WindowFrame.RESTORE_TOOLTIP);
  * }</pre>
@@ -21,8 +21,7 @@ import com.crystalgui.widget.text.UIText;
  *   <li>Every part exists from construction and is hidden or empty until used, so setting an icon or adopting a menu
  *       bar mid-gesture creates no element.</li>
  *   <li>The title label takes no hits: a press on the title text falls through and drags the bar.</li>
- *   <li>Tooltips are attached once; relabel with {@link #pinTooltip()} and {@link #maximizeTooltip()}, never by
- *       attaching another.</li>
+ *   <li>Tooltips are attached once; relabel with {@link #maximizeTooltip()}, never by attaching another.</li>
  * </ul>
  */
 final class WindowCaption extends UIElement {
@@ -31,14 +30,12 @@ final class WindowCaption extends UIElement {
     private final UIElement captionChrome = new UIElement();
     private final UIText titleLabel;
     private final UIElement controls = new UIElement();
-    private final Button pinButton = new Button("");
     private final Button minimizeButton = new Button("");
     private final Button maximizeButton = new Button("");
     private final Button closeButton = new Button("");
-    private final Tooltip pinTooltip;
     private final Tooltip maximizeTooltip;
 
-    WindowCaption(String title, Runnable togglePin, Runnable minimise, Runnable toggleMaximise, Runnable close) {
+    WindowCaption(String title, Runnable minimise, Runnable toggleMaximise, Runnable close) {
         addClass(WindowFrame.TITLE_BAR_CLASS);
 
         titleLabel = new UIText(title);
@@ -47,13 +44,6 @@ final class WindowCaption extends UIElement {
         titleLabel.setHitTest(false);
 
         controls.addClass(WindowFrame.CONTROLS_CLASS);
-
-        // Pin first, left of the minimise/maximise/close triplet: it is not about presence on the desktop
-        pinButton.addClass(WindowFrame.PIN_CLASS);
-        pinButton.attachListener(togglePin);
-        pinTooltip = Tooltip.attach(pinButton, WindowFrame.PIN_TOOLTIP);
-        pinTooltip.addClass(Tooltip.WAIT_CLASS);
-        controls.append(pinButton);
 
         // Through the animation, which then hides: hiding is detaching, and a detached subtree paints nothing
         minimizeButton.addClass(WindowFrame.MINIMIZE_CLASS);
@@ -101,10 +91,6 @@ final class WindowCaption extends UIElement {
         return controls;
     }
 
-    Button pinButton() {
-        return pinButton;
-    }
-
     Button minimizeButton() {
         return minimizeButton;
     }
@@ -115,10 +101,6 @@ final class WindowCaption extends UIElement {
 
     Button closeButton() {
         return closeButton;
-    }
-
-    Tooltip pinTooltip() {
-        return pinTooltip;
     }
 
     Tooltip maximizeTooltip() {

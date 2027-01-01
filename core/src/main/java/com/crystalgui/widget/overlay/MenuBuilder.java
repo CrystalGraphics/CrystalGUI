@@ -46,6 +46,9 @@ import java.util.List;
  */
 public final class MenuBuilder {
 
+    /** On a row showing its command's {@link Command#whenToggled} face. */
+    public static final String TOGGLED_STATE = "toggled";
+
     private MenuBuilder() {
     }
 
@@ -214,6 +217,8 @@ public final class MenuBuilder {
         MenuItem item = ticks ? menu.addCheckableItem(label) : menu.addItem(label);
         item.setEnabled(enabled);
         if (ticks) item.setSelected(checked);
+        // A sheet's way to tell which of a command's two faces the row shows
+        if (marksState && checked) item.setState(TOGGLED_STATE, true);
 
         KeyChord chord = Keymap.acceleratorFor(source, commandId);
         item.setAccelerator(chord == null ? null : chord.toString());
