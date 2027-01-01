@@ -531,8 +531,7 @@ public class UILinkCard extends UIElement {
                     return;
                 }
                 String known = RememberedPreviews.icon(YOUTUBE);
-                // The channel's picture is not in the oEmbed: what was heard before holds until its page answers
-                if (answer.authorPage().equals(found.authorPage())) answer = answer.withAuthorPicture(found.authorPicture());
+                answer = keepingPicture(answer);
                 answered(answer.withIcon(known != null ? known : found.icon()));
                 channelPicture(mine);
                 if (!RememberedPreviews.iconChecked(YOUTUBE)) siteIcon(YOUTUBE, mine);
@@ -565,6 +564,12 @@ public class UILinkCard extends UIElement {
     }
 
     /* A channel's page names its picture as the page's own */
+    /* An oEmbed has no channel picture: the one heard before holds while it names the same channel */
+    private LinkPreview keepingPicture(LinkPreview answer) {
+        if (!answer.authorPicture().isEmpty() || !answer.authorPage().equals(found.authorPage())) return answer;
+        return answer.withAuthorPicture(found.authorPicture());
+    }
+
     private void channelPicture(int mine) {
         String page = found.authorPage();
         if (!found.authorPicture().isEmpty() || !page.startsWith("https://www.youtube.com/")) return;
@@ -595,7 +600,7 @@ public class UILinkCard extends UIElement {
             String more = CgWeb.isOfServer(href) ? CgWeb.ofServer(page.oembed()) : page.oembed();
             // A site whose oEmbed fails has still answered with its page
             read(more, mine, json -> {
-                answered(page.withOembed(json));
+                answered(keepingPicture(page.withOembed(json)));
                 // A YouTube address not in the usual form is read as a page, and wants its channel's picture too
                 channelPicture(mine);
             }, () -> answered(page));
