@@ -84,7 +84,6 @@ final class WatchView extends UIElement {
     private final UIText title = new UIText("");
     private final UIText by = new UIText("");
     private final UIImage siteIcon = new UIImage();
-    private final UIText where = new UIText("");
     private final UIElement now = new UIElement();
     private final UIText queued = new UIText("");
     private final SearchField link = new SearchField();
@@ -98,7 +97,6 @@ final class WatchView extends UIElement {
     private final UIElement side = new UIElement();
     private final UIElement screens = new UIElement();
     private final UIElement queue = new UIElement();
-    private final Button skip = new Button("Stop");
     private final Button upNext = new Button("Up next");
     private final Button play = new Button("Enter  play");
     private final Button later = new Button("Shift+Enter  queue");
@@ -231,17 +229,13 @@ final class WatchView extends UIElement {
             URI channel = WebLink.of(waiting.preview().authorPage());
             if (event.getButtonId() == 0 && channel != null) WebLink.open(channel);
         });
-        UIElement chip = part("watch-chip");
-        chip.append(part("watch-dot"), where);
-        quiet(skip, this::skip);
         // Only in a window too narrow to keep the side beside the video
         quiet(upNext, () -> setState("side-open", !hasState("side-open")));
         upNext.addClass("watch-side-toggle");
         UIElement byline = part("watch-byline");
-        // The channel over how it is watched, where a video page has its subscribers
         UIElement who = part("watch-who");
-        who.append(by, chip);
-        byline.append(siteIcon, who, skip, upNext);
+        who.append(by);
+        byline.append(siteIcon, who, upNext);
         now.append(title, byline);
 
         UIElement main = part("watch-main");
@@ -326,7 +320,6 @@ final class WatchView extends UIElement {
             video.follow(own, null);
             glow.follow(own, null);
         }
-        setState("alone", party == null);
         drawWaiting();
         drawNow();
         drawCard();
@@ -780,12 +773,6 @@ final class WatchView extends UIElement {
         problem.setText(why == null ? "" : why);
     }
 
-    private void skip() {
-        if (party != null) tell(party::skip);
-        else if (!mine.isEmpty()) open(mine.remove(0));
-        else drop();
-    }
-
     /* The card's play */
     private void begin() {
         if (party != null) tell(party::play);
@@ -971,9 +958,6 @@ final class WatchView extends UIElement {
         by.setState("linked", WebLink.of(waiting.preview().authorPage()) != null);
         siteIcon.setState("face", !face.isEmpty());
         if (marked) siteIcon.src().set(face.isEmpty() ? "https://www.youtube.com/favicon.ico" : face);
-        say(where, party == null ? "Watching alone"
-                : "Watching together · Screen " + (CgWatchParties.views().indexOf(party) + 1));
-        skip.setText((party != null ? party.queued() : mine).isEmpty() ? "Stop" : "Skip");
     }
 
     private static void say(UIText text, String words) {

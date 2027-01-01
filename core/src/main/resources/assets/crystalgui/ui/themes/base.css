@@ -987,7 +987,7 @@ theme {
     /* Watch Together: a film's own surround is black in every theme */
     --watch-screen-bg: #000000;
     /* A video page's title */
-    --watch-title-size: 20px;
+    --watch-title-size: 24px;
     /* Between one fetched row of its playlist sliding in and the next */
     --watch-row-stagger: 40ms;
 

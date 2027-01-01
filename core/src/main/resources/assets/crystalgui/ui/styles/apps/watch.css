@@ -1,6 +1,6 @@
 /* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
  *
- *   .watch-together                      :state(alone) no screen near, :state(empty) nothing up,
+ *   .watch-together                      :state(empty) nothing up,
  *                                        :state(message) words where the picture goes,
  *                                        :state(side-open) the side over a narrow window's video
  *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window;
@@ -12,8 +12,8 @@
  *       .watch-stage
  *         .watch-screen         the card: video.watch-video
  *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
- *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-who of .watch-by
- *                               over .watch-chip (.watch-dot), .watch-quiet, .watch-side-toggle)
+ *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-who of .watch-by,
+ *                               .watch-side-toggle)
  *     .watch-side               one panel: .watch-heading (.watch-count), .watch-empty, .watch-panel-head
  *                               (-title, -about), .watch-list (:state(arriving)) of .watch-row (:state(shown))
  *                               and .watch-item (:state(shown) playing; -marker, .watch-thumb of .watch-picture and
@@ -48,17 +48,21 @@
     box-sizing: border-box;
     flex-direction: column;
     flex-shrink: 0;
-    width: calc(max(320px, min(100cqi - 388px, calc((100cqh - 232px - var(--window-title-height)) * 16 / 9))) + 32px);
+    width: calc(max(320px, min(100cqi - 388px, calc((100cqh - 244px - var(--window-title-height)) * 16 / 9))) + 32px);
     height: 100%;
     gap: 12px;
     padding: 16px;
-    overflow: auto;
-    scroll-behavior: smooth;
-    scroll-duration: 0.2s;
+    overflow: hidden;
 
     > * {
         flex-shrink: 0;
         width: 100%;
+    }
+
+    /* The column never scrolls: where its width would make the picture too tall, the picture is narrower */
+    > .watch-stage {
+        align-self: center;
+        width: min(100%, calc((100cqh - 244px - var(--window-title-height)) * 16 / 9));
     }
 
     /* The window's title bar is over the page (desktop/watch-window.css) */
@@ -66,6 +70,7 @@
         padding-top: calc(var(--window-title-height) + 8px);
     }
 }
+
 
 /* ── The link ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -366,32 +371,8 @@ linkcard.watch-waiting {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--fg);
-    font-size: var(--font-size-small);
+    font-size: calc(var(--font-size-small) + 4px);
     font-weight: 600;
-}
-
-.watch-chip {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    color: rgb(from var(--fg) r g b / 60%);
-
-    /* A text takes its own size, not this one's */
-    > text {
-        font-size: var(--font-size-caption);
-    }
-}
-
-.watch-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--success);
-
-    .watch-together:state(alone) & {
-        background: rgb(from var(--fg) r g b / 35%);
-    }
 }
 
 .watch-quiet {
