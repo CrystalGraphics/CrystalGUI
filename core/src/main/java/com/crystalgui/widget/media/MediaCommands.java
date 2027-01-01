@@ -1,5 +1,6 @@
 package com.crystalgui.widget.media;
 
+import com.crystalgui.desktop.Desktop;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMediaPicture;
@@ -58,6 +59,7 @@ public final class MediaCommands {
 
     /** The one before in a queue, and the one after. */
     public static final String PREVIOUS = "media.previous";
+    public static final String PICTURE_IN_PICTURE = "media.pictureInPicture";
     public static final String NEXT = "media.next";
     public static final String PREVIOUS_FRAME = "media.previousFrame";
     public static final String NEXT_FRAME = "media.nextFrame";
@@ -145,6 +147,12 @@ public final class MediaCommands {
         }).icon(ActionIcons.FULL_SCREEN).whenToggled(ActionIcons.EXIT_FULL_SCREEN, "Exit Full Screen")
                 .enabledWhen(when(media -> media instanceof UIVideo))
                 .toggledWhen(when(media -> media instanceof UIVideo video && video.isFullScreen())).menu(MENU, "2_sound", 10));
+        registry.register(on(PICTURE_IN_PICTURE, "Picture in Picture", media -> {
+            UIVideo video = (UIVideo) media;
+            video.pictureInPicture(!video.isInPictureInPicture());
+        }).enabledWhen(when(media -> media instanceof UIVideo && Desktop.ifPresent(media.document()) != null))
+                .toggledWhen(when(media -> media instanceof UIVideo video && video.isInPictureInPicture()))
+                .menu(MENU, "2_sound", 12));
         // Enabled only there, so Escape is anyone else's otherwise
         registry.register(on(EXIT_FULL_SCREEN, "Leave Full Screen", media -> ((UIVideo) media).fullScreen(false))
                 .enabledWhen(when(media -> media instanceof UIVideo video && video.isFullScreen())));

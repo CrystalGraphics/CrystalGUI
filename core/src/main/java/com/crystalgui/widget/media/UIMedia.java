@@ -691,7 +691,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         // Chromium's: a player paused for a while, seen or not, gives back what it can make again
         if (idle > IDLE_SECONDS) player.suspend();
         if (player != null && player.muted() != (isMuted() || hushed)) player.muted(isMuted() || hushed);
-        if (box() == null) {
+        if (box() == null && !shownElsewhere()) {
             // Out of sight, as a background tab: what can be heard plays on, the rest waits to be seen
             if (playing() && !heardAloud()) {
                 player.pause();
@@ -770,6 +770,11 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     /** The subtitles to show changed. */
     void cues(List<CgTextCue> cues) {
+    }
+
+    /** Whether its picture is on screen somewhere other than in this element's own box. */
+    boolean shownElsewhere() {
+        return false;
     }
 
     /** The source was replaced. */
