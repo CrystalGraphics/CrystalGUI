@@ -501,7 +501,12 @@ public class UILinkCard extends UIElement {
 
     private void fetch() {
         stop();
-        if (fresh || WebLink.of(CgWeb.address(href)) == null) return;
+        if (fresh) {
+            // The channel's picture comes after the rest: a card taken down in between still lacks it
+            if (found.authorPicture().isEmpty()) authorPicture(found.authorPage(), load);
+            return;
+        }
+        if (WebLink.of(CgWeb.address(href)) == null) return;
         int mine = load;
         String from = CgWeb.address(href);
         if (LinkPreview.isFile(from)) {
