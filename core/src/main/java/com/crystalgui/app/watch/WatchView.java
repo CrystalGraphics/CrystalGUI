@@ -1,6 +1,8 @@
 package com.crystalgui.app.watch;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.job.CgJob;
+import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.media.CgMedia;
 import com.crystalgraphics.media.CgMediaPlayer;
 import com.crystalgraphics.media.CgMediaRef;
@@ -12,6 +14,7 @@ import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.settings.CgGraphicsSettings;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.storage.web.CgWebException;
+import com.crystalgraphics.storage.web.CgWebTrust;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.html.view.WebLink;
@@ -28,7 +31,9 @@ import com.crystalgui.widget.text.UIText;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nullable;
@@ -94,6 +99,8 @@ final class WatchView extends UIElement {
     private String sent = "";
     /* The kept link, still to be entered: on the first frame, which knows whether a party is near */
     private boolean restoring;
+    /* The links this viewer entered: nobody has to ask them whether to load one */
+    private final Set<CgMediaRef> chosen = new HashSet<>();
     private final CgConfigStorage storage;
 
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
@@ -102,6 +109,8 @@ final class WatchView extends UIElement {
     WatchView(CgConfigStorage storage) {
         this.storage = storage;
         addClass("watch-together");
+        // The web's certificates are read on first use, which is otherwise the first link's wait
+        CgJob.executor(CgJobLane.BACKGROUND).execute(CgWebTrust::socketFactory);
 
         UIElement search = part("watch-search");
         link.addClass("watch-link");
@@ -212,7 +221,18 @@ final class WatchView extends UIElement {
             restoring = false;
             // Never over what a screen already has on: that one is everybody's
             if (party == null || party.ref().isNone()) submit(false);
-            else hints();
+            else {
+                sent = link.getText().trim();
+                try {
+                    chosen.add(CgMediaRef.parse(sent));
+                } catch (IllegalArgumentException kept) {
+                    // A kept link that no longer reads is only text in the field
+                }
+                hints();
+            }
+        }
+        if (party != null && party.status() == CgPartyView.Status.ASKING && chosen.contains(party.ref())) {
+            answer(true, CgMediaTrust.Scope.ONCE);
         }
         if (party != null) {
             video.follow(party.media(), remote);
@@ -287,6 +307,7 @@ final class WatchView extends UIElement {
         }
         if (party != null) {
             CgPartyView to = party;
+            chosen.add(ref);
             tell(later ? () -> to.queue(text) : () -> to.cue(text));
         } else if (ref.kind() == CgMediaRef.Kind.HOSTED || ref.kind() == CgMediaRef.Kind.RELAYED) {
             complain("That plays only at a watch party's screen");
@@ -339,7 +360,10 @@ final class WatchView extends UIElement {
     private void drawWaiting() {
         CgMediaRef ref = party == null ? current : party.ref();
         String link = ref == null ? "" : address(ref);
-        if (!link.isEmpty()) waiting.href(link);
+        /* Reading a link reaches its site: somebody else's only once the viewer has said yes to it */
+        boolean asked = party == null || party.status() == CgPartyView.Status.OPEN
+                || party.status() == CgPartyView.Status.LOOKING;
+        waiting.href(asked ? link : "");
         boolean unstarted = party == null ? own == null && looking == null && failure.isEmpty()
                 : party.waiting() && (party.status() == CgPartyView.Status.OPEN
                         // The card needs only the link: no waiting for the video to be looked up
@@ -350,8 +374,6 @@ final class WatchView extends UIElement {
         CgMediaPlayer film = party == null ? own : party.media();
         boolean dark = film == null || party != null && party.waiting()
                 || film.readyState().compareTo(CgMediaPlayer.ReadyState.HAVE_CURRENT_DATA) < 0;
-        boolean asked = party == null || party.status() == CgPartyView.Status.OPEN
-                || party.status() == CgPartyView.Status.LOOKING;
         String art = !link.isEmpty() && asked && dark ? waiting.preview().picture() : "";
         lit.setDisplayed(!art.isEmpty());
         if (!art.isEmpty()) lit.src().set(art);
