@@ -10,10 +10,13 @@ import com.crystalgraphics.media.CgMediaResolvers;
 import com.crystalgraphics.media.CgMediaTrust;
 import com.crystalgraphics.media.party.CgPartyView;
 import com.crystalgraphics.media.party.CgWatchParties;
+import com.crystalgraphics.media.youtube.CgYouTube;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.settings.CgGraphicsSettings;
 import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebException;
+import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgraphics.storage.web.CgWebTrust;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgui.core.signal.Connection;
@@ -28,18 +31,24 @@ import com.crystalgui.widget.link.UILinkCard;
 import com.crystalgui.widget.media.UIMedia;
 import com.crystalgui.widget.media.UIVideo;
 import com.crystalgui.widget.text.UIText;
+import com.google.gson.JsonParser;
 
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nullable;
 
 /*
- * The app's window: the video with its bar, the link field over it, and what plays next beside it.
+ * The app's window: the video with its bar, the link field over it, and beside it what plays next, over the link's
+ * playlist or what was watched before.
  *
  * With a watch party near, the video is the party's own player, so nothing is fetched twice, and play, pause, seek and
  * speed ask the server. With none, the app owns a player and a queue of its own.
@@ -47,6 +56,11 @@ import javax.annotation.Nullable;
 final class WatchView extends UIElement {
 
     private static final String LINK_FILE = "link.txt";
+    /* A video watched to a line: its link, a tab, its title. Newest first */
+    private static final String RECENT_FILE = "recent.txt";
+    private static final int MOST_RECENT = 12;
+    /* The last playlist read, its id on the first line: shown at once when the app opens again */
+    private static final String MIX_FILE = "mix.txt";
 
     private final UIVideo video = new UIVideo();
     /* The same player again, blurred behind the card */
@@ -78,6 +92,11 @@ final class WatchView extends UIElement {
     private final Button later = new Button("Shift+Enter  queue");
     private final UIElement screensHead = heading("Screens", null);
     private final UIElement queueHead = heading("Up next", queued);
+    private final UIText queueEmpty = new UIText("Shift+Enter on a link puts it here");
+    private final UIText moreTitle = new UIText("");
+    private final UIText moreAbout = new UIText("");
+    private final UIElement moreHead = part("watch-panel-head");
+    private final UIElement more = new UIElement();
 
     /* The party shown, and the controls that ask it */
     @Nullable
@@ -102,6 +121,23 @@ final class WatchView extends UIElement {
     /* The links this viewer entered: nobody has to ask them whether to load one */
     private final Set<CgMediaRef> chosen = new HashSet<>();
     private final CgConfigStorage storage;
+
+    private record Video(String link, CgMediaRef ref, String title, String channel, String length) {
+    }
+
+    /* The playlist of the viewer's own link, and what was watched before it */
+    private final List<Video> mix = new ArrayList<>();
+    private final List<Video> recent = new ArrayList<>();
+    private String mixList = "", mixFor = "";
+    private final Set<String> asked = new HashSet<>();
+    private final Map<CgMediaRef, String> titles = new HashMap<>();
+    /* One row a video, kept: a row made again would slide in again */
+    private final Map<Video, UIElement> rows = new HashMap<>();
+    private String moreShows = "";
+    @Nullable
+    private CgMediaRef watched;
+    /* Bumped by what the side shows that no list of it says */
+    private int sideVersion;
 
     /* What the card and the side were last drawn from: they are rebuilt only when it changes */
     private String cardShows = "-", sideShows = "-";
@@ -163,7 +199,9 @@ final class WatchView extends UIElement {
         UIElement chip = part("watch-chip");
         chip.append(part("watch-dot"), where);
         quiet(skip, this::skip);
-        quiet(upNext, () -> setState("narrow-side", !hasState("narrow-side")));
+        // Only in a window too narrow to keep the side beside the video
+        quiet(upNext, () -> setState("side-open", !hasState("side-open")));
+        upNext.addClass("watch-side-toggle");
         UIElement byline = part("watch-byline");
         // The channel over how it is watched, where a video page has its subscribers
         UIElement who = part("watch-who");
@@ -177,8 +215,14 @@ final class WatchView extends UIElement {
         side.addClass("watch-side");
         screens.addClass("watch-list");
         queue.addClass("watch-list");
+        more.addClass("watch-list");
         queued.addClass("watch-count");
-        side.append(screensHead, screens, queueHead, queue);
+        queueEmpty.addClass("watch-empty");
+        moreTitle.addClass("watch-panel-title");
+        moreAbout.addClass("watch-panel-about");
+        moreHead.append(moreTitle, moreAbout);
+        side.append(screensHead, screens, queueHead, queue, queueEmpty, moreHead, more);
+        readKept();
 
         // The row is not this element: a window lays its content's root out as a column
         UIElement body = part("watch-body");
@@ -246,6 +290,8 @@ final class WatchView extends UIElement {
         drawWaiting();
         drawNow();
         drawCard();
+        readMix();
+        remember();
         drawSide();
     }
 
@@ -293,17 +339,24 @@ final class WatchView extends UIElement {
 
     private void submit(boolean later) {
         String text = link.getText().trim();
-        if (text.isEmpty()) return;
+        if (text.isEmpty() || !enter(text, later)) return;
+        sent = text;
+        if (storage.isWritable()) storage.write(LINK_FILE, text);
+        hints();
+    }
+
+    /* Puts a link up, or behind what is; false where it was not taken */
+    private boolean enter(String text, boolean later) {
         CgMediaRef ref;
         try {
             ref = CgMediaRef.parse(text);
         } catch (IllegalArgumentException bad) {
             complain(bad.getMessage());
-            return;
+            return false;
         }
         if (ref.kind() == CgMediaRef.Kind.ASSET && text.indexOf(':') < 0) {
             complain("Paste the whole link, starting with https://");
-            return;
+            return false;
         }
         if (party != null) {
             CgPartyView to = party;
@@ -311,7 +364,7 @@ final class WatchView extends UIElement {
             tell(later ? () -> to.queue(text) : () -> to.cue(text));
         } else if (ref.kind() == CgMediaRef.Kind.HOSTED || ref.kind() == CgMediaRef.Kind.RELAYED) {
             complain("That plays only at a watch party's screen");
-            return;
+            return false;
         } else if (later && current != null) {
             mine.add(ref);
         } else if (address(ref).isEmpty()) {
@@ -320,9 +373,134 @@ final class WatchView extends UIElement {
             drop();
             current = ref;
         }
-        sent = text;
-        if (storage.isWritable()) storage.write(LINK_FILE, text);
-        hints();
+        return true;
+    }
+
+    /* A press on a video in the side: behind what is up, or up where nothing is */
+    private void choose(Video video) {
+        titles.put(video.ref(), video.title());
+        if (party != null ? !party.ref().isNone() : current != null) {
+            enter(video.link(), true);
+        } else {
+            link.setText(video.link());
+            submit(false);
+        }
+        sideVersion++;
+    }
+
+    // ── Beside it ────────────────────────────────────────────────────────────
+
+    /* The viewer's own link only: reading its playlist reaches YouTube */
+    private void readMix() {
+        if (sent.equals(mixFor)) return;
+        mixFor = sent;
+        String list = CgYouTube.playlist(sent);
+        if (list == null) list = "";
+        if (!list.equals(mixList)) {
+            mixList = list;
+            mix.clear();
+            sideVersion++;
+        }
+        if (list.isEmpty() || !asked.add(list)) return;
+        String of = list;
+        /* One kept from last time is already up, and a newer one takes its place without a show */
+        boolean shown = !mix.isEmpty();
+        CgYouTube.listing(sent).then(videos -> {
+            if (!of.equals(mixList)) return;
+            List<Video> read = new ArrayList<>();
+            for (CgYouTube.Listed each : videos) {
+                String at = "https://www.youtube.com/watch?v=" + each.id() + "&list=" + of;
+                read.add(new Video(at, CgMediaRef.parse(at), each.title(), each.channel(), each.length()));
+                titles.put(CgMediaRef.parse(at), each.title());
+            }
+            if (read.equals(mix)) return;
+            mix.clear();
+            mix.addAll(read);
+            more.setState("arriving", !shown);
+            sideVersion++;
+            if (storage.isWritable()) storage.write(MIX_FILE, of + "\n" + lines(mix));
+        }).onError(error -> asked.remove(of));
+    }
+
+    /* What has played here, once it has a name to keep it under */
+    private void remember() {
+        CgMediaPlayer playing = party != null ? party.media() : own;
+        CgMediaRef ref = party == null ? current : party.ref();
+        if (playing == null || ref == null || playing.paused() || ref.equals(watched)) return;
+        String at = address(ref), name = video.title();
+        double seconds = playing.duration();
+        if (at.isEmpty() || name.isEmpty() || !(seconds > 0)) return;
+        watched = ref;
+        titles.put(ref, name);
+        recent.removeIf(each -> each.ref().equals(ref));
+        String author = playing.author();
+        recent.add(0, new Video(at, ref, name, author.isEmpty() ? site(ref) : author, clock(seconds)));
+        while (recent.size() > MOST_RECENT) recent.remove(recent.size() - 1);
+        sideVersion++;
+        if (storage.isWritable()) storage.write(RECENT_FILE, lines(recent));
+    }
+
+    private static String clock(double seconds) {
+        if (Double.isInfinite(seconds)) return "LIVE";
+        int all = (int) Math.round(seconds), hours = all / 3600, minutes = all / 60 % 60;
+        String tail = (all % 60 < 10 ? ":0" : ":") + all % 60;
+        return hours > 0 ? hours + (minutes < 10 ? ":0" : ":") + minutes + tail : minutes + tail;
+    }
+
+    /* A video to a line, its parts between tabs */
+    private static String lines(List<Video> videos) {
+        StringBuilder out = new StringBuilder();
+        for (Video each : videos) {
+            out.append(each.link()).append('\t').append(plain(each.title())).append('\t').append(plain(each.channel()))
+                    .append('\t').append(each.length()).append('\n');
+        }
+        return out.toString();
+    }
+
+    private static String plain(String words) {
+        return words.replace('\t', ' ').replace('\n', ' ');
+    }
+
+    private void readKept() {
+        String last = storage.read(RECENT_FILE);
+        if (last != null) read(last.split("\n"), 0, recent);
+        String kept = storage.read(MIX_FILE);
+        if (kept == null) return;
+        String[] lines = kept.split("\n");
+        mixList = lines[0];
+        read(lines, 1, mix);
+    }
+
+    private void read(String[] lines, int from, List<Video> into) {
+        for (int i = from; i < lines.length; i++) {
+            String[] parts = lines[i].split("\t", -1);
+            if (parts.length < 4) continue;
+            try {
+                CgMediaRef ref = CgMediaRef.parse(parts[0]);
+                into.add(new Video(parts[0], ref, parts[1], parts[2], parts[3]));
+                titles.put(ref, parts[1]);
+            } catch (IllegalArgumentException unreadable) {
+                // A line that is no longer a link is dropped
+            }
+        }
+    }
+
+    /* A queued link this viewer never pasted: YouTube names it from its address alone */
+    private void askTitle(CgMediaRef ref) {
+        if (ref.kind() != CgMediaRef.Kind.YOUTUBE || titles.putIfAbsent(ref, "") != null) return;
+        String page = URLEncoder.encode(address(ref), StandardCharsets.UTF_8);
+        CgWebResource answer = CgWeb.fetch("https://www.youtube.com/oembed?format=json&url=" + page)
+                .kind(CgWeb.Kind.DATA).start();
+        answer.whenReady(bytes -> {
+            answer.release();
+            try {
+                titles.put(ref, new JsonParser().parse(new String(bytes, StandardCharsets.UTF_8))
+                        .getAsJsonObject().get("title").getAsString());
+                sideVersion++;
+            } catch (RuntimeException unreadable) {
+                // It stays under its id
+            }
+        }).onFailure(why -> answer.release());
     }
 
     private void hints() {
@@ -547,18 +725,17 @@ final class WatchView extends UIElement {
     private void drawSide() {
         List<CgPartyView> all = CgWatchParties.views();
         List<CgMediaRef> next = party != null ? party.queued() : mine;
+        CgMediaRef up = party == null ? current : party.ref();
         /* A site is only asked for a thumbnail once the viewer has said yes to it */
         boolean thumbs = party == null || party.status() == CgPartyView.Status.OPEN;
-        StringBuilder shows = new StringBuilder().append(System.identityHashCode(party)).append(thumbs).append(next);
+        StringBuilder shows = new StringBuilder().append(System.identityHashCode(party)).append(thumbs).append(next)
+                .append(up).append(sideVersion);
         for (CgPartyView view : all) shows.append('|').append(System.identityHashCode(view)).append(called(view));
         if (shows.toString().equals(sideShows)) return;
         sideShows = shows.toString();
 
-        // The side is there only while it has something to say
         boolean several = all.size() > 1;
-        side.setDisplayed(several || !next.isEmpty());
-        upNext.setDisplayed(several || !next.isEmpty());
-        upNext.setText(next.isEmpty() ? "Screens" : "Up next · " + next.size());
+        upNext.setText(next.isEmpty() ? "Up next" : "Up next · " + next.size());
         screensHead.setDisplayed(several);
         screens.setDisplayed(several);
         screens.removeAll();
@@ -572,10 +749,58 @@ final class WatchView extends UIElement {
             screens.append(row);
         }
 
-        queueHead.setDisplayed(!next.isEmpty());
-        queued.setText(String.valueOf(next.size()));
+        queued.setText(next.isEmpty() ? "" : String.valueOf(next.size()));
         queue.removeAll();
-        for (CgMediaRef ref : next) queue.append(item(ref, thumbs));
+        for (CgMediaRef ref : next) {
+            if (thumbs) askTitle(ref);
+            queue.append(row(ref, titles.getOrDefault(ref, ""), site(ref), "", thumbs));
+        }
+        queueEmpty.setDisplayed(next.isEmpty());
+        drawMore(up);
+    }
+
+    /* The link's own playlist; for one with none, what was watched */
+    private void drawMore(@Nullable CgMediaRef up) {
+        List<Video> shown = mix.isEmpty() ? recent : mix;
+        moreHead.setDisplayed(!shown.isEmpty());
+        String title = "Recently watched", about = "";
+        if (!mix.isEmpty()) {
+            Video seed = mix.get(0);
+            for (Video each : mix) {
+                if (mixList.equals("RD" + each.ref().value())) seed = each;
+            }
+            boolean made = mixList.startsWith("RD");
+            title = made ? "Mix - " + seed.title() : "Playlist";
+            about = made ? "Mixes are playlists YouTube makes for you" : mix.size() + " videos";
+        } else {
+            more.setState("arriving", false);
+        }
+        say(moreTitle, title);
+        say(moreAbout, about);
+        moreAbout.setDisplayed(!about.isEmpty());
+
+        StringBuilder order = new StringBuilder();
+        for (Video each : shown) order.append(each.link()).append(' ');
+        if (!order.toString().equals(moreShows)) {
+            moreShows = order.toString();
+            rows.keySet().retainAll(shown);
+            more.removeAll();
+            for (Video each : shown) more.append(rows.computeIfAbsent(each, this::picked));
+        }
+        for (Video each : shown) {
+            UIElement row = rows.get(each);
+            if (row != null) row.setState("shown", each.ref().equals(up));
+        }
+    }
+
+    /* A row that a press queues */
+    private UIElement picked(Video video) {
+        UIElement row = row(video.ref(), video.title(), video.channel(), video.length(), true);
+        row.addClass("watch-pick");
+        row.onMouseDown.connect(event -> {
+            if (event.getButtonId() == 0) choose(video);
+        });
+        return row;
     }
 
     /* What a screen has on */
@@ -585,26 +810,37 @@ final class WatchView extends UIElement {
         return title.isEmpty() ? name(view.ref()) : title;
     }
 
-    /* A link card's look: the thumbnail, and the same picture far out of focus behind the whole entry */
-    private static UIElement item(CgMediaRef ref, boolean thumbs) {
+    /* A playlist's row: the thumbnail with its length, then the name over the channel */
+    private static UIElement row(CgMediaRef ref, String title, String channel, String length, boolean thumbs) {
         UIElement row = part("watch-item");
-        String art = thumbs && ref.kind() == CgMediaRef.Kind.YOUTUBE
-                ? "https://i.ytimg.com/vi/" + ref.value() + "/mqdefault.jpg" : "";
-        if (!art.isEmpty()) {
-            UIElement backdrop = part("watch-item-backdrop");
-            backdrop.setHitTest(false);
-            UIImage glow = new UIImage(art);
-            glow.addClass("watch-item-glow");
-            backdrop.append(glow);
-            row.append(backdrop);
+        UIText marker = new UIText("▶");
+        marker.addClass("watch-item-marker");
+        UIElement thumb = part("watch-thumb");
+        if (thumbs && ref.kind() == CgMediaRef.Kind.YOUTUBE) {
+            UIImage picture = new UIImage("https://i.ytimg.com/vi/" + ref.value() + "/mqdefault.jpg");
+            picture.addClass("watch-picture");
+            picture.setHitTest(false);
+            thumb.append(picture);
         }
-        UIElement picture = art.isEmpty() ? new UIElement() : new UIImage(art);
-        picture.addClass("watch-thumb");
-        UIText name = new UIText(name(ref));
+        if (!length.isEmpty()) {
+            UIText badge = new UIText(length);
+            badge.addClass("watch-length");
+            badge.setHitTest(false);
+            thumb.append(badge);
+        }
+        UIText name = new UIText(title.isEmpty() ? name(ref) : title);
         name.addClass("watch-item-name");
-        UIText from = new UIText(site(ref));
+        UIText from = new UIText(channel);
         from.addClass("watch-item-from");
-        row.append(picture, name, from);
+        UIElement words = part("watch-item-words");
+        words.append(name, from);
+        // The whole row is what is pressed
+        marker.setHitTest(false);
+        thumb.setHitTest(false);
+        words.setHitTest(false);
+        name.setHitTest(false);
+        from.setHitTest(false);
+        row.append(marker, thumb, words);
         return row;
     }
 

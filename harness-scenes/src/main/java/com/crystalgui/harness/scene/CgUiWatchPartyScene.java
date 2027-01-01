@@ -75,7 +75,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
         frames++;
         if (frames == 5) ctx.getUi().open(WatchTogether.KIND);
         // The desktop brings a window back where it was last left, which may be half off the picture
-        if (frames == 400) place(160);
+        if (frames == 400) place(80);
         if (frames == 420) ctx.getArtifactService().requestCapture("idle");
         if (frames == 425) {
             party.cue(CgMediaRef.parse(SHOT));
@@ -96,7 +96,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
             ctx.getArtifactService().requestCapture("world");
         }
         if (resolved > 0 && frames == resolved + 565) {
-            place(160);
+            place(80);
             party.play();
         }
         // A site takes seconds to answer, so wait for the film and give up after a minute
@@ -121,7 +121,7 @@ public class CgUiWatchPartyScene implements InteractiveSceneLifecycle {
         CgUiScreen.run(() -> {
             Desktop desktop = CgUiScreen.desktop();
             for (Application app : desktop.applications().running(WatchTogether.KIND)) {
-                DesktopApplicationHost.mainOf(app).frame().moveTo(left, 8).resizeTo(960, 640);
+                DesktopApplicationHost.mainOf(app).frame().moveTo(left, 8).resizeTo(1120, 660);
             }
         });
     }

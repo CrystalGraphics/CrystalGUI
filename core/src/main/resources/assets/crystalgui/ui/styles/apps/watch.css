@@ -1,7 +1,8 @@
 /* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
  *
  *   .watch-together                      :state(alone) no screen near, :state(empty) nothing up,
- *                                        :state(message) words where the picture goes, :state(narrow-side) the side put away
+ *                                        :state(message) words where the picture goes,
+ *                                        :state(side-open) the side over a narrow window's video
  *     .watch-backdrop > video.watch-glow      what plays, far out of focus, behind the whole window;
  *                       image.watch-glow      the waiting link's picture, until something plays
  *     .watch-body               the row
@@ -12,9 +13,11 @@
  *         .watch-screen         the card: video.watch-video
  *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
  *       .watch-now              .watch-title over .watch-byline (.watch-site-icon, .watch-who of .watch-by
- *                               over .watch-chip (.watch-dot), .watch-quiet)
- *     .watch-side               .watch-heading (.watch-count), .watch-list of .watch-row (:state(shown))
- *                               and .watch-item (-backdrop > -glow, .watch-thumb, -name, -from)
+ *                               over .watch-chip (.watch-dot), .watch-quiet, .watch-side-toggle)
+ *     .watch-side               one panel: .watch-heading (.watch-count), .watch-empty, .watch-panel-head
+ *                               (-title, -about), .watch-list (:state(arriving)) of .watch-row (:state(shown))
+ *                               and .watch-item (:state(shown) playing; -marker, .watch-thumb of .watch-picture and
+ *                               .watch-length, -words of -name, -from), .watch-pick where a press queues it
  */
 
 /* The launcher's glass. On the root, which is what the window looks for: it then shows the world behind its page */
@@ -35,6 +38,7 @@
     height: 100%;
     overflow: hidden;
     color: var(--launcher-fg);
+    container: watch-body / inline-size;
 }
 
 .watch-main {
@@ -384,26 +388,45 @@ linkcard.watch-waiting {
     font-size: var(--font-size-caption);
 }
 
-/* ── The side: the launcher's surface and headings ────────────────────────────────────────────────────────── */
+/* ── The side: a playlist's panel, as a video site lays one out ───────────────────────────────────────────── */
 
 .watch-side {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
-    width: 248px;
-    height: 100%;
-    gap: 8px;
-    padding: 16px 12px;
+    flex-shrink: 0;
+    width: 340px;
+    margin: 16px 16px 16px 0;
+    gap: 4px;
+    padding: 8px 4px;
+    border: var(--border-width) solid rgb(from var(--fg) r g b / 14%);
+    border-radius: var(--radius-panel);
+    background: rgb(0 0 0 / 30%);
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: rgb(from var(--fg) r g b / 30%) transparent;
 
     .watch-together.in-window & {
-        padding-top: calc(var(--window-title-height) + 8px);
+        margin-top: calc(var(--window-title-height) + 8px);
+    }
+}
+
+.watch-side-toggle {
+    display: none;
+}
+
+/* Too narrow for both: the video has the window, and the side comes on asking */
+@container watch-body (max-width: 760px) {
+    .watch-side {
+        display: none;
+
+        .watch-together:state(side-open) & {
+            display: flex;
+        }
     }
 
-    .watch-together:state(narrow-side) & {
-        display: none;
+    .watch-side-toggle {
+        display: flex;
     }
 }
 
@@ -447,66 +470,146 @@ linkcard.watch-waiting {
     }
 }
 
-/* A link card's look, with its variables */
-.watch-item {
+.watch-panel-head {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    box-sizing: border-box;
-    width: 100%;
     gap: 4px;
-    padding: 8px;
-    border: 1px solid rgb(from var(--fg) r g b / 14%);
-    border-radius: var(--radius-panel);
-    background: var(--link-card-bg);
-    box-shadow: var(--link-card-shadow);
-    /* So the backdrop fills the card, under its words and over its own colour */
-    position: relative;
-    isolation: isolate;
+    padding: 8px 12px 12px;
+    border-bottom: var(--border-width) solid rgb(from var(--fg) r g b / 10%);
 }
 
-.watch-item-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    border-radius: inherit;
-}
-
-.watch-item-glow {
-    position: absolute;
-    /* Past the edges, so the blur has something to draw from at them */
-    left: -60px;
-    top: -60px;
-    width: calc(100% + 120px);
-    height: calc(100% + 120px);
-    object-fit: cover;
-    filter: var(--link-card-glow);
-}
-
-.watch-thumb {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-bottom: 4px;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background: rgb(from var(--fg) r g b / 10%);
-    object-fit: cover;
-}
-
-.watch-item-name, .watch-item-from {
+.watch-panel-title {
     width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: var(--font-size-title);
+    font-weight: 700;
 }
 
+.watch-panel-about {
+    width: 100%;
+    color: rgb(from var(--fg) r g b / 55%);
+    font-size: var(--font-size-caption);
+}
+
+/* A playlist's rows: flat, the playing one tinted and pointed at */
+.watch-item {
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    gap: 8px;
+    padding: 4px 8px 4px 2px;
+    border-radius: var(--radius-control);
+
+    &:state(shown) {
+        background: rgb(from var(--fg) r g b / 14%);
+    }
+}
+
+.watch-pick {
+    cursor: pointer;
+
+    &:hover {
+        background: rgb(from var(--fg) r g b / 10%);
+    }
+}
+
+.watch-item-marker {
+    width: 12px;
+    flex-shrink: 0;
+    font-size: var(--font-size-caption);
+    text-align: center;
+    opacity: 0;
+
+    .watch-item:state(shown) & {
+        opacity: 0.7;
+    }
+}
+
+.watch-thumb {
+    width: 112px;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: rgb(from var(--fg) r g b / 10%);
+}
+
+.watch-picture {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* On the picture, so white on black in every theme */
+.watch-length {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: 1px 4px;
+    border-radius: var(--radius-small);
+    background: rgb(0 0 0 / 80%);
+    color: white;
+    font-size: var(--font-size-caption);
+    font-weight: 600;
+}
+
+.watch-item-words {
+    display: flex;
+    flex-direction: column;
+    width: 0;
+    flex-grow: 1;
+    gap: 4px;
+}
+
+/* Two lines of it */
 .watch-item-name {
+    width: 100%;
+    line-clamp: 2;
     font-size: var(--font-size-small);
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .watch-item-from {
-    color: var(--fg-secondary);
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgb(from var(--fg) r g b / 55%);
     font-size: var(--font-size-caption);
+}
+
+.watch-empty {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    color: rgb(from var(--fg) r g b / 55%);
+    font-size: var(--font-size-caption);
+}
+
+/* Rows that had to be fetched slide in one after another */
+@keyframes watch-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+.watch-list:state(arriving) > .watch-pick {
+    animation: watch-row-in var(--motion-fade-fast) both;
+
+    &:nth-child(2) { animation-delay: calc(var(--watch-row-stagger) * 1); }
+    &:nth-child(3) { animation-delay: calc(var(--watch-row-stagger) * 2); }
+    &:nth-child(4) { animation-delay: calc(var(--watch-row-stagger) * 3); }
+    &:nth-child(5) { animation-delay: calc(var(--watch-row-stagger) * 4); }
+    &:nth-child(6) { animation-delay: calc(var(--watch-row-stagger) * 5); }
+    &:nth-child(7) { animation-delay: calc(var(--watch-row-stagger) * 6); }
+    &:nth-child(8) { animation-delay: calc(var(--watch-row-stagger) * 7); }
+    &:nth-child(n+9) { animation-delay: calc(var(--watch-row-stagger) * 8); }
 }
