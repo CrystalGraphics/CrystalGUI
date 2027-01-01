@@ -301,11 +301,8 @@ public class UIVideo extends UIMedia {
                 : MediaCommands.lines(offered.get(current)) + "p / " + MediaCommands.lines(offered.get(best)) + "p";
         String frames = viewport + "   " + playing.droppedFrames() + " dropped";
         String sound = Math.round(volume() * 100) + "%" + (isMuted() ? " (muted)" : "");
-        String decoder = "";
-        if (!playing.videoTracks().isEmpty()) {
-            CgRHI.Globals gpu = CgRHI.get().globals();
-            decoder = playing.hardwareDecoding() ? gpu.name() + ", driver " + gpu.driver() : "CPU";
-        }
+        String decoder = playing.videoTracks().isEmpty() ? ""
+                : decoder(playing.videoTracks().get(0).codec(), playing.hardwareDecoding());
         double ahead = playing.buffered() - playing.currentTime();
         long arriving = playing.connectionSpeed();
         String speed = arriving > 0 ? number(arriving / 1_000_000.0) + " Mbps" : "";
@@ -351,6 +348,16 @@ public class UIVideo extends UIMedia {
         if (film != null && film.getParent() != null) dialog.in(film.getParent().toString());
         UiFileDialog.show(dialog, this::addSubtitles);
     }
+    /* What decodes the picture. NVIDIA's decoder is named; another vendor's card is just the GPU. */
+    private static String decoder(String codec, boolean hardware) {
+        // libdav1d is the software AV1 decoder; FFmpeg's own decode the rest
+        if (!hardware) return (codec.equals("av1") ? "dav1d " : "FFmpeg ") + codec(codec);
+        CgRHI.Globals gpu = CgRHI.get().globals();
+        boolean nvidia = (gpu.vendor() + gpu.name()).toUpperCase(Locale.ROOT).contains("NVIDIA");
+        String card = nvidia ? gpu.name().replaceFirst("^NVIDIA ", "") : gpu.name();
+        return (nvidia ? "NVIDIA NVDEC " : "GPU ") + codec(codec) + " (" + card + ", driver " + gpu.driver() + ")";
+    }
+
 
     private static boolean isSubtitles(Path file) {
         String name = String.valueOf(file.getFileName()).toLowerCase(Locale.ROOT);
