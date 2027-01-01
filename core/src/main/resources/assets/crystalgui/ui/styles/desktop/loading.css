@@ -8,7 +8,7 @@
  *       .loading-icon       a windowicon, with a light round it
  *       .loading-words
  *         .loading-message, .loading-detail
- *         .loading-actions
+ *         .loading-actions      with .dialog-focus-ring, the keyboard's, which slides between its buttons
  *           button          .loading-main-action is the one most likely wanted
  *
  * Java sets --loading-progress, 0 to 1. A theme sets the other --loading-*.
@@ -150,6 +150,8 @@ loadingview:state(failed) .loading-words {
 }
 
 .loading-actions {
+    position: relative;
+    --dialog-ring-color: var(--accent);
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -159,9 +161,15 @@ loadingview:state(failed) .loading-words {
     button {
         padding: 6px 16px;
         background: var(--loading-button-bg);
+        transition: background-color var(--motion-glide);
 
         &:hover {
             background: var(--loading-button-hover-bg);
+        }
+
+        /* Its ring is the sliding one */
+        &:focus-visible:state(ring-carried) {
+            outline-width: 0;
         }
     }
 }

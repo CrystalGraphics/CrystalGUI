@@ -10,6 +10,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.overlay.ButtonRowKeys;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
@@ -86,6 +87,8 @@ public final class LoadingView extends UIElement {
     @Nullable
     private final UIElement own;
     private final UIElement face = new UIElement(), actions = new UIElement();
+    /** Left and Right between what is offered, as in a dialog. */
+    private final ButtonRowKeys keys = ButtonRowKeys.install(actions);
     private final UIText message = new UIText(""), detail = new UIText("");
     @Nullable
     private Runnable cancel;
@@ -243,6 +246,7 @@ public final class LoadingView extends UIElement {
             button.onPressed.connect(each.run()::run);
             actions.append(button);
         }
+        if (!choices.isEmpty()) actions.append(keys.ring());
         actions.setDisplayed(!choices.isEmpty());
     }
 }

@@ -7,7 +7,7 @@
  *         .failure-message
  *         .failure-scroll           around the error, in a report
  *           .failure-detail
- *     .failure-footer
+ *     .failure-footer           with .dialog-focus-ring, the keyboard's, which slides between its buttons
  *       button                      .failure-default is the one Enter presses
  *
  * A theme sets --failure-*. After window.css, whose rules these change.
@@ -17,6 +17,7 @@
     width: 640px;
     resize: none;
     background: var(--failure-bg);
+    --dialog-ring-color: var(--accent);
 
     > .window-title-bar {
         background: var(--failure-title-bg);
@@ -86,6 +87,7 @@
 .failure-detail { font-size: var(--font-size-small); }
 
 .failure-footer {
+    position: relative;
     width: 100%;
     min-width: 0;
     min-height: 0;
@@ -107,6 +109,7 @@
         padding: 0;
         background: var(--failure-title-bg);
         font-size: var(--font-size-label);
+        transition: background-color var(--motion-glide);
 
         &:hover {
             background: var(--failure-button-hover-bg);
@@ -119,6 +122,16 @@
         &.failure-default {
             outline: var(--border-width) solid var(--accent);
         }
+
+        /* Its ring is the sliding one */
+        &:focus-visible:state(ring-carried) {
+            outline-width: 0;
+        }
+    }
+
+    /* One ring at a time: the default's goes once the keyboard is on a button */
+    &:has(button:focus-visible) button.failure-default {
+        outline-width: 0;
     }
 }
 
@@ -165,4 +178,10 @@
 /* What went wrong is there to be copied */
 .failure-text {
     user-select: contain;
+}
+
+.failure-message,
+.failure-detail {
+    user-select: text;
+    cursor: text;
 }

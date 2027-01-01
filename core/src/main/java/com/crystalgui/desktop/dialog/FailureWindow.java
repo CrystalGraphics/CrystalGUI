@@ -9,6 +9,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.overlay.ButtonRowKeys;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 
@@ -28,6 +29,7 @@ import com.crystalgui.widget.text.UIText;
  *       application; {@link #open} itself must already be on it.</li>
  *   <li>{@code kind} is optional; without one the box is a window of its own.</li>
  *   <li>{@code cause} is optional; its root message is shown under the sentence.</li>
+ *   <li>Left and Right move between the buttons, and the message and detail can be selected and copied.</li>
  * </ul>
  */
 public final class FailureWindow {
@@ -156,6 +158,8 @@ public final class FailureWindow {
             });
             buttons.append(button);
         }
+
+        buttons.append(ButtonRowKeys.install(buttons).ring());
 
         desktop.addWindow(frame, true);
         frame.requestAttention();
