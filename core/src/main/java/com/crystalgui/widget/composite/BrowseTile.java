@@ -1,5 +1,7 @@
 package com.crystalgui.widget.composite;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
+import java.util.List;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.control.Button;
@@ -105,6 +107,17 @@ public class BrowseTile extends Button {
             words.append(detail);
         }
         detail.setText(text);
+    }
+
+    /**
+     * Names the picture, so that it travels from its place in one view to its place in the next
+     * ({@link ViewChoice#swap}). One name per thing, the same in both views: {@code tile.setPictureName("app-3")}.
+     */
+    public void setPictureName(String key) {
+        face.generalStyle(g -> {
+            g.set(StylePropertyRegistry.VIEW_TRANSITION_NAME, "browse-" + key);
+            g.set(StylePropertyRegistry.VIEW_TRANSITION_CLASS, List.of(FACE_CLASS));
+        });
     }
 
     public void setRunning(boolean running) {

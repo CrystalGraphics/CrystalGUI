@@ -7,6 +7,7 @@
  *     .browse-name              inside .browse-words with a .browse-detail, where there is a second line
  *   .browse-tile, .browse-row   a picture over its name, or beside it. Each use sizes the picture
  *   dropdown.view-choice        "View: Grid"
+ *   .view-swap                  what changes from one view to the other; its pictures travel
  *
  * A theme sets --browse-*.
  */
@@ -128,6 +129,21 @@
 .browse-detail {
     color: var(--fg-secondary);
     font-size: var(--font-size-caption);
+}
+
+/* A change of view (ViewChoice.swap) */
+.view-swap {
+    view-transition-scope: all;
+
+    /* A picture that was scrolled out of sight must not fly over what is round the list */
+    & > view-transition {
+        overflow: hidden;
+    }
+}
+
+::view-transition-group(*.browse-face) {
+    animation-duration: var(--browse-swap-time);
+    animation-timing-function: var(--browse-swap-easing);
 }
 
 dropdown.view-choice {

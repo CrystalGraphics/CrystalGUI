@@ -266,6 +266,8 @@ Islands Dark's own colours.
 | `--browse-pressed-bg` | `rgb(from var(--fg) r g b / 5%)` | base.css |
 | `--browse-radius` | `var(--radius-control)` | base.css |
 | `--browse-running` | `var(--accent)` | base.css |
+| `--browse-swap-easing` | `cubic-bezier(0.45, 0, 0.15, 1)` | base.css |
+| `--browse-swap-time` | `320ms` | base.css |
 | `--builder-guide` | `var(--error)` | base.css |
 | `--builder-handle-bg` | `var(--fg-on-accent)` | base.css |
 | `--builder-hover` | `var(--accent-hover)` | base.css |
@@ -655,7 +657,6 @@ Islands Dark's own colours.
 | `--launcher-hint-fg` | `var(--fg-secondary)` | base.css |
 | `--launcher-radius` | `var(--radius-panel)` | base.css |
 | `--launcher-search-focus-line` | `var(--accent)` | base.css |
-| `--launcher-shadow` | `0 8px 56px light-dark(#00000052, #000000E6), 0 2px 16px light-dark(#0000002E, #00000099)` | base.css |
 | `--launcher-well-bg` | `light-dark(#FFFFFFB3, #00000059)` | base.css |
 | `--link` | `#4A88C7` | crystal-dark.css |
 | `--link-card-bg` | `rgb(from var(--fg) r g b / 6%)` | base.css |
@@ -953,7 +954,7 @@ Islands Dark's own colours.
 | `--search-field-option-on-fg` | `var(--fg-on-accent)` | base.css |
 | `--search-field-option-on-hover-bg` | `var(--accent-hover)` | base.css |
 | `--search-match-fg` | `var(--modified)` | base.css |
-| `--search-pill-border` | `rgb(from var(--fg) r g b / 12%)` | base.css |
+| `--search-pill-border` | `rgb(from var(--fg) r g b / 20%)` | base.css |
 | `--search-pill-hint-fg` | `var(--fg-secondary)` | base.css |
 | `--search-pill-radius` | `var(--radius-pill)` | base.css |
 | `--selection-bg` | `#04395E` | crystal-dark.css |

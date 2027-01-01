@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,8 @@ public final class WelcomeView extends UIElement implements DataProvider {
     private final TileCursor<ProjectRow> cursor = new TileCursor<>();
     /** Kept while the projects are the same, so typing doesn't fetch every icon again. */
     private final Map<String, ProjectRow> rows = new LinkedHashMap<>();
+    /** A number for each project's picture, the same in either view. */
+    private final Map<String, Integer> pictureNames = new HashMap<>();
     private final List<ProjectRow> shown = new ArrayList<>();
 
     private List<FsMessages.ProjectEntry> entries = List.of();
@@ -116,6 +119,7 @@ public final class WelcomeView extends UIElement implements DataProvider {
 
         items.addClass(view.itemsClass);
         scroller.addClass("welcome-list");
+        scroller.addClass(ViewChoice.SWAP_CLASS);
         scroller.append(items);
         nothing.addClass("welcome-nothing");
         scroller.append(nothing);
@@ -198,8 +202,7 @@ public final class WelcomeView extends UIElement implements DataProvider {
     private void choose(int chosen) {
         view = View.values()[chosen];
         if (projects != null) projects.recent().view(view.name());
-        list();
-        ViewChoice.arrive(items);
+        ViewChoice.swap(scroller, this::list);
     }
 
     private boolean searching() {
@@ -238,6 +241,7 @@ public final class WelcomeView extends UIElement implements DataProvider {
     private ProjectRow row(FsMessages.ProjectEntry entry, BrowseTile.Shape shape) {
         ProjectRow row = new ProjectRow(projects.workspace(), entry, shape, openAlready.test(entry.id()));
         row.addClass(ROW_CLASS);
+        row.setPictureName("project-" + pictureNames.computeIfAbsent(entry.id(), id -> pictureNames.size()));
         row.onPressed.connect(() -> open.accept(entry));
         return row;
     }

@@ -50,7 +50,7 @@ launcher {
     outline: var(--border-width) solid var(--launcher-border);
     border-radius: var(--launcher-radius);
     backdrop-filter: var(--launcher-glass) fallback(var(--launcher-bg));
-    box-shadow: var(--launcher-shadow);
+    box-shadow: var(--window-shadow);
     color: var(--launcher-fg);
     font-size: var(--font-size-label);
     opacity: 0;

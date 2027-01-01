@@ -83,12 +83,6 @@ popover:state(emoji-picker) {
             height: 30px;
             padding: 0;
         }
-
-        &::part(clear) {
-            width: 16px;
-            height: 16px;
-            margin-right: 0;
-        }
     }
 
     .emoji-picker-tone {

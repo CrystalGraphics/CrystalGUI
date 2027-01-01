@@ -954,13 +954,15 @@ theme {
 
     /* Things to open, as tiles or rows: the launcher's and the projects window's */
     --search-pill-radius: var(--radius-pill);
-    --search-pill-border: rgb(from var(--fg) r g b / 12%);
+    --search-pill-border: rgb(from var(--fg) r g b / 20%);
     --search-pill-hint-fg: var(--fg-secondary);
     --browse-radius: var(--radius-control);
     --browse-hover-bg: rgb(from var(--fg) r g b / 8%);
     --browse-pressed-bg: rgb(from var(--fg) r g b / 5%);
     --browse-current-bg: rgb(from var(--fg) r g b / 13%);
     --browse-running: var(--accent);
+    --browse-swap-time: 320ms;
+    --browse-swap-easing: cubic-bezier(0.45, 0, 0.15, 1);
 
     /* The launcher. The taskbar's glass, blurred and tinted until none of the game's shapes show between the icons */
     --launcher-glass: blur(40px) saturate(1.25) luminosity(0.3) tint(var(--launcher-glass-tint)) noise(0.02);
@@ -968,8 +970,6 @@ theme {
     --launcher-bg: light-dark(var(--surface-base), var(--surface-overlay));
     --launcher-border: light-dark(#0000001F, rgb(from var(--fg) r g b / 14%));
     --launcher-radius: var(--radius-panel);
-    /* Wide and soft all round, over a tight one that seats the edge; the taskbar paints over what reaches it */
-    --launcher-shadow: 0 8px 56px light-dark(#00000052, #000000E6), 0 2px 16px light-dark(#0000002E, #00000099);
     /* The hint with nothing pinned, and a group's name while it is edited */
     --launcher-well-bg: light-dark(#FFFFFFB3, #00000059);
     --launcher-fg: var(--fg);

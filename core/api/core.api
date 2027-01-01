@@ -24062,6 +24062,7 @@ com/crystalgui/widget/composite/BrowseTile
   method public face ()Lcom/crystalgui/ui/dom/UIElement;
   method public setDetail (Ljava/lang/String;)V
   method public setName (Ljava/lang/String;)V
+  method public setPictureName (Ljava/lang/String;)V
   method public setRunning (Z)V
 com/crystalgui/widget/composite/BrowseTile$Shape
   access public,final,enum
@@ -24329,8 +24330,10 @@ com/crystalgui/widget/composite/ViewChoice
   access public,final
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
+  field public,static,final SWAP_CLASS Ljava/lang/String;
   method public,static arrive (Lcom/crystalgui/ui/dom/UIElement;)V
   method public,static create (Ljava/util/List;)Lcom/crystalgui/widget/overlay/Dropdown;
+  method public,static swap (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)V
 com/crystalgui/widget/composite/emoji/EmojiCommands
   access public,final
   extends java/lang/Object
