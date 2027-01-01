@@ -79,6 +79,12 @@ linkcard {
         border-radius: 3px;
     }
 
+    /* The letters centred on the picture beside them, not their line */
+    &::part(site),
+    &::part(author) {
+        text-box: trim-both cap alphabetic;
+    }
+
     &::part(site) {
         color: var(--fg-secondary);
         font-size: var(--font-size-caption);
@@ -136,6 +142,8 @@ linkcard {
         color: var(--link-card-title);
         font-size: var(--font-size-label);
         font-weight: bold;
+        /* A title opening on a full-width bracket starts where its other lines do */
+        text-spacing-trim: trim-start;
     }
 
     &::part(title):hover {
