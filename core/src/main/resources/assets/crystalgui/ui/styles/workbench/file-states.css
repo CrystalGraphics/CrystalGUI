@@ -35,6 +35,8 @@ tab.decoration-deleted {
 tab.decoration-error {
     text-decoration-line: underline;
     text-decoration-color: var(--decoration-error);
+    /* Unbroken, as IntelliJ's is: a name's descenders would cut gaps in it */
+    text-decoration-skip-ink: none;
 }
 
 /* A file that is not in the project, as IntelliJ tints one */
