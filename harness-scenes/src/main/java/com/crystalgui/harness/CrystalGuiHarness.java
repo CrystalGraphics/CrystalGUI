@@ -486,7 +486,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
         );
 
         reg.register(
-            SceneDescriptor.builder("rpg-console")
+            SceneDescriptor.builder("rpg-console").playsKits()
                 .description("RPG-Core's V menu on a sample character: Q and E change tab, drag turns the fighter, Ctrl+R re-reads its CSS. -Dcrystalgui.rpg.shots=true takes its pictures and exits")
                 .defaultWidth(1920)
                 .defaultHeight(1080)
