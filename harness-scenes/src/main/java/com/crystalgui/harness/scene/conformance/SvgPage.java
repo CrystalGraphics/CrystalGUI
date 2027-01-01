@@ -1,6 +1,7 @@
 package com.crystalgui.harness.scene.conformance;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -185,6 +186,26 @@ final class SvgPage implements Page {
             }
             if (!ok) throw new IllegalStateException("no drawing in " + path);
             stage.append(page);
+    }
+
+    private static final Pattern NESTING = Pattern.compile("<(/?)(div|section|p|span|table|td|svg)\\b[^>]*?(/?)>");
+
+    /** Whether a page lays a drawing out inside its own boxes, so it takes HTML layout to place it. */
+    static boolean laidOut(Path page) {
+        try {
+            int depth = 0;
+            for (Matcher m = NESTING.matcher(Files.readString(page, StandardCharsets.UTF_8)); m.find(); ) {
+                boolean closes = !m.group(1).isEmpty();
+                if (m.group(2).equals("svg")) {
+                    if (!closes && depth > 0) return true;
+                } else if (m.group(3).isEmpty()) {
+                    depth += closes ? -1 : 1;
+                }
+            }
+            return false;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** The size and transform a page gives its {@code body}, which the drawings are sized and placed by. */

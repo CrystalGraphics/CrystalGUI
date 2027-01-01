@@ -147,6 +147,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         waiting.add(test[1].equals("css") ? new HtmlPage(index, () -> ChromeTree.read(Paths.get(test[2])))
                 : test[1].equals("html") ? new HtmlPage(index, () -> HtmlPage.file(Paths.get(test[2])))
                 : test[1].equals("markdown") ? new HtmlPage(index, () -> HtmlPage.markdown(Paths.get(test[2]), Paths.get(test[3])))
+                : test[3].equals("html") && SvgPage.laidOut(root.resolve(test[2])) ? new HtmlPage(index, () -> HtmlPage.file(root.resolve(test[2])))
                 : new SvgPage(index, root, test[2], test[3], test.length > 4 ? test[4] : "0"));
     }
 
