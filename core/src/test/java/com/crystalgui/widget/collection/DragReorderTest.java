@@ -135,6 +135,18 @@ public class DragReorderTest extends UiDocumentTestBase {
         assertEquals(List.of("in 1"), heard);
     }
 
+    @Test
+    public void aDismissedRowFadesBeforeItGoes() {
+        UIElement gone = list.children().get(1), below = list.children().get(2);
+        reorder.dismiss(gone, gone::removeSelf);
+        frame();
+        assertEquals("abcd", order());
+        passTime(0.5f);
+        frame();
+        assertEquals("acd", order());
+        assertFalse("what was below it jumped", below.getAnimations().isEmpty());
+    }
+
     /** Rows passed over are on their way to their places, not there at once. */
     @Test
     public void theRowsPassedSlide() {

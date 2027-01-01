@@ -259,6 +259,9 @@ final class WatchView extends UIElement {
         side.append(screensHead, screens, queueHead, queue, queueEmpty, moreHead, more);
         reorder = new DragReorder(side);
         WatchCommands.register();
+        // On the view, never a row: a menu is a child of what it is attached to, and a press on it would press the row
+        ContextMenu.attach(this, Commands.process(),
+                on -> videoRow(on) == null ? null : ContextMenu.of(WatchCommands.QUEUE_ITEM));
         readKept();
 
         // The row is not this element: a window lays its content's root out as a column
@@ -457,18 +460,31 @@ final class WatchView extends UIElement {
         predict(new ArrayList<>(next.subList(index + 1, next.size())));
     }
 
-    /* Takes out the queued or listed video whose row {@code in} is, or is part of */
-    void unqueue(UIElement in) {
-        int index = -1;
-        for (UIElement at = in; at != null && index < 0; at = at.parentElement()) {
-            index = queue.children().indexOf(at);
-            int listed = more.children().indexOf(at);
-            if (listed >= 0) {
-                unlist(listed);
-                return;
-            }
+    /* The queued or listed video's row that {@code in} is, or is part of */
+    @Nullable
+    private UIElement videoRow(@Nullable UIElement in) {
+        for (UIElement at = in; at != null; at = at.parentElement()) {
+            if (at.parentElement() == queue || at.parentElement() == more) return at;
         }
-        if (index < 0 || predicted != null) return;
+        return null;
+    }
+
+    /* Takes that video out of its list */
+    void unqueue(UIElement in) {
+        UIElement row = videoRow(in);
+        if (row == null || row.parentElement() == queue && predicted != null) return;
+        reorder.dismiss(row, () -> takeOut(row));
+    }
+
+    private void takeOut(UIElement row) {
+        if (row.parentElement() == more) {
+            unlist(more.children().indexOf(row));
+            return;
+        }
+        int index = queue.children().indexOf(row);
+        if (index < 0) return;
+        queuedRows.values().removeIf(each -> each.row() == row);
+        row.removeSelf();
         if (party == null) {
             mine.remove(index);
             return;
@@ -477,8 +493,7 @@ final class WatchView extends UIElement {
         List<CgMediaRef> next = new ArrayList<>(to.queued());
         if (index >= next.size()) return;
         next.remove(index);
-        int at = index;
-        tell(() -> to.remove(at));
+        tell(() -> to.remove(index));
         predict(next);
     }
 
@@ -545,7 +560,7 @@ final class WatchView extends UIElement {
         Video gone = shown.remove(index);
         moreShows = order(shown);
         UIElement row = rows.remove(gone);
-        if (row != null) reorder.rearrange(row::removeSelf);
+        if (row != null) row.removeSelf();
         if (shown == recent) {
             if (storage.isWritable()) storage.write(RECENT_FILE, lines(recent));
         } else {
@@ -578,11 +593,10 @@ final class WatchView extends UIElement {
             reorder.press(row, event.getPosition().x(), event.getPosition().y(), this::move);
         });
         row.onMouseUp.connect(event -> {
-            if (event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row) {
-                jump(queue.children().indexOf(row));
-            }
+            boolean click = event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row;
+            pressed = null;
+            if (click) jump(queue.children().indexOf(row));
         });
-        ContextMenu.attach(row, Commands.process(), on -> ContextMenu.of(WatchCommands.QUEUE_ITEM));
         return new Queued(row, (UIText) ((UIElement) row.children().get(2)).children().get(0));
     }
 
@@ -1045,7 +1059,6 @@ final class WatchView extends UIElement {
     private UIElement picked(Video video) {
         UIElement row = row(video.ref(), video.title(), video.channel(), video.length(), true);
         row.addClass("watch-pick");
-        ContextMenu.attach(row, Commands.process(), on -> ContextMenu.of(WatchCommands.QUEUE_ITEM));
         row.onMouseDown.connect(event -> {
             if (event.getButtonId() != 0) return;
             pressed = row;
@@ -1060,7 +1073,9 @@ final class WatchView extends UIElement {
                     }, this::overQueue, at -> add(video, at));
         });
         row.onMouseUp.connect(event -> {
-            if (event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row) playNow(video);
+            boolean click = event.getButtonId() == 0 && !reorder.swallowClick() && pressed == row;
+            pressed = null;
+            if (click) playNow(video);
         });
         return row;
     }

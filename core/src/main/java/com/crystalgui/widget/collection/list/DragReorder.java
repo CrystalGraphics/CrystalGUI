@@ -4,6 +4,10 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.motion.SlotSlides;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -13,6 +17,7 @@ import com.crystalgui.ui.service.FrameScheduler;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.function.BiPredicate;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
@@ -49,6 +54,8 @@ public final class DragReorder {
 
     /** On the row being dragged. */
     public static final String HELD_STATE = "held";
+    /** On a row fading out. */
+    public static final String LEAVING_STATE = "leaving";
 
     private static final float EDGE = 40f, SCROLL_PER_SECOND = 600f;
 
@@ -185,6 +192,31 @@ public final class DragReorder {
         if (cancelled) return;
         if (lent) dropped.accept(to);
         else if (to != from) moved.moved(from, to);
+    }
+
+    /**
+     * Fades {@code row} out, then runs {@code change}, which takes it away, and slides up what was below it. A row
+     * already on its way out is left alone.
+     *
+     * <pre>{@code
+     * reorder.dismiss(row, () -> { model.remove(item); row.removeSelf(); });
+     * }</pre>
+     */
+    public void dismiss(UIElement row, Runnable change) {
+        if (row.hasState(LEAVING_STATE)) return;
+        row.setState(LEAVING_STATE, true);
+        Animation out = row.animate(Arrays.asList(
+                        Keyframe.at(0).set(StylePropertyRegistry.OPACITY.name, "1")
+                                .set(StylePropertyRegistry.TRANSLATE.name, "0px 0px"),
+                        Keyframe.at(1).set(StylePropertyRegistry.OPACITY.name, "0")
+                                .set(StylePropertyRegistry.TRANSLATE.name, "48px 0px")),
+                EffectTiming.of(row, "--motion-move-fast", "150ms ease-out").fill(EffectTiming.Fill.FORWARDS));
+        // Taken away by something else meanwhile, the change still happens
+        out.finished().whenComplete((done, cut) -> {
+            rearrange(change);
+            out.cancel();
+            row.setState(LEAVING_STATE, false);
+        });
     }
 
     /* Down from the hand, from where it is drawn to its place */
