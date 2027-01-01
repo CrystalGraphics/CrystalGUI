@@ -66,7 +66,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
     @Override
     public void registerScenes(SceneRegistry reg) {
         studioGameFolder();
-        noRehearsal();
+        shortRehearsal();
         reg.register(
             SceneDescriptor.builder("cgui-picture-effects").uiOnly()
                 .description("A picture's outline, glows and shadows from its silhouette: CgCanvas.pictureEffects on a star")
@@ -609,13 +609,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
         });
     }
 
-    /** The desktop is on screen sooner with no rehearsal. A run that times frames keeps it. */
-    private static void noRehearsal() {
+    /**
+     * The desktop is on screen sooner: a {@code cgui-} scene rehearses nothing, and any other for 0.2 s. A run that
+     * times frames keeps the whole rehearsal.
+     */
+    private static void shortRehearsal() {
         for (String timing : new String[]{"bench", "frameTimes", "profile"}) {
             if (System.getProperty("crystalgraphics.harness." + timing) != null) return;
         }
         if (System.getProperty("crystalgui.rehearsal.maxMillis") == null) {
-            System.setProperty("crystalgui.rehearsal.maxMillis", "0");
+            // The scene is not handed to an extension: its command line has it
+            boolean ui = System.getProperty("sun.java.command", "").contains("--mode=cgui-");
+            System.setProperty("crystalgui.rehearsal.maxMillis", ui ? "0" : "200");
         }
     }
 }
