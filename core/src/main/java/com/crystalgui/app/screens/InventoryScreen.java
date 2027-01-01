@@ -47,8 +47,10 @@ public final class InventoryScreen {
     /** Vanilla's {@code InventoryMenu}: each slot's item position, in GUI units from the panel's corner. */
     private static final int[][] SLOTS = slots();
 
-    /** The screen's sheet, in vanilla's units: the screen is laid out at the game's GUI scale. */
-    private static final StyleSheet SHEET = StyleSheet.parse(sheet());
+    /** The screen's sheet, in vanilla's units: the screen is laid out at the game's GUI scale. Parsed at the first open. */
+    private static final class Sheet {
+        static final StyleSheet RULES = StyleSheet.parse(sheet());
+    }
 
     /** What it is: an application shown as a screen at the game's GUI scale, over the player's own menu. */
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Inventory").icon("crystalgui:apps/inventory").startFolder("Game")
@@ -81,7 +83,7 @@ public final class InventoryScreen {
             UIDocument document = root.document();
             if (document == null || styled[0]) return;
             styled[0] = true;
-            document.styles().addStylesheet(SHEET);
+            document.styles().addStylesheet(Sheet.RULES);
             document.append(slots.carried());
         });
         // A container the server opened (a chest, a furnace) is another application's

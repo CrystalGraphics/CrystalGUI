@@ -28,8 +28,11 @@ public final class ScreenExample {
 
     private static final String PANEL = "screen-example";
 
-    private static final StyleSheet SHEET = StyleSheet.parse("." + PANEL + " { width: 640px; padding: 32px; gap: 16px;"
-            + " background-color: var(--window-bg); outline: 2px var(--accent) solid; }");
+    /** Parsed at the first open: {@link #declareKey} runs at client start, and a parse loads the whole style system. */
+    private static final class Sheet {
+        static final StyleSheet RULES = StyleSheet.parse("." + PANEL + " { width: 640px; padding: 32px; gap: 16px;"
+                + " background-color: var(--window-bg); outline: 2px var(--accent) solid; }");
+    }
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Screen Example").startFolder("Examples")
             .keywords("screen", "game", "example")
@@ -46,8 +49,8 @@ public final class ScreenExample {
         // ITS SHEET WHILE IT IS SHOWN, in whichever document it is in.
         panel.whileConnected(() -> {
             StyleEngine styles = panel.document().styles();
-            styles.addStylesheet(SHEET);
-            return () -> styles.removeStylesheet(SHEET);
+            styles.addStylesheet(Sheet.RULES);
+            return () -> styles.removeStylesheet(Sheet.RULES);
         });
         Button close = new Button("Close");
         close.onPressed.connect(app::close);
