@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.diff;
 
+import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Confirmation;
@@ -43,6 +44,7 @@ public final class ConflictDialog {
      * Asks which version survives.
      *
      * @param from        anything attached to the window this should open over
+     * @param icon        the file's icon, as its row has it
      * @param path        the file that moved under us
      * @param otherEditor who else has it open, or {@code null} when nobody knows. Presence data — see
      *                    {@code WorkspacePresence}. A conflict with a name on it is a thing that happened;
@@ -51,9 +53,9 @@ public final class ConflictDialog {
      * @param onKeepMine  overwrite the server's copy with what is on screen
      * @param onTakeTheirs discard the unsaved edits and reload
      */
-    public static void ask(@Nullable UIElement from, Resource path, @Nullable String otherEditor,
+    public static void ask(@Nullable UIElement from, SymbolIcon icon, Resource path, @Nullable String otherEditor,
                            Runnable onKeepMine, Runnable onTakeTheirs) {
-        ask(from, path, otherEditor, onKeepMine, onTakeTheirs, null);
+        ask(from, icon, path, otherEditor, onKeepMine, onTakeTheirs, null);
     }
 
     /**
@@ -68,7 +70,7 @@ public final class ConflictDialog {
      *                against — a file that was never read has no common ancestor, so the option is omitted
      *                rather than offered and then refused
      */
-    public static void ask(@Nullable UIElement from, Resource path, @Nullable String otherEditor,
+    public static void ask(@Nullable UIElement from, SymbolIcon icon, Resource path, @Nullable String otherEditor,
                            Runnable onKeepMine, Runnable onTakeTheirs, @Nullable Runnable onMerge) {
         // Without a window there is nowhere to ask, and either default would destroy something: the save stays refused
         if (from == null || from.document() == null) return;
@@ -76,6 +78,7 @@ public final class ConflictDialog {
         String cost = "Keeping yours overwrites it. Taking theirs discards your unsaved edits.";
         boolean named = otherEditor != null && !otherEditor.isEmpty();
         Confirmation asked = new Confirmation(path.name() + (path.isProject() ? " changed on the server" : " changed on disk"))
+                .icon(icon)
                 .styled(CLASS)
                 .detail(named ? otherEditor + " has it open.\n" + cost : cost)
                 .answer("Keep mine", onKeepMine)

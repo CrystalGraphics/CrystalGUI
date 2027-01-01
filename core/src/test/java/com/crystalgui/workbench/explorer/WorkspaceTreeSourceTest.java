@@ -70,7 +70,7 @@ public class WorkspaceTreeSourceTest {
         }
     }
 
-    /** Its arrow opens nothing, unless a new file is being named in it. */
+    /** Its arrow opens nothing until it holds something. */
     @Test
     public void onlyAFolderWithSomethingInItOpens() {
         CgPath folder = CgPath.of(PROJECT, "empty");
@@ -82,10 +82,6 @@ public class WorkspaceTreeSourceTest {
         assertTrue(source.isDirectory(folder));
         assertFalse("the project's copy says it is empty, unopened", source.hasChildren(folder));
         assertTrue("still a folder", source.isDirectory(folder));
-
-        source.beginPendingNew(folder, false);
-        assertTrue(source.hasChildren(folder));
-        source.endPendingNew();
 
         workspace.files().create(Resource.of(folder.resolve("a.txt")), new byte[0]);
         settle();

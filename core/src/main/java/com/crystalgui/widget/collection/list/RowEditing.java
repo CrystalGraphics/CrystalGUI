@@ -40,13 +40,13 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
  * }</pre>
  *
  * <pre>{@code
- * // a file: the stem selected, a malformed name refused, a taken one offered a free name, a placeholder
- * // row dropped however it ends
+ * // a file: the stem selected, a malformed name refused, a taken one offered a free name, and the row put
+ * // right however it ends
  * editing.begin(RowEditing.Edit.of(path, path.name(), name -> rename(path, name))
  *         .selecting(0, stem)
  *         .accepting(name -> !name.contains("/"))
  *         .conflicting("file", name -> siblingHas(name) ? numbered(name) : null)
- *         .onEnd(source::endPendingNew));
+ *         .onEnd(source::refresh));
  * }</pre>
  *
  * <ul>

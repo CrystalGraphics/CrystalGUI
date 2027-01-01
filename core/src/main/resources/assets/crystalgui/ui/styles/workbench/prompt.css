@@ -13,6 +13,9 @@
  *       .new-file-kind             :state(selected)
  *         .new-file-kind-label
  *
+ *   dialog.confirmation.new-entry  names a file or folder, new or renamed (widgets/confirmation.css)
+ *     .new-entry-problem           why the name can't be used
+ *
  * A theme sets --prompt-*; the surface is the confirmation's.
  */
 
@@ -55,6 +58,14 @@ dialog:state(placing) {
     align-items: center;
     color: var(--prompt-caption-fg);
     text-align: center;
+}
+
+/* ── Naming a file ───────────────────────────────────────────────────── */
+
+.new-entry-problem {
+    width: 100%;
+    color: var(--prompt-problem-fg);
+    font-size: var(--font-size-caption);
 }
 
 /* ── A new file ──────────────────────────────────────────────────────── */

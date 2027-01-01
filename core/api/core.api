@@ -23820,6 +23820,7 @@ com/crystalgui/widget/collection/tree/TreeEditModel
   access public,abstract,interface
   extends java/lang/Object
   method public acceptsName (Ljava/lang/Object;Ljava/lang/String;)Z
+  method public askName (Ljava/lang/Object;)Z
   method public canDrop (Ljava/util/List;Ljava/lang/Object;)Z
   method public canDropForeign (Ljava/lang/Object;Ljava/lang/Object;)Z
   method public canDuplicate (Ljava/util/List;)Z
@@ -26585,6 +26586,7 @@ com/crystalgui/widget/overlay/Confirmation
   field public,static,final PRIMARY_STATE Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> (Ljava/lang/String;)V
+  method public accepting (Ljava/util/function/Predicate;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public answer (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public body (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public cancel (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
@@ -26601,6 +26603,7 @@ com/crystalgui/widget/overlay/Confirmation
   method public primary (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/overlay/Confirmation;
   method public primaryButton ()Lcom/crystalgui/widget/control/Button;
   method public styled (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Confirmation;
+  method public under (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Confirmation;
 com/crystalgui/widget/overlay/ContextMenu
   access public,final
   extends java/lang/Object
@@ -29856,8 +29859,8 @@ com/crystalgui/workbench/diff/ConflictDialog
   access public,final
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
-  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
-  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
+  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/display/SymbolIcon;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
+  method public,static ask (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/display/SymbolIcon;Lcom/crystalgui/fs/Resource;Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
 com/crystalgui/workbench/diff/DiffView
   access public,final
   extends com/crystalgui/ui/dom/UIElement
@@ -30592,6 +30595,7 @@ com/crystalgui/workbench/explorer/ExplorerCommands
   field public,static,final RESTORE_DELETED Ljava/lang/String;
   field public,static,final SELECT_OPENED_FILE Ljava/lang/String;
   field public,static,final SETTINGS Ljava/lang/String;
+  method public,static askRename (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/fs/CgPath;)V
   method public,static copyPath (Lcom/crystalgui/fs/CgPath;Z)V
   method public,static create (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/core/command/CommandContext;Lcom/crystalgui/document/NewDocumentKind;)V
   method public,static ids ()Ljava/util/List;
@@ -30635,7 +30639,6 @@ com/crystalgui/workbench/explorer/ProjectFileTree
   implements com/crystalgui/workbench/view/TitleActionsContributor
   method protected connected ()V
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgui/workbench/explorer/WorkspaceTreeSource;Lcom/crystalgui/workbench/decoration/FileDecorations;)V
-  method public beginNew (Lcom/crystalgui/fs/CgPath;ZLjava/util/function/Consumer;)V
   method public cancelEdit ()V
   method public closeFind ()V
   method public currentMatch ()Lcom/crystalgui/fs/CgPath;
@@ -30711,12 +30714,10 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;)V
   method public <init> (Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/lang/String;)V
   method public announceRowsChanged ()V
-  method public beginPendingNew (Lcom/crystalgui/fs/CgPath;Z)Lcom/crystalgui/fs/CgPath;
   method public children (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public descendantMatches (Lcom/crystalgui/fs/CgPath;)I
   method public displayNameOf (Lcom/crystalgui/fs/CgPath;)Ljava/lang/String;
   method public drainRefresh ()Z
-  method public endPendingNew ()V
   method public ensureListed (Lcom/crystalgui/fs/CgPath;)V
   method public failure ()Ljava/lang/String;
   method public filter ()Ljava/lang/String;
@@ -30729,7 +30730,6 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   method public isDirectory (Lcom/crystalgui/fs/CgPath;)Z
   method public isListed (Lcom/crystalgui/fs/CgPath;)Z
   method public isMatch (Lcom/crystalgui/fs/CgPath;)Z
-  method public isPendingNew (Lcom/crystalgui/fs/CgPath;)Z
   method public knownFiles ()Ljava/util/List;
   method public listedChildren (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public loadProjects (Ljava/lang/Runnable;)V
@@ -30739,7 +30739,6 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   method public onDidChangeProjects ()Lcom/crystalgui/core/signal/Signal$Action;
   method public onDidInvalidate ()Lcom/crystalgui/core/signal/Signal$Action;
   method public onDidLoadListing ()Lcom/crystalgui/core/signal/Signal$Value;
-  method public pendingNewParent ()Lcom/crystalgui/fs/CgPath;
   method public roleOf (Lcom/crystalgui/fs/CgPath;)Lcom/crystalgui/fs/project/SourceRoots$Role;
   method public roots ()Ljava/util/List;
   method public rowLabel (Lcom/crystalgui/fs/CgPath;)Ljava/lang/String;
@@ -30753,7 +30752,6 @@ com/crystalgui/workbench/explorer/WorkspaceTreeSource
   method public sourceRootsOf (Ljava/lang/String;)Ljava/util/List;
   method public standsFor (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public visibleRowFor (Lcom/crystalgui/fs/CgPath;)Lcom/crystalgui/fs/CgPath;
-  method public,static isPlaceholder (Lcom/crystalgui/fs/CgPath;)Z
 com/crystalgui/workbench/explorer/WorkspaceTreeSource$FindMode
   access public,final,enum
   extends java/lang/Enum

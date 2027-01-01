@@ -16,12 +16,10 @@ import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.workbench.dock.DockTab;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
 import com.crystalgui.workbench.editor.EditorService;
 import com.crystalgui.workbench.explorer.ExplorerCommands;
-import com.crystalgui.workbench.explorer.ProjectFileTree;
 
 /**
  * What an editor tab's menu offers about the DOCUMENT it shows — the half of IntelliJ's tab menu the dock cannot answer,
@@ -82,11 +80,7 @@ public final class EditorTabCommands {
                     Workbench workbench = context.data().get(Workbench.WORKBENCH);
                     if (path == null || workbench == null) return;
                     // THE TAB FOLLOWS: a renamed document moves its tab in place. @see DocumentTabs#followDocuments
-                    InputDialog.ask(UIElement.sourceOf(context), "Rename File", "Name", path.name(), "Rename", name -> {
-                        if (!name.equals(path.name()) && ProjectFileTree.isWellFormedName(name)) {
-                            workbench.files().rename(Resource.of(path), Resource.of(path.parent().resolve(name)), false);
-                        }
-                    });
+                    ExplorerCommands.askRename(workbench, UIElement.sourceOf(context), path);
                 })
                 .enabledWhen(EditorTabCommands::hasFile));
     }

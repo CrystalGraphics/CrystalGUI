@@ -339,7 +339,7 @@ Islands Dark's own colours.
 | `--confirmation-fg` | `var(--fg)` | base.css |
 | `--confirmation-field-bg` | `transparent` | base.css |
 | `--confirmation-field-fg` | `light-dark(#000000, #FFFFFF)` | base.css |
-| `--confirmation-field-focus-border` | `color-mix(in srgb, var(--accent) 75%, #FFFFFF)` | base.css |
+| `--confirmation-field-focus-border` | `var(--accent)` | base.css |
 | `--confirmation-field-focus-width` | `2px` | base.css |
 | `--confirmation-field-glass` | `blur(4px) saturate(1.4) tint(var(--confirmation-field-glass-tint)) through()` | base.css |
 | `--confirmation-field-glass-tint` | `light-dark(color-mix(in srgb, rgb(from var(--surface-base) r g b / 80%) 92%, rgb(0 0 0 / 80%)), color-mix(in srgb, rgb(from var(--surface-base) r g b / 80%) 45%, rgb(0 0 0 / 80%)))` | base.css |
@@ -889,6 +889,7 @@ Islands Dark's own colours.
 | `--prompt-caption-fg` | `var(--fg)` | base.css |
 | `--prompt-field-bg` | `var(--surface-recessed)` | base.css |
 | `--prompt-field-fg` | `var(--fg)` | base.css |
+| `--prompt-problem-fg` | `var(--error)` | base.css |
 | `--radar-fill` | `#FFFFFF6D` | base.css |
 | `--radar-web` | `var(--border-base)` | base.css |
 | `--radius-card` | `12px` | base.css |

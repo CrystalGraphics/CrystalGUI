@@ -318,7 +318,7 @@ public final class SaveActions {
         // and a three-way merge against that reports every one of my own edits as a conflict.
         byte[] base = workbench.workspace.history() == null
                 ? null : workbench.workspace.history().mergeBase(target);
-        ConflictDialog.ask(workbench, target, othersEditing(target.asPath()),
+        ConflictDialog.ask(workbench, iconOf(target), target, othersEditing(target.asPath()),
                 () -> overwrite(target, written),
                 () -> takeTheirs(target),
                 // No base, no merge. A file that was never read has no common ancestor, and offering the
@@ -350,6 +350,7 @@ public final class SaveActions {
         MergeView view = new MergeView(merge);
 
         Confirmation asked = new Confirmation("Merge " + target.name())
+                .icon(iconOf(target))
                 .styled(MERGE_CLASS)
                 .body(view)
                 .primary("Save merged", () -> overwrite(target, view.mergedText().getBytes(StandardCharsets.UTF_8)));
@@ -359,6 +360,12 @@ public final class SaveActions {
         view.onChanged.connect(() -> save.setEnabled(view.isResolved()));
         save.setEnabled(view.isResolved());
         asked.open(workbench);
+    }
+
+    // The file's icon as its row in the tree has it
+    private SymbolIcon iconOf(Resource resource) {
+        return new SymbolIcon()
+                .showFile(resource.name(), workbench.workspace.symbolOf(resource), workbench.workspace.diskPath(resource));
     }
 
     /**
@@ -495,10 +502,8 @@ public final class SaveActions {
         }
         if (shown > 1) return true;
 
-        SymbolIcon icon = new SymbolIcon();
-        icon.showFile(resource.name(), workbench.workspace.symbolOf(resource), workbench.workspace.diskPath(resource));
         new Confirmation("Save changes to " + resource.name() + "?")
-                .icon(icon)
+                .icon(iconOf(resource))
                 .detail("Your changes will be lost if you don't save them.")
                 .answer("Don't Save", () -> {
                     workbench.documents.discardOnClose(resource);

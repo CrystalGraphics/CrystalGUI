@@ -1469,7 +1469,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      * indistinguishable, at the listener, from the user clicking away.</p>
      *
      * <p>It matters to anything that puts a <b>focusable control in a row</b> and treats losing focus as a
-     * decision. The explorer's inline rename does: every refresh while an edit was open raised a blur,
+     * decision. An inline rename does: every refresh while an edit was open raised a blur,
      * committed the name and closed the field, so F2 opened an input and shut it in the same frame. A flag
      * on the widget that owns the input cannot be right, because a refresh can be started by anyone —
      * five call sites reached {@code treeView().refresh()} directly. The list is the only thing that knows.</p>
@@ -1652,11 +1652,11 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // row I am restoring to", because the two rows need not be the same one -- the editor may be
         // several rows below whichever index last had focus, and stealing across rows is the same bug.
         //
-        // The explorer's inline rename is exactly this shape. F2 put an input in a row and focused it;
+        // An inline rename is exactly this shape. F2 put an input in a row and focused it;
         // the next frame's restore pulled focus onto the row at `focusedIndex`, the editor read the blur
         // as the user leaving, committed, and closed -- so the field appeared for one frame and vanished.
         // Reported twice as "the rename flickers", and it is this method rather than anything in the
-        // explorer.
+        // row's owner.
         if (focused != null && !realised.containsValue(focused)) return;
 
         focusBlurredByRecycle = false;

@@ -249,7 +249,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A modal tool's history is `Tool.history()`, reached by `edit.undo`**; such a mode lets the undo chords through | Ctrl+Z from a field undoes the document |
 | **Every text draw asks `CssTextStyle`** and declares its `inkOverflow` (`EveryTextDrawConsidersStrokeAndShadowTest`) | outline and shadow silently missing, or clipped in an opacity layer |
 | **An explicit `TreeView.setExpanded` drops a toggle queued in the same frame** | a queued fold undoes the expand |
-| **`setExpanded(open)` refuses an item with no children**: `ProjectFileTree.beginNew` adds the placeholder first | a new file in an empty folder is invisible |
+| **`setExpanded(open)` refuses an item with no children**: give it the child first | an empty folder never opens for what is put in it |
 | **A menu row draws a mark or a checkmark, never both**: `Command.whenToggled(icon, label)` names the action it will perform | an open eye offering to open an eye |
 | **An on-demand hook is held in a field and registered with `everyIfAbsent` / `afterLayoutIfAbsent`**, never behind a flag | it never registers again, or runs twice |
 

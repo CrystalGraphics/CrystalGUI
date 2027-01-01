@@ -140,6 +140,21 @@ public interface TreeEditModel<T> {
         return isOrdered();
     }
 
+    /**
+     * Asks for {@code item}'s new name some other way than in its row, such as with a dialog, and answers that it
+     * has. The model then renames it itself; {@link #rename} and the row's checks are not called.
+     *
+     * <pre>{@code
+     * public boolean askName(Path path) {
+     *     renameDialog(path, name -> Files.move(path, path.resolveSibling(name)));
+     *     return true;
+     * }
+     * }</pre>
+     */
+    default boolean askName(T item) {
+        return false;
+    }
+
     /** Names {@code item} {@code name}, which {@link #acceptsName} passed and is not its current name. */
     void rename(T item, String name);
 

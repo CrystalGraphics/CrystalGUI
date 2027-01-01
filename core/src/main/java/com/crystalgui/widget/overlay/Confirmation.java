@@ -10,6 +10,7 @@ import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
+import java.util.function.Predicate;
 
 /**
  * A question before an action: a card with no title bar, saying what is about to happen, then Cancel and the answers.
@@ -90,7 +91,8 @@ public final class Confirmation {
     @Nullable
     private TextField field;
     @Nullable
-    private UIElement body;
+    private UIElement body, under;
+    private Predicate<String> accepts = typed -> !typed.isBlank();
     private boolean modeless;
     /** The primary answer, which Enter in the {@link #field} gives. */
     @Nullable
@@ -189,6 +191,25 @@ public final class Confirmation {
      */
     public Confirmation field(TextField field) {
         this.field = field;
+        return this;
+    }
+
+    /**
+     * Which lines the {@link #field} takes: the {@link #primary} answer is disabled, and Enter does nothing, while this
+     * says no. A blank line is never taken.
+     *
+     * <pre>{@code
+     * new Confirmation("New File").field(name).accepting(typed -> !taken(typed)).primary("Create", this::create);
+     * }</pre>
+     */
+    public Confirmation accepting(Predicate<String> lines) {
+        this.accepts = typed -> !typed.isBlank() && lines.test(typed);
+        return this;
+    }
+
+    /** Content of your own under the {@link #field}, such as what is wrong with the line typed. */
+    public Confirmation under(UIElement under) {
+        this.under = under;
         return this;
     }
 
@@ -298,6 +319,7 @@ public final class Confirmation {
         }
         if (body != null) content.append(body);
         if (field != null) content.append(field);
+        if (under != null) content.append(under);
         content.append(actions);
 
         // The document hosts it, not the row it was raised over, which would hear its presses
@@ -321,8 +343,8 @@ public final class Confirmation {
     private void typeInto(TextField field, UIDocument window) {
         Button answer = expected;
         if (answer != null) {
-            answer.setEnabled(!field.getText().isBlank());
-            field.onTextChanged.connect(typed -> answer.setEnabled(!typed.isBlank()));
+            answer.setEnabled(accepts.test(field.getText()));
+            field.onTextChanged.connect(typed -> answer.setEnabled(accepts.test(typed)));
         }
         // Ahead of the field, which keeps Escape to undo what was typed
         dialog.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
@@ -330,7 +352,7 @@ public final class Confirmation {
             if (event.getKeyCode() == CgKeyCodes.KEY_ESCAPE) {
                 dialog.close();
             } else if (event.getKeyCode() == CgKeyCodes.KEY_RETURN && answer != null) {
-                if (!field.getText().isBlank()) {
+                if (accepts.test(field.getText())) {
                     answered = true;
                     dialog.close();
                     expectedRun.run();

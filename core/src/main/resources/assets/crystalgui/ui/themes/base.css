@@ -294,7 +294,7 @@ theme {
     --confirmation-field-fg: light-dark(#000000, #FFFFFF);
     --confirmation-field-placeholder: rgb(from var(--confirmation-field-fg) r g b / 50%);
     /* Brighter and thicker than a field's own: a thin edge is lost on glass */
-    --confirmation-field-focus-border: color-mix(in srgb, var(--accent) 75%, #FFFFFF);
+    --confirmation-field-focus-border: var(--accent);
     --confirmation-field-focus-width: 2px;
     /* A card that fills the window: more behind it, so blurred and tinted further */
     --confirmation-wide-glass: blur(30px) saturate(1.6) tint(var(--confirmation-wide-glass-tint)) fallback(var(--surface-base));
@@ -730,6 +730,7 @@ theme {
     --palette-selected-bg: var(--glass-selected-bg);
     --prompt-caption-fg: var(--fg);
     --prompt-field-bg: var(--surface-recessed);
+    --prompt-problem-fg: var(--error);
     --prompt-field-fg: var(--fg);
     --insert-menu-bg: var(--surface-panel);
     --insert-menu-border: var(--border-strong);

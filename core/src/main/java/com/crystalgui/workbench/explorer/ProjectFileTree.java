@@ -41,7 +41,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -522,11 +521,6 @@ public class ProjectFileTree extends UIElement
      * it read as folders and files being styled differently.</p>
      */
     void activate(CgPath path) {
-        // A ROW BEING NAMED IS NOT A FILE YET. Enter commits the name and activates the selected row in
-        // the same keystroke, so the placeholder went to the opener -- and its name is a control
-        // character no filesystem permits, chosen so that a path escaping this far would be refused
-        // rather than create something. It was, loudly, which is how this was found.
-        if (WorkspaceTreeSource.isPlaceholder(path)) return;
         if (source.isDirectory(path)) return;
         onFileChosen.emit(path);
     }
@@ -696,27 +690,6 @@ public class ProjectFileTree extends UIElement
         return this;
     }
 
-    /**
-     * Adds a placeholder row under {@code parent} and edits it -- VS Code's {@code NewExplorerItem}: the row
-     * exists before the file does, so you see where it will land before committing to a name.
-     */
-    public void beginNew(CgPath parent, boolean directory, Consumer<String> onCommit) {
-        if (parent == null) return;
-        RowEditing<CgPath> rows = editing.rows();
-        // ENDED FIRST: an open edit's own ending withdraws the placeholder, which would take the new one.
-        rows.cancel();
-        // THE PLACEHOLDER FIRST, THEN THE EXPAND. `setExpanded(open)` refuses an item the source says has
-        // no children, so an EMPTY folder could not be opened at all and the row being edited was
-        // invisible inside it -- which is every "new file in a folder you just made". Once the
-        // placeholder exists the folder has a child, so it opens.
-        CgPath placeholder = source.beginPendingNew(parent, directory);
-        if (!tree.isExpanded(parent)) tree.setExpanded(parent, true);
-        rows.begin(RowEditing.Edit.of(placeholder, "", onCommit)
-                .accepting(ProjectFileTree::isWellFormedName)
-                .conflicting(directory ? "folder" : "file", typed -> freeNameFor(placeholder, typed))
-                .onEnd(source::endPendingNew));
-    }
-
     public boolean isEditing() {
         return editing.rows().isEditing();
     }
@@ -727,7 +700,7 @@ public class ProjectFileTree extends UIElement
         return editing.rows().item();
     }
 
-    /** Drops the edit, and any placeholder with it. */
+    /** Drops the edit. */
     public void cancelEdit() {
         editing.rows().cancel();
     }
@@ -738,29 +711,14 @@ public class ProjectFileTree extends UIElement
         return name.indexOf('/') < 0 && name.indexOf('\\') < 0;
     }
 
-    /**
-     * Null when no sibling of {@code path} is called {@code name}, else Windows' free name for it --
-     * {@code plan.md} becomes {@code plan (2).md}.
-     *
-     * <p>Against what has been <b>listed</b>, which catches the case that matters: a name you can see on screen.</p>
-     */
-    @Nullable
-    String freeNameFor(CgPath path, String name) {
-        if (!siblingHas(path, name)) return null;
-        int dot = name.lastIndexOf('.');
-        String stem = dot > 0 ? name.substring(0, dot) : name;
-        String extension = dot > 0 ? name.substring(dot) : "";
-        for (int n = 2; ; n++) {
-            String candidate = stem + " (" + n + ")" + extension;
-            if (!siblingHas(path, candidate)) return candidate;
-        }
+    /** Whether {@code folder} lists something called {@code name}, in any case. */
+    boolean holds(CgPath folder, String name) {
+        return holds(folder, name, null);
     }
 
-    private boolean siblingHas(CgPath path, String name) {
-        CgPath parent = path.parent();
-        if (parent == null) return false;
-        for (CgPath sibling : source.listedChildren(parent)) {
-            if (!sibling.equals(path) && sibling.name().equalsIgnoreCase(name)) return true;
+    private boolean holds(CgPath folder, String name, @Nullable CgPath except) {
+        for (CgPath child : source.listedChildren(folder)) {
+            if (!child.equals(except) && child.name().equalsIgnoreCase(name)) return true;
         }
         return false;
     }

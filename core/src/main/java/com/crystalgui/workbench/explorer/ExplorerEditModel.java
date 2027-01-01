@@ -1,6 +1,5 @@
 package com.crystalgui.workbench.explorer;
 
-import com.crystalgui.render.texture.asset.SystemIcons;
 import com.crystalgui.ui.dom.UIElement;
 import java.nio.file.Path;
 import com.crystalgui.style.StyleGroup;
@@ -8,7 +7,6 @@ import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.display.UIImage;
-import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgraphics.media.image.codec.CgImageTypes;
 import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.core.undo.UndoCommands;
@@ -77,10 +75,10 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         return tree.isDirectory(path);
     }
 
-    /** Anything but a project root, a row still being named, or a path the server will refuse. */
+    /** Anything but a project root, or a path the server will refuse. */
     @Override
     public boolean canEdit(CgPath path) {
-        return !path.isProjectRoot() && !WorkspaceTreeSource.isPlaceholder(path) && mayWrite(path);
+        return !path.isProjectRoot() && mayWrite(path);
     }
 
     @Override
@@ -247,7 +245,7 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
     }
 
     // Both ends of a deep path say the most: which module, and what it is in
-    private static String middleElided(List<String> folders) {
+    static String middleElided(List<String> folders) {
         int size = folders.size();
         if (size <= 4) return String.join("/", folders);
         return folders.get(0) + "/" + folders.get(1) + "/\u2026/" + folders.get(size - 2) + "/" + folders.get(size - 1);
@@ -271,12 +269,7 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
             icon.swapPrefixedClass(ProjectFileTree.FILETYPE_PREFIX, theme.classFor(path.name(), true));
             icon.swapPrefixedClass(ProjectFileTree.NODEROLE_PREFIX, SymbolIcon.classFor(tree.source().roleOf(path)));
         } else {
-            SymbolInfo declared = workbench.workspace().symbolOf(Resource.of(path));
-            icon.showFile(path.name(), declared, disk);
-            // The system's icons carry their own margin, so the sheet draws them larger
-            if (declared == null && SystemIcons.is(FileIconTheme.getDefault().iconFor(path.name(), () -> disk))) {
-                icon.addClass("system-icon");
-            }
+            EntryNameDialog.showFile(icon, path.name(), workbench.workspace().symbolOf(Resource.of(path)), disk);
         }
         return icon;
     }
@@ -293,21 +286,18 @@ final class ExplorerEditModel implements TreeEditModel<CgPath> {
         workbench.workspace().files().rename(Resource.of(path), Resource.of(path.parent().resolve(name)), false);
     }
 
-    /** The stem, so the first keystroke does not take the extension with it. */
+    /** On the card New File uses, not in the row. */
     @Override
-    public int renameSelectionEnd(CgPath path, String name) {
-        return name.lastIndexOf('.');
-    }
-
-    @Override
-    public boolean acceptsName(CgPath path, String name) {
-        return ProjectFileTree.isWellFormedName(name);
-    }
-
-    @Nullable
-    @Override
-    public String freeNameFor(CgPath path, String name) {
-        return tree.freeNameFor(path, name);
+    public boolean askName(CgPath path) {
+        boolean directory = tree.isDirectory(path);
+        CgPath folder = path.parent();
+        EntryNameDialog dialog = directory ? EntryNameDialog.folder("Rename Folder") : EntryNameDialog.file("Rename File");
+        if (directory) dialog.wearing(SymbolIcon.classFor(tree.source().roleOf(path)));
+        else dialog.holding(workbench.workspace().symbolOf(Resource.of(path)), workbench.workspace().diskPath(Resource.of(path)));
+        dialog.renaming(path.name()).in(folder).taken(name -> tree.holds(folder, name)).open(tree, name -> {
+            if (!name.equals(path.name())) rename(path, name);
+        });
+        return true;
     }
 
     /** Into a selected folder or beside a selected file — and with nothing selected, the first project. */

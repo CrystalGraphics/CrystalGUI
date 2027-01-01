@@ -259,10 +259,10 @@ public final class TreeEditing<T> {
         rename(selection().get(0));
     }
 
-    /** Opens {@code item}'s name for editing in its row. */
+    /** Opens {@code item}'s name for editing in its row, unless the model {@linkplain TreeEditModel#askName asks}. */
     public void rename(T item) {
         TreeEditModel<T> m = model;
-        if (m == null || !m.canEdit(item)) return;
+        if (m == null || !m.canEdit(item) || m.askName(item)) return;
         String name = m.nameOf(item);
         RowEditing.Edit<T> edit = RowEditing.Edit.of(item, name, typed -> m.rename(item, typed))
                 .accepting(typed -> m.acceptsName(item, typed))

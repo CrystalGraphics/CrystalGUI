@@ -19,7 +19,6 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.overlay.ContextMenu;
-import com.crystalgui.widget.overlay.InputDialog;
 
 import com.crystalgui.workbench.EditorTabCommands;
 import com.crystalgraphics.platform.CgFileDialog;
@@ -434,7 +433,8 @@ public final class ExplorerCommands {
             write(workbench, parent, kind, kind.label(), null);
             return;
         }
-        promptFor(workbench, context, parent, typed -> write(workbench, parent, kind, typed, null));
+        entry(EntryNameDialog.file("New " + kind.label().replace("\u2026", "").replace("New ", "")).suffix(kind.suffix()),
+                context, parent, typed -> write(workbench, parent, kind, typed, null));
     }
 
     /** Creates the file and opens it, which is what makes New File feel like it did something. */
@@ -448,15 +448,11 @@ public final class ExplorerCommands {
         workbench.files().create(Resource.of(file), body).then(etag -> workbench.open(Resource.of(file)));
     }
 
-    /** The inline row edit where there is a tree, and a dialog where there is not. */
-    private static void promptFor(Workbench workbench, CommandContext context, CgPath parent,
-                                  Consumer<String> onName) {
+    /** Asks for the new entry's name, warning of one the tree already lists in {@code parent}. */
+    private static void entry(EntryNameDialog dialog, CommandContext context, CgPath parent, Consumer<String> onName) {
         ProjectFileTree tree = treeFor(context);
-        if (tree != null && tree.document() != null) {
-            tree.beginNew(parent, false, onName);
-            return;
-        }
-        InputDialog.ask(UIElement.sourceOf(context), "New File", "Name", "", "Create", onName);
+        if (tree != null) dialog.taken(name -> tree.holds(parent, name));
+        dialog.in(parent).open(UIElement.sourceOf(context), onName);
     }
 
     /** A row for a kind nothing registered a command for. @see #contributeCatalogue */
@@ -488,12 +484,7 @@ public final class ExplorerCommands {
         CgPath parent = into != null ? into : destinationFor(workbench, context);
         if (parent == null) return;
         Consumer<String> create = typed -> makeDirectories(workbench, parent, typed.split("[.]"), 0);
-        ProjectFileTree tree = treeFor(context);
-        if (tree != null && tree.document() != null) {
-            tree.beginNew(parent, true, create);
-            return;
-        }
-        InputDialog.ask(UIElement.sourceOf(context), "New Package", "Name", "", "Create", create);
+        entry(EntryNameDialog.folder("New Package").dotted(), context, parent, create);
     }
 
     private static void makeDirectories(Workbench workbench, CgPath parent, String[] segments, int at) {
@@ -624,29 +615,33 @@ public final class ExplorerCommands {
     // ── Actions ─────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Creates an entry, named in the tree rather than in a dialog.
+     * Asks for {@code path}'s new name on the card the tree's F2 uses, and renames it: for a command with no tree,
+     * such as a tab's.
      *
-     * <h3>Inline, and the dialog is the fallback rather than the other way round</h3>
-     *
-     * <p>VS Code and IntelliJ both put a real input <em>in the row</em>: you see the folder it will land
-     * in, its siblings, and the icon its extension gives it, all while typing. A modal hides every one of
-     * those behind itself, and it hides them at the exact moment they are the question being asked.</p>
-     *
-     * <p>The dialog remains for the case with no tree to put a row in -- New File invoked from the
-     * palette while the explorer is closed. That is a real path, not a hedge: {@code destinationFor}
-     * answers with the project root there, and there is no row for it.</p>
+     * <pre>{@code
+     * ExplorerCommands.askRename(workbench, tab, path);
+     * }</pre>
      */
+    public static void askRename(Workbench workbench, @Nullable UIElement from, CgPath path) {
+        Resource resource = Resource.of(path);
+        EntryNameDialog.file("Rename File")
+                .holding(workbench.workspace().symbolOf(resource), workbench.workspace().diskPath(resource))
+                .renaming(path.name())
+                .in(path.parent())
+                .open(from, name -> {
+                    if (!name.equals(path.name())) {
+                        workbench.files().rename(resource, Resource.of(path.parent().resolve(name)), false);
+                    }
+                });
+    }
+
+    /** New File and New Folder. */
     private static void promptNew(Workbench workbench, CommandContext context, boolean folder) {
         CgPath parent = destinationFor(workbench, context);
         if (parent == null) return;
 
-        ProjectFileTree tree = treeFor(context);
-        if (tree != null && tree.document() != null) {
-            tree.beginNew(parent, folder, name -> createEntry(workbench, parent.resolve(name), folder));
-            return;
-        }
-        InputDialog.ask(UIElement.sourceOf(context), folder ? "New Folder" : "New File", "Name", "", "Create", name ->
-                createEntry(workbench, parent.resolve(name), folder));
+        entry(folder ? EntryNameDialog.folder("New Folder") : EntryNameDialog.file("New File"), context, parent,
+                name -> createEntry(workbench, parent.resolve(name), folder));
     }
 
     private static void createEntry(Workbench workbench, CgPath path, boolean folder) {

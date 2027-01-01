@@ -529,81 +529,7 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         List<CgPath> visible = filter.isEmpty() || findMode == FindMode.HIGHLIGHT
                 ? known : filtered(known);
         if (compactFolders) visible = compacted(parent, visible);
-        // AFTER compaction, and that ordering is the whole of why a chain does not swallow the row being
-        // created: a directory with one child plus a placeholder still has one *real* child, so
-        // compressing first keeps the chain honest, and prepending after keeps the placeholder visible.
-        if (pendingNew != null && pendingNew.parent() != null && pendingNew.parent().equals(parent)) {
-            List<CgPath> withPending = new ArrayList<>(visible.size() + 1);
-            withPending.add(pendingNew);
-            withPending.addAll(visible);
-            return withPending;
-        }
         return visible;
-    }
-
-    // -- The row being created ----------------------------------------------------------------------
-
-    /**
-     * The placeholder for an entry that does not exist yet -- VS Code's {@code NewExplorerItem}.
-     *
-     * <p>A row before a file: the tree shows where the thing will land, inside the folder that was
-     * chosen, while its name is still being typed. The alternative is a dialog that hides the folder it
-     * is asking about.</p>
-     */
-    @Nullable
-    private CgPath pendingNew;
-
-    /** @see #beginPendingNew for why a control character. */
-    private static final String PENDING_NAME = "\u0001new";
-
-    /**
-     * Inserts a placeholder as the first child of {@code parent} and returns it.
-     *
-     * <p><b>First, not sorted into place.</b> An entry with no name has no position -- sorting it would
-     * put it at the top anyway and then make it jump on the first keystroke, which is movement under the
-     * cursor for no information. VS Code puts it at the top and leaves it there.</p>
-     *
-     * <p>The name is {@code U+0001}, which no filesystem permits in a real one -- so the placeholder can
-     * never collide with anything the workspace holds, and a path that somehow reached the server would be
-     * refused there rather than creating something. {@code U+0000} is the obvious choice and
-     * {@link CgPath} rightly refuses it outright, which is how this was found.</p>
-     */
-    /**
-     * Whether this is the row being NAMED rather than a file that exists.
-     *
-     * <p>Asked by anything that would act on a row as though there were a file behind it. There is not:
-     * the entry is created when the name is committed, and until then this path names nothing anywhere.</p>
-     */
-    public static boolean isPlaceholder(@Nullable CgPath path) {
-        return path != null && PENDING_NAME.equals(path.name());
-    }
-
-    public CgPath beginPendingNew(CgPath parent, boolean directory) {
-        endPendingNew();
-        CgPath placeholder = parent.resolve(PENDING_NAME);
-        pendingNew = placeholder;
-        if (directory) directories.add(placeholder);
-        dirty = true;
-        return placeholder;
-    }
-
-    /** Removes the placeholder, whether the edit committed or was abandoned. */
-    public void endPendingNew() {
-        if (pendingNew == null) return;
-        directories.remove(pendingNew);
-        pendingNew = null;
-        dirty = true;
-    }
-
-    /** Whether {@code path} is the row being created rather than a real entry. */
-    public boolean isPendingNew(CgPath path) {
-        return pendingNew != null && pendingNew.equals(path);
-    }
-
-    /** The parent the placeholder sits under, or null when there is none. */
-    @Nullable
-    public CgPath pendingNewParent() {
-        return pendingNew == null ? null : pendingNew.parent();
     }
 
     /**
@@ -664,9 +590,6 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
      * intermediate directories are not in the tree at all.</p>
      */
     public String rowLabel(CgPath path) {
-        // The placeholder has no name yet, and showing its sentinel would flash a control character on
-        // the frame between the row appearing and the editor taking over.
-        if (isPendingNew(path)) return "";
         if (path.isProjectRoot()) return displayNameOf(path);
         String label = compactLabels.get(path);
         return label != null ? label : path.name();
@@ -897,11 +820,10 @@ public final class WorkspaceTreeSource implements TreeDataSource<CgPath>, Worksp
         return false;
     }
 
-    /** A folder with something in it, or a new row being named in it, or whose listing has yet to say. */
+    /** A folder with something in it, or whose listing has yet to say. */
     @Override
     public boolean hasChildren(CgPath item) {
         if (!directories.contains(item)) return false;
-        if (item.equals(pendingNewParent())) return true;
         List<CgPath> listed = children.get(item);
         if (listed != null) return !listed.isEmpty();
         // Asked of the copy rather than read into a listing, which a closed folder has no use for

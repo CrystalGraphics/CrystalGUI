@@ -1596,7 +1596,6 @@ public Object getData(DataKey<?> key) {
 ```java
 tree.editWith(workbench);                 // drag, cut, copy, paste, F2 rename, delete over the selection
 tree.editing().rename(path);              // F2 on one path
-tree.beginNew(parentFolder, /* directory */ false, name -> files().create(…));
 ```
 
 The verbs are the engine's `TreeEditing` (`widget.collection.tree`); `ExplorerEditModel` performs them through the
@@ -1633,13 +1632,9 @@ GIF stays moving. A web page gives the picture it names for its link preview (`o
 so whatever takes pasted files takes it. The tree, the empty editor area and the image drop pad paste the picture; a
 text editor keeps the address, and Markdown and CSS also offer to download it (`PasteEvent.offerForPictureLink`).
 
-Renaming is an input in the row (VS Code's `FilesRenderer.renderInputBox`); `InputDialog` is the fallback with no
-tree on screen.
-
-- The editor is built in `createTemplate`, never in `bind`.
-- Blur commits; Escape cancels; an invalid name cancels.
-- The stem is selected, not the extension.
-- `beginNew` expands the folder first.
+New File, New Folder, New Package and rename are asked on one card (`EntryNameDialog`), not in the row. Its icon is
+the one the name will wear in the tree; a name the folder already lists, or a malformed one, disables the answer and
+says why. A tree model asks this way by returning true from `TreeEditModel.askName`.
 
 ### Compact folders
 
