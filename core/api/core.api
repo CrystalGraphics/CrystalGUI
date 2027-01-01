@@ -26419,6 +26419,7 @@ com/crystalgui/widget/media/MediaBar
   method public rest ()V
   method public skipped (D)V
   method public stir ()V
+  method public,final chapters (Ljava/util/List;D)V
   method public,final isResting ()Z
   method public,final isSettingsOpen ()Z
   method public,final timeline ()Lcom/crystalgui/widget/control/Slider;
