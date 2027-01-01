@@ -102,6 +102,7 @@
 @import "apps/ui-builder/paste-attributes.css" layer(apps);
 @import "apps/application.css" layer(apps);
 @import "apps/samples.css" layer(apps);
+@import "apps/watch.css" layer(apps);
 @import "apps/ui-builder/canvas.css" layer(apps);
 @import "apps/ui-builder/hierarchy.css" layer(apps);
 @import "apps/ui-builder/inspector.css" layer(apps);

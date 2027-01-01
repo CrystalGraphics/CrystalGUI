@@ -21,6 +21,7 @@ import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.concurrent.Callable;
@@ -58,7 +59,36 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** A saved place this near the end starts over: this many seconds, or this share of a short file. */
     private static final double END_SECONDS = 5, END_SHARE = 0.05;
 
+    /**
+     * Who a followed player's controls ask instead of moving it: a watch party's server, say.
+     *
+     * <pre>{@code
+     * video.follow(view.media(), new UIMedia.Remote() {
+     *     public void play()              { view.play(); }
+     *     public void pause()             { view.pause(); }
+     *     public void seek(double at)     { view.seek(at); }
+     *     public void speed(float times)  { view.speed(times); }
+     * });
+     * }</pre>
+     */
+    public interface Remote {
+        void play();
+
+        void pause();
+
+        void seek(double seconds);
+
+        void speed(float times);
+    }
+
     private final PlayerBar bar;
+    /* Somebody else's player, and who its controls ask: never released, paused or suspended here */
+    @Nullable
+    private CgMediaPlayer borrowed;
+    @Nullable
+    private Remote remote;
+    /* The last borrowed player listened to: a player has no way to take a listener back */
+    private WeakReference<CgMediaPlayer> heardFrom = new WeakReference<>(null);
     private final UIText error = new UIText("");
     @Nullable
     private Supplier<CgMediaPlayer> source;
@@ -322,16 +352,48 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         cues(player.activeCues());
     }
 
+    /**
+     * Shows a player somebody else owns and releases: its picture, bar, subtitles and menus. With a {@code remote},
+     * play, pause, seek and speed ask it and the player is left to follow; with none they move the player. Null shows
+     * nothing. Asked again for the same two, it does nothing, so it may be called every frame.
+     *
+     * <pre>{@code
+     * video.follow(player, null);     // yours to release, when the video is done with it
+     * video.follow(null, null);
+     * }</pre>
+     */
+    public UIMedia follow(@Nullable CgMediaPlayer shared, @Nullable Remote remote) {
+        if (shared == borrowed && remote == this.remote) return this;
+        letGo();
+        borrowed = shared;
+        this.remote = remote;
+        src = "";
+        source("", shared == null ? null : () -> shared);
+        return this;
+    }
+
+    @Nullable
+    Remote remote() {
+        return remote;
+    }
+
     /** A file, a resource id, a {@code data:} URL or a web address. */
     public UIMedia src(String address) {
         Objects.requireNonNull(address, "address");
-        if (address.equals(src)) return this;
+        if (address.equals(src) && borrowed == null) return this;
+        unfollow();
         src = address;
         String name = address.startsWith("data:") ? "" : address.substring(Math.max(address.lastIndexOf('/'), address.lastIndexOf(':')) + 1);
         // Over a network nothing is fetched until it is played: autoplay plays it, and so does a press
         source(name, address.isEmpty() ? null : overNetwork(address) ? () -> CgMedia.openOnPlay(address)
                 : () -> CgMedia.open(address));
         return this;
+    }
+
+    private void unfollow() {
+        letGo();
+        borrowed = null;
+        remote = null;
     }
 
     private static boolean overNetwork(String address) {
@@ -352,6 +414,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** A file already in memory, such as a project's: {@code name} is what it is called. */
     public UIMedia source(String name, byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
+        unfollow();
         src = "";
         source(name, () -> CgMedia.open(name, bytes));
         return this;
@@ -359,6 +422,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
 
     /** A file on this computer, streamed from where it is: called again, it starts over. */
     public UIMedia source(Path file) {
+        unfollow();
         src = "";
         source(String.valueOf(file.getFileName()), () -> CgMedia.open(file.toString()));
         this.file = file;
@@ -380,6 +444,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
      * }</pre>
      */
     public UIMedia queue(CgMediaQueue next) {
+        unfollow();
         source("", next::player);
         queue = next;
         next.onChange(this::changedTo);
@@ -453,7 +518,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         loop = on;
         // A queue repeats the one it is on
         if (queue != null) queue.repeat(on ? CgMediaQueue.Repeat.ONE : CgMediaQueue.Repeat.NONE);
-        else if (player != null) player.loop(on);
+        else if (player != null && remote == null) player.loop(on);
         return this;
     }
 
@@ -464,7 +529,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     /** How fast it plays, from 0.25 to 4, at the same pitch. */
     public UIMedia speed(double rate) {
         speed = Math.max(0.25, Math.min(4, rate));
-        if (player != null) player.playbackRate(speed);
+        if (remote != null) remote.speed((float) speed);
+        else if (player != null) player.playbackRate(speed);
         if (bar != null) bar.stir();
         return this;
     }
@@ -534,6 +600,10 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     private void setUp(CgMediaPlayer player) {
+        if (player == borrowed) {
+            join(player);
+            return;
+        }
         wantedQuality = MediaChoice.quality();
         player.startingQuality(wantedQuality);   // or it opens at another and reopens at this
         player.volume(volume()).muted(isMuted());
@@ -552,7 +622,30 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         opened(player);
     }
 
+    /* A borrowed player keeps its place, speed and loop: only this listener's volume is put on it */
+    private void join(CgMediaPlayer player) {
+        player.volume(volume()).muted(isMuted());
+        if (heardFrom.get() != player) {
+            heardFrom = new WeakReference<>(player);
+            player.on(CgMediaEvent.CUECHANGE, this::cuesChanged);
+            player.on(CgMediaEvent.LOADEDMETADATA, this::tracksRead);
+            opened(player);
+            wantedQuality = MediaChoice.quality();   // the viewer's own, picked once the qualities are read
+        }
+        tracksRead();
+        joined();
+    }
+
+    /** A borrowed player is on show, whatever it had already done. */
+    void joined() {
+    }
+
     public UIMedia play() {
+        if (remote != null) {
+            remote.play();
+            bar.stir();
+            return this;
+        }
         CgMediaPlayer now = player();
         if (now != null) now.play();
         bar.stir();
@@ -560,7 +653,8 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     }
 
     public UIMedia pause() {
-        if (player != null) player.pause();
+        if (remote != null) remote.pause();
+        else if (player != null) player.pause();
         resume = false;
         bar.stir();
         return this;
@@ -581,7 +675,9 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         if (now == null) return;
         double length = now.duration();
         // A live stream's length is -1, and an unread one's NaN: neither bounds a seek
-        now.seek(Math.max(0, length > 0 ? Math.min(length, seconds) : seconds));
+        double to = Math.max(0, length > 0 ? Math.min(length, seconds) : seconds);
+        if (remote != null) remote.seek(to);
+        else now.seek(to);
         bar.stir();
     }
 
@@ -696,11 +792,11 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         controlled();
         idle = player == null || playing() || player.seeking() ? 0f : idle + seconds;
         // Chromium's: a player paused for a while, seen or not, gives back what it can make again
-        if (idle > IDLE_SECONDS) player.suspend();
+        if (idle > IDLE_SECONDS && player != borrowed) player.suspend();
         if (player != null && player.muted() != (isMuted() || hushed)) player.muted(isMuted() || hushed);
         if (box() == null && !shownElsewhere()) {
             // Out of sight, as a background tab: what can be heard plays on, the rest waits to be seen
-            if (playing() && !heardAloud()) {
+            if (playing() && !heardAloud() && player != borrowed) {
                 player.pause();
                 resume = true;
             }
@@ -740,7 +836,7 @@ public abstract class UIMedia extends UIElement implements DataProvider {
     private void silence() {
         SystemControls.release(this);
         CgMediaPlayer playing = player;
-        if (playing == null) return;
+        if (playing == null || playing == borrowed) return;
         keepPlace();
         MediaChoice.settle(true);
         playing.pause();
@@ -753,6 +849,12 @@ public abstract class UIMedia extends UIElement implements DataProvider {
         heard = false;
         if (player == null) {
             MediaChoice.settle(true);
+            return;
+        }
+        if (player == borrowed) {
+            MediaChoice.settle(true);
+            player = null;
+            released();
             return;
         }
         resume |= playing();

@@ -18,6 +18,7 @@ import com.crystalgui.app.shadergraph.extension.ShaderSectionsExtension;
 import com.crystalgui.app.uibuilder.BuilderOverlaysExtension;
 import com.crystalgui.app.uibuilder.UiBuilderContribution;
 import com.crystalgui.app.vfxlab.VfxLab;
+import com.crystalgui.app.watch.WatchTogether;
 import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.example.notes.NotesKind;
 import com.crystalgui.template.TemplateKinds;
@@ -54,6 +55,7 @@ public final class CrystalGuiCorePlugin implements CrystalGuiPlugin {
                 .application(MachineExample.KIND)
                 .application(ScreenExample.KIND)
                 .application(GameGallery.KIND)
+                .application(WatchTogether.KIND)
                 .application(FrameProfiler.KIND)
                 .application(AppInspector.KIND)
                 .application(InventoryScreen.KIND);

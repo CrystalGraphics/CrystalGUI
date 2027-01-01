@@ -644,6 +644,11 @@ public class UIVideo extends UIMedia {
     }
 
     @Override
+    void joined() {
+        repaintPicture();
+    }
+
+    @Override
     void released() {
         setState(LOADING_STATE, false);
         cues(List.of());

@@ -1,0 +1,399 @@
+/* Watch Together: a link field, the video it plays with its own light around it, and what comes next beside it.
+ *
+ *   .watch-together                      :state(alone) no screen near, :state(narrow-side) the side put away
+ *     .watch-body               the row
+ *     .watch-main
+ *       .watch-search           searchfield.watch-link.search-pill, .watch-button
+ *         .watch-go             the one to press
+ *       .watch-problem          why a link was not taken
+ *       .watch-player           a link card's look, lit by what plays
+ *         .watch-backdrop > video.watch-glow
+ *       .watch-stage
+ *         .watch-screen         the card: video.watch-video
+ *         .watch-middle         .watch-card (.watch-card-title, -body, -buttons)
+ *       .watch-now              .watch-title, .watch-chip (.watch-dot), .watch-side-toggle
+ *     .watch-side               .watch-heading (.watch-count), .watch-list of .watch-row (:state(shown))
+ *                               and .watch-item (-backdrop > -glow, .watch-thumb, -name, -from), .watch-skip
+ */
+
+/* The launcher's glass. On the root, which is what the window looks for: it then shows the world behind its page */
+.watch-together {
+    width: 100%;
+    height: 100%;
+    backdrop-filter: var(--launcher-glass) fallback(var(--launcher-bg));
+}
+
+/* A window lays the root out as a column, whatever its own class says, so the row is in here */
+.watch-body {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: var(--launcher-fg);
+}
+
+.watch-main {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    width: 0;
+    flex-grow: 1;
+    height: 100%;
+    gap: 12px;
+    padding: 16px;
+}
+
+/* ── The link ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.watch-search {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The launcher's own search pill; only its width is this app's */
+.watch-link {
+    width: 0;
+    flex-grow: 1;
+}
+
+.watch-button {
+    height: 44px;
+    padding-inline: 18px;
+    border-radius: var(--radius-pill);
+    background: var(--launcher-folder-bg);
+
+    &:hover {
+        background: var(--launcher-folder-hover-bg);
+    }
+}
+
+.watch-go {
+    background: var(--accent);
+    color: var(--fg-on-accent);
+    font-weight: 600;
+
+    &:hover {
+        background: color-mix(in srgb, var(--accent), white 12%);
+    }
+}
+
+.watch-problem {
+    padding-inline: 14px;
+    color: var(--error);
+    font-size: var(--font-size-small);
+}
+
+/* ── The screen ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+.watch-player {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    height: 0;
+    min-height: 0;
+    flex-grow: 1;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid rgb(from var(--fg) r g b / 14%);
+    border-radius: var(--radius-panel);
+    background: var(--link-card-bg);
+    box-shadow: var(--link-card-shadow);
+    position: relative;
+    isolation: isolate;
+}
+
+.watch-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+/* The running film itself, far out of focus, past the edges as a link card's picture is */
+.watch-glow {
+    position: absolute;
+    left: -60px;
+    top: -60px;
+    width: calc(100% + 120px);
+    height: calc(100% + 120px);
+    object-fit: cover;
+    background: transparent;
+    filter: var(--link-card-glow);
+}
+
+.watch-stage {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 0;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.watch-screen {
+    display: flex;
+    flex-direction: column;
+    /* The screen takes the picture's shape, so the light shows round it rather than black bands inside it */
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--watch-screen-bg);
+    box-shadow: var(--link-card-shadow);
+}
+
+.watch-video {
+    width: 100%;
+    height: 100%;
+}
+
+/* Over the screen and out of its way: only the card itself takes a press */
+.watch-middle {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+/* A dialog, over the picture */
+.watch-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 85%;
+    padding: 24px 32px;
+    border-radius: var(--dialog-radius);
+    background: var(--dialog-bg);
+    backdrop-filter: var(--dialog-glass);
+    box-shadow: var(--dialog-shadow);
+    color: var(--dialog-fg);
+    pointer-events: auto;
+}
+
+.watch-card-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+    overlay: icon("crystalgui:apps/watch-together");
+}
+
+.watch-card-title {
+    font-size: var(--font-size-title);
+    font-weight: 600;
+    text-align: center;
+}
+
+.watch-card-body {
+    color: rgb(from var(--dialog-fg) r g b / 70%);
+    font-size: var(--font-size-small);
+    text-align: center;
+}
+
+.watch-card-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* ── Under it ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.watch-now {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: 32px;
+}
+
+.watch-title {
+    width: 0;
+    flex-grow: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+.watch-chip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding-inline: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--launcher-folder-bg);
+    font-size: var(--font-size-caption);
+}
+
+.watch-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+
+    .watch-together:state(alone) & {
+        background: rgb(from var(--fg) r g b / 35%);
+    }
+}
+
+.watch-side-toggle {
+    height: 28px;
+    background: var(--launcher-folder-bg);
+    padding-inline: 12px;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-caption);
+}
+
+/* ── The side: the launcher's surface and headings ────────────────────────────────────────────────────────── */
+
+.watch-side {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    width: 248px;
+    height: 100%;
+    gap: 8px;
+    padding: 16px 12px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(from var(--fg) r g b / 30%) transparent;
+    background: rgb(from var(--fg) r g b / 4%);
+    box-shadow: inset var(--border-width) 0 0 var(--launcher-border);
+
+    .watch-together:state(narrow-side) & {
+        display: none;
+    }
+}
+
+.watch-heading {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-block: 8px 2px;
+    padding-inline: 8px;
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+.watch-count {
+    color: rgb(from var(--fg) r g b / 50%);
+}
+
+.watch-note {
+    padding-inline: 8px;
+    color: rgb(from var(--fg) r g b / 60%);
+    font-size: var(--font-size-small);
+}
+
+.watch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.watch-row {
+    width: 100%;
+    height: 36px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: var(--radius-control);
+    background: transparent;
+    font-size: var(--font-size-small);
+
+    &:hover {
+        background: rgb(from var(--fg) r g b / 8%);
+    }
+
+    &:state(shown) {
+        background: rgb(from var(--accent) r g b / 20%);
+        box-shadow: inset var(--border-width) 0 0 var(--accent);
+    }
+}
+
+/* A link card's look, with its variables */
+.watch-item {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 100%;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid rgb(from var(--fg) r g b / 14%);
+    border-radius: var(--radius-panel);
+    background: var(--link-card-bg);
+    box-shadow: var(--link-card-shadow);
+    /* So the backdrop fills the card, under its words and over its own colour */
+    position: relative;
+    isolation: isolate;
+}
+
+.watch-item-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.watch-item-glow {
+    position: absolute;
+    /* Past the edges, so the blur has something to draw from at them */
+    left: -60px;
+    top: -60px;
+    width: calc(100% + 120px);
+    height: calc(100% + 120px);
+    object-fit: cover;
+    filter: var(--link-card-glow);
+}
+
+.watch-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 4px;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: rgb(from var(--fg) r g b / 10%);
+    object-fit: cover;
+}
+
+.watch-item-name, .watch-item-from {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.watch-item-name {
+    font-size: var(--font-size-small);
+    font-weight: bold;
+}
+
+.watch-item-from {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+.watch-skip {
+    margin-top: 4px;
+    background: var(--launcher-folder-bg);
+    border-radius: var(--radius-pill);
+}

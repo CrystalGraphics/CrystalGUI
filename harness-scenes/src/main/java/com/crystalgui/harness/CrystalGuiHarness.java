@@ -12,6 +12,7 @@ import com.crystalgui.harness.scene.CgUiImageAnimationScene;
 import com.crystalgui.harness.scene.CgUiMotionStressScene;
 import com.crystalgui.harness.scene.CgUiExitAnimationScene;
 import com.crystalgui.harness.scene.CgUiSequenceHudScene;
+import com.crystalgui.harness.scene.CgUiWatchPartyScene;
 import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
 import com.crystalgui.harness.scene.CgUiSvgCostScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
@@ -188,6 +189,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiSpringInterruptionScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-watch-party")
+                .description("A watch party's screen in the world, driven by the Watch Together app (F4, or the launcher)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(true)
+                .build(),
+            () -> new CgUiWatchPartyScene()
         );
 
         reg.register(

@@ -934,6 +934,10 @@ name = "apps-inventory"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/inventory\")" } }] }] }
 
 [[picture]]
+name = "apps-watch-together"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/watch-together\")" } }] }] }
+
+[[picture]]
 name = "apps-search"
 stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/search\")" } }] }] }
 

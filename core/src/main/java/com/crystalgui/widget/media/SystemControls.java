@@ -92,6 +92,16 @@ final class SystemControls {
     private static void answer(UIMedia media, CgMediaPlayer player) {
         // To the player, which is safe from any thread: the element takes it up when next framed
         for (CgMediaControls.Press press; (press = CgMediaControls.poll()) != null; ) {
+            UIMedia.Remote remote = media.remote();
+            if (remote != null) {
+                switch (press.button()) {
+                    case CgMediaControls.PLAY -> remote.play();
+                    case CgMediaControls.PAUSE, CgMediaControls.STOP -> remote.pause();
+                    case CgMediaControls.SEEK -> remote.seek(press.position());
+                    default -> { }
+                }
+                continue;
+            }
             switch (press.button()) {
                 case CgMediaControls.PLAY -> player.play();
                 case CgMediaControls.PAUSE, CgMediaControls.STOP -> player.pause();

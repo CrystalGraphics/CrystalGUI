@@ -967,6 +967,9 @@ theme {
     --browse-swap-time: 320ms;
     --browse-swap-easing: cubic-bezier(0.45, 0, 0.15, 1);
 
+    /* Watch Together: a film's own surround is black in every theme */
+    --watch-screen-bg: #000000;
+
     /* The launcher. The taskbar's glass, blurred and tinted until none of the game's shapes show between the icons */
     --launcher-glass: blur(40px) saturate(1.25) luminosity(0.3) tint(var(--launcher-glass-tint)) noise(0.02);
     --launcher-glass-tint: rgb(from var(--launcher-bg) r g b / 50%);
